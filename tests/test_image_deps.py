@@ -48,10 +48,10 @@ class DockerfileHardeningTests(unittest.TestCase):
 class ToolchainAndDenyTests(unittest.TestCase):
     """V-12 / V-14: raised MSRV, no blanket cargo ignores, unsound deny."""
 
-    def test_msrv_is_at_least_1_91(self) -> None:
+    def test_msrv_is_at_least_1_100(self) -> None:
         msrv = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["rust-version"]
         major, minor, *_ = (int(part) for part in msrv.split("."))
-        self.assertGreaterEqual((major, minor), (1, 91), msrv)
+        self.assertGreaterEqual((major, minor), (1, 100), msrv)
         channel = (ROOT / "rust-toolchain.toml").read_text(encoding="utf-8")
         self.assertIn(f'channel = "{msrv}"', channel)
 

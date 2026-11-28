@@ -117,7 +117,7 @@ Zur Laufzeit baut Klar NLU einen effektiven Home-Graph aus HA-Config und beschre
 
 ## Schnellstart (aus dem Quellcode)
 
-Rust 1.85+, dann:
+Rust 1.100+, dann:
 
 ```bash
 cargo run --release -- --config-dir /pfad/zur/ha-config --http 0.0.0.0:10520 --wyoming 0.0.0.0:10500

@@ -91,7 +91,7 @@ impl OpsCounters {
     }
 
     pub fn record_wyoming_close(&self) {
-        let _ = self.wyoming_inflight.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n.saturating_sub(1)));
+        let _ = self.wyoming_inflight.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n.saturating_sub(1)));
     }
 
     pub fn snapshot(&self) -> OpsSnapshot {

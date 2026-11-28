@@ -236,10 +236,7 @@ fn should_seed_locks(tokens: &[String], has_lock: bool) -> bool {
     let grounded = door
         || cat.any(tokens, cat.entry_words())
         || tokens.iter().any(|token| token == "garage" || cat.garage_words().contains(token.as_str()));
-    if pronoun_follow(tokens) && !grounded {
-        return false;
-    }
-    true
+    !(pronoun_follow(tokens) && !grounded)
 }
 
 fn pronoun_follow(tokens: &[String]) -> bool {
