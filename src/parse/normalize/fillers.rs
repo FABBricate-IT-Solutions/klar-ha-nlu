@@ -24,7 +24,7 @@ fn collapse_area_names(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
         .filter(|(words, _)| words.len() > 1 && words.iter().any(|w| cat.is_filler(w)) && !words.iter().all(|w| cat.is_filler(w)))
         .collect();
     // Longest names first, so "guest bed room" wins over "bed room".
-    names.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+    names.sort_by_key(|(words, _)| std::cmp::Reverse(words.len()));
     let mut out = Vec::with_capacity(tokens.len());
     let mut i = 0;
     while i < tokens.len() {

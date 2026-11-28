@@ -153,10 +153,9 @@ fn named_clock_intent(tokens: &[String]) -> Option<Intent> {
         (12u32, Some("pm"), at)
     } else if let Some(at) = tokens.iter().position(|token| token == "midnight") {
         (0u32, Some("am"), at)
-    } else if let Some(at) = tokens.iter().position(|token| token == "tonight") {
-        (20u32, Some("pm"), at)
     } else {
-        return None;
+        let at = tokens.iter().position(|token| token == "tonight")?;
+        (20u32, Some("pm"), at)
     };
     let time_end = at + 1;
     let time_at = if tokens.get(at.wrapping_sub(1)).map(String::as_str) == Some("at") { at - 1 } else { at };
@@ -227,10 +226,9 @@ fn task_text(tokens: &[String], time_at: usize, time_end: usize) -> Option<Strin
     let before = tokens.get(..time_at).unwrap_or(&[]);
     let task = if let Some(rest) = strip_connector(after) {
         rest
-    } else if let Some(to_at) = before.iter().rposition(|token| token == "to" || token == "that") {
-        before[to_at + 1..].join(" ")
     } else {
-        return None;
+        let to_at = before.iter().rposition(|token| token == "to" || token == "that")?;
+        before[to_at + 1..].join(" ")
     };
     let task = task.trim();
     if task.is_empty() || task.chars().count() > 240 {
