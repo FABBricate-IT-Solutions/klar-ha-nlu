@@ -160,7 +160,7 @@ Der Token kommt aus `--token`, `KLAR_TOKEN` oder `--token-file`.
 
 ### `GET` / `POST` / `PATCH /api/settings`
 
-`GET` liefert das volle Settings-Objekt. `POST` ersetzt es. `PATCH` merged ein Teilobjekt (unbekannte Keys → `422`).
+`GET` liefert das volle Settings-Objekt. `POST` ersetzt es. `PATCH` merged ein Teilobjekt (unbekannte Keys → `422`). Jeder Key aus der Tabelle lässt sich einzeln patchen, auch die Opt-ins `web_lookup` und `news_briefing` — die bleiben bis dahin aus.
 
 ```json
 {

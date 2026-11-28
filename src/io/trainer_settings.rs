@@ -18,6 +18,8 @@ const ENGINE_KEYS: &[&str] = &[
     "confirm_risky_actions",
     "semantic_adapters",
     "nlu_rag",
+    "web_lookup",
+    "news_briefing",
     "refine_speech",
     "refine_bands",
     "calendar_llm",
@@ -221,6 +223,15 @@ fn patch_engine_fields(current: &Settings, args: &Value) -> Result<Settings, Str
     if let Some(flag) = args.get("nlu_rag").and_then(Value::as_bool) {
         next.nlu_rag = flag;
     }
+    // A-12: both outbound paths default off and stay off until an operator opens
+    // them here, so they patch like every other engine flag instead of needing a
+    // hand-written settings file.
+    if let Some(flag) = args.get("web_lookup").and_then(Value::as_bool) {
+        next.web_lookup = flag;
+    }
+    if let Some(flag) = args.get("news_briefing").and_then(Value::as_bool) {
+        next.news_briefing = flag;
+    }
     if let Some(flag) = args.get("refine_speech").and_then(Value::as_bool) {
         next.refine_speech = flag;
         if flag && next.refine_bands.is_empty() && args.get("refine_bands").is_none() {
@@ -404,6 +415,22 @@ mod tests {
         assert_eq!(second.personality, Personality::Butler);
         assert!(patch_settings_http(&set, &json!({"time_zone": "Not/A_Zone"})).is_err());
         assert_eq!(patch_settings_http(&set, &json!({"time_zone": "Europe/Berlin"})).unwrap().time_zone, "Europe/Berlin");
+    }
+
+    #[test]
+    fn outbound_opt_in_flags_patch_and_stay_default_off() {
+        // A-12: wikipedia answers and news feeds leave the house only after an operator says yes.
+        let set = Settings::pinned("de");
+        assert!(!set.web_lookup, "wikipedia answers start closed");
+        assert!(!set.news_briefing, "news feeds start closed");
+        let open = patch_settings_http(&set, &json!({"news_briefing": true, "web_lookup": true})).unwrap();
+        assert!(open.news_briefing, "a settings patch opens the news path");
+        assert!(open.web_lookup, "a settings patch opens the lookup path");
+        assert_eq!(open.languages, set.languages, "untouched fields survive");
+        let half = patch_settings_http(&open, &json!({"news_briefing": false})).unwrap();
+        assert!(!half.news_briefing, "the same patch closes a path again");
+        assert!(half.web_lookup, "an unmentioned flag keeps its value");
+        assert!(patch_settings_http(&set, &json!({"news_flash": true})).is_err(), "unknown keys still fail");
     }
 
     #[tokio::test]
