@@ -117,7 +117,7 @@ At runtime Klar NLU builds one effective home graph from the HA config and the w
 
 ## Quick start (from source)
 
-Rust 1.85+, then:
+Rust 1.100+, then:
 
 ```bash
 cargo run --release -- --config-dir /path/to/ha-config --http 0.0.0.0:10520 --wyoming 0.0.0.0:10500

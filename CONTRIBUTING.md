@@ -4,7 +4,7 @@ Public name: **Klar NLU**. Household docs: [getting started](docs/en/getting-sta
 
 ## Basics
 
-- MSRV **1.85** (`rust-toolchain.toml`, `Cargo.toml` `rust-version`)
+- MSRV **1.100** (`rust-toolchain.toml`, `Cargo.toml` `rust-version`)
 - One module, one job. There is no line limit to stay under; see [Guardrails](#guardrails)
 - Do not invent household languages. Every compiled locale runs through the same engine path; do not restore a de+en-only default catalog. A locale's tier (`reference`, `beta` or `experimental`) says what is tested: it is decided by the minimal pairs in `tests/language_tiers.rs`, never by hand. Every shipped locale is reference; a new locale starts experimental and is listed in `scripts/lang_packs/tiers.py` once it earns reference (it needs its own negation words in `scripts/lang_packs/mood.py`)
 - Conventional Commits (`feat:`, `fix:`, `docs:`). Releases: [docs/en/releases.md](docs/en/releases.md). Land language/feature work on `staging` via PR; do not push `staging` or `main` directly.

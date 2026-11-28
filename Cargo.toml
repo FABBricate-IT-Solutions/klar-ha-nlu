@@ -2,7 +2,7 @@
 name = "klar-nlu"
 version = "2026.11.3"
 edition = "2021"
-rust-version = "1.91"
+rust-version = "1.100"
 description = "Deterministic NLU for Home Assistant — 67 languages, Assist alternative"
 license = "MIT"
 default-run = "klar"
