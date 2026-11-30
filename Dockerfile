@@ -25,7 +25,7 @@ COPY web/package.json web/package-lock.json ./web/
 RUN cargo build --release --locked --target x86_64-unknown-linux-musl \
     && python3 scripts/third-party-notices.py > THIRD_PARTY
 
-FROM alpine:3.22 AS dirs
+FROM alpine:3.24 AS dirs
 RUN mkdir -p /out/data /out/config \
     && chown -R 65532:65532 /out/data /out/config
 
