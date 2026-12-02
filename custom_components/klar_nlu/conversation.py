@@ -164,14 +164,14 @@ def _was_published(result: ConversationResult | None) -> bool:
     return bool(isinstance(extra, dict) and extra.get("klar_published"))
 
 
-def _speech_result(pack: str, speech: str, published: bool) -> ConversationResult:
+def _speech_result(pack: str, speech: str, published: bool, open_mic: bool) -> ConversationResult:
     response = intent.IntentResponse(language=speak_tag(pack))
     extra = {"klar_published": True} if published else None
     response.async_set_speech(speech, extra_data=extra)
     return ConversationResult(
         conversation_id=isolated_conversation_id(),
         response=response,
-        continue_conversation=True,
+        continue_conversation=open_mic,
     )
 
 
@@ -553,12 +553,7 @@ class KlarConversationEntity(ConversationEntity):
             if query is not None and decision in {"chat", "llm"}:
                 response.response_type = query
             response.async_set_speech(speech)
-        open_mic = continue_after_reply(
-            continue_conversation,
-            decision,
-            is_voice_satellite(getattr(user_input, "satellite_id", None)),
-            self._satellite_followup(),
-        )
+        open_mic = self._open_mic(user_input, continue_conversation, decision)
         return ConversationResult(
             conversation_id=conversation_id,
             response=response,
@@ -664,6 +659,14 @@ class KlarConversationEntity(ConversationEntity):
 
     def _quiet_ack(self) -> bool:
         return self._flag("quiet_ack", CONF_QUIET_ACK, DEFAULT_QUIET_ACK)
+
+    def _open_mic(self, user_input: ConversationInput, requested: bool, decision: str) -> bool:
+        return continue_after_reply(
+            requested,
+            decision,
+            is_voice_satellite(getattr(user_input, "satellite_id", None)),
+            self._satellite_followup(),
+        )
 
     def _satellite_followup(self) -> bool:
         return self._flag("satellite_followup", CONF_SATELLITE_FOLLOWUP, DEFAULT_SATELLITE_FOLLOWUP)
@@ -827,7 +830,9 @@ class KlarConversationEntity(ConversationEntity):
             if engine_assist is not None:
                 speech, published = engine_assist
                 if speech:
-                    return _speech_result(pack, speech, published and chat_log is not None)
+                    return _speech_result(
+                        pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat")
+                    )
         except EngineAssistMissing:
             _LOGGER.debug("Klar LLM assist route missing")
         return None

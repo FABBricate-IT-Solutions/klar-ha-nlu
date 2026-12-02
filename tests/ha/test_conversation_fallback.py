@@ -95,5 +95,18 @@ class ConversationFallbackTests(unittest.TestCase):
         self.assertNotIn("HassVacuumReturnToBase", src[src.index("if decision_type == \"execute\"") : src.index("if self._quiet_ack()")])
 
 
+    def test_llm_answers_close_the_satellite_mic(self) -> None:
+        src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(
+            encoding="utf-8"
+        )
+        speech_result = src[src.index("def _speech_result") : src.index("class KlarConversationEntity")]
+        self.assertIn("continue_conversation=open_mic", speech_result)
+        self.assertNotIn("continue_conversation=True", src)
+        fallback = src[src.index("async def _fallback") : src.index("def _preferred_area")]
+        self.assertIn('self._open_mic(user_input, True, "chat")', fallback)
+        spoken = src[src.index("async def _spoken") : src.index("async def _sourced_answer")]
+        self.assertIn("self._open_mic(user_input, continue_conversation, decision)", spoken)
+        self.assertEqual(src.count("continue_after_reply("), 1)
+
 if __name__ == "__main__":
     unittest.main()
