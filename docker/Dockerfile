@@ -1,6 +1,6 @@
 # Pre-built musl binary + UI. Final stage is scratch (no OS, non-root).
 # Build context is the `docker/` directory after CI copies klar, UI, notices.
-FROM alpine:3.22 AS dirs
+FROM alpine:3.25 AS dirs
 RUN mkdir -p /out/data /out/config \
     && chown -R 65532:65532 /out/data /out/config
 
