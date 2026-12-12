@@ -379,12 +379,7 @@ fn area_light_phrase(room: &str, speech: Speech) -> String {
 }
 
 fn room_phrase(template: &str, room: &str, speech: Speech) -> String {
-    let folded = fold(room);
-    let loc = if speech.loc_der_rooms.iter().any(|key| folded.contains(key)) || folded.ends_with('e') {
-        speech.loc_in_der.replace("{room}", room)
-    } else {
-        speech.loc_in.replace("{room}", room)
-    };
+    let loc = if speech.feminine_article(room) { speech.loc_in_der.replace("{room}", room) } else { speech.loc_in.replace("{room}", room) };
     template.replace("{loc}", &loc)
 }
 
