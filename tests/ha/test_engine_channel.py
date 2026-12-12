@@ -52,7 +52,7 @@ class EngineChannelTests(unittest.TestCase):
         self.assertFalse(const.continue_after_reply(True, "execute", True, False))
         self.assertTrue(const.continue_after_reply(False, "clarify", True, False))
         self.assertTrue(const.continue_after_reply(False, "confirm", True, False))
-        self.assertTrue(const.continue_after_reply(True, "chat", False, False))
+        self.assertFalse(const.continue_after_reply(True, "chat", False, False))
         self.assertTrue(const.continue_after_reply(True, "chat", True, True))
         self.assertFalse(const.continue_after_reply(False, "chat", False, False))
         self.assertTrue(const.is_voice_satellite("assist_satellite.echo"))

@@ -112,6 +112,20 @@ fn vacuum_start_does_not_repeat_vacuum() {
 }
 
 #[test]
+fn french_garage_uses_masculine_article() {
+    let out = render_snapshot(&SpeechSnapshot {
+        language: "fr".into(),
+        ..snap(
+            "HassTurnOn",
+            vec![SpeechSlot { name: "area".into(), value: "garage".into() }, SpeechSlot { name: "domain".into(), value: "light".into() }],
+            vec![entity("light.garage_lamp", "light", "light", "on", BTreeMap::new())],
+        )
+    });
+    assert!(out.speech.contains("dans le garage"), "{}", out.speech);
+    assert!(!out.speech.contains("dans la garage"), "{}", out.speech);
+}
+
+#[test]
 fn turn_on_uses_friendly_name_not_entity_id() {
     let out = render_snapshot(&snap(
         "HassTurnOn",
