@@ -15,7 +15,8 @@ for node in TREE.body:
     if name in WANTED or assigned in WANTED:
         module = ast.fix_missing_locations(ast.Module(body=[FUTURE, node], type_ignores=[]))
         exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
-keep_parsed_speech_for_reminders = NAMESPACE["keep_parsed_speech_for_reminders"]
+def keep_parsed_speech_for_reminders(intents: list, speech: str) -> bool:
+    return bool(NAMESPACE["keep_parsed_speech_for_reminders"](intents, speech))
 
 
 class ReminderSpeechTests(unittest.TestCase):
