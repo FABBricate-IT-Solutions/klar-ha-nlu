@@ -4,7 +4,6 @@ use crate::home::roles::{is_music_assistant_player, is_music_player, looks_like_
 use crate::lang::catalog;
 use crate::lang::VerbKind;
 use crate::parse::action::Action;
-use crate::parse::normalize::{compact, umlaut_eq};
 use crate::parse::resolve::Resolved;
 use crate::parse::slots::ClauseOut;
 use crate::session::Session;
@@ -36,9 +35,14 @@ pub(crate) fn media_clause(
         return Some(ClauseOut::Intents(Vec::new()));
     }
     let allow_session_media = !matches!(intent.name.as_str(), "HassMediaSearchAndPlay" | "MassPlayMedia" | "MassTransferQueue");
-    let volume_default =
-        matches!(intent.name.as_str(), "HassSetVolume" | "HassSetVolumeRelative" | "HassMediaPlayerMute" | "HassMediaPlayerUnmute");
-    let Some(target) = target_player(tokens, home, session, resolved, allow_session_media, mass_only, volume_default) else {
+    // Absolute set must not invent a player among many (P-15). Relative / mute still
+    // bind the living-room (wohnzimmer) or sole player the way operators expect.
+    let volume_pick = match intent.name.as_str() {
+        "HassSetVolumeRelative" | "HassMediaPlayerMute" | "HassMediaPlayerUnmute" => VolumePick::DefaultRoom,
+        "HassSetVolume" => VolumePick::SingleOnly,
+        _ => VolumePick::None,
+    };
+    let Some(target) = target_player(tokens, home, session, resolved, allow_session_media, mass_only, volume_pick) else {
         let any_player =
             home.entities.iter().any(|entity| entity.domain == "media_player" && assist_visible(entity, home) && !is_infra(entity));
         if any_player {
@@ -100,7 +104,11 @@ fn volume_intent(tokens: &[String], session: &Session, number: Option<i32>) -> O
         session.last_domains().any(|d| d == "media_player") || session.last_entities().any(|id| id.starts_with("media_player."));
     let volume_number = has_volume_word(tokens) || (session_media && !clock_volume_trap(tokens));
     let intent = if let Some(n) = number.filter(|_| volume_number) {
-        Intent::new("HassSetVolume").with("volume_level", n.clamp(0, 100).to_string())
+        // Out of range must reject, never clamp silently (P-15).
+        if !(0..=100).contains(&n) {
+            return None;
+        }
+        Intent::new("HassSetVolume").with("volume_level", n.to_string())
     } else if any(tokens, &["lauter", "louder", "hoch"]) {
         Intent::new("HassSetVolumeRelative").with("volume_step", "up")
     } else if any(tokens, &["leiser", "quieter", "runter"]) || (any(tokens, &["down"]) && has_volume_word(tokens)) {
@@ -116,7 +124,7 @@ fn volume_intent(tokens: &[String], session: &Session, number: Option<i32>) -> O
 }
 
 fn clock_volume_trap(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     tokens.iter().any(|token| token == "uhr" || token == "um" || token == "at" || token == "à" || cat.hours().contains(token.as_str()))
 }
 
@@ -253,6 +261,15 @@ fn media_request(raw: &[String], home: &HomeGraph, resolved: &Resolved) -> Optio
     })
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum VolumePick {
+    None,
+    /// Relative volume / mute: prefer Wohnzimmer, else the first music player.
+    DefaultRoom,
+    /// Absolute volume: only when a single player is in the pool.
+    SingleOnly,
+}
+
 fn target_player<'a>(
     tokens: &[String],
     home: &'a HomeGraph,
@@ -260,7 +277,7 @@ fn target_player<'a>(
     resolved: &Resolved,
     allow_session_media: bool,
     mass_only: bool,
-    volume_default: bool,
+    volume_pick: VolumePick,
 ) -> Option<&'a EntityRec> {
     let players = player_pool(home, tokens, mass_only);
     let resolved_ids: Vec<&str> = resolved
@@ -299,12 +316,14 @@ fn target_player<'a>(
             return Some(entity);
         }
     }
-    select_player(&players, session).or_else(|| {
-        volume_default
-            .then(|| {
-                players.iter().copied().find(|player| player.area.as_deref() == Some("wohnzimmer")).or_else(|| players.first().copied())
-            })
-            .flatten()
+    // Prefer a single / session / preferred player. Absolute volume must not invent a
+    // target among many (P-15); relative volume still uses the living-room default.
+    select_player(&players, session).or_else(|| match volume_pick {
+        VolumePick::None => None,
+        VolumePick::SingleOnly => (players.len() == 1).then(|| players[0]),
+        VolumePick::DefaultRoom => {
+            players.iter().copied().find(|player| player.area.as_deref() == Some("wohnzimmer")).or_else(|| players.first().copied())
+        }
     })
 }
 
@@ -331,6 +350,14 @@ fn player_pool<'a>(home: &'a HomeGraph, tokens: &[String], mass_only: bool) -> V
     let mass: Vec<&EntityRec> = music.iter().copied().filter(|entity| is_music_assistant_player(entity)).collect();
     if !mass.is_empty() {
         return mass;
+    }
+    if !music.is_empty() {
+        return music;
+    }
+    // P-35: sole non-TV player for untagged "Pause the music".
+    let solo: Vec<_> = home.entities.iter().filter(|e| eligible_media_player(e, home) && !looks_like_tv(e)).collect();
+    if music_request(tokens) && solo.len() == 1 {
+        return solo;
     }
     music
 }
@@ -413,60 +440,4 @@ fn explicit_destination(tokens: &[String], home: &HomeGraph, resolved: &Resolved
             area || entity
         },
     )
-}
-
-fn strip_area_query(query: String, home: &HomeGraph) -> String {
-    let folded = compact(&query);
-    if folded.is_empty() {
-        return String::new();
-    }
-    let area_only = home.areas.iter().any(|area| {
-        compact(&area.area_id) == folded
-            || compact(&area.name) == folded
-            || umlaut_eq(&folded, &compact(&area.area_id))
-            || umlaut_eq(&folded, &compact(&area.name))
-            || area.aliases.iter().any(|alias| compact(alias) == folded || umlaut_eq(&folded, &compact(alias)))
-    });
-    if area_only {
-        String::new()
-    } else {
-        query
-    }
-}
-
-fn area_from_tokens(tokens: &[String], home: &HomeGraph) -> Option<String> {
-    home.areas.iter().find_map(|area| {
-        tokens
-            .iter()
-            .any(|token| {
-                let folded = compact(token);
-                folded == compact(&area.area_id)
-                    || folded == compact(&area.name)
-                    || umlaut_eq(&folded, &compact(&area.area_id))
-                    || umlaut_eq(&folded, &compact(&area.name))
-                    || area.aliases.iter().any(|alias| folded == compact(alias) || umlaut_eq(&folded, &compact(alias)))
-            })
-            .then(|| area.area_id.clone())
-    })
-}
-
-fn select_area_player<'a>(players: &[&'a EntityRec], area: &str, session: &Session) -> Option<&'a EntityRec> {
-    let candidates: Vec<&EntityRec> = players.iter().copied().filter(|player| player.area.as_deref() == Some(area)).collect();
-    select_player(&candidates, session)
-}
-
-fn select_player<'a>(players: &[&'a EntityRec], session: &Session) -> Option<&'a EntityRec> {
-    if players.len() == 1 {
-        return players.first().copied();
-    }
-    let preferred: Vec<&EntityRec> =
-        players.iter().copied().filter(|player| player.tags.iter().any(|tag| compact(tag) == "preferred")).collect();
-    if preferred.len() == 1 {
-        return preferred.first().copied();
-    }
-    if let Some(entity) = session.last_entities().find_map(|id| players.iter().copied().find(|player| player.entity_id == id)) {
-        return Some(entity);
-    }
-    let mass: Vec<&EntityRec> = players.iter().copied().filter(|player| is_music_assistant_player(player)).collect();
-    (mass.len() == 1).then(|| mass[0])
 }

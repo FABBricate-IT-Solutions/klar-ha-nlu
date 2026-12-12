@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL must be http(s) without userinfo."
+      "invalid_url": "URL must be http(s) without userinfo.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU is already set up"
+      "already_configured": "Klar NLU is already set up",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -114,6 +116,14 @@
     "engine_down": {
       "title": "Klar engine stopped",
       "description": "The bundled Klar process is not running. Reload Klar NLU from Settings → Devices & Services."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Denne integrasjonen snakker med Assist. En egen motor tolker tale: Klar NLU-appen, denne medfølgende prosessen eller Docker. På Home Assistant OS, installer også appen og velg Bruk Klar NLU-appen. Uten app, start den medfølgende motoren. Ikke kjør begge.",
+        "description": "Denne integrasjonen snakker med Assist. En egen motor tolker tale: Klar NLU-appen, denne medfølgende prosessen eller Docker. På Home Assistant OS, installer også appen og velg Bruk Klar NLU-appen. Uten app, start den medfølgende motoren. Ikke kjør begge. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Utgivelseskanal",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL må være http(s) uten brukernavn."
+      "invalid_url": "URL må være http(s) uten brukernavn.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU er allerede satt opp"
+      "already_configured": "Klar NLU er allerede satt opp",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar-motor stoppet",
       "description": "Den medfølgende Klar-prosessen kjører ikke. Last Klar NLU på nytt under Innstillinger → Enheter og tjenester."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

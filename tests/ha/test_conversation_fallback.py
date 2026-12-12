@@ -51,9 +51,10 @@ class ConversationFallbackTests(unittest.TestCase):
         src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(
             encoding="utf-8"
         )
-        start = src.index("executed = await execute_plan")
+        start = src.index("executed = await stamp_then_execute")
         end = src.index("if self._quiet_ack()", start)
         block = src[start:end]
+        self.assertIn("execute_plan=execute_plan", block)
         self.assertIn("calendar_query_only(plan)", block)
         self.assertIn("self._calendar_llm()", block)
         self.assertIn('executed.get("outcome") != "error"', block)
@@ -65,15 +66,19 @@ class ConversationFallbackTests(unittest.TestCase):
         self.assertIn("_was_published(fallback)", block)
         self.assertIn('"llm"', block)
 
-    def test_home_execute_skips_sentence_triggers(self) -> None:
+    def test_sentence_triggers_before_klar_then_default_agent(self) -> None:
+        # H-24 / 6.1: triggers → Klar → on reject default agent → LLM.
+        # Former expectation (parse before triggers; triggers only when unreachable)
+        # encoded the dead-end bug.
         src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(
             encoding="utf-8"
         )
         start = src.index("async def _async_handle_message")
         end = src.index("if payload.get(\"briefing\"):", start)
         block = src[start:end]
-        self.assertLess(block.index("await self._parse("), block.index("_sentence_triggers"))
-        self.assertIn('if payload.get("unreachable"):', block)
+        self.assertLess(block.index("_sentence_triggers"), block.index("await self._parse("))
+        self.assertIn("async_delegate_default_agent", block)
+        self.assertIn("continues_after_reject", src)
         self.assertNotIn('if decision_type != "execute":', block)
         self.assertIn("keep_lab_plan(", src)
         self.assertIn('decision_type != "execute"', src[src.index("if hit == \"llm\"") : src.index("if (\n            routes_general_chat(decision_type, reason)")])
@@ -84,12 +89,24 @@ class ConversationFallbackTests(unittest.TestCase):
         )
         self.assertIn("keeps_conversation(decision_type)", src)
         self.assertIn("parse_session_id(", src)
-        self.assertIn("engine_session_id", src)
         spoken = src[src.index("if self._quiet_ack()") : src.index("async def _after_fallback")]
         self.assertIn(', False, "chime"', spoken)
         self.assertNotIn(', True, "execute"', src)
         self.assertNotIn("HassVacuumReturnToBase", src[src.index("if decision_type == \"execute\"") : src.index("if self._quiet_ack()")])
 
+
+    def test_llm_answers_close_the_satellite_mic(self) -> None:
+        src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(
+            encoding="utf-8"
+        )
+        speech_result = src[src.index("def _speech_result") : src.index("class KlarConversationEntity")]
+        self.assertIn("continue_conversation=open_mic", speech_result)
+        self.assertNotIn("continue_conversation=True", src)
+        fallback = src[src.index("async def _fallback") : src.index("def _preferred_area")]
+        self.assertIn('self._open_mic(user_input, True, "chat")', fallback)
+        spoken = src[src.index("async def _spoken") : src.index("async def _sourced_answer")]
+        self.assertIn("self._open_mic(user_input, continue_conversation, decision)", spoken)
+        self.assertEqual(src.count("continue_after_reply("), 1)
 
 if __name__ == "__main__":
     unittest.main()

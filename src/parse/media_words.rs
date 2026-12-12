@@ -1,7 +1,9 @@
+use crate::home::roles::is_music_assistant_player;
 use crate::lang::catalog;
 use crate::lang::VerbKind;
-use crate::parse::normalize::{compact, fold_umlaut};
+use crate::parse::normalize::{compact, fold_umlaut, umlaut_eq};
 use crate::parse::resolve::Resolved;
+use crate::session::Session;
 use crate::types::{EntityRec, HomeGraph};
 
 const SKIP_MEDIA: &[&str] = &[
@@ -131,7 +133,7 @@ pub(super) fn has_phrase(tokens: &[String], phrase: &[&str]) -> bool {
 }
 
 fn is_question(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     any(tokens, &["was", "wie", "ist", "sind", "what", "whats", "is", "are", "how"])
         || tokens.iter().any(|token| matches!(cat.verb(token), Some(VerbKind::Query)))
         || cat.any(tokens, cat.question_words())
@@ -189,5 +191,61 @@ fn identity_has_key(player: &EntityRec, keys: &[String]) -> bool {
         .iter()
         .flat_map(|part| part.split(|c: char| !c.is_ascii_alphanumeric()))
         .map(compact)
-        .any(|token| !token.is_empty() && keys.iter().any(|key| token == *key))
+        .any(|token| !token.is_empty() && keys.contains(&token))
+}
+
+pub(super) fn strip_area_query(query: String, home: &HomeGraph) -> String {
+    let folded = compact(&query);
+    if folded.is_empty() {
+        return String::new();
+    }
+    let area_only = home.areas.iter().any(|area| {
+        compact(&area.area_id) == folded
+            || compact(&area.name) == folded
+            || umlaut_eq(&folded, &compact(&area.area_id))
+            || umlaut_eq(&folded, &compact(&area.name))
+            || area.aliases.iter().any(|alias| compact(alias) == folded || umlaut_eq(&folded, &compact(alias)))
+    });
+    if area_only {
+        String::new()
+    } else {
+        query
+    }
+}
+
+pub(super) fn area_from_tokens(tokens: &[String], home: &HomeGraph) -> Option<String> {
+    home.areas.iter().find_map(|area| {
+        tokens
+            .iter()
+            .any(|token| {
+                let folded = compact(token);
+                folded == compact(&area.area_id)
+                    || folded == compact(&area.name)
+                    || umlaut_eq(&folded, &compact(&area.area_id))
+                    || umlaut_eq(&folded, &compact(&area.name))
+                    || area.aliases.iter().any(|alias| folded == compact(alias) || umlaut_eq(&folded, &compact(alias)))
+            })
+            .then(|| area.area_id.clone())
+    })
+}
+
+pub(super) fn select_area_player<'a>(players: &[&'a EntityRec], area: &str, session: &Session) -> Option<&'a EntityRec> {
+    let candidates: Vec<&EntityRec> = players.iter().copied().filter(|player| player.area.as_deref() == Some(area)).collect();
+    select_player(&candidates, session)
+}
+
+pub(super) fn select_player<'a>(players: &[&'a EntityRec], session: &Session) -> Option<&'a EntityRec> {
+    if players.len() == 1 {
+        return players.first().copied();
+    }
+    let preferred: Vec<&EntityRec> =
+        players.iter().copied().filter(|player| player.tags.iter().any(|tag| compact(tag) == "preferred")).collect();
+    if preferred.len() == 1 {
+        return preferred.first().copied();
+    }
+    if let Some(entity) = session.last_entities().find_map(|id| players.iter().copied().find(|player| player.entity_id == id)) {
+        return Some(entity);
+    }
+    let mass: Vec<&EntityRec> = players.iter().copied().filter(|player| is_music_assistant_player(player)).collect();
+    (mass.len() == 1).then(|| mass[0])
 }

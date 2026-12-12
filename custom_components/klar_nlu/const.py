@@ -1,28 +1,48 @@
 from urllib.parse import urlparse
+from uuid import uuid4
 
 from .languages import LANGUAGE_VARIANTS, SUPPORTED_LANGUAGES
 
 DOMAIN = "klar_nlu"
-FOLLOWUP_SESSION = "klar-followup"
+_SESSION_ID_CAP = 128
+# Per config entry: the conversation that spoke last, the one that acted last, and
+# the conversations that service calls address (keyed by the call's context id).
+LAST_SESSION = "last_session"
+LAST_EXECUTE_SESSION = "last_execute_session"
+SERVICE_TURNS = "service_turns"
 
 
-def engine_session_id(device_id: object = None, satellite_id: object = None) -> str:
+def _id_text(value: object) -> str:
+    return str(value or "").strip()
+
+
+def engine_session_id(device_id: object = None, satellite_id: object = None) -> str | None:
+    """One engine session per voice device. None when the turn names no device."""
     for candidate in (satellite_id, device_id):
-        text = str(candidate or "").strip()
+        text = _id_text(candidate)
         if text:
-            return f"dev:{text}"[:128]
-    return FOLLOWUP_SESSION
+            return f"dev:{text}"[:_SESSION_ID_CAP]
+    return None
 
 
 def parse_session_id(
     assist_id: object = None,
     device_id: object = None,
     satellite_id: object = None,
+    chat_id: object = None,
 ) -> str:
-    text = str(assist_id or "").strip()
-    if text:
-        return text[:128]
-    return engine_session_id(device_id, satellite_id)
+    """The engine session for one turn. Never an id that two callers share by default.
+
+    ``assist_id`` is what the caller sent, ``chat_id`` the chat session Home Assistant
+    opened for the turn. A caller that continues a conversation stays in that chat
+    session. A voice device that sent no id keeps one session per device. Everyone else
+    gets the chat session Home Assistant just created, which no other client knows.
+    """
+    supplied = _id_text(assist_id)
+    chat = _id_text(chat_id)
+    if supplied:
+        return (chat or supplied)[:_SESSION_ID_CAP]
+    return engine_session_id(device_id, satellite_id) or chat[:_SESSION_ID_CAP] or f"turn-{uuid4().hex}"
 
 
 def keeps_conversation(decision: object) -> bool:
@@ -35,16 +55,17 @@ def is_voice_satellite(satellite_id: object = None) -> bool:
 
 
 def continue_after_reply(requested: bool, decision: object, satellite: bool, followup: bool) -> bool:
-    """Close a finished satellite reply so a shared mic does not hear its own speech.
+    """Close the mic after a finished reply.
 
-    Clarify and confirm stay open. Text with no satellite id keeps ``requested``.
-    ``followup`` is the operator setting that re-opens chat on a satellite.
+    Companion Assist has no satellite id and was left listening, so the next
+    request waited until the mic closed. Clarify and confirm stay open.
+    ``followup`` re-opens chat only on a satellite.
     """
     if str(decision or "") in {"clarify", "confirm"}:
         return True
-    if satellite and not followup:
-        return False
-    return bool(requested)
+    if satellite and followup:
+        return bool(requested)
+    return False
 
 
 DEFAULT_URL = "http://127.0.0.1:10520"
@@ -70,7 +91,7 @@ CONF_TOKEN = "token"
 CONF_CHANNEL = "channel"
 CONF_PRODUCT_IN_ENGINE = "product_in_engine"
 TOKEN_HEADER = "x-klar-token"
-ENGINE_VERSION = "2026.10.2"
+ENGINE_VERSION = "2026.11.3"
 DEFAULT_ASSIST_FILTER = True
 DEFAULT_PERSONALITY = "default"
 DEFAULT_REFINE_PROMPT = ""
@@ -320,10 +341,13 @@ def channel_for_addon_slug(slug: object) -> str:
 def pick_staging_release(releases: object) -> dict | None:
     if not isinstance(releases, list):
         return None
+    candidates = []
     for item in releases:
         if not isinstance(item, dict) or not item.get("prerelease"):
             continue
-        tag = str(item.get("tag_name") or "")
-        if "-staging." in tag:
-            return item
-    return None
+        if "-staging." not in str(item.get("tag_name") or ""):
+            continue
+        candidates.append(item)
+    if not candidates:
+        return None
+    return max(candidates, key=lambda item: str(item.get("created_at") or item.get("published_at") or ""))

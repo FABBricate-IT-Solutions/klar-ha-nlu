@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "此整合同 Assist 對話。語音由 Klar NLU 應用、內建程序或 Docker 解析。喺 Home Assistant OS 請安裝應用並選擇使用 Klar NLU 應用；否則啟動內建引擎。唔好兩個一齊開。",
+        "description": "此整合同 Assist 對話。語音由 Klar NLU 應用、內建程序或 Docker 解析。喺 Home Assistant OS 請安裝應用並選擇使用 Klar NLU 應用；否則啟動內建引擎。唔好兩個一齊開。 {apps}",
         "data": {
           "mode": "引擎",
           "channel": "發行通道",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "網址必須係 http(s)，唔好帶用戶名。"
+      "invalid_url": "網址必須係 http(s)，唔好帶用戶名。",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU 已經設定"
+      "already_configured": "Klar NLU 已經設定",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar 引擎已停止",
       "description": "內建 Klar 程序未運行。請喺設定 → 裝置與服務重新載入 Klar NLU。"
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

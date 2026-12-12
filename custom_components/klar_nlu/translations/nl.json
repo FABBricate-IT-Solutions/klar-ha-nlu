@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Deze integratie praat met Assist. Een aparte engine herkent spraak: de Klar NLU-app, dit meegeleverde proces of Docker. Op Home Assistant OS ook de app installeren en Klar NLU-app gebruiken kiezen. Zonder app de meegeleverde engine starten. Niet allebei. Het releasekanaal kun je later wijzigen.",
+        "description": "Deze integratie praat met Assist. Een aparte engine herkent spraak: de Klar NLU-app, dit meegeleverde proces of Docker. Op Home Assistant OS ook de app installeren en Klar NLU-app gebruiken kiezen. Zonder app de meegeleverde engine starten. Niet allebei. Het releasekanaal kun je later wijzigen. {apps}",
         "data": {
           "mode": "Engine",
           "channel": "Releasekanaal",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL moet http(s) zijn, zonder gebruikersnaam."
+      "invalid_url": "URL moet http(s) zijn, zonder gebruikersnaam.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU is al ingesteld"
+      "already_configured": "Klar NLU is al ingesteld",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar-engine gestopt",
       "description": "Het meegeleverde Klar-proces draait niet. Herlaad Klar NLU via Instellingen → Apparaten en diensten."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

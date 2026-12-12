@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "இந்த ஒருங்கிணைப்பு Assist உடன் பேசுகிறது. தனி இயந்திரம் பேச்சைப் பகுக்கிறது: Klar NLU செயலி, தொகுப்பு செயல், அல்லது Docker. Home Assistant OS இல் செயலியையும் நிறுவி Klar NLU செயலியைப் பயன்படுத்து என்பதைத் தேர்ந்தெடுக்கவும். செயலி இல்லையெனில் தொகுப்பு இயந்திரத்தைத் தொடங்கவும். இரண்டையும் ஒன்றாக இயக்க வேண்டாம்.",
+        "description": "இந்த ஒருங்கிணைப்பு Assist உடன் பேசுகிறது. தனி இயந்திரம் பேச்சைப் பகுக்கிறது: Klar NLU செயலி, தொகுப்பு செயல், அல்லது Docker. Home Assistant OS இல் செயலியையும் நிறுவி Klar NLU செயலியைப் பயன்படுத்து என்பதைத் தேர்ந்தெடுக்கவும். செயலி இல்லையெனில் தொகுப்பு இயந்திரத்தைத் தொடங்கவும். இரண்டையும் ஒன்றாக இயக்க வேண்டாம். {apps}",
         "data": {
           "mode": "இயந்திரம்",
           "channel": "வெளியீட்டு சேனல்",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL http(s) ஆக இருக்க வேண்டும், பயனர் பெயர் இல்லாமல்."
+      "invalid_url": "URL http(s) ஆக இருக்க வேண்டும், பயனர் பெயர் இல்லாமல்.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU ஏற்கனவே அமைக்கப்பட்டுள்ளது"
+      "already_configured": "Klar NLU ஏற்கனவே அமைக்கப்பட்டுள்ளது",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar இயந்திரம் நின்றது",
       "description": "தொகுப்பு Klar செயல் இயங்கவில்லை. அமைப்புகள் → சாதனங்கள் மற்றும் சேவைகளில் Klar NLU ஐ மீண்டும் ஏற்றவும்."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

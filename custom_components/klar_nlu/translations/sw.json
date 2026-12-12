@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Muunganisho huu unazungumza na Assist. Injini tofauti huchambua usemi: programu ya Klar NLU, mchakato uliojumuishwa au Docker. Kwenye Home Assistant OS sakinisha pia programu kisha chagua Tumia programu ya Klar NLU. Bila programu anzisha injini iliyojumuishwa. Usiendeshe zote mbili.",
+        "description": "Muunganisho huu unazungumza na Assist. Injini tofauti huchambua usemi: programu ya Klar NLU, mchakato uliojumuishwa au Docker. Kwenye Home Assistant OS sakinisha pia programu kisha chagua Tumia programu ya Klar NLU. Bila programu anzisha injini iliyojumuishwa. Usiendeshe zote mbili. {apps}",
         "data": {
           "mode": "Injini",
           "channel": "Kituo cha toleo",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL lazima iwe http(s) bila jina la mtumiaji."
+      "invalid_url": "URL lazima iwe http(s) bila jina la mtumiaji.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU tayari imewekwa"
+      "already_configured": "Klar NLU tayari imewekwa",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Injini ya Klar imesimama",
       "description": "Mchakato wa Klar uliojumuishwa hauendi. Pakia tena Klar NLU katika Mipangilio → Vifaa na huduma."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

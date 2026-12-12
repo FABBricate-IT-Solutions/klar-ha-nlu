@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Ši integracija kalba su Assist. Atskiras variklis analizuoja kalbą: Klar NLU programa, pridedamas procesas arba Docker. Home Assistant OS įdiekite ir programą, tada rinkitės Naudoti Klar NLU programą. Be programos paleiskite pridedamą variklį. Nenaudokite abiejų.",
+        "description": "Ši integracija kalba su Assist. Atskiras variklis analizuoja kalbą: Klar NLU programa, pridedamas procesas arba Docker. Home Assistant OS įdiekite ir programą, tada rinkitės Naudoti Klar NLU programą. Be programos paleiskite pridedamą variklį. Nenaudokite abiejų. {apps}",
         "data": {
           "mode": "Variklis",
           "channel": "Leidimo kanalas",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL turi būti http(s) be naudotojo vardo."
+      "invalid_url": "URL turi būti http(s) be naudotojo vardo.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU jau sukonfigūruotas"
+      "already_configured": "Klar NLU jau sukonfigūruotas",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar variklis sustojo",
       "description": "Pridedamas Klar procesas neveikia. Įkelkite Klar NLU iš naujo: Nuostatos → Įrenginiai ir paslaugos."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

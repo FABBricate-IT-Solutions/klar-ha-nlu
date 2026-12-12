@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { AreaTrend, Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
 import { Empty, Kpi } from "../components/common";
 import { Snackbar } from "../components/Snackbar";
+
+const ResultMetricsCard = lazy(async () => {
+  const mod = await import("../components/ResultMetricsCard");
+  return { default: mod.ResultMetricsCard };
+});
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,19 +70,25 @@ function applyKey(rows: ApplyRow[]): string {
 }
 
 function resolveLast(passed: ConversationTurn | null | undefined, turns: ConversationTurn[]): ConversationTurn | null {
-  if (passed !== undefined) return passed;
-  return turns.at(-1) ?? null;
+  const fromTurns = turns.at(-1) ?? null;
+  // Prefer the freshest of the parent prop and a local refresh (U-11).
+  if (passed === undefined) return fromTurns;
+  if (!passed) return fromTurns;
+  if (!fromTurns) return passed;
+  return (fromTurns.ts_ms || 0) >= (passed.ts_ms || 0) ? fromTurns : passed;
 }
 
 export function DashboardPage({
   data,
   t,
+  locale,
   dismissed,
   onReplay,
   onApply,
   onOpenCalibrate,
   canApply,
   lastTurn,
+  journalTurns,
   onTeach,
   parseLanguage,
 }: {
@@ -91,9 +102,12 @@ export function DashboardPage({
   onOpenCalibrate: () => void;
   canApply: boolean;
   lastTurn?: ConversationTurn | null;
+  /** Live journal from App when available (6.7). */
+  journalTurns?: ConversationTurn[];
   onTeach?: (text: string) => void;
 }) {
-  const [turns, setTurns] = useState<ConversationTurn[]>([]);
+  const [localTurns, setLocalTurns] = useState<ConversationTurn[]>([]);
+  const turns = journalTurns ?? localTurns;
   const [busy, setBusy] = useState(false);
   const [overlay, setOverlay] = useState<DashboardData | null>(null);
   const [applyRows, setApplyRows] = useState<ApplyRow[]>([]);
@@ -101,13 +115,39 @@ export function DashboardPage({
   const [applyBusy, setApplyBusy] = useState(false);
   const [hiddenApply, setHiddenApply] = useState("");
   const [whyOpen, setWhyOpen] = useState(false);
+  const [undoSpeech, setUndoSpeech] = useState("");
   const view = overlay ?? data;
   useEffect(() => {
     setOverlay(null);
   }, [data]);
   useEffect(() => {
-    api.conversations().then((rows) => setTurns(Array.isArray(rows) ? rows : [])).catch(() => undefined);
-  }, [view.traffic.total]);
+    // Parent App owns the live journal; only poll when embedded without it.
+    if (journalTurns) return;
+    let alive = true;
+    const load = () => {
+      api.conversations()
+        .then((rows) => {
+          if (alive) setLocalTurns(Array.isArray(rows) ? rows : []);
+        })
+        .catch(() => undefined);
+      api.lastTurn()
+        .then((row) => {
+          if (!alive || !row) return;
+          setLocalTurns((prev) => {
+            const list = Array.isArray(prev) ? prev : [];
+            if (list.some((item) => item.ts_ms === row.ts_ms && item.conversation_id === row.conversation_id)) return list;
+            return [...list, row];
+          });
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const timer = window.setInterval(load, 15_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [view.traffic.total, journalTurns]);
   useEffect(() => {
     let cancelled = false;
     api.ui().then((next) => {
@@ -133,9 +173,17 @@ export function DashboardPage({
   const undoLast = async () => {
     setBusy(true);
     try {
-      await api.parse(t.tryUndo, parseLanguage || "");
-      const next = await api.conversations();
-      setTurns(next);
+      const language = parseLanguage || locale || "en";
+      const out = await api.parse(t.tryUndo, language, last?.conversation_id || undefined);
+      if (!journalTurns) {
+        const next = await api.conversations();
+        setLocalTurns(Array.isArray(next) ? next : []);
+      }
+      // Surface the engine reply so "nothing to undo" is visible (U-10).
+      if (out.speech) setApplyNotice(null);
+      setUndoSpeech(out.speech || "");
+    } catch (err) {
+      setUndoSpeech(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -188,6 +236,7 @@ export function DashboardPage({
               <Button variant="outline" type="button" onClick={() => void undoLast()} disabled={busy}>{t.undoLastCommand}</Button>
             </div>
           </CardHeader>
+          {undoSpeech ? <CardContent><p className="muted" role="status">{undoSpeech}</p></CardContent> : null}
         </Card>
       )}
 
@@ -313,6 +362,9 @@ export function DashboardPage({
             </CardContent>
           </Card>
         </section>
+      <Suspense fallback={null}>
+        <ResultMetricsCard results={view.results} t={t} />
+      </Suspense>
       <Card className="mb-4 overflow-visible">
         <CardHeader>
           <CardTitle>{t.llmCalls}</CardTitle>

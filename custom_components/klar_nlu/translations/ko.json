@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "이 통합은 Assist와 대화합니다. 음성은 Klar NLU 앱, 번들 프로세스 또는 Docker가 분석합니다. Home Assistant OS에서는 앱을 설치하고 Klar NLU 앱 사용을 고르세요. 앱이 없으면 번들 엔진을 시작하세요. 둘 다 실행하지 마세요.",
+        "description": "이 통합은 Assist와 대화합니다. 음성은 Klar NLU 앱, 번들 프로세스 또는 Docker가 분석합니다. Home Assistant OS에서는 앱을 설치하고 Klar NLU 앱 사용을 고르세요. 앱이 없으면 번들 엔진을 시작하세요. 둘 다 실행하지 마세요. {apps}",
         "data": {
           "mode": "엔진",
           "channel": "릴리스 채널",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL은 사용자 정보 없는 http(s)여야 합니다."
+      "invalid_url": "URL은 사용자 정보 없는 http(s)여야 합니다.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU가 이미 설정되어 있습니다"
+      "already_configured": "Klar NLU가 이미 설정되어 있습니다",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar 엔진 중지됨",
       "description": "번들 Klar 프로세스가 실행되지 않습니다. 설정 → 기기 및 서비스에서 Klar NLU를 다시 로드하세요."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

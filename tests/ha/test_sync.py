@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import importlib.util
-import json
 import sys
 import types
 import unittest
@@ -37,6 +36,10 @@ def _load_sync() -> types.ModuleType:
     helpers = _module("homeassistant.helpers")
     aiohttp_client = types.ModuleType("homeassistant.helpers.aiohttp_client")
     aiohttp_client.async_get_clientsession = lambda _hass: None
+    issue_registry = types.ModuleType("homeassistant.helpers.issue_registry")
+    issue_registry.IssueSeverity = SimpleNamespace(WARNING="warning", ERROR="error")
+    issue_registry.async_create_issue = lambda *args, **kwargs: None
+    issue_registry.async_delete_issue = lambda *args, **kwargs: None
     area_registry = types.ModuleType("homeassistant.helpers.area_registry")
     device_registry = types.ModuleType("homeassistant.helpers.device_registry")
     entity_registry = types.ModuleType("homeassistant.helpers.entity_registry")
@@ -55,6 +58,7 @@ def _load_sync() -> types.ModuleType:
         "homeassistant.core": core,
         "homeassistant.helpers": helpers,
         "homeassistant.helpers.aiohttp_client": aiohttp_client,
+        "homeassistant.helpers.issue_registry": issue_registry,
         "homeassistant.helpers.area_registry": area_registry,
         "homeassistant.helpers.device_registry": device_registry,
         "homeassistant.helpers.entity_registry": entity_registry,
@@ -182,7 +186,35 @@ class SyncTests(unittest.TestCase):
         snapshot = sync.HomeGraphSync(hass, entry, "http://127.0.0.1:10520", None).build_snapshot()
         self.assertEqual(snapshot["assist"], [])
 
-    def test_large_snapshot_keeps_every_enabled_entity_regardless_of_exposure_or_domain(self) -> None:
+    def test_snapshot_carries_the_device_class_where_one_is_set(self) -> None:
+        def cover(entity_id: str, **classes: str | None) -> SimpleNamespace:
+            return SimpleNamespace(
+                entity_id=entity_id, name=entity_id, original_name=None, has_entity_name=False, area_id=None,
+                device_id=None, platform=None, aliases=[], labels=[], disabled_by=None, **classes,
+            )
+
+        entities = [
+            cover("cover.by_integration", device_class=None, original_device_class="garage"),
+            cover("cover.by_user", device_class="gate", original_device_class="shutter"),
+            cover("cover.unset", device_class=None, original_device_class=None),
+            cover("cover.old_registry"),
+        ]
+        sync.entity_registry.async_get = lambda _hass: SimpleNamespace(entities=_Map(*entities))
+        sync.device_registry.async_get = lambda _hass: SimpleNamespace(devices=_Map())
+        sync.area_registry.async_get = lambda _hass: SimpleNamespace(areas=_Map())
+        sync.floor_registry.async_get = lambda _hass: SimpleNamespace(floors=_Map())
+        sync.label_registry.async_get = lambda _hass: SimpleNamespace(labels=_Map())
+        entry = SimpleNamespace(options={}, data={})
+        snapshot = sync.HomeGraphSync(SimpleNamespace(), entry, "http://127.0.0.1:10520", None).build_snapshot()
+        classes = {entity["entity_id"]: entity.get("device_class") for entity in snapshot["entities"]}
+        self.assertEqual(classes["cover.by_integration"], "garage")
+        self.assertEqual(classes["cover.by_user"], "gate")
+        # No class, no key: the snapshot stays as it was for every other entity.
+        self.assertNotIn("device_class", next(e for e in snapshot["entities"] if e["entity_id"] == "cover.unset"))
+        self.assertNotIn("device_class", next(e for e in snapshot["entities"] if e["entity_id"] == "cover.old_registry"))
+
+    def test_large_snapshot_filters_domains_then_caps(self) -> None:
+        # R-10: sync keeps Assist + engine domains, then caps — sensors/automations drop out.
         count = 2216
         domains = ["light", "sensor", "automation", "button", "binary_sensor", "update", "person"]
         entities = [SimpleNamespace(
@@ -206,8 +238,11 @@ class SyncTests(unittest.TestCase):
         with patch.object(sync, "_exposed", side_effect=lambda _, entity_id: entity_id == entities[0].entity_id):
             snapshot = sync.HomeGraphSync(SimpleNamespace(), SimpleNamespace(options={"assist_filter": True}, data={}),
                 "http://127.0.0.1:10520", None).build_snapshot()
-        self.assertGreater(len(json.dumps(snapshot["entities"]).encode("utf-8")), 538_682)
-        self.assertEqual([row["entity_id"] for row in snapshot["entities"]], [entity.entity_id for entity in entities])
+        kept_ids = {row["entity_id"] for row in snapshot["entities"]}
+        self.assertTrue(all(entity_id.startswith("light.") for entity_id in kept_ids))
+        self.assertIn(entities[0].entity_id, kept_ids)
+        self.assertNotIn("sensor.fixture_1", kept_ids)
+        self.assertLessEqual(len(snapshot["entities"]), sync._ENTITY_CAP)
         self.assertEqual(snapshot["assist"], [entities[0].entity_id])
         self.assertEqual(len(snapshot["devices"]), 300)
         self.assertEqual(len(snapshot["areas"]), 24)
@@ -263,6 +298,61 @@ class SyncTests(unittest.TestCase):
         self.assertIn("return False", src)
         self.assertIn("async_create_background_task", src)
         self.assertIn("self._loop()", src)
+
+    def test_r10_alias_chars_and_entity_filter_match_engine(self) -> None:
+        sync = _load_sync()
+        self.assertEqual(sync._ALIAS_CHARS, 128)
+        self.assertEqual(sync._ENTITY_CAP, 4096)
+        self.assertIn("light", sync._KEEP_DOMAINS)
+        long_alias = "y" * (sync._ALIAS_CHARS + 40)
+        clipped = sync._aliases([long_alias, "ok"])
+        self.assertEqual(len(clipped[0]), sync._ALIAS_CHARS)
+        self.assertIn("ok", clipped)
+
+    def test_r10_keeps_conversation_agent_when_capping(self) -> None:
+        # Assist agents are not "exposed" and sit outside _KEEP_DOMAINS — still push them.
+        lights = [
+            SimpleNamespace(
+                entity_id=f"light.lamp_{index}",
+                name=f"Lamp {index}",
+                original_name=None,
+                has_entity_name=False,
+                area_id=None,
+                device_id=None,
+                platform="test",
+                aliases=[],
+                labels=[],
+                disabled_by=None,
+            )
+            for index in range(sync._ENTITY_CAP + 50)
+        ]
+        agent = SimpleNamespace(
+            entity_id="conversation.klar_nlu",
+            name="Klar",
+            original_name=None,
+            has_entity_name=False,
+            area_id=None,
+            device_id=None,
+            platform="klar_nlu",
+            aliases=[],
+            labels=[],
+            disabled_by=None,
+        )
+        sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(agent, *lights))
+        sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+        sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+        sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+        sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+        with patch.object(sync, "_exposed", return_value=False):
+            snapshot = sync.HomeGraphSync(
+                SimpleNamespace(),
+                SimpleNamespace(options={"assist_filter": True}, data={}),
+                "http://127.0.0.1:10520",
+                None,
+            ).build_snapshot()
+        kept = {row["entity_id"] for row in snapshot["entities"]}
+        self.assertIn("conversation.klar_nlu", kept)
+        self.assertLessEqual(len(snapshot["entities"]), sync._ENTITY_CAP)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ use crate::parse::action::Action;
 use crate::parse::clause::{finish_intents, Clause};
 use crate::parse::resolve::unique_in_area;
 use crate::parse::slots::{fill_intent, ClauseOut};
-use crate::session::Session;
+use crate::session::{LastTurn, Session};
 use crate::types::{HomeGraph, Intent};
 
 pub(crate) fn session_climate_cover(ctx: &Clause) -> Option<ClauseOut> {
@@ -45,11 +45,25 @@ pub(crate) fn session_areas(ctx: &Clause) -> Option<ClauseOut> {
                     .domain
                     .filter(|d| matches!(*d, "media_player" | "fan") || (*d == "climate" && !matches!(ctx.action, Action::GetState)))
                     .and_then(|d| unique_in_area(ctx.home, &area, d, ctx.tokens));
-                fill_intent(ctx.action, ctx.tokens, ctx.number, id.as_deref(), Some(&area), ctx.domain)
+                let domain = ctx.domain.or_else(|| remembered_domain(ctx.session, ctx.home, &area));
+                fill_intent(ctx.action, ctx.tokens, ctx.number, id.as_deref(), Some(&area), domain)
             })
             .collect();
         finish_intents(intents, ctx)
     })
+}
+
+/// The one kind of device the last turn touched in `area`. "Turn them off" after "turn on
+/// the lights in the garage" means those lights, not everything in the garage.
+fn remembered_domain<'a>(session: &'a Session, home: &HomeGraph, area: &str) -> Option<&'a str> {
+    let turn = session.last.first()?.turn;
+    let there = |item: &&LastTurn| {
+        item.turn == turn
+            && (item.area.as_deref() == Some(area) || item.entity.as_deref().and_then(|id| entity_area(home, id)).as_deref() == Some(area))
+    };
+    let mut domains = session.last.iter().filter(there).map(|item| item.domain.as_deref());
+    let first = domains.next()??;
+    domains.all(|domain| domain == Some(first)).then_some(first)
 }
 
 pub(crate) fn replay_session_intents(
@@ -81,6 +95,7 @@ pub(crate) fn replay_session_intents(
         let id = domain
             .filter(|wanted| matches!(*wanted, "climate" | "media_player" | "fan"))
             .and_then(|wanted| unique_in_area(home, &area, wanted, tokens));
+        let domain = domain.or_else(|| remembered_domain(session, home, &area));
         intents.push(fill_intent(action, tokens, number, id.as_deref(), Some(&area), domain));
     }
     intents
@@ -90,9 +105,24 @@ fn allows_session_replay(ctx: &Clause) -> bool {
     !matches!(ctx.action, Action::GetState) || wants_status_query(ctx.tokens)
 }
 
-fn which_lights_query(tokens: &[String]) -> bool {
-    let cat = catalog();
-    wants_status_query(tokens) && (cat.any(tokens, cat.light_plural()) || crate::parse::action::has_light_noun(tokens))
+pub(crate) fn which_lights_query(tokens: &[String]) -> bool {
+    let cat = &catalog();
+    // Plural only: "which lights are on" — not OOD trivia with singular "light".
+    if !cat.any(tokens, cat.light_plural()) {
+        return false;
+    }
+    // True list asks only: which / are any / how many — not "status of the lights"
+    // or named group "Alle Lichter" (those stay entity GetState).
+    let which = tokens.iter().any(|token| matches!(token.as_str(), "which" | "welche" | "welcher" | "welches" | "welchen" | "welch"));
+    let how_many = tokens
+        .windows(2)
+        .any(|pair| (pair[0] == "how" && pair[1] == "many") || (pair[0] == "wie" && matches!(pair[1].as_str(), "viele" | "viel")));
+    let any_on = tokens.iter().any(|token| matches!(token.as_str(), "any" | "irgendwelche" | "irgendeine" | "irgendein"));
+    (which || how_many || any_on) && wants_status_query(tokens)
+}
+
+pub(crate) fn session_has_light_areas(session: &Session, home: &HomeGraph) -> bool {
+    !session_light_areas(session, home).is_empty()
 }
 
 fn session_light_areas(session: &Session, home: &HomeGraph) -> Vec<String> {
@@ -120,7 +150,7 @@ fn session_light_areas(session: &Session, home: &HomeGraph) -> Vec<String> {
 }
 
 fn wants_status_query(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     if cat.any(tokens, cat.status_words()) {
         return true;
     }
@@ -141,7 +171,7 @@ fn copula_status_context(tokens: &[String], index: usize) -> bool {
     if index == 0 {
         return true;
     }
-    let cat = catalog();
+    let cat = &catalog();
     let power = |token: &str| cat.on_words().contains(token) || cat.off_words().contains(token);
     tokens[..index].iter().any(|prev| {
         cat.is_question_word(prev)
@@ -188,10 +218,15 @@ fn entity_area(home: &HomeGraph, id: &str) -> Option<String> {
 }
 
 fn visible_domain(home: &HomeGraph, id: &str, domain: Option<&str>) -> bool {
+    // Weather (and similar read-only domains) must not become "turn it off" targets (P-14).
+    if id.starts_with("weather.") {
+        return false;
+    }
     home.entities.iter().any(|entity| {
         entity.entity_id == id
             && assist_visible(entity, home)
             && !is_infra(entity)
+            && entity.domain != "weather"
             && domain.is_none_or(|wanted| entity.domain == wanted || id.starts_with(&format!("{wanted}.")))
     })
 }

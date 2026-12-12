@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "ეს ინტეგრაცია Assist-თან საუბრობს. ცალკე ძრავა აანალიზებს მეტყველებას: Klar NLU აპი, ჩართული პროცესი ან Docker. Home Assistant OS-ზე დააყენეთ აპიც და აირჩიეთ Klar NLU აპის გამოყენება. აპის გარეშე გაუშვით ჩართული ძრავა. ორივე ერთად ნუ გაუშვებთ.",
+        "description": "ეს ინტეგრაცია Assist-თან საუბრობს. ცალკე ძრავა აანალიზებს მეტყველებას: Klar NLU აპი, ჩართული პროცესი ან Docker. Home Assistant OS-ზე დააყენეთ აპიც და აირჩიეთ Klar NLU აპის გამოყენება. აპის გარეშე გაუშვით ჩართული ძრავა. ორივე ერთად ნუ გაუშვებთ. {apps}",
         "data": {
           "mode": "ძრავა",
           "channel": "გამოშვების არხი",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL უნდა იყოს http(s) მომხმარებლის სახელის გარეშე."
+      "invalid_url": "URL უნდა იყოს http(s) მომხმარებლის სახელის გარეშე.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU უკვეა კონფიგურირებული"
+      "already_configured": "Klar NLU უკვეა კონფიგურირებული",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar ძრავა გაჩერდა",
       "description": "ჩართული Klar პროცესი არ მუშაობს. გადატვირთეთ Klar NLU პარამეტრები → მოწყობილობები და სერვისები."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

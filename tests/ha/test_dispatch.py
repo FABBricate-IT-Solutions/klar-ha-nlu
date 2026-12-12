@@ -91,10 +91,12 @@ def _load_dispatch() -> types.ModuleType:
         _load(f"{PACKAGE}.speech_status", "speech_status.py")
         _load(f"{PACKAGE}.floor_query", "floor_query.py")
         _load(f"{PACKAGE}.dispatch_result", "dispatch_result.py")
+        _load(f"{PACKAGE}.dispatch_table", "dispatch_table.py")
         _load(f"{PACKAGE}.refine", "refine.py")
         _load(f"{PACKAGE}.stream", "stream.py")
         _load(f"{PACKAGE}.engine_llm", "engine_llm.py")
         _load(f"{PACKAGE}.speech_snapshot", "speech_snapshot.py")
+        _load(f"{PACKAGE}.units", "units.py")
         _load(f"{PACKAGE}.speech_render", "speech_render.py")
         _load(f"{PACKAGE}.weather_forecast", "weather_forecast.py")
         media = _load(f"{PACKAGE}.dispatch_media", "dispatch_media.py")
@@ -593,8 +595,30 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(args.args[:2], ("climate", "set_temperature"))
         self.assertEqual(args.args[2]["entity_id"], climate.entity_id)
         self.assertEqual(args.args[2]["temperature"], 21.0)
-        self.assertEqual(args.args[2]["hvac_mode"], "heat")
+        # H-11: do not force hvac_mode heat (cool-only units, already-heating units).
+        self.assertNotIn("hvac_mode", args.args[2])
         self.assertNotIn("nicht geklappt", (spoken.speech or "").lower())
+
+    async def test_relative_temperature_step_adds_to_current_target(self) -> None:
+        climate = _State(
+            "climate.better_thermostat_wohnzimmer",
+            "heat",
+            friendly_name="Heizung Wohnzimmer",
+            temperature=21.0,
+        )
+        hass = _hass(climate)
+        spoken = await dispatch.handle_intent(
+            hass,
+            _input(),
+            _item("HassClimateSetTemperature", entity_id=climate.entity_id, temperature_step=1),
+            "de",
+            None,
+            lambda _entity_id: True,
+        )
+        self.assertTrue(spoken.ok)
+        args = hass.services.async_call.await_args
+        self.assertEqual(args.args[:2], ("climate", "set_temperature"))
+        self.assertEqual(args.args[2]["temperature"], 22.0)
 
     async def test_relative_dim_sends_brightness_step(self) -> None:
         light = _State("light.wohnzimmer", "on", friendly_name="Wohnzimmer Licht", brightness=80)

@@ -70,7 +70,7 @@ Lab is parse-only (`speech` stays empty until Assist executes). If Lab shows `Kl
 |-----------|----------------|
 | No engine LLM | Read the headlines, then the follow-up question |
 | Empty feed | Short reply, no invented stories |
-| `de-AT` / `de-CH` | Their own packs, not the `de` pack |
+| `de-AT` / `de-CH` | Regional words on top of the `de` pack |
 
 How to use it: [Home Assistant — News](home-assistant.md#news).
 
@@ -102,14 +102,16 @@ Downloads are redacted:
 
 - Conversation IDs are hashed
 - Entity and area names are pseudonymized
-- Raw utterance and speech stay out unless **support_bundle_raw_text** is on (off by default)
+- Raw utterance, speech, and tokens stay out unless **support_bundle_raw_text** is on (off by default)
 
-The conversation journal (UI **Conversations**) keeps the last 200 turns for 24 hours. Raw text follows the same flag.
+The conversation journal (UI **Conversations**) keeps the last 200 turns for 24 hours on the box and shows the heard sentence – without it replay text, "That was wrong", and the case hand-off are dead. Raw text in **downloads**, in the result metrics, and in what the trainer LLM receives still follows **support_bundle_raw_text**.
 
 ## What never leaves the house
 
-The engine is local. No cloud, no model weights, no phone-home.
+Parse and ranking stay on-device: no model weights inside `nlu::parse`, no phone-home. A default install makes zero outbound fetches.
 
-Klar’s engine LLM may rewrite a finished confirmation or handle chat. Configure it in the operator UI (Settings → LLM). **Allow Assist tools on chat** is off by default; when on, Core Assist tool names (2026.9 prefixes) are advertised after Klar parse. NLU-RAG (off by default) may send an already-matched slice and is exclusive with those HA tools in one round.
+Optional outbound paths stay off until you turn them on: Wikipedia/Wikidata (`web_lookup`) and news feeds (`news_briefing`) with `PATCH` or `POST /api/settings`, the engine LLM (refine / chat / assist) under Settings → LLM. Operator UI fonts are bundled (no Google Fonts). Under Home Assistant ingress the write token stays in memory, not `localStorage`. The local engine child process does not inherit the Supervisor environment.
+
+Klar’s engine LLM may rewrite a finished confirmation or handle chat when configured (Settings → LLM). **Allow Assist tools on chat** is off by default; when on, Core Assist tool names (2026.9 prefixes) are advertised after Klar parse. NLU-RAG (off by default) may send an already-matched slice and is exclusive with those HA tools in one round.
 
 Do not commit `KLAR_TOKEN`, `klar.token`, or unredacted bundles.

@@ -70,7 +70,7 @@ Lab ist Parse-only (`speech` bleibt leer bis Assist ausführt). Zeigt Lab `KlarG
 |------|----------------|
 | Kein Engine-LLM | Titel vorlesen, plus die Nachfrage |
 | Leerer Feed | Knappe Auskunft, keine erfundenen Meldungen |
-| `de-AT` / `de-CH` | Eigene Packs, nicht das `de`-Pack |
+| `de-AT` / `de-CH` | Regionale Wörter zusätzlich zum `de`-Pack |
 
 Bedienung: [Home Assistant — Nachrichten](home-assistant.md#nachrichten).
 
@@ -102,14 +102,16 @@ Downloads sind redigiert:
 
 - Conversation-IDs werden gehasht
 - Entity- und Area-Namen werden pseudonymisiert
-- Rohtext und Sprachausgabe bleiben draußen, solange **support_bundle_raw_text** aus ist (Standard)
+- Rohtext, Sprachausgabe und Tokens bleiben draußen, solange **support_bundle_raw_text** aus ist (Standard)
 
-Das Conversation-Journal (UI **Gespräche**) hält die letzten 200 Turns 24 Stunden. Rohtext folgt derselben Flagge.
+Das Conversation-Journal (UI **Gespräche**) hält die letzten 200 Turns 24 Stunden auf der Box und zeigt den gehörten Satz – sonst fehlen Replay-Text, „Das war falsch“ und die Fallübergabe. Rohtext in **Downloads**, in den Ergebnis-Metriken und in der Übergabe an das Trainer-LLM folgt weiterhin **support_bundle_raw_text**.
 
 ## Was das Haus nicht verlässt
 
-Die Engine ist lokal. Keine Cloud, keine Modellgewichte, kein Phone-Home.
+Parse und Ranking bleiben lokal: keine Modellgewichte in `nlu::parse`, kein Phone-Home. Standardinstallation: null ausgehende Abrufe.
 
-Das Klar-Engine-LLM darf eine fertige Bestätigung umformulieren oder Chat führen. Konfiguration in der Operator-UI (Einstellungen → LLM). **Assist-Werkzeuge beim Chat** ist standardmäßig aus; an: Core-Assist-Toolnamen (2026.9-Präfixe) nach dem Klar-Parse. NLU-RAG (standardmäßig aus) schickt nur den gematchten Ausschnitt und schließt HA-Tools in derselben Runde aus.
+Optionale ausgehende Pfade bleiben aus, bis du sie einschaltest: Wikipedia/Wikidata (`web_lookup`) und Nachrichten-Feeds (`news_briefing`) mit `PATCH` oder `POST /api/settings`, das Engine-LLM (Refine / Chat / Assist) über Einstellungen → LLM. Schriften der Operator-UI sind gebündelt (kein Google Fonts). Unter Home-Assistant-Ingress liegt das Schreib-Token nur im Speicher, nicht in `localStorage`. Der lokale Engine-Kindprozess erbt keine Supervisor-Umgebung.
+
+Das Klar-Engine-LLM darf eine fertige Bestätigung umformulieren oder Chat führen, wenn es konfiguriert ist (Einstellungen → LLM). **Assist-Werkzeuge beim Chat** ist standardmäßig aus; an: Core-Assist-Toolnamen (2026.9-Präfixe) nach dem Klar-Parse. NLU-RAG (standardmäßig aus) schickt nur den gematchten Ausschnitt und schließt HA-Tools in derselben Runde aus.
 
 `KLAR_TOKEN`, `klar.token` und unredigierte Bundles nicht committen.

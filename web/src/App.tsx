@@ -1,18 +1,21 @@
 import { FlaskConicalIcon, HomeIcon, HouseIcon, MenuIcon, MessageSquareIcon, SettingsIcon, ShieldIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { api } from "./api";
 import { Drawer } from "./components/common";
 import { KlarBrand } from "./components/KlarBrand";
 import { TrainerDock, TrainerToggle } from "./components/TrainerDock";
 import { TEACH_HEARD_KEY } from "./components/TeachFromMiss";
-import { assistParseLanguage, chromeLocale, dictionaries, isRtl } from "./i18n";
+import { RegressionUpdateDialog } from "./components/RegressionUpdateDialog";
+import { assistParseLanguage, chromeLocale, dictionaries, ensureLocale, isRtl, type Messages } from "./i18n";
+import { mergeJournalTurn } from "./lib/journalLive";
 import { ConversationsPage } from "./pages/ConversationsPage";
 import { DashboardPage } from "./pages/Dashboard";
 import { HousePage } from "./pages/HousePage";
 import { ParsePage } from "./pages/ParsePage";
 import { RulesPage } from "./pages/RulesPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { Wizard } from "./pages/Wizard";
+import { defaultSettings, defaultUi } from "./appDefaults";
 import { applyRoute, asHouseView, asRulesView, asSettingsView, asTab, hrefFor, parseHash } from "./routes";
 import type { ConversationTurn, Dashboard, Settings, Tab, Theme, UiState } from "./types";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +24,12 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "cn";
+
+/** Wizard + its locale packs stay out of the first paint (U-20). */
+const Wizard = lazy(async () => {
+  const mod = await import("./pages/Wizard");
+  return { default: mod.Wizard };
+});
 
 const tabIcons: Record<Tab, typeof HomeIcon> = {
   home: HomeIcon,
@@ -33,50 +42,8 @@ const tabIcons: Record<Tab, typeof HomeIcon> = {
 
 const railTabs: Tab[] = ["home", "conversations", "rules", "house"];
 const utilTabs: Tab[] = ["lab", "settings"];
-const defaultUi: UiState = {
-  tab: "home",
-  locale: "",
-  locale_set: false,
-  dismissed: [],
-  last_apply: [],
-  graph: {},
-  wizard_done: false,
-  house_view: "calibrate",
-  rules_view: "routines",
-  settings_view: "llm",
-  theme: "dark",
-};
-const defaultSettings: Settings = {
-  personality: "default",
-  mode: "full",
-  languages: [],
-  support_bundle: false,
-  support_bundle_raw_text: false,
-  confirm_risky_actions: true,
-  semantic_adapters: false,
-  nlu_rag: false,
-  refine_speech: false,
-  refine_bands: [],
-  calendar_llm: false,
-  quiet_ack: false,
-  satellite_followup: false,
-  allow_llm_tools: false,
-  fallback_llm: false,
-  extra_prompt: "",
-  unit_system: "metric",
-  custom_voice: "",
-  custom_voice_name: "",
-  custom_voice_seed: "",
-  news_feeds: [],
-  custom_voice_traits: {
-    warmth: 5,
-    humor: 4,
-    sarcasm: 2,
-    formality: 5,
-    verbosity: 4,
-    energy: 5,
-  },
-};
+
+type Loaded = { settings: boolean; ui: boolean; dashboard: boolean };
 
 const THEME_KEY = "klar_theme";
 
@@ -106,76 +73,143 @@ export function App() {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [journal, setJournal] = useState<ConversationTurn[] | null>(null);
+  const [journalLive, setJournalLive] = useState(false);
   const [confirmApply, setConfirmApply] = useState(false);
   const [replayText, setReplayText] = useState("");
   const [error, setError] = useState("");
   const [wizardNotice, setWizardNotice] = useState("");
   const uiLoaded = useRef(false);
+  const uiSaveGen = useRef(0);
+  const suppressUiSave = useRef(false);
+  const [loaded, setLoaded] = useState<Loaded>({ settings: false, ui: false, dashboard: false });
   const [inspectId, setInspectId] = useState("");
   const [booted, setBooted] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [trainerOpen, setTrainerOpen] = useState(false);
+  const [buildId, setBuildId] = useState("");
   const locale = chromeLocale(ui.locale);
-  const t = dictionaries[locale] || dictionaries.en;
+  const [t, setT] = useState<Messages>(() => dictionaries[locale] || dictionaries.en);
   const theme = ui.theme || "dark";
 
-  const refresh = async () => {
+  useEffect(() => {
+    let live = true;
+    void ensureLocale(locale).then((messages) => {
+      if (live) setT(messages);
+    });
+    return () => {
+      live = false;
+    };
+  }, [locale]);
+
+  const applyUi = useCallback((nextUi: UiState, keepRoute = true) => {
+    const route = keepRoute ? parseHash(window.location.hash) : null;
+    setUi(applyRoute({
+      ...defaultUi,
+      ...nextUi,
+      locale: chromeLocale(nextUi.locale),
+      locale_set: Boolean(nextUi.locale_set),
+      tab: asTab(nextUi.tab),
+      house_view: asHouseView(nextUi.house_view),
+      rules_view: asRulesView(nextUi.rules_view),
+      settings_view: asSettingsView(nextUi.settings_view),
+      theme: asTheme(readStoredTheme() || nextUi.theme),
+      wizard_done: Boolean(nextUi.wizard_done),
+    }, route || { tab: asTab(nextUi.tab) }));
+    if (route?.entity_id) setInspectId(route.entity_id);
+    uiLoaded.current = true;
+  }, []);
+
+  // Settings, UI state and dashboard load independently. Each counts as loaded only after its own
+  // GET succeeded; until then the built-in defaults are placeholders and must never be saved.
+  const refresh = useCallback(async () => {
+    const failures: unknown[] = [];
+    const take = <T,>(key: keyof Loaded, request: Promise<T>, apply: (value: T) => void) =>
+      request.then((value) => {
+        apply(value);
+        setLoaded((prev) => ({ ...prev, [key]: true }));
+      }).catch((err: unknown) => {
+        failures.push(err);
+      });
+    await Promise.all([
+      take("settings", api.settings(), (next) => setSettings({ ...defaultSettings, ...next })),
+      take("dashboard", api.dashboard(), setDashboard),
+      uiLoaded.current ? undefined : take("ui", api.ui(), (next) => applyUi(next)),
+    ]);
+    setError(failures.length ? (failures[0] instanceof Error ? failures[0].message : String(failures[0])) : "");
+  }, [applyUi]);
+
+  /** After a backup restore: take UI and settings from the engine so the next navigation does not overwrite them. */
+  const reloadAfterRestore = useCallback(async () => {
+    suppressUiSave.current = true;
     try {
-      const [nextSettings, nextDashboard] = await Promise.all([api.settings(), api.dashboard()]);
+      const [nextSettings, nextUi] = await Promise.all([api.settings(), api.ui()]);
       setSettings({ ...defaultSettings, ...nextSettings });
-      setDashboard(nextDashboard);
-      setError("");
-    } catch (err) {
-      setError(String(err));
+      setLoaded((prev) => ({ ...prev, settings: true, ui: true }));
+      applyUi(nextUi, true);
+    } catch {
+      /* restore already reported its own toast */
+    } finally {
+      window.setTimeout(() => {
+        suppressUiSave.current = false;
+      }, 500);
     }
-  };
+  }, [applyUi]);
 
   useEffect(() => {
     (async () => {
-      try {
-        const [nextSettings, nextUi, nextDashboard] = await Promise.all([
-          api.settings(),
-          api.ui(),
-          api.dashboard(),
-        ]);
-        const next = { ...defaultSettings, ...nextSettings };
-        const route = parseHash(window.location.hash);
-        setSettings(next);
-        setUi(applyRoute({
-          ...defaultUi,
-          ...nextUi,
-          locale: chromeLocale(nextUi.locale),
-          locale_set: Boolean(nextUi.locale_set),
-          tab: asTab(nextUi.tab),
-          house_view: asHouseView(nextUi.house_view),
-          rules_view: asRulesView(nextUi.rules_view),
-          settings_view: asSettingsView(nextUi.settings_view),
-          theme: asTheme(readStoredTheme() || nextUi.theme),
-          wizard_done: Boolean(nextUi.wizard_done),
-        }, route || { tab: asTab(nextUi.tab) }));
-        if (route?.entity_id) setInspectId(route.entity_id);
-        setDashboard(nextDashboard);
+      await refresh();
+      api.health().then((health) => {
+        const sha = (health.sha || "dev").slice(0, 7);
+        setBuildId(`${health.version} · ${sha}`);
+      }).catch(() => undefined);
+      if (uiLoaded.current) {
         api.conversations().then(setJournal).catch(() => undefined);
-        uiLoaded.current = true;
-        setBooted(true);
-      } catch (err) {
-        setError(String(err));
+      } else {
         const route = parseHash(window.location.hash);
         if (route) setUi((prev) => applyRoute(prev, route));
-        setBooted(true);
       }
+      setBooted(true);
     })();
-  }, []);
+  }, [refresh]);
+
+  // Home refreshes on a timer; journal turns arrive live over SSE (6.7 / U-29).
+  useEffect(() => {
+    if (!booted) return;
+    const tick = () => {
+      api.dashboard().then(setDashboard).catch(() => undefined);
+    };
+    const timer = window.setInterval(tick, 15_000);
+    const ctrl = new AbortController();
+    api.journalLive((event) => {
+      setJournalLive(true);
+      setJournal((prev) => mergeJournalTurn(Array.isArray(prev) ? prev : [], event.turn));
+    }, ctrl.signal).catch(() => {
+      setJournalLive(false);
+    });
+    return () => {
+      window.clearInterval(timer);
+      ctrl.abort();
+    };
+  }, [booted]);
 
   useEffect(() => {
-    if (!uiLoaded.current) return;
-    const timer = window.setTimeout(() => api.saveUi({
-      ...ui,
-      locale: ui.locale_set ? locale : "",
-      locale_set: Boolean(ui.locale_set),
-    }).catch(() => undefined), 350);
+    if (!uiLoaded.current || suppressUiSave.current) return;
+    const gen = ++uiSaveGen.current;
+    const timer = window.setTimeout(() => {
+      api.saveUi({
+        ...ui,
+        locale: ui.locale_set ? locale : "",
+        locale_set: Boolean(ui.locale_set),
+      }).then(() => {
+        // A newer tab navigation already scheduled another save; ignore this one's result.
+        if (gen !== uiSaveGen.current) return;
+      }).catch(() => {
+        if (gen !== uiSaveGen.current) return;
+        toast.error(t.uiSaveFail);
+      });
+    }, 350);
     return () => window.clearTimeout(timer);
-  }, [ui, locale]);
+  }, [ui, locale, t.uiSaveFail]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -184,12 +218,14 @@ export function App() {
     document.documentElement.classList.toggle("dark", theme !== "light");
   }, [locale, theme]);
 
+  // After the start the address always names the open view, also when the UI state did not load:
+  // a later reload (token applied) then reopens the view the operator is on.
   useEffect(() => {
-    if (!uiLoaded.current) return;
+    if (!booted) return;
     const next = hrefFor(ui.tab, ui, ui.tab === "house" ? (inspectId || undefined) : undefined);
     if (window.location.hash === next) return;
     history.replaceState(null, "", `${window.location.pathname}${window.location.search}${next}`);
-  }, [ui.tab, ui.house_view, ui.rules_view, ui.settings_view, inspectId]);
+  }, [booted, ui.tab, ui.house_view, ui.rules_view, ui.settings_view, inspectId]);
 
   useEffect(() => {
     const onHash = () => {
@@ -225,10 +261,19 @@ export function App() {
     };
     window.addEventListener("klar-lotse-applied", onLotse);
     return () => window.removeEventListener("klar-lotse-applied", onLotse);
-  }, []);
+  }, [refresh]);
 
+  // Only real room moves (same filter the engine apply route uses) — U-12.
   const applyCandidates = useMemo(
-    () => dashboard?.assignment.filter((row) => (row.suggested_area?.score || 0) >= 3 && row.confidence !== "high" && !ui.dismissed.includes(row.entity_id)) || [],
+    () =>
+      dashboard?.assignment.filter((row) => {
+        const suggestion = row.suggested_area;
+        if (!suggestion || suggestion.score < 3) return false;
+        if (row.area === suggestion.area_id) return false;
+        if (row.confidence === "high") return false;
+        if (ui.dismissed.includes(row.entity_id)) return false;
+        return true;
+      }) || [],
     [dashboard, ui.dismissed],
   );
 
@@ -245,20 +290,26 @@ export function App() {
     go("lab");
   };
   const apply = async () => {
-    const already = applyCandidates.filter((row) => row.area && row.area === row.suggested_area?.area_id).map((row) => row.entity_id);
-    const out = await api.applySuggestions();
-    setUi((prev) => ({
-      ...prev,
-      last_apply: out.rows,
-      dismissed: [...new Set([...prev.dismissed, ...already])],
-    }));
     setConfirmApply(false);
-    refresh();
+    try {
+      const out = await api.applySuggestions();
+      setUi((prev) => ({
+        ...prev,
+        last_apply: out.rows,
+      }));
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    }
   };
   const undo = async () => {
-    await api.undoApply();
-    setUi((prev) => ({ ...prev, last_apply: [] }));
-    refresh();
+    try {
+      await api.undoApply();
+      setUi((prev) => ({ ...prev, last_apply: [] }));
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    }
   };
   const finishWizard = () => {
     const next = {
@@ -347,6 +398,7 @@ export function App() {
           </div>
           <div className="topbar-end">
             <div className="status">
+              {buildId ? <Badge variant="outline" title="Build">{buildId}</Badge> : null}
               <Badge variant={dashboard?.counts.leftover ? "default" : "outline"}>{dashboard?.counts.leftover ?? 0} {t.open}</Badge>
               <Badge variant={settings.nlu_rag ? "default" : "outline"}>{settings.nlu_rag ? t.ragModeShort : t.chatMode}</Badge>
             </div>
@@ -369,10 +421,20 @@ export function App() {
             canApply={applyCandidates.length > 0}
             onTeach={teach}
             lastTurn={Array.isArray(journal) ? journal.at(-1) ?? null : undefined}
+            journalTurns={Array.isArray(journal) ? journal : undefined}
             parseLanguage={assistParseLanguage(settings.languages, locale)}
           />
         )}
-        {ui.tab === "conversations" && <ConversationsPage t={t} locale={locale} onReplay={replay} onTeach={teach} />}
+        {ui.tab === "conversations" && (
+          <ConversationsPage
+            t={t}
+            locale={locale}
+            turns={journal}
+            live={journalLive}
+            onReplay={replay}
+            onTeach={teach}
+          />
+        )}
         {ui.tab === "rules" && (
           <RulesPage
             t={t}
@@ -412,8 +474,11 @@ export function App() {
             locale={locale}
             onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
             settings={settings}
+            loaded={loaded.settings}
             onSettings={setSettings}
+            onTokenApplied={() => void refresh()}
             onReplayWizard={replayWizard}
+            onRestored={() => void reloadAfterRestore()}
             settingsView={asSettingsView(ui.settings_view)}
             onSettingsView={(view) => go("settings", { settings_view: view })}
             theme={theme}
@@ -426,25 +491,27 @@ export function App() {
         </div>
       </div>
 
-      {booted && !ui.wizard_done && (
-        <Wizard
-          open
-          locale={locale}
-          onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
-          theme={theme}
-          onTheme={(next) => {
-            writeStoredTheme(next);
-            setUi((prev) => ({ ...prev, theme: next }));
-          }}
-          leftover={dashboard?.counts.leftover ?? 0}
-          entityIds={dashboard?.assignment.map((row) => row.entity_id)}
-          chrome={t}
-          settings={settings}
-          onSettings={setSettings}
-          onDone={finishWizard}
-          onClose={() => setUi((prev) => ({ ...prev, wizard_done: true }))}
-          notice={wizardNotice}
-        />
+      {booted && loaded.settings && loaded.ui && loaded.dashboard && !ui.wizard_done && (
+        <Suspense fallback={null}>
+          <Wizard
+            open
+            locale={locale}
+            onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
+            theme={theme}
+            onTheme={(next) => {
+              writeStoredTheme(next);
+              setUi((prev) => ({ ...prev, theme: next }));
+            }}
+            leftover={dashboard?.counts.leftover ?? 0}
+            entityIds={dashboard?.assignment.map((row) => row.entity_id)}
+            chrome={t}
+            settings={settings}
+            onSettings={setSettings}
+            onDone={finishWizard}
+            onClose={() => setUi((prev) => ({ ...prev, wizard_done: true }))}
+            notice={wizardNotice}
+          />
+        </Suspense>
       )}
 
       {confirmApply && (
@@ -466,6 +533,7 @@ export function App() {
         language={locale}
       />
     ) : null}
+    <RegressionUpdateDialog active={booted} t={t} />
     <Toaster theme={theme} position="top-center" closeButton />
     </TooltipProvider>
   );

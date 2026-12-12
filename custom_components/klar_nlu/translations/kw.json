@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "An kesunwans ma a gews orth Assist. Jynn dyffrans a dhiskwedh kows: an app Klar NLU, an argerdh kessyss, po Docker. War Home Assistant OS gwra installya an app ynwedh ha dewis Usya an app Klar NLU. Heb an app, dalleth an jynn kessyss. Na wra rewlya an dhew.",
+        "description": "An kesunwans ma a gews orth Assist. Jynn dyffrans a dhiskwedh kows: an app Klar NLU, an argerdh kessyss, po Docker. War Home Assistant OS gwra installya an app ynwedh ha dewis Usya an app Klar NLU. Heb an app, dalleth an jynn kessyss. Na wra rewlya an dhew. {apps}",
         "data": {
           "mode": "Jynn",
           "channel": "Kanel dyllo",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "Res yw dhe’n URL bos http(s) heb hanow usyer."
+      "invalid_url": "Res yw dhe’n URL bos http(s) heb hanow usyer.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU yw settys seulabrys"
+      "already_configured": "Klar NLU yw settys seulabrys",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Jynn Klar a hedhis",
       "description": "Nyns yw an argerdh Klar kessyss ow rewlya. Dasgarga Klar NLU yn Settyansow → Devisys ha gonisyow."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

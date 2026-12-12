@@ -1,22 +1,19 @@
-use crate::parse::chat::{briefing_followup, is_news, is_news_dismiss, is_ood, news_story_followup, news_topic, wants_llm};
-use crate::parse::clarify::pick_clarification;
+use crate::parse::chat::{is_ood, wants_llm};
 use crate::parse::clause_support::last_visible;
 use crate::parse::compound::CompoundSplit;
 use crate::parse::infer::{looks_like_correction, match_custom};
-use crate::parse::numbers::first_number;
+use crate::parse::news::{briefing_followup, is_news_dismiss, news_turn, NewsTurn};
+use crate::parse::normalize::tokenize;
+use crate::parse::numbers::{first_number, sets_misread_number};
 use crate::parse::respond::{speak, speak_correction, speak_need_target, speak_unknown};
-use crate::parse::slots::{fill_pending_timer_duration, intent_with_entity};
-use crate::types::{
-    allow_permitted, first_matching_rule, first_seed_match, Intent, IntentCandidate, IntentPlan, ParseDecision, PolicyHit, RejectReason,
-};
+use crate::types::{first_seed_match, Intent, IntentCandidate, IntentPlan, ParseDecision, RejectReason};
 
 use super::context::ParseContext;
 use super::decision::{decide_band, PolicyBand};
 use super::ranking::RankingResult;
-use super::speech::{affirmative, apply_rule_speech, confirmation_prompt, mark_competing};
-use super::validation::{
-    fail_closed_intent, filter_valid_steps, missing_timer_duration, requires_confirmation, validate_plan, PlanInvalid,
-};
+use super::risk::{judge, requires_confirmation};
+use super::speech::{apply_rule_speech, mark_competing};
+use super::validation::{fail_closed_intent, filter_valid_steps, missing_timer_duration, validate_plan, PlanInvalid};
 
 #[derive(Default)]
 pub(super) struct SessionCommit {
@@ -40,8 +37,12 @@ pub(super) struct Draft {
     pub selected_candidate_id: Option<String>,
     pub output_candidate: Option<IntentCandidate>,
     pub safety_confirmed: bool,
+    /// Reverses an action that itself needed a confirmation, so it asks as well.
+    pub inherits_risk: bool,
     pub response_briefing: bool,
     pub competing: bool,
+    /// Local clock, weekday or date speech from the household route.
+    pub clock_answer: bool,
     pub commit: SessionCommit,
     pub policy_trace: Option<crate::types::PolicyTrace>,
 }
@@ -63,15 +64,15 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
     if let Some(draft) = super::policy_route::route_phrase(context) {
         return Some(draft);
     }
-    let raw_news = is_news(raw, context.home);
-    let token_news = is_news(tokens, context.home);
-    let story = |side: &[String]| !is_news(side, context.home) || news_story_followup(side, context.home, context.session);
-    if (raw_news || token_news) && !(story(raw) && story(tokens)) {
-        let topic = news_topic(raw).or_else(|| news_topic(tokens));
-        let mut draft = chat(context.catalog.news_intro.to_string(), true, true);
-        draft.commit.replace_news_topic = true;
-        draft.commit.news_topic = topic;
-        return Some(draft);
+    match news_turn(raw, context.home, context.session).or_else(|| news_turn(tokens, context.home, context.session)) {
+        Some(NewsTurn::Fresh(topic)) => {
+            let mut draft = chat(context.catalog.news_intro.to_string(), true, true);
+            draft.commit.replace_news_topic = true;
+            draft.commit.news_topic = topic;
+            return Some(draft);
+        }
+        Some(NewsTurn::Follow) => return Some(chat(String::new(), true, true)),
+        None => {}
     }
     if context.session.briefing && (is_news_dismiss(tokens) || is_news_dismiss(raw)) {
         let mut draft = reject(RejectReason::Unsupported, context.catalog.news_done.to_string());
@@ -89,7 +90,7 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
     if is_ood(raw, context.home) || is_ood(tokens, context.home) {
         return Some(reject(RejectReason::OutOfDomain, speak_unknown()));
     }
-    if looks_like_correction(tokens) && context.session.pending_confirm().is_none() {
+    if looks_like_correction(tokens) {
         let mut draft = reject(RejectReason::Unsupported, speak_correction());
         draft.commit.mark_wrong = true;
         return Some(draft);
@@ -97,69 +98,9 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
     None
 }
 
-pub(super) fn route_pending(context: &ParseContext<'_>, tokens: &[String]) -> Option<Draft> {
-    if let Some(confirm) = context.session.pending_confirm() {
-        if affirmative(tokens, context.catalog) {
-            return Some(execute_plan(
-                context,
-                confirm.plan.clone(),
-                "pending_confirm",
-                Some(confirm.candidate_id.clone()),
-                None,
-                true,
-                true,
-            ));
-        }
-        if is_news_dismiss(tokens) {
-            let mut draft = reject(RejectReason::Unsupported, speak_unknown());
-            draft.commit.clear_pending = true;
-            return Some(draft);
-        }
-        return Some(Draft {
-            decision: ParseDecision::Confirm { prompt: confirm.prompt.clone(), candidate_id: confirm.candidate_id.clone() },
-            plan: Some(confirm.plan.clone()),
-            speech: confirm.prompt.clone(),
-            confidence: confirm.plan.confidence,
-            margin: confirm.plan.margin,
-            selected_candidate_id: Some(confirm.candidate_id.clone()),
-            output_candidate: None,
-            safety_confirmed: false,
-            response_briefing: false,
-            competing: false,
-            commit: SessionCommit::default(),
-            policy_trace: None,
-        });
-    }
-    if context.session.pending_clarify().is_some() {
-        if let Some(intent) = context.session.pending_clarify().and_then(|p| fill_pending_timer_duration(&p.template, tokens)) {
-            return Some(execute(context, vec![intent], "pending_timer_duration", 1.0, 1.0, true, false));
-        }
-        let picked = pick_clarification(tokens, context.session, context.home);
-        if let Some(chosen) = picked {
-            let template = context.session.pending_clarify()?.template.clone();
-            let intent = if context.home.areas.iter().any(|area| area.area_id == chosen) {
-                let domain = template.slot("domain").unwrap_or("light").to_string();
-                template.with_set("area", &chosen).with_set("domain", domain)
-            } else {
-                intent_with_entity(template, &chosen)
-            };
-            return Some(execute(context, vec![intent], "pending_clarify", 1.0, 1.0, true, false));
-        }
-    } else if affirmative(tokens, context.catalog) {
-        if let Some(entity_id) = last_visible(context.session, context.home) {
-            let name =
-                context.session.last_names().find(|name| name.starts_with("Hass") && *name != "HassGetState").unwrap_or("HassTurnOn");
-            return Some(execute(
-                context,
-                vec![Intent::new(name).with("entity_id", entity_id)],
-                "affirmative_replay",
-                0.83,
-                1.0,
-                false,
-                false,
-            ));
-        }
-    }
+/// A sentence the user taught as a custom rule. A bare "yes" with no open question
+/// answers nothing and never replays the last device.
+pub(super) fn route_custom(context: &ParseContext<'_>, tokens: &[String]) -> Option<Draft> {
     match_custom(tokens, context.text, context.custom, &context.home.registered_intents)
         .map(|intent| execute(context, vec![intent], "custom_sentence", 1.0, 1.0, false, false))
 }
@@ -173,7 +114,15 @@ pub(super) fn replay_or_decide(
 ) -> Draft {
     if intents.is_empty() {
         if let Some(previous) = last_visible(context.session, context.home) {
-            if let Some(number) = first_number(tokens) {
+            if previous.starts_with("climate.") && crate::parse::quantity::is_relative_temp(tokens) {
+                if let Some(step) = crate::parse::quantity::temperature_step(tokens) {
+                    intents.push(
+                        Intent::new("HassClimateSetTemperature")
+                            .with("entity_id", previous)
+                            .with("temperature_step", crate::parse::quantity::format_quantity(step)),
+                    );
+                }
+            } else if let Some(number) = first_number(tokens) {
                 let (name, slot) = if previous.starts_with("climate.") {
                     ("HassClimateSetTemperature", "temperature")
                 } else if previous.starts_with("fan.") {
@@ -190,6 +139,18 @@ pub(super) fn replay_or_decide(
                 let name = if context.catalog.any(tokens, context.catalog.replay_off()) { "HassTurnOff" } else { "HassTurnOn" };
                 intents.push(Intent::new(name).with("entity_id", previous));
             }
+        } else if crate::parse::clause_session::which_lights_query(tokens)
+            && !crate::parse::clause_session::session_has_light_areas(context.session, context.home)
+        {
+            // Ranking sometimes drops the list-status candidate; keep the ask (P-13).
+            // Skip when prior light rooms exist — SessionAreas answers those.
+            let mut intent = Intent::new("HassGetState").with("domain", "light").with("response", "list");
+            if context.catalog.any(tokens, context.catalog.on_words()) {
+                intent = intent.with("state", "on");
+            } else if context.catalog.any(tokens, context.catalog.off_words()) {
+                intent = intent.with("state", "off");
+            }
+            intents.push(intent);
         } else if context.catalog.any(tokens, context.catalog.on_words()) || context.catalog.any(tokens, context.catalog.off_words()) {
             let named_target = {
                 let resolved = crate::parse::resolve::resolve(tokens, context.home, None);
@@ -210,8 +171,10 @@ pub(super) fn replay_or_decide(
                 selected_candidate_id: None,
                 output_candidate: None,
                 safety_confirmed: false,
+                inherits_risk: false,
                 response_briefing: false,
                 competing: false,
+                clock_answer: false,
                 commit: SessionCommit { briefing: Some(false), ..SessionCommit::default() },
                 policy_trace: None,
             };
@@ -264,24 +227,38 @@ pub(super) fn safety_decision(mut draft: Draft, context: &ParseContext<'_>) -> D
         draft.plan = None;
         return draft;
     }
+    // "dix-sept degrés" where only ten was understood: asking again beats setting ten.
+    if !draft.safety_confirmed && draft.plan.as_ref().is_some_and(|plan| sets_misread_number(plan, &tokenize(context.text))) {
+        return reject(RejectReason::Unsupported, speak_unknown());
+    }
+    let operator = super::policy_route::operator_script(&draft);
     if draft.safety_confirmed {
         let Some(plan) = draft.plan.as_ref() else {
             return invalid_plan(draft, PlanInvalid::Schema);
         };
         return match validate_plan(plan, context.home) {
-            Ok(()) => draft,
-            Err(reason) => invalid_plan(draft, reason),
+            Err(reason) if !operator => invalid_plan(draft, reason),
+            _ => draft,
         };
     }
-    if let Some(plan) = draft.plan.take() {
+    if let Some(asked) = draft.plan.take_if(|_| !operator) {
+        // A sentence the user taught may name a device that is otherwise not a target.
+        let taught = draft.output_candidate.as_ref().is_some_and(|candidate| candidate.policy == "custom_sentence");
+        let cleared = if taught { None } else { super::reach::without_ignored(&asked, context.home) };
+        if cleared.as_ref().is_some_and(|plan| plan.steps.is_empty()) {
+            draft.plan = Some(asked);
+            return invalid_plan(draft, PlanInvalid::MissingTarget);
+        }
+        let changed = cleared.is_some();
+        let plan = cleared.unwrap_or(asked);
         let filtered = filter_valid_steps(&plan, context.home);
         if filtered.steps.is_empty() {
             let reason = validate_plan(&plan, context.home).err().unwrap_or(PlanInvalid::MissingTarget);
             draft.plan = Some(plan);
             return invalid_plan(draft, reason);
         }
-        if filtered.steps.len() != plan.steps.len() {
-            if plan.steps.iter().any(|step| fail_closed_intent(&step.intent)) {
+        if changed || filtered.steps.len() != plan.steps.len() {
+            if filtered.steps.len() != plan.steps.len() && plan.steps.iter().any(|step| fail_closed_intent(&step.intent)) {
                 draft.plan = Some(plan);
                 return invalid_plan(draft, PlanInvalid::UnsafeTarget);
             }
@@ -300,17 +277,22 @@ pub(super) fn safety_decision(mut draft: Draft, context: &ParseContext<'_>) -> D
     let Some(plan) = draft.plan.as_ref() else {
         return invalid_plan(draft, PlanInvalid::Schema);
     };
-    if let Err(reason) = validate_plan(plan, context.home) {
+    if let Some(reason) = validate_plan(plan, context.home).err().filter(|_| !operator) {
         return invalid_plan(draft, reason);
     }
-    let compiled_risky = context.settings.confirm_risky_actions && requires_confirmation(plan);
+    // A phrase rule that starts a script already names the rule that fired; keep that
+    // trace when the script runs, Home Assistant reads the hit from it.
+    let phrase_action = draft.policy_trace.clone();
+    let confirm_on = context.settings.confirm_risky_actions;
+    let compiled_risky = confirm_on && (requires_confirmation(plan, context.home) || draft.inherits_risk);
     if let Some(action) = super::policy_route::apply_matched_action(context, plan) {
         return action;
     }
-    let matched = first_matching_rule(context.policies, plan);
+    let verdict = judge(context.policies, plan, context.home, confirm_on, draft.inherits_risk);
+    let (matched, risky) = (verdict.rule, verdict.risky);
     let seed_matched = first_seed_match(context.policies, plan);
     let policy_trace = super::policy_route::overlay_trace(&draft, matched, seed_matched, compiled_risky, "reject");
-    if matches!(matched.map(|(_, hit)| hit), Some(PolicyHit::Block)) {
+    if verdict.blocked {
         let mut rejected = reject(RejectReason::Unsafe, speak_unknown());
         rejected.confidence = draft.confidence;
         rejected.margin = draft.margin;
@@ -320,16 +302,11 @@ pub(super) fn safety_decision(mut draft: Draft, context: &ParseContext<'_>) -> D
         rejected.policy_trace = Some(policy_trace);
         return rejected;
     }
-    let risky = match matched.map(|(_, hit)| hit) {
-        Some(PolicyHit::Confirm) if context.settings.confirm_risky_actions => true,
-        Some(PolicyHit::Allow) if allow_permitted(plan) => false,
-        _ => compiled_risky,
-    };
     let mut decided = match decide_band(draft.confidence, draft.margin, risky, draft.safety_confirmed, draft.competing) {
         PolicyBand::Execute => draft,
         PolicyBand::Confirm => {
             let candidate_id = draft.selected_candidate_id.clone().unwrap_or_else(|| "selected-000".into());
-            let prompt = confirmation_prompt(context);
+            let prompt = super::ask::confirmation_prompt(context, plan);
             draft.decision = ParseDecision::Confirm { prompt: prompt.clone(), candidate_id: candidate_id.clone() };
             draft.speech = prompt.clone();
             draft.commit.remember.clear();
@@ -358,8 +335,10 @@ pub(super) fn safety_decision(mut draft: Draft, context: &ParseContext<'_>) -> D
     if let (ParseDecision::Confirm { prompt, .. }, Some((_, _, stored))) = (&decided.decision, decided.commit.confirm.as_mut()) {
         *stored = prompt.clone();
     }
-    decided.policy_trace =
-        Some(super::policy_route::overlay_trace(&decided, matched, seed_matched, compiled_risky, decided.decision.type_name()));
+    decided.policy_trace = match phrase_action {
+        Some(trace) if matches!(decided.decision, ParseDecision::Execute) => Some(trace),
+        _ => Some(super::policy_route::overlay_trace(&decided, matched, seed_matched, compiled_risky, decided.decision.type_name())),
+    };
     decided
 }
 
@@ -373,8 +352,10 @@ pub(super) fn reject(reason: RejectReason, speech: String) -> Draft {
         selected_candidate_id: None,
         output_candidate: None,
         safety_confirmed: false,
+        inherits_risk: false,
         response_briefing: false,
         competing: false,
+        clock_answer: false,
         commit: SessionCommit::default(),
         policy_trace: None,
     }
@@ -411,7 +392,7 @@ pub(super) fn from_adapter_plan(context: &ParseContext<'_>, plan: IntentPlan, pr
     execute_plan(context, plan, "semantic_adapter", Some(format!("adapter-{provider}")), None, false, false)
 }
 
-fn execute_plan(
+pub(super) fn execute_plan(
     context: &ParseContext<'_>,
     plan: IntentPlan,
     policy: &str,
@@ -443,8 +424,10 @@ fn execute_plan(
         selected_candidate_id: Some(candidate_id),
         output_candidate,
         safety_confirmed,
+        inherits_risk: false,
         response_briefing: false,
         competing: false,
+        clock_answer: false,
         commit: SessionCommit { remember: intents, clear_pending, briefing: Some(false), ..SessionCommit::default() },
         policy_trace: None,
     }
@@ -460,11 +443,19 @@ pub(super) fn chat(speech: String, response_briefing: bool, next_briefing: bool)
         selected_candidate_id: None,
         output_candidate: None,
         safety_confirmed: false,
+        inherits_risk: false,
         response_briefing,
         competing: false,
+        clock_answer: false,
         commit: SessionCommit { briefing: Some(next_briefing), ..SessionCommit::default() },
         policy_trace: None,
     }
+}
+
+pub(super) fn clock_chat(speech: String) -> Draft {
+    let mut draft = chat(speech, false, false);
+    draft.clock_answer = true;
+    draft
 }
 
 pub(super) fn decide_execute_plan(
@@ -477,7 +468,7 @@ pub(super) fn decide_execute_plan(
     overlay: (&[crate::types::PolicyRule], &crate::types::SpeechBank),
 ) -> Draft {
     let session = crate::session::Session::new();
-    let catalog = crate::lang::catalog_for(&settings.languages);
+    let catalog = crate::lang::bound_catalog(settings);
     let context = ParseContext::new("test", home, &session, &[], settings, catalog).with_policies(overlay.0, overlay.1);
     let mut draft = execute_plan(&context, plan, "test", None, None, false, false);
     draft.confidence = confidence;

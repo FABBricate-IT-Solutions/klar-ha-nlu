@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Labhraíonn an comhtháthú seo le Assist. Déanann inneall ar leith anailís ar chaint: aip Klar NLU, an próiseas cuachta, nó Docker. Ar Home Assistant OS suiteáil an aip freisin agus roghnaigh Úsáid aip Klar NLU. Gan an aip, tosaigh an t-inneall cuachta. Ná rith an dá cheann.",
+        "description": "Labhraíonn an comhtháthú seo le Assist. Déanann inneall ar leith anailís ar chaint: aip Klar NLU, an próiseas cuachta, nó Docker. Ar Home Assistant OS suiteáil an aip freisin agus roghnaigh Úsáid aip Klar NLU. Gan an aip, tosaigh an t-inneall cuachta. Ná rith an dá cheann. {apps}",
         "data": {
           "mode": "Inneall",
           "channel": "Cainéal eisiúna",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "Ní mór don URL a bheith http(s) gan ainm úsáideora."
+      "invalid_url": "Ní mór don URL a bheith http(s) gan ainm úsáideora.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Tá Klar NLU socraithe cheana"
+      "already_configured": "Tá Klar NLU socraithe cheana",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Stop inneall Klar",
       "description": "Níl an próiseas Klar cuachta ag rith. Athlódáil Klar NLU i Socruithe → Gléasanna agus seirbhísí."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

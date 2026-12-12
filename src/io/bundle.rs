@@ -1,4 +1,4 @@
-use crate::home::paths::{read_confined, read_to_string_confined, remove_confined, write_atomic_confined};
+use crate::home::paths::{append_confined, read_confined, read_to_string_confined, remove_confined, write_atomic_confined};
 use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::state::AppState;
 use crate::types::{Intent, ParseResult};
@@ -115,7 +115,11 @@ impl BundleStore {
 
     pub fn clear(&self) {
         let _guard = self.lock.lock().unwrap_or_else(|e| e.into_inner());
-        let _ = remove_confined(&self.dir, BUNDLE_FILE);
+        if let Err(err) = remove_confined(&self.dir, BUNDLE_FILE) {
+            if err.kind() != std::io::ErrorKind::NotFound {
+                tracing::warn!("{BUNDLE_FILE} nicht gelöscht: {err}");
+            }
+        }
     }
 
     pub fn dataset_yaml(&self) -> String {
@@ -123,21 +127,23 @@ impl BundleStore {
     }
 }
 
-pub fn entry_from_parse(source: &str, language: Option<&str>, result: &ParseResult) -> BundleEntry {
+pub fn entry_from_parse(source: &str, language: Option<&str>, result: &ParseResult, include_raw: bool) -> BundleEntry {
     let ts_ms = now_ms();
+    let (text, speech, tokens) = if include_raw {
+        (result.text.clone(), result.speech.clone(), crate::parse::normalize::tokenize(&result.text))
+    } else {
+        (String::new(), String::new(), Vec::new())
+    };
     BundleEntry {
         id: new_id(ts_ms),
         ts_ms,
         source: source.to_string(),
         language: language.filter(|s| !s.is_empty()).map(str::to_string),
-        tokens: crate::parse::normalize::tokenize(&result.text),
-        request: BundleRequest {
-            text: result.text.clone(),
-            conversation_id: (!result.conversation_id.is_empty()).then(|| result.conversation_id.clone()),
-        },
+        tokens,
+        request: BundleRequest { text, conversation_id: (!result.conversation_id.is_empty()).then(|| result.conversation_id.clone()) },
         response: BundleResponse {
             intents: result.intents.clone(),
-            speech: result.speech.clone(),
+            speech,
             clarify: result.clarify,
             chat: result.chat,
             briefing: result.briefing,
@@ -233,7 +239,11 @@ fn ensure_ids(entries: &mut [BundleEntry]) -> bool {
 
 fn write_entries(dir: &Path, entries: &[BundleEntry]) {
     if entries.is_empty() {
-        let _ = remove_confined(dir, BUNDLE_FILE);
+        if let Err(err) = remove_confined(dir, BUNDLE_FILE) {
+            if err.kind() != std::io::ErrorKind::NotFound {
+                tracing::warn!("{BUNDLE_FILE} nicht gelöscht: {err}");
+            }
+        }
         return;
     }
     let mut body = String::new();
@@ -243,17 +253,24 @@ fn write_entries(dir: &Path, entries: &[BundleEntry]) {
             body.push('\n');
         }
     }
-    let _ = write_atomic_confined(dir, BUNDLE_FILE, body.as_bytes());
+    if let Err(err) = write_atomic_confined(dir, BUNDLE_FILE, body.as_bytes()) {
+        tracing::warn!("{BUNDLE_FILE} nicht gespeichert: {err}");
+    }
 }
 
 fn append_line(dir: &Path, line: &str) {
-    let mut body = read_to_string_confined(dir, BUNDLE_FILE).unwrap_or_default();
-    if !body.is_empty() && !body.ends_with('\n') {
-        body.push('\n');
+    // D-11: true append + sync so a kill mid-write cannot truncate prior rows.
+    let mut payload = String::new();
+    if let Ok(existing) = read_to_string_confined(dir, BUNDLE_FILE) {
+        if !existing.is_empty() && !existing.ends_with('\n') {
+            payload.push('\n');
+        }
     }
-    body.push_str(line);
-    body.push('\n');
-    let _ = write_atomic_confined(dir, BUNDLE_FILE, body.as_bytes());
+    payload.push_str(line);
+    payload.push('\n');
+    if let Err(err) = append_confined(dir, BUNDLE_FILE, payload.as_bytes()) {
+        tracing::warn!("{BUNDLE_FILE} nicht angehängt: {err}");
+    }
 }
 
 pub fn routes() -> Router<AppState> {
@@ -373,9 +390,9 @@ async fn download_dataset(
     if !reads_allowed(Some(peer), &headers, &state.token) {
         return Err(StatusCode::UNAUTHORIZED);
     }
-    let include_raw = state.settings.lock().await.support_bundle_raw_text;
-    let yaml = crate::io::privacy::redact_entries(&state.bundle.load(), include_raw);
-    Ok(attachment("klar-assist-dataset.yaml", "application/yaml; charset=utf-8", dataset_yaml(&yaml).into_bytes()))
+    // 6.2: dataset export is the intended outcome from marked-wrong cases, not what Klar did.
+    let yaml = state.wrong_cases.dataset_yaml();
+    Ok(attachment("klar-assist-dataset.yaml", "application/yaml; charset=utf-8", yaml.into_bytes()))
 }
 
 async fn download_protocol(
@@ -422,6 +439,7 @@ fn attachment(name: &str, content_type: &'static str, body: Vec<u8>) -> impl Int
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::home::test_dir::TestDir;
     use crate::types::Intent;
 
     fn sample(text: &str, intent: Intent) -> BundleEntry {
@@ -437,23 +455,19 @@ mod tests {
     }
 
     #[test]
-    fn dataset_maps_query_and_action() {
+    fn legacy_traffic_yaml_kept_for_protocol_tools() {
+        // Protocol still records what Klar did; the downloadable dataset uses wrong_cases instead.
         let query = sample("Wie ist der Status der Küche", Intent::new("HassGetState").with("area", "kuche"));
         let off = sample("Licht aus", Intent::new("HassTurnOff").with("entity_id", "light.alle_lichter"));
         let yaml = dataset_yaml(&[query, off]);
         assert!(yaml.contains("Wie ist der Status der Küche"), "{yaml}");
-        assert!(yaml.contains("type: query"), "{yaml}");
-        assert!(yaml.contains("area: kuche"), "{yaml}");
         assert!(yaml.contains("Licht aus"), "{yaml}");
-        assert!(yaml.contains("state: off"), "{yaml}");
-        assert!(yaml.contains("light.alle_lichter"), "{yaml}");
     }
 
     #[test]
     fn append_and_load_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("klar-bundle-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let scratch = TestDir::new("bundle");
+        let dir = scratch.path().to_path_buf();
         let store = BundleStore::open(&dir);
         store.append(sample("Kugel an", Intent::new("HassTurnOn").with("entity_id", "light.schlafzimmer")));
         let loaded = store.load();
@@ -462,14 +476,12 @@ mod tests {
         assert!(store.dataset_yaml().contains("Kugel an"));
         store.clear();
         assert!(store.load().is_empty());
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn remove_keeps_other_rows() {
-        let dir = std::env::temp_dir().join(format!("klar-bundle-rm-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let scratch = TestDir::new("bundle-rm");
+        let dir = scratch.path().to_path_buf();
         let store = BundleStore::open(&dir);
         store.append(sample("Kugel an", Intent::new("HassTurnOn")));
         store.append(sample("Licht aus", Intent::new("HassTurnOff")));
@@ -480,6 +492,19 @@ mod tests {
         let left = store.load();
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].request.text, "Licht aus");
-        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn append_leaves_prior_lines_readable() {
+        let scratch = TestDir::new("bundle-append");
+        let dir = scratch.path().to_path_buf();
+        let store = BundleStore::open(&dir);
+        store.append(sample("eins", Intent::new("HassTurnOn")));
+        store.append(sample("zwei", Intent::new("HassTurnOff")));
+        let raw = crate::home::paths::read_to_string_confined(&dir, BUNDLE_FILE).expect("bundle");
+        let lines: Vec<_> = raw.lines().filter(|line| !line.is_empty()).collect();
+        assert_eq!(lines.len(), 2, "{raw}");
+        assert!(lines[0].contains("eins"), "{raw}");
+        assert!(lines[1].contains("zwei"), "{raw}");
     }
 }

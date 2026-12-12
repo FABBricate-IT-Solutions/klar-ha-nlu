@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "این یکپارچه‌سازی با Assist صحبت می‌کند. موتور جداگانه‌ای گفتار را تحلیل می‌کند: برنامه Klar NLU، فرایند همراه یا Docker. در Home Assistant OS برنامه را نصب کنید و استفاده از برنامه Klar NLU را انتخاب کنید. بدون برنامه موتور همراه را شروع کنید. هر دو را با هم اجرا نکنید.",
+        "description": "این یکپارچه‌سازی با Assist صحبت می‌کند. موتور جداگانه‌ای گفتار را تحلیل می‌کند: برنامه Klar NLU، فرایند همراه یا Docker. در Home Assistant OS برنامه را نصب کنید و استفاده از برنامه Klar NLU را انتخاب کنید. بدون برنامه موتور همراه را شروع کنید. هر دو را با هم اجرا نکنید. {apps}",
         "data": {
           "mode": "موتور",
           "channel": "کانال انتشار",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "نشانی باید http(s) باشد و نام کاربری نداشته باشد."
+      "invalid_url": "نشانی باید http(s) باشد و نام کاربری نداشته باشد.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU از قبل پیکربندی شده"
+      "already_configured": "Klar NLU از قبل پیکربندی شده",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "موتور Klar متوقف شد",
       "description": "فرایند همراه Klar در حال اجرا نیست. Klar NLU را در تنظیمات ← دستگاه‌ها و خدمات دوباره بارگذاری کنید."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

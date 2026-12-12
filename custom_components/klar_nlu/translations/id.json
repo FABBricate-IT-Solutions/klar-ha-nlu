@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Integrasi ini berbicara dengan Assist. Mesin terpisah menafsirkan ucapan: aplikasi Klar NLU, proses terbundel, atau Docker. Di Home Assistant OS pasang juga aplikasinya lalu pilih Gunakan aplikasi Klar NLU. Tanpa aplikasi, jalankan mesin terbundel. Jangan jalankan keduanya.",
+        "description": "Integrasi ini berbicara dengan Assist. Mesin terpisah menafsirkan ucapan: aplikasi Klar NLU, proses terbundel, atau Docker. Di Home Assistant OS pasang juga aplikasinya lalu pilih Gunakan aplikasi Klar NLU. Tanpa aplikasi, jalankan mesin terbundel. Jangan jalankan keduanya. {apps}",
         "data": {
           "mode": "Mesin",
           "channel": "Saluran rilis",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL harus http(s) tanpa nama pengguna."
+      "invalid_url": "URL harus http(s) tanpa nama pengguna.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU sudah diatur"
+      "already_configured": "Klar NLU sudah diatur",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Mesin Klar berhenti",
       "description": "Proses Klar terbundel tidak berjalan. Muat ulang Klar NLU di Pengaturan → Perangkat dan layanan."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }
