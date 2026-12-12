@@ -4,7 +4,7 @@ import difflib
 import unittest
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import cast
 
 SOURCE = Path(__file__).resolve().parents[1] / "dispatch_media.py"
 TREE = ast.parse(SOURCE.read_text())
