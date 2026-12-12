@@ -111,6 +111,29 @@ pub struct Speech {
     pub confirm: &'static str,
 }
 
+/// Masculine French rooms whose spelling ends in e. "dans la garage" is wrong.
+const FRENCH_MASCULINE_E: &[&str] = &["cellier", "etage", "garage", "gymnase", "laboratoire", "musee", "vestibule"];
+
+fn fold_room(room: &str) -> String {
+    let mut folded = String::with_capacity(room.len());
+    for character in room.chars() {
+        if character.is_whitespace() || character == '-' || character == '_' {
+            continue;
+        }
+        let lower: String = character.to_lowercase().collect();
+        match lower.as_str() {
+            "é" | "è" | "ê" | "ë" => folded.push('e'),
+            "à" | "â" | "á" => folded.push('a'),
+            "ù" | "û" | "ú" => folded.push('u'),
+            "î" | "ï" | "í" => folded.push('i'),
+            "ô" | "ó" => folded.push('o'),
+            "ç" => folded.push('c'),
+            other => folded.push_str(other),
+        }
+    }
+    folded
+}
+
 impl Speech {
     pub fn personality_prefixes(self, name: &str) -> &'static [&'static str] {
         self.personality.iter().find(|(key, _)| *key == name).map(|(_, prefixes)| *prefixes).unwrap_or(&[])
@@ -122,6 +145,16 @@ impl Speech {
 
     pub fn room_name(self, folded: &str) -> Option<&'static str> {
         self.room_names.iter().find(|(key, _)| *key == folded).map(|(_, name)| *name)
+    }
+
+    /// French "dans la" versus "dans le". A final e is feminine, except masculine
+    /// rooms that happen to end in e ("garage"). German "in der Garage" stays feminine.
+    pub fn feminine_article(self, room: &str) -> bool {
+        let folded = fold_room(room);
+        if self.loc_in_der.contains("dans la") && FRENCH_MASCULINE_E.contains(&folded.as_str()) {
+            return false;
+        }
+        self.loc_der_rooms.iter().any(|key| !key.is_empty() && folded.contains(key)) || folded.ends_with('e')
     }
 
     pub fn state_word(self, raw: &str) -> String {
