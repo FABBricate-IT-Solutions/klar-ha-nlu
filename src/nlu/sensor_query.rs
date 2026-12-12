@@ -58,6 +58,11 @@ const TEMPERATURE: &[&str] = &[
     "temperature", "temperatures", "temp", "temps", "temperatur", "temperaturen", "temperatuur",
 ];
 #[rustfmt::skip]
+const TEMP_GENERIC: &[&str] = &[
+    "temperature", "temperatures", "temp", "temps", "temperatur", "temperaturen", "temperatuur",
+    "sensor", "sensors", "capteur", "capteurs",
+];
+#[rustfmt::skip]
 const BATTERY: &[&str] = &[
     "battery", "batteries", "batterie", "batterien", "akku", "akkus", "batterij",
 ];
@@ -86,10 +91,22 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
         return None;
     }
     let resolved = resolve(tokens, context.home, Some(kind.domain));
-    // Temperature of a room with a climate entity (or no room) belongs to climate/weather,
-    // unless the user named a sensor ("temperature sensor", "roomsensor").
-    if kind.device_class == "temperature" && prefers_climate(&context.catalog, context.home, tokens, &resolved.areas) {
-        return None;
+    // A named temperature sensor ("xiaomi") is that sensor. A room said before the
+    // word temperature ("living temperature") prefers the sensor in that room.
+    // "temperature in the living room" still belongs to a thermostat when the room has one.
+    if kind.device_class == "temperature" {
+        if let Some(entity_id) = named_temperature_sensor(context.home, tokens) {
+            let intent = Intent::new("HassGetState")
+                .with("domain", kind.domain)
+                .with("device_class", kind.device_class)
+                .with("entity_id", entity_id);
+            if super::validation::validate_plan(&IntentPlan::from_intents(vec![intent.clone()], 1.0, &[]), context.home).is_ok() {
+                return Some(execute(context, vec![intent], "temperature_state_query", 1.0, 1.0, false, false));
+            }
+        }
+        if prefers_climate(&context.catalog, context.home, tokens, &resolved.areas) {
+            return None;
+        }
     }
     // Multi-room lists fall through to the clause parser (do not reject here).
     if resolved.areas.len() > 1 || resolved.floors.len() > 1 {
@@ -146,19 +163,101 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
     Some(execute(context, vec![intent], &source, 1.0, 1.0, false, false))
 }
 
-/// Room temperature asks bind climate when present; bare "temperature" is weather/climate.
+/// Bare "temperature" and "temperature in the room" bind climate when that room has one.
+/// "living temperature" and a room with only a sensor stay on the sensor.
 fn prefers_climate(cat: &Catalog, home: &HomeGraph, tokens: &[String], areas: &[String]) -> bool {
-    if cat.any(tokens, cat.sensor_words()) {
+    if cat.any(tokens, cat.sensor_words()) || named_temperature_sensor(home, tokens).is_some() {
         return false;
+    }
+    if explicit_climate_device(cat, tokens) && (areas.is_empty() || areas.iter().any(|area| climate_in(home, area))) {
+        return true;
     }
     if areas.is_empty() {
         return true;
     }
-    areas.iter().any(|area| {
-        home.entities.iter().any(|entity| {
-            entity.domain == "climate" && entity.area.as_deref() == Some(area.as_str()) && assist_visible(entity, home) && !is_infra(entity)
-        })
+    let has_climate = areas.iter().any(|area| climate_in(home, area));
+    let has_sensor = areas.iter().any(|area| temperature_sensor_in(home, area));
+    if !has_climate {
+        return false;
+    }
+    !(has_sensor && area_before_temperature(tokens, home, areas))
+}
+
+fn climate_in(home: &HomeGraph, area: &str) -> bool {
+    home.entities.iter().any(|entity| {
+        entity.domain == "climate" && entity.area.as_deref() == Some(area) && assist_visible(entity, home) && !is_infra(entity)
     })
+}
+
+fn temperature_sensor_in(home: &HomeGraph, area: &str) -> bool {
+    home.entities.iter().any(|entity| is_temperature_sensor(home, entity) && entity.area.as_deref() == Some(area))
+}
+
+fn is_temperature_sensor(home: &HomeGraph, entity: &EntityRec) -> bool {
+    entity.domain == "sensor"
+        && home.device_class(&entity.entity_id) == Some("temperature")
+        && assist_visible(entity, home)
+        && !is_infra(entity)
+}
+
+fn explicit_climate_device(cat: &Catalog, tokens: &[String]) -> bool {
+    tokens.iter().any(|word| {
+        let text = word.as_str();
+        cat.climate_nouns().contains(text) && !TEMPERATURE.contains(&text) && !matches!(text, "degrees" | "degres" | "grad")
+    })
+}
+
+fn area_before_temperature(tokens: &[String], home: &HomeGraph, areas: &[String]) -> bool {
+    let Some(cue_at) = tokens.iter().position(|word| TEMPERATURE.contains(&word.as_str())) else {
+        return false;
+    };
+    areas
+        .iter()
+        .any(|area| label_words(home, area).iter().any(|word| tokens.iter().position(|token| token == word).is_some_and(|at| at < cue_at)))
+}
+
+fn named_temperature_sensor(home: &HomeGraph, tokens: &[String]) -> Option<String> {
+    let mut found = Vec::new();
+    for entity in home.entities.iter().filter(|entity| is_temperature_sensor(home, entity)) {
+        let area_words = entity.area.as_deref().map(|area| label_words(home, area)).unwrap_or_default();
+        let named = entity_words(entity).into_iter().any(|word| {
+            word.len() >= 4
+                && !TEMP_GENERIC.contains(&word.as_str())
+                && !area_words.iter().any(|area_word| area_word == &word)
+                && tokens.iter().any(|token| token == &word)
+        });
+        if named {
+            found.push(entity.entity_id.clone());
+        }
+    }
+    found.sort();
+    found.dedup();
+    (found.len() == 1).then(|| found.remove(0))
+}
+
+fn label_words(home: &HomeGraph, area_id: &str) -> Vec<String> {
+    let Some(record) = home.areas.iter().find(|area| area.area_id == area_id) else {
+        return vec![area_id.to_string()];
+    };
+    let mut words = Vec::new();
+    for label in std::iter::once(record.area_id.as_str())
+        .chain(std::iter::once(record.name.as_str()))
+        .chain(record.aliases.iter().map(String::as_str))
+    {
+        words.extend(crate::parse::normalize::tokenize(label));
+    }
+    words
+}
+
+fn entity_words(entity: &EntityRec) -> Vec<String> {
+    let mut words = crate::parse::normalize::tokenize(&entity.name);
+    for alias in &entity.aliases {
+        words.extend(crate::parse::normalize::tokenize(alias));
+    }
+    if let Some((_, tail)) = entity.entity_id.split_once('.') {
+        words.extend(tail.split(['_', '-']).filter(|part| !part.is_empty()).map(str::to_string));
+    }
+    words
 }
 
 /// Status of a named lock/door (not "are any doors open") stays on the lock entity.
@@ -287,6 +386,10 @@ fn padding(word: &str, cat: &Catalog) -> bool {
                 | "value"
                 | "is"
                 | "are"
+                | "est"
+                | "sont"
+                | "ist"
+                | "sind"
                 | "zu"
                 | "auf"
                 | "oder"
