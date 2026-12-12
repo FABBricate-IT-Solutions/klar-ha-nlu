@@ -245,8 +245,8 @@ async def run_mass(
                     raise first_err from None
                 try:
                     await play_mass_media(hass, entity_id, {**data, **correction})
-                except Exception:
-                    raise first_err from None
+                except Exception as retry_err:
+                    raise first_err from retry_err
                 query = correction["media_id"]
             state = await wait_media_query_match(hass, entity_id, query, state)
             if not media_query_matches(query, state):
