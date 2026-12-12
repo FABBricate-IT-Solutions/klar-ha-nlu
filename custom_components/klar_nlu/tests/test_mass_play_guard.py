@@ -2,7 +2,6 @@
 import ast
 import asyncio
 import difflib
-import re
 import unittest
 from pathlib import Path
 
@@ -10,19 +9,19 @@ SOURCE = Path(__file__).resolve().parents[1] / "dispatch_media.py"
 TREE = ast.parse(SOURCE.read_text())
 NAMESPACE = {
     "difflib": difflib,
-    "re": re,
     "asyncio": asyncio,
     "Any": object,
-    "_PUNCT": re.compile(r"[^\w\s]+", re.UNICODE),
     "_ROOM_FILLER": {"in", "on", "at", "the", "a", "an", "display", "speaker",
                      "room", "bedroom", "kitchen", "living", "dining"},
 }
 WANTED = {"clean_media_query", "_token_similarity", "choose_artist",
           "canonical_play_data", "stop_media_playback"}
-FUTURE = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
+def _future() -> ast.stmt:
+    return ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
+
 for node in TREE.body:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in WANTED:
-        module = ast.Module(body=[FUTURE, node], type_ignores=[])
+        module = ast.fix_missing_locations(ast.Module(body=[_future(), node], type_ignores=[]))
         exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
 canonical_play_data = NAMESPACE["canonical_play_data"]
 stop_media_playback = NAMESPACE["stop_media_playback"]

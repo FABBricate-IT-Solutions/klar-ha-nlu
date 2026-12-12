@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import difflib
 import logging
-import re
 from collections.abc import Callable
 from typing import Any
 
@@ -23,12 +22,9 @@ _ROOM_FILLER = {
     "display", "speaker", "room",
     "bedroom", "kitchen", "living", "dining",
 }
-_PUNCT = re.compile(r"[^\w\s]+", re.UNICODE)
-
-
 def clean_media_query(query: str) -> str:
     """Normalize a spoken media query for artist matching."""
-    text = _PUNCT.sub(" ", query or "")
+    text = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in (query or ""))
     words = text.casefold().split()
     while words and words[-1] in _ROOM_FILLER:
         words.pop()
@@ -243,14 +239,14 @@ async def run_mass(
             query = str(data.get("media_id") or "")
             try:
                 await play_mass_media(hass, entity_id, data)
-            except Exception as first_err:  # noqa: BLE001 — MA search is a boundary
+            except Exception as first_err:
                 correction = await _artist_correction(hass, artist, query, names)
                 if correction is None:
-                    raise first_err
+                    raise first_err from None
                 try:
                     await play_mass_media(hass, entity_id, {**data, **correction})
-                except Exception:  # noqa: BLE001 — retry is best effort
-                    raise first_err
+                except Exception:
+                    raise first_err from None
                 query = correction["media_id"]
             state = await wait_media_query_match(hass, entity_id, query, state)
             if not media_query_matches(query, state):
