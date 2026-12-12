@@ -1,7 +1,9 @@
 """Tests for preserving parsed reminder speech."""
 import ast
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 SOURCE = Path(__file__).resolve().parents[1] / "reminders.py"
 TREE = ast.parse(SOURCE.read_text())
@@ -16,7 +18,8 @@ for node in TREE.body:
         module = ast.fix_missing_locations(ast.Module(body=[FUTURE, node], type_ignores=[]))
         exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
 def keep_parsed_speech_for_reminders(intents: list, speech: str) -> bool:
-    return bool(NAMESPACE["keep_parsed_speech_for_reminders"](intents, speech))
+    fn = cast(Callable[..., bool], NAMESPACE["keep_parsed_speech_for_reminders"])
+    return fn(intents, speech)
 
 
 class ReminderSpeechTests(unittest.TestCase):
