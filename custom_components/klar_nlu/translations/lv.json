@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Šī integrācija runā ar Assist. Atsevišķs dzinējs analizē runu: Klar NLU lietotne, iekļautais process vai Docker. Home Assistant OS instalējiet arī lietotni un izvēlieties Izmantot Klar NLU lietotni. Bez lietotnes palaidiet iekļauto dzinēju. Nedarbojiet abus.",
+        "description": "Šī integrācija runā ar Assist. Atsevišķs dzinējs analizē runu: Klar NLU lietotne, iekļautais process vai Docker. Home Assistant OS instalējiet arī lietotni un izvēlieties Izmantot Klar NLU lietotni. Bez lietotnes palaidiet iekļauto dzinēju. Nedarbojiet abus. {apps}",
         "data": {
           "mode": "Dzinējs",
           "channel": "Izlaides kanāls",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL jābūt http(s) bez lietotājvārda."
+      "invalid_url": "URL jābūt http(s) bez lietotājvārda.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU jau ir iestatīts"
+      "already_configured": "Klar NLU jau ir iestatīts",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar dzinējs apstājās",
       "description": "Iekļautais Klar process nedarbojas. Pārlādējiet Klar NLU sadaļā Iestatījumi → Ierīces un pakalpojumi."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

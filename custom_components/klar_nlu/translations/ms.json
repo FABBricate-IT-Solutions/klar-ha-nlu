@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Integrasi ini bercakap dengan Assist. Enjin berasingan mentafsir pertuturan: aplikasi Klar NLU, proses terbungkus atau Docker. Pada Home Assistant OS pasang juga aplikasi lalu pilih Guna aplikasi Klar NLU. Tanpa aplikasi, mulakan enjin terbungkus. Jangan jalankan kedua-duanya.",
+        "description": "Integrasi ini bercakap dengan Assist. Enjin berasingan mentafsir pertuturan: aplikasi Klar NLU, proses terbungkus atau Docker. Pada Home Assistant OS pasang juga aplikasi lalu pilih Guna aplikasi Klar NLU. Tanpa aplikasi, mulakan enjin terbungkus. Jangan jalankan kedua-duanya. {apps}",
         "data": {
           "mode": "Enjin",
           "channel": "Saluran keluaran",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL mestilah http(s) tanpa nama pengguna."
+      "invalid_url": "URL mestilah http(s) tanpa nama pengguna.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU sudah disediakan"
+      "already_configured": "Klar NLU sudah disediakan",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Enjin Klar berhenti",
       "description": "Proses Klar terbungkus tidak berjalan. Muat semula Klar NLU dalam Tetapan → Peranti dan perkhidmatan."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

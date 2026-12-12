@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Táto integrácia hovorí s Assistom. Samostatný engine rozoberá reč: aplikácia Klar NLU, priložený proces alebo Docker. Na Home Assistant OS nainštalujte aj aplikáciu a zvoľte Použiť aplikáciu Klar NLU. Bez aplikácie spustite priložený engine. Nespúšťajte oboje.",
+        "description": "Táto integrácia hovorí s Assistom. Samostatný engine rozoberá reč: aplikácia Klar NLU, priložený proces alebo Docker. Na Home Assistant OS nainštalujte aj aplikáciu a zvoľte Použiť aplikáciu Klar NLU. Bez aplikácie spustite priložený engine. Nespúšťajte oboje. {apps}",
         "data": {
           "mode": "Engine",
           "channel": "Kanál vydania",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL musí byť http(s) bez mena používateľa."
+      "invalid_url": "URL musí byť http(s) bez mena používateľa.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU je už nastavené"
+      "already_configured": "Klar NLU je už nastavené",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar engine zastavený",
       "description": "Priložený proces Klar nebeží. Znova načítajte Klar NLU v Nastavenia → Zariadenia a služby."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

@@ -103,6 +103,14 @@ pub struct Settings {
     /// the catalog still binds per request (do not merge all lexicons).
     #[serde(default = "default_languages")]
     pub languages: Vec<String>,
+    /// The pack a request binds when `languages` is empty and the request names no
+    /// language. Empty means English, the last resort the replies already use.
+    #[serde(default)]
+    pub default_language: String,
+    /// Offer experimental locales for a new selection. A locale that is configured
+    /// already keeps working either way (`lang::Tier`).
+    #[serde(default)]
+    pub experimental_languages: bool,
     /// Persist Assist/API traffic under the data dir for a downloadable dataset.
     #[serde(default)]
     pub support_bundle: bool,
@@ -118,6 +126,12 @@ pub struct Settings {
     /// Opt-in NLU-as-RAG: matched-slice retrieval and Klar tools. Off by default.
     #[serde(default)]
     pub nlu_rag: bool,
+    /// Opt-in Wikipedia/Wikidata lookup for out-of-domain chat. Off by default (A-12).
+    #[serde(default)]
+    pub web_lookup: bool,
+    /// Opt-in news briefing fetches (RSS). Off by default (A-12).
+    #[serde(default)]
+    pub news_briefing: bool,
     /// Rewrite finished NLU speech with the engine LLM. Off by default.
     #[serde(default)]
     pub refine_speech: bool,
@@ -142,6 +156,9 @@ pub struct Settings {
     /// IANA timezone from Home Assistant. Empty uses the process timezone, then UTC.
     #[serde(default)]
     pub time_zone: String,
+    /// Test-only fixed Unix seconds for clock and date speech. Never loaded from settings JSON.
+    #[serde(skip)]
+    pub clock_unix: Option<i64>,
     /// Extra line on the packed personality prompt. Empty uses the pack voice only.
     #[serde(default)]
     pub extra_prompt: String,
@@ -173,10 +190,17 @@ pub struct NewsFeed {
 
 #[derive(Deserialize)]
 struct SettingsJson {
+    // Every field has a default, so a file that lacks one still loads with the rest intact.
+    #[serde(default)]
     personality: Personality,
+    #[serde(default)]
     mode: Mode,
     #[serde(default = "default_languages")]
     languages: Vec<String>,
+    #[serde(default)]
+    default_language: String,
+    #[serde(default)]
+    experimental_languages: bool,
     #[serde(default)]
     support_bundle: bool,
     #[serde(default)]
@@ -187,6 +211,10 @@ struct SettingsJson {
     semantic_adapters: bool,
     #[serde(default)]
     nlu_rag: bool,
+    #[serde(default)]
+    web_lookup: bool,
+    #[serde(default)]
+    news_briefing: bool,
     #[serde(default)]
     refine_speech: bool,
     #[serde(default)]
@@ -230,11 +258,15 @@ impl From<SettingsJson> for Settings {
             personality: raw.personality,
             mode: raw.mode,
             languages: raw.languages,
+            default_language: raw.default_language,
+            experimental_languages: raw.experimental_languages,
             support_bundle: raw.support_bundle,
             support_bundle_raw_text: raw.support_bundle_raw_text,
             confirm_risky_actions: raw.confirm_risky_actions,
             semantic_adapters: raw.semantic_adapters,
             nlu_rag: raw.nlu_rag,
+            web_lookup: raw.web_lookup,
+            news_briefing: raw.news_briefing,
             refine_speech: raw.refine_speech,
             refine_bands,
             calendar_llm: raw.calendar_llm,
@@ -243,6 +275,7 @@ impl From<SettingsJson> for Settings {
             allow_llm_tools: raw.allow_llm_tools,
             fallback_llm: raw.fallback_llm,
             time_zone: raw.time_zone,
+            clock_unix: None,
             extra_prompt: raw.extra_prompt,
             unit_system: raw.unit_system,
             custom_voice: raw.custom_voice,
@@ -260,11 +293,15 @@ impl Default for Settings {
             personality: Personality::Default,
             mode: Mode::Full,
             languages: default_languages(),
+            default_language: String::new(),
+            experimental_languages: false,
             support_bundle: false,
             support_bundle_raw_text: false,
             confirm_risky_actions: true,
             semantic_adapters: false,
             nlu_rag: false,
+            web_lookup: false,
+            news_briefing: false,
             refine_speech: false,
             refine_bands: Vec::new(),
             calendar_llm: false,
@@ -273,6 +310,7 @@ impl Default for Settings {
             allow_llm_tools: false,
             fallback_llm: false,
             time_zone: String::new(),
+            clock_unix: None,
             extra_prompt: String::new(),
             unit_system: UnitSystem::Metric,
             custom_voice: String::new(),
@@ -328,9 +366,22 @@ fn host_ok(host: &str) -> bool {
     name.eq_ignore_ascii_case("localhost") || name.contains('.')
 }
 
+/// The pack an unpinned request falls back to when nothing else is configured.
+pub const FALLBACK_LANGUAGE: &str = "en";
+
 impl Settings {
     pub fn pinned(code: impl Into<String>) -> Self {
         Self { languages: vec![code.into()], ..Self::default() }
+    }
+
+    /// The configured default pack: `default_language` when a pack answers it, English otherwise.
+    pub fn default_pack(&self) -> &str {
+        let wanted = self.default_language.trim();
+        if wanted.is_empty() || crate::lang::LangId::from_tag(wanted).is_none() {
+            FALLBACK_LANGUAGE
+        } else {
+            wanted
+        }
     }
 }
 
@@ -347,6 +398,8 @@ mod tests {
         assert!(set.confirm_risky_actions);
         assert!(!set.semantic_adapters);
         assert!(!set.nlu_rag);
+        assert!(!set.web_lookup);
+        assert!(!set.news_briefing);
         assert!(!set.refine_speech);
         assert!(!set.calendar_llm);
         assert!(!set.quiet_ack);

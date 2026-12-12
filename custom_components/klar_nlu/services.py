@@ -3,20 +3,48 @@ from __future__ import annotations
 import logging
 
 import aiohttp
+import voluptuous as vol
 from homeassistant.components import conversation
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service import async_register_admin_service
 
 from .asr_boost import export_asr_boost
-from .const import CONF_TOKEN, CONF_URL, DEFAULT_URL, DOMAIN, engine_headers, engine_url_candidates
+from .const import (
+    CONF_TOKEN,
+    CONF_URL,
+    DEFAULT_URL,
+    DOMAIN,
+    LAST_EXECUTE_SESSION,
+    LAST_SESSION,
+    SERVICE_TURNS,
+    engine_headers,
+    engine_url_candidates,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 SERVICE_UNDO = "undo"
 SERVICE_TEACH = "teach_alias"
 SERVICE_EXPORT_ASR_BOOST = "export_asr_boost"
+
+_UNDO_SCHEMA = vol.Schema({})
+_TEACH_SCHEMA = vol.Schema(
+    {
+        vol.Required("alias"): vol.All(cv.string, vol.Length(min=2, max=40)),
+        vol.Optional("entity_id"): cv.entity_id,
+    }
+)
+_EXPORT_SCHEMA = vol.Schema(
+    {
+        vol.Optional("language"): cv.string,
+        vol.Optional("max_tokens"): vol.All(vol.Coerce(int), vol.Range(min=1, max=223)),
+        vol.Optional("path"): cv.string,
+    }
+)
 
 
 def _entry(hass: HomeAssistant) -> ConfigEntry | None:
@@ -30,6 +58,28 @@ def _agent_id(hass: HomeAssistant, entry: ConfigEntry) -> str | None:
         if item.domain == "conversation":
             return item.entity_id
     return None
+
+
+async def _say_in_session(
+    hass: HomeAssistant, entry: ConfigEntry, key: str, text: str, call: ServiceCall, language: str
+) -> None:
+    """Send a service's sentence into the conversation it is about.
+
+    Klar has no session shared by everyone, so "undo" needs the conversation that
+    acted last. The agent picks that session up by the context of this call, because
+    Home Assistant would replace an idle conversation id with a new one.
+    """
+    stored = (hass.data.get(DOMAIN) or {}).get(entry.entry_id) or {}
+    session = stored.get(key)
+    turns = stored.setdefault(SERVICE_TURNS, {}) if isinstance(stored, dict) else {}
+    if isinstance(session, str) and session:
+        turns[call.context.id] = session
+    try:
+        await conversation.async_converse(
+            hass, text, None, call.context, language=language, agent_id=_agent_id(hass, entry)
+        )
+    finally:
+        turns.pop(call.context.id, None)
 
 
 def _url_token(hass: HomeAssistant, entry: ConfigEntry) -> tuple[str, str | None]:
@@ -48,12 +98,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         entry = _entry(hass)
         if entry is None:
             return
-        agent_id = _agent_id(hass, entry)
         language = str(hass.config.language or "en")
         text = "rückgängig" if language.startswith("de") else "undo that"
-        await conversation.async_converse(
-            hass, text, None, call.context, language=language, agent_id=agent_id
-        )
+        await _say_in_session(hass, entry, LAST_EXECUTE_SESSION, text, call, language)
 
     async def teach(call: ServiceCall) -> None:
         entry = _entry(hass)
@@ -66,9 +113,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         if entity_id.count(".") != 1:
             language = str(hass.config.language or "en")
             text = f"nenn das {alias}" if language.startswith("de") else f"call this {alias}"
-            await conversation.async_converse(
-                hass, text, None, call.context, language=language, agent_id=_agent_id(hass, entry)
-            )
+            await _say_in_session(hass, entry, LAST_SESSION, text, call, language)
             return
         url, token = _url_token(hass, entry)
         headers = engine_headers(token)
@@ -107,6 +152,18 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         if result is None:
             _LOGGER.warning("Klar export_asr_boost failed (engine unreachable or route missing)")
 
-    hass.services.async_register(DOMAIN, SERVICE_UNDO, undo)
-    hass.services.async_register(DOMAIN, SERVICE_TEACH, teach)
-    hass.services.async_register(DOMAIN, SERVICE_EXPORT_ASR_BOOST, export_boost)
+    # A-05 / H-21: admin-only services with schemas; removed again on unload.
+    async_register_admin_service(hass, DOMAIN, SERVICE_UNDO, undo, schema=_UNDO_SCHEMA)  # type: ignore[arg-type]
+    async_register_admin_service(hass, DOMAIN, SERVICE_TEACH, teach, schema=_TEACH_SCHEMA)  # type: ignore[arg-type]
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_EXPORT_ASR_BOOST, export_boost, schema=_EXPORT_SCHEMA  # type: ignore[arg-type]
+    )
+
+
+async def async_unload_services(hass: HomeAssistant) -> None:
+    if not hass.data.get(DOMAIN, {}).get("services"):
+        return
+    for service in (SERVICE_UNDO, SERVICE_TEACH, SERVICE_EXPORT_ASR_BOOST):
+        if hass.services.has_service(DOMAIN, service):
+            hass.services.async_remove(DOMAIN, service)
+    hass.data.get(DOMAIN, {}).pop("services", None)

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "การเชื่อมต่อนี้คุยกับ Assist เครื่องแยกจะถอดเสียง: แอป Klar NLU โปรเซสที่มากับตัว หรือ Docker บน Home Assistant OS ให้ติดตั้งแอปแล้วเลือกใช้แอป Klar NLU ถ้าไม่มีแอป ให้เริ่มเอนจินที่มากับตัว อย่าเปิดทั้งสอง",
+        "description": "การเชื่อมต่อนี้คุยกับ Assist เครื่องแยกจะถอดเสียง: แอป Klar NLU โปรเซสที่มากับตัว หรือ Docker บน Home Assistant OS ให้ติดตั้งแอปแล้วเลือกใช้แอป Klar NLU ถ้าไม่มีแอป ให้เริ่มเอนจินที่มากับตัว อย่าเปิดทั้งสอง {apps}",
         "data": {
           "mode": "เอนจิน",
           "channel": "ช่องเผยแพร่",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL ต้องเป็น http(s) และไม่มีชื่อผู้ใช้"
+      "invalid_url": "URL ต้องเป็น http(s) และไม่มีชื่อผู้ใช้",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "ตั้งค่า Klar NLU แล้ว"
+      "already_configured": "ตั้งค่า Klar NLU แล้ว",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "เอนจิน Klar หยุด",
       "description": "โปรเซส Klar ที่มากับตัวไม่ได้ทำงาน โหลด Klar NLU ใหม่ที่ การตั้งค่า → อุปกรณ์และบริการ"
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

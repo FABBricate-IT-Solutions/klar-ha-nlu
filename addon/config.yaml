@@ -1,5 +1,5 @@
 name: Klar NLU
-version: "2026.10.2"
+version: "2026.11.3"
 slug: klar_nlu
 stage: stable
 description: Lokale NLU statt Home Assistant Assist. 67 Sprachen. 100 % vs 31 % auf 9.922 DE/EN-Sätzen. Wyoming + UI.
@@ -10,6 +10,7 @@ arch:
 init: false
 startup: services
 boot: auto
+watchdog: http://[HOST]:[PORT:10520]/api/v2/health
 hostname: klar-nlu
 host_network: false
 ingress: true
@@ -31,7 +32,7 @@ options:
   support_bundle: false
   ui_locale: ""
 schema:
-  token: str?
+  token: password?
   support_bundle: bool?
   ui_locale: str?
 image: ghcr.io/fabbricate-it-solutions/klar-nlu-{arch}

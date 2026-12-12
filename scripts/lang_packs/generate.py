@@ -18,6 +18,9 @@ from lang_packs.ha_ui import write_ha_translations
 from lang_packs.web_ui import write_web_ui_translations
 from lang_packs.expand import expand
 from lang_packs.lexicons import ALL_CORES, BUILTINS
+from lang_packs.news_flow import hand_nudge
+from lang_packs.news_test import write_news_test
+from lang_packs.pairs import write_pairs
 from lang_packs.speech_slots import slot_gaps
 from lang_packs.voices import HAND_BUNDLES, locale_bundle, PERSONALITY_KEYS
 
@@ -39,26 +42,38 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def expand_all(write, label: str) -> list[dict]:
+    """Expand and write every core, parents first: a regional pack is built from its parent's written lists."""
+    done = {}
+    for core in sorted(ALL_CORES, key=lambda core: bool(core.get("parent"))):
+        lang = expand(core)
+        write(lang)
+        print(label, lang["code"])
+        done[lang["code"]] = lang
+    return [done[core["code"]] for core in ALL_CORES]
+
+
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     missing = slot_gaps()
     if missing:
         raise SystemExit("speech slot tables missing: " + ", ".join(missing))
-    generated = [expand(core) for core in ALL_CORES]
     if args.speech_only:
-        for lang in generated:
-            write_speech(lang)
-            print("wrote speech", lang["code"])
+        generated = expand_all(write_speech, "wrote speech")
         write_speech_locale(generated)
         write_refine_shots(generated)
         write_post_exec(generated)
         print("speech-only", len(generated))
         return
-    for lang in generated:
-        write_pack(lang)
-        print("wrote", lang["code"])
+    generated = expand_all(write_pack, "wrote")
     registry = BUILTINS + generated
     write_registry(registry)
+    lights = {"de": ("licht wohnzimmer an", "licht kuche aus"), "en": ("turn on the living room light", "turn off the kitchen light")}
+    for lang in generated:
+        said = {intent: text for text, intent in reversed(lang.get("smoke", []))}
+        lights[lang["code"]] = (said["HassTurnOn"], said["HassTurnOff"])
+    write_news_test(lights)
+    write_pairs(ALL_CORES, generated)
     smoke = Path(__file__).resolve().parents[2] / "tests" / "assist_langs.rs"
     cases = []
     for code, text, intent in (
@@ -151,13 +166,14 @@ fn russian_is_not_a_compiled_pack() {
 
 
 def write_speech_locale(generated: list[dict]) -> None:
-    packs = dict(HAND_BUNDLES)
+    packs = {code: {**bundle, "news_nudge": hand_nudge(code)} for code, bundle in HAND_BUNDLES.items()}
     shots: dict[str, dict[str, str]] = {
         "de": {},
         "en": {},
     }
     for lang in generated:
         bundle = locale_bundle(lang)
+        bundle["news_nudge"] = lang["chat"]["news"]["nudge"]
         packs[lang["code"]] = bundle
         shots[lang["code"]] = refine_shot_rows(bundle)
     dest = Path(__file__).resolve().parents[2] / "custom_components" / "klar_nlu" / "speech_locale.py"

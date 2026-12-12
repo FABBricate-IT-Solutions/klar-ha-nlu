@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Bu entegrasyon Assist ile konuşur. Ayrı bir motor konuşmayı çözer: Klar NLU uygulaması, paket süreç veya Docker. Home Assistant OS’te uygulamayı kurun ve Klar NLU uygulamasını kullan seçin. Uygulama yoksa paket motoru başlatın. İkisini birden çalıştırmayın.",
+        "description": "Bu entegrasyon Assist ile konuşur. Ayrı bir motor konuşmayı çözer: Klar NLU uygulaması, paket süreç veya Docker. Home Assistant OS’te uygulamayı kurun ve Klar NLU uygulamasını kullan seçin. Uygulama yoksa paket motoru başlatın. İkisini birden çalıştırmayın. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Yayın kanalı",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL http(s) olmalı, kullanıcı adı olmamalı."
+      "invalid_url": "URL http(s) olmalı, kullanıcı adı olmamalı.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU zaten kurulu"
+      "already_configured": "Klar NLU zaten kurulu",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar motoru durdu",
       "description": "Paket Klar süreci çalışmıyor. Ayarlar → Cihazlar ve hizmetler’den Klar NLU’yu yeniden yükleyin."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

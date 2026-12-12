@@ -11,11 +11,20 @@ from homeassistant.components.homeassistant.exposed_entities import async_should
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry, label_registry
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .asr_boost import export_asr_boost
 from .addon_host import async_refresh_klar_hosts
-from .const import CONF_ASSIST_FILTER, DEFAULT_ASSIST_FILTER, DEFAULT_URL, CONF_URL, engine_headers, engine_url_candidates
+from .const import (
+    CONF_ASSIST_FILTER,
+    DEFAULT_ASSIST_FILTER,
+    DEFAULT_URL,
+    CONF_URL,
+    DOMAIN,
+    engine_headers,
+    engine_url_candidates,
+)
 
 _LOGGER = logging.getLogger(__name__)
 _EVENTS = (
@@ -31,7 +40,32 @@ _PUSH_EVERY_S = 60.0
 _RETRY_S = 15.0
 _ID_CAP = 128
 _NAME_CAP = 256
+_ALIAS_CHARS = 128  # engine MAX_ALIAS_CHARS; longer aliases used to drop the whole snapshot (R-10)
 _ALIAS_CAP = 32
+_ENTITY_CAP = 4096
+_DEVICE_CAP = 2048
+_AREA_CAP = 256
+_FLOOR_CAP = 64
+_LABEL_CAP = 256
+_ASSIST_CAP = 4096
+_KEEP_DOMAINS = frozenset(
+    {
+        "light",
+        "switch",
+        "climate",
+        "fan",
+        "cover",
+        "scene",
+        "script",
+        "vacuum",
+        "media_player",
+        "lock",
+        "timer",
+        "todo",
+        "calendar",
+        "weather",
+    }
+)
 _HOME_SCHEMA = "1"
 
 
@@ -103,7 +137,17 @@ class HomeGraphSync:
                 ) as resp:
                     if resp.status >= 400:
                         _LOGGER.warning("Klar home snapshot rejected: %s", resp.status)
+                        ir.async_create_issue(
+                            self.hass,
+                            DOMAIN,
+                            "sync_rejected",
+                            is_fixable=False,
+                            severity=ir.IssueSeverity.WARNING,
+                            translation_key="sync_rejected",
+                            translation_placeholders={"status": str(resp.status)},
+                        )
                         return False
+                    ir.async_delete_issue(self.hass, DOMAIN, "sync_rejected")
                     await self._refresh_asr_boost()
                     return True
             except (ClientError, TimeoutError, OSError) as err:
@@ -129,17 +173,46 @@ class HomeGraphSync:
         lr = label_registry.async_get(self.hass)
         assist_filter = self._entry.options.get(CONF_ASSIST_FILTER, DEFAULT_ASSIST_FILTER)
         entities = [_entity(self.hass, entry) for entry in er.entities.values() if not getattr(entry, "disabled_by", None)]
-        devices = [_device(device) for device in dr.devices.values()]
-        areas = [_area(area) for area in ar.areas.values()]
-        floors = [_floor(floor) for floor in fr.floors.values()]
-        labels = [_label(label) for label in lr.labels.values()]
-        assist = None
+        # H-23: entities that only have a state (no registry row yet) still belong in the graph.
+        known = {row["entity_id"] for row in entities}
+        states = getattr(self.hass, "states", None)
+        async_all = getattr(states, "async_all", None) if states is not None else None
+        if callable(async_all):
+            for state in async_all():
+                entity_id = str(getattr(state, "entity_id", "") or "")
+                if not entity_id or entity_id in known:
+                    continue
+                entities.append(_state_entity(state))
+                known.add(entity_id)
+        assist_ids: set[str] = set()
         if assist_filter:
-            assist = [
+            assist_ids = {
                 entry.entity_id
                 for entry in er.entities.values()
                 if not getattr(entry, "disabled_by", None) and _exposed(self.hass, entry.entity_id)
-            ]
+            }
+        # R-10: filter domains/Assist (and conversation agents), then cap — never push a
+        # snapshot the engine would reject for size alone. Cap after Assist inclusion so
+        # conversation.* / exposed Assist rows are not dropped by the entity budget.
+        filtered = [
+            row
+            for row in entities
+            if _keep_synced_entity(row["entity_id"], assist_ids)
+        ]
+        priority = [row for row in filtered if _assist_priority(row["entity_id"], assist_ids)]
+        others = [row for row in filtered if not _assist_priority(row["entity_id"], assist_ids)]
+        keep_priority = priority[:_ENTITY_CAP]
+        entities = keep_priority + others[: max(0, _ENTITY_CAP - len(keep_priority))]
+        # D-15: engine treats a missing assist list as empty (nothing exposed). Always send
+        # an explicit list — exposed-only when the filter is on, else every kept entity.
+        if assist_filter:
+            assist = [row["entity_id"] for row in entities if row["entity_id"] in assist_ids][:_ASSIST_CAP]
+        else:
+            assist = [row["entity_id"] for row in entities][:_ASSIST_CAP]
+        devices = [_device(device) for device in dr.devices.values()][:_DEVICE_CAP]
+        areas = [_area(area) for area in ar.areas.values()][:_AREA_CAP]
+        floors = [_floor(floor) for floor in fr.floors.values()][:_FLOOR_CAP]
+        labels = [_label(label) for label in lr.labels.values()][:_LABEL_CAP]
         return {
             "schema_version": _HOME_SCHEMA,
             "entities": entities,
@@ -168,6 +241,38 @@ def _exposed(hass: HomeAssistant, entity_id: str) -> bool:
         return False
 
 
+def _assist_priority(entity_id: str, assist_ids: set[str]) -> bool:
+    domain = entity_id.split(".", 1)[0]
+    return domain == "conversation" or entity_id in assist_ids
+
+
+def _keep_synced_entity(entity_id: str, assist_ids: set[str]) -> bool:
+    domain = entity_id.split(".", 1)[0]
+    return domain in _KEEP_DOMAINS or _assist_priority(entity_id, assist_ids)
+
+
+def _state_entity(state: Any) -> dict[str, Any]:
+    entity_id = _cap(str(getattr(state, "entity_id", "") or ""), _ID_CAP)
+    attrs = getattr(state, "attributes", None) or {}
+    name = _opt(attrs.get("friendly_name"), _NAME_CAP) or entity_id
+    record = {
+        "entity_id": entity_id,
+        "name": name,
+        "original_name": name,
+        "has_entity_name": False,
+        "area_id": None,
+        "device_id": None,
+        "platform": None,
+        "aliases": [],
+        "labels": [],
+        "disabled": False,
+    }
+    device_class = attrs.get("device_class")
+    if isinstance(device_class, str) and device_class:
+        record["device_class"] = _cap(device_class, _ID_CAP)
+    return record
+
+
 def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
     short = _opt(getattr(entry, "name", None), _NAME_CAP)
     # 2026.11 stores only the entity part in `name` and builds "device entity" for Assist.
@@ -183,7 +288,7 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
             if extra and extra != name and extra not in aliases and len(aliases) < _ALIAS_CAP:
                 aliases.append(extra)
     area = _opt(getattr(entry, "area_id", None), _ID_CAP) or _opt(_device_area(hass, getattr(entry, "device_id", None)), _ID_CAP)
-    return {
+    record = {
         "entity_id": _cap(getattr(entry, "entity_id", ""), _ID_CAP),
         "name": name,
         "original_name": _opt(getattr(entry, "original_name", None), _NAME_CAP),
@@ -195,6 +300,12 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
         "labels": _aliases(getattr(entry, "labels", None)),
         "disabled": False,
     }
+    # The user's class wins over the integration's. A garage door, a gate and a door are
+    # ways into the home; the engine asks before it moves one.
+    device_class = getattr(entry, "device_class", None) or getattr(entry, "original_device_class", None)
+    if isinstance(device_class, str) and device_class:
+        record["device_class"] = _cap(device_class, _ID_CAP)
+    return record
 
 
 def _registry_name(hass: HomeAssistant, entry: Any) -> str | None:
@@ -275,7 +386,7 @@ def _aliases(values: Any) -> list[str]:
     strings = [value for value in list(values) if isinstance(value, str)]
     out: list[str] = []
     for value in strings[:_ALIAS_CAP]:
-        text = _opt(value, _NAME_CAP)
+        text = _opt(value, _ALIAS_CHARS)
         if text:
             out.append(text)
     return out

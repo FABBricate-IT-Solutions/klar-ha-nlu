@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Þessi samþætting talar við Assist. Sérstök vél greinir tal: Klar NLU appið, innifalinn ferill eða Docker. Á Home Assistant OS settu einnig appið upp og veldu Nota Klar NLU appið. Án apps skaltu ræsa innifalda vélina. Ekki keyra bæði.",
+        "description": "Þessi samþætting talar við Assist. Sérstök vél greinir tal: Klar NLU appið, innifalinn ferill eða Docker. Á Home Assistant OS settu einnig appið upp og veldu Nota Klar NLU appið. Án apps skaltu ræsa innifalda vélina. Ekki keyra bæði. {apps}",
         "data": {
           "mode": "Vél",
           "channel": "Útgáfurás",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "Slóðin verður að vera http(s) án notandanafns."
+      "invalid_url": "Slóðin verður að vera http(s) án notandanafns.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU er þegar sett upp"
+      "already_configured": "Klar NLU er þegar sett upp",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar vélin stöðvaðist",
       "description": "Innifalinn Klar ferill er ekki í gangi. Endurhladdu Klar NLU undir Stillingar → Tæki og þjónustur."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

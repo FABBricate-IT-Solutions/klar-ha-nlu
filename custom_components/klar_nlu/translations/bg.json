@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Тази интеграция говори с Assist. Отделен двигател разпознава речта: приложението Klar NLU, включеният процес или Docker. На Home Assistant OS инсталирайте и приложението и изберете Използвай приложението Klar NLU. Без приложение стартирайте включения двигател. Не пускайте и двете.",
+        "description": "Тази интеграция говори с Assist. Отделен двигател разпознава речта: приложението Klar NLU, включеният процес или Docker. На Home Assistant OS инсталирайте и приложението и изберете Използвай приложението Klar NLU. Без приложение стартирайте включения двигател. Не пускайте и двете. {apps}",
         "data": {
           "mode": "Двигател",
           "channel": "Канал за издание",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL трябва да е http(s) без потребител."
+      "invalid_url": "URL трябва да е http(s) без потребител.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU вече е настроено"
+      "already_configured": "Klar NLU вече е настроено",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Двигателят Klar е спрял",
       "description": "Включеният процес Klar не работи. Презаредете Klar NLU в Настройки → Устройства и услуги."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

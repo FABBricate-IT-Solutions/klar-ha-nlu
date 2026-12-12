@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Энэ нэгтгэл Assist-тэй ярина. Тусдаа хөдөлгүүр яриаг задлана: Klar NLU апп, багц процесс эсвэл Docker. Home Assistant OS дээр аппыг суулгаад Klar NLU апп ашиглах-ыг сонгоно. Аппгүй бол багц хөдөлгүүрийг асаана. Хоёуланг нь бүү ажиллуул.",
+        "description": "Энэ нэгтгэл Assist-тэй ярина. Тусдаа хөдөлгүүр яриаг задлана: Klar NLU апп, багц процесс эсвэл Docker. Home Assistant OS дээр аппыг суулгаад Klar NLU апп ашиглах-ыг сонгоно. Аппгүй бол багц хөдөлгүүрийг асаана. Хоёуланг нь бүү ажиллуул. {apps}",
         "data": {
           "mode": "Хөдөлгүүр",
           "channel": "Гаргалтын суваг",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "Хаяг http(s) байх ёстой, хэрэглэгчийн нэргүй."
+      "invalid_url": "Хаяг http(s) байх ёстой, хэрэглэгчийн нэргүй.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU аль хэдийн тохируулагдсан"
+      "already_configured": "Klar NLU аль хэдийн тохируулагдсан",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar хөдөлгүүр зогссон",
       "description": "Багц Klar процесс ажиллахгүй байна. Тохиргоо → Төхөөрөмж ба үйлчилгээнээс Klar NLU-г дахин ачаална уу."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

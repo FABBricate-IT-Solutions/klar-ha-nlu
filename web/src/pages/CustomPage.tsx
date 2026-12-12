@@ -3,16 +3,27 @@ import { api, type CustomRule, type LangExplain } from "../api";
 import { SearchSelect, useHouseCatalog, withCurrent } from "../components/SearchSelect";
 import { sentencesEmpty, SetupHint } from "../components/SetupHint";
 import { TEACH_HEARD_KEY, TEACH_INTENT_KEY } from "../components/TeachFromMiss";
-import type { Messages } from "../i18n";
+import { assistParseLanguage, type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
 import type { Locale } from "../types";
 import { useLangOverlay } from "../useLangOverlay";
 
 const fallbackIntents = ["HassTurnOn", "HassTurnOff", "HassToggle", "HassLightSet", "HassGetState", "HassClimateSetTemperature"];
 
-export function CustomPage({ t, locale, embedded }: { t: Messages; locale: Locale; embedded?: boolean }) {
+export function CustomPage({
+  t,
+  locale,
+  languages,
+  embedded,
+}: {
+  t: Messages;
+  locale: Locale;
+  /** Assist languages from settings; Explain must use these, not the chrome locale (U-14). */
+  languages?: string[];
+  embedded?: boolean;
+}) {
   const [intents, setIntents] = useState<string[]>(fallbackIntents);
-  const { overlay, offline, status, setStatus, replace } = useLangOverlay();
+  const { overlay, offline, status, setStatus, replace, hold } = useLangOverlay();
   const rules = overlay?.custom ?? [];
   const language = overlay?.language ?? {};
   const history = overlay?.history ?? [];
@@ -24,11 +35,18 @@ export function CustomPage({ t, locale, embedded }: { t: Messages; locale: Local
   const [explain, setExplain] = useState<LangExplain | null>(null);
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonBody, setJsonBody] = useState("[]");
+  const [jsonDirty, setJsonDirty] = useState(false);
   const { entityOptions } = useHouseCatalog();
 
   useEffect(() => {
+    hold(jsonMode && jsonDirty);
+    return () => hold(false);
+  }, [hold, jsonMode, jsonDirty]);
+
+  useEffect(() => {
+    if (jsonDirty) return;
     setJsonBody(JSON.stringify(rules, null, 2));
-  }, [rules]);
+  }, [rules, jsonDirty]);
 
   useEffect(() => {
     api.intents().then((names) => { if (names.length) setIntents(names); }).catch(() => undefined);
@@ -47,14 +65,18 @@ export function CustomPage({ t, locale, embedded }: { t: Messages; locale: Local
     }
   }, [intents]);
 
-  const persist = async (next: CustomRule[], label: string) => {
+  const persist = async (next: CustomRule[], label: string): Promise<boolean> => {
+    // `rules` and `language` are empty placeholders until the overlay is loaded.
+    if (!overlay) return false;
     try {
       replace(await api.saveLangOverlay({ custom: next, language, label }));
       toastSaved(t);
       setStatus(t.saveOk);
+      return true;
     } catch (err) {
       toastSaveFailed(t, err);
       setStatus(saveFailMessage(t, err));
+      return false;
     }
   };
 
@@ -62,11 +84,14 @@ export function CustomPage({ t, locale, embedded }: { t: Messages; locale: Local
     const slots: Record<string, string> = {};
     if (entityId.trim()) slots.entity_id = entityId.trim();
     if (summary.trim()) slots.summary = summary.trim();
-    const next = [...rules, { phrase: phrase.trim(), intent, slots }];
-    setPhrase("");
-    setEntityId("");
-    setSummary("");
-    await persist(next, phrase.trim() || "add");
+    const spoken = phrase.trim();
+    const next = [...rules, { phrase: spoken, intent, slots }];
+    // Clear the form only after the engine accepts the save.
+    if (await persist(next, spoken || "add")) {
+      setPhrase("");
+      setEntityId("");
+      setSummary("");
+    }
   };
 
   const remove = async (index: number) => {
@@ -74,12 +99,28 @@ export function CustomPage({ t, locale, embedded }: { t: Messages; locale: Local
   };
 
   const saveJson = async () => {
-    await persist(JSON.parse(jsonBody || "[]"), "json");
+    let parsed: CustomRule[];
+    try {
+      parsed = JSON.parse(jsonBody || "[]") as CustomRule[];
+    } catch {
+      setStatus(t.invalidJson);
+      toastSaveFailed(t, new Error(t.invalidJson));
+      return;
+    }
+    if (!Array.isArray(parsed)) {
+      setStatus(t.invalidJson);
+      toastSaveFailed(t, new Error(t.invalidJson));
+      return;
+    }
+    await persist(parsed, "json");
+    setJsonDirty(false);
   };
 
   const runPreview = async () => {
     const text = previewText.trim() || phrase.trim();
-    const out = await api.explainLang({ text, language: locale, custom: rules });
+    // Explain follows the Assist language, not the chrome locale (U-14).
+    const assistLanguage = assistParseLanguage(languages ?? [], locale) || locale;
+    const out = await api.explainLang({ text, language: assistLanguage, custom: rules });
     setExplain(out);
   };
 
@@ -98,18 +139,25 @@ export function CustomPage({ t, locale, embedded }: { t: Messages; locale: Local
         </div>
         <div className="row">
           <button className="ghost" onClick={() => setJsonMode(!jsonMode)}>{t.advancedJson}</button>
-          <button className="primary" disabled={offline} onClick={() => jsonMode ? saveJson() : add()}>{jsonMode ? t.save : t.addPhrase}</button>
+          <button className="primary" disabled={!overlay} onClick={() => jsonMode ? saveJson() : add()}>{jsonMode ? t.save : t.addPhrase}</button>
         </div>
       </section>
       )}
       {embedded && (
         <div className="row" style={{ marginBottom: 16 }}>
           <button className="ghost" onClick={() => setJsonMode(!jsonMode)}>{t.advancedJson}</button>
-          <button className="primary" disabled={offline} onClick={() => jsonMode ? saveJson() : add()}>{jsonMode ? t.save : t.addPhrase}</button>
+          <button className="primary" disabled={!overlay} onClick={() => jsonMode ? saveJson() : add()}>{jsonMode ? t.save : t.addPhrase}</button>
         </div>
       )}
       {jsonMode ? (
-        <textarea value={jsonBody} onChange={(ev) => setJsonBody(ev.target.value)} style={{ minHeight: 320 }} />
+        <textarea
+          value={jsonBody}
+          onChange={(ev) => {
+            setJsonBody(ev.target.value);
+            setJsonDirty(true);
+          }}
+          style={{ minHeight: 320 }}
+        />
       ) : (
         <section className="grid two">
           <div className="card">

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Αυτή η ενσωμάτωση μιλά με το Assist. Ξεχωριστή μηχανή αναλύει την ομιλία: εφαρμογή Klar NLU, ενσωματωμένη διεργασία ή Docker. Στο Home Assistant OS εγκαταστήστε και την εφαρμογή και επιλέξτε Χρήση εφαρμογής Klar NLU. Χωρίς εφαρμογή ξεκινήστε την ενσωματωμένη μηχανή. Μην τρέχετε και τα δύο.",
+        "description": "Αυτή η ενσωμάτωση μιλά με το Assist. Ξεχωριστή μηχανή αναλύει την ομιλία: εφαρμογή Klar NLU, ενσωματωμένη διεργασία ή Docker. Στο Home Assistant OS εγκαταστήστε και την εφαρμογή και επιλέξτε Χρήση εφαρμογής Klar NLU. Χωρίς εφαρμογή ξεκινήστε την ενσωματωμένη μηχανή. Μην τρέχετε και τα δύο. {apps}",
         "data": {
           "mode": "Μηχανή",
           "channel": "Κανάλι έκδοσης",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "Το URL πρέπει να είναι http(s) χωρίς όνομα χρήστη."
+      "invalid_url": "Το URL πρέπει να είναι http(s) χωρίς όνομα χρήστη.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Το Klar NLU είναι ήδη ρυθμισμένο"
+      "already_configured": "Το Klar NLU είναι ήδη ρυθμισμένο",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Η μηχανή Klar σταμάτησε",
       "description": "Η ενσωματωμένη διεργασία Klar δεν τρέχει. Επαναφορτώστε το Klar NLU στις Ρυθμίσεις → Συσκευές και υπηρεσίες."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

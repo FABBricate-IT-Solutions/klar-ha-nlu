@@ -1,4 +1,4 @@
-use crate::home::paths::{read_to_string_confined, remove_confined, write_atomic_confined};
+use crate::home::paths::{confined_file, read_to_string_confined, remove_confined, sweep_temp_files, write_private_confined};
 use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::llm_calls::record_llm;
 use crate::io::state::AppState;
@@ -15,7 +15,9 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use std::convert::Infallible;
+use std::fs::Permissions;
 use std::net::SocketAddr;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::time::Instant;
 use tokio_stream::wrappers::UnboundedReceiverStream;
@@ -34,17 +36,55 @@ pub(crate) struct StoredEndpoint {
 }
 
 pub(crate) fn load_stored_endpoint(dir: &Path) -> Option<StoredEndpoint> {
-    let raw = read_to_string_confined(dir, LLM_FILE).ok()?;
-    serde_json::from_str(&raw).ok()
+    let raw = match read_to_string_confined(dir, LLM_FILE) {
+        Ok(raw) => raw,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return None,
+        Err(err) => {
+            tracing::warn!("{LLM_FILE} nicht lesbar: {err}");
+            return None;
+        }
+    };
+    match serde_json::from_str(&raw) {
+        Ok(stored) => Some(stored),
+        Err(err) => {
+            tracing::warn!("{LLM_FILE} ungültig: {err}");
+            None
+        }
+    }
 }
 
+/// The file holds the API key, so only the owner may read it.
 pub(crate) fn save_stored_endpoint(dir: &Path, stored: &StoredEndpoint) -> std::io::Result<()> {
-    write_atomic_confined(dir, LLM_FILE, &serde_json::to_vec_pretty(stored).unwrap_or_default())
+    write_private_confined(dir, LLM_FILE, &serde_json::to_vec_pretty(stored).unwrap_or_default())
+}
+
+/// Startup: take read access from group and others on a key file an older version wrote,
+/// and remove temp files a crash left behind.
+pub(crate) fn secure_endpoint_file(dir: &Path) {
+    sweep_temp_files(dir, LLM_FILE);
+    let Ok(path) = confined_file(dir, LLM_FILE) else {
+        return;
+    };
+    let Ok(meta) = std::fs::metadata(&path) else {
+        return;
+    };
+    if meta.permissions().mode() & 0o777 != 0o600 {
+        if let Err(err) = std::fs::set_permissions(&path, Permissions::from_mode(0o600)) {
+            tracing::warn!("{LLM_FILE}: Dateirechte nicht auf 0600 gesetzt: {err}");
+        }
+    }
+}
+
+/// The stored key, for the address it is stored for. A request that names another address
+/// gets no key, so the key cannot be sent to a host the operator did not enter it for.
+fn stored_key_for(current: Option<&LlmEndpoint>, base_url: &str) -> String {
+    current.filter(|endpoint| endpoint.same_base(base_url)).map(|endpoint| endpoint.api_key.clone()).unwrap_or_default()
 }
 
 pub fn load_endpoint(dir: &Path) -> Option<LlmEndpoint> {
+    // Env still wins on boot (ADR 0002); `source` makes that visible to the UI.
     if let Some(from_env) = LlmEndpoint::from_env() {
-        return Some(from_env);
+        return Some(from_env.with_source(crate::llm::LlmConfigSource::Env));
     }
     from_file(dir)
 }
@@ -54,7 +94,7 @@ fn from_file(dir: &Path) -> Option<LlmEndpoint> {
     LlmEndpoint::from_parts(&stored.base_url, &stored.api_key, &stored.model).ok().map(|endpoint| {
         let provider =
             if stored.provider == LlmProviderKind::Custom { LlmProviderKind::from_url(&endpoint.base_url) } else { stored.provider };
-        endpoint.with_thinking(stored.enable_thinking).with_provider(provider)
+        endpoint.with_thinking(stored.enable_thinking).with_provider(provider).with_source(crate::llm::LlmConfigSource::File)
     })
 }
 
@@ -169,16 +209,16 @@ async fn set_endpoint(
         return Err(StatusCode::UNAUTHORIZED);
     }
     if body.configured == Some(false) {
+        clear_endpoint(&state.data_dir).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
         *state.llm.lock().await = None;
-        let _ = clear_endpoint(&state.data_dir);
         return Ok(Json(LlmPublic::empty()));
     }
     let mut current = state.llm.lock().await;
+    let base_url = body.base_url.as_deref().unwrap_or("");
     let api_key = match body.api_key.as_deref() {
         Some(key) if !key.is_empty() => key.to_string(),
-        _ => current.as_ref().map(|ep| ep.api_key.clone()).unwrap_or_default(),
+        _ => stored_key_for(current.as_ref(), base_url),
     };
-    let base_url = body.base_url.as_deref().unwrap_or("");
     let model = body.model.as_deref().unwrap_or("");
     let thinking = body.enable_thinking.unwrap_or_else(|| current.as_ref().map(|ep| ep.enable_thinking).unwrap_or(false));
     let provider = body
@@ -189,7 +229,8 @@ async fn set_endpoint(
     let endpoint = LlmEndpoint::from_parts(base_url, &api_key, model)
         .map_err(|_| StatusCode::BAD_REQUEST)?
         .with_thinking(thinking)
-        .with_provider(provider);
+        .with_provider(provider)
+        .with_source(crate::llm::LlmConfigSource::File);
     save_endpoint(&state.data_dir, &endpoint).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let public = endpoint.public();
     *current = Some(endpoint);
@@ -214,18 +255,19 @@ async fn list_endpoint_models(
     headers: HeaderMap,
     Json(body): Json<ModelsIn>,
 ) -> Result<Json<ModelsOut>, StatusCode> {
-    if !reads_allowed(Some(peer), &headers, &state.token) {
+    // The call makes the engine contact a host the caller names, so it is a write.
+    if !writes_allowed(Some(peer), &headers, &state.token) {
         return Err(StatusCode::UNAUTHORIZED);
     }
     let (base_url, api_key) = {
         let current = state.llm.lock().await;
-        let api_key = match body.api_key.as_deref() {
-            Some(key) if !key.is_empty() => key.to_string(),
-            _ => current.as_ref().map(|ep| ep.api_key.clone()).unwrap_or_default(),
-        };
         let base_url = match body.base_url.as_deref() {
             Some(url) if !url.trim().is_empty() => url.to_string(),
             _ => current.as_ref().map(|ep| ep.base_url.clone()).unwrap_or_default(),
+        };
+        let api_key = match body.api_key.as_deref() {
+            Some(key) if !key.is_empty() => key.to_string(),
+            _ => stored_key_for(current.as_ref(), &base_url),
         };
         (base_url, api_key)
     };
@@ -256,11 +298,16 @@ pub async fn llm_chat(
     if stream {
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<Result<Event, Infallible>>();
         tokio::spawn(async move {
+            if tx.is_closed() {
+                return;
+            }
             let started = Instant::now();
-            let result = chat_stream_turn(&endpoint, body, |delta| {
-                let _ = tx.send(Ok(json_event(&ChatEvent::Delta { text: delta.to_string() })));
-            })
-            .await;
+            let result =
+                chat_stream_turn(&endpoint, body, |delta| tx.send(Ok(json_event(&ChatEvent::Delta { text: delta.to_string() }))).is_ok())
+                    .await;
+            if tx.is_closed() {
+                return;
+            }
             match result {
                 Ok(turn) => {
                     record_llm(&calls, "chat", started, &model, true, None, turn.usage.as_ref());
@@ -425,6 +472,7 @@ pub fn status_for(err: &LlmError) -> StatusCode {
         LlmError::InvalidEndpoint(_) | LlmError::InvalidRequest(_) => StatusCode::BAD_REQUEST,
         LlmError::Timeout => StatusCode::GATEWAY_TIMEOUT,
         LlmError::Upstream(429) => StatusCode::TOO_MANY_REQUESTS,
+        LlmError::TooLarge => StatusCode::PAYLOAD_TOO_LARGE,
         LlmError::Upstream(_) | LlmError::Transport | LlmError::Response => StatusCode::BAD_GATEWAY,
     }
 }

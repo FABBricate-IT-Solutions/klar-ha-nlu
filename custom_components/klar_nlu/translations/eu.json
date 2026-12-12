@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Integrazio honek Assist-ekin hitz egiten du. Motor bereizi batek aztertzen du ahotsa: Klar NLU aplikazioa, prozesu bildua edo Docker. Home Assistant OS-en instalatu aplikazioa eta aukeratu Erabili Klar NLU aplikazioa. Aplikaziorik gabe, abiarazi motor bildua. Ez exekutatu biak.",
+        "description": "Integrazio honek Assist-ekin hitz egiten du. Motor bereizi batek aztertzen du ahotsa: Klar NLU aplikazioa, prozesu bildua edo Docker. Home Assistant OS-en instalatu aplikazioa eta aukeratu Erabili Klar NLU aplikazioa. Aplikaziorik gabe, abiarazi motor bildua. Ez exekutatu biak. {apps}",
         "data": {
           "mode": "Motorra",
           "channel": "Argitalpen kanala",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URLak http(s) izan behar du, erabiltzaile-izenik gabe."
+      "invalid_url": "URLak http(s) izan behar du, erabiltzaile-izenik gabe.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU dagoeneko konfiguratuta dago"
+      "already_configured": "Klar NLU dagoeneko konfiguratuta dago",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar motorra gelditu da",
       "description": "Klar prozesu bildua ez dago martxan. Kargatu berriro Klar NLU Ezarpenak → Gailuak eta zerbitzuak atalean."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

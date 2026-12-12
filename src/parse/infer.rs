@@ -1,27 +1,18 @@
 use crate::lang::catalog;
 use crate::lang::VerbKind;
-use crate::parse::action::{has_cover_noun, has_light_noun, Action};
+use crate::parse::action::{has_cover_noun, has_light_noun, is_query_token, Action};
 use crate::parse::fuzzy::{select_unique, Profile};
 use crate::parse::normalize::{fold_umlaut, join_tokens};
 use crate::session::Session;
 use crate::types::{known_intent, CustomSentence, EntityRec, Intent};
 
-/// "Dock", "stop", "pause", "turn off" or "send it home": Home Assistant's off for a vacuum is return to base.
-pub(crate) fn dock_hint(tokens: &[String]) -> bool {
-    let sent_home = tokens.first().is_some_and(|first| !matches!(catalog().verb(first), Some(VerbKind::Vacuum)));
-    catalog().any(tokens, catalog().off_words())
-        || tokens.iter().any(|token| {
-            matches!(catalog().verb(token), Some(VerbKind::Dock | VerbKind::Stop | VerbKind::Pause))
-                || matches!(token.as_str(), "dock" | "docking" | "station" | "base" | "zurueck")
-                || (token == "home" && sent_home)
-        })
-}
+pub(crate) use crate::parse::cover_words::{cover_halfway, cover_halfway_position, dock_hint, wants_all_covers};
 
 fn last_domain(session: &Session, prefix: &str) -> bool {
     session.last_domains().any(|d| d == prefix) || session.last_entities().any(|e| e.starts_with(&format!("{prefix}.")))
 }
 
-/// Token-only tweaks, then bind the verb to a target/session domain.
+#[allow(dead_code)] // thin wrapper; home-aware callers use infer_action_in
 pub(crate) fn infer_action(
     action: Action,
     tokens: &[String],
@@ -30,14 +21,27 @@ pub(crate) fn infer_action(
     session: &Session,
     target_domain: Option<&str>,
 ) -> Action {
-    let action = refine_tokens(action, tokens, number, question);
+    infer_action_in(action, tokens, number, question, session, target_domain, None)
+}
+
+pub(crate) fn infer_action_in(
+    action: Action,
+    tokens: &[String],
+    number: Option<i32>,
+    question: bool,
+    session: &Session,
+    target_domain: Option<&str>,
+    home: Option<&crate::types::HomeGraph>,
+) -> Action {
+    let action = refine_tokens(action, tokens, number, question, home);
     let session_d = session_domain(session, tokens);
     let domain = target_domain.or(session_d);
     bind_domain_with(action, tokens, number, domain, target_domain.is_none() && session_d.is_some())
 }
 
-fn refine_tokens(action: Action, tokens: &[String], number: Option<i32>, question: bool) -> Action {
-    let vacuum = catalog().any(tokens, catalog().vacuum_nouns());
+fn refine_tokens(action: Action, tokens: &[String], number: Option<i32>, question: bool, home: Option<&crate::types::HomeGraph>) -> Action {
+    let vacuum = catalog().any(tokens, catalog().vacuum_nouns())
+        || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Vacuum | VerbKind::VacuumNoun)));
     if question && (vacuum || matches!(action, Action::VacuumDock | Action::VacuumStart)) {
         return Action::GetState;
     }
@@ -51,7 +55,13 @@ fn refine_tokens(action: Action, tokens: &[String], number: Option<i32>, questio
     {
         return Action::VacuumStart;
     }
-    if matches!(action, Action::On | Action::Off) && tokens.iter().any(|t| catalog().timer_nouns().contains(t.as_str())) {
+    if cover_halfway(tokens)
+        && (has_cover_noun(tokens) || matches!(action, Action::CoverOpen | Action::CoverClose | Action::CoverSet | Action::On))
+    {
+        return Action::CoverSet;
+    }
+    // "Timer" inside a device name is not a timer command.
+    if matches!(action, Action::On | Action::Off) && timer_means_timer(tokens, home) {
         return if matches!(action, Action::Off) { Action::TimerCancel } else { Action::TimerStart };
     }
     if matches!(action, Action::FanSpeed | Action::TimerStart | Action::TimerAdd | Action::TimerRemove)
@@ -66,12 +76,23 @@ fn refine_tokens(action: Action, tokens: &[String], number: Option<i32>, questio
     action
 }
 
+fn timer_means_timer(tokens: &[String], home: Option<&crate::types::HomeGraph>) -> bool {
+    if !tokens.iter().any(|token| catalog().timer_nouns().contains(token.as_str())) {
+        return false;
+    }
+    let Some(home) = home else {
+        return true;
+    };
+    let linked = crate::parse::resolve::link_named_spans(tokens, home, &[]);
+    crate::parse::resolve::timer_noun_free(tokens, &linked)
+}
+
 pub(crate) fn mentions_lamp_fixture(tokens: &[String]) -> bool {
     tokens.iter().any(|token| token == "lamp" || catalog().lamp_fixture().contains(token.as_str()))
 }
 
 pub(crate) fn mentions_fixture_noun(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.any(tokens, cat.named_device())
         || cat.any(tokens, cat.bedside())
         || cat.any(tokens, cat.ceiling())
@@ -81,7 +102,7 @@ pub(crate) fn mentions_fixture_noun(tokens: &[String]) -> bool {
 }
 
 fn session_domain(session: &Session, tokens: &[String]) -> Option<&'static str> {
-    let cat = catalog();
+    let cat = &catalog();
     if has_light_noun(tokens)
         || has_cover_noun(tokens)
         || cat.any(tokens, cat.ceiling())
@@ -101,8 +122,13 @@ pub(crate) fn bind_domain(action: Action, tokens: &[String], number: Option<i32>
 }
 
 fn bind_domain_with(action: Action, tokens: &[String], number: Option<i32>, domain: Option<&str>, session_follow: bool) -> Action {
-    let cat = catalog();
+    let cat = &catalog();
     let light_noun = has_light_noun(tokens);
+    // Named vacuum + "home"/"dock"/"station" → return to base (P-30 "send robby home").
+    // Still convert a bare GetState guess when the sentence is an order, not a question.
+    if domain == Some("vacuum") && dock_hint(tokens) && !is_query_token(tokens) && !looks_like_question(tokens) {
+        return Action::VacuumDock;
+    }
     if matches!(action, Action::SetLight | Action::On) && number.is_some() && !light_noun && domain == Some("climate") {
         return Action::SetTemp;
     }
@@ -155,6 +181,7 @@ pub(crate) fn prefer_action(actions: &[(usize, Action)]) -> Option<Action> {
         Action::Unlock,
         Action::Lock,
         Action::CoverSet,
+        Action::CoverStop,
         Action::CoverOpen,
         Action::CoverClose,
         Action::FanSpeed,
@@ -177,7 +204,7 @@ pub(crate) fn prefer_action(actions: &[(usize, Action)]) -> Option<Action> {
     actions.iter().find(|(_, a)| !matches!(a, Action::GetState)).map(|(_, a)| *a)
 }
 pub(crate) fn wants_all_lights(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     if !cat.any(tokens, cat.light_nouns()) && !cat.any(tokens, cat.light_plural()) {
         return false;
     }
@@ -215,7 +242,7 @@ pub(crate) fn except_tail(tokens: &[String]) -> Option<&[String]> {
 }
 
 fn except_head_focus(tokens: &[String]) -> &[String] {
-    let cat = catalog();
+    let cat = &catalog();
     let start = tokens
         .iter()
         .rposition(|token| cat.verb(token).is_some() || cat.is_all(token) || cat.is_particle(token))
@@ -227,7 +254,7 @@ fn except_head_focus(tokens: &[String]) -> &[String] {
 /// Exception focus without the command verb leaked after the room ("… außer Schlafzimmer ausschalten").
 pub(crate) fn except_focus(tokens: &[String]) -> Option<Vec<String>> {
     let tail = except_tail(tokens)?;
-    let cat = catalog();
+    let cat = &catalog();
     let focus: Vec<String> =
         tail.iter().filter(|token| cat.verb(token).is_none() && !cat.is_particle(token) && !cat.is_all(token)).cloned().collect();
     (!focus.is_empty()).then_some(focus)
@@ -268,23 +295,43 @@ pub(crate) fn light_level(tokens: &[String]) -> Option<LightLevel> {
 }
 
 pub(crate) fn looks_like_question(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     tokens.first().is_some_and(|t| cat.is_question_start(t))
         || tokens.iter().any(|t| cat.is_question_word(t))
         || (cat.any(tokens, cat.on_words()) && cat.any(tokens, cat.off_words()))
         || tokens.iter().any(|t| cat.is_or(t))
 }
 
+/// "wrong", "nein": the last sentence was misheard. The words count as whole words only,
+/// so "eineinhalb" is a number and not a "nein".
 pub(crate) fn looks_like_correction(tokens: &[String]) -> bool {
-    let blob = join_tokens(tokens);
-    catalog().correction().iter().any(|w| blob.contains(w)) || catalog().correction_phrases().iter().any(|phrase| blob.contains(phrase))
+    let cat = &catalog();
+    tokens.iter().any(|token| cat.correction().contains(token.as_str()))
+        || cat.correction_phrases().iter().any(|phrase| {
+            let words: Vec<&str> = phrase.split_whitespace().collect();
+            !words.is_empty() && tokens.windows(words.len()).any(|window| window.iter().map(String::as_str).eq(words.iter().copied()))
+        })
+}
+
+pub(crate) fn fixture_word_hit(tokens: &[String], entity: &EntityRec) -> bool {
+    let cat = &catalog();
+    tokens.iter().any(|token| {
+        let needle = token.as_str();
+        let fixture = needle == "lamp"
+            || cat.lamp_fixture().contains(needle)
+            || cat.ceiling().contains(needle)
+            || cat.island().contains(needle)
+            || cat.bedside().contains(needle)
+            || cat.pendant().contains(needle);
+        fixture && fixture_matches(entity, needle)
+    })
 }
 
 pub(crate) fn fixture_matches(entity: &EntityRec, needle: &str) -> bool {
     let blob = format!("{} {} {}", entity.entity_id, fold_umlaut(&entity.name), entity.aliases.join(" "));
     let hits = fixture_aliases(needle);
     let matched = hits.iter().any(|alias| blob.contains(alias));
-    let cat = catalog();
+    let cat = &catalog();
     if needle == "lamp" || cat.lamp_fixture().contains(needle) {
         matched && !blob.contains("decke") && cat.ceiling().iter().all(|word| !blob.contains(word))
     } else {
@@ -309,7 +356,7 @@ pub(crate) fn fixture_aliases(token: &str) -> Vec<&str> {
     if cat.bedside().contains(token) {
         out.extend(["nacht", "nachttisch", "bedside"]);
     }
-    if token == "globe" || token == "kugel" || aliases.iter().any(|alias| *alias == "globe") {
+    if token == "globe" || token == "kugel" || aliases.contains(&"globe") {
         out.extend(["kugel", "globe"]);
     }
     out

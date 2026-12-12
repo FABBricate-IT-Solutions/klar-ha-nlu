@@ -1,4 +1,5 @@
 use super::*;
+use crate::home::test_dir::TestDir;
 use crate::home::{default_home, LoadedHome};
 use crate::lang::{installed_user_overlay, reset_runtime_packs, SetDelta};
 use crate::types::CustomSentence;
@@ -16,12 +17,11 @@ async fn lock_overlay() -> MutexGuard<'static, ()> {
     overlay_lock().lock().await
 }
 
-fn state(tag: &str) -> AppState {
+fn state(tag: &str) -> (TestDir, AppState) {
     reset_runtime_packs();
-    let dir = std::env::temp_dir().join(format!("klar-m5-{tag}-{}", std::process::id()));
-    let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::remove_file(dir.join("klar_nlu.json"));
-    AppState::new(
+    let scratch = TestDir::new(&format!("m5-{tag}"));
+    let dir = scratch.path().to_path_buf();
+    let state = AppState::new(
         LoadedHome {
             graph: default_home(),
             settings: Settings::default(),
@@ -33,7 +33,8 @@ fn state(tag: &str) -> AppState {
         },
         dir,
         None,
-    )
+    );
+    (scratch, state)
 }
 
 fn peer() -> ConnectInfo<SocketAddr> {
@@ -47,14 +48,18 @@ fn rule(phrase: &str, intent: &str) -> CustomSentence {
 #[tokio::test]
 async fn omitted_language_keeps_set_deltas() {
     let _guard = lock_overlay().await;
-    let state = state("keep");
+    let (_scratch, state) = state("keep");
     let language =
         LanguageOverlay { sets: [("nouns.light_nouns".into(), SetDelta { add: vec!["kugelchen".into()], remove: vec![] })].into() };
     let _ = set_overlay(
         State(state.clone()),
         peer(),
         HeaderMap::new(),
-        Json(OverlayIn { custom: vec![rule("filmabend", "HassTurnOn")], language: Some(language.clone()), label: Some("sets".into()) }),
+        Json(OverlayIn {
+            custom: Some(vec![rule("filmabend", "HassTurnOn")]),
+            language: Some(language.clone()),
+            label: Some("sets".into()),
+        }),
     )
     .await
     .expect("save with sets");
@@ -82,12 +87,12 @@ async fn omitted_language_keeps_set_deltas() {
 #[tokio::test]
 async fn default_rollback_restores_latest_history() {
     let _guard = lock_overlay().await;
-    let state = state("roll");
+    let (_scratch, state) = state("roll");
     let _ = set_overlay(
         State(state.clone()),
         peer(),
         HeaderMap::new(),
-        Json(OverlayIn { custom: vec![rule("erste regel", "HassTurnOn")], language: None, label: Some("a".into()) }),
+        Json(OverlayIn { custom: Some(vec![rule("erste regel", "HassTurnOn")]), language: None, label: Some("a".into()) }),
     )
     .await
     .expect("save a");
@@ -95,7 +100,7 @@ async fn default_rollback_restores_latest_history() {
         State(state.clone()),
         peer(),
         HeaderMap::new(),
-        Json(OverlayIn { custom: vec![rule("zweite regel", "HassTurnOff")], language: None, label: Some("b".into()) }),
+        Json(OverlayIn { custom: Some(vec![rule("zweite regel", "HassTurnOff")]), language: None, label: Some("b".into()) }),
     )
     .await
     .expect("save b")
@@ -110,7 +115,7 @@ async fn default_rollback_restores_latest_history() {
         State(state.clone()),
         peer(),
         HeaderMap::new(),
-        Json(OverlayIn { custom: vec![rule("zweite regel", "HassTurnOff")], language: None, label: Some("b2".into()) }),
+        Json(OverlayIn { custom: Some(vec![rule("zweite regel", "HassTurnOff")]), language: None, label: Some("b2".into()) }),
     )
     .await
     .expect("save b again");
@@ -122,7 +127,7 @@ async fn default_rollback_restores_latest_history() {
 #[tokio::test]
 async fn preview_does_not_install_live_overlay() {
     let _guard = lock_overlay().await;
-    let state = state("prev");
+    let (_scratch, state) = state("prev");
     let proposed =
         LanguageOverlay { sets: [("nouns.light_nouns".into(), SetDelta { add: vec!["vorschauwort".into()], remove: vec![] })].into() };
     let outcome = preview(
@@ -162,7 +167,7 @@ fn explain_speech_speaks_path_ids() {
         candidates: Vec::new(),
         plan: None,
         evidence: Vec::new(),
-        trace: crate::types::ParseTrace { stages: Vec::new(), discarded: Vec::new(), tokens: Vec::new(), normalized: String::new() },
+        trace: crate::types::ParseTrace::default(),
         briefing: false,
         news_topic: None,
         retrieval: None,
@@ -176,8 +181,10 @@ fn explain_speech_speaks_path_ids() {
             band: Some("execute".into()),
             ..crate::types::PolicyTrace::default()
         }),
+        clock_answer: false,
         quiet_ack_eligible: false,
         refine_band: None,
+        teach: None,
     };
     let out = explain_outcome("en", &outcome);
     assert_eq!(out.decision, "execute");
@@ -189,4 +196,49 @@ fn explain_speech_speaks_path_ids() {
     let de = explain_outcome("de", &outcome);
     assert!(de.speech.contains("Haus `prefer-ceiling`"));
     assert!(de.speech.contains("ausgeführt"));
+}
+
+/// Every shipped locale is reference, so the list is also read with Swahili demoted.
+fn swahili_experimental(meta: &crate::lang::LangMeta) -> Tier {
+    match meta.code {
+        "sw" => Tier::Experimental,
+        _ => meta.tier,
+    }
+}
+
+#[test]
+fn language_list_offers_every_shipped_locale() {
+    let fresh = Settings::default();
+    let offered_now = language_rows(&fresh, false);
+    assert!(offered_now.iter().all(|row| row.tier == Tier::Reference && row.offered), "every shipped locale is reference");
+    assert_eq!(offered_now.len(), crate::lang::languages().len(), "no switch needed");
+    let codes: Vec<String> = offered_now.into_iter().map(|row| row.code).collect();
+    assert!(["de", "en", "nl", "ja"].iter().all(|code| codes.contains(&(*code).to_string())));
+    assert_eq!(language_rows(&fresh, true).len(), crate::lang::languages().len());
+}
+
+#[test]
+fn language_list_keeps_an_experimental_locale_behind_the_switch() {
+    let codes = |settings: &Settings, all: bool| {
+        language_rows_in(swahili_experimental, settings, all).into_iter().map(|row| row.code).collect::<Vec<_>>()
+    };
+    let fresh = Settings::default();
+    let hidden = language_rows_in(swahili_experimental, &fresh, true)
+        .into_iter()
+        .find(|row| row.tier == Tier::Experimental)
+        .expect("an experimental locale");
+    assert!(!hidden.offered && !codes(&fresh, false).contains(&hidden.code));
+    assert_eq!(codes(&fresh, false).len(), crate::lang::languages().len() - 1);
+
+    let switched = Settings { experimental_languages: true, ..Settings::default() };
+    assert_eq!(codes(&switched, false).len(), crate::lang::languages().len());
+
+    // A house that runs an experimental locale still sees it, marked as experimental.
+    let running = Settings { languages: vec![hidden.code.clone()], ..Settings::default() };
+    let row = language_rows_in(swahili_experimental, &running, false)
+        .into_iter()
+        .find(|row| row.code == hidden.code)
+        .expect("configured locale stays listed");
+    assert!(row.offered && row.tier == Tier::Experimental);
+    assert_eq!(codes(&fresh, true).len(), crate::lang::languages().len());
 }

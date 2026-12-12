@@ -8,7 +8,7 @@ Klar NLU hängt als Conversation-Entity an Assist. Das ist die **Integration**. 
 
 Unter Home Assistant OS beides installieren, wenn Assist **und** Zuordnung/Labor gebraucht werden. Nur die Integration reicht für Assist ohne App-UI. Nur die App koppelt Assist nicht.
 
-V2 spricht nur `POST /api/v2/parse`. Integration und Engine im selben Release aktualisieren; ein gemischtes Paar schlägt fehl. Jede kompilierte Assist-Locale ist erstklassig; Assist pinnt pro Request ein Pack.
+V2 spricht nur `POST /api/v2/parse`. Integration und Engine im selben Release aktualisieren; ein gemischtes Paar schlägt fehl. Jede kompilierte Assist-Locale nutzt denselben Engine-Weg und ist gestuft (Referenz / Beta / experimentell); Assist pinnt pro Request ein Pack.
 
 ## Integration
 
@@ -86,9 +86,11 @@ Chat-Fallback nutzt das Klar-Engine-LLM. **Assist-Werkzeuge beim Chat** ist stan
 
 „Was gibt es für Neuigkeiten?“, „aktuelle Nachrichten“, „was gibt’s Neues“, „what’s new“, „morning briefing“. Ein Thema geht mit: „Sportnachrichten“, „Nachrichten über Sport“. Danach „mehr zur ersten Meldung“ oder „erzähl mehr“; Abschluss mit „das reicht“, „nein“ oder „danke“. Ohne LLM liest Klar die Titel auch bei der Nachfrage noch einmal vor.
 
+**Standard aus:** `news_briefing` muss in den Engine-Settings an sein (`PATCH /api/settings` mit `{"news_briefing": true}`), sonst findet kein RSS-Abruf statt. Wikipedia/Wikidata (`web_lookup`) ist ebenfalls standardmäßig aus.
+
 Voraussetzung: Engine-LLM unter Einstellungen → LLM. Sonst liest Klar die Titel selbst vor. Leere Quellen bleiben eine knappe Auskunft, ohne erfundene Meldungen.
 
-Eigene Feeds: Einstellungen, Feld **Nachrichten-Feeds** (`news_feeds`). Eine `http`- oder `https`-URL pro Sprache, zum Beispiel `de=https://…`. Leer heißt Tagesschau, BBC oder NHK. Ein Eintrag ersetzt nur den Feed dieser Sprache.
+Eigene Feeds: Einstellungen, Feld **Nachrichten-Feeds** (`news_feeds`). Eine `http`- oder `https`-URL pro Sprache, zum Beispiel `de=https://…`. Leer heißt Tagesschau, BBC oder NHK — aber nur wenn `news_briefing` an ist. Ein Eintrag ersetzt nur den Feed dieser Sprache.
 
 Feedreader: vorhandene Home-Assistant-Feeds kommen dazu, nichts extra einrichten.
 
@@ -164,10 +166,11 @@ Supervisor liest das Add-on-Repo von `main`. **Klar NLU (Staging)** erscheint im
 ```bash
 docker run --rm --network host \
   -v /pfad/zur/homeassistant/config:/config:ro \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.9.5
+  -v /pfad/zu/klar-data:/data \
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.11.3
 ```
 
-CalVer der Engine verwenden (`Cargo.toml` / GitHub-Release), kein altes `0.1.x`-Tag. Für einen Release Candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
+CalVer der Engine verwenden (`Cargo.toml` / GitHub-Release), kein altes `0.1.x`-Tag. Schreibbares `/data` mounten, damit das Overlay die Kalibrierung über Neustarts behält. Für einen Release Candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
 
 Integrations-URL: `http://127.0.0.1:10520`. Aus dem Quellcode: `docker build -t klar-nlu .` (Root-Dockerfile).
 
@@ -207,6 +210,8 @@ Die Integration ist der offizielle Sync-Pfad. Nach dem Setup und bei Registry-/E
   "assist": ["light.living"]
 }
 ```
+
+Eine Entity kann zusätzlich `"device_class"` tragen (die Klasse des Nutzers, sonst die der Integration; ohne Klasse fehlt das Feld). Klar fragt nach, bevor es ein Cover der Klasse `garage`, `gate` oder `door` bewegt, egal in welche Richtung; ein Cover ohne Klasse wird nach seinem Namen beurteilt.
 
 `schema_version` muss `"1"` sein. Der Home-Sync-Endpunkt akzeptiert höchstens **8 MiB (8.388.608 Bytes)** JSON einschließlich aller Entity-, Device-, Area-, Etagen-, Label- und Assist-Expose-Daten. Nur dieser Endpunkt erhält das größere Body-Budget; normale JSON-Routen wie Parse/Settings/Custom behalten ihr 16-KiB-Limit. Die Berechtigung wird vor dem Lesen des Home-Sync-Bodys geprüft. Die Engine prüft den Snapshot an der API-Grenze: unbekannte Felder und ungültige JSON-Feldtypen mit `422`, ungültige JSON-Syntax, leere IDs, Steuerzeichen und Schema-Versionsfehler mit `400`, zu große Bodies oder Listen mit `413`. Keiner dieser Fälle stürzt den Prozess ab. Caps: 4096 Entities, 2048 Devices, 256 Areas, 64 Etagen, 256 Labels, 4096 Assist-IDs, 32 Aliase je Eintrag. `assist: null` bedeutet keine Expose-Filterung; ein Array begrenzt die sichtbaren IDs. Byte- und Listenlimits gelten unabhängig voneinander, auch für Chunked-Requests. Abgelehnte Requests ändern weder den zuletzt akzeptierten Graph noch den Live-Sync-Status. Die Integration sendet weiterhin alle aktivierten Entities; eine Begrenzung auf Assist-freigegebene oder steuerbare Entities ist keine Größenlösung.
 

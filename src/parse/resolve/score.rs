@@ -57,15 +57,36 @@ pub(super) fn overlap(tokens: &[String], entity: &EntityRec, home: &HomeGraph) -
         .unwrap_or(0)
 }
 
+/// R-08: cap fuzzy work so 256 unknown Latin tokens stay under a fixed budget.
+pub const MAX_FUZZY_TOKENS: usize = 8;
+
 pub(super) fn fuzzy_tokens<'a>(tokens: &'a [String], home: &HomeGraph) -> Vec<&'a str> {
     if !tokens.iter().any(|token| catalog().verb(token).is_some()) {
         return Vec::new();
     }
-    tokens.iter().map(String::as_str).filter(|token| token.chars().count() >= 5 && !known_target_token(token, home)).collect()
+    tokens
+        .iter()
+        .map(String::as_str)
+        .filter(|token| token.chars().count() >= 5 && !known_target_token(token, home))
+        .take(MAX_FUZZY_TOKENS)
+        .collect()
 }
 
 pub(crate) fn has_fuzzy_target_token(tokens: &[String], home: &HomeGraph) -> bool {
-    tokens.iter().map(String::as_str).filter(|token| token.chars().count() >= 5 && !known_target_token(token, home)).any(|token| {
+    let unknowns: Vec<&str> = tokens
+        .iter()
+        .map(String::as_str)
+        .filter(|token| token.chars().count() >= 5 && !known_target_token(token, home))
+        .take(MAX_FUZZY_TOKENS)
+        .collect();
+    if unknowns.is_empty() {
+        return false;
+    }
+    if let Some(index) = home.label_index.as_ref() {
+        // Length- and prefix-gated probes against unique index tokens (R-08).
+        return unknowns.iter().any(|token| fuzzy_index_token_hit(token, index));
+    }
+    unknowns.iter().any(|token| {
         home.areas.iter().any(|area| {
             fuzzy_label_token(token, &area.area_id)
                 || fuzzy_label_token(token, &area.name)
@@ -80,6 +101,31 @@ pub(crate) fn has_fuzzy_target_token(tokens: &[String], home: &HomeGraph) -> boo
                 || entity.tags.iter().any(|tag| fuzzy_label_token(token, tag))
         })
     })
+}
+
+/// Map capped fuzzy tokens onto entity indices via the label index (ASR typos).
+pub(super) fn fuzzy_index_entities(fuzzy: &[&str], index: &crate::types::LabelIndex) -> Vec<usize> {
+    let mut hits = std::collections::HashSet::new();
+    for token in fuzzy.iter().take(MAX_FUZZY_TOKENS) {
+        for known in index.tokens.iter().filter(|known| fuzzy_index_gate(token, known)) {
+            if fuzzy_label_token(token, known) {
+                if let Some(rows) = index.by_token.get(known.as_str()) {
+                    hits.extend(rows.iter().copied());
+                }
+            }
+        }
+    }
+    hits.into_iter().collect()
+}
+
+fn fuzzy_index_token_hit(token: &str, index: &crate::types::LabelIndex) -> bool {
+    index.tokens.iter().any(|known| fuzzy_index_gate(token, known) && fuzzy_label_token(token, known))
+}
+
+fn fuzzy_index_gate(token: &str, known: &str) -> bool {
+    let left = token.chars().count();
+    let right = known.chars().count();
+    left.abs_diff(right) <= 2 && token.chars().next() == known.chars().next()
 }
 
 pub(super) fn score_entity(tokens: &[String], fuzzy_tokens: &[&str], entity: &EntityRec, home: &HomeGraph) -> Option<f64> {
@@ -161,7 +207,7 @@ fn fuzzy_label_window(tokens: &[String], fuzzy_tokens: &[&str], label: &str) -> 
 }
 
 pub(crate) fn known_target_token(token: &str, home: &HomeGraph) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     if cat.generic().contains(token)
         || cat.is_filler(token)
         || cat.is_particle(token)
@@ -172,9 +218,23 @@ pub(crate) fn known_target_token(token: &str, home: &HomeGraph) -> bool {
     {
         return true;
     }
-    if home.label_index.as_ref().is_some_and(|index| index.tokens.contains(token)) {
+    // Area/floor surfaces stay authoritative even when the inverted index is stale (aliases
+    // added after the last rebuild). PT "quarto" is a protected typo of number "quatro"; without
+    // this check the clause gate drops bedroom commands. Skip the full entity walk when indexed (R-09).
+    if area_or_floor_token(token, home) {
         return true;
     }
+    if let Some(index) = home.label_index.as_ref() {
+        return index.tokens.contains(token);
+    }
+    home.entities.iter().any(|entity| {
+        label_has_token(token, &entity.name)
+            || entity.aliases.iter().any(|alias| label_has_token(token, alias))
+            || entity.tags.iter().any(|tag| label_has_token(token, tag))
+    })
+}
+
+fn area_or_floor_token(token: &str, home: &HomeGraph) -> bool {
     home.areas.iter().any(|area| {
         label_has_token(token, &area.area_id)
             || label_has_token(token, &area.name)
@@ -183,10 +243,6 @@ pub(crate) fn known_target_token(token: &str, home: &HomeGraph) -> bool {
         label_has_token(token, &floor.floor_id)
             || label_has_token(token, &floor.name)
             || floor.aliases.iter().any(|alias| label_has_token(token, alias))
-    }) || home.entities.iter().any(|entity| {
-        label_has_token(token, &entity.name)
-            || entity.aliases.iter().any(|alias| label_has_token(token, alias))
-            || entity.tags.iter().any(|tag| label_has_token(token, tag))
     })
 }
 
@@ -232,7 +288,7 @@ fn outlet_boost(tokens: &[String], entity: &EntityRec) -> f64 {
 }
 
 fn short_name_token(entity: &EntityRec) -> Option<String> {
-    let cat = catalog();
+    let cat = &catalog();
     entity.name.split(|c: char| !c.is_ascii_alphanumeric()).map(compact).find(|part| {
         part.len() >= 2
             && part.len() <= 3
@@ -252,19 +308,19 @@ fn folded_usable_labels(entity: &EntityRec, home: &HomeGraph) -> Vec<String> {
     let Some(rows) = index.entities.get(&entity.entity_id) else {
         return usable_labels(entity, home).into_iter().map(|label| fold_label(&label)).collect();
     };
-    let generic = is_generic_room_light(entity, home, catalog());
+    let generic = is_generic_room_light(entity, home, &catalog());
     rows.iter()
-        .filter(|row| !row.tag || !crate::home::roles::is_role_tag(&row.raw, catalog()))
+        .filter(|row| !row.tag || !crate::home::roles::is_role_tag(&row.raw, &catalog()))
         .filter(|row| !generic || !stolen_label(&row.raw, entity, home))
         .map(|row| row.folded.clone())
         .collect()
 }
 
 fn usable_labels(entity: &EntityRec, home: &HomeGraph) -> Vec<String> {
-    let generic = is_generic_room_light(entity, home, catalog());
+    let generic = is_generic_room_light(entity, home, &catalog());
     std::iter::once(entity.name.clone())
         .chain(entity.aliases.iter().cloned())
-        .chain(entity.tags.iter().filter(|tag| !crate::home::roles::is_role_tag(tag, catalog())).cloned())
+        .chain(entity.tags.iter().filter(|tag| !crate::home::roles::is_role_tag(tag, &catalog())).cloned())
         .filter(|label| !generic || !stolen_label(label, entity, home))
         .collect()
 }

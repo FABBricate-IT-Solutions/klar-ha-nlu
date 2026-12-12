@@ -128,6 +128,7 @@ class _Cal:
         self.deleted: list[str] = []
         self.created: list[dict] = []
         self.updated: list[tuple[str, dict]] = []
+        self.calls: list[str] = []
         self.fail_delete = False
         self.fail_update = False
 
@@ -137,13 +138,15 @@ class _Cal:
     async def async_delete_event(self, uid: str, recurrence_id: str | None = None, recurrence_range: str | None = None) -> None:
         if self.fail_delete:
             raise RuntimeError("readonly")
+        self.calls.append("delete")
         self.deleted.append(uid)
         self.events = [event for event in self.events if event.uid != uid]
 
     async def async_create_event(self, **kwargs: object) -> None:
+        # Home Assistant hands a calendar entity ``dtstart`` and ``dtend``.
+        self.calls.append("create")
         self.created.append(kwargs)
-        start = kwargs.get("start_date_time") or kwargs.get("start_date")
-        self.events.append(_Event(str(kwargs.get("summary") or ""), f"new-{len(self.created)}", start or _tomorrow_at(15)))
+        self.events.append(_Event(str(kwargs.get("summary") or ""), f"new-{len(self.created)}", kwargs["dtstart"], kwargs["dtend"]))
 
     async def async_update_event(self, uid: str, event: dict, recurrence_id: str | None = None, recurrence_range: str | None = None) -> None:
         if self.fail_update:
@@ -152,12 +155,15 @@ class _Cal:
 
 
 class _Hass:
-    def __init__(self, cal: _Cal | None = None, language: str = "en") -> None:
+    def __init__(self, cal: _Cal | None = None, language: str = "en", features: int = 7) -> None:
         self.cal = cal or _Cal()
         self.config = SimpleNamespace(language=language, time_zone="UTC")
         self.services = SimpleNamespace(async_call=AsyncMock())
+        # 7 = create, delete and update: what Home Assistant's local calendar reports.
         self.states = SimpleNamespace(
-            get=lambda entity_id: SimpleNamespace(entity_id=entity_id, state="on"),
+            get=lambda entity_id: SimpleNamespace(
+                entity_id=entity_id, state="on", attributes={"supported_features": features}
+            ),
             async_all=lambda domain: [SimpleNamespace(entity_id="calendar.home")] if domain == "calendar" else [],
         )
         self.data = {"calendar": SimpleNamespace(get_entity=lambda entity_id: self.cal if entity_id == "calendar.home" else None)}
@@ -294,7 +300,8 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertIn("which", (speech or "").lower())
         self.assertEqual(hass.cal.deleted, [])
 
-    def test_delete_uses_session_without_summary(self) -> None:
+    def test_delete_without_summary_names_the_event_and_asks(self) -> None:
+        # H-04: this used to delete the one event the session or the next 36 hours held.
         hass = _Hass(_Cal([_Event("dentist", "uid-1", _tomorrow_at(15))]))
         asyncio.run(
             calendar_ha.handle_calendar_intent(hass, {"name": "KlarGetCalendarEvents", "slots": []}, "en", lambda _: True, "conv-session")
@@ -310,7 +317,23 @@ class CalendarDispatchTests(unittest.TestCase):
         )
         self.assertTrue(ok)
         self.assertIsNone(error)
+        self.assertEqual(hass.cal.deleted, [])
+        self.assertTrue((speech or "").startswith("dentist tomorrow"), speech)
+        self.assertTrue((speech or "").endswith(". Which event?"), speech)
+
+    def test_delete_names_the_deleted_event(self) -> None:
+        hass = _Hass(_Cal([_Event("dentist", "uid-1", _tomorrow_at(15))]))
+        _ok, speech, _error = asyncio.run(
+            calendar_ha.handle_calendar_intent(
+                hass,
+                {"name": "KlarDeleteCalendarEvent", "slots": [{"name": "summary", "value": "dentist"}]},
+                "en",
+                lambda _: True,
+            )
+        )
         self.assertEqual(hass.cal.deleted, ["uid-1"])
+        self.assertTrue((speech or "").startswith("dentist tomorrow"), speech)
+        self.assertTrue((speech or "").endswith(". Event deleted."), speech)
 
     def test_move_updates_instead_of_duplicating(self) -> None:
         hass = _Hass(_Cal([_Event("dentist", "uid-1", _tomorrow_at(15))]))
@@ -359,6 +382,8 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertIsNone(error)
         self.assertEqual(hass.cal.deleted, ["uid-1"])
         self.assertTrue(hass.cal.created)
+        # H-03: the old event goes only after the new one exists.
+        self.assertEqual(hass.cal.calls, ["create", "delete"])
 
     def test_delete_readonly_speaks_pack(self) -> None:
         cal = _Cal([_Event("dentist", "uid-1", _tomorrow_at(15))])
@@ -414,6 +439,52 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertIn("morgen", speech or "")
         self.assertIn("15 Uhr", speech or "")
         self.assertNotIn("15:00", speech or "")
+
+    def test_timed_event_is_not_all_day(self) -> None:
+        # H-07: entity path stores datetime starts; str() has a space, not T.
+        say = calendar_ha.calendar_say
+        start = datetime(2026, 9, 6, 10, 0, tzinfo=timezone.utc)
+        event = {"summary": "standup", "start": start}
+        self.assertFalse(say.is_all_day(event, start))
+        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
+        line = say.event_line(event, "en", hass)
+        self.assertIn("10", line)
+        self.assertNotIn("all day", line.lower())
+
+    def test_utc_across_midnight_uses_ha_timezone(self) -> None:
+        # H-07: UTC 23:30 is tomorrow morning in Europe/Berlin.
+        say = calendar_ha.calendar_say
+        hass = SimpleNamespace(config=SimpleNamespace(time_zone="Europe/Berlin"))
+        # Pick a fixed "now" via a start that lands on tomorrow in Berlin.
+        start = datetime(2026, 9, 6, 23, 30, tzinfo=timezone.utc)
+        label = say.when_label(start, False, "en", hass)
+        # Local Berlin date is 2026-09-07 01:30 — weekday Monday.
+        self.assertIn("Monday", label)
+        self.assertIn("1", label)
+        self.assertNotIn("2026-09-06", label)
+        self.assertNotIn("2026-09-07", label)
+
+    def test_list_speech_sorts_by_start(self) -> None:
+        say = calendar_ha.calendar_say
+        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
+        later = {"summary": "later", "start": datetime(2026, 9, 8, 15, 0, tzinfo=timezone.utc)}
+        earlier = {"summary": "earlier", "start": datetime(2026, 9, 7, 10, 0, tzinfo=timezone.utc)}
+        speech = say.list_speech([later, earlier], "en", hass)
+        self.assertLess(speech.index("earlier"), speech.index("later"))
+
+    def test_unreadable_day_asks_while_engine_weekday_is_kept(self) -> None:
+        """Full weekday names stay unclear; engine keys like fri resolve to a bound."""
+        hass = _Hass()
+        friday = {"slots": [{"name": "day", "value": "friday"}, {"name": "hour", "value": "15"}]}
+        self.assertIsNone(calendar_ha._when_bounds(friday, hass))
+        next_week = {"slots": [{"name": "day", "value": "next week"}]}
+        self.assertIsNone(calendar_ha._when_bounds(next_week, hass))
+        fri = {"slots": [{"name": "day", "value": "fri"}, {"name": "hour", "value": "15"}]}
+        bounds = calendar_ha._when_bounds(fri, hass)
+        self.assertIsNotNone(bounds)
+        start, _end, all_day = bounds
+        self.assertFalse(all_day)
+        self.assertEqual(start.hour, 15)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "یہ انٹیگریشن Assist سے بات کرتی ہے۔ الگ انجن تقریر پڑھتا ہے: Klar NLU ایپ، شامل عمل، یا Docker۔ Home Assistant OS پر ایپ لگائیں اور Klar NLU ایپ استعمال کریں منتخب کریں۔ بغیر ایپ شامل انجن چلائیں۔ دونوں ایک ساتھ نہ چلائیں۔",
+        "description": "یہ انٹیگریشن Assist سے بات کرتی ہے۔ الگ انجن تقریر پڑھتا ہے: Klar NLU ایپ، شامل عمل، یا Docker۔ Home Assistant OS پر ایپ لگائیں اور Klar NLU ایپ استعمال کریں منتخب کریں۔ بغیر ایپ شامل انجن چلائیں۔ دونوں ایک ساتھ نہ چلائیں۔ {apps}",
         "data": {
           "mode": "انجن",
           "channel": "ریلیز چینل",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "یو آر ایل http(s) ہو اور صارف نام نہ ہو۔"
+      "invalid_url": "یو آر ایل http(s) ہو اور صارف نام نہ ہو۔",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU پہلے سے سیٹ ہے"
+      "already_configured": "Klar NLU پہلے سے سیٹ ہے",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar انجن رک گیا",
       "description": "شامل Klar عمل نہیں چل رہا۔ سیٹنگز ← آلات اور سروسز سے Klar NLU دوبارہ لوڈ کریں۔"
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

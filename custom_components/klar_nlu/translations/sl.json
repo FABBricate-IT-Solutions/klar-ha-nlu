@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Ta integracija se pogovarja z Assistom. Ločen pogon razčleni govor: aplikacija Klar NLU, priložen proces ali Docker. Na Home Assistant OS namestite tudi aplikacijo in izberite Uporabi aplikacijo Klar NLU. Brez aplikacije zaženite priložen pogon. Ne zaganjajte obojega.",
+        "description": "Ta integracija se pogovarja z Assistom. Ločen pogon razčleni govor: aplikacija Klar NLU, priložen proces ali Docker. Na Home Assistant OS namestite tudi aplikacijo in izberite Uporabi aplikacijo Klar NLU. Brez aplikacije zaženite priložen pogon. Ne zaganjajte obojega. {apps}",
         "data": {
           "mode": "Pogon",
           "channel": "Kanal izdaje",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL mora biti http(s) brez uporabniškega imena."
+      "invalid_url": "URL mora biti http(s) brez uporabniškega imena.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU je že nastavljen"
+      "already_configured": "Klar NLU je že nastavljen",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Pogon Klar se je ustavil",
       "description": "Priložen proces Klar ne teče. Ponovno naložite Klar NLU v Nastavitve → Naprave in storitve."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

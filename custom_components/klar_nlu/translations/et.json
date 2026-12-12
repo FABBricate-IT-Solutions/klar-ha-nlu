@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "See integratsioon räägib Assistiga. Eraldi mootor parsib kõne: Klar NLU rakendus, kaasasolev protsess või Docker. Home Assistant OS-is paigalda ka rakendus ja vali Kasuta Klar NLU rakendust. Ilma rakenduseta käivita kaasasolev mootor. Ära jooksuta mõlemat.",
+        "description": "See integratsioon räägib Assistiga. Eraldi mootor parsib kõne: Klar NLU rakendus, kaasasolev protsess või Docker. Home Assistant OS-is paigalda ka rakendus ja vali Kasuta Klar NLU rakendust. Ilma rakenduseta käivita kaasasolev mootor. Ära jooksuta mõlemat. {apps}",
         "data": {
           "mode": "Mootor",
           "channel": "Väljalaskekanal",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL peab olema http(s) ilma kasutajanimega."
+      "invalid_url": "URL peab olema http(s) ilma kasutajanimega.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU on juba seadistatud"
+      "already_configured": "Klar NLU on juba seadistatud",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar mootor seiskus",
       "description": "Kaasasolev Klar protsess ei tööta. Laadi Klar NLU uuesti jaotisest Seaded → Seadmed ja teenused."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

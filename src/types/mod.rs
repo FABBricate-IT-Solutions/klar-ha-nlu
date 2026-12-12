@@ -10,15 +10,16 @@ pub use govern::{first_seed_match, govern_safety_seeds, is_seed_id, SEED_BLOCK_A
 pub use graph::{AreaRec, CustomSentence, EntityRec, FloorRec, HomeGraph, HomePolicy, LabelIndex, StoredLabel};
 pub use intent::{known_intent, Intent, ParseResult, Slot, KNOWN_INTENTS};
 pub use outcome::{
-    DiscardedAlternative, Evidence, IntentCandidate, IntentPlan, ParseDecision, ParseOutcome, ParseTrace, PlanStep, PolicyTrace,
-    PolicyTraceDiscarded, PolicyTraceLayer, PolicyTraceMatch, RejectReason, Retrieval, RetrievalHit, StageTrace, MAX_CANDIDATES,
-    MAX_CLARIFY_OPTIONS, MAX_DETAIL_CHARS, MAX_EVIDENCE, MAX_EVIDENCE_PER_ITEM, MAX_PLAN_STEPS, MAX_TRACE_DISCARDED, MAX_TRACE_STAGES,
+    ConsumedSpan, DiscardedAlternative, DiscardedClause, Evidence, IntentCandidate, IntentPlan, ParseDecision, ParseOutcome, ParseTrace,
+    PlanStep, PolicyTrace, PolicyTraceDiscarded, PolicyTraceLayer, PolicyTraceMatch, RejectReason, Retrieval, RetrievalHit, StageTrace,
+    TeachProposal, MAX_CANDIDATES, MAX_CLARIFY_OPTIONS, MAX_DETAIL_CHARS, MAX_EVIDENCE, MAX_EVIDENCE_PER_ITEM, MAX_PLAN_STEPS,
+    MAX_TRACE_DISCARDED, MAX_TRACE_DISCARDED_CLAUSES, MAX_TRACE_SPANS, MAX_TRACE_STAGES, MAX_TRACE_TOKENS, MAX_TRACE_TOKEN_CHARS,
     PARSE_SCHEMA_VERSION,
 };
 pub use policy::{
-    allow_permitted, fill_speech, first_matching_rule, matches_when, pick_speech, sanitize_rules, sanitize_speech_bank, script_entity_id,
-    MatchCatalogRow, MatchControl, PolicyEffect, PolicyHit, PolicyMatch, PolicyRule, SpeechBank, SpeechBankEntry, SpeechVariant,
-    MAX_POLICY_RULES, MAX_SPEECH_VARIANTS,
+    allow_permitted, allow_permitted_step, fill_speech, first_matching_rule, matches_when, pick_speech, sanitize_rules,
+    sanitize_speech_bank, script_entity_id, step_rules, MatchCatalogRow, MatchControl, PolicyEffect, PolicyHit, PolicyMatch, PolicyRule,
+    SpeechBank, SpeechBankEntry, SpeechVariant, MAX_POLICY_RULES, MAX_SPEECH_VARIANTS,
 };
 pub use settings::{checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
 pub use speech_snapshot::{

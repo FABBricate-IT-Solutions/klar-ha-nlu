@@ -8,6 +8,84 @@ Two interfaces: HTTP on port **10520**, Wyoming on **10500**.
 
 ## HTTP
 
+Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`). Auth is the capability from `src/io/auth.rs`, or `public` when the route sits outside the token middleware (health and `/`).
+
+<!-- BEGIN GENERATED ROUTES -->
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| `GET` | `/` | public | React operator UI (or redirect into `web/dist`). |
+| `POST` | `/api/assignment/apply` | Write | Apply room-assignment suggestions. |
+| `POST` | `/api/assignment/undo` | Write | Undo the last assignment batch. |
+| `DELETE` | `/api/bundle` | Write | Support-bundle status; DELETE clears it. |
+| `GET` | `/api/bundle` | Read | Support-bundle status; DELETE clears it. |
+| `POST` | `/api/bundle/clear` | Write | Clear the support-bundle protocol (POST alias). |
+| `GET` | `/api/bundle/dataset` | Read | Download marked-wrong cases as nlu_expect YAML with redacted home snippets. |
+| `GET` | `/api/bundle/entries` | Read | List or delete recorded turns. |
+| `POST` | `/api/bundle/entries` | Write | List or delete recorded turns. |
+| `GET` | `/api/bundle/protocol` | Read | Download the redacted JSONL protocol. |
+| `GET` | `/api/custom` | Read | Custom phrase list. |
+| `POST` | `/api/custom` | Write | Custom phrase list. |
+| `GET` | `/api/dashboard` | Read | Operator dashboard payload for the React UI. |
+| `GET` | `/api/entities` | Read | Home graph listing; POST tags / aliases / preferred / area. |
+| `POST` | `/api/entities` | PersistParse | Home graph listing; POST tags / aliases / preferred / area. |
+| `GET` | `/api/gaps` | Read | Calibration leftovers and rooms. |
+| `POST` | `/api/lang/explain` | Read | Preview plus stages / evidence / matched custom. |
+| `GET` | `/api/lang/overlay` | Read | User language overlay + custom sentences. |
+| `POST` | `/api/lang/overlay` | Write | User language overlay + custom sentences. |
+| `POST` | `/api/lang/preview` | Read | Parse with unsaved overlay; does not install. |
+| `POST` | `/api/lang/rollback` | Write | Restore a previous overlay history row. |
+| `GET` | `/api/settings` | Read | Engine settings store (GET/POST full, PATCH partial). |
+| `PATCH` | `/api/settings` | Write | Engine settings store (GET/POST full, PATCH partial). |
+| `POST` | `/api/settings` | Write | Engine settings store (GET/POST full, PATCH partial). |
+| `GET` | `/api/ui` | Read | Persistent UI chrome state under the overlay. |
+| `POST` | `/api/ui` | Write | Persistent UI chrome state under the overlay. |
+| `GET` | `/api/v2/conversations` | Read | Conversation journal (last 200 turns / 24 h). |
+| `GET` | `/api/v2/conversations/live` | Read | SSE stream of journal turns (snapshot, then each new turn). |
+| `POST` | `/api/v2/conversations/mark-wrong` | Write | Mark a journal turn with the intended intent/target; export an nlu_expect case. |
+| `GET` | `/api/v2/conversations/{id}` | Read | Turns for one conversation id. |
+| `GET` | `/api/v2/health` | public | Public build identity, home age, overlay, LLM, Wyoming, ops counters (no token). |
+| `POST` | `/api/v2/home` | Write | Live home-graph push from the Home Assistant integration. |
+| `GET` | `/api/v2/intents` | Read | Known intent name list. |
+| `GET` | `/api/v2/languages` | Read | Locales that can be picked (tier + offered). |
+| `GET` | `/api/v2/last-turn` | Read | Newest journal turn, or null. |
+| `POST` | `/api/v2/llm/assist` | Write | Engine-owned Yarn/chat/RAG/calendar/news assist. |
+| `POST` | `/api/v2/llm/chat` | Write | Raw chat / SSE against the engine LLM. |
+| `POST` | `/api/v2/llm/custom-voice` | Write | Generate a custom voice block via the endpoint LLM. |
+| `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
+| `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
+| `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
+| `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
+| `GET` | `/api/v2/llm/voice` | Read | Personality preview (flavor + refine prompt). |
+| `POST` | `/api/v2/parse` | Read | V2 parse (`schema_version: "2.0"`). |
+| `GET` | `/api/v2/policies` | Read | Rules tab policy bundle. |
+| `POST` | `/api/v2/policies` | Write | Rules tab policy bundle. |
+| `GET` | `/api/v2/policies/catalog` | Read | Built-in match catalog and safety seeds. |
+| `POST` | `/api/v2/policies/evaluate` | Read | Dry-run parse against optional policies. |
+| `GET` | `/api/v2/policies/history` | Read | List prior house-rule bundle snapshots. |
+| `POST` | `/api/v2/policies/preview-turns` | Read | Count how many recent journal turns a draft rule would match. |
+| `POST` | `/api/v2/policies/propose/validate` | Read | Validate a trainer proposal without applying. |
+| `POST` | `/api/v2/policies/rollback` | Write | Restore a prior house-rule bundle from history. |
+| `GET` | `/api/v2/policies/trainer-context` | Read | Trainer context stub for the Rules LLM. |
+| `POST` | `/api/v2/policies/trainer/chat` | Write | Trainer chat SSE (write token). |
+| `POST` | `/api/v2/policies/trainer/consent` | Write | Approve or deny a pending trainer write tool. |
+| `GET` | `/api/v2/result-metrics/export` | Read | Redacted weekly result metrics (decision mix, top rejections, matcher hit rates). |
+| `POST` | `/api/v2/session/undo-priors` | Write | Stamp prior brightness/position/temperature/volume onto the last execute so undo can restore them. |
+| `GET` | `/api/v2/settings/backup` | Write | Download allowlisted settings tar.gz. |
+| `GET` | `/api/v2/settings/history` | Read | List prior engine settings snapshots. |
+| `POST` | `/api/v2/settings/restore` | Write | Restore from a settings backup archive. |
+| `POST` | `/api/v2/settings/rollback` | Write | Restore prior engine settings from history. |
+| `GET` | `/api/v2/setup/token` | Read | Supervisor/loopback claim of the auto-minted write token (fresh App install). |
+| `GET` | `/api/v2/speech/asr_boost` | Read | Ranked Whisper bias terms for external STT. |
+| `POST` | `/api/v2/speech/render` | Read | Post-execute speech from an HA state snapshot. |
+| `GET` | `/api/v2/wrong-cases` | Read | List operator-marked regression cases. |
+| `GET` | `/api/v2/wrong-cases/dataset` | Read | Download marked-wrong cases as nlu_expect YAML. |
+| `GET` | `/api/v2/wrong-cases/dry-run` | Read | Dry-run saved per-home regression cases against the live engine. |
+| `GET` | `/api/v2/wrong-cases/update-dialog` | Read | After an engine update: how many saved cases changed, and which sentences. |
+| `POST` | `/api/v2/wrong-cases/update-dialog` | Write | After an engine update: how many saved cases changed, and which sentences. |
+
+<!-- END GENERATED ROUTES -->
+
 ### `POST /api/v2/parse`
 
 ```json
@@ -56,9 +134,9 @@ Response:
 
 `personality` is optional and prefixes `speech` on this endpoint (`Sehr wohl.`, `Aye.`, …). The engine settings store is the source of truth (`GET`/`POST /api/settings`); the operator UI Settings page is the editor. Home Assistant omits personality on parse when it already has stored engine settings, and only falls back to leftover integration options if that cache is empty. LLM refine then rewrites that sentence in the selected voice and does not stamp the cue back on.
 
-`decision.type` is one of `execute`, `clarify`, `confirm`, `reject`, `chat`, or `error`. Only `execute` contains `plan`, complete `candidates`, and `selected_candidate_id`; clients must execute intents only for that decision. For every other decision, `candidates` is empty and no intent or slot data is serialized anywhere. `confirm` contains only a prompt and an opaque candidate ID. The proposal remains exclusively in the session until the same `conversation_id` answers affirmatively.
+`decision.type` is one of `execute`, `clarify`, `confirm`, `reject`, `chat`, or `error`. Only `execute` contains `plan`, complete `candidates`, and `selected_candidate_id`; clients must execute intents only for that decision. For every other decision, `candidates` is empty and no plan, intent or slot is serialized. `confirm` contains a prompt that names action and target ("Should I really unlock Front Door?") and an opaque candidate ID; `evidence` and `trace` still say what was heard (for example `action:off`, `target_entity:lock.front_door`) so the decision can be explained, but they are not executable. The proposal remains exclusively in the session until the same `conversation_id` answers affirmatively. An open `confirm` or `clarify` question lasts 60 seconds, is answered once, and is replaced by a complete new command. A `conversation_id` that is empty, longer than 128 characters or contains control characters never names a shared session: `/api/parse` treats an empty id as absent and answers `400` for the other two.
 
-Confidence is evidence-backed and comparable across intents. The engine applies fixed bands: execute at confidence ≥ 0.80 and margin ≥ 0.05 when no competing complete plan is closer than 0.05; confirm for risky lock/unlock/cover-close or large plans when confidence ≥ 0.62; clarify when competing complete plans are closer than 0.05 or confidence is between 0.70 and the execute band; reject below 0.70 (below 0.62 when risky), for out-of-domain talk (weather, trivia, empty fillers), or when no grounded step remains. Fuzzy, session, and inferred evidence cannot outscore exact lexical+resolver evidence, and inferred actions never claim 1.0. Multi-clause plans keep only independently valid steps. After `nein` a pending confirm is dropped; after `ja` the stored plan is re-validated against the current home graph. `chat` stays limited to news, briefing follow-ups, and explicit LLM opt-in. General questions that are not home commands reject with reason `out_of_domain`; Home Assistant forwards only that reason to the configured LLM and still speaks the reject line when no model answers. A failed device command stays a normal reject.
+Confidence is evidence-backed and comparable across intents. The engine applies fixed bands: execute at confidence ≥ 0.80 and margin ≥ 0.05 when no competing complete plan is closer than 0.05; confirm for risky lock/unlock/cover-close, for any step that moves a garage door, gate or door (by device class, else by name; opening and toggling included), or plans of eight or more steps that are not only lights when confidence ≥ 0.62; clarify when competing complete plans are closer than 0.05 or confidence is between 0.70 and the execute band; reject below 0.70 (below 0.62 when risky), for out-of-domain talk (weather, trivia, empty fillers), or when no grounded step remains. Fuzzy, session, and inferred evidence cannot outscore exact lexical+resolver evidence, and inferred actions never claim 1.0. Multi-clause plans keep only independently valid steps. A pending question is answered only by the active language's own yes, no and cancel words, checked on the words as spoken: after a no or cancel word it is dropped; after a yes word the stored plan is re-validated against the current home graph. An either-or `clarify` does not accept a yes; it takes one of its options, named word for word. `chat` stays limited to news, briefing follow-ups, and explicit LLM opt-in. General questions that are not home commands reject with reason `out_of_domain`; Home Assistant forwards only that reason to the configured LLM and still speaks the reject line when no model answers. A failed device command stays a normal reject.
 
 `candidates`, `evidence`, and `trace` explain ranking and discarded alternatives. All arrays and detail strings are server-capped.
 
@@ -80,7 +158,9 @@ The token comes from `--token`, `KLAR_TOKEN`, or `--token-file`.
 | `404` | entity not found |
 | `413` | parse text too long |
 
-### `GET` / `POST /api/settings`
+### `GET` / `POST` / `PATCH /api/settings`
+
+`GET` returns the full settings object. `POST` replaces it. `PATCH` merges a partial object (unknown keys → `422`). Every key in the table patches on its own, including the opt-ins `web_lookup` and `news_briefing` — until you do, both stay off.
 
 ```json
 {
@@ -91,6 +171,8 @@ The token comes from `--token`, `KLAR_TOKEN`, or `--token-file`.
   "support_bundle_raw_text": false,
   "confirm_risky_actions": true,
   "semantic_adapters": false,
+  "web_lookup": false,
+  "news_briefing": false,
   "nlu_rag": false
 }
 ```
@@ -99,18 +181,22 @@ The token comes from `--token`, `KLAR_TOKEN`, or `--token-file`.
 |-------|--------|
 | `personality` | `default`, `butler`, `locker`, `fuersorglich`, `party`, `grantig`, `sarkastisch`, `pirat`, `hippie`, `gollum` |
 | `mode` | `full` (resolve devices) or `context_only` (areas only) |
-| `languages` | Pack codes. Unknown codes are ignored. Empty means every compiled locale is enabled; the catalog still binds per request. Do not merge all lexicons — token collisions break Assist. |
+| `languages` | Pack codes. Unknown codes are ignored. Empty means every compiled locale may be pinned; a request without a language then binds `default_language`. Do not merge all lexicons — token collisions break Assist. Adding an experimental locale while `experimental_languages` is off is refused with `422`; one that is configured already may stay. |
+| `default_language` | The pack a request binds when `languages` is empty and the request names no language. Empty means English. A code no pack answers is refused with `422`. |
+| `experimental_languages` | `true` offers experimental locales for a new selection (see [languages](languages.md#tiers)). Off by default. |
 | `support_bundle` | `true` writes parse traffic to `/data/support_bundle.jsonl` (max 2000 entries). Survives restarts. First boot also via `KLAR_SUPPORT_BUNDLE=1`. |
-| `support_bundle_raw_text` | `true` keeps raw text and speech in downloads. Off by default. Conversation IDs are always hashed; entity and area names are always pseudonymized. |
+| `support_bundle_raw_text` | `true` keeps raw text, speech, and tokens in downloads. Off by default. The on-box conversation journal always keeps the sentence – the flag only decides what leaves the house. Conversation IDs are always hashed; entity and area names are always pseudonymized. |
 | `confirm_risky_actions` | `true` requires confirmation before risky actions such as locking/unlocking and broad safety-relevant controls. |
 | `semantic_adapters` | `true` consults local typed adapters after a ranking reject. Off by default. Proposals are revalidated; they never override Execute/Confirm/Clarify/Chat. |
 | `nlu_rag` | `true` attaches a matched-slice retrieval on `chat` and `reject` only. Off by default. Never Assist tools; the HA fallback may recover a command only through Klar tools. `POST /api/v2/parse` can set `nlu_rag` per request. |
+| `web_lookup` | `true` allows Wikipedia/Wikidata on out-of-domain chat. Off by default. |
+| `news_briefing` | `true` allows RSS fetches for news briefings. Off by default. |
 | `refine_speech` | `true` rewrites finished NLU speech with the engine LLM. Off by default. |
 | `extra_prompt` | House rule as a user message. Empty uses the pack voice only. Does not replace personality. |
 | `quiet_ack` | `true` chimes instead of TTS on simple on/off. Off by default. |
 | `satellite_followup` | `true` keeps the satellite microphone open after a finished chat reply. Off by default, so a shared mic and speaker does not hear its own speech. Clarify and confirm stay open either way. Typed Assist has no satellite id and is unchanged. |
 | `calendar_llm` | `true` lets the engine LLM speak calendar events. Off by default. |
-| `news_feeds` | List of `{ "pack", "url" }`. One `http` or `https` URL per pack code, no userinfo, at most eight entries. Empty uses the built-in feeds. |
+| `news_feeds` | List of `{ "pack", "url" }`. One `http` or `https` URL per pack code, no userinfo, at most eight entries. Empty uses the built-in feeds — fetch only when `news_briefing` is on. |
 | `allow_llm_tools` | `true` lets the engine chat model call Home Assistant Assist tools after Klar parse (2026.9 prefixed names). Off by default. |
 
 ### `GET` / `POST /api/v2/llm/endpoint`
@@ -232,7 +318,7 @@ Live home-graph snapshot from the Home Assistant integration. The complete reque
 
 ### `GET /api/v2/languages`
 
-Compiled pack metadata (`code`, `native_name`, `script`, `variants`). This is the first-class Assist locale list in the binary.
+The locales that can be picked now, with `code`, `native_name`, `script`, `variants`, `tier` (`reference`, `beta`, or `experimental`) and `offered`. Reference and Beta locales are always listed; experimental ones when `experimental_languages` is on or when they are configured already. `?all=true` lists every compiled locale; `offered` is `false` for the ones the switch keeps out of a new selection.
 
 ### `GET` / `POST /api/lang/overlay`
 
@@ -246,7 +332,7 @@ User language overlay plus custom sentences, persisted under `/data/klar_nlu.jso
 }
 ```
 
-Response includes `history` (`hash`, `label`, `saved_at`). Omitting `language` on POST keeps the stored set deltas. Invalid custom/overlay → `422`. Write token required off-loopback.
+Response includes `history` (`hash`, `label`, `saved_at`). Omitting `language` on POST keeps the stored set deltas, omitting `custom` keeps the stored phrases; `"custom": []` clears them. Invalid custom/overlay → `422`. Write token required off-loopback.
 
 ### `POST /api/lang/preview`
 
@@ -272,7 +358,7 @@ Dry-run parse with optional `policies` (else the stored set). Body: `{ "text", "
 
 ### `GET /api/v2/conversations`
 
-Conversation journal: last **200** turns, **24 hours**, file `/data/conversations.jsonl`. Fields: `conversation_id`, `ts_ms`, optional `text`, `decision`, `speech`, `confidence`, `briefing`, `evidence_kinds`, `last_names`, optional `confirm_prompt` / `candidate_id`. Raw `text` is stored only when `support_bundle_raw_text` is on. Confirm/clarify never include a plan.
+Conversation journal: last **200** turns, **24 hours**, file `/data/conversations.jsonl`. Fields: `conversation_id`, `ts_ms`, optional `text`, `decision`, `speech`, `confidence`, `briefing`, `evidence_kinds`, `last_names`, optional `confirm_prompt` / `candidate_id`. The heard sentence stays in the journal (`text`, `tokens`, `speech`) so **Replay** and **That was wrong** keep working; `support_bundle_raw_text` covers the download only. Confirm/clarify never include a plan.
 
 ### `GET /api/v2/conversations/{id}`
 
@@ -304,7 +390,7 @@ Tags help resolution when the display name is too generic.
 
 ### `GET /api/gaps`
 
-Calibration view for entities with weak names, missing areas, or no helpful aliases/tags. The response contains `leftover`, `rooms`, and the current overlay.
+Calibration view for entities with weak names, missing areas, or no helpful aliases/tags. The response contains `leftover` and `rooms` (including each room’s `floor_id`). It does not include the overlay.
 
 ### `GET /api/dashboard`
 
@@ -360,7 +446,7 @@ Download as voice-suite YAML (`klar-assist-dataset.yaml`).
 
 ### `GET /api/bundle/protocol`
 
-Redacted JSONL (`klar-support-bundle.jsonl`). Conversation IDs are hashed and entity/area names are pseudonymized. Without `support_bundle_raw_text` the utterance is the token replay string and speech is empty.
+Redacted JSONL (`klar-support-bundle.jsonl`). Conversation IDs are hashed and entity/area names are pseudonymized. Without `support_bundle_raw_text` text, speech, and tokens are empty.
 
 ### `POST /api/bundle/clear` / `DELETE /api/bundle`
 

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "האינטגרציה הזו מדברת עם Assist. מנוע נפרד מפענח דיבור: אפליקציית Klar NLU, התהליך המצורף או Docker. ב-Home Assistant OS התקינו גם את האפליקציה ובחרו להשתמש באפליקציית Klar NLU. בלי אפליקציה הפעילו את המנוע המצורף. אל תריצו את שניהם.",
+        "description": "האינטגרציה הזו מדברת עם Assist. מנוע נפרד מפענח דיבור: אפליקציית Klar NLU, התהליך המצורף או Docker. ב-Home Assistant OS התקינו גם את האפליקציה ובחרו להשתמש באפליקציית Klar NLU. בלי אפליקציה הפעילו את המנוע המצורף. אל תריצו את שניהם. {apps}",
         "data": {
           "mode": "מנוע",
           "channel": "ערוץ הפצה",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "הכתובת חייבת להיות http(s) בלי שם משתמש."
+      "invalid_url": "הכתובת חייבת להיות http(s) בלי שם משתמש.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU כבר מוגדר"
+      "already_configured": "Klar NLU כבר מוגדר",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "מנוע Klar נעצר",
       "description": "תהליך Klar המצורף אינו רץ. טענו מחדש את Klar NLU בהגדרות ← מכשירים ושירותים."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

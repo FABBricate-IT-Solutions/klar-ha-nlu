@@ -1,18 +1,18 @@
 //! Preview, explain, and rollback for user language rules.
 
-use crate::home::overlay::{load_overlay, save_overlay};
+use crate::home::overlay::load_overlay;
 use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::lang_explain::{explain_outcome, ExplainOut};
 use crate::io::limits::MAX_PARSE_CHARS;
-use crate::io::state::AppState;
+use crate::io::state::{save_failed, AppState};
 use crate::lang::{
-    bind_preview_user, install_user_overlay, pin_language, push_revision, select_revision, validate_custom, validate_language,
-    LanguageOverlay, LanguageRevision,
+    bind_preview_user, in_use, install_user_overlay, offered_as, pin_language, push_revision, select_revision, validate_custom,
+    validate_language, LangMeta, LanguageOverlay, LanguageRevision, Tier,
 };
 use crate::nlu::parse;
 use crate::session::Session;
 use crate::types::{CustomSentence, ParseOutcome, Settings};
-use axum::extract::{ConnectInfo, State};
+use axum::extract::{ConnectInfo, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -33,18 +33,42 @@ async fn list_intents() -> Json<Vec<&'static str>> {
     Json(crate::types::KNOWN_INTENTS.to_vec())
 }
 
-async fn list_languages() -> Json<Vec<LanguageOut>> {
-    Json(
-        crate::lang::languages()
-            .iter()
-            .map(|meta| LanguageOut {
-                code: meta.code.to_string(),
-                native_name: meta.native_name.to_string(),
-                script: meta.script.to_string(),
-                variants: meta.variants.iter().map(|item| (*item).to_string()).collect(),
-            })
-            .collect(),
-    )
+#[derive(Deserialize, Default)]
+struct LanguagesQuery {
+    /// List every compiled locale, also the experimental ones that are not offered.
+    #[serde(default)]
+    all: bool,
+}
+
+async fn list_languages(State(state): State<AppState>, Query(query): Query<LanguagesQuery>) -> Json<Vec<LanguageOut>> {
+    let settings = state.settings.lock().await.clone();
+    Json(language_rows(&settings, query.all))
+}
+
+/// The locales that may be picked now, each with its tier: reference and beta ones,
+/// experimental ones when the switch is on, and whatever is configured already.
+/// `all` lists the rest too.
+fn language_rows(settings: &Settings, all: bool) -> Vec<LanguageOut> {
+    language_rows_in(|meta| meta.tier, settings, all)
+}
+
+/// `language_rows` with the tier of each locale passed in: every shipped locale is
+/// reference, so the switch is tested with a lookup that demotes one.
+fn language_rows_in(tier: impl Fn(&LangMeta) -> Tier, settings: &Settings, all: bool) -> Vec<LanguageOut> {
+    let in_use = in_use(settings);
+    crate::lang::languages()
+        .iter()
+        .map(|meta| LanguageOut {
+            code: meta.code.to_string(),
+            native_name: meta.native_name.to_string(),
+            script: meta.script.to_string(),
+            variants: meta.variants.iter().map(|item| (*item).to_string()).collect(),
+            parent: meta.parent.map(str::to_string),
+            tier: tier(meta),
+            offered: offered_as(tier(meta), meta.code, &in_use, settings.experimental_languages),
+        })
+        .filter(|row| all || row.offered)
+        .collect()
 }
 
 #[derive(Serialize)]
@@ -53,6 +77,12 @@ struct LanguageOut {
     native_name: String,
     script: String,
     variants: Vec<String>,
+    /// Set for a regional pack: the pack it inherits from.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    parent: Option<String>,
+    tier: Tier,
+    /// False only in the `all` listing: an experimental locale the switch keeps out of a new selection.
+    offered: bool,
 }
 
 #[derive(Serialize)]
@@ -71,8 +101,9 @@ struct HistoryRow {
 
 #[derive(Deserialize)]
 struct OverlayIn {
+    /// Absent means "leave the phrases alone"; an empty list clears them.
     #[serde(default)]
-    custom: Vec<CustomSentence>,
+    custom: Option<Vec<CustomSentence>>,
     #[serde(default)]
     language: Option<LanguageOverlay>,
     #[serde(default)]
@@ -131,7 +162,11 @@ async fn set_overlay(
         Some(language) => language,
         None => load_overlay(&state.data_dir).language,
     };
-    persist_rules(&state, body.custom, language, body.label.unwrap_or_else(|| "save".into())).await
+    let custom = match body.custom {
+        Some(custom) => custom,
+        None => state.custom.lock().await.clone(),
+    };
+    persist_rules(&state, custom, language, body.label.unwrap_or_else(|| "save".into())).await
 }
 
 async fn preview(
@@ -210,14 +245,18 @@ async fn persist_rules(
     if !validate_custom(&custom).is_empty() || !validate_language(&language).is_empty() {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
-    let mut overlay = load_overlay(&state.data_dir);
-    push_revision(&mut overlay.language_history, overlay.custom.clone(), overlay.language.clone(), label);
-    overlay.custom = custom.clone();
-    overlay.language = language.clone();
-    save_overlay(&state.data_dir, &overlay).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let history = state
+        .overlay
+        .update(|overlay| {
+            push_revision(&mut overlay.language_history, overlay.custom.clone(), overlay.language.clone(), label);
+            overlay.custom = custom.clone();
+            overlay.language = language.clone();
+            overlay.language_history.clone()
+        })
+        .map_err(save_failed)?;
     *state.custom.lock().await = custom.clone();
     install_user_overlay(if language.sets.is_empty() { None } else { Some(language.clone()) });
-    Ok(Json(overlay_out(&custom, &language, &overlay.language_history)))
+    Ok(Json(overlay_out(&custom, &language, &history)))
 }
 
 fn overlay_out(custom: &[CustomSentence], language: &LanguageOverlay, history: &[LanguageRevision]) -> OverlayOut {

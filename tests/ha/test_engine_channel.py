@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 import types
 import unittest
@@ -51,7 +52,7 @@ class EngineChannelTests(unittest.TestCase):
         self.assertFalse(const.continue_after_reply(True, "execute", True, False))
         self.assertTrue(const.continue_after_reply(False, "clarify", True, False))
         self.assertTrue(const.continue_after_reply(False, "confirm", True, False))
-        self.assertTrue(const.continue_after_reply(True, "chat", False, False))
+        self.assertFalse(const.continue_after_reply(True, "chat", False, False))
         self.assertTrue(const.continue_after_reply(True, "chat", True, True))
         self.assertFalse(const.continue_after_reply(False, "chat", False, False))
         self.assertTrue(const.is_voice_satellite("assist_satellite.echo"))
@@ -59,9 +60,9 @@ class EngineChannelTests(unittest.TestCase):
         self.assertFalse(const.is_voice_satellite("  "))
         self.assertEqual(const.engine_session_id("dev-1", None), "dev:dev-1")
         self.assertEqual(const.engine_session_id(None, "sat-1"), "dev:sat-1")
-        self.assertEqual(const.engine_session_id(None, None), const.FOLLOWUP_SESSION)
+        self.assertIsNone(const.engine_session_id(None, None))
         self.assertEqual(const.parse_session_id("assist-9", None, None), "assist-9")
-        self.assertEqual(const.parse_session_id(None, None, None), const.FOLLOWUP_SESSION)
+        self.assertNotEqual(const.parse_session_id(None, None, None), const.parse_session_id(None, None, None))
 
     def test_resolve_channel_defaults_stable(self) -> None:
         self.assertEqual(const.resolve_channel(None), const.CHANNEL_STABLE)
@@ -347,13 +348,16 @@ class EngineChannelTests(unittest.TestCase):
                 if line.startswith("slug:"):
                     slugs.append(line.split(":", 1)[1].strip())
         self.assertEqual(slugs, ["klar_nlu", "klar_nlu_staging"])
-        for rel in (
-            "addon/config.yaml",
-            "addon-staging/config.yaml",
-            "addon/build.yaml",
-            "addon-staging/build.yaml",
-        ):
-            self.assertNotIn("armv7", (ROOT / rel).read_text(), rel)
+        for rel in ("addon/config.yaml", "addon-staging/config.yaml"):
+            text = (ROOT / rel).read_text()
+            self.assertNotIn("armv7", text, rel)
+            # V-15: no dead local build_from; image is pulled from GHCR.
+            self.assertFalse((ROOT / rel).with_name("build.yaml").exists(), rel)
+            self.assertIsNotNone(
+                re.search(r'(?m)^version: "20\d\d\.(?:[1-9]|1[0-2])\.\d+"$', text),
+                text,
+            )
+            self.assertIn("token: password?", text)
 
     def test_merge_engine_settings_copies_pipeline_flags(self) -> None:
         source = (ROOT / "custom_components" / "klar_nlu" / "engine.py").read_text()
@@ -396,6 +400,14 @@ class EngineChannelTests(unittest.TestCase):
             src = (ROOT / "custom_components" / "klar_nlu" / rel).read_text(encoding="utf-8")
             self.assertIn("engine_headers", src, rel)
             self.assertNotIn("X-Klar-Token", src, rel)
+
+    def test_engine_child_env_drops_supervisor_secrets(self) -> None:
+        src = (ROOT / "custom_components" / "klar_nlu" / "engine.py").read_text(encoding="utf-8")
+        self.assertIn("def _engine_child_env(", src)
+        self.assertIn("_ENGINE_ENV_KEEP", src)
+        self.assertIn('env = _engine_child_env(self.token, self.bindir / "ui")', src)
+        self.assertNotIn("env = os.environ.copy()", src)
+        self.assertIn("Supervisor/Hass", src)
 
 
 if __name__ == "__main__":

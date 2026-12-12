@@ -1,3 +1,4 @@
+use super::target::blocked_url;
 use super::types::{AnthropicThinking, ChatTemplateKwargs, LlmError, ThinkingExtras};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -17,6 +18,25 @@ pub enum LlmProviderKind {
     Custom,
 }
 
+/// Where the active endpoint came from. Env still wins on boot; the UI shows this so a
+/// restart that re-applies `KLAR_LLM_*` is not a silent overwrite of a saved file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum LlmConfigSource {
+    #[default]
+    File,
+    Env,
+}
+
+impl LlmConfigSource {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::File => "file",
+            Self::Env => "env",
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct LlmEndpoint {
     pub base_url: String,
@@ -24,6 +44,7 @@ pub struct LlmEndpoint {
     pub model: String,
     pub enable_thinking: bool,
     pub provider: LlmProviderKind,
+    pub source: LlmConfigSource,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -37,6 +58,9 @@ pub struct LlmPublic {
     pub enable_thinking: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub provider: Option<String>,
+    /// `"env"` or `"file"` when configured.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 impl std::fmt::Debug for LlmEndpoint {
@@ -46,6 +70,7 @@ impl std::fmt::Debug for LlmEndpoint {
             .field("model", &self.model)
             .field("provider", &self.provider)
             .field("enable_thinking", &self.enable_thinking)
+            .field("source", &self.source)
             .field("api_key", &if self.api_key.is_empty() { "" } else { "***" })
             .finish()
     }
@@ -73,7 +98,14 @@ impl LlmEndpoint {
         }
         let base_url = normalize_base(base_url)?;
         let provider = LlmProviderKind::from_url(&base_url);
-        Ok(Self { base_url, api_key: sanitize_key(api_key)?, model: model.to_string(), enable_thinking: false, provider })
+        Ok(Self {
+            base_url,
+            api_key: sanitize_key(api_key)?,
+            model: model.to_string(),
+            enable_thinking: false,
+            provider,
+            source: LlmConfigSource::File,
+        })
     }
 
     pub fn with_thinking(mut self, enable_thinking: bool) -> Self {
@@ -86,11 +118,36 @@ impl LlmEndpoint {
         self
     }
 
+    pub fn with_source(mut self, source: LlmConfigSource) -> Self {
+        self.source = source;
+        self
+    }
+
     /// List models without persisting a chat model. Never used by `nlu::parse`.
     pub fn for_discovery(base_url: &str, api_key: &str) -> Result<Self, LlmError> {
         let base_url = normalize_base(base_url)?;
         let provider = LlmProviderKind::from_url(&base_url);
-        Ok(Self { base_url, api_key: sanitize_key(api_key)?, model: String::new(), enable_thinking: false, provider })
+        Ok(Self {
+            base_url,
+            api_key: sanitize_key(api_key)?,
+            model: String::new(),
+            enable_thinking: false,
+            provider,
+            source: LlmConfigSource::File,
+        })
+    }
+
+    /// Whether `raw` names the address this endpoint is stored for: same scheme, host, port
+    /// and path. The stored key goes nowhere else.
+    pub fn same_base(&self, raw: &str) -> bool {
+        let parts = |base: &str| {
+            let url = url::Url::parse(base).ok()?;
+            Some((url.scheme().to_string(), url.host_str()?.to_ascii_lowercase(), url.port_or_known_default(), url.path().to_string()))
+        };
+        match (parts(&self.base_url), normalize_base(raw).ok().and_then(|base| parts(&base))) {
+            (Some(stored), Some(asked)) => stored == asked,
+            _ => false,
+        }
     }
 
     pub fn chat_url(&self) -> String {
@@ -128,6 +185,7 @@ impl LlmEndpoint {
             model: Some(self.model.clone()),
             enable_thinking: self.enable_thinking,
             provider: Some(self.provider.as_str().to_string()),
+            source: Some(self.source.as_str().to_string()),
         }
     }
 }
@@ -179,7 +237,7 @@ impl LlmProviderKind {
 
 impl LlmPublic {
     pub fn empty() -> Self {
-        Self { configured: false, base_url: None, model: None, enable_thinking: false, provider: None }
+        Self { configured: false, base_url: None, model: None, enable_thinking: false, provider: None, source: None }
     }
 }
 
@@ -233,17 +291,6 @@ fn sanitize_key(api_key: &str) -> Result<String, LlmError> {
     Ok(api_key.to_string())
 }
 
-fn blocked_llm_target(url: &url::Url) -> bool {
-    match url.host() {
-        Some(url::Host::Ipv4(ip)) => ip.is_link_local(),
-        Some(url::Host::Ipv6(ip)) => ip.is_unicast_link_local() || ip.to_ipv4_mapped().is_some_and(|v4| v4.is_link_local()),
-        Some(url::Host::Domain(name)) => {
-            matches!(name.trim_end_matches('.').to_ascii_lowercase().as_str(), "metadata.google.internal" | "metadata")
-        }
-        None => true,
-    }
-}
-
 fn normalize_base(raw: &str) -> Result<String, LlmError> {
     let trimmed = raw.trim();
     let base = if trimmed.is_empty() { DEFAULT_BASE } else { trimmed };
@@ -258,7 +305,7 @@ fn normalize_base(raw: &str) -> Result<String, LlmError> {
         return Err(LlmError::InvalidEndpoint("base_url"));
     }
     let parsed = url::Url::parse(no_slash).map_err(|_| LlmError::InvalidEndpoint("base_url"))?;
-    if !parsed.username().is_empty() || parsed.password().is_some() || blocked_llm_target(&parsed) {
+    if !parsed.username().is_empty() || parsed.password().is_some() || blocked_url(&parsed) {
         return Err(LlmError::InvalidEndpoint("base_url"));
     }
     let path = no_slash.splitn(4, '/').nth(3).unwrap_or("");

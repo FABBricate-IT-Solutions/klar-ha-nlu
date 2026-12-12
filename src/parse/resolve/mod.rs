@@ -1,26 +1,36 @@
 use crate::home::classify::is_generic_room_light;
 use crate::home::expose::assist_visible;
 use crate::home::policy::is_infra;
-use crate::home::roles::{hot_water_asked, is_hot_water, looks_like_tv, matches_domain, tv_asked};
+use crate::home::roles::{looks_like_tv, matches_domain, tv_asked};
 use crate::lang::catalog;
-use crate::parse::action::{has_light_noun, is_garage_cover, is_query_token};
 use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::fixture_matches;
-use crate::parse::normalize::{compact, fold_label, inflected_eq, is_time_unit, umlaut_eq};
-use crate::types::{AreaRec, EntityRec, FloorRec, HomeGraph};
+use crate::parse::normalize::{compact, fold_label, inflected_eq, umlaut_eq};
+use crate::types::{EntityRec, FloorRec, HomeGraph};
 pub(crate) use report::{resolve_scored, ResolveEvidence, ResolveReport};
+use rooms::match_areas;
+pub use score::MAX_FUZZY_TOKENS;
 pub(crate) use score::{has_fuzzy_target_token, known_target_token};
 use score::{overlap, sort_hits};
-use specific::{area_within, keep_most_specific, narrow_to_scope, prefer_fully_named};
+use specific::{keep_most_specific, narrow_to_scope, prefer_fully_named};
 
-mod prefer;
+mod hints;
+mod index_lookup;
+pub(crate) mod prefer;
 mod report;
+mod rooms;
 mod scope;
 mod score;
 mod shared_room;
+mod spans;
+#[cfg(test)]
+#[path = "spans_tests.rs"]
+mod spans_tests;
 mod specific;
 pub(crate) use scope::{light_rooms_for_clarify, mentions_home, query_grounded};
 pub(crate) use shared_room::narrow_shared_rooms;
+use spans::take_linked;
+pub(crate) use spans::{free_tokens, fully_named, link_named_spans, timer_noun_free, LinkedNames};
 
 #[derive(Debug, Clone)]
 pub struct Resolved {
@@ -48,6 +58,9 @@ pub(super) fn resolve_from_candidates(
 ) -> Resolved {
     let mut areas = match_areas(tokens, &home.areas);
     let floors = match_floors(tokens, &home.floors);
+    // Only when a single room was named: shared-name bathrooms on two floors are
+    // narrowed later by narrow_shared_rooms. Floor-scoping every multi-room utterance
+    // drops "keller und garten" when "keller" is also a floor name.
     if !floors.is_empty() && areas.len() == 1 {
         let on_floor: Vec<String> = areas
             .iter()
@@ -65,9 +78,29 @@ pub(super) fn resolve_from_candidates(
     let floor_areas: Vec<String> =
         floors.iter().flat_map(|floor_id| home.areas_on_floor(floor_id).map(|area| area.area_id.clone())).collect();
     let scope = if areas.is_empty() { floor_areas.as_slice() } else { areas.as_slice() };
+
+    if let Some(linked) = take_linked(tokens, home, &floors, &areas, domain) {
+        return linked;
+    }
+    // "Wohn und Esszimmer lichte" with no group device: keep both rooms, do not pin one side's light.
+    // Require a spoken light noun — "turn off the kitchen and the hall" alone must stay rejected.
+    if areas.len() >= 2
+        && catalog().any(tokens, catalog().conjunctions())
+        && (crate::parse::action::has_light_noun(tokens)
+            || catalog().any(tokens, catalog().light_plural())
+            || catalog().any(tokens, catalog().light_nouns()))
+    {
+        candidates.retain(|(_, entity)| !spans::area_conjunction_entity(entity, home));
+        return Resolved { areas, floors, entities: Vec::new(), ambiguous: Vec::new(), ask_areas: Vec::new() };
+    }
+    // "Wohn und Esszimmer" is two rooms — drop the synthetic group light that reuses that label.
+    if areas.len() >= 2 {
+        candidates.retain(|(_, entity)| !spans::area_conjunction_entity(entity, home));
+    }
+
     if domain == Some("climate") {
-        if let Some(kind) = crate::home::roles::wanted_climate_kind(tokens, catalog()) {
-            candidates.retain(|(_, entity)| crate::home::roles::climate_kind(entity, catalog()) == Some(kind));
+        if let Some(kind) = crate::home::roles::wanted_climate_kind(tokens, &catalog()) {
+            candidates.retain(|(_, entity)| crate::home::roles::climate_kind(entity, &catalog()) == Some(kind));
         }
     }
     narrow_to_scope(tokens, scope, &mut candidates);
@@ -92,7 +125,10 @@ pub(super) fn resolve_from_candidates(
             named.into_iter().filter(|entity| entity.area.as_ref().is_some_and(|area| scope.contains(area))).collect()
         };
         if scoped.len() > 1 {
-            return Resolved { areas, floors, entities: keep_most_specific(tokens, scoped), ambiguous: Vec::new(), ask_areas: Vec::new() };
+            // A fully spoken name ("desk lamp") wins over every other lamp the fixture word hit.
+            let fully: Vec<EntityRec> = scoped.iter().filter(|entity| spans::fully_named(tokens, entity, home)).cloned().collect();
+            let chosen = if fully.len() == 1 { fully } else { keep_most_specific(tokens, scoped) };
+            return Resolved { areas, floors, entities: chosen, ambiguous: Vec::new(), ask_areas: Vec::new() };
         }
     }
 
@@ -120,7 +156,7 @@ pub(super) fn resolve_from_candidates(
             let skip_standin = crate::parse::infer::mentions_fixture_noun(tokens)
                 && crowded
                 && rec.domain == "light"
-                && is_generic_room_light(rec, home, catalog());
+                && is_generic_room_light(rec, home, &catalog());
             if (distinctive_light_name(tokens, rec, home) || !(generic_light && crowded)) && !skip_standin {
                 entities.push(rec.clone());
             }
@@ -148,7 +184,7 @@ pub(super) fn resolve_from_candidates(
         }
     }
 
-    if domain.is_none_or(|d| d == "light") && !catalog().any(tokens, catalog().timer_nouns()) {
+    if domain.is_none_or(|d| d == "light") && !timer_noun_free(tokens, &link_named_spans(tokens, home, &floors)) {
         if let Some(picked) = pick_fixture(tokens, home, scope) {
             return Resolved { areas, floors, entities: picked, ambiguous: Vec::new(), ask_areas: Vec::new() };
         }
@@ -158,11 +194,13 @@ pub(super) fn resolve_from_candidates(
         && !catalog().any(tokens, catalog().light_plural())
         && !catalog().any(tokens, catalog().room_level())
     {
+        if let Some(picked) = pick_fixture(tokens, home, scope) {
+            return Resolved { areas, floors, entities: picked, ambiguous: Vec::new(), ask_areas: Vec::new() };
+        }
         let lights: Vec<EntityRec> = home
             .entities
             .iter()
-            .filter(|e| assist_visible(e, home))
-            .filter(|e| e.domain == "light" && e.area.as_ref().is_some_and(|a| scope.contains(a)))
+            .filter(|e| assist_visible(e, home) && e.domain == "light" && e.area.as_ref().is_some_and(|a| scope.contains(a)))
             .cloned()
             .collect();
         if lights.len() > 1 {
@@ -176,7 +214,7 @@ pub(super) fn resolve_from_candidates(
                 .entities
                 .iter()
                 .filter(|e| assist_visible(e, home))
-                .filter(|e| matches_domain(e, d, catalog()) && !is_infra(e))
+                .filter(|e| matches_domain(e, d, &catalog()) && !is_infra(e))
                 .filter(|e| scope.is_empty() || e.area.as_ref().is_some_and(|a| scope.contains(a)))
                 .filter(|e| d != "media_player" || !tv_asked(tokens) || looks_like_tv(e))
                 .cloned()
@@ -201,7 +239,7 @@ pub(crate) fn entity_name_is_mentioned(tokens: &[String], entity: &EntityRec, ho
 }
 
 fn distinctive_light_name(tokens: &[String], entity: &EntityRec, home: &HomeGraph) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     let area = entity.area.as_deref().and_then(|id| home.areas.iter().find(|area| area.area_id == id));
     let room = area.map(|area| {
         std::iter::once(area.area_id.as_str())
@@ -230,7 +268,7 @@ fn distinctive_light_name(tokens: &[String], entity: &EntityRec, home: &HomeGrap
 }
 
 fn pick_fixture(tokens: &[String], home: &HomeGraph, areas: &[String]) -> Option<Vec<EntityRec>> {
-    let cat = catalog();
+    let cat = &catalog();
     let room_level = cat.any(tokens, cat.light_plural()) || cat.any(tokens, cat.room_level());
     let needle = if cat.any(tokens, cat.island()) {
         Some("island")
@@ -278,48 +316,6 @@ fn pick_bedside(hits: &[EntityRec]) -> EntityRec {
         .or_else(|| hits.iter().min_by_key(|entity| entity.entity_id.as_str()))
         .cloned()
         .unwrap_or_else(|| hits[0].clone())
-}
-
-fn match_areas(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
-    let mut scored: Vec<(usize, String)> = Vec::new();
-    for area in areas {
-        let names: Vec<String> = std::iter::once(fold_label(&area.name))
-            .chain(std::iter::once(area.area_id.clone()))
-            .chain(area.aliases.iter().map(|a| fold_label(a)))
-            .collect();
-        let mut best = 0usize;
-        for n in &names {
-            if token_hit(tokens, n) {
-                let parts = n.split([' ', '_']).filter(|p| !p.is_empty()).count().max(1);
-                best = best.max(parts);
-            }
-        }
-        if best > 0 {
-            scored.push((best, area.area_id.clone()));
-        }
-    }
-    let max = scored.iter().map(|(s, _)| *s).max().unwrap_or(0);
-    let strong: Vec<String> = scored.iter().filter(|(s, _)| *s == max).map(|(_, id)| id.clone()).collect();
-    let mut ids: Vec<String> = scored
-        .into_iter()
-        .filter(|(s, id)| *s == max || !strong.iter().any(|other| other.split('_').next() == id.split('_').next()))
-        .filter(|(s, id)| *s == max || !area_within(id, &strong, areas))
-        .map(|(_, id)| id)
-        .collect();
-    if ids.is_empty() {
-        if let Some(fuzzy) = crate::parse::resolve_named::fuzzy_areas(tokens, areas) {
-            return fuzzy;
-        }
-    }
-    if ids.is_empty() && crate::home::policy::mentions_generic_bedroom(tokens) {
-        if let Some(bedroom) = crate::home::policy::primary_bedroom(&HomeGraph { areas: areas.to_vec(), ..Default::default() }) {
-            return vec![bedroom];
-        }
-    }
-    if ids.len() > 1 {
-        ids.retain(|id| !areas.iter().any(|area| area.area_id == *id && crate::home::policy::is_whole_home(area)));
-    }
-    ids
 }
 
 fn match_floors(tokens: &[String], floors: &[FloorRec]) -> Vec<String> {
@@ -385,109 +381,8 @@ fn number_word(token: &str) -> Option<String> {
     token.parse::<i32>().ok().and_then(|n| catalog().number_word(n).map(str::to_string))
 }
 
-pub fn domain_hint(tokens: &[String]) -> Option<&'static str> {
-    let cat = catalog();
-    if cat.any(tokens, cat.timer_nouns()) {
-        return Some("timer");
-    }
-    // Generic "device/appliance" in the laundry room is washer-vs-dryer, not lights.
-    if cat.any(tokens, cat.laundry_area())
-        && cat.any(tokens, cat.extra_device_nouns())
-        && !has_light_noun(tokens)
-        && !cat.any(tokens, cat.laundry_machines())
-        && !cat.any(tokens, cat.skip_light())
-    {
-        return Some("switch");
-    }
-    for t in tokens {
-        if *t == "hue" {
-            return Some("light");
-        }
-        if cat.door_nouns().contains(t.as_str()) {
-            if cat.any(tokens, cat.sensor_words()) {
-                return Some("binary_sensor");
-            }
-            if tokens.iter().any(|x| cat.lock_verbs().contains(x.as_str())) {
-                return Some("lock");
-            }
-            if cat.any(tokens, cat.entry_words()) {
-                return Some("lock");
-            }
-            if is_garage_cover(tokens) {
-                return Some("cover");
-            }
-            return Some("lock");
-        }
-        if cat.window_words().contains(t.as_str()) {
-            if cat.any(tokens, cat.sensor_words()) {
-                return Some("binary_sensor");
-            }
-            return Some("cover");
-        }
-        let Some(domain) = cat.domain_map.get(t.as_str()).copied() else {
-            continue;
-        };
-        if domain == "switch" {
-            let skip_laundry = cat.laundry_area().contains(t.as_str())
-                && (has_light_noun(tokens)
-                    || crate::parse::numbers::first_number(tokens).is_some()
-                    || is_query_token(tokens)
-                    || tokens.iter().any(|x| catalog().color(x).is_some()));
-            let skip_bare_machine = cat.bare_switch().contains(t.as_str()) && !cat.any(tokens, cat.laundry_hint());
-            if skip_laundry || skip_bare_machine {
-                continue;
-            }
-        }
-        return Some(domain);
-    }
-    cat.fuzzy_domain(tokens)
-}
-
-pub(crate) fn pick_timers(tokens: &[String], home: &HomeGraph) -> Vec<String> {
-    let ids: Vec<String> =
-        home.entities.iter().filter(|e| assist_visible(e, home) && e.domain == "timer").map(|e| e.entity_id.clone()).collect();
-    let want = |n: &str| ids.iter().filter(|id| id.contains(n)).cloned().collect::<Vec<_>>();
-    if tokens.iter().any(|t| catalog().is_all(t)) && !tokens.iter().any(|t| is_time_unit(t)) {
-        return ids.into_iter().filter(|id| !id.contains("abstract")).collect();
-    }
-    if catalog().any(tokens, catalog().oven()) {
-        return want("oven");
-    }
-    if catalog().any(tokens, catalog().laundry_timer())
-        || crate::home::policy::timer_hint(home, crate::parse::numbers::first_number(tokens)) == Some("laundry")
-    {
-        return want("laundry");
-    }
-    ids.iter().find(|id| id.contains("abstract")).cloned().into_iter().collect()
-}
-
-pub(crate) fn unique_in_area(home: &HomeGraph, area: &str, domain: &str, tokens: &[String]) -> Option<String> {
-    let kind = (domain == "climate").then(|| crate::home::roles::wanted_climate_kind(tokens, catalog())).flatten();
-    let water = hot_water_asked(tokens);
-    let hits: Vec<&str> = home
-        .entities
-        .iter()
-        .filter(|e| assist_visible(e, home))
-        .filter(|e| matches_domain(e, domain, catalog()) && !is_infra(e) && e.area.as_deref() == Some(area))
-        .filter(|e| kind.is_none_or(|want| crate::home::roles::climate_kind(e, catalog()) == Some(want)))
-        .filter(|e| domain != "climate" || is_hot_water(e) == water)
-        .map(|e| e.entity_id.as_str())
-        .collect();
-    (hits.len() == 1).then(|| hits[0].to_string())
-}
-
-pub(crate) fn climates_of_kind(home: &HomeGraph, tokens: &[String]) -> Vec<String> {
-    let kind = crate::home::roles::wanted_climate_kind(tokens, catalog());
-    let water = hot_water_asked(tokens);
-    home.entities
-        .iter()
-        .filter(|e| assist_visible(e, home))
-        .filter(|e| matches_domain(e, "climate", catalog()) && !is_infra(e))
-        .filter(|e| kind.is_none_or(|want| crate::home::roles::climate_kind(e, catalog()) == Some(want)))
-        .filter(|e| is_hot_water(e) == water)
-        .map(|e| e.entity_id.clone())
-        .collect()
-}
+pub use hints::domain_hint;
+pub(crate) use hints::{climates_of_kind, domain_hint_with, pick_timers, unique_in_area};
 
 #[cfg(test)]
 mod tests;

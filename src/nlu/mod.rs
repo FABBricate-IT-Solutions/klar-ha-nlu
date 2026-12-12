@@ -1,5 +1,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
+mod answer;
+mod ask;
 mod binding;
 mod clock_time;
 mod context;
@@ -7,18 +9,31 @@ mod decision;
 mod draft;
 mod dutch;
 mod evidence;
+mod except;
+mod explain_trace;
+mod heard;
 mod household;
+mod mood;
+mod mood_plan;
+mod pending;
+mod phrase;
 mod pipeline;
 mod policy_route;
 mod ranking;
+mod reach;
 mod reminder;
 mod retrieval;
+mod risk;
 pub mod semantic;
+mod sensor_query;
 mod speech;
+pub(crate) mod undo;
+mod unmet;
 mod validation;
 mod weather_lex;
 mod weather_words;
-mod windows;
+
+pub use undo::UndoPrior;
 
 use crate::session::Session;
 use crate::types::{
@@ -27,8 +42,8 @@ use crate::types::{
 
 pub use context::ParseContext;
 
-pub fn plan_requires_confirmation(plan: &IntentPlan) -> bool {
-    validation::requires_confirmation(plan)
+pub fn plan_requires_confirmation(plan: &IntentPlan, home: &HomeGraph) -> bool {
+    risk::requires_confirmation(plan, home)
 }
 
 /// Production `safety_decision` on an execute draft. Used by calibration tests.
@@ -82,7 +97,7 @@ pub fn parse_with_controls(
     speech_bank: &SpeechBank,
     match_controls: &[MatchControl],
 ) -> ParseOutcome {
-    let catalog = crate::lang::catalog_for(&settings.languages);
+    let catalog = crate::lang::bound_catalog(settings);
     if catalog.pack_intents.is_empty() {
         let context = ParseContext::new(text, home, session, custom, settings, catalog)
             .with_policies(policies, speech_bank)

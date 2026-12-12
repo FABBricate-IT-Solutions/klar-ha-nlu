@@ -7,6 +7,7 @@ import logging
 import os
 import platform
 import secrets
+import time
 from pathlib import Path
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
@@ -16,7 +17,6 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .archive import extract_klar_archive, require_sha256
-from .time_zone import time_zone_name, time_zone_needs_sync
 from .const import (
     CHANNEL_STAGING,
     CONF_ALLOW_LLM_TOOLS,
@@ -48,6 +48,9 @@ from .const import (
     resolve_channel,
     resolve_personality,
 )
+from .lang_select import engine_default_language
+from .time_zone import time_zone_name, time_zone_needs_sync
+from .units import ha_unit_system
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,6 +62,34 @@ _ASSETS = {
 }
 
 _READY_TRIES = 30
+# H-15: do not GET settings on every Assist turn; cap alias fan-out.
+SETTINGS_CACHE_TTL_S = 15.0
+SETTINGS_FETCH_BUDGET_S = 4.0
+
+# A-11: the child must not inherit Supervisor/Hass tokens from the parent.
+_ENGINE_ENV_KEEP = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TZ",
+    "TMPDIR",
+    "TMP",
+    "TEMP",
+    "USER",
+    "LOGNAME",
+    "XDG_RUNTIME_DIR",
+    "RUST_LOG",
+    "KLAR_SUPPORT_BUNDLE",
+)
+
+
+def _engine_child_env(token: str, ui_dir: Path) -> dict[str, str]:
+    env = {key: value for key, value in os.environ.items() if key in _ENGINE_ENV_KEEP and value}
+    env["KLAR_TOKEN"] = token
+    env["KLAR_UI_DIR"] = str(ui_dir)
+    return env
 
 
 def _read_stamp(path: Path) -> str:
@@ -82,6 +113,7 @@ class KlarEngine:
         self.hass = hass
         self.channel = resolve_channel(channel)
         self._proc: asyncio.subprocess.Process | None = None
+        self._supervise = False
         self.token: str | None = None
 
     @property
@@ -96,14 +128,26 @@ class KlarEngine:
         if await self._ping():
             self.token = await self.hass.async_add_executor_job(self._existing_token)
             _LOGGER.info("Klar already listens on %s", DEFAULT_URL)
+            await self.async_check_version(DEFAULT_URL, self.token)
             return
         await self._ensure_binary()
         await self._spawn()
-        await self._wait_ready()
+        try:
+            await self._wait_ready()
+        except Exception:
+            # H-14: a failed ready wait must not leave an orphan child.
+            await self.async_stop()
+            raise
         ir.async_delete_issue(self.hass, DOMAIN, "engine_down")
+        await self.async_check_version(DEFAULT_URL, self.token)
+        self._supervise = True
         asyncio.create_task(self._watch())
 
     async def async_stop(self) -> None:
+        self._supervise = False
+        await self._kill_child()
+
+    async def _kill_child(self) -> None:
         proc = self._proc
         self._proc = None
         if proc is None or proc.returncode is not None:
@@ -154,7 +198,13 @@ class KlarEngine:
             async with session.get(chosen["browser_download_url"], timeout=timeout) as resp:
                 resp.raise_for_status()
                 blob = await resp.read()
-        except ClientError as err:
+        except (ClientError, RuntimeError, UnsupportedMachineError) as err:
+            # H-14: staging (and any download failure) still starts from a local binary.
+            if present:
+                _LOGGER.warning("Using existing Klar binary offline: %s", err)
+                return
+            if isinstance(err, UnsupportedMachineError):
+                raise
             raise RuntimeError(f"Could not download Klar: {err}") from err
         require_sha256(chosen.get("digest"), blob)
         await self.hass.async_add_executor_job(self._extract, blob, wanted)
@@ -210,9 +260,7 @@ class KlarEngine:
 
     async def _spawn(self) -> None:
         self.token = await self.hass.async_add_executor_job(self._ensure_token)
-        env = os.environ.copy()
-        env["KLAR_TOKEN"] = self.token
-        env["KLAR_UI_DIR"] = str(self.bindir / "ui")
+        env = _engine_child_env(self.token, self.bindir / "ui")
         try:
             self._proc = await asyncio.create_subprocess_exec(
                 str(self.binary),
@@ -247,20 +295,39 @@ class KlarEngine:
             _LOGGER.log(level, "klar: %s", line.decode(errors="replace").rstrip())
 
     async def _watch(self) -> None:
-        proc = self._proc
-        if proc is None:
-            return
-        await proc.wait()
-        if self._proc is None:
-            return
-        ir.async_create_issue(
-            self.hass,
-            DOMAIN,
-            "engine_down",
-            is_fixable=False,
-            severity=ir.IssueSeverity.ERROR,
-            translation_key="engine_down",
-        )
+        """Restart a crashed child with exponential backoff (H-14)."""
+        delay = 1.0
+        while self._supervise:
+            proc = self._proc
+            if proc is not None:
+                code = await proc.wait()
+                if not self._supervise:
+                    return
+                ir.async_create_issue(
+                    self.hass,
+                    DOMAIN,
+                    "engine_down",
+                    is_fixable=False,
+                    severity=ir.IssueSeverity.ERROR,
+                    translation_key="engine_down",
+                )
+                _LOGGER.warning(
+                    "Klar engine exited (%s); restarting in %.1fs", code, delay
+                )
+                await asyncio.sleep(delay)
+                if not self._supervise:
+                    return
+            try:
+                await self._spawn()
+                await self._wait_ready()
+            except Exception as err:  # noqa: BLE001 — keep trying with backoff
+                _LOGGER.error("Klar engine restart failed: %s", err)
+                await self._kill_child()
+                delay = min(delay * 2.0, 60.0)
+                await asyncio.sleep(delay)
+                continue
+            ir.async_delete_issue(self.hass, DOMAIN, "engine_down")
+            delay = 1.0
 
     async def _wait_ready(self) -> None:
         for _ in range(_READY_TRIES):
@@ -273,14 +340,46 @@ class KlarEngine:
 
     async def _ping(self) -> bool:
         session = async_get_clientsession(self.hass)
-        try:
-            async with session.get(
-                DEFAULT_URL + "/",
-                timeout=ClientTimeout(total=2),
-            ) as resp:
-                return resp.status < 500
-        except ClientError:
-            return False
+        for path in ("/api/v2/health", "/"):
+            try:
+                async with session.get(
+                    DEFAULT_URL + path,
+                    timeout=ClientTimeout(total=2),
+                ) as resp:
+                    if resp.status < 500:
+                        return True
+            except (ClientError, TimeoutError, OSError):
+                continue
+        return False
+
+    async def async_check_version(self, url: str, token: str | None = None) -> None:
+        await async_check_engine_version(self.hass, url, token)
+
+
+async def async_check_engine_version(
+    hass: HomeAssistant, url: str, token: str | None = None
+) -> None:
+    """Warn on integration/engine CalVer mix instead of looking 'not responding' (R-19)."""
+    payload = await async_fetch_health(hass, url, token)
+    if payload is None:
+        return
+    engine_version = str(payload.get("version") or "").lstrip("v")
+    wanted = ENGINE_VERSION.lstrip("v")
+    if not engine_version or engine_version == wanted:
+        ir.async_delete_issue(hass, DOMAIN, "version_mismatch")
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        "version_mismatch",
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="version_mismatch",
+        translation_placeholders={
+            "integration": wanted,
+            "engine": engine_version,
+        },
+    )
 
 
 def merge_engine_settings(
@@ -341,6 +440,9 @@ def cached_engine_settings(hass: HomeAssistant, entry: ConfigEntry) -> dict[str,
 
 
 def cached_unit_system(hass: HomeAssistant) -> str:
+    # H-05: Home Assistant's configured units win over a stale engine cache.
+    if ha_unit_system(hass) == "imperial":
+        return "imperial"
     stored = hass.data.get(DOMAIN) or {}
     for payload in stored.values():
         if not isinstance(payload, dict):
@@ -357,15 +459,20 @@ def store_engine_settings(
     stored = (hass.data.get(DOMAIN) or {}).get(entry.entry_id)
     if stored is not None:
         stored["engine_settings"] = payload
+        stored["engine_settings_at"] = time.monotonic()
 
 
 async def async_fetch_settings(
     hass: HomeAssistant, url: str, token: str | None = None
 ) -> dict[str, object] | None:
     session = async_get_clientsession(hass)
-    timeout = ClientTimeout(total=3)
     headers = engine_headers(token)
+    deadline = time.monotonic() + SETTINGS_FETCH_BUDGET_S
     for base in engine_url_candidates(url):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        timeout = ClientTimeout(total=min(3.0, remaining))
         try:
             async with session.get(
                 f"{base}/api/settings",
@@ -381,6 +488,29 @@ async def async_fetch_settings(
     return None
 
 
+async def async_fetch_health(
+    hass: HomeAssistant, url: str, token: str | None = None
+) -> dict[str, object] | None:
+    """Read `GET /api/v2/health` for version compare and doctor pages (R-19)."""
+    session = async_get_clientsession(hass)
+    headers = engine_headers(token)
+    for base in engine_url_candidates(url):
+        try:
+            async with session.get(
+                f"{base}/api/v2/health",
+                headers=headers,
+                timeout=ClientTimeout(total=2),
+            ) as resp:
+                if resp.status >= 400:
+                    continue
+                payload = await resp.json()
+        except (ClientError, TimeoutError, OSError, ValueError) as err:
+            _LOGGER.debug("Klar health not fetched from %s: %s", base, err)
+            continue
+        return payload if isinstance(payload, dict) else None
+    return None
+
+
 async def async_put_settings(
     hass: HomeAssistant,
     url: str,
@@ -388,9 +518,13 @@ async def async_put_settings(
     token: str | None = None,
 ) -> dict[str, object] | None:
     session = async_get_clientsession(hass)
-    timeout = ClientTimeout(total=3)
     headers = engine_headers(token)
+    deadline = time.monotonic() + SETTINGS_FETCH_BUDGET_S
     for base in engine_url_candidates(url):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        timeout = ClientTimeout(total=min(3.0, remaining))
         try:
             async with session.post(
                 f"{base}/api/settings",
@@ -407,6 +541,39 @@ async def async_put_settings(
     return None
 
 
+async def async_patch_settings(
+    hass: HomeAssistant,
+    url: str,
+    patch: dict[str, object],
+    token: str | None = None,
+) -> dict[str, object] | None:
+    """Merge on the engine (D-08). Falls back to full POST only when PATCH is missing."""
+    session = async_get_clientsession(hass)
+    headers = engine_headers(token)
+    deadline = time.monotonic() + SETTINGS_FETCH_BUDGET_S
+    for base in engine_url_candidates(url):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        timeout = ClientTimeout(total=min(3.0, remaining))
+        try:
+            async with session.patch(
+                f"{base}/api/settings",
+                json=patch,
+                headers=headers,
+                timeout=timeout,
+            ) as resp:
+                if resp.status in {404, 405}:
+                    return None
+                resp.raise_for_status()
+                body = await resp.json()
+        except (ClientError, TimeoutError, OSError, ValueError) as err:
+            _LOGGER.debug("Klar settings not patched at %s: %s", base, err)
+            continue
+        return body if isinstance(body, dict) else None
+    return None
+
+
 def _entry_url_token(hass: HomeAssistant, entry: ConfigEntry) -> tuple[str, str | None]:
     stored = (hass.data.get(DOMAIN) or {}).get(entry.entry_id) or {}
     url = str(
@@ -420,14 +587,24 @@ def _entry_url_token(hass: HomeAssistant, entry: ConfigEntry) -> tuple[str, str 
 
 
 async def async_refresh_engine_settings(
-    hass: HomeAssistant, entry: ConfigEntry
+    hass: HomeAssistant, entry: ConfigEntry, *, force: bool = False
 ) -> dict[str, object]:
+    stored = (hass.data.get(DOMAIN) or {}).get(entry.entry_id) or {}
+    cached = cached_engine_settings(hass, entry)
+    fetched_at = stored.get("engine_settings_at")
+    if (
+        not force
+        and cached
+        and isinstance(fetched_at, (int, float))
+        and time.monotonic() - float(fetched_at) < SETTINGS_CACHE_TTL_S
+    ):
+        return cached
     url, token = _entry_url_token(hass, entry)
     fetched = await async_fetch_settings(hass, url, token)
     if fetched is not None:
         store_engine_settings(hass, entry, fetched)
         return fetched
-    return cached_engine_settings(hass, entry)
+    return cached
 
 
 async def async_seed_product_settings(
@@ -471,11 +648,14 @@ async def async_seed_product_settings(
 async def async_patch_engine_settings(
     hass: HomeAssistant, entry: ConfigEntry, patch: dict[str, object]
 ) -> dict[str, object] | None:
+    """Apply a partial settings update without rewriting the whole document (D-08)."""
     url, token = _entry_url_token(hass, entry)
-    current = cached_engine_settings(hass, entry)
-    if not current:
-        fetched = await async_fetch_settings(hass, url, token)
-        current = fetched or {}
+    patched = await async_patch_settings(hass, url, patch, token)
+    if patched is not None:
+        store_engine_settings(hass, entry, patched)
+        return patched
+    # Older engines: refresh first so a stale cache cannot wipe operator edits.
+    current = await async_refresh_engine_settings(hass, entry, force=True)
     if not current:
         return None
     posted = await async_put_settings(hass, url, {**current, **patch}, token)
@@ -490,6 +670,27 @@ async def async_sync_time_zone(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if not time_zone_needs_sync(cached_engine_settings(hass, entry), zone):
         return
     await async_patch_engine_settings(hass, entry, {"time_zone": zone})
+
+
+async def async_sync_default_language(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """When the HA option is "system", set engine default_language from HA's language."""
+    wanted = engine_default_language(
+        entry.options.get(CONF_LANGUAGES),
+        getattr(getattr(hass, "config", None), "language", None),
+    )
+    current = str(cached_engine_settings(hass, entry).get("default_language") or "")
+    if current == wanted:
+        return
+    await async_patch_engine_settings(hass, entry, {"default_language": wanted})
+
+
+async def async_sync_unit_system(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Copy Home Assistant's unit system onto the engine at setup (H-05)."""
+    wanted = ha_unit_system(hass)
+    current = str(cached_engine_settings(hass, entry).get("unit_system") or "").lower()
+    if current == wanted:
+        return
+    await async_patch_engine_settings(hass, entry, {"unit_system": wanted})
 
 
 async def async_push_fallback_flag(

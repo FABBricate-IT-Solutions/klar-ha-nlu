@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Ця інтеграція розмовляє з Assist. Окремий рушій розбирає мовлення: застосунок Klar NLU, вбудований процес або Docker. На Home Assistant OS встановіть також застосунок і виберіть Використовувати застосунок Klar NLU. Без застосунку запустіть вбудований рушій. Не запускайте обидва.",
+        "description": "Ця інтеграція розмовляє з Assist. Окремий рушій розбирає мовлення: застосунок Klar NLU, вбудований процес або Docker. На Home Assistant OS встановіть також застосунок і виберіть Використовувати застосунок Klar NLU. Без застосунку запустіть вбудований рушій. Не запускайте обидва. {apps}",
         "data": {
           "mode": "Рушій",
           "channel": "Канал випуску",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL має бути http(s) без імені користувача."
+      "invalid_url": "URL має бути http(s) без імені користувача.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU уже налаштовано"
+      "already_configured": "Klar NLU уже налаштовано",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Рушій Klar зупинено",
       "description": "Вбудований процес Klar не запущено. Перезавантажте Klar NLU у Налаштування → Пристрої та служби."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

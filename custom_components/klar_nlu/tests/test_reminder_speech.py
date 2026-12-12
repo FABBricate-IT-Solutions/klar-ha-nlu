@@ -1,11 +1,21 @@
 """Tests for preserving parsed reminder speech."""
-import sys
+import ast
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from reminders import keep_parsed_speech_for_reminders  # noqa: E402
+SOURCE = Path(__file__).resolve().parents[1] / "reminders.py"
+TREE = ast.parse(SOURCE.read_text())
+NAMESPACE = {"Any": object}
+WANTED = {"_REMINDER_INTENTS", "keep_parsed_speech_for_reminders", "_is_reminder_intent"}
+FUTURE = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
+for node in TREE.body:
+    name = getattr(node, "name", None)
+    targets = getattr(node, "targets", [])
+    assigned = targets[0].id if targets and isinstance(targets[0], ast.Name) else None
+    if name in WANTED or assigned in WANTED:
+        module = ast.fix_missing_locations(ast.Module(body=[FUTURE, node], type_ignores=[]))
+        exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
+keep_parsed_speech_for_reminders = NAMESPACE["keep_parsed_speech_for_reminders"]
 
 
 class ReminderSpeechTests(unittest.TestCase):

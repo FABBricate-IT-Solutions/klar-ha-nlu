@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api, type LangOverlay } from "../api";
 import { Guide } from "../components/Guide";
 import { HouseLane } from "../components/HouseLane";
@@ -6,12 +6,17 @@ import { LexiconLane } from "../components/LexiconLane";
 import { MatchLane } from "../components/MatchLane";
 import { PolicyPath, type PolicyLane } from "../components/PolicyPath";
 import { useHouseCatalog } from "../components/SearchSelect";
-import type { Messages } from "../i18n";
+import { fill, type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
-import { bakeVariants } from "../speechBank";
+import { bakeVariants, pruneSpeechBank } from "../speechBank";
 import type { EvaluateOut, Locale, MatchCatalogRow, MatchControl, PolicyRule, RulesView, SpeechBank } from "../types";
 import { CustomPage } from "./CustomPage";
 import { RoutinesPage } from "./RoutinesPage";
+
+const ChangeHistoryCard = lazy(async () => {
+  const mod = await import("../components/ChangeHistoryCard");
+  return { default: mod.ChangeHistoryCard };
+});
 
 // App must scope any chrome hero (Speichern / Regel) to rules_view === "policies".
 
@@ -22,11 +27,16 @@ const LANES: PolicyLane[] = ["match", "language", "house"];
 function newRule(): PolicyRule {
   return {
     id: `rule-${Date.now().toString(36)}`,
-    enabled: true,
+    // Disabled until the operator fills a when clause (U-09).
+    enabled: false,
     label: "",
     when: {},
     effect: "confirm",
   };
+}
+
+function whenIsEmpty(when: PolicyRule["when"]): boolean {
+  return !when.intent && !when.domain && !when.area && !when.entity_id && !when.floor && !when.name && !when.phrase && !when.area_wide;
 }
 
 function rulesHint(t: Messages, view: RulesView): string {
@@ -85,12 +95,18 @@ export function RulesPage({
   const [selected, setSelected] = useState(0);
   const [utterance, setUtterance] = useState("");
   const [evalOut, setEvalOut] = useState<EvaluateOut | null>(null);
+  const [previewHits, setPreviewHits] = useState<{ matched: number; scanned: number; with_text: number } | null>(null);
+  const [previewBusy, setPreviewBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [intents, setIntents] = useState<string[]>(fallbackIntents);
   const [catalog, setCatalog] = useState<MatchCatalogRow[]>([]);
   const [seeds, setSeeds] = useState<PolicyRule[]>([]);
   const [matchControls, setMatchControls] = useState<MatchControl[]>([]);
   const [overlay, setOverlay] = useState<LangOverlay | null>(null);
+  // False until the engine's rules were read; `rules` is an empty placeholder until then.
+  const [rulesLoaded, setRulesLoaded] = useState(false);
+  /** Snapshot of the last loaded/saved bundle; a differing GET means an external write. */
+  const [baseline, setBaseline] = useState("");
   const [lane, setLane] = useState<PolicyLane>("match");
   const [selectedMatch, setSelectedMatch] = useState(0);
   const [selectedSeed, setSelectedSeed] = useState<string | undefined>();
@@ -102,12 +118,21 @@ export function RulesPage({
     [intents],
   );
 
-  useEffect(() => {
+  const loadPolicies = () =>
     api.policies().then((bundle) => {
       setRules(bundle.policies);
       setBank(bundle.speech_bank);
       setMatchControls(bundle.match_controls || []);
+      setRulesLoaded(true);
+      setBaseline(JSON.stringify({
+        policies: bundle.policies,
+        speech_bank: bundle.speech_bank,
+        match_controls: bundle.match_controls || [],
+      }));
     }).catch((err) => setStatus(String(err)));
+
+  useEffect(() => {
+    void loadPolicies();
     api.policiesCatalog().then((body) => {
       setCatalog(body.matches);
       setSeeds(body.seeds || []);
@@ -116,12 +141,46 @@ export function RulesPage({
     api.intents().then((names) => { if (names.length) setIntents(names); }).catch(() => undefined);
   }, []);
 
+  // Trainer (Lotse) writes rules on the engine; refetch so the next Save does not wipe them.
+  useEffect(() => {
+    const onLotse = (event: Event) => {
+      const tool = (event as CustomEvent<{ tool?: string }>).detail?.tool;
+      if (tool && tool !== "apply_house" && tool !== "apply_match" && tool !== "apply_language") return;
+      void loadPolicies().then(() => setStatus(t.rulesReloaded));
+      api.langOverlay().then(setOverlay).catch(() => undefined);
+    };
+    window.addEventListener("klar-lotse-applied", onLotse);
+    return () => window.removeEventListener("klar-lotse-applied", onLotse);
+  }, [t.rulesReloaded]);
+
   const persist = async (next: PolicyRule[], nextBank = bank, nextControls = matchControls) => {
+    if (!rulesLoaded) return;
     try {
+      // Conflict check: if the engine moved since we loaded, take its copy and ask the operator to review.
+      const current = await api.policies();
+      const server = JSON.stringify({
+        policies: current.policies,
+        speech_bank: current.speech_bank,
+        match_controls: current.match_controls || [],
+      });
+      if (baseline && server !== baseline) {
+        setRules(current.policies);
+        setBank(current.speech_bank);
+        setMatchControls(current.match_controls || []);
+        setBaseline(server);
+        toastSaveFailed(t, new Error(t.saveConflict));
+        setStatus(t.saveConflict);
+        return;
+      }
       const saved = await api.savePolicies({ policies: next, speech_bank: nextBank, match_controls: nextControls });
       setRules(saved.policies);
       setBank(saved.speech_bank);
       setMatchControls(saved.match_controls || []);
+      setBaseline(JSON.stringify({
+        policies: saved.policies,
+        speech_bank: saved.speech_bank,
+        match_controls: saved.match_controls || [],
+      }));
       toastSaved(t);
       setStatus(t.saveOk);
     } catch (err) {
@@ -169,6 +228,26 @@ export function RulesPage({
     }));
   };
 
+  const previewAgainstJournal = async () => {
+    if (!current) return;
+    setPreviewBusy(true);
+    try {
+      const out = await api.previewPolicyTurns({
+        rule_id: current.id,
+        language: languages.length === 1 ? languages[0] : undefined,
+        policies: rules,
+        match_controls: matchControls,
+        last: 50,
+      });
+      setPreviewHits({ matched: out.matched, scanned: out.scanned, with_text: out.with_text });
+    } catch (err) {
+      setStatus(String(err));
+      setPreviewHits(null);
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
+
   const selectLane = (next: PolicyLane, id?: string) => {
     setLane(next);
     switch (next) {
@@ -208,14 +287,20 @@ export function RulesPage({
 
   const removeRule = async (id: string) => {
     const next = rules.filter((item) => item.id !== id);
+    const nextBank = { entries: pruneSpeechBank(bank.entries, next.map((rule) => rule.id)) };
+    setBank(nextBank);
     setSelected((index) => Math.min(index, Math.max(0, next.length - 1)));
-    await persist(next);
+    await persist(next, nextBank);
   };
 
   const bake = () => {
     if (!current) return;
     const entry = bakeVariants(current.id, current.effect, personality, languages.length ? languages : [locale]);
-    setBank({ entries: [...bank.entries.filter((item) => item.rule_id !== current.id), entry] });
+    const capped = pruneSpeechBank(
+      [...bank.entries.filter((item) => item.rule_id !== current.id), entry],
+      rules.map((rule) => rule.id),
+    );
+    setBank({ entries: capped });
   };
 
   return (
@@ -227,8 +312,8 @@ export function RulesPage({
         </div>
         {view === "policies" && (
           <div className="row">
-            <button className="secondary" type="button" onClick={() => persist(rules)}>{t.save}</button>
-            <button className="primary" type="button" onClick={addRule}>{t.addRule}</button>
+            <button className="secondary" type="button" disabled={!rulesLoaded} onClick={() => persist(rules)}>{t.save}</button>
+            <button className="primary" type="button" disabled={!rulesLoaded} onClick={addRule}>{t.addRule}</button>
           </div>
         )}
       </section>
@@ -259,7 +344,7 @@ export function RulesPage({
               { id: "test", label: t.guideSentencesTest, hint: t.guideSentencesTestHint },
             ]}
           />
-          <CustomPage t={t} locale={locale} embedded />
+          <CustomPage t={t} locale={locale} languages={languages} embedded />
         </>
       )}
       {view === "policies" && (
@@ -329,6 +414,7 @@ export function RulesPage({
                 onSaved={setOverlay}
                 onHouse={(next) => { void persist(next); }}
                 onStatus={setStatus}
+                houseLoaded={rulesLoaded}
               />
             </div>
             <div
@@ -336,6 +422,9 @@ export function RulesPage({
               data-lane="house"
               onClick={() => setLane("house")}
             >
+              {current && whenIsEmpty(current.when) ? (
+                <p className="danger" role="status">{t.emptyWhenRule}</p>
+              ) : null}
               <HouseLane
                 t={t}
                 rules={rules}
@@ -367,12 +456,31 @@ export function RulesPage({
               <input value={utterance} onChange={(ev) => setUtterance(ev.target.value)} placeholder={t.command} />
               <button className="primary" type="button" onClick={evaluate}>{t.analyze}</button>
             </div>
+            <div className="row" style={{ marginTop: 12 }}>
+              <button className="secondary" type="button" disabled={!current || previewBusy} onClick={() => void previewAgainstJournal()}>
+                {t.previewRuleTurns}
+              </button>
+            </div>
+            {previewHits ? (
+              <p className="muted" style={{ marginTop: 8 }} role="status">
+                {fill(t.previewRuleTurnsResult, {
+                  n: String(previewHits.matched),
+                  total: String(previewHits.scanned),
+                  text: String(previewHits.with_text),
+                })}
+              </p>
+            ) : null}
             <div className="policy-evaluate-path">
               <PolicyPath t={t} trace={evalOut?.outcome.policy_trace} onSelect={selectLane} />
             </div>
             {evalOut?.warnings?.length ? <p className="muted">{t.matchDisableWarning}</p> : null}
             {evalOut ? <p className="muted" style={{ marginTop: 12 }}>{evalOut.speech_variant || evalOut.outcome.speech}</p> : null}
           </div>
+          {rulesLoaded ? (
+            <Suspense fallback={null}>
+              <ChangeHistoryCard t={t} kind="policies" onRestored={() => { void loadPolicies(); }} />
+            </Suspense>
+          ) : null}
         </>
       )}
       {status && <p className="muted">{status}</p>}

@@ -125,10 +125,17 @@ class UiProxyTests(unittest.TestCase):
         secret = b"s" * 32
         self.assertFalse(proxy.request_allowed(_FakeRequest(), secret, now=1000))
 
-    def test_request_allowed_accepts_ha_user(self) -> None:
+    def test_request_allowed_accepts_ha_admin(self) -> None:
         secret = b"s" * 32
-        req = _FakeRequest(authenticated=True, user=SimpleNamespace(id="u1"))
+        req = _FakeRequest(authenticated=True, user=SimpleNamespace(id="u1", is_admin=True))
         self.assertTrue(proxy.request_allowed(req, secret, now=1000))
+
+    def test_request_allowed_rejects_non_admin(self) -> None:
+        # A-04: a normal HA user must not receive the engine token via the proxy.
+        secret = b"s" * 32
+        req = _FakeRequest(authenticated=True, user=SimpleNamespace(id="u2", is_admin=False))
+        self.assertFalse(proxy.request_allowed(req, secret, now=1000))
+        self.assertFalse(proxy.ha_request_admin(req))
 
     def test_request_allowed_accepts_valid_cookie(self) -> None:
         secret = b"s" * 32
@@ -166,6 +173,23 @@ class UiProxyTests(unittest.TestCase):
     def test_join_rejects_empty_base(self) -> None:
         with self.assertRaises(ValueError):
             proxy.join_engine_url("", "api/v2")
+
+    def test_forward_headers_strips_browser_origin(self) -> None:
+        # Proxied writes must not carry the HA Origin — Klar treats Origin≠Host as 403.
+        incoming = {
+            "Origin": "http://homeassistant.local:8123",
+            "Referer": "http://homeassistant.local:8123/klar-nlu",
+            "Host": "homeassistant.local:8123",
+            "Content-Type": "application/json",
+            "X-Klar-Token": "browser-token",
+        }
+        headers = proxy._forward_headers(incoming, "engine-token")
+        lower = {k.lower(): v for k, v in headers.items()}
+        self.assertNotIn("origin", lower)
+        self.assertNotIn("referer", lower)
+        self.assertNotIn("host", lower)
+        self.assertEqual(lower.get("content-type"), "application/json")
+        self.assertEqual(lower.get("x-klar-token"), "engine-token")
 
     def test_configured_engine_uses_stored_url_only(self) -> None:
         hass = SimpleNamespace(

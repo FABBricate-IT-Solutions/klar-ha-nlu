@@ -15,17 +15,14 @@ concurrency:
   group: release-main
   cancel-in-progress: false
 
-# Must cover every permission callee jobs declare (including skipped ones).
-# Otherwise GitHub rejects the run as startup_failure before any job starts.
-permissions:
-  actions: read
-  contents: write
-  issues: write
-  packages: write
-  pull-requests: write
-  security-events: write
+# Nothing by default: every job states its own permissions. For a job that calls a
+# reusable workflow those must cover every permission the called jobs declare
+# (including skipped ones), otherwise GitHub rejects the run as startup_failure.
+permissions: {}
 
 # Tag/publish only after fmt, clippy, nextest, pack freshness, web, audit, deny, and gitleaks.
+# V-04: cut/land use a GitHub App token so the release PR's checks run without a
+# manual "approve and run" step (GITHUB_TOKEN-created PRs sit in action_required).
 jobs:
   quality:
     name: quality
@@ -36,11 +33,12 @@ jobs:
   security:
     name: security
     uses: ./.github/workflows/security.yml
-    secrets: inherit
+    # The repository has no secrets of its own; the callee only reads GITHUB_TOKEN.
+    secrets: inherit # zizmor: ignore[secrets-inherit]
+    # What the jobs of security.yml declare, taken together.
     permissions:
       actions: read
       contents: read
-      issues: write
       packages: read
       security-events: write
 
@@ -55,13 +53,22 @@ jobs:
     outputs:
       tag: ${{ steps.cut.outputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
         with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # scripts/cut-release.sh pushes with this checkout's credentials.
+        with: # zizmor: ignore[artipacked]
           ref: main
           fetch-depth: 0
-          token: ${{ github.token }}
+          token: ${{ steps.app-token.outputs.token }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: git-cliff
 
@@ -70,7 +77,8 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
           MESSAGE: ${{ github.event.head_commit.message }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: bash scripts/cut-release.sh
 
   publish:
@@ -80,8 +88,40 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       release_tag: ${{ needs.cut.outputs.tag }}
-    secrets: inherit
+    # As above. Dropping it is untested on a publishing run, so it stays for now.
+    secrets: inherit # zizmor: ignore[secrets-inherit]
     permissions:
       contents: write
       packages: write
       security-events: write
+
+  # V-02: Supervisor reads addon/config.yaml from main. Merge only after images exist.
+  land:
+    name: land
+    needs: [cut, publish]
+    if: ${{ always() && needs.cut.outputs.tag != '' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # scripts/cut-release.sh --land-addon merges with this checkout's credentials.
+        with: # zizmor: ignore[artipacked]
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+      - name: Land add-on version on main
+        env:
+          TAG: ${{ needs.cut.outputs.tag }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: bash scripts/cut-release.sh --land-addon

@@ -1,7 +1,9 @@
-use crate::lang::groups::{Chat, Cues, Fixtures, Household, LanguagePack, Maps, Nouns, NumberStyle, Talk};
+use crate::lang::groups::{Chat, Cues, Fixtures, LanguagePack, Maps, Nouns, NumberStyle, Talk};
 use crate::lang::morphology::PackMorphology;
 use crate::lang::LangId;
 
+use super::answers::ANSWERS;
+use super::mood::MOOD;
 use super::news::NEWS;
 use super::speech::SPEECH;
 use super::verbs::VERBS;
@@ -69,7 +71,7 @@ pub const PACK: LanguagePack = LanguagePack {
         particles: &["an", "aus", "ein", "auf", "zu"],
         affirm: &["ja", "ok", "okay"],
         or_words: &["oder"],
-        except_words: &["ausser", "ohne"],
+        except_words: &["ausser", "ohne", "ausgenommen", "bis auf", "abgesehen von", "mit ausnahme von"],
         all_words: &[
             "alle",
             "allen",
@@ -92,12 +94,12 @@ pub const PACK: LanguagePack = LanguagePack {
             "gesamten",
             "gesamtes",
         ],
-        query_hint: &["wie", "was", "ist", "sind", "status", "zustand"],
+        query_hint: &["wie", "was", "welche", "welcher", "welch", "ist", "sind", "status", "zustand"],
         question_starts: &["wie", "was", "welch", "welche", "welcher", "ist", "sind"],
-        question_words: &["wie", "wiewarm", "status", "zustand", "uebrig"],
+        question_words: &["wie", "wiewarm", "welche", "welcher", "welch", "status", "zustand", "uebrig"],
         correction: &["falsch", "quatsch", "nein"],
         correction_phrases: &["stimmt nicht"],
-        clarify_pick: &["ja", "erste"],
+        clarify_pick: &["erste", "ersten", "erstes"],
     },
     nouns: Nouns {
         light_nouns: &[
@@ -120,7 +122,7 @@ pub const PACK: LanguagePack = LanguagePack {
         cover_nouns: &["rollo", "rollos", "jalousie", "markise", "fenster", "position", "tor", "garagentor", "vorhang", "vorhaenge"],
         curtain_nouns: &["vorhang", "vorhaenge"],
         fan_nouns: &["luefter", "ventilator", "geblaese"],
-        climate_nouns: &["heizung", "temperatur", "thermostat", "grad", "klima", "klimaanlage"],
+        climate_nouns: &["heizung", "heizungen", "temperatur", "thermostat", "thermostate", "thermostaten", "grad", "klima", "klimaanlage"],
         media_nouns: &["tv", "fernseher", "musik", "lautsprecher", "radio", "sender", "playlist", "wiedergabeliste", "lied", "titel"],
         lock_nouns: &["schloss", "tuerschloss"],
         door_nouns: &["tuer", "haustuer", "garagentuer"],
@@ -399,6 +401,7 @@ pub const PACK: LanguagePack = LanguagePack {
             ("pink", "pink"),
             ("schwarz", "black"),
             ("weiss", "white"),
+            ("warmweiß", "warmwhite"),
             ("warmweiss", "warmwhite"),
             ("warmwhite", "warmwhite"),
             ("lila", "purple"),
@@ -463,36 +466,10 @@ pub const PACK: LanguagePack = LanguagePack {
         advice: &["empfiehl", "empfehlen", "tipp", "rat", "idee", "soll", "vorschlag"],
         open: &["wer", "wo", "warum", "wieso", "weshalb", "wozu", "wann"],
         news: NEWS,
-        news_dismiss: &["reicht", "genug", "stopp", "stop", "egal", "spaeter", "fertig", "schluss", "nein"],
-        news_intro: "Klar, lass mich kurz die aktuellen Nachrichten suchen und dir einen Überblick geben.",
-        news_nudge: "Möchtest du zu einer der Meldungen mehr erfahren?",
-        news_done: "Alles klar.",
     },
-    household: Household {
-        teach: &["nenn das ", "nenne das ", "nenns ", "das heisst ", "heisst jetzt ", "nimm "],
-        explain: &["was hast du gehoert", "was hast du verstanden", "warum hast du aufgehoert", "warum hast du gestoppt"],
-        undo: &["rueckgaengig", "nimm das zurueck", "mach das rueckgaengig"],
-        clock: &["wie spaet", "wie viel uhr", "wieviel uhr", "die uhrzeit"],
-        weather: &["wie ist das wetter", "wie wird das wetter", "wie wird das wetter heute", "wetterbericht", "wetter"],
-        clock_skip: &["timer", "wecker"],
-        heard_nothing: "Ich habe noch nichts gehört.",
-        heard: "Ich habe gehört: {text}.",
-        executed: " Ausgeführt: {names}.",
-        asked_risky: " Ich habe nachgefragt, weil die Aktion riskant ist.",
-        unclear_device: " Ich wusste nicht, welches Gerät du meinst.",
-        stopped: " Ich habe gestoppt ({reason})",
-        no_match: "kein Treffer",
-        was_chat: " Das war Gespräch, kein Gerät.",
-        decision: " Entscheidung: {decision}.",
-        in_area: " Im Raum {area}.",
-        nothing_undo: "Es gibt nichts rückgängig zu machen.",
-        teach_which: "Welches Gerät meinst du?",
-        teach_invalid: "Der Name ist ungültig.",
-        teach_ok: "Gut. Ich nenne das {alias}.",
-        clock_ok: "Es ist {time}.",
-        clock_missing: "Die Uhrzeit ist gerade nicht verfügbar.",
-        no_weather: "Ich sehe kein Wetter.",
-    },
+    household: super::household::HOUSEHOLD,
+    answers: ANSWERS,
     speech: SPEECH,
     morphology: PackMorphology::GERMAN,
+    mood: MOOD,
 };

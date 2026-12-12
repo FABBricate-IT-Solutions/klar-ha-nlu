@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "Ова интеграција разговара са Assist-ом. Посебан мотор тумачи говор: апликација Klar NLU, укључени процес или Docker. На Home Assistant OS инсталирајте и апликацију па изаберите Користи апликацију Klar NLU. Без апликације покрените укључени мотор. Не покрећите оба.",
+        "description": "Ова интеграција разговара са Assist-ом. Посебан мотор тумачи говор: апликација Klar NLU, укључени процес или Docker. На Home Assistant OS инсталирајте и апликацију па изаберите Користи апликацију Klar NLU. Без апликације покрените укључени мотор. Не покрећите оба. {apps}",
         "data": {
           "mode": "Мотор",
           "channel": "Канал издања",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL мора бити http(s), без корисничког имена."
+      "invalid_url": "URL мора бити http(s), без корисничког имена.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU је већ подешен"
+      "already_configured": "Klar NLU је већ подешен",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar мотор је стао",
       "description": "Укључени Klar процес не ради. Поново учитајте Klar NLU у Подешавања → Уређаји и услуге."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

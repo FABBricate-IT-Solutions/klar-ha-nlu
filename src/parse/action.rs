@@ -4,7 +4,10 @@ use crate::lang::{catalog, VerbKind};
 mod list_ops;
 #[path = "action_timer.rs"]
 mod timer_ops;
+#[path = "action_verbs.rs"]
+mod verb_ops;
 use list_ops::{add_action, has_list_noun, list_action};
+use verb_ops::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -25,6 +28,7 @@ pub enum Action {
     CoverOpen,
     CoverClose,
     CoverSet,
+    CoverStop,
     Lock,
     Unlock,
     TimerStart,
@@ -39,8 +43,15 @@ pub enum Action {
 }
 
 pub fn domain_for(action: Action, tokens: &[String]) -> Option<&'static str> {
+    domain_for_linked(action, tokens, &crate::parse::resolve::LinkedNames::default())
+}
+
+pub(crate) fn domain_for_linked(action: Action, tokens: &[String], linked: &crate::parse::resolve::LinkedNames) -> Option<&'static str> {
     forced_domain(action)
-        .or_else(|| crate::parse::resolve::domain_hint(tokens).filter(|domain| !matches!(action, Action::SetLight) || *domain == "light"))
+        .or_else(|| {
+            crate::parse::resolve::domain_hint_with(tokens, linked)
+                .filter(|domain| !matches!(action, Action::SetLight) || *domain == "light")
+        })
         .or_else(|| implied_domain(action))
 }
 
@@ -48,7 +59,7 @@ fn forced_domain(action: Action) -> Option<&'static str> {
     match action {
         Action::TimerStart | Action::TimerAdd | Action::TimerRemove | Action::TimerCancel | Action::TimerPause => Some("timer"),
         Action::SetTemp => Some("climate"),
-        Action::CoverOpen | Action::CoverClose | Action::CoverSet => Some("cover"),
+        Action::CoverOpen | Action::CoverClose | Action::CoverSet | Action::CoverStop => Some("cover"),
         Action::FanSpeed => Some("fan"),
         Action::Lock | Action::Unlock => Some("lock"),
         _ => None,
@@ -59,7 +70,7 @@ fn implied_domain(action: Action) -> Option<&'static str> {
     match action {
         Action::SetLight => Some("light"),
         Action::SetTemp => Some("climate"),
-        Action::CoverOpen | Action::CoverClose | Action::CoverSet => Some("cover"),
+        Action::CoverOpen | Action::CoverClose | Action::CoverSet | Action::CoverStop => Some("cover"),
         Action::Lock | Action::Unlock => Some("lock"),
         Action::FanSpeed => Some("fan"),
         Action::VacuumStart | Action::VacuumDock => Some("vacuum"),
@@ -76,7 +87,7 @@ pub fn detect_actions(tokens: &[String]) -> Vec<(usize, Action)> {
 }
 
 pub(crate) fn detect_actions_bounded(tokens: &[String], maximum: usize) -> Vec<(usize, Action)> {
-    let cat = catalog();
+    let cat = &catalog();
     let fuzzy = if tokens.iter().any(|token| cat.verb(token).is_some()) || !has_structural_anchor(tokens) {
         None
     } else {
@@ -96,7 +107,7 @@ pub(crate) fn detect_actions_bounded(tokens: &[String], maximum: usize) -> Vec<(
                 // German "ein" is article + power particle. English "an" must keep DE "an".
                 if matches!(t.as_str(), "ein" | "eine" | "einen" | "einer" | "einem")
                     && tokens.get(i + 1).is_some_and(|next| {
-                        let cat = catalog();
+                        let cat = &catalog();
                         !cat.is_conj(next) && !cat.on_words().contains(next.as_str()) && !cat.off_words().contains(next.as_str())
                     })
                 {
@@ -150,11 +161,26 @@ pub(crate) fn detect_actions_bounded(tokens: &[String], maximum: usize) -> Vec<(
                 Some(if crate::parse::numbers::first_number(tokens).is_some() { Action::FanSpeed } else { Action::GetState })
             }
             Some(VerbKind::Climate) | Some(VerbKind::Temperature) => {
-                Some(if crate::parse::numbers::first_number(tokens).is_some() { Action::SetTemp } else { Action::GetState })
+                Some(if crate::parse::numbers::first_number(tokens).is_some() || crate::parse::quantity::is_relative_temp(tokens) {
+                    Action::SetTemp
+                } else {
+                    Action::GetState
+                })
             }
             Some(VerbKind::Query) => Some(Action::GetState),
             Some(VerbKind::Switch) => Some(if cat.any(tokens, cat.off_words()) { Action::Off } else { Action::On }),
-            Some(VerbKind::Pause) => Some(if cat.any(tokens, cat.timer_nouns()) { Action::TimerPause } else { Action::MediaPause }),
+            Some(VerbKind::Pause) => {
+                if cat.any(tokens, cat.timer_nouns()) {
+                    Some(Action::TimerPause)
+                } else if cat.any(tokens, cat.vacuum_nouns())
+                    || tokens.iter().any(|token| matches!(cat.verb(token), Some(VerbKind::Vacuum | VerbKind::VacuumNoun)))
+                {
+                    // Vacuum pause is not dock (P-30); unmet refuses as Unsupported.
+                    None
+                } else {
+                    Some(Action::MediaPause)
+                }
+            }
             Some(VerbKind::Playback) => playback_action(tokens),
             Some(VerbKind::Play) => Some(if cat.any(tokens, cat.timer_nouns()) { Action::TimerStart } else { Action::MediaPlay }),
             Some(VerbKind::Next) => Some(Action::MediaNext),
@@ -186,10 +212,21 @@ pub(crate) fn detect_actions_bounded(tokens: &[String], maximum: usize) -> Vec<(
             Some(VerbKind::List) => Some(list_action(tokens)),
             Some(VerbKind::Add) => add_action(tokens),
             Some(VerbKind::ListComplete) => Some(Action::ListComplete),
-            Some(VerbKind::ListRemove) => has_list_noun(tokens).then_some(Action::ListRemove),
-            Some(VerbKind::Make) => {
-                Some(if crate::parse::numbers::first_number(tokens).is_some() { set_by_number(tokens) } else { Action::On })
+            Some(VerbKind::ListRemove) => {
+                // "add take out the trash to chores": keep ListAdd; "take" is the item (P-18).
+                if tokens.iter().any(|token| matches!(cat.verb(token), Some(VerbKind::Add))) {
+                    None
+                } else {
+                    has_list_noun(tokens).then_some(Action::ListRemove)
+                }
             }
+            Some(VerbKind::Make) => Some(if crate::parse::quantity::is_relative_temp(tokens) {
+                Action::SetTemp
+            } else if crate::parse::numbers::first_number(tokens).is_some() {
+                set_by_number(tokens)
+            } else {
+                Action::On
+            }),
             Some(VerbKind::Color) => Some(Action::SetLight),
             Some(VerbKind::Percent) => {
                 Some(if crate::parse::numbers::first_number(tokens).is_some() { set_by_number(tokens) } else { Action::GetState })
@@ -213,6 +250,7 @@ pub(crate) fn is_hard_command(command: Option<Action>, tokens: &[String]) -> boo
             Action::SetLight
                 | Action::SetTemp
                 | Action::CoverSet
+                | Action::CoverStop
                 | Action::FanSpeed
                 | Action::Scene
                 | Action::MediaPause
@@ -235,7 +273,7 @@ pub(crate) fn is_hard_command(command: Option<Action>, tokens: &[String]) -> boo
 }
 
 fn has_structural_anchor(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     crate::parse::numbers::first_number(tokens).is_some()
         || cat.any(tokens, cat.light_nouns())
         || cat.any(tokens, cat.cover_nouns())
@@ -254,7 +292,7 @@ pub(crate) fn is_query_token(tokens: &[String]) -> bool {
     tokens.iter().any(|x| catalog().is_query_hint(x))
 }
 
-fn set_by_number(tokens: &[String]) -> Action {
+pub(super) fn set_by_number(tokens: &[String]) -> Action {
     if has_climate_noun(tokens) {
         Action::SetTemp
     } else if has_fan_noun(tokens) {
@@ -269,14 +307,14 @@ fn set_by_number(tokens: &[String]) -> Action {
 }
 
 pub(crate) fn is_garage_cover(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     let garage = cat.any(tokens, cat.garage_words());
     let cover_door = cat.any(tokens, cat.garage_cover());
     let lock_door = cat.any(tokens, cat.garage_lock_block());
     garage && cover_door && !lock_door
 }
 
-fn has_media_noun(tokens: &[String]) -> bool {
+pub(super) fn has_media_noun(tokens: &[String]) -> bool {
     catalog().any(tokens, catalog().media_nouns()) || tokens.iter().any(|token| matches!(token.as_str(), "wiedergabe" | "playback"))
 }
 
@@ -284,7 +322,7 @@ pub(crate) fn has_cover_noun(tokens: &[String]) -> bool {
     catalog().any(tokens, catalog().cover_nouns())
 }
 
-fn has_fan_noun(tokens: &[String]) -> bool {
+pub(super) fn has_fan_noun(tokens: &[String]) -> bool {
     catalog().any(tokens, catalog().fan_nouns())
 }
 
@@ -292,193 +330,44 @@ pub(crate) fn has_light_noun(tokens: &[String]) -> bool {
     catalog().any(tokens, catalog().light_nouns()) || tokens.iter().any(|token| matches!(token.as_str(), "light" | "lights"))
 }
 
-fn has_climate_noun(tokens: &[String]) -> bool {
-    let cat = catalog();
+pub(crate) fn has_climate_noun(tokens: &[String]) -> bool {
+    let cat = &catalog();
     if cat.any(tokens, cat.climate_nouns()) {
         return true;
     }
-    tokens.iter().any(|token| matches!(token.as_str(), "ac" | "klima" | "klimaanlage") && cat.verb(token) != Some(VerbKind::Open))
+    tokens.iter().any(|token| match token.as_str() {
+        "klima" | "klimaanlage" => true,
+        // Turkish "ac" is also Open ("aç"). Keep bare open commands, but the English
+        // loanword AC still counts when a set-point is spoken ("ayarla ac … 21").
+        "ac" => {
+            cat.verb(token) != Some(VerbKind::Open)
+                || (crate::parse::numbers::first_number(tokens).is_some()
+                    && tokens.iter().any(|other| cat.verb(other) == Some(VerbKind::Set)))
+        }
+        _ => false,
+    })
 }
 
-fn has_power_word(tokens: &[String]) -> bool {
+pub(super) fn has_power_word(tokens: &[String]) -> bool {
     catalog().any(tokens, catalog().power_words())
 }
 
-fn has_lock_or_door(tokens: &[String]) -> bool {
-    let cat = catalog();
+pub(super) fn has_lock_or_door(tokens: &[String]) -> bool {
+    let cat = &catalog();
     cat.any(tokens, cat.lock_nouns()) || cat.any(tokens, cat.door_nouns())
 }
 
-fn open_action(tokens: &[String]) -> Option<Action> {
-    if has_cover_noun(tokens) {
-        Some(Action::CoverOpen)
-    } else if catalog().any(tokens, catalog().lock_nouns()) {
-        Some(Action::Unlock)
-    } else {
-        Some(Action::On)
-    }
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lang::bind;
+    use crate::parse::normalize::tokenize;
 
-fn open_door_action(tokens: &[String]) -> Option<Action> {
-    let cat = catalog();
-    if cat.any(tokens, cat.door_nouns()) || cat.any(tokens, cat.lock_nouns()) {
-        Some(Action::Unlock)
-    } else if has_cover_noun(tokens) {
-        Some(Action::CoverOpen)
-    } else {
-        Some(Action::On)
+    #[test]
+    fn turkish_set_ac_number_is_climate_not_open() {
+        let _tr = bind(&["tr".into()]);
+        let tokens = tokenize("ayarla ac yatakodasi 21");
+        assert!(has_climate_noun(&tokens), "{tokens:?}");
+        assert_eq!(set_by_number(&tokens), Action::SetTemp, "{tokens:?}");
     }
-}
-
-fn off_action(tokens: &[String]) -> Option<Action> {
-    if catalog().any(tokens, catalog().lock_nouns()) {
-        Some(Action::Unlock)
-    } else {
-        Some(Action::Off)
-    }
-}
-
-fn up_action(tokens: &[String]) -> Option<Action> {
-    let cat = catalog();
-    if cat.any(tokens, cat.close_words()) {
-        None
-    } else if crate::parse::numbers::first_number(tokens).is_some() {
-        Some(set_by_number(tokens))
-    } else if has_cover_noun(tokens) || tokens.iter().any(|x| x == "roll") {
-        Some(Action::CoverOpen)
-    } else {
-        Some(Action::On)
-    }
-}
-
-fn down_action(tokens: &[String]) -> Option<Action> {
-    let cat = catalog();
-    if cat.any(tokens, cat.list_down()) || cat.any(tokens, cat.timer_add()) {
-        None
-    } else if cat.any(tokens, cat.timer_nouns()) && timer_ops::timer_decrease(tokens) {
-        Some(Action::TimerRemove)
-    } else if crate::parse::numbers::first_number(tokens).is_some() {
-        Some(set_by_number(tokens))
-    } else if has_cover_noun(tokens) {
-        Some(Action::CoverClose)
-    } else {
-        Some(Action::Off)
-    }
-}
-
-fn auf_action(tokens: &[String]) -> Option<Action> {
-    if crate::parse::numbers::first_number(tokens).is_none() {
-        if has_cover_noun(tokens) {
-            Some(Action::CoverOpen)
-        } else if has_lock_or_door(tokens) {
-            Some(Action::Unlock)
-        } else {
-            None
-        }
-    } else if has_climate_noun(tokens) {
-        Some(Action::SetTemp)
-    } else if has_light_noun(tokens) {
-        Some(Action::SetLight)
-    } else if has_fan_noun(tokens) {
-        Some(Action::FanSpeed)
-    } else if has_cover_noun(tokens) {
-        Some(Action::CoverSet)
-    } else {
-        None
-    }
-}
-
-fn stop_action(tokens: &[String]) -> Option<Action> {
-    if catalog().any(tokens, catalog().timer_nouns()) {
-        Some(Action::TimerCancel)
-    } else if has_list_noun(tokens) {
-        Some(Action::ListRemove)
-    } else if has_media_noun(tokens) {
-        Some(Action::MediaPause)
-    } else {
-        Some(Action::Off)
-    }
-}
-
-fn playback_action(tokens: &[String]) -> Option<Action> {
-    if catalog().any(tokens, catalog().playback_resume()) {
-        Some(Action::MediaPlay)
-    } else {
-        Some(Action::MediaPause)
-    }
-}
-
-fn vacuum_noun_action(tokens: &[String]) -> Option<Action> {
-    if is_query_token(tokens) {
-        Some(Action::GetState)
-    } else if crate::parse::infer::dock_hint(tokens) {
-        Some(Action::VacuumDock)
-    } else if catalog().any(tokens, catalog().vacuum_start()) || catalog().any(tokens, catalog().start_words()) {
-        Some(Action::VacuumStart)
-    } else {
-        None
-    }
-}
-
-fn close_action(tokens: &[String]) -> Option<Action> {
-    if has_cover_noun(tokens) || is_garage_cover(tokens) {
-        Some(Action::CoverClose)
-    } else if has_lock_or_door(tokens) {
-        Some(Action::Lock)
-    } else {
-        Some(Action::Off)
-    }
-}
-
-fn lock_noun_action(tokens: &[String]) -> Option<Action> {
-    let cat = catalog();
-    let trailing_on = tokens.last().is_some_and(|x| cat.on_words().contains(x.as_str()));
-    let unlock = tokens.iter().any(|x| cat.unlock_follow().contains(x.as_str()) || x == "unlock")
-        || (tokens.iter().any(|x| matches!(x.as_str(), "flick" | "flip")) && cat.any(tokens, cat.door_nouns()) && !trailing_on);
-    Some(if unlock { Action::Unlock } else { Action::Lock })
-}
-
-fn close_lock_action(tokens: &[String]) -> Option<Action> {
-    if has_lock_or_door(tokens) || tokens.iter().any(|x| x == "ab") {
-        Some(Action::Lock)
-    } else if has_cover_noun(tokens) {
-        Some(Action::CoverClose)
-    } else {
-        Some(Action::Off)
-    }
-}
-
-fn flick_action(tokens: &[String]) -> Option<Action> {
-    let cat = catalog();
-    if cat.any(tokens, cat.off_words()) {
-        Some(Action::Off)
-    } else if cat.any(tokens, cat.on_words()) {
-        Some(Action::On)
-    } else if cat.any(tokens, cat.open_words()) {
-        Some(if has_cover_noun(tokens) || is_garage_cover(tokens) { Action::CoverOpen } else { Action::On })
-    } else if cat.any(tokens, cat.close_words()) {
-        Some(if has_cover_noun(tokens) || is_garage_cover(tokens) { Action::CoverClose } else { Action::Off })
-    } else if crate::parse::numbers::first_number(tokens).is_some() && (has_cover_noun(tokens) || is_garage_cover(tokens)) {
-        Some(Action::CoverSet)
-    } else {
-        None
-    }
-}
-
-fn on_action(tokens: &[String], i: usize) -> Option<Action> {
-    let cat = catalog();
-    if cat.any(tokens, cat.chores()) || cat.any(tokens, cat.list_nouns()) {
-        return None;
-    }
-    let after_conj = tokens[i + 1..].iter().any(|x| cat.is_conj(x));
-    if after_conj || cat.any(tokens, cat.scene_nouns()) || cat.any(tokens, cat.script_words()) {
-        return Some(Action::On);
-    }
-    if is_query_token(tokens)
-        || (has_media_noun(tokens)
-            && tokens.iter().any(|x| matches!(x.as_str(), "stop" | "stopp" | "stoppen" | "pause" | "playback" | "stopped")))
-    {
-        return None;
-    }
-    Some(Action::On)
 }

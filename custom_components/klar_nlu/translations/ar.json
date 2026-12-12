@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "هذا التكامل يتحدث مع Assist. محرك منفصل يحلل الكلام: تطبيق Klar NLU أو العملية المرفقة أو Docker. على Home Assistant OS ثبّت التطبيق واختر استخدام تطبيق Klar NLU. بدون التطبيق شغّل المحرك المرفق. لا تشغّلهما معاً.",
+        "description": "هذا التكامل يتحدث مع Assist. محرك منفصل يحلل الكلام: تطبيق Klar NLU أو العملية المرفقة أو Docker. على Home Assistant OS ثبّت التطبيق واختر استخدام تطبيق Klar NLU. بدون التطبيق شغّل المحرك المرفق. لا تشغّلهما معاً. {apps}",
         "data": {
           "mode": "المحرك",
           "channel": "قناة الإصدار",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "يجب أن يكون العنوان http(s) دون اسم مستخدم."
+      "invalid_url": "يجب أن يكون العنوان http(s) دون اسم مستخدم.",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU مضبوط مسبقاً"
+      "already_configured": "Klar NLU مضبوط مسبقاً",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "توقف محرك Klar",
       "description": "عملية Klar المرفقة لا تعمل. أعد تحميل Klar NLU من الإعدادات ← الأجهزة والخدمات."
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }

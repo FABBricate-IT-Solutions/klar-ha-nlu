@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Klar NLU",
-        "description": "এই ইন্টিগ্রেশন Assist-এর সঙ্গে কথা বলে। আলাদা ইঞ্জিন কথা বিশ্লেষণ করে: Klar NLU অ্যাপ, বান্ডিল প্রক্রিয়া, বা Docker। Home Assistant OS-এ অ্যাপও ইনস্টল করে Klar NLU অ্যাপ ব্যবহার করুন বেছে নিন। অ্যাপ ছাড়া বান্ডিল ইঞ্জিন চালান। দুটো একসঙ্গে চালাবেন না।",
+        "description": "এই ইন্টিগ্রেশন Assist-এর সঙ্গে কথা বলে। আলাদা ইঞ্জিন কথা বিশ্লেষণ করে: Klar NLU অ্যাপ, বান্ডিল প্রক্রিয়া, বা Docker। Home Assistant OS-এ অ্যাপও ইনস্টল করে Klar NLU অ্যাপ ব্যবহার করুন বেছে নিন। অ্যাপ ছাড়া বান্ডিল ইঞ্জিন চালান। দুটো একসঙ্গে চালাবেন না। {apps}",
         "data": {
           "mode": "ইঞ্জিন",
           "channel": "রিলিজ চ্যানেল",
@@ -13,10 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL হতে হবে http(s), ব্যবহারকারীর নাম ছাড়া।"
+      "invalid_url": "URL হতে হবে http(s), ব্যবহারকারীর নাম ছাড়া।",
+      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU ইতিমধ্যে সেটআপ আছে"
+      "already_configured": "Klar NLU ইতিমধ্যে সেটআপ আছে",
+      "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
@@ -126,6 +128,14 @@
     "engine_down": {
       "title": "Klar ইঞ্জিন থেমেছে",
       "description": "বান্ডিল Klar প্রক্রিয়া চলছে না। সেটিংস → ডিভাইস ও পরিষেবা থেকে Klar NLU আবার লোড করুন।"
+    },
+    "version_mismatch": {
+      "title": "Klar version mismatch",
+      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+    },
+    "sync_rejected": {
+      "title": "Klar home sync rejected",
+      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
     }
   }
 }
