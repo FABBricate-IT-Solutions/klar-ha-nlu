@@ -15,7 +15,8 @@ const BUDGET = {
   // 6.8: result-metrics chunk + weekly rejection FALLBACK keys in every chrome pack.
   // First-paint entry stays gated above; packs stay shared FALLBACKS, not unique translations.
   // 1448: journalHint now names the heard sentence — one clause in each of the 67 locale packs.
-  js: { raw: 4080 * KB, gzip: 1448 * KB },
+  // 4096: recharts 3.11.3 adds about 6 kB raw. Gzip stays under 1448.
+  js: { raw: 4096 * KB, gzip: 1448 * KB },
   css: { raw: 128 * KB, gzip: 22 * KB },
 };
 
