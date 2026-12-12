@@ -135,6 +135,71 @@ fn sensor_asks_use_device_class_not_covers() {
     }
 }
 
+fn intent_slots(text: &str, lang: &str, home: &HomeGraph) -> (String, Vec<(String, String)>) {
+    let out = parse(text, home, &mut Session::new(), &[], &Settings::pinned(lang));
+    assert_eq!(out.decision, ParseDecision::Execute, "{text}: {out:?}");
+    let intent = &out.plan.as_ref().expect("plan").intents()[0];
+    let slots = ["entity_id", "domain", "device_class", "area"]
+        .into_iter()
+        .filter_map(|key| intent.slot(key).map(|value| (key.to_string(), value.to_string())))
+        .collect();
+    (intent.name.clone(), slots)
+}
+
+/// #482: the named Xiaomi sensor, not the pellet stove in the same room.
+#[test]
+fn named_temperature_sensor_beats_same_room_climate() {
+    let home = HomeGraph {
+        areas: vec![area("living", "Living")],
+        entities: vec![
+            entity("climate.pellet", "Pellet Stove", Some("living")),
+            entity("sensor.xiaomi_living_temperature", "Xiaomi Living Temperature", Some("living")),
+        ],
+        device_classes: [("sensor.xiaomi_living_temperature".into(), "temperature".into())].into_iter().collect(),
+        ..HomeGraph::default()
+    };
+    let (named, named_slots) = intent_slots("what's my xiaomi living temperature", "en", &home);
+    assert_eq!(named, "HassGetState");
+    assert!(named_slots.iter().any(|(key, value)| key == "entity_id" && value == "sensor.xiaomi_living_temperature"), "{named_slots:?}");
+    assert!(named_slots.iter().all(|(_, value)| value != "climate.pellet"), "{named_slots:?}");
+
+    let (room, room_slots) = intent_slots("what's my living temperature", "en", &home);
+    assert_eq!(room, "HassGetState");
+    assert!(room_slots.iter().any(|(key, value)| key == "area" && value == "living"), "{room_slots:?}");
+    assert!(room_slots.iter().any(|(key, value)| key == "device_class" && value == "temperature"), "{room_slots:?}");
+    assert!(room_slots.iter().all(|(_, value)| value != "climate.pellet"), "{room_slots:?}");
+}
+
+/// #438: a room with only a temperature sensor must not answer with another room's thermostat.
+#[test]
+fn room_without_climate_uses_its_temperature_sensor() {
+    let home = HomeGraph {
+        areas: vec![area("cuisine", "Cuisine"), area("kitchen", "Kitchen"), area("salon", "Salon")],
+        entities: vec![
+            entity("sensor.th_cuisine_temperature", "TH Cuisine", Some("cuisine")),
+            entity("sensor.kitchen_temperature", "Kitchen Temperature", Some("kitchen")),
+            entity("climate.vtherm_salon", "Thermostat Salon", Some("salon")),
+        ],
+        device_classes: [
+            ("sensor.th_cuisine_temperature".into(), "temperature".into()),
+            ("sensor.kitchen_temperature".into(), "temperature".into()),
+        ]
+        .into_iter()
+        .collect(),
+        ..HomeGraph::default()
+    };
+    let (french, french_slots) = intent_slots("quelle est la temperature dans la cuisine", "fr", &home);
+    assert_eq!(french, "HassGetState");
+    assert!(french_slots.iter().any(|(key, value)| key == "area" && value == "cuisine"), "{french_slots:?}");
+    assert!(french_slots.iter().any(|(key, value)| key == "device_class" && value == "temperature"), "{french_slots:?}");
+    assert!(french_slots.iter().all(|(_, value)| value != "climate.vtherm_salon"), "{french_slots:?}");
+
+    let (english, english_slots) = intent_slots("what's the temperature in the kitchen", "en", &home);
+    assert_eq!(english, "HassGetState");
+    assert!(english_slots.iter().any(|(key, value)| key == "area" && value == "kitchen"), "{english_slots:?}");
+    assert!(english_slots.iter().all(|(_, value)| value != "climate.vtherm_salon"), "{english_slots:?}");
+}
+
 /// Climate in the room wins over a temperature device_class list (full_home EN).
 #[test]
 fn room_temperature_prefers_climate_over_sensor_table() {
