@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.11.3...2026.12.0) - 2026-12-12
+
+
+
+### Other
+
+- Merge pull request #510 from FABBricate-IT-Solutions/dependabot/cargo/serde-json-1.0.157([67fc061](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/67fc061885911c475d1908541d5cd13c4b510137))
+
+- bump serde_json to 1.0.157([4258ce5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4258ce5c8ec3650663b315d6ef6b804e9aef4c99))
+
+- Merge pull request #488 from FABBricate-IT-Solutions/dependabot/cargo/main/rust-patch-6593285197([36fb6ba](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36fb6baed72d79eb170475697c8f4095822cd8b1))
+
+- bump clap from 4.6.9 to 4.6.10 in the rust-patch group([e18895e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e18895e700a452ca7285a77d81bb63812f95221a))
+
 ## [2026.11.3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.11.2...2026.11.3) - 2026-11-24
 
 
