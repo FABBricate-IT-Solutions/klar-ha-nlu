@@ -8,6 +8,84 @@ Zwei Schnittstellen: HTTP auf Port **10520**, Wyoming auf **10500**.
 
 ## HTTP
 
+Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist die Capability aus `src/io/auth.rs`, oder `öffentlich`, wenn die Route außerhalb der Token-Middleware liegt (Health und `/`).
+
+<!-- BEGIN GENERATED ROUTES -->
+
+| Method | Path | Auth | Zweck |
+|--------|------|------|---------|
+| `GET` | `/` | öffentlich | React-Operator-UI (oder Redirect nach `web/dist`). |
+| `POST` | `/api/assignment/apply` | Write | Raum-Zuordnungsvorschläge anwenden. |
+| `POST` | `/api/assignment/undo` | Write | Letzten Assignment-Batch rückgängig. |
+| `DELETE` | `/api/bundle` | Write | Support-Bundle-Status; DELETE leert ihn. |
+| `GET` | `/api/bundle` | Read | Support-Bundle-Status; DELETE leert ihn. |
+| `POST` | `/api/bundle/clear` | Write | Support-Bundle-Protokoll leeren (POST-Alias). |
+| `GET` | `/api/bundle/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML mit redigiertem Home-Ausschnitt laden. |
+| `GET` | `/api/bundle/entries` | Read | Aufgezeichnete Turns listen oder löschen. |
+| `POST` | `/api/bundle/entries` | Write | Aufgezeichnete Turns listen oder löschen. |
+| `GET` | `/api/bundle/protocol` | Read | Redigiertes JSONL-Protokoll laden. |
+| `GET` | `/api/custom` | Read | Liste der Custom-Phrasen. |
+| `POST` | `/api/custom` | Write | Liste der Custom-Phrasen. |
+| `GET` | `/api/dashboard` | Read | Dashboard-Payload für die React-UI. |
+| `GET` | `/api/entities` | Read | Home-Graph; POST Tags / Aliase / preferred / area. |
+| `POST` | `/api/entities` | PersistParse | Home-Graph; POST Tags / Aliase / preferred / area. |
+| `GET` | `/api/gaps` | Read | Kalibrierungs-Rest und Räume. |
+| `POST` | `/api/lang/explain` | Read | Preview plus Stages / Evidence / matched custom. |
+| `GET` | `/api/lang/overlay` | Read | Sprach-Overlay + Custom-Sätze. |
+| `POST` | `/api/lang/overlay` | Write | Sprach-Overlay + Custom-Sätze. |
+| `POST` | `/api/lang/preview` | Read | Parse mit ungespeichertem Overlay; installiert nicht. |
+| `POST` | `/api/lang/rollback` | Write | Frühere Overlay-History-Zeile wiederherstellen. |
+| `GET` | `/api/settings` | Read | Engine-Settings-Store (GET/POST vollständig, PATCH partiell). |
+| `PATCH` | `/api/settings` | Write | Engine-Settings-Store (GET/POST vollständig, PATCH partiell). |
+| `POST` | `/api/settings` | Write | Engine-Settings-Store (GET/POST vollständig, PATCH partiell). |
+| `GET` | `/api/ui` | Read | Persistenter UI-Zustand im Overlay. |
+| `POST` | `/api/ui` | Write | Persistenter UI-Zustand im Overlay. |
+| `GET` | `/api/v2/conversations` | Read | Gesprächsjournal (letzte 200 Turns / 24 h). |
+| `GET` | `/api/v2/conversations/live` | Read | SSE-Stream der Journal-Turns (Snapshot, dann jeder neue Turn). |
+| `POST` | `/api/v2/conversations/mark-wrong` | Write | Journal-Turn mit gemeintem Intent/Ziel markieren; nlu_expect-Fall exportieren. |
+| `GET` | `/api/v2/conversations/{id}` | Read | Turns einer Conversation-ID. |
+| `GET` | `/api/v2/health` | öffentlich | Öffentliche Build-Identität, Home-Alter, Overlay, LLM, Wyoming, Ops-Zähler (ohne Token). |
+| `POST` | `/api/v2/home` | Write | Live-Home-Graph von der Home-Assistant-Integration. |
+| `GET` | `/api/v2/intents` | Read | Liste der bekannten Intent-Namen. |
+| `GET` | `/api/v2/languages` | Read | Wählbare Locales (Tier + offered). |
+| `GET` | `/api/v2/last-turn` | Read | Neuester Journal-Turn, oder null. |
+| `POST` | `/api/v2/llm/assist` | Write | Engine-eigenes Yarn/Chat/RAG/Kalender/News-Assist. |
+| `POST` | `/api/v2/llm/chat` | Write | Rohes Chat/SSE gegen das Engine-LLM. |
+| `POST` | `/api/v2/llm/custom-voice` | Write | Custom-Voice-Block über das Endpoint-LLM erzeugen. |
+| `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-kompatibler Upstream (Key nie im GET). |
+| `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-kompatibler Upstream (Key nie im GET). |
+| `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |
+| `POST` | `/api/v2/llm/refine` | Write | Engine-eigenes Refine fertiger NLU-Sprache. |
+| `GET` | `/api/v2/llm/voice` | Read | Persönlichkeits-Vorschau (Flavor + Refine-Prompt). |
+| `POST` | `/api/v2/parse` | Read | V2-Parse (`schema_version: "2.0"`). |
+| `GET` | `/api/v2/policies` | Read | Policy-Bundle der Rules-Registerkarte. |
+| `POST` | `/api/v2/policies` | Write | Policy-Bundle der Rules-Registerkarte. |
+| `GET` | `/api/v2/policies/catalog` | Read | Eingebauter Match-Katalog und Safety-Seeds. |
+| `POST` | `/api/v2/policies/evaluate` | Read | Dry-Run-Parse gegen optionale Policies. |
+| `GET` | `/api/v2/policies/history` | Read | Frühere Hausregel-Snapshots listen. |
+| `POST` | `/api/v2/policies/preview-turns` | Read | Zählt, wie viele jüngste Journal-Turns eine Entwurfsregel treffen würde. |
+| `POST` | `/api/v2/policies/propose/validate` | Read | Trainer-Vorschlag prüfen, ohne anzuwenden. |
+| `POST` | `/api/v2/policies/rollback` | Write | Früheres Hausregel-Bundle aus der Historie wiederherstellen. |
+| `GET` | `/api/v2/policies/trainer-context` | Read | Trainer-Kontext für das Rules-LLM. |
+| `POST` | `/api/v2/policies/trainer/chat` | Write | Trainer-Chat SSE (Write-Token). |
+| `POST` | `/api/v2/policies/trainer/consent` | Write | Ausstehende Trainer-Write-Tools freigeben oder ablehnen. |
+| `GET` | `/api/v2/result-metrics/export` | Read | Redigierte Wochen-Ergebnis-Metriken (Entscheidungs-Mix, Top-Ablehnungen, Matcher-Treffer). |
+| `POST` | `/api/v2/session/undo-priors` | Write | Vorherige Helligkeit/Position/Temperatur/Lautstärke auf den letzten Execute stempeln, damit Undo sie wiederherstellen kann. |
+| `GET` | `/api/v2/settings/backup` | Write | Allowlistetes Settings-tar.gz laden. |
+| `GET` | `/api/v2/settings/history` | Read | Frühere Engine-Settings-Snapshots listen. |
+| `POST` | `/api/v2/settings/restore` | Write | Settings aus Backup-Archiv wiederherstellen. |
+| `POST` | `/api/v2/settings/rollback` | Write | Frühere Engine-Settings aus der Historie wiederherstellen. |
+| `GET` | `/api/v2/setup/token` | Read | Supervisor/Loopback holt das automatisch erzeugte Schreib-Token (frische App-Installation). |
+| `GET` | `/api/v2/speech/asr_boost` | Read | Whisper-Bias-Liste für externes STT. |
+| `POST` | `/api/v2/speech/render` | Read | Sprache nach Execute aus HA-Zustandsschnappschuss. |
+| `GET` | `/api/v2/wrong-cases` | Read | Vom Operator markierte Regressionsfälle listen. |
+| `GET` | `/api/v2/wrong-cases/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML laden. |
+| `GET` | `/api/v2/wrong-cases/dry-run` | Read | Gespeicherte Haus-Regressionsfälle trocken gegen die laufende Engine laufen lassen. |
+| `GET` | `/api/v2/wrong-cases/update-dialog` | Read | Nach Engine-Update: wie viele gespeicherte Fälle sich ändern, und welche Sätze. |
+| `POST` | `/api/v2/wrong-cases/update-dialog` | Write | Nach Engine-Update: wie viele gespeicherte Fälle sich ändern, und welche Sätze. |
+
+<!-- END GENERATED ROUTES -->
+
 ### `POST /api/v2/parse`
 
 ```json
@@ -80,7 +158,9 @@ Der Token kommt aus `--token`, `KLAR_TOKEN` oder `--token-file`.
 | `404` | Entity nicht gefunden |
 | `413` | Parse-Text zu lang |
 
-### `GET` / `POST /api/settings`
+### `GET` / `POST` / `PATCH /api/settings`
+
+`GET` liefert das volle Settings-Objekt. `POST` ersetzt es. `PATCH` merged ein Teilobjekt (unbekannte Keys → `422`). Jeder Key aus der Tabelle lässt sich einzeln patchen, auch die Opt-ins `web_lookup` und `news_briefing` — die bleiben bis dahin aus.
 
 ```json
 {
@@ -91,6 +171,8 @@ Der Token kommt aus `--token`, `KLAR_TOKEN` oder `--token-file`.
   "support_bundle_raw_text": false,
   "confirm_risky_actions": true,
   "semantic_adapters": false,
+  "web_lookup": false,
+  "news_briefing": false,
   "nlu_rag": false
 }
 ```
@@ -103,16 +185,18 @@ Der Token kommt aus `--token`, `KLAR_TOKEN` oder `--token-file`.
 | `default_language` | Das Pack, das ein Request bindet, wenn `languages` leer ist und der Request keine Sprache nennt. Leer heißt Englisch. Ein Code, den kein Pack beantwortet, wird mit `422` abgelehnt. |
 | `experimental_languages` | `true` bietet experimentelle Locales zur Neuauswahl an (siehe [Sprachen](languages.md#stufen)). Standardmäßig aus. |
 | `support_bundle` | `true` speichert Parse-Verkehr unter `/data/support_bundle.jsonl` (max. 2000 Einträge). Überlebt Neustarts. Erststart auch über `KLAR_SUPPORT_BUNDLE=1`. |
-| `support_bundle_raw_text` | `true` erlaubt Rohtext und Sprachausgabe im Download. Standard aus. Conversation-IDs werden immer gehasht, Entity- und Area-Namen immer pseudonymisiert. |
+| `support_bundle_raw_text` | `true` erlaubt Rohtext, Sprachausgabe und Tokens im Download. Standard aus. Das Conversation-Journal auf der Box behält den Satz immer – die Flagge entscheidet nur über alles, was das Haus verlässt. Conversation-IDs werden immer gehasht, Entity- und Area-Namen immer pseudonymisiert. |
 | `confirm_risky_actions` | `true` verlangt vor riskanten Aktionen wie Sperren/Entsperren und breiten sicherheitsrelevanten Steuerungen eine Bestätigung. |
 | `semantic_adapters` | `true` befragt lokale typisierte Adapter nach einem Ranking-Reject. Standard aus. Vorschläge werden revalidiert und überschreiben Execute/Confirm/Clarify/Chat nicht. |
 | `nlu_rag` | `true` hängt nur bei `chat` und `reject` einen gematchten Ausschnitt an. Standard aus. Nie Assist-Werkzeuge; der HA-Fallback darf einen Befehl nur über Klar-Werkzeuge nachziehen. `POST /api/v2/parse` kann `nlu_rag` pro Request setzen. |
+| `web_lookup` | `true` erlaubt Wikipedia/Wikidata bei Out-of-Domain-Chat. Standard aus. |
+| `news_briefing` | `true` erlaubt RSS-Abrufe für Nachrichten. Standard aus. |
 | `refine_speech` | `true` formuliert fertige NLU-Sprache mit dem Engine-LLM um. Standard aus. |
 | `extra_prompt` | Hausregel als User-Nachricht. Leer = nur Pack-Stimme. Ersetzt die Persönlichkeit nicht. |
 | `quiet_ack` | `true` spielt bei einfachem An/Aus einen Chime statt TTS. Standard aus. |
 | `satellite_followup` | `true` lässt das Satellitenmikrofon nach einer fertigen Chat-Antwort offen. Standard aus, damit Mikrofon und Lautsprecher am selben Gerät die eigene Sprache nicht wieder hören. Rückfragen und Bestätigungen bleiben offen. Getippter Assist hat keine Satelliten-ID und bleibt unverändert. |
 | `calendar_llm` | `true` lässt das Engine-LLM Kalendertermine sprechen. Standard aus. |
-| `news_feeds` | Liste aus `{ "pack", "url" }`. Eine `http`- oder `https`-URL pro Pack-Code, ohne Benutzerinfo, höchstens acht Einträge. Leer heißt die eingebauten Feeds. |
+| `news_feeds` | Liste aus `{ "pack", "url" }`. Eine `http`- oder `https`-URL pro Pack-Code, ohne Benutzerinfo, höchstens acht Einträge. Leer heißt die eingebauten Feeds — Abruf nur bei `news_briefing`. |
 | `allow_llm_tools` | `true` lässt das Engine-Chat-Modell nach dem Klar-Parse Home-Assistant-Assist-Werkzeuge nutzen (2026.9, prefixierte Namen). Standard aus. |
 
 ### `GET` / `POST /api/v2/llm/endpoint`
@@ -234,7 +318,7 @@ Live-Home-Graph von der Home-Assistant-Integration. Der vollständige Request ha
 
 ### `GET /api/v2/languages`
 
-Die Locales, die jetzt gewählt werden können, mit `code`, `native_name`, `script`, `variants`, `tier` (`stable` oder `experimental`) und `offered`. Stabile Locales sind immer gelistet; experimentelle, wenn `experimental_languages` an ist oder wenn sie schon konfiguriert sind. `?all=true` listet jede kompilierte Locale; `offered` ist `false` bei denen, die der Schalter von einer Neuauswahl ausnimmt.
+Die Locales, die jetzt gewählt werden können, mit `code`, `native_name`, `script`, `variants`, `tier` (`reference`, `beta` oder `experimental`) und `offered`. Referenz und Beta sind immer gelistet; experimentelle, wenn `experimental_languages` an ist oder wenn sie schon konfiguriert sind. `?all=true` listet jede kompilierte Locale; `offered` ist `false` bei denen, die der Schalter von einer Neuauswahl ausnimmt.
 
 ### `GET` / `POST /api/lang/overlay`
 
@@ -274,7 +358,7 @@ Dry-Run-Parse mit optionalen `policies` (sonst der gespeicherte Satz). Body: `{ 
 
 ### `GET /api/v2/conversations`
 
-Gesprächsjournal: letzte **200** Turns, **24 Stunden**, Datei `/data/conversations.jsonl`. Felder: `conversation_id`, `ts_ms`, optionales `text`, `decision`, `speech`, `confidence`, `briefing`, `evidence_kinds`, `last_names`, optional `confirm_prompt` / `candidate_id`. Roh-`text` nur bei `support_bundle_raw_text`. Confirm/Clarify enthalten keinen Plan.
+Gesprächsjournal: letzte **200** Turns, **24 Stunden**, Datei `/data/conversations.jsonl`. Felder: `conversation_id`, `ts_ms`, optionales `text`, `decision`, `speech`, `confidence`, `briefing`, `evidence_kinds`, `last_names`, optional `confirm_prompt` / `candidate_id`. Der gehörte Satz bleibt im Journal (`text`, `tokens`, `speech`), damit **Nochmal** und **Das war falsch** funktionieren; `support_bundle_raw_text` betrifft nur den Download. Confirm/Clarify enthalten keinen Plan.
 
 ### `GET /api/v2/conversations/{id}`
 
@@ -306,7 +390,7 @@ Tags helfen der Auflösung, wenn der Anzeigename zu generisch ist.
 
 ### `GET /api/gaps`
 
-Kalibrieransicht für Entities, die noch schwache Namen, fehlende Areas oder keine hilfreichen Aliase/Tags haben. Die Antwort enthält `leftover`, `rooms` und das aktuelle Overlay.
+Kalibrieransicht für Entities, die noch schwache Namen, fehlende Areas oder keine hilfreichen Aliase/Tags haben. Die Antwort enthält `leftover` und `rooms` (inkl. `floor_id` je Raum). Das Overlay ist nicht enthalten.
 
 ### `GET /api/dashboard`
 
@@ -362,7 +446,7 @@ Download als Voice-Suite-YAML (`klar-assist-dataset.yaml`).
 
 ### `GET /api/bundle/protocol`
 
-Redigiertes JSONL (`klar-support-bundle.jsonl`). Conversation-IDs sind gehasht, Entity-/Area-Namen pseudonymisiert. Ohne `support_bundle_raw_text` steht statt Rohtext die Token-Replay-Kette; Speech ist leer.
+Redigiertes JSONL (`klar-support-bundle.jsonl`). Conversation-IDs sind gehasht, Entity-/Area-Namen pseudonymisiert. Ohne `support_bundle_raw_text` sind Text, Speech und Tokens leer.
 
 ### `POST /api/bundle/clear` / `DELETE /api/bundle`
 

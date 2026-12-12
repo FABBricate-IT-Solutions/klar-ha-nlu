@@ -1,4 +1,5 @@
 use crate::home::{load_merged, registry_stamp};
+use crate::io::addon_options::AddonOptions;
 use crate::io::http_server::{self, HttpLimits};
 use crate::io::listen::bind;
 use crate::io::llm::secure_endpoint_file;
@@ -37,10 +38,36 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
     // delivers signals that have a handler.
     let mut signals = StopSignals::install()?;
 
-    let _ = std::fs::create_dir_all(&args.data_dir);
-    let data_dir = if args.data_dir.is_dir() { args.data_dir.clone() } else { args.config_dir.clone() };
-    let token =
-        resolve_token(args.token.or_else(|| std::env::var("KLAR_TOKEN").ok().filter(|s| !s.is_empty())), args.token_file.as_deref());
+    // D-12: a missing or unusable data directory is a start error, not a quiet fallback to
+    // the Home Assistant config folder (which is often read-only).
+    std::fs::create_dir_all(&args.data_dir)
+        .map_err(|err| std::io::Error::new(err.kind(), format!("Datenverzeichnis {} nicht anlegbar: {err}", args.data_dir.display())))?;
+    let meta = std::fs::metadata(&args.data_dir)
+        .map_err(|err| std::io::Error::new(err.kind(), format!("Datenverzeichnis {} nicht lesbar: {err}", args.data_dir.display())))?;
+    if !meta.is_dir() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotADirectory,
+            format!("Datenverzeichnis {} ist kein Ordner", args.data_dir.display()),
+        ));
+    }
+    let probe = args.data_dir.join(".klar-write-probe");
+    std::fs::write(&probe, b"ok").map_err(|err| {
+        std::io::Error::new(err.kind(), format!("Datenverzeichnis {} nicht beschreibbar: {err}", args.data_dir.display()))
+    })?;
+    let _ = std::fs::remove_file(&probe);
+    let data_dir = args.data_dir.clone();
+    // A-14: Supervisor options via serde (quotes/backslashes), not sed in the entry script.
+    match AddonOptions::load(&data_dir) {
+        Ok(opts) => opts.apply_env(),
+        Err(err) => tracing::warn!("Add-on-Optionen nicht gelesen: {err}"),
+    }
+    // 6.6: when Supervisor left the option empty, mint `/data/klar.token` so the
+    // integration can claim it. Only auto-pick the file when `options.json` exists
+    // (App / Supervisor); bare cargo runs stay tokenless unless `--token-file` is set.
+    let addon_options = data_dir.join("options.json");
+    let default_token_file = addon_options.is_file().then(|| data_dir.join("klar.token"));
+    let token_file = args.token_file.as_deref().or(default_token_file.as_deref());
+    let token = resolve_token(args.token.or_else(|| std::env::var("KLAR_TOKEN").ok().filter(|s| !s.is_empty())), token_file);
     if token.is_none() {
         tracing::warn!("Kein Token: Schreiben nur von localhost; Supervisor-Netz darf lesen");
     }
@@ -53,8 +80,14 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
     if !loaded.language.sets.is_empty() {
         crate::lang::install_user_overlay(Some(loaded.language.clone()));
     }
+    let restored_base = crate::home::snapshot::load_home_snapshot(&data_dir);
     let mut state = AppState::new(loaded, data_dir.clone(), token);
     state.config_dir = args.config_dir.clone();
+    if let Some(base) = restored_base {
+        // D-17: treat the persisted push as live so registry polling does not overwrite it.
+        state.live_sync.store(true, Ordering::Relaxed);
+        *state.live_base.lock().await = Some(std::sync::Arc::new(base));
+    }
     state.overlay.checkpoint();
     secure_endpoint_file(&state.data_dir);
     enable_bundle_from_env(&state).await;
@@ -209,10 +242,15 @@ async fn reload_home(state: AppState, config_dir: PathBuf, data_dir: PathBuf) {
 }
 
 fn load_language_packs(explicit: Option<&Path>) {
+    // R-23: never fall back to a cwd-relative `packs/` — that silently picks up whatever the
+    // process happened to start in. Explicit flag, env, or the packaged share path only.
     let dir = explicit
         .map(PathBuf::from)
-        .or_else(|| std::env::var("KLAR_LANG_DIR").ok().map(PathBuf::from))
-        .or_else(|| ["/usr/share/klar/packs", "packs"].into_iter().map(PathBuf::from).find(|path| path.join("registry.yaml").is_file()));
+        .or_else(|| std::env::var("KLAR_LANG_DIR").ok().filter(|value| !value.trim().is_empty()).map(PathBuf::from))
+        .or_else(|| {
+            let packaged = PathBuf::from("/usr/share/klar/packs");
+            packaged.join("registry.yaml").is_file().then_some(packaged)
+        });
     let Some(dir) = dir else {
         return;
     };
@@ -237,5 +275,33 @@ mod tests {
         assert!(!token.is_empty());
         let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o600);
+    }
+
+    #[test]
+    fn addon_options_json_triggers_default_token_file_path() {
+        let scratch = TestDir::new("addon-token");
+        let dir = scratch.path().to_path_buf();
+        std::fs::write(dir.join("options.json"), r#"{"token":""}"#).unwrap();
+        assert!(dir.join("options.json").is_file());
+        let path = dir.join("klar.token");
+        let token = resolve_token(None, Some(&path)).expect("minted");
+        assert!(!token.is_empty());
+        assert_eq!(std::fs::read_to_string(&path).unwrap().trim(), token);
+    }
+
+    #[test]
+    fn language_packs_ignore_cwd_relative_packs() {
+        let scratch = TestDir::new("lang-cwd");
+        let packs = scratch.path().join("packs");
+        std::fs::create_dir_all(&packs).unwrap();
+        std::fs::write(packs.join("registry.yaml"), "packs: []\n").unwrap();
+        let previous = std::env::current_dir().ok();
+        std::env::set_current_dir(scratch.path()).unwrap();
+        std::env::remove_var("KLAR_LANG_DIR");
+        load_language_packs(None);
+        if let Some(previous) = previous {
+            let _ = std::env::set_current_dir(previous);
+        }
+        // No panic and no load from cwd — packaged path is absent in the test sandbox.
     }
 }

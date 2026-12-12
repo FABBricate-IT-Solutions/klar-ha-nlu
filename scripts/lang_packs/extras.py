@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from lang_packs.convo import pack_words
 from lang_packs.dock_play import dock_words, play_words
+from lang_packs.household_lex import household_for
 
 # code -> except tokens
 EXCEPT = {
@@ -175,7 +176,6 @@ def _family(entry: str, family: str, laundry: str, powder: str, bed: str, bath: 
         rooms["main_bath"] = [f"{bath}main"]
     return rooms
 
-
 FAMILY = {
     "fr": _family("entree", "famille", "buanderie", "toilettes", "chambre", "bainmaster"),
     "nl": _family("hal", "huiskamer", "wasruimte", "toilet", "slaapkamer", "badmaster"),
@@ -244,53 +244,12 @@ FAMILY = {
     "mn": _family("orol", "gerbul", "ugaalga", "oroon", "untlagiin", "untlagiinugasalgach"),
 }
 
-
-
 def except_words(code: str) -> list[str]:
     return list(EXCEPT.get(code, []))
-
 
 def floors(code: str) -> dict[str, list[str]]:
     upper, ground = FLOORS.get(code, (["upper"], ["ground"]))
     return {"upper": list(upper), "ground": list(ground)}
-
-
-HOUSEHOLD = {
-    # Whole-utterance phrases, folded like speech: apostrophes dropped ("l'heure" -> "lheure"),
-    # hyphens split ("est-il" -> "est il"). The derived "quel minuteur" / "quel clim" meant nothing.
-    "fr": {
-        "teach": ["appelle ca ", "appelle ceci ", "nomme ca "],
-        "explain": ["quas tu entendu", "quest ce que tu as entendu", "quas tu compris", "pourquoi tu tes arrete"],
-        "undo": ["annule ca", "annule", "reviens en arriere"],
-        "clock": ["quelle heure", "quelle heure est il", "il est quelle heure", "quelle heure il est", "tu as lheure"],
-        "weather": ["quel temps", "la meteo", "meteo"],
-        "clock_skip": ["minuteur", "minuterie", "reveil", "alarme"],
-    },
-    "de-CH": {
-        "teach": ["nenn das ", "nenne das ", "das heisst "],
-        "explain": ["was hesch ghoert", "was hast du gehoert", "warum hast du gestoppt"],
-        "undo": ["rueckgaengig", "nimm das zurueck"],
-        "clock": ["wie spaet", "wie viel uhr", "d uhrzit"],
-        "weather": ["wie isch s wetter", "wetterbericht", "wetter"],
-        "clock_skip": ["timer", "wecker"],
-    },
-    "de-AT": {
-        "teach": ["nenn das ", "nenne das ", "das heisst "],
-        "explain": ["was hast du gehoert", "was hast du verstanden", "warum hast du gestoppt"],
-        "undo": ["rueckgaengig", "nimm das zurueck"],
-        "clock": ["wie spaet", "wie viel uhr", "die uhrzeit"],
-        "weather": ["wie ist das wetter", "wetterbericht", "wetter"],
-        "clock_skip": ["timer", "wecker"],
-    },
-    "en-GB": {
-        "teach": ["call this ", "call it ", "name this "],
-        "explain": ["what did you hear", "what did you understand", "why did you stop"],
-        "undo": ["undo that", "undo", "take that back"],
-        "clock": ["what time", "whats the time"],
-        "weather": ["whats the weather", "what is the weather", "weather forecast"],
-        "clock_skip": ["timer", "alarm"],
-    },
-}
 
 
 # island, ceiling, globe, bedside, device, film, night, leave
@@ -361,7 +320,6 @@ WORDS = {
     "ka": ("kuntkhuli", "potoloni", "burtuli", "sagamise", "mokobiloba", "filmi", "ghame", "gasvla"),
     "mn": ("aran", "taaz", "bomboo", "oronii", "togkhoromj", "kino", "shono", "garah"),
 }
-
 
 # washer, dishwasher, tv
 APPLIANCES = {
@@ -445,7 +403,6 @@ DRYERS = {
     "pl": "suszarka",
 }
 
-
 def pack_extras(code: str) -> dict[str, list[str]]:
     extra: dict[str, list[str]] = {}
     words = except_words(code)
@@ -455,7 +412,13 @@ def pack_extras(code: str) -> dict[str, list[str]]:
     if family:
         extra["laundry"] = list(family["laundry"])
         extra["entry"] = list(family["entryway"])
-    extra.update(HOUSEHOLD.get(code, {}))
+    for key, value in household_for(code).items():
+        if key == "greet":
+            continue
+        if isinstance(value, list):
+            extra[key] = list(dict.fromkeys(list(value) + list(extra.get(key) or [])))
+        else:
+            extra[key] = value
     if code in WORDS:
         island, ceiling, globe, bedside, device, film, night, leave = WORDS[code]
         extra.setdefault("island", [island])

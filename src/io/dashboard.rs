@@ -2,6 +2,7 @@ use crate::home::assignment::{build_dashboard, Dashboard};
 use crate::home::overlay::{apply_overlay, load_overlay, UiApplyRow, UiState};
 use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::llm_calls::LlmWindow;
+use crate::io::result_metrics::ResultWindow;
 use crate::io::state::{save_failed, AppState};
 use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -34,9 +35,10 @@ async fn get_dashboard(
             &state.bundle.load(),
             &overlay.ui.dismissed,
             state.metrics.snapshot(),
-            state.catalog_for_settings().await,
+            state.catalog_for_settings().await.as_ref(),
         ),
         llm: state.llm_calls.snapshot(),
+        results: state.result_metrics.snapshot(),
     }))
 }
 
@@ -45,6 +47,7 @@ struct DashboardOut {
     #[serde(flatten)]
     inner: Dashboard,
     llm: LlmWindow,
+    results: ResultWindow,
 }
 
 async fn get_ui(
@@ -158,7 +161,8 @@ async fn apply_suggestions(
     }
     let home = state.home.snapshot().await;
     let dismissed = load_overlay(&state.data_dir).ui.dismissed;
-    let dashboard = build_dashboard(&home, &state.bundle.load(), &dismissed, state.metrics.snapshot(), state.catalog_for_settings().await);
+    let dashboard =
+        build_dashboard(&home, &state.bundle.load(), &dismissed, state.metrics.snapshot(), state.catalog_for_settings().await.as_ref());
     let mut rows = Vec::new();
     for row in dashboard.assignment {
         let Some(suggestion) = row.suggested_area else {
@@ -168,6 +172,10 @@ async fn apply_suggestions(
             continue;
         }
         rows.push(UiApplyRow { entity_id: row.entity_id, before: row.area, after: suggestion.area_id });
+    }
+    // D-19: do not wipe the last undo stack when there is nothing to apply.
+    if rows.is_empty() {
+        return Ok(Json(ApplyOut { applied: 0, rows }));
     }
     let overlay = state
         .overlay
@@ -299,7 +307,15 @@ mod tests {
     fn dashboard_route_rolls_llm_calls_into_payload() {
         let src = include_str!("dashboard.rs");
         assert!(src.contains("llm: state.llm_calls.snapshot()"));
+        assert!(src.contains("results: state.result_metrics.snapshot()"));
         assert!(src.contains("#[serde(flatten)]"));
         assert!(!src.contains("prompt") || src.contains("llm_calls"));
+    }
+
+    #[test]
+    fn apply_suggestions_skips_empty_undo_overwrite() {
+        let src = include_str!("dashboard.rs");
+        assert!(src.contains("do not wipe the last undo stack"), "{src}");
+        assert!(src.contains("if rows.is_empty()"), "{src}");
     }
 }

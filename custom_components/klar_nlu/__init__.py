@@ -35,12 +35,14 @@ from .const import (
 )
 from .engine import (
     KlarEngine,
+    async_check_engine_version,
     async_push_fallback_flag,
     async_seed_product_settings,
     async_sync_default_language,
     async_sync_time_zone,
     async_sync_unit_system,
 )
+from .setup_token import async_claim_setup_token
 from .lang_select import engine_language_state
 from .panel import async_setup_panel, async_unload_panel
 from .quiet import async_setup_chime
@@ -82,6 +84,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         CONF_TOKEN
     ) or entry.data.get(CONF_TOKEN)
     url = engine_url(entry)
+    # 6.6: claim the App auto-token when the entry still has none (upgrade / empty form).
+    if not token and engine is None:
+        claimed = await async_claim_setup_token(hass, url)
+        if claimed:
+            token = claimed
+            hass.config_entries.async_update_entry(
+                entry,
+                data={**dict(entry.data), CONF_TOKEN: claimed},
+            )
     sync = HomeGraphSync(hass, entry, url, token)
     hass.data[DOMAIN][entry.entry_id] = {
         "engine": engine,
@@ -92,6 +103,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "engine_settings": {},
     }
     await async_refresh_klar_hosts(hass)
+    await async_check_engine_version(hass, url, token)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await sync.async_start()
     await async_setup_services(hass)

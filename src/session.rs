@@ -1,9 +1,12 @@
+use crate::nlu::undo::stamp_priors;
 use crate::types::{
     Intent, IntentPlan, ParseDecision, ParseOutcome, MAX_CLARIFY_OPTIONS, MAX_DETAIL_CHARS, MAX_EVIDENCE_PER_ITEM, MAX_PLAN_STEPS,
 };
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use uuid::Uuid;
+
+pub use crate::nlu::UndoPrior;
 
 const MAX_SESSIONS: usize = 256;
 const SESSION_TTL: Duration = Duration::from_secs(2 * 60 * 60);
@@ -32,6 +35,8 @@ pub struct LastHeard {
     pub reason: Option<String>,
     pub area: Option<String>,
     pub names: Vec<String>,
+    /// Word from the last parse that selected the action, when the trace recorded one.
+    pub trigger_word: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -140,6 +145,7 @@ impl Session {
             reason,
             area: self.preferred_area.clone(),
             names: outcome.plan.as_ref().map(|plan| plan.intents().into_iter().map(|intent| intent.name).collect()).unwrap_or_default(),
+            trigger_word: outcome.trace.trigger_word.clone(),
         });
     }
 
@@ -245,12 +251,19 @@ impl Session {
             self.wrong_log.drain(..self.wrong_log.len() - WRONG_LOG_KEEP);
         }
     }
+
+    /// Stamp live HA priors onto the last execute so undo can restore values.
+    pub fn stamp_undo_priors(&mut self, priors: &[crate::nlu::UndoPrior]) {
+        stamp_priors(&mut self.last_execute, priors);
+    }
 }
 
 #[derive(Default)]
 pub struct Sessions {
     inner: HashMap<String, Session>,
     recent_id: Option<String>,
+    /// How many session slots this process has created (3.10).
+    created: u64,
 }
 
 impl Sessions {
@@ -267,6 +280,7 @@ impl Sessions {
                 let mut s = Session::new();
                 s.id = existing.to_string();
                 self.inner.insert(existing.to_string(), s);
+                self.created = self.created.saturating_add(1);
                 self.inner.get_mut(existing).expect("inserted")
             }
             _ => {
@@ -274,6 +288,7 @@ impl Sessions {
                 let s = Session::new();
                 let key = s.id.clone();
                 self.inner.insert(key.clone(), s);
+                self.created = self.created.saturating_add(1);
                 self.inner.get_mut(&key).expect("inserted")
             }
         }
@@ -339,9 +354,29 @@ impl Sessions {
         self.inner.insert(session.id.clone(), session);
     }
 
-    #[cfg(test)]
-    pub(crate) fn len(&self) -> usize {
+    pub fn len(&self) -> usize {
         self.inner.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.inner.is_empty()
+    }
+
+    pub fn created(&self) -> u64 {
+        self.created
+    }
+
+    /// Attach undo priors to an existing session. Returns false when the id is unknown.
+    pub fn stamp_undo_priors(&mut self, id: &str, priors: &[crate::nlu::UndoPrior]) -> bool {
+        if !valid_id(id) {
+            return false;
+        }
+        let Some(session) = self.inner.get_mut(id) else {
+            return false;
+        };
+        session.last_used = Instant::now();
+        session.stamp_undo_priors(priors);
+        true
     }
 
     fn sweep_ttl(&mut self) {

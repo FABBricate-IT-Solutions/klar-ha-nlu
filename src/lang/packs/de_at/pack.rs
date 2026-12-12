@@ -5,6 +5,7 @@ use crate::lang::LangId;
 
 use super::mood::MOOD;
 use super::news::NEWS;
+use super::numbers::NUMBERS;
 use super::speech::SPEECH;
 use super::verbs::VERBS;
 
@@ -139,7 +140,7 @@ pub const PACK: LanguagePack = LanguagePack {
     maps: Maps {
         domain_map: &[("luster", "light")],
         colors: &[],
-        numbers: &[],
+        numbers: NUMBERS,
         number_style: NumberStyle::GermanUnd,
         room_index_nouns: &[],
     },
@@ -156,12 +157,15 @@ pub const PACK: LanguagePack = LanguagePack {
         news: NEWS,
     },
     household: Household {
-        teach: &[],
-        explain: &[],
-        undo: &[],
-        clock: &[],
-        weather: &[],
-        clock_skip: &[],
+        teach: &["das heisst", "nenn das", "nenne das"],
+        explain: &["warum gestoppt", "warum hast du gestoppt", "was hast du gehoert", "was hast du verstanden"],
+        undo: &["nimm das zurueck", "rueckgaengig"],
+        clock: &["die uhrzeit", "wie spaet", "wie viel uhr"],
+        date: &["der wievielte", "welches datum"],
+        weekday: &["welcher tag", "welcher wochentag"],
+        today: &[],
+        weather: &["wetter", "wetterbericht", "wie ist das wetter"],
+        clock_skip: &["timer", "wecker"],
         heard_nothing: "Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.",
         heard: "{text}",
         executed: "{names}",
@@ -169,15 +173,18 @@ pub const PACK: LanguagePack = LanguagePack {
         unclear_device: "Was soll ich einschalten?",
         stopped: "{reason}",
         no_match: "Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.",
-        was_chat: "{name}",
+        was_chat: "ja: {name}.",
         decision: "{decision}",
         in_area: "{area}",
         nothing_undo: "Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.",
         teach_which: "Was soll ich einschalten?",
         teach_invalid: "Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.",
-        teach_ok: "{name}",
+        teach_ok: "ja: {name}.",
         clock_ok: "{time}",
         clock_missing: "Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.",
+        date_ok: "Heute ist {weekday}, der {date}.",
+        weekday_ok: "Heute ist {weekday}.",
+        today_ok: "Heute ist {weekday}, der {date}.",
         no_weather: "Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.",
     },
     answers: Answers { yes: &[], no: &["ned", "net", "nit"], cancel: &[], ask: "", actions: &[], many: "" },

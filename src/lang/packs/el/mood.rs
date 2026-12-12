@@ -2,8 +2,9 @@
 use crate::lang::mood::MoodWords;
 
 pub(super) const MOOD: MoodWords = MoodWords {
-    request_frames: &["θα μπορούσες να", "μπορείς να", "μπορείτε να"],
-    question_openers: &["μήπως"],
+    negation: &["δε", "δεν", "κανενας", "μη", "μην", "ουτε", "οχι", "ποτε", "τιποτα"],
+    request_frames: &["θα μπορουσες να", "μπορεις να", "μπορειτε να"],
+    question_openers: &["μηπως"],
     question_endings: &[";"],
     ..MoodWords::EMPTY
 };

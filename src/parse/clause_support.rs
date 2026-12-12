@@ -70,20 +70,52 @@ pub(crate) fn named_instead_of_light(
 }
 
 pub(crate) fn preferred_area_domain(domain: Option<&str>, action: Action, tokens: &[String]) -> Option<&'static str> {
-    let cat = catalog();
+    let cat = &catalog();
     if (domain == Some("light") || has_light_noun(tokens))
         && matches!(action, Action::On | Action::Off | Action::Toggle | Action::SetLight | Action::GetState)
     {
         return Some("light");
     }
-    if domain == Some("fan") && matches!(action, Action::On | Action::Off | Action::Toggle | Action::FanSpeed | Action::GetState) {
+    if (domain == Some("fan") || cat.any(tokens, cat.fan_nouns()))
+        && matches!(action, Action::On | Action::Off | Action::Toggle | Action::FanSpeed | Action::GetState)
+    {
         return Some("fan");
     }
-    if domain == Some("media_player") && cat.any(tokens, cat.media_nouns()) {
+    if (domain == Some("cover") || crate::parse::action::has_cover_noun(tokens))
+        && matches!(
+            action,
+            Action::CoverOpen
+                | Action::CoverClose
+                | Action::CoverSet
+                | Action::CoverStop
+                | Action::On
+                | Action::Off
+                | Action::Toggle
+                | Action::GetState
+        )
+    {
+        return Some("cover");
+    }
+    if (domain == Some("climate") || crate::parse::action::has_climate_noun(tokens))
+        && matches!(action, Action::SetTemp | Action::On | Action::Off | Action::Toggle | Action::GetState)
+    {
+        return Some("climate");
+    }
+    if (domain == Some("media_player") || cat.any(tokens, cat.media_nouns()))
+        && matches!(
+            action,
+            Action::MediaPause | Action::MediaPlay | Action::MediaNext | Action::MediaMute | Action::On | Action::Off | Action::GetState
+        )
+    {
         return Some("media_player");
     }
     if crate::home::roles::tv_asked(tokens) {
         return Some("media_player");
+    }
+    // Bare on/off at a satellite with no device noun still means the room lights.
+    // Do not bind GetState here: mid-sentence "ist" must not become a light status ask.
+    if domain.is_none() && matches!(action, Action::On | Action::Off | Action::Toggle) {
+        return Some("light");
     }
     None
 }
@@ -94,6 +126,11 @@ pub(crate) fn named_scene_policy(tokens: &[String], home: &HomeGraph, question: 
         || media_transport_form(tokens, action)
         || !matches!(action, Action::On | Action::Off | Action::Scene | Action::GetState)
     {
+        return None;
+    }
+    // A fully named device ("Garage Door") beats a script that only shares a word ("Open Garage").
+    let linked = crate::parse::resolve::link_named_spans(tokens, home, &[]);
+    if linked.entities.iter().any(|entity| entity.domain != "scene" && entity.domain != "script") {
         return None;
     }
     let id = named_scene_or_script(tokens, home)?;

@@ -21,6 +21,10 @@ pub struct Catalog {
     pub domain_map: HashMap<&'static str, &'static str>,
     pub(super) colors: HashMap<&'static str, &'static str>,
     pub(super) numbers: HashMap<&'static str, i32>,
+    /// First-wins reverse map so digit↔word probes stay O(1) as number tables grow (R-09).
+    pub(super) numbers_by_value: HashMap<i32, &'static str>,
+    /// Single-token color/number surfaces (len ≥ 6) for gated protected-typo probes (R-08).
+    pub(super) typo_surfaces: Vec<&'static str>,
     pub number_styles: Vec<NumberStyle>,
     fixture_aliases: HashMap<&'static str, &'static [&'static str]>,
     group_clarify: Vec<GroupClarify>,
@@ -37,6 +41,8 @@ pub struct Catalog {
     pub news_open: bool,
     pub morphology: Morphology,
     pub pack_intents: Vec<CustomSentence>,
+    /// Longest CJK/Thai surface in this catalog; caps script tokenization lookahead (R-07).
+    pub max_script_surface: usize,
     ask: Option<&'static crate::lang::Answers>,
 }
 
@@ -114,6 +120,14 @@ impl Catalog {
     }
 
     pub fn household(&self) -> Option<&'static crate::lang::groups::Household> {
+        if let Some(wanted) = super::speech_override() {
+            if let Some(index) = self.langs.iter().position(|lang| *lang == wanted) {
+                if let Some(pack) = self.packs.get(index) {
+                    return Some(&pack.household);
+                }
+            }
+            return Some(&wanted.pack().household);
+        }
         self.packs.first().map(|pack| &pack.household)
     }
 
@@ -162,10 +176,10 @@ impl Catalog {
     }
 
     pub fn number_word(&self, n: i32) -> Option<&'static str> {
-        self.numbers.iter().find(|(_, val)| **val == n).map(|(word, _)| *word)
+        self.numbers_by_value.get(&n).copied()
     }
 
-    pub fn fixture_alias(&self, t: &str) -> &[&str] {
+    pub fn fixture_alias(&self, t: &str) -> &'static [&'static str] {
         self.fixture_aliases.get(t).copied().unwrap_or(&[])
     }
 
@@ -186,45 +200,22 @@ impl Catalog {
     }
 
     pub fn knows_surface(&self, token: &str) -> bool {
+        // Every pack set plus keyed maps so CJK/Thai segmentation sees the full catalog (L-13).
         self.verbs.contains_key(token)
             || self.domain_map.contains_key(token)
             || self.colors.contains_key(token)
             || self.numbers.contains_key(token)
-            || self.light_nouns().contains(token)
-            || self.cover_nouns().contains(token)
-            || self.climate_nouns().contains(token)
-            || self.media_nouns().contains(token)
-            || self.lock_nouns().contains(token)
-            || self.timer_nouns().contains(token)
-            || self.hours().contains(token)
-            || self.minutes().contains(token)
-            || self.seconds().contains(token)
-            || self.list_nouns().contains(token)
-            || self.calendar_nouns().contains(token)
-            || self.calendar_query().contains(token)
-            || self.calendar_create().contains(token)
-            || self.calendar_delete().contains(token)
-            || self.calendar_move().contains(token)
-            || self.calendar_today().contains(token)
-            || self.calendar_tomorrow().contains(token)
-            || self.calendar_when().contains(token)
-            || self.fan_nouns().contains(token)
-            || self.vacuum_nouns().contains(token)
-            || self.scene_nouns().contains(token)
-            || self.on_words().contains(token)
-            || self.off_words().contains(token)
-            || self.open_words().contains(token)
-            || self.close_words().contains(token)
-            || self.generic().contains(token)
-            || self.all_words().contains(token)
-            || self.conjunctions().contains(token)
-            || self.question_words().contains(token)
-            || self.affirm().contains(token)
-            || self.clarify_pick().contains(token)
+            || self.fixture_aliases.contains_key(token)
+            || self.sets.values().any(|set| set.contains(token))
             || self.is_except(token)
-            || self.chat_news().contains(token)
-            || self.chat_news_dismiss().contains(token)
-            || self.synonym_pairs.iter().any(|(alias, _)| *alias == token)
+            || self.synonym_pairs.iter().any(|(alias, canonical)| *alias == token || *canonical == token)
+            || self.scene_synonyms.iter().any(|(alias, canonical)| *alias == token || *canonical == token)
+            || self.news_topics.contains_key(token)
+    }
+
+    /// Cap for joining consecutive CJK/Thai units into one token (R-07).
+    pub fn max_script_surface_chars(&self) -> usize {
+        self.max_script_surface.max(1)
     }
 
     pub fn codes(&self) -> Vec<&'static str> {
@@ -239,7 +230,23 @@ impl Catalog {
         self.number_styles.contains(&NumberStyle::EnglishTens)
     }
 
+    pub fn has_tens_and_ones(&self) -> bool {
+        self.number_styles.contains(&NumberStyle::TensAndOnes)
+    }
+
+    pub fn has_ones_and_tens(&self) -> bool {
+        self.number_styles.contains(&NumberStyle::OnesAndTens)
+    }
+
     pub fn speech(&self) -> &'static Speech {
+        if let Some(wanted) = super::speech_override() {
+            if let Some(index) = self.langs.iter().position(|lang| *lang == wanted) {
+                if let Some(speech) = self.speech.get(index).copied() {
+                    return speech;
+                }
+            }
+            return &wanted.pack().speech;
+        }
         self.speech.first().copied().unwrap_or(&super::packs::en::PACK.speech)
     }
 
@@ -267,7 +274,7 @@ mod tests {
     #[test]
     fn pack_query_matches_flattened_cache() {
         let _bind = crate::lang::bind(&["de".into()]);
-        let cat = catalog();
+        let cat = &catalog();
         let licht = vec!["licht".into()];
         assert!(cat.pack_any(&licht, |p| p.nouns.light_nouns));
         assert_eq!(cat.pack_any(&licht, |p| p.nouns.light_nouns), cat.any(&licht, cat.light_nouns()));
@@ -277,7 +284,7 @@ mod tests {
     #[test]
     fn color_accepts_german_endings() {
         let _bind = crate::lang::bind(&["de".into()]);
-        let cat = catalog();
+        let cat = &catalog();
         assert_eq!(cat.color("rot"), Some("red"));
         assert_eq!(cat.color("rote"), Some("red"));
         assert_eq!(cat.color("rotes"), Some("red"));

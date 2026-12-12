@@ -4,6 +4,7 @@ import logging
 from dataclasses import replace
 from typing import Any
 
+import aiohttp
 from homeassistant.components import conversation
 from homeassistant.components.conversation import (
     ChatLog,
@@ -50,6 +51,8 @@ from .const import (
     LAST_SESSION,
     SERVICE_TURNS,
     continue_after_reply,
+    engine_headers,
+    engine_url_candidates,
     is_voice_satellite,
     keeps_conversation,
     parse_session_id,
@@ -61,6 +64,7 @@ from .lang_select import advertised_languages, default_pack, enabled_packs, reso
 from .lookup import grounded, lookup_facts, lookup_instruction, lookup_miss, source_speech
 from .contracts import executable_intents
 from .executor import execute_plan
+from .undo_priors import stamp_then_execute
 from .fallback import (
     append_llm_turn,
     calendar_query_only,
@@ -69,7 +73,7 @@ from .fallback import (
     llm_conversation_id,
 )
 from .intents import keep_lab_plan, registered_intent_names
-from .number_words import normalize_number_words
+from .passthrough import async_delegate_default_agent
 from .reminders import async_delegate_reminder, should_delegate
 from .rag_tools import (
     leaks_klar_tools,
@@ -92,6 +96,7 @@ from .news import (
     wants_read,
 )
 from .policy_actions import (
+    continues_after_reject,
     hit_and_payload,
     keeps_engine_chat,
     render_user_template,
@@ -107,7 +112,6 @@ from .refine import (
 )
 from .quiet import play_chime, quiet_ack_applies
 from .sensor import remember_turn
-from .clock_query import clock_query_speech
 from .speech import finish_clock_speech
 
 _LOGGER = logging.getLogger(__name__)
@@ -162,14 +166,14 @@ def _was_published(result: ConversationResult | None) -> bool:
     return bool(isinstance(extra, dict) and extra.get("klar_published"))
 
 
-def _speech_result(pack: str, speech: str, published: bool) -> ConversationResult:
+def _speech_result(pack: str, speech: str, published: bool, open_mic: bool) -> ConversationResult:
     response = intent.IntentResponse(language=speak_tag(pack))
     extra = {"klar_published": True} if published else None
     response.async_set_speech(speech, extra_data=extra)
     return ConversationResult(
         conversation_id=isolated_conversation_id(),
         response=response,
-        continue_conversation=True,
+        continue_conversation=open_mic,
     )
 
 
@@ -302,16 +306,16 @@ class KlarConversationEntity(ConversationEntity):
         await async_refresh_engine_settings(self.hass, self._entry)
         await async_sync_time_zone(self.hass, self._entry)
         pack = self._request_pack(user_input.language)
-        clock_reply = clock_query_speech(user_input.text, pack)
-        if clock_reply is not None:
-            return await self._spoken(
-                user_input, chat_log, pack, clock_reply,
-                user_input.conversation_id, False, "clock",
-            )
-        parse_text = normalize_number_words(user_input.text)
+        # H-24: HA sentence triggers (Music Assistant blueprint, Custom Sentences
+        # wired as conversation triggers) run before Klar claims the turn.
+        triggered = await self._sentence_triggers(user_input, chat_log, pack)
+        if triggered is not None:
+            return triggered
         payload = await self._parse(
-            parse_text, user_input.conversation_id, pack, user_input.device_id, getattr(user_input, "satellite_id", None)
+            user_input.text, user_input.conversation_id, pack, user_input.device_id, getattr(user_input, "satellite_id", None)
         )
+        # D-18: parse only proposes teach; confirm on the write-gated entities route.
+        await self._confirm_teach(payload.get("teach"))
         engine_speech = str(payload.get("speech") or "")
         decision = payload.get("decision") if isinstance(payload.get("decision"), dict) else {}
         decision_type = str(decision.get("type") or "")
@@ -321,9 +325,9 @@ class KlarConversationEntity(ConversationEntity):
             if delegated is not None:
                 return delegated
         if payload.get("unreachable"):
-            triggered = await self._sentence_triggers(user_input, chat_log, pack)
-            if triggered is not None:
-                return triggered
+            defaulted = await async_delegate_default_agent(self.hass, user_input)
+            if defaulted is not None:
+                return defaulted
         speech = _ack_speech(engine_speech, pack, decision_type == "execute" and bool(intents))
         clarify = decision_type in {"clarify", "confirm"}
         chat = decision_type == "chat"
@@ -331,17 +335,16 @@ class KlarConversationEntity(ConversationEntity):
         self._remember_session(LAST_SESSION, conversation_id)
 
         if payload.get("briefing"):
-            if chat:
+            if chat and self._news_briefing():
                 topic = bare_topic(str(payload.get("news_topic") or "").strip())
                 briefing = await self._briefing(
                     user_input, chat_log, pack, engine_speech, conversation_id, topic
                 )
                 if briefing is not None:
                     return briefing
-            else:
-                return await self._spoken(
-                    user_input, chat_log, pack, _ack_speech(engine_speech, pack, False), conversation_id, False
-                )
+            return await self._spoken(
+                user_input, chat_log, pack, _ack_speech(engine_speech, pack, False), conversation_id, False
+            )
 
         retrieval = payload.get("retrieval") if isinstance(payload.get("retrieval"), dict) else None
         hit, action = hit_and_payload(payload)
@@ -360,8 +363,20 @@ class KlarConversationEntity(ConversationEntity):
             if replied is not None:
                 return replied
         reason = str(decision.get("reason") or "")
+        # H-24: any Klar rejection continues to the HA default agent (Custom
+        # Sentences, reminder package), then to the LLM fallback.
+        if (
+            continues_after_reject(decision_type, reason)
+            and not clarify
+            and not intents
+            and not payload.get("unreachable")
+        ):
+            defaulted = await async_delegate_default_agent(self.hass, user_input)
+            if defaulted is not None:
+                return defaulted
         if (
             reason == "out_of_domain"
+            and self._web_lookup()
             and routes_general_chat(decision_type, reason)
             and not skips_llm_fallback(hit)
             and not keeps_engine_chat(hit, chat, engine_speech)
@@ -389,8 +404,17 @@ class KlarConversationEntity(ConversationEntity):
 
         if decision_type == "execute" and intents:
             plan = intents
-            executed = await execute_plan(
-                self.hass, user_input, plan, pack, self._assistant(), self._exposed
+            executed = await stamp_then_execute(
+                self.hass,
+                user_input,
+                plan,
+                pack,
+                self._assistant(),
+                self._exposed,
+                url=self._url,
+                token=self._token(),
+                conversation_id=conversation_id,
+                execute_plan=execute_plan,
             )
             if executed.get("speech"):
                 speech = str(executed["speech"])
@@ -433,6 +457,7 @@ class KlarConversationEntity(ConversationEntity):
                 return await self._spoken(
                     user_input, chat_log, pack, "", conversation_id, False, "chime"
                 )
+        spoken_decision = "clock" if payload.get("clock_answer") else decision_type
         return await self._spoken(
             user_input,
             chat_log,
@@ -440,7 +465,7 @@ class KlarConversationEntity(ConversationEntity):
             speech,
             conversation_id,
             keeps_conversation(decision_type),
-            decision_type,
+            spoken_decision,
             False,
             refine_band_from_payload(payload),
         )
@@ -482,7 +507,7 @@ class KlarConversationEntity(ConversationEntity):
         published: bool = False,
         refine_band: str | None = None,
     ) -> ConversationResult:
-        if decision == "chat":
+        if decision == "clock":
             speech = finish_clock_speech(speech, pack)
         if not skip_rewrite(decision):
             speech, refine_posted = await async_finish_speech(
@@ -508,8 +533,8 @@ class KlarConversationEntity(ConversationEntity):
         remember_turn(
             self.hass,
             self._entry.entry_id,
-            user_input.text,
-            speech,
+            user_input.text if self._store_raw_text() else "",
+            speech if self._store_raw_text() else "",
             decision,
             self._preferred_area(user_input.device_id, getattr(user_input, "satellite_id", None)),
         )
@@ -530,12 +555,7 @@ class KlarConversationEntity(ConversationEntity):
             if query is not None and decision in {"chat", "llm"}:
                 response.response_type = query
             response.async_set_speech(speech)
-        open_mic = continue_after_reply(
-            continue_conversation,
-            decision,
-            is_voice_satellite(getattr(user_input, "satellite_id", None)),
-            self._satellite_followup(),
-        )
+        open_mic = self._open_mic(user_input, continue_conversation, decision)
         return ConversationResult(
             conversation_id=conversation_id,
             response=response,
@@ -630,8 +650,25 @@ class KlarConversationEntity(ConversationEntity):
     def _nlu_rag(self) -> bool:
         return self._flag("nlu_rag", CONF_NLU_RAG, DEFAULT_NLU_RAG)
 
+    def _web_lookup(self) -> bool:
+        return bool(self._engine_settings().get("web_lookup"))
+
+    def _news_briefing(self) -> bool:
+        return bool(self._engine_settings().get("news_briefing"))
+
+    def _store_raw_text(self) -> bool:
+        return bool(self._engine_settings().get("support_bundle_raw_text"))
+
     def _quiet_ack(self) -> bool:
         return self._flag("quiet_ack", CONF_QUIET_ACK, DEFAULT_QUIET_ACK)
+
+    def _open_mic(self, user_input: ConversationInput, requested: bool, decision: str) -> bool:
+        return continue_after_reply(
+            requested,
+            decision,
+            is_voice_satellite(getattr(user_input, "satellite_id", None)),
+            self._satellite_followup(),
+        )
 
     def _satellite_followup(self) -> bool:
         return self._flag("satellite_followup", CONF_SATELLITE_FOLLOWUP, DEFAULT_SATELLITE_FOLLOWUP)
@@ -693,7 +730,18 @@ class KlarConversationEntity(ConversationEntity):
             if str((payload.get("decision") or {}).get("type") or "") == "execute":
                 intents = keep_lab_plan(executable_intents(payload), registered_intent_names(self.hass))
                 if intents:
-                    executed = await execute_plan(self.hass, user_input, intents, pack, self._assistant(), self._exposed)
+                    executed = await stamp_then_execute(
+                        self.hass,
+                        user_input,
+                        intents,
+                        pack,
+                        self._assistant(),
+                        self._exposed,
+                        url=self._url,
+                        token=self._token(),
+                        conversation_id=payload.get("conversation_id") or user_input.conversation_id,
+                        execute_plan=execute_plan,
+                    )
                     speech = str(executed.get("speech") or payload.get("speech") or _cue(_DONE, pack, "OK"))
                     return await self._spoken(
                         user_input,
@@ -784,7 +832,9 @@ class KlarConversationEntity(ConversationEntity):
             if engine_assist is not None:
                 speech, published = engine_assist
                 if speech:
-                    return _speech_result(pack, speech, published and chat_log is not None)
+                    return _speech_result(
+                        pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat")
+                    )
         except EngineAssistMissing:
             _LOGGER.debug("Klar LLM assist route missing")
         return None
@@ -799,6 +849,34 @@ class KlarConversationEntity(ConversationEntity):
             if area:
                 return area
         return None
+
+    async def _confirm_teach(self, teach: Any) -> None:
+        """Persist a teach proposal via POST /api/entities (needs the write token)."""
+        if not isinstance(teach, dict):
+            return
+        entity_id = str(teach.get("entity_id") or "").strip()
+        alias = str(teach.get("alias") or "").strip()
+        if entity_id.count(".") != 1 or len(alias) < 2 or len(alias) > 40:
+            return
+        if any(ch.isascii() and ord(ch) < 32 for ch in alias):
+            return
+        headers = engine_headers(self._token())
+        session = async_get_clientsession(self.hass)
+        last_err: Exception | None = None
+        for base in engine_url_candidates(self._url):
+            try:
+                async with session.post(
+                    f"{base}/api/entities",
+                    json={"entity_id": entity_id, "aliases": [alias]},
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=5),
+                ) as resp:
+                    resp.raise_for_status()
+                return
+            except (aiohttp.ClientError, TimeoutError, OSError) as err:
+                last_err = err
+        if last_err is not None:
+            _LOGGER.warning("Klar teach confirm failed: %s", last_err)
 
     async def _parse(
         self, text: str, conversation_id: str | None, language: str | None, device_id: str | None, satellite_id: str | None = None

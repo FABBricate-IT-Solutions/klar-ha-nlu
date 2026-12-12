@@ -8,7 +8,7 @@ Klar NLU hängt als Conversation-Entity an Assist. Das ist die **Integration**. 
 
 Unter Home Assistant OS beides installieren, wenn Assist **und** Zuordnung/Labor gebraucht werden. Nur die Integration reicht für Assist ohne App-UI. Nur die App koppelt Assist nicht.
 
-V2 spricht nur `POST /api/v2/parse`. Integration und Engine im selben Release aktualisieren; ein gemischtes Paar schlägt fehl. Jede kompilierte Assist-Locale ist erstklassig; Assist pinnt pro Request ein Pack.
+V2 spricht nur `POST /api/v2/parse`. Integration und Engine im selben Release aktualisieren; ein gemischtes Paar schlägt fehl. Jede kompilierte Assist-Locale nutzt denselben Engine-Weg und ist gestuft (Referenz / Beta / experimentell); Assist pinnt pro Request ein Pack.
 
 ## Integration
 
@@ -86,9 +86,11 @@ Chat-Fallback nutzt das Klar-Engine-LLM. **Assist-Werkzeuge beim Chat** ist stan
 
 „Was gibt es für Neuigkeiten?“, „aktuelle Nachrichten“, „was gibt’s Neues“, „what’s new“, „morning briefing“. Ein Thema geht mit: „Sportnachrichten“, „Nachrichten über Sport“. Danach „mehr zur ersten Meldung“ oder „erzähl mehr“; Abschluss mit „das reicht“, „nein“ oder „danke“. Ohne LLM liest Klar die Titel auch bei der Nachfrage noch einmal vor.
 
+**Standard aus:** `news_briefing` muss in den Engine-Settings an sein (`PATCH /api/settings` mit `{"news_briefing": true}`), sonst findet kein RSS-Abruf statt. Wikipedia/Wikidata (`web_lookup`) ist ebenfalls standardmäßig aus.
+
 Voraussetzung: Engine-LLM unter Einstellungen → LLM. Sonst liest Klar die Titel selbst vor. Leere Quellen bleiben eine knappe Auskunft, ohne erfundene Meldungen.
 
-Eigene Feeds: Einstellungen, Feld **Nachrichten-Feeds** (`news_feeds`). Eine `http`- oder `https`-URL pro Sprache, zum Beispiel `de=https://…`. Leer heißt Tagesschau, BBC oder NHK. Ein Eintrag ersetzt nur den Feed dieser Sprache.
+Eigene Feeds: Einstellungen, Feld **Nachrichten-Feeds** (`news_feeds`). Eine `http`- oder `https`-URL pro Sprache, zum Beispiel `de=https://…`. Leer heißt Tagesschau, BBC oder NHK — aber nur wenn `news_briefing` an ist. Ein Eintrag ersetzt nur den Feed dieser Sprache.
 
 Feedreader: vorhandene Home-Assistant-Feeds kommen dazu, nichts extra einrichten.
 
@@ -164,10 +166,11 @@ Supervisor liest das Add-on-Repo von `main`. **Klar NLU (Staging)** erscheint im
 ```bash
 docker run --rm --network host \
   -v /pfad/zur/homeassistant/config:/config:ro \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.9.5
+  -v /pfad/zu/klar-data:/data \
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.11.3
 ```
 
-CalVer der Engine verwenden (`Cargo.toml` / GitHub-Release), kein altes `0.1.x`-Tag. Für einen Release Candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
+CalVer der Engine verwenden (`Cargo.toml` / GitHub-Release), kein altes `0.1.x`-Tag. Schreibbares `/data` mounten, damit das Overlay die Kalibrierung über Neustarts behält. Für einen Release Candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
 
 Integrations-URL: `http://127.0.0.1:10520`. Aus dem Quellcode: `docker build -t klar-nlu .` (Root-Dockerfile).
 

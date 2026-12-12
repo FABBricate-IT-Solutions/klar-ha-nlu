@@ -1,6 +1,6 @@
 use crate::parse::calendar::speak_calendar_need;
 use crate::parse::compound::expand_compounds;
-use crate::parse::normalize::{strip_fillers_for_areas, tokenize};
+use crate::parse::normalize::{strip_fillers_for_areas, tokenize_home};
 use crate::parse::numbers::fold_spoken_numbers;
 use crate::parse::respond::{speak_clarify, speak_unknown};
 use crate::parse::split::split_clauses;
@@ -9,8 +9,11 @@ use crate::types::{
     Evidence, Intent, IntentCandidate, IntentPlan, ParseDecision, ParseOutcome, ParseTrace, PolicyTraceDiscarded, PolicyTraceMatch,
     RejectReason, StageTrace,
 };
-use std::collections::BTreeSet;
 use std::time::Instant;
+
+#[path = "intent_dedup.rs"]
+mod intent_dedup;
+use intent_dedup::dedup_intents;
 
 use super::answer::MAX_ANSWER_WORDS;
 use super::binding::{build_analyses, MAX_CLAUSES};
@@ -30,14 +33,15 @@ pub(super) struct PipelineResult {
 }
 
 pub(super) fn run(context: ParseContext<'_>) -> PipelineResult {
-    let _bound = crate::lang::bind_catalog(context.catalog);
+    let _bound = crate::lang::bind_catalog(context.catalog.clone());
     if context.session.pending().is_none() {
         return decide(&context);
     }
     // 1. An answer to the open question. Read on the words as spoken, before any other route.
     let said = super::phrase::words(context.text);
-    let heard = fold_spoken_numbers(&tokenize(context.text));
+    let heard = fold_spoken_numbers(&tokenize_home(context.text, context.home));
     let tokens = expand_compounds(&strip_fillers_for_areas(&heard, &context.home.areas), context.home).tokens;
+    let _speech = prefer_speech(&context, &tokens);
     let readable =
         said.len() <= MAX_ANSWER_WORDS.max(MAX_REPLY_WORDS) && !context.text.chars().any(|c| c.is_control() && !c.is_whitespace());
     if let Some(draft) = readable.then(|| super::pending::answer(&context, &said, &tokens)).flatten() {
@@ -92,14 +96,23 @@ fn replaces_question(result: &PipelineResult, asking: bool) -> bool {
     }
 }
 
+/// Prefer the pack that matches the utterance when several are bound (R-21).
+fn prefer_speech(context: &ParseContext<'_>, tokens: &[String]) -> crate::lang::SpeechBind {
+    let detected = crate::lang::detect_speech_lang(tokens, &context.catalog.langs);
+    crate::lang::bind_speech(detected)
+}
+
 /// One utterance with no question open: routes, ranking and the safety decision.
 fn decide(context: &ParseContext<'_>) -> PipelineResult {
     let mut trace = ParseTrace::default();
     let started = Instant::now();
-    let raw_tokens = fold_spoken_numbers(&tokenize(context.text));
+    let raw_tokens = fold_spoken_numbers(&tokenize_home(context.text, context.home));
     let split = expand_compounds(&strip_fillers_for_areas(&raw_tokens, &context.home.areas), context.home);
+    let _speech = prefer_speech(context, &split.tokens);
     trace.tokens = split.tokens.iter().take(MAX_NORMALIZED_TOKENS).cloned().collect();
     trace.normalized = trace.tokens.join(" ");
+    super::explain_trace::record_spans(&mut trace, &split.tokens, context.home);
+    trace.trigger_word = super::explain_trace::trigger_word(&split.tokens, &context.catalog, context.home);
     record_stage(&mut trace, "normalize", started, format!("{} normalized tokens", split.tokens.len()));
     if split.tokens.len() > MAX_NORMALIZED_TOKENS {
         let draft = reject(RejectReason::InvalidInput, speak_unknown());
@@ -121,7 +134,7 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
     };
     let special = || {
         super::dutch::route(context, &raw_tokens, &split.tokens)
-            .or_else(|| super::windows::route(context, &split.tokens))
+            .or_else(|| super::sensor_query::route(context, &split.tokens))
             .or_else(|| route_special(context, &raw_tokens, &split))
     };
     let taught = || route_custom(context, &split.tokens);
@@ -156,7 +169,7 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
     record_stage(&mut trace, "ranking", started, format!("{} ranked candidates", ranking.candidates.len()));
     let clarify = ranking.clarification.clone();
     let mut intents = ranking.selected.as_ref().map_or_else(Vec::new, |candidate| candidate.plan.intents());
-    dedup_intents(&mut intents);
+    dedup_intents(&mut intents, context.home);
     let selected_plan = ranking.selected.as_ref().map(|candidate| candidate.plan.clone());
     let draft = if let Some((options, template)) = clarify {
         let prompt =
@@ -173,6 +186,7 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
             inherits_risk: false,
             response_briefing: false,
             competing: ranking.competing,
+            clock_answer: false,
             commit: SessionCommit { clarify: Some((options, template)), briefing: Some(false), ..SessionCommit::default() },
             policy_trace: None,
         }
@@ -223,7 +237,7 @@ pub(super) struct Probe {
 }
 
 pub(super) fn probe(context: &ParseContext<'_>, text: &str) -> Probe {
-    let mut nested = ParseContext::new(text, context.home, context.session, context.custom, context.settings, context.catalog)
+    let mut nested = ParseContext::new(text, context.home, context.session, context.custom, context.settings, context.catalog.clone())
         .with_policies(context.policies, context.speech_bank)
         .with_match_controls(context.match_controls);
     nested.probe = true;
@@ -253,7 +267,7 @@ impl PipelineResult {
         for intent in &self.commit.remember {
             session.remember(intent);
         }
-        if self.commit.remember.iter().any(|intent| super::household::invert_intent(intent).is_some()) {
+        if self.commit.remember.iter().any(super::undo::remembers_for_undo) {
             session.last_execute = self.commit.remember.clone();
         }
         if let Some(briefing) = self.commit.briefing {
@@ -298,11 +312,15 @@ fn finish(
     mut trace: ParseTrace,
 ) -> PipelineResult {
     let mut evidence = evidence;
-    let (mut draft, guarded) = super::mood::guard(context, draft);
+    let mood_started = Instant::now();
+    let (mut draft, guarded, discarded_clauses) = super::mood::guard(context, draft);
     if guarded {
         candidates = draft.output_candidate.clone().into_iter().collect();
-        record_stage(&mut trace, "mood_guard", Instant::now(), decision_name(&draft.decision).into());
     }
+    if !discarded_clauses.is_empty() {
+        trace.discarded_clauses = discarded_clauses;
+    }
+    record_stage(&mut trace, "mood_guard", mood_started, if guarded { decision_name(&draft.decision).into() } else { "unchanged".into() });
     if let Some(area) = context.session.preferred_area.as_deref().filter(|area| !area.is_empty()) {
         if !evidence.iter().any(|item| item.kind == "preferred_area") {
             evidence.push(Evidence {
@@ -347,7 +365,9 @@ fn finish(
         retrieval: None,
         policy_trace: draft.policy_trace.clone(),
         quiet_ack_eligible: false,
+        clock_answer: draft.clock_answer,
         refine_band: None,
+        teach: None,
     };
     let values: Vec<String> = outcome.evidence.iter().map(|item| item.value.clone()).collect();
     outcome.retrieval = retrieval::build(context, &outcome.decision, &values);
@@ -419,7 +439,9 @@ fn apply_resolved_lock_pair(ranking: &mut super::ranking::RankingResult, context
     });
     let clarifying_locks =
         ranking.clarification.as_ref().is_some_and(|(options, _)| options.iter().filter(|id| id.starts_with("lock.")).count() >= 2);
-    if !lock_only && !clarifying_locks {
+    // Named locks ("haustuer und garagentor") may leave ranking empty; still install the pair.
+    let install_pair = lock_only || clarifying_locks || (ranking.selected.is_none() && paired_lock_command(tokens));
+    if !install_pair {
         return;
     }
     let name = ranking
@@ -454,22 +476,8 @@ fn apply_resolved_lock_pair(ranking: &mut super::ranking::RankingResult, context
 
 fn paired_lock_command(tokens: &[String]) -> bool {
     let cat = crate::lang::catalog();
-    tokens.iter().any(|token| cat.is_conj(token)) && (cat.any(tokens, cat.lock_nouns()) || cat.any(tokens, cat.door_nouns()))
-}
-
-fn dedup_intents(intents: &mut Vec<Intent>) {
-    let mut seen = BTreeSet::new();
-    intents.retain(|intent| {
-        let entity_domain = intent.slot("entity_id").and_then(|entity_id| entity_id.split_once('.').map(|(domain, _)| domain));
-        let mut slots = intent
-            .slots
-            .iter()
-            .filter(|slot| slot.name != "domain" || entity_domain != Some(slot.value.as_str()))
-            .map(|slot| format!("{}={}", slot.name, slot.value))
-            .collect::<Vec<_>>();
-        slots.sort();
-        seen.insert(format!("{}|{}", intent.name, slots.join("|")))
-    });
+    tokens.iter().any(|token| cat.is_conj(token))
+        && (cat.any(tokens, cat.lock_nouns()) || cat.any(tokens, cat.door_nouns()) || cat.any(tokens, cat.lock_verbs()))
 }
 
 fn record_stage(trace: &mut ParseTrace, stage: &str, started: Instant, detail: String) {

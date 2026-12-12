@@ -1,20 +1,30 @@
+import {
+  LANGUAGE_TIERS,
+  POLICY_EFFECTS,
+  REFINE_BANDS as GENERATED_REFINE_BANDS,
+  type LanguageTier,
+  type Mode,
+  type PolicyEffect,
+  type RefineBand,
+  type RejectReason,
+  type UnitSystem,
+} from "./generated/contract";
+
+export type { LanguageTier, Mode, PolicyEffect, RefineBand, RejectReason, UnitSystem };
+export { LANGUAGE_TIERS, POLICY_EFFECTS };
+export const REFINE_BANDS: RefineBand[] = [...GENERATED_REFINE_BANDS];
+
 export type Locale = string;
 export type Tab = "home" | "conversations" | "rules" | "house" | "lab" | "settings";
 export type HouseView = "graph" | "entities" | "calibrate";
 export type RulesView = "routines" | "sentences" | "policies";
 export type Theme = "dark" | "light";
-export type SettingsView = "llm" | "voice" | "languages" | "engine" | "backup";
+export type SettingsView = "llm" | "voice" | "languages" | "engine" | "doctor" | "backup";
 export type Confidence = "high" | "medium" | "low";
-
-export type RefineBand = "status" | "command" | "prompt" | "reject";
-
-export const REFINE_BANDS: RefineBand[] = ["status", "command", "prompt", "reject"];
-
-export type LanguageTier = "stable" | "experimental";
 
 export type Settings = {
   personality: string;
-  mode: "full" | "context_only";
+  mode: Mode;
   languages: string[];
   /** Pack used when `languages` is empty and the request names no language. Empty means English. */
   default_language: string;
@@ -25,6 +35,10 @@ export type Settings = {
   confirm_risky_actions: boolean;
   semantic_adapters: boolean;
   nlu_rag: boolean;
+  /** Wikipedia/Wikidata for out-of-domain chat. Off by default. */
+  web_lookup?: boolean;
+  /** News briefing RSS fetches. Off by default. */
+  news_briefing?: boolean;
   refine_speech?: boolean;
   refine_bands?: RefineBand[];
   calendar_llm?: boolean;
@@ -32,8 +46,10 @@ export type Settings = {
   satellite_followup?: boolean;
   allow_llm_tools?: boolean;
   fallback_llm?: boolean;
+  /** IANA timezone from Home Assistant. Empty uses the process timezone, then UTC. */
+  time_zone?: string;
   extra_prompt?: string;
-  unit_system?: "metric" | "imperial";
+  unit_system?: UnitSystem;
   custom_voice?: string;
   custom_voice_name?: string;
   custom_voice_seed?: string;
@@ -92,18 +108,24 @@ export type IntentCandidate = {
   precedence: number;
   evidence: Evidence[];
 };
+export type ConsumedSpan = { start: number; end: number; text: string; kind: string };
+export type DiscardedClause = { text: string; reason: string };
 export type ParseTrace = {
   stages: { stage: string; duration_us: number; detail: string }[];
   discarded: { candidate_id: string; policy: string; score: number; reason: string }[];
   tokens?: string[];
   normalized?: string;
+  consumed_spans?: ConsumedSpan[];
+  remaining_tokens?: string[];
+  discarded_clauses?: DiscardedClause[];
+  trigger_word?: string | null;
 };
 
 export type ParseDecision =
   | { type: "execute" }
   | { type: "clarify"; prompt: string; options: string[] }
   | { type: "confirm"; prompt: string; candidate_id: string }
-  | { type: "reject"; reason: string }
+  | { type: "reject"; reason: RejectReason | string }
   | { type: "chat" }
   | { type: "error"; code: string; message: string };
 
@@ -116,6 +138,8 @@ export type ParseResult = {
   plan?: IntentPlan;
   selected_candidate_id?: string;
   briefing: boolean;
+  /** Present on a news briefing that named a topic; omitted otherwise. */
+  news_topic?: string | null;
   confidence: number;
   margin: number;
   candidates: IntentCandidate[];
@@ -150,7 +174,6 @@ export type PolicyTrace = {
   discarded?: PolicyTraceDiscarded[];
 };
 
-export type PolicyEffect = "confirm" | "block" | "allow" | "prefer_entity" | "prefer_area" | "reply" | "script" | "template" | "llm";
 export type PolicyMatch = {
   intent?: string;
   domain?: string;
@@ -202,7 +225,35 @@ export type TrainerContext = {
 
 export type TrainerIssue = { path: string; message: string };
 export type TrainerDryRun = { text: string; decision: string; seed?: string | null; house?: string | null; compiled_risky: boolean };
-export type TrainerValidateOut = { ok: boolean; errors: TrainerIssue[]; warnings: TrainerIssue[]; dry_run: TrainerDryRun[] };
+export type RegressionChangedCase = { id: string; text: string; before: string; after: string };
+export type RegressionImpact = { total: number; changed: number; cases?: RegressionChangedCase[] };
+export type TrainerValidateOut = {
+  ok: boolean;
+  errors: TrainerIssue[];
+  warnings: TrainerIssue[];
+  dry_run: TrainerDryRun[];
+  regression?: RegressionImpact;
+};
+export type WrongCaseDryRunRow = {
+  id: string;
+  text: string;
+  fingerprint: string;
+  matches_intended: boolean;
+};
+export type WrongCaseDryRun = {
+  total: number;
+  passed: number;
+  failed: number;
+  cases?: WrongCaseDryRunRow[];
+};
+export type WrongCaseUpdateDialog = {
+  engine_version: string;
+  baseline_version?: string | null;
+  is_update: boolean;
+  total: number;
+  changed: number;
+  cases?: RegressionChangedCase[];
+};
 export type TrainerProposal = {
   layer?: string;
   language?: string;
@@ -218,6 +269,8 @@ export type LlmPublic = {
   model?: string;
   enable_thinking?: boolean;
   provider?: string;
+  /** `"env"` when `KLAR_LLM_*` won on boot; `"file"` when saved from the UI. */
+  source?: string;
 };
 export type LlmModels = { models: string[] };
 export type RefineOutcome = { type: string; text: string; accepted: boolean };
@@ -236,7 +289,13 @@ export type TrainerChatEvent =
   | { type: "consent"; call_id: string; tool: string; summary: string; validate: TrainerValidateOut }
   | { type: "session"; yolo: boolean; allowed: string[] }
   | { type: "tool_call"; id: string; name: string; arguments: string }
-  | { type: "tool"; tool: string; text?: string };
+  | {
+      type: "tool";
+      tool: string;
+      text?: string | null;
+      intent?: string | null;
+      slots?: Record<string, string> | null;
+    };
 
 export type ConversationTurn = {
   conversation_id: string;
@@ -244,6 +303,7 @@ export type ConversationTurn = {
   text?: string | null;
   tokens?: string[];
   decision: string;
+  reject_reason?: string | null;
   speech: string;
   confidence: number;
   briefing: boolean;
@@ -296,6 +356,37 @@ export type Dashboard = {
     recent: BundleEntry[];
   };
   llm?: LlmWindow;
+  results?: ResultWindow;
+};
+
+export type RejectionCount = {
+  reason: string;
+  count: number;
+};
+
+export type MatcherHitRate = {
+  id: string;
+  hits: number;
+  attempts: number;
+  rate: number;
+};
+
+export type DecisionMixCounts = {
+  execute: number;
+  confirm: number;
+  clarify: number;
+  reject: number;
+  chat: number;
+  error: number;
+};
+
+export type ResultWindow = {
+  total: number;
+  window_ms: number;
+  decision_mix: DecisionMixCounts;
+  top_rejections: RejectionCount[];
+  repeats_within_30s: number;
+  matcher_hit_rates: MatcherHitRate[];
 };
 
 export type LlmWindow = {

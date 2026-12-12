@@ -27,6 +27,8 @@ export const storedSettings: Settings = {
   confirm_risky_actions: true,
   semantic_adapters: false,
   nlu_rag: false,
+  web_lookup: false,
+  news_briefing: false,
   refine_speech: true,
   refine_bands: ["status", "command"],
   calendar_llm: false,
@@ -34,6 +36,7 @@ export const storedSettings: Settings = {
   satellite_followup: false,
   allow_llm_tools: false,
   fallback_llm: true,
+  time_zone: "Europe/Berlin",
   extra_prompt: "Sprich kurz.",
   unit_system: "metric",
   custom_voice: "",
@@ -94,10 +97,10 @@ export const storedDashboard: Dashboard = {
 };
 
 export const languagePacks: LanguagePack[] = [
-  { code: "de", native_name: "Deutsch", script: "Latn", variants: [], tier: "stable", offered: true },
-  { code: "en", native_name: "English", script: "Latn", variants: [], tier: "stable", offered: true },
-  { code: "en-GB", native_name: "English (UK)", script: "Latn", variants: [], tier: "stable", offered: true },
-  { code: "fr", native_name: "Français", script: "Latn", variants: [], tier: "experimental", offered: false },
+  { code: "de", native_name: "Deutsch", script: "Latn", variants: [], tier: "reference", offered: true },
+  { code: "en", native_name: "English", script: "Latn", variants: [], tier: "reference", offered: true },
+  { code: "en-GB", native_name: "English (UK)", script: "Latn", variants: [], tier: "reference", offered: true },
+  { code: "fr", native_name: "Français", script: "Latn", variants: [], tier: "beta", offered: true },
 ];
 
 export const matchCatalog: MatchCatalog = {

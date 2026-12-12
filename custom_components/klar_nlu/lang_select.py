@@ -5,7 +5,7 @@ from __future__ import annotations
 from .const import LANGUAGE_ALL, LANGUAGE_SYSTEM, LANGUAGE_VARIANTS, SUPPORTED_LANGUAGES
 from .languages import EXPERIMENTAL_LANGUAGES, LANGUAGE_NAMES
 
-_EXPERIMENTAL = frozenset(EXPERIMENTAL_LANGUAGES)
+_EXPERIMENTAL: frozenset[str] = frozenset(EXPERIMENTAL_LANGUAGES)
 
 
 def _allowed(enabled: list[str] | None) -> list[str]:
@@ -124,7 +124,7 @@ def advertised_languages(
     experimental: bool = False,
     selected: list[str] | None = None,
 ) -> list[str]:
-    """Voice-assistants dropdown: stable packs, plus kept or unlocked experimental."""
+    """Voice-assistants dropdown: reference and beta packs, plus kept or unlocked experimental."""
     return advertise(offered_packs(experimental=experimental, selected=selected))
 
 

@@ -1,19 +1,20 @@
 import { FlaskConicalIcon, HomeIcon, HouseIcon, MenuIcon, MessageSquareIcon, SettingsIcon, ShieldIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "./api";
 import { Drawer } from "./components/common";
 import { KlarBrand } from "./components/KlarBrand";
 import { TrainerDock, TrainerToggle } from "./components/TrainerDock";
 import { TEACH_HEARD_KEY } from "./components/TeachFromMiss";
-import { assistParseLanguage, chromeLocale, dictionaries, isRtl } from "./i18n";
+import { RegressionUpdateDialog } from "./components/RegressionUpdateDialog";
+import { assistParseLanguage, chromeLocale, dictionaries, ensureLocale, isRtl, type Messages } from "./i18n";
+import { mergeJournalTurn } from "./lib/journalLive";
 import { ConversationsPage } from "./pages/ConversationsPage";
 import { DashboardPage } from "./pages/Dashboard";
 import { HousePage } from "./pages/HousePage";
 import { ParsePage } from "./pages/ParsePage";
 import { RulesPage } from "./pages/RulesPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { Wizard } from "./pages/Wizard";
 import { defaultSettings, defaultUi } from "./appDefaults";
 import { applyRoute, asHouseView, asRulesView, asSettingsView, asTab, hrefFor, parseHash } from "./routes";
 import type { ConversationTurn, Dashboard, Settings, Tab, Theme, UiState } from "./types";
@@ -23,6 +24,12 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "cn";
+
+/** Wizard + its locale packs stay out of the first paint (U-20). */
+const Wizard = lazy(async () => {
+  const mod = await import("./pages/Wizard");
+  return { default: mod.Wizard };
+});
 
 const tabIcons: Record<Tab, typeof HomeIcon> = {
   home: HomeIcon,
@@ -66,6 +73,7 @@ export function App() {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [journal, setJournal] = useState<ConversationTurn[] | null>(null);
+  const [journalLive, setJournalLive] = useState(false);
   const [confirmApply, setConfirmApply] = useState(false);
   const [replayText, setReplayText] = useState("");
   const [error, setError] = useState("");
@@ -78,9 +86,20 @@ export function App() {
   const [booted, setBooted] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [trainerOpen, setTrainerOpen] = useState(false);
+  const [buildId, setBuildId] = useState("");
   const locale = chromeLocale(ui.locale);
-  const t = dictionaries[locale] || dictionaries.en;
+  const [t, setT] = useState<Messages>(() => dictionaries[locale] || dictionaries.en);
   const theme = ui.theme || "dark";
+
+  useEffect(() => {
+    let live = true;
+    void ensureLocale(locale).then((messages) => {
+      if (live) setT(messages);
+    });
+    return () => {
+      live = false;
+    };
+  }, [locale]);
 
   const applyUi = useCallback((nextUi: UiState, keepRoute = true) => {
     const route = keepRoute ? parseHash(window.location.hash) : null;
@@ -139,6 +158,10 @@ export function App() {
   useEffect(() => {
     (async () => {
       await refresh();
+      api.health().then((health) => {
+        const sha = (health.sha || "dev").slice(0, 7);
+        setBuildId(`${health.version} · ${sha}`);
+      }).catch(() => undefined);
       if (uiLoaded.current) {
         api.conversations().then(setJournal).catch(() => undefined);
       } else {
@@ -149,15 +172,24 @@ export function App() {
     })();
   }, [refresh]);
 
-  // Home and journal used to freeze after the first load (U-29).
+  // Home refreshes on a timer; journal turns arrive live over SSE (6.7 / U-29).
   useEffect(() => {
     if (!booted) return;
     const tick = () => {
       api.dashboard().then(setDashboard).catch(() => undefined);
-      api.conversations().then(setJournal).catch(() => undefined);
     };
     const timer = window.setInterval(tick, 15_000);
-    return () => window.clearInterval(timer);
+    const ctrl = new AbortController();
+    api.journalLive((event) => {
+      setJournalLive(true);
+      setJournal((prev) => mergeJournalTurn(Array.isArray(prev) ? prev : [], event.turn));
+    }, ctrl.signal).catch(() => {
+      setJournalLive(false);
+    });
+    return () => {
+      window.clearInterval(timer);
+      ctrl.abort();
+    };
   }, [booted]);
 
   useEffect(() => {
@@ -366,6 +398,7 @@ export function App() {
           </div>
           <div className="topbar-end">
             <div className="status">
+              {buildId ? <Badge variant="outline" title="Build">{buildId}</Badge> : null}
               <Badge variant={dashboard?.counts.leftover ? "default" : "outline"}>{dashboard?.counts.leftover ?? 0} {t.open}</Badge>
               <Badge variant={settings.nlu_rag ? "default" : "outline"}>{settings.nlu_rag ? t.ragModeShort : t.chatMode}</Badge>
             </div>
@@ -388,10 +421,20 @@ export function App() {
             canApply={applyCandidates.length > 0}
             onTeach={teach}
             lastTurn={Array.isArray(journal) ? journal.at(-1) ?? null : undefined}
+            journalTurns={Array.isArray(journal) ? journal : undefined}
             parseLanguage={assistParseLanguage(settings.languages, locale)}
           />
         )}
-        {ui.tab === "conversations" && <ConversationsPage t={t} locale={locale} onReplay={replay} onTeach={teach} />}
+        {ui.tab === "conversations" && (
+          <ConversationsPage
+            t={t}
+            locale={locale}
+            turns={journal}
+            live={journalLive}
+            onReplay={replay}
+            onTeach={teach}
+          />
+        )}
         {ui.tab === "rules" && (
           <RulesPage
             t={t}
@@ -449,24 +492,26 @@ export function App() {
       </div>
 
       {booted && loaded.settings && loaded.ui && loaded.dashboard && !ui.wizard_done && (
-        <Wizard
-          open
-          locale={locale}
-          onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
-          theme={theme}
-          onTheme={(next) => {
-            writeStoredTheme(next);
-            setUi((prev) => ({ ...prev, theme: next }));
-          }}
-          leftover={dashboard?.counts.leftover ?? 0}
-          entityIds={dashboard?.assignment.map((row) => row.entity_id)}
-          chrome={t}
-          settings={settings}
-          onSettings={setSettings}
-          onDone={finishWizard}
-          onClose={() => setUi((prev) => ({ ...prev, wizard_done: true }))}
-          notice={wizardNotice}
-        />
+        <Suspense fallback={null}>
+          <Wizard
+            open
+            locale={locale}
+            onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
+            theme={theme}
+            onTheme={(next) => {
+              writeStoredTheme(next);
+              setUi((prev) => ({ ...prev, theme: next }));
+            }}
+            leftover={dashboard?.counts.leftover ?? 0}
+            entityIds={dashboard?.assignment.map((row) => row.entity_id)}
+            chrome={t}
+            settings={settings}
+            onSettings={setSettings}
+            onDone={finishWizard}
+            onClose={() => setUi((prev) => ({ ...prev, wizard_done: true }))}
+            notice={wizardNotice}
+          />
+        </Suspense>
       )}
 
       {confirmApply && (
@@ -488,6 +533,7 @@ export function App() {
         language={locale}
       />
     ) : null}
+    <RegressionUpdateDialog active={booted} t={t} />
     <Toaster theme={theme} position="top-center" closeButton />
     </TooltipProvider>
   );

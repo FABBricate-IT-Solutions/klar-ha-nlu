@@ -1,4 +1,5 @@
 pub(crate) mod assignment;
+pub(crate) mod change_history;
 pub(crate) mod classify;
 pub mod entrance;
 pub mod expose;
@@ -19,7 +20,8 @@ pub mod store;
 #[cfg(test)]
 pub(crate) mod test_dir;
 
-pub use load::{load_merged, registry_stamp, LoadedHome};
+pub use labels::rebuild_label_index;
+pub use load::{demo_home_enabled, has_persisted_snapshot, load_merged, registry_stamp, LoadedHome};
 pub use overlay_store::{OverlayRead, OverlayStore};
 pub use registry::{load_home, load_home_config};
 pub use sample::default_home;

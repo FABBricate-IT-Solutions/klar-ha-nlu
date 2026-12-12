@@ -10,6 +10,7 @@ mod draft;
 mod dutch;
 mod evidence;
 mod except;
+mod explain_trace;
 mod heard;
 mod household;
 mod mood;
@@ -24,12 +25,15 @@ mod reminder;
 mod retrieval;
 mod risk;
 pub mod semantic;
+mod sensor_query;
 mod speech;
+pub(crate) mod undo;
 mod unmet;
 mod validation;
 mod weather_lex;
 mod weather_words;
-mod windows;
+
+pub use undo::UndoPrior;
 
 use crate::session::Session;
 use crate::types::{

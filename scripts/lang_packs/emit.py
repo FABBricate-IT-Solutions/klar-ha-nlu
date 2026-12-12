@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from lang_packs.emit_assist import write_assist_embed
+from lang_packs.emit_generated_data import write_generated_data
 from lang_packs.emit_news import news_rs
 from lang_packs.emit_pack import pack_rs, speech_rs
 from lang_packs.emit_rust import PY_BANNER, RUST_BANNER, rust_str, unique_verbs
-from lang_packs.tiers import STABLE, tier_of
+from lang_packs.fold import fold_latin
+from lang_packs.tiers import BETA, REFERENCE, tier_of
 from lang_packs.mood import mood_rs
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,13 +32,31 @@ def pack_dir(lang: dict) -> Path:
 def write_pack(lang: dict) -> None:
     dest = pack_dir(lang)
     (dest / "mod.rs").write_text(
-        f"{RUST_BANNER}mod mood;\nmod news;\nmod pack;\nmod speech;\nmod verbs;\n\npub use pack::PACK;\n", encoding="utf-8"
+        f"{RUST_BANNER}// Phrase fixes: packs/assist/{lang['code']}.yaml (package 6.9).\n"
+        f"mod mood;\nmod news;\nmod numbers;\nmod pack;\nmod speech;\nmod verbs;\n\npub use pack::PACK;\n",
+        encoding="utf-8",
     )
     (dest / "verbs.rs").write_text(verbs_rs(lang), encoding="utf-8")
     (dest / "mood.rs").write_text(mood_rs(lang), encoding="utf-8")
     (dest / "news.rs").write_text(news_rs(lang), encoding="utf-8")
+    (dest / "numbers.rs").write_text(numbers_rs(lang), encoding="utf-8")
     write_speech(lang)
     (dest / "pack.rs").write_text(pack_rs(lang), encoding="utf-8")
+    # Data form of the generated pack (inspect/diff here; correct in packs/assist/).
+    write_generated_data(lang)
+
+
+def numbers_rs(lang: dict) -> str:
+    rows = ",\n".join(
+        f"    ({rust_str(folded)}, {num})"
+        for word, num in lang["maps"]["numbers"]
+        if (folded := fold_latin(word))
+    )
+    return f"""{RUST_BANNER}/// Reference number table 0..=100 (and hundred stems) for package 4.2 round-trips.
+pub(super) const NUMBERS: &[(&str, i32)] = &[
+{rows},
+];
+"""
 
 
 def write_speech(lang: dict) -> None:
@@ -83,7 +104,7 @@ pub struct LangMeta {{
     pub variants: &'static [&'static str],
     /// A regional pack inherits from this pack and only adds or replaces regional words.
     pub parent: Option<&'static str>,
-    /// Stable locales pass their minimal pairs; experimental ones need the switch for a new selection.
+    /// Reference and Beta are always offered; experimental ones need the switch for a new selection.
     pub tier: Tier,
 }}
 
@@ -108,8 +129,26 @@ fn row(code: &str) -> Option<&'static LangRow> {{
     map.get(code).map(|&i| &LANGS[i])
 }}
 
+/// Resolve a pack code or an advertised variant tag (zh, zh-Hans, no, nn, …).
+fn row_for_tag(tag: &str) -> Option<&'static LangRow> {{
+    if let Some(row) = row(tag) {{
+        return Some(row);
+    }}
+    static VARIANTS: OnceLock<HashMap<&'static str, usize>> = OnceLock::new();
+    let map = VARIANTS.get_or_init(|| {{
+        let mut map = HashMap::new();
+        for (index, row) in LANGS.iter().enumerate() {{
+            for variant in row.meta.variants {{
+                map.entry(*variant).or_insert(index);
+            }}
+        }}
+        map
+    }});
+    map.get(tag).map(|&index| &LANGS[index])
+}}
+
 pub fn lookup(code: &str) -> Option<LangId> {{
-    row(code).map(|item| item.id)
+    row_for_tag(code).map(|item| item.id)
 }}
 
 pub fn pack(id: LangId) -> &'static LanguagePack {{
@@ -121,7 +160,7 @@ pub fn meta(id: LangId) -> Option<&'static LangMeta> {{
 }}
 
 pub fn parent(id: LangId) -> Option<LangId> {{
-    meta(id).and_then(|meta| meta.parent).and_then(lookup)
+    meta(id).and_then(|meta| meta.parent).and_then(|code| row(code).map(|item| item.id))
 }}
 
 pub fn languages() -> &'static [LangMeta] {{
@@ -151,8 +190,11 @@ LANGUAGE_NAMES = {{
 
 # Offered for a new selection only with the engine setting `experimental_languages`.
 # A locale that is configured already keeps working.
-EXPERIMENTAL_LANGUAGES = {tuple(code for code in codes if code not in STABLE)!r}
+REFERENCE_LANGUAGES = {tuple(code for code in codes if code in REFERENCE)!r}
+BETA_LANGUAGES = {tuple(code for code in codes if code in BETA)!r}
+EXPERIMENTAL_LANGUAGES = {tuple(code for code in codes if code not in REFERENCE and code not in BETA)!r}
 ''',
         encoding="utf-8",
     )
+    write_assist_embed(langs)
 

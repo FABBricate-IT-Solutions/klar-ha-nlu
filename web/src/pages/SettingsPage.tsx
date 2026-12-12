@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { api, download, setToken, type LanguagePack } from "../api";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { api, download, getToken, setToken, type LanguagePack } from "../api";
 import { Guide } from "../components/Guide";
 import { LlmSettingsCard } from "../components/LlmSettingsCard";
 import { SettingsBackupCard } from "../components/SettingsBackupCard";
@@ -9,6 +9,7 @@ import {
   SettingsLanguagesSection,
   SettingsVoiceSection,
 } from "../components/SettingsSections";
+import { doctorCopy } from "../doctorCopy";
 import { type Messages } from "../i18n";
 import { sameJson, syncDraftWhenClean } from "../lib/resourceStore";
 import { toastSaved, toastSaveFailed } from "../saveToast";
@@ -26,12 +27,22 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
+const DoctorCard = lazy(async () => {
+  const mod = await import("../components/DoctorCard");
+  return { default: mod.DoctorCard };
+});
+
+const ChangeHistoryCard = lazy(async () => {
+  const mod = await import("../components/ChangeHistoryCard");
+  return { default: mod.ChangeHistoryCard };
+});
+
 function readTheme(theme?: Theme): Theme {
   if (theme === "light" || theme === "dark") return theme;
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-function settingsLabel(t: Messages, view: SettingsView): string {
+function settingsLabel(t: Messages, locale: string, view: SettingsView): string {
   switch (view) {
     case "llm":
       return t.settingsNavLlm;
@@ -41,6 +52,8 @@ function settingsLabel(t: Messages, view: SettingsView): string {
       return t.settingsNavLanguages;
     case "engine":
       return t.settingsNavEngine;
+    case "doctor":
+      return doctorCopy(locale).nav;
     case "backup":
       return t.settingsNavBackup;
     default: {
@@ -50,7 +63,7 @@ function settingsLabel(t: Messages, view: SettingsView): string {
   }
 }
 
-function settingsHint(t: Messages, view: SettingsView): string {
+function settingsHint(t: Messages, locale: string, view: SettingsView): string {
   switch (view) {
     case "llm":
       return t.llmHint;
@@ -60,6 +73,8 @@ function settingsHint(t: Messages, view: SettingsView): string {
       return t.assistLanguagesHint;
     case "engine":
       return t.missHint;
+    case "doctor":
+      return doctorCopy(locale).hint;
     case "backup":
       return t.journalHint;
     default: {
@@ -104,7 +119,7 @@ export function SettingsPage({
 }) {
   const [bundle, setBundle] = useState<BundleList | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [token, setTokenValue] = useState(localStorage.getItem("klar_token") || "");
+  const [token, setTokenValue] = useState(getToken());
   const [picked, setPicked] = useState<Theme>(() => readTheme(theme));
   const [packs, setPacks] = useState<LanguagePack[]>([]);
   const [llmEpoch, setLlmEpoch] = useState(0);
@@ -192,7 +207,10 @@ export function SettingsPage({
           <Button variant="ghost" type="button" onClick={() => onReplayWizard?.()}>
             {t.setupReplay}
           </Button>
-          <Button type="button" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
+          {/* LLM has its own Save; Doctor is read-only (U-24 / 6.6). */}
+          {view === "llm" || view === "doctor" ? null : (
+            <Button type="button" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
+          )}
         </div>
       </section>
       {showDirty ? (
@@ -210,11 +228,11 @@ export function SettingsPage({
             aria-current={view === item ? "page" : undefined}
             onClick={() => onSettingsView(item)}
           >
-            {settingsLabel(t, item)}
+            {settingsLabel(t, locale, item)}
           </button>
         ))}
       </nav>
-      <Guide title={t.settingsGuide} steps={[{ id: view, label: settingsLabel(t, view), hint: settingsHint(t, view) }]} />
+      <Guide title={t.settingsGuide} steps={[{ id: view, label: settingsLabel(t, locale, view), hint: settingsHint(t, locale, view) }]} />
       <p className="caption" style={{ marginTop: -8 }}>{t.haGlueHint}</p>
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} /> : null}
       {view === "voice" && loaded ? (
@@ -231,17 +249,35 @@ export function SettingsPage({
         />
       ) : null}
       {view === "engine" ? (
-        <SettingsEngineSection
-          t={t}
-          settings={shown}
-          loaded={loaded}
-          onSettings={editDraft}
-          token={token}
-          onToken={setTokenValue}
-          onApplyToken={applyToken}
-          theme={picked}
-          onTheme={setTheme}
-        />
+        <>
+          <SettingsEngineSection
+            t={t}
+            settings={shown}
+            loaded={loaded}
+            onSettings={editDraft}
+            token={token}
+            onToken={setTokenValue}
+            onApplyToken={applyToken}
+            theme={picked}
+            onTheme={setTheme}
+          />
+          {loaded ? (
+            <Suspense fallback={null}>
+              <ChangeHistoryCard
+                t={t}
+                kind="settings"
+                onRestored={() => {
+                  api.settings().then(onSettings).catch(() => undefined);
+                }}
+              />
+            </Suspense>
+          ) : null}
+        </>
+      ) : null}
+      {view === "doctor" ? (
+        <Suspense fallback={null}>
+          <DoctorCard t={t} locale={locale} />
+        </Suspense>
       ) : null}
       {view === "backup" ? (
         <div className="flex min-w-0 flex-col gap-4">

@@ -2,7 +2,7 @@
 
 [Deutsch](languages.md) · [English](en/languages.md)
 
-Jede kompilierte Assist-Locale nutzt denselben `LanguagePack`-Weg. Deutsch und Englisch sind handgeschriebene Referenzpacks; die übrigen Packs sind generiert. Eine Locale ist **stabil** oder **experimentell** (siehe [Stufen](#stufen)); `GET /api/v2/languages` listet die Locales, die gewählt werden können, jeweils mit ihrer Stufe.
+Jede kompilierte Assist-Locale nutzt denselben `LanguagePack`-Weg. Deutsch und Englisch sind handgeschriebene Referenzpacks; die übrigen Packs sind generiert. Eine Locale ist **Referenz**, **Beta** oder **experimentell** (siehe [Stufen](#stufen)); `GET /api/v2/languages` listet die Locales, die gewählt werden können, jeweils mit ihrer Stufe.
 
 ## Unterstützte Locales
 
@@ -49,7 +49,7 @@ Jede kompilierte Assist-Locale nutzt denselben `LanguagePack`-Weg. Deutsch und E
 
 **Nicht mitgeliefert:** Russisch (`ru`, `ru-RU`) — kein Pack, kein Registry-Eintrag, `pin_language("ru")` bleibt unbekannt.
 
-YAML unter `packs/` bleibt für User-Overlays und `klar lang import-hassil`, nicht für Assist-Abdeckung. Packs werden nicht still zu einem Riesen-Default-Catalog gemerged.
+YAML unter `packs/` hält User-Overlays (`klar lang import-hassil`), **Assist-Phrase-Korrekturen** (`packs/assist/{code}.yaml`, eine Datei je Locale — [Phrase in drei Schritten](fix-phrase.md)) und den generierten Pack-Daten-Spiegel (`packs/generated/{code}.yaml`). Packs werden nicht still zu einem Riesen-Default-Catalog gemerged.
 
 HassIL ins Overlay importieren (nicht in einen gemergten Default-Catalog):
 
@@ -59,7 +59,9 @@ klar lang import-hassil --from pfad/zu/hassil --into /data --language de --dry-r
 
 ## Aufbau
 
-- `src/lang/packs/{code}/` — `verbs.rs`, `speech.rs`, `pack.rs` (de/en hand-written reference; others generated)
+- `packs/generated/{code}.yaml` — generiertes Pack als Daten (lesen/diffen; nicht von Hand ändern)
+- `packs/assist/{code}.yaml` — Phrase-Korrekturen (eine Datei; [fix-phrase](fix-phrase.md); `klar lang new-case`)
+- `src/lang/packs/{code}/` — kompilierte Tabellen (de/en handgeschrieben; andere generiert — nicht von Hand ändern)
 - `src/lang/registry.rs` — kompilierte Ids, `from_code`, `pack()`, `GET /api/v2/languages`
 - `scripts/lang_packs/` — Generator (HassIL-Harvest nur Bootstrap). `generate.py` nicht im Pre-Commit ausführen.
 
@@ -67,22 +69,26 @@ Ein generiertes Pack darf in die Binary, wenn diese Felder stehen und die Repres
 
 ## Stufen
 
-Eine Stufe sagt, wie weit eine Locale getestet ist. Sie entfernt kein Pack.
+Eine Stufe sagt, wie weit eine Locale geprüft ist. Sie nimmt kein Pack weg. Veröffentlichte Tabelle (`scripts/lang_packs/tiers.py`, `GET /api/v2/languages`):
 
-- **stabil**: Die Locale besteht ihre An/Aus-Minimalpaare. Jeder „An“-Satz schaltet ein, jeder „Aus“-Satz schaltet aus, und weder eine Frage noch ein verneinter Befehl schaltet etwas. Ein regionales Pack muss auch die Paare seines Elternpacks richtig beantworten.
-- **experimentell**: alles andere. Heute ist das jedes generierte Pack, das für sich allein steht: Keines kennt bisher Verneinungswörter, also wird „schalte das Licht nicht ein“ dort als Befehl ausgeführt. Die regionalen Packs von Deutsch und Englisch (`de-AT`, `de-CH`, `en-GB`) erben von einem stabilen Elternpack und sind stabil; `pt-BR` erbt von `pt` und ist mit ihm experimentell.
+| Stufe | Codes | Gate |
+|-------|-------|------|
+| **Referenz** | jede kompilierte Locale (alle 67) | Volle An/Aus/Negation-Minimalpaare: jedes Grundkommando wirkt richtig herum; eine Frage oder ein verneinter Befehl schaltet nichts |
+| **Beta** | heute keine | Keine falsche Aktion + Gold-Sätze (`tests/datasets/gold/`) |
+| **Experimentell** | heute keine; eine neue Locale beginnt hier | Hinter `experimental_languages` |
 
-`tests/language_tiers.rs` entscheidet. Die Paare stammen aus dem Generator-Lexikon der jeweiligen Locale (`tests/datasets/minimal_pairs/pairs.yaml`, geschrieben von `scripts/lang_packs/pairs.py`), und der Test schlägt fehl, wenn `STABLE` in `scripts/lang_packs/tiers.py` etwas anderes sagt als die Paare. Um eine Locale stabil zu machen, bekommt ihr Pack, was ihm fehlt (zum Beispiel die Verneinungswörter in `scripts/lang_packs/mood.py`), bis der Test verlangt, sie in `STABLE` einzutragen.
+`tests/language_tiers.rs` und `tests/language_gold.rs` entscheiden. Jede ausgelieferte Locale bringt außerdem von Hand geschriebene natürliche Sätze mit (`tests/datasets/gold/{code}.yaml`, mindestens zehn je Locale, jeweils mit einem kleinen Zuhause in dieser Sprache). Kein Satz darf die falsche Aktionsfamilie treffen (ein Listen-Eintrag schaltet nie ein Gerät, ein Schaltbefehl ändert nie eine Liste, ein Chat- oder Bestätigungssatz führt nie aus); jeder Satz ohne `soft:` muss außerdem genau treffen. `de-AT`, `de-CH` und `en-GB` erben die Dateien `de` und `en`; jede andere Locale, auch `pt-BR`, `zh-TW` und `zh-HK`, hat eine eigene. Mit `soft:` markierte Sätze sind bekannte Lücken und bleiben als Proben stehen (siehe `tests/datasets/gold/README.md`). Jede ausgelieferte Locale führt ihre eigenen Verneinungswörter (die generierten Packs in `scripts/lang_packs/mood.py`), ein verneinter Befehl wird also in jeder Sprache abgelehnt. Jede ausgelieferte Locale wird immer angeboten; der Schalter unten gilt nur für eine später hinzugefügte Locale, die Referenz noch nicht erreicht hat. Beworbene Tags (`zh`, `zh-Hans`, `no`, `nn`, …) laufen über die Varianten-Tabelle und lassen sich pinnen. In einem zweisprachigen Haus folgt die Antwortsprache der erkannten Äußerung, nicht dem alphabetisch ersten Pack.
 
 Die Engine-Einstellung `experimental_languages` (standardmäßig aus) ist der Schalter:
 
-- Eine schon konfigurierte Locale (`languages`, `default_language`) funktioniert weiter und bleibt gelistet, egal in welcher Stufe. Ein Update ändert nie die Sprache eines Haushalts.
+- Eine Locale, die schon konfiguriert ist (`languages`, `default_language`), bleibt nutzbar und gelistet, egal welche Stufe. Ein Update nimmt einem Haus keine Sprache weg.
 - Ein Request, der eine Sprache pinnt (`language` bei `POST /api/v2/parse`, die Sprache der Assist-Pipeline), wird in dieser Sprache beantwortet, egal in welcher Stufe.
-- Ist der Schalter aus, wird eine experimentelle Locale nicht zur Neuauswahl gelistet, und ein Speichern der Einstellungen, das eine hinzufügt, wird abgelehnt (`422`).
+- Mit ausgeschaltetem Schalter wird eine experimentelle Locale (heute liefert keine aus) nicht zur Neuauswahl gelistet und ein Settings-Save, der eine hinzufügt, mit `422` abgelehnt. Referenz und Beta sind immer angeboten.
+
 
 ## Catalog-Modell
 
-`Catalog` merge't die **gepinnten** Packs pro Request. Assist und `POST /api/v2/parse` sollen `language` senden. Leeres `Settings.languages` heißt: jede kompilierte Locale darf gepinnt werden — nicht „de+en mergen“. Ein Request ohne Sprache bindet dann das Standardpack (`Settings.default_language`, Englisch, wenn nichts gesetzt ist), nie einen leeren Catalog. Alle Lexika in einen Catalog zu mergen kollidiert Tokens (z. B. deutsches `an`) und wird abgelehnt.
+`Catalog` merge't die **gepinnten** Packs pro Request. Assist und `POST /api/v2/parse` sollen `language` senden. Leeres `Settings.languages` heißt: jede kompilierte Locale darf gepinnt werden — nicht „de+en mergen“. Ein Request ohne Sprache bindet dann das Standardpack (`Settings.default_language`, Englisch, wenn nichts gesetzt ist), nie einen leeren Catalog. Alle kompilierten Locales auf einmal zu binden kollidiert Tokens (z. B. deutsches `an`); die Engine liefert in dem Fall einen leeren Catalog statt eines Riesen-Merges. Eine neue experimentelle Locale bei ausgeschaltetem Schalter wird mit `422` abgelehnt.
 
 Eine kurze explizite Liste wie `["de", "en"]` merge't diese Packs weiter für ungepinnten Parse. Das ist eine Nutzerwahl, keine Support-Kaste.
 
@@ -98,11 +104,11 @@ Ein regionales Pack hat keine eigenen Sätze. `tests/regional_overlays.rs`, die 
 
 ## Pack anlegen
 
-1. Kompaktes Lexikon in `scripts/lang_packs/` (kein Stub, keine englischen Lückenfüller).
-2. `python3 scripts/lang_packs/generate.py`
-3. Rust wie Handcode reviewen: `rustfmt`, gefaltete eindeutige Tokens, keine Kommentar-Narration.
-4. Dateien unter 500 Zeilen. Keine `match LangId`-Arme in `src/parse/`.
-5. Bestehende Suiten müssen grün bleiben; derselbe Assist/Parity-Smoke für die neue Locale.
+1. Kompaktes Lexikon in `scripts/lang_packs/`. Zielsprachige Wörter bevorzugen; `scripts/lang_packs/pack_lint.py` schlägt fehl, wenn Chat/Speech-Felder noch englische Stub-Füller tragen.
+2. `python3 scripts/lang_packs/generate.py` (schreibt Daten unter `packs/generated/` und kompiliertes Rust).
+3. Generierte Daten-YAML prüfen. Keine `match LangId`-Arme in `src/parse/`.
+4. Bestehende Suiten müssen grün bleiben; derselbe Assist/Parity-Smoke für die neue Locale.
+5. Spätere Phrase-Korrekturen nur in `packs/assist/{code}.yaml`.
 
 `LanguagePack` in `src/lang/groups.rs` ist die Checkliste. Leere Slices nur, wenn die Sprache das Konzept nicht hat.
 
@@ -122,7 +128,7 @@ Ein neuer Kombinator ist eine neue Variante plus Tests. `De | En`-Matches nicht 
 
 ## Tokens
 
-`fold_latin` mappt `ä` → `ae`, `é` → `e`, `ç` → `c`, `ı/ş/ğ`, `ș/ț`. Packs speichern die gefaltete Form. CJK/Thai-Splits sind script-gated; lateinisches `tokenize` bleibt Space-Split.
+`fold_latin` (NFKC, Kleinbuchstaben, dann Fold pro Skript) mappt `ä` → `ae`, `é` → `e`, `ç` → `c`, `ı/ş/ğ`, `ș/ț`. Pack-Tabellen halten lateinische Digraphen, die schon zu diesem Fold passen (z. B. `oeffnen`); Sprache und Labels laufen zur Parse-Zeit weiter durch `fold_latin`. CJK/Thai-Splits sind script-gated; lateinisches `tokenize` bleibt Space-Split.
 
 ## Home Assistant
 
@@ -158,7 +164,7 @@ CI prüft, dass der Generator ein No-Op ist, und läuft die volle `parity_langs`
 python3 scripts/lang_packs/generate.py
 python3 scripts/parity/generate.py
 python3 scripts/check_lang_packs.py
-cargo nextest run --test assist_langs --test language --test parity_langs --test voice_suite
+cargo nextest run --locked -E 'test(/assist_langs|language|parity_langs|voice_suite/)'
 ```
 
 ## Natürliche niederländische Befehle
@@ -186,6 +192,6 @@ Auch verneinte Abfragen und Freitext mit diesen Wörtern werden vorsorglich
 abgelehnt, bis der Geltungsbereich sicher darstellbar ist. Verneinung wird weder
 als Füllwort entfernt noch in einen gegenteiligen Befehl umgewandelt.
 
-Regressionstests: `cargo test --test dutch`, niederländische Paritätstests sowie
+Regressionstests: `cargo nextest run --locked -E 'test(/dutch/)'`, niederländische Paritätstests sowie
 HA-Dispatch-, Raumabfrage- und Sprachsnapshot-Tests. Die Tests verwenden lokale
 Testdaten und greifen nicht auf eine laufende Home-Assistant-Installation zu.

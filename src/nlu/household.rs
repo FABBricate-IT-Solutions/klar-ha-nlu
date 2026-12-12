@@ -1,4 +1,4 @@
-//! Household specials: teach a name, explain, undo, clock, weather, routines.
+//! Household specials: teach a name, explain, undo, clock, date, weather, routines.
 
 use crate::home::expose::assist_visible;
 use crate::lang::Household;
@@ -8,15 +8,16 @@ use crate::session::LastHeard;
 use crate::types::{Intent, RejectReason};
 
 use super::context::ParseContext;
-use super::draft::{chat, execute, reject, Draft};
+use super::draft::{chat, clock_chat, execute, reject, Draft};
 use super::phrase::{after_prefix, has_words, is_any_phrase, is_phrase, words, Slack};
 use super::risk::risky_step;
+pub(crate) use super::undo::invert_intent;
 
 pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Draft> {
     if tokens.is_empty() {
         return None;
     }
-    let cat = context.catalog;
+    let cat = context.catalog.as_ref();
     let blob = fold_umlaut(context.text.trim()).replace(['\'', '’', '`'], "");
     let said = words(context.text);
     if let Some(draft) = match_routine(context, &said) {
@@ -31,6 +32,15 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
     if let Some(alias) = taught_name(context, &said) {
         return Some(teach(context, &alias));
     }
+    if looks_like_weekday(context, &said, tokens) {
+        return Some(weekday(context));
+    }
+    if looks_like_date(context, &said, tokens) {
+        return Some(date(context));
+    }
+    if looks_like_today(context, &said, tokens) {
+        return Some(today(context));
+    }
     if looks_like_clock(context, &said, tokens) {
         return Some(clock(context));
     }
@@ -44,6 +54,10 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
         }
         // No forecast entity: a bare "what is the temperature" can still read a thermostat.
         if super::weather_lex::bare_temperature_ask(&blob) && !has_weather(context) {
+            return None;
+        }
+        // A place leftover is not the home forecast (P-31).
+        if !super::weather_lex::leftover_is_home_forecast(&blob) {
             return None;
         }
         return Some(weather(context, class));
@@ -66,7 +80,7 @@ fn climate_overrides_weather(context: &ParseContext<'_>, tokens: &[String]) -> b
     if super::weather_lex::outdoor_temp_ask(&blob) || super::weather_lex::bare_temperature_ask(&blob) {
         return false;
     }
-    let cat = context.catalog;
+    let cat = context.catalog.as_ref();
     if !cat.any(tokens, cat.climate_nouns()) {
         return false;
     }
@@ -85,7 +99,7 @@ fn climate_overrides_weather(context: &ParseContext<'_>, tokens: &[String]) -> b
 /// "call it reading lamp" names the last device. "call it a day" names nothing: a name
 /// does not open with an indefinite article.
 fn taught_name(context: &ParseContext<'_>, said: &[String]) -> Option<String> {
-    let cat = context.catalog;
+    let cat = context.catalog.as_ref();
     let rest = cat.household_phrases(|pack| pack.household.teach).find_map(|prefix| after_prefix(said, prefix, cat))?;
     let named = rest.first().is_some_and(|word| !cat.article_one().contains(word.as_str()));
     named.then(|| rest.join(" "))
@@ -99,7 +113,7 @@ fn match_routine(context: &ParseContext<'_>, said: &[String]) -> Option<Draft> {
         if row.intent != "HassTurnOn" || !script.starts_with("script.") {
             continue;
         }
-        if !is_phrase(said, &row.phrase, context.catalog, Slack::Filler) {
+        if !is_phrase(said, &row.phrase, &context.catalog, Slack::Filler) {
             continue;
         }
         return Some(execute(
@@ -135,7 +149,8 @@ fn format_explain(heard: &LastHeard, house: &Household) -> String {
         "chat" => house.was_chat.to_string(),
         _ => house.decision.replace("{decision}", &heard.decision),
     };
-    format!("{heard_line}{why}{where_}")
+    let trigger = heard.trigger_word.as_deref().filter(|word| !word.is_empty()).map(|word| format!(" ({word})")).unwrap_or_default();
+    format!("{heard_line}{why}{trigger}{where_}")
 }
 
 fn undo(context: &ParseContext<'_>) -> Draft {
@@ -165,7 +180,19 @@ fn teach(context: &ParseContext<'_>, alias: &str) -> Draft {
 }
 
 fn clock(context: &ParseContext<'_>) -> Draft {
-    chat(spoken_clock(context), false, false)
+    clock_chat(spoken_clock(context))
+}
+
+fn weekday(context: &ParseContext<'_>) -> Draft {
+    clock_chat(spoken_weekday(context))
+}
+
+fn date(context: &ParseContext<'_>) -> Draft {
+    clock_chat(spoken_date(context))
+}
+
+fn today(context: &ParseContext<'_>) -> Draft {
+    clock_chat(spoken_today(context))
 }
 
 fn weather(context: &ParseContext<'_>, class: super::weather_lex::WeatherClass) -> Draft {
@@ -189,37 +216,62 @@ fn weather(context: &ParseContext<'_>, class: super::weather_lex::WeatherClass) 
     }
 }
 
-pub(crate) fn invert_intent(intent: &Intent) -> Option<Intent> {
-    let name = match intent.name.as_str() {
-        "HassTurnOn" => "HassTurnOff",
-        "HassTurnOff" => "HassTurnOn",
-        "HassToggle" => "HassToggle",
-        "HassMediaPause" => "HassMediaUnpause",
-        "HassMediaUnpause" => "HassMediaPause",
-        "HassMediaPlayerMute" => "HassMediaPlayerUnmute",
-        "HassMediaPlayerUnmute" => "HassMediaPlayerMute",
-        "HassVacuumStart" => "HassVacuumReturnToBase",
-        "HassStartTimer" => "HassCancelTimer",
-        "HassOpenCover" => "HassCloseCover",
-        "HassCloseCover" => "HassOpenCover",
-        "HassLock" => "HassUnlock",
-        "HassUnlock" => "HassLock",
-        _ => return None,
-    };
-    Some(Intent { name: name.into(), slots: intent.slots.clone() })
-}
-
 fn looks_like_clock(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
     if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
         return false;
     }
-    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.clock), context.catalog, Slack::Question)
+    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.clock), &context.catalog, Slack::Question)
+}
+
+fn looks_like_weekday(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
+    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
+        return false;
+    }
+    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.weekday), &context.catalog, Slack::Question)
+}
+
+fn looks_like_date(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
+    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
+        return false;
+    }
+    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.date), &context.catalog, Slack::Question)
+}
+
+fn looks_like_today(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
+    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
+        return false;
+    }
+    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.today), &context.catalog, Slack::Question)
 }
 
 fn spoken_clock(context: &ParseContext<'_>) -> String {
     let house = templates(context);
-    match super::clock_time::hhmm_now(&context.settings.time_zone) {
-        Some(time) => house.clock_ok.replace("{time}", &time),
+    match super::clock_time::stamp_for(context) {
+        Some(stamp) => house.clock_ok.replace("{time}", &stamp.hhmm),
+        None => house.clock_missing.to_string(),
+    }
+}
+
+fn spoken_weekday(context: &ParseContext<'_>) -> String {
+    let house = templates(context);
+    match super::clock_time::stamp_for(context) {
+        Some(stamp) => house.weekday_ok.replace("{weekday}", &stamp.weekday),
+        None => house.clock_missing.to_string(),
+    }
+}
+
+fn spoken_date(context: &ParseContext<'_>) -> String {
+    let house = templates(context);
+    match super::clock_time::stamp_for(context) {
+        Some(stamp) => house.date_ok.replace("{weekday}", &stamp.weekday).replace("{date}", &stamp.date),
+        None => house.clock_missing.to_string(),
+    }
+}
+
+fn spoken_today(context: &ParseContext<'_>) -> String {
+    let house = templates(context);
+    match super::clock_time::stamp_for(context) {
+        Some(stamp) => house.today_ok.replace("{weekday}", &stamp.weekday).replace("{date}", &stamp.date),
         None => house.clock_missing.to_string(),
     }
 }
@@ -229,6 +281,9 @@ const FALLBACK: Household = Household {
     explain: &[],
     undo: &[],
     clock: &[],
+    date: &[],
+    weekday: &[],
+    today: &[],
     weather: &[],
     clock_skip: &[],
     heard_nothing: "",
@@ -247,6 +302,9 @@ const FALLBACK: Household = Household {
     teach_ok: "{alias}",
     clock_ok: "{time}",
     clock_missing: "",
+    date_ok: "{weekday}, {date}",
+    weekday_ok: "{weekday}",
+    today_ok: "{weekday}, {date}",
     no_weather: "",
 };
 

@@ -18,6 +18,7 @@ def speech_rs(lang: dict) -> str:
     rooms = rust_pairs(lang.get("room_names", []), "    ")
     pers = rust_personality(lang.get("personality", []), "    ")
     der = rust_list(lang.get("loc_der_rooms", []), "    ")
+    states = rust_pairs(s.get("states") or [], "    ")
     return f"""{RUST_BANNER}use crate::lang::speech::Speech;
 
 pub(super) const SPEECH: Speech = Speech {{
@@ -40,12 +41,18 @@ pub(super) const SPEECH: Speech = Speech {{
     lock: {rust_str(s["lock"])},
     unlock: {rust_str(s["unlock"])},
     light_set: {rust_str(s["light_set"])},
+    light_step_up: {rust_str(s.get("light_step_up", "{target}."))},
+    light_step_down: {rust_str(s.get("light_step_down", "{target}."))},
+    set_position: {rust_str(s.get("set_position", s["light_set"]))},
     light_color: {rust_str(s["light_color"])},
     climate_set: {rust_str(s["climate_set"])},
+    climate_at: {rust_str(s.get("climate_at", "{{target}} {{n}} {{unit}}."))},
+    temp_reading: {rust_str(s.get("temp_reading", "{{target}} {{n}} {{unit}}."))},
     heat_noun: {rust_str(s["heat_noun"])},
     cool_noun: {rust_str(s["cool_noun"])},
     get_temp: {rust_str(s["get_temp"])},
     get_state: {rust_str(s["get_state"])},
+    entity_state: {rust_str(s.get("entity_state", "{{target}} {{state}}."))},
     media_pause: {rust_str(s["media_pause"])},
     media_play: {rust_str(s["media_play"])},
     media_next: {rust_str(s["media_next"])},
@@ -53,9 +60,16 @@ pub(super) const SPEECH: Speech = Speech {{
     media_mute: {rust_str(s["media_mute"])},
     media_unmute: {rust_str(s["media_unmute"])},
     media_volume: {rust_str(s["media_volume"])},
+    media_volume_set: {rust_str(s.get("media_volume_set", s["media_volume"]))},
+    media_volume_up: {rust_str(s.get("media_volume_up", s["media_volume"]))},
+    media_volume_down: {rust_str(s.get("media_volume_down", s["media_volume"]))},
+    media_volume_query: {rust_str(s.get("media_volume_query", s["media_volume"]))},
+    media_playing: {rust_str(s.get("media_playing", s["media_play"]))},
+    media_playing_by: {rust_str(s.get("media_playing_by", s.get("media_playing", s["media_play"])))},
     media_search: {rust_str(s["media_search"])},
     media_transfer: {rust_str(s["media_transfer"])},
     media_favorite: {rust_str(s["media_favorite"])},
+    queue_empty: {rust_str(s.get("queue_empty", s["unknown"]))},
     fan_set: {rust_str(s["fan_set"])},
     vacuum_start: {rust_str(s["vacuum_start"])},
     vacuum_dock: {rust_str(s["vacuum_dock"])},
@@ -67,26 +81,46 @@ pub(super) const SPEECH: Speech = Speech {{
     list_add: {rust_str(s["list_add"])},
     list_remove: {rust_str(s["list_remove"])},
     list_complete: {rust_str(s["list_complete"])},
-    calendar_list: {rust_str(s.get("calendar_list", "{items}"))},
+    calendar_list: {rust_str(s.get("calendar_list", "{{items}}"))},
     calendar_empty: {rust_str(s.get("calendar_empty", s["unknown"]))},
     calendar_none: {rust_str(s.get("calendar_none", s["unknown"]))},
-    calendar_created: {rust_str(s.get("calendar_created", "{summary} {when}"))},
+    calendar_created: {rust_str(s.get("calendar_created", "{{summary}} {{when}}"))},
     calendar_need_title: {rust_str(s.get("calendar_need_title", s["unknown"]))},
     calendar_need_when: {rust_str(s.get("calendar_need_when", s["unknown"]))},
     calendar_readonly: {rust_str(s.get("calendar_readonly", s["unknown"]))},
     calendar_deleted: {rust_str(s.get("calendar_deleted", s["unknown"]))},
-    calendar_moved: {rust_str(s.get("calendar_moved", "{summary} {when}"))},
+    calendar_moved: {rust_str(s.get("calendar_moved", "{{summary}} {{when}}"))},
     calendar_which: {rust_str(s.get("calendar_which", s["unknown"]))},
     calendar_no_uid: {rust_str(s.get("calendar_no_uid", s["unknown"]))},
     no_music_player: {rust_str(s.get("no_music_player", s["unknown"]))},
     done: {rust_str(s["done"])},
     light_suffix: {rust_str(s["light_suffix"])},
+    light_noun: {rust_str(s.get("light_noun", "light"))},
+    lights_on: {rust_str(s.get("lights_on", "{{n}} lights on"))},
+    lights_off: {rust_str(s.get("lights_off", "{{n}} lights off"))},
     area_light: {rust_str(s["area_light"])},
     area_lights: {rust_str(s.get("area_lights", s["area_light"]))},
     loc_in: {rust_str(s["loc_in"])},
     loc_in_der: {rust_str(s["loc_in_der"])},
     loc_home: {rust_str(s["loc_home"])},
     or_home: {rust_str(s["or_home"])},
+    empty_place: {rust_str(s.get("empty_place", "—"))},
+    unit_c: {rust_str(s.get("unit_c", "degrees"))},
+    unit_f: {rust_str(s.get("unit_f", "Fahrenheit"))},
+    reminder: {rust_str(s.get("reminder", "Reminder: {{task}}."))},
+    presence_yes: {rust_str(s.get("presence_yes", "occupied"))},
+    presence_no: {rust_str(s.get("presence_no", "empty"))},
+    list_none_found: {rust_str(s.get("list_none_found", "No {{kind}} sensors were found."))},
+    list_none_state: {rust_str(s.get("list_none_state", "No {{kind}} are {{state}}."))},
+    list_state: {rust_str(s.get("list_state", "These {{kind}} are {{state}}: {{names}}."))},
+    list_all: {rust_str(s.get("list_all", "{{kind}}: {{names}}."))},
+    kind_window: {rust_str(s.get("kind_window", "windows"))},
+    kind_door: {rust_str(s.get("kind_door", "doors"))},
+    kind_motion: {rust_str(s.get("kind_motion", "motion sensors"))},
+    kind_smoke: {rust_str(s.get("kind_smoke", "smoke alarms"))},
+    state_open: {rust_str(s.get("state_open", "open"))},
+    state_closed: {rust_str(s.get("state_closed", "closed"))},
+    states: {states},
     room_names: {rooms},
     loc_der_rooms: {der},
     personality: {pers},
@@ -114,10 +148,6 @@ def pack_rs(lang: dict) -> str:
         alias_rows.append(f'            ({rust_str(folded)}, {rust_list(vals, "            ")})')
     aliases = ",\n".join(alias_rows)
     alias_block = f"&[\n{aliases},\n        ]" if aliases else "&[]"
-    number_rows = ",\n".join(
-        f'            ({rust_str(fold_latin(word))}, {num})' for word, num in m["numbers"] if fold_latin(word)
-    )
-    numbers = f"&[\n{number_rows},\n        ]" if number_rows else "&[]"
     colors = rust_pairs(m["colors"], "            ")
     domains = rust_pairs(m["domain_map"], "            ")
     style = m.get("number_style", "ListedOnly")
@@ -127,6 +157,7 @@ use crate::lang::LangId;
 
 use super::mood::MOOD;
 use super::news::NEWS;
+use super::numbers::NUMBERS;
 use super::speech::SPEECH;
 use super::verbs::VERBS;
 
@@ -265,7 +296,7 @@ pub const PACK: LanguagePack = LanguagePack {{
     maps: Maps {{
         domain_map: {domains},
         colors: {colors},
-        numbers: {numbers},
+        numbers: NUMBERS,
         number_style: NumberStyle::{style},
         room_index_nouns: {rust_list(m["room_index_nouns"])},
     }},
@@ -286,6 +317,9 @@ pub const PACK: LanguagePack = LanguagePack {{
         explain: {rust_list(lang.get("household", {}).get("explain", []))},
         undo: {rust_list(lang.get("household", {}).get("undo", []))},
         clock: {rust_list(lang.get("household", {}).get("clock", []))},
+        date: {rust_list(lang.get("household", {}).get("date", []))},
+        weekday: {rust_list(lang.get("household", {}).get("weekday", []))},
+        today: {rust_list(lang.get("household", {}).get("today", []))},
         weather: {rust_list(lang.get("household", {}).get("weather", []))},
         clock_skip: {rust_list(lang.get("household", {}).get("clock_skip", []))},
         heard_nothing: {rust_str(lang.get("household", {}).get("heard_nothing") or s.get("unknown", ""))},
@@ -304,6 +338,9 @@ pub const PACK: LanguagePack = LanguagePack {{
         teach_ok: {rust_str(lang.get("household", {}).get("teach_ok") or s.get("done", ""))},
         clock_ok: {rust_str(lang.get("household", {}).get("clock_ok") or "{{time}}")},
         clock_missing: {rust_str(lang.get("household", {}).get("clock_missing") or s.get("unknown", ""))},
+        date_ok: {rust_str(lang.get("household", {}).get("date_ok") or "Today is {{weekday}}, {{date}}.")},
+        weekday_ok: {rust_str(lang.get("household", {}).get("weekday_ok") or "Today is {{weekday}}.")},
+        today_ok: {rust_str(lang.get("household", {}).get("today_ok") or "Today is {{weekday}}, {{date}}.")},
         no_weather: {rust_str(lang.get("household", {}).get("no_weather") or s.get("unknown", ""))},
     }},
     answers: Answers {{

@@ -5,6 +5,7 @@ use crate::lang::LangId;
 
 use super::mood::MOOD;
 use super::news::NEWS;
+use super::numbers::NUMBERS;
 use super::speech::SPEECH;
 use super::verbs::VERBS;
 
@@ -139,7 +140,7 @@ pub const PACK: LanguagePack = LanguagePack {
     maps: Maps {
         domain_map: &[("telly", "media_player"), ("hoover", "vacuum"), ("socket", "switch")],
         colors: &[],
-        numbers: &[],
+        numbers: NUMBERS,
         number_style: NumberStyle::EnglishTens,
         room_index_nouns: &[],
     },
@@ -156,12 +157,15 @@ pub const PACK: LanguagePack = LanguagePack {
         news: NEWS,
     },
     household: Household {
-        teach: &[],
-        explain: &[],
-        undo: &[],
-        clock: &[],
-        weather: &[],
-        clock_skip: &[],
+        teach: &["call it", "call this", "name this"],
+        explain: &["what did you hear", "what did you understand", "why did you stop"],
+        undo: &["take that back", "undo", "undo that"],
+        clock: &["what time", "whats the time"],
+        date: &["what date", "what is the date", "whats the date"],
+        weekday: &["what day is", "what day of the week"],
+        today: &["what is today", "whats today"],
+        weather: &["weather forecast", "what is the weather", "whats the weather"],
+        clock_skip: &["alarm", "timer"],
         heard_nothing: "I did not catch that. Tell me which light to turn on, for example.",
         heard: "{text}",
         executed: "{names}",
@@ -169,15 +173,18 @@ pub const PACK: LanguagePack = LanguagePack {
         unclear_device: "What should I turn on?",
         stopped: "{reason}",
         no_match: "I did not catch that. Tell me which light to turn on, for example.",
-        was_chat: "{name}",
+        was_chat: "yes: {name}.",
         decision: "{decision}",
         in_area: "{area}",
         nothing_undo: "I did not catch that. Tell me which light to turn on, for example.",
         teach_which: "What should I turn on?",
         teach_invalid: "I did not catch that. Tell me which light to turn on, for example.",
-        teach_ok: "{name}",
+        teach_ok: "yes: {name}.",
         clock_ok: "{time}",
         clock_missing: "I did not catch that. Tell me which light to turn on, for example.",
+        date_ok: "Today is {weekday}, {date}.",
+        weekday_ok: "Today is {weekday}.",
+        today_ok: "Today is {weekday}, {date}.",
         no_weather: "I did not catch that. Tell me which light to turn on, for example.",
     },
     answers: Answers { yes: &[], no: &[], cancel: &[], ask: "", actions: &[], many: "" },

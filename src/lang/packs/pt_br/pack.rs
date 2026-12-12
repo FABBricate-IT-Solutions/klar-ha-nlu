@@ -5,6 +5,7 @@ use crate::lang::LangId;
 
 use super::mood::MOOD;
 use super::news::NEWS;
+use super::numbers::NUMBERS;
 use super::speech::SPEECH;
 use super::verbs::VERBS;
 
@@ -139,8 +140,8 @@ pub const PACK: LanguagePack = LanguagePack {
     maps: Maps {
         domain_map: &[("abajur", "light"), ("luminaria", "light"), ("ventilador", "fan")],
         colors: &[],
-        numbers: &[("dezesseis", 16), ("dezessete", 17), ("dezenove", 19)],
-        number_style: NumberStyle::ListedOnly,
+        numbers: NUMBERS,
+        number_style: NumberStyle::TensAndOnes,
         room_index_nouns: &[],
     },
     chat: Chat {
@@ -157,10 +158,13 @@ pub const PACK: LanguagePack = LanguagePack {
     },
     household: Household {
         teach: &[],
-        explain: &[],
+        explain: &["o que voce ouviu", "por que parou"],
         undo: &[],
         clock: &[],
-        weather: &[],
+        date: &[],
+        weekday: &["qual o dia", "que dia da semana"],
+        today: &[],
+        weather: &["como esta o tempo", "previsao do tempo"],
         clock_skip: &[],
         heard_nothing: "Nao entendi. Diz por exemplo qual luz ligar.",
         heard: "{text}",
@@ -169,15 +173,18 @@ pub const PACK: LanguagePack = LanguagePack {
         unclear_device: "O que ligo?",
         stopped: "{reason}",
         no_match: "Nao entendi. Diz por exemplo qual luz ligar.",
-        was_chat: "{name}",
+        was_chat: "sim: {name}.",
         decision: "{decision}",
         in_area: "{area}",
         nothing_undo: "Nao entendi. Diz por exemplo qual luz ligar.",
         teach_which: "O que ligo?",
         teach_invalid: "Nao entendi. Diz por exemplo qual luz ligar.",
-        teach_ok: "{name}",
+        teach_ok: "sim: {name}.",
         clock_ok: "{time}",
         clock_missing: "Nao entendi. Diz por exemplo qual luz ligar.",
+        date_ok: "Today is {weekday}, {date}.",
+        weekday_ok: "Today is {weekday}.",
+        today_ok: "Today is {weekday}, {date}.",
         no_weather: "Nao entendi. Diz por exemplo qual luz ligar.",
     },
     answers: Answers { yes: &[], no: &[], cancel: &[], ask: "", actions: &[], many: "" },

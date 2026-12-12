@@ -5,13 +5,16 @@ use crate::io::conversations::{turn_from_outcome, ConversationJournal};
 use crate::io::llm::load_endpoint;
 use crate::io::llm_calls::LlmCallStore;
 use crate::io::metrics::MetricsStore;
+use crate::io::parse_run::ParseLimiter;
+use crate::io::result_metrics::ResultMetricsStore;
 use crate::io::trainer_consent::TrainerConsentHub;
+use crate::io::wrong_case::WrongCaseStore;
 use crate::llm::LlmEndpoint;
 use crate::session::Sessions;
 use crate::types::{CustomSentence, HomeGraph, MatchControl, ParseOutcome, ParseResult, PolicyRule, Settings, SpeechBank};
 use axum::http::StatusCode;
 use std::path::PathBuf;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -26,19 +29,27 @@ pub struct AppState {
     pub match_controls: Arc<Mutex<Vec<MatchControl>>>,
     pub journal: ConversationJournal,
     pub bundle: BundleStore,
+    pub wrong_cases: WrongCaseStore,
     pub metrics: Arc<MetricsStore>,
+    pub result_metrics: Arc<ResultMetricsStore>,
     pub llm_calls: Arc<LlmCallStore>,
     pub config_dir: PathBuf,
     pub data_dir: PathBuf,
     /// The only writer of `klar_nlu.json` in `data_dir`.
     pub overlay: OverlayStore,
     pub live_sync: Arc<AtomicBool>,
+    /// Unix millis of the last successful `POST /api/v2/home`. Zero until the first push.
+    pub home_synced_ms: Arc<AtomicU64>,
     /// The home as Home Assistant last pushed it, before the overlays. `None` until the
     /// first push; the registry files are the base until then.
     pub live_base: Arc<Mutex<Option<Arc<HomeGraph>>>>,
+    /// Wyoming accept loop is running (set from the Wyoming server task).
+    pub wyoming_up: Arc<AtomicBool>,
     pub token: Option<String>,
     pub llm: Arc<Mutex<Option<LlmEndpoint>>>,
     pub trainer_consent: Arc<TrainerConsentHub>,
+    /// CPU slots + deadline for parse (package 3.4).
+    pub parse_limiter: ParseLimiter,
 }
 
 impl AppState {
@@ -54,34 +65,41 @@ impl AppState {
             match_controls: Arc::new(Mutex::new(loaded.match_controls)),
             journal: ConversationJournal::open(&data_dir),
             bundle: BundleStore::open(&data_dir),
+            wrong_cases: WrongCaseStore::open(&data_dir),
             metrics: Arc::new(MetricsStore::default()),
+            result_metrics: Arc::new(ResultMetricsStore::default()),
             llm_calls: Arc::new(LlmCallStore::default()),
             config_dir: data_dir.clone(),
             overlay: OverlayStore::open(&data_dir),
             data_dir,
             live_sync: Arc::new(AtomicBool::new(false)),
+            home_synced_ms: Arc::new(AtomicU64::new(0)),
             live_base: Arc::new(Mutex::new(None)),
+            wyoming_up: Arc::new(AtomicBool::new(false)),
             token,
             llm: Arc::new(Mutex::new(llm)),
             trainer_consent: TrainerConsentHub::new(),
+            parse_limiter: ParseLimiter::new(),
         }
     }
 
     pub async fn record_parse(&self, source: &str, language: Option<&str>, result: &ParseResult) {
-        self.metrics.record(source, language, result);
+        let include_text = self.settings.lock().await.support_bundle_raw_text;
+        self.metrics.record(source, language, result, include_text);
         if !self.settings.lock().await.support_bundle {
             return;
         }
-        self.bundle.append(entry_from_parse(source, language, result));
+        self.bundle.append(entry_from_parse(source, language, result, include_text));
     }
 
     pub async fn record_outcome(&self, outcome: &ParseOutcome, last_names: Vec<String>) {
-        let include_text = self.settings.lock().await.support_bundle_raw_text;
         let area = outcome.evidence.iter().find(|item| item.kind == "preferred_area").map(|item| item.value.clone());
-        self.journal.append(turn_from_outcome(outcome, include_text, last_names, area));
+        self.result_metrics.record(outcome);
+        // The journal is local; raw-text consent gates the bundle and the metrics, not it.
+        self.journal.append(turn_from_outcome(outcome, last_names, area));
     }
 
-    pub async fn catalog_for_settings(&self) -> &'static crate::lang::Catalog {
+    pub async fn catalog_for_settings(&self) -> std::sync::Arc<crate::lang::Catalog> {
         crate::lang::bound_catalog(&*self.settings.lock().await)
     }
 

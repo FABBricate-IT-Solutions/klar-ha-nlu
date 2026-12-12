@@ -1,12 +1,19 @@
+pub(crate) mod access_log;
+pub(crate) mod addon_options;
 pub(crate) mod auth;
+pub(crate) mod auth_middleware;
 pub(crate) mod backup;
 pub mod bootstrap;
 pub(crate) mod bundle;
+pub(crate) mod change_history;
 pub(crate) mod conversations;
 pub(crate) mod dashboard;
+pub(crate) mod health;
 pub(crate) mod home_sync;
+pub(crate) mod house_regression;
 pub(crate) mod http_error;
 pub mod http_server;
+pub(crate) mod journal_live;
 pub(crate) mod lang_api;
 pub(crate) mod lang_explain;
 pub mod limits;
@@ -14,9 +21,15 @@ pub(crate) mod listen;
 pub(crate) mod llm;
 pub(crate) mod llm_calls;
 pub(crate) mod metrics;
+#[cfg(test)]
+#[path = "observability_tests.rs"]
+mod observability_tests;
+pub(crate) mod parse_run;
 pub(crate) mod policies;
 pub(crate) mod privacy;
 pub(crate) mod restore;
+pub(crate) mod result_metrics;
+pub(crate) mod setup;
 pub(crate) mod speech;
 pub mod state;
 pub(crate) mod trainer;
@@ -30,9 +43,12 @@ pub(crate) mod trainer_phrases;
 pub(crate) mod trainer_reads;
 pub(crate) mod trainer_settings;
 pub(crate) mod trainer_turns;
+pub(crate) mod undo_priors;
 pub mod web;
+pub(crate) mod wrong_case;
 pub mod wyoming;
 
+pub use addon_options::AddonOptions;
 pub use bootstrap::{run, RuntimeArgs};
 pub use bundle::{BundleEntry, BundleRequest, BundleResponse};
 pub use privacy::{hash_conversation_id, redact_entries, replay_tokens, NameMap};

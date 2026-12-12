@@ -13,7 +13,7 @@ LANGUAGE_VARIANTS = {
     "ca": ('ca', 'ca-ES',),
     "ro": ('ro', 'ro-RO',),
     "da": ('da', 'da-DK',),
-    "nb": ('nb', 'nb-NO',),
+    "nb": ('nb', 'nb-NO', 'no', 'nn', 'no-NO',),
     "sv": ('sv', 'sv-SE',),
     "fi": ('fi', 'fi-FI',),
     "de-CH": ('de-CH',),
@@ -32,9 +32,9 @@ LANGUAGE_VARIANTS = {
     "sr": ('sr', 'sr-RS',),
     "sr-Latn": ('sr-Latn',),
     "uk": ('uk', 'uk-UA',),
-    "zh-CN": ('zh-CN', 'zh',),
-    "zh-TW": ('zh-TW',),
-    "zh-HK": ('zh-HK',),
+    "zh-CN": ('zh-CN', 'zh', 'zh-Hans', 'zh-Hans-CN',),
+    "zh-TW": ('zh-TW', 'zh-Hant', 'zh-Hant-TW',),
+    "zh-HK": ('zh-HK', 'zh-Hant-HK',),
     "ar": ('ar', 'ar-JO',),
     "he": ('he', 'he-IL',),
     "fa": ('fa', 'fa-IR',),
@@ -117,7 +117,7 @@ LANGUAGE_NAMES = {
     "et": 'Eesti',
     "eu": 'Euskara',
     "ga": 'Gaeilge',
-    "gl": 'Galician',
+    "gl": 'Galego',
     "is": 'islenska',
     "lb": 'Letzebuergesch',
     "kw": 'kernewek',
@@ -127,21 +127,23 @@ LANGUAGE_NAMES = {
     "ms": 'Bahasa Melayu',
     "sw": 'Kiswahili',
     "vi": 'Tieng Viet',
-    "hi": 'Hindi',
-    "bn": 'Bangla',
-    "gu": 'Gujarati',
-    "kn": 'Kannada',
-    "ml": 'Malayalam',
-    "mr": 'Marathi',
-    "ta": 'Tamil',
-    "te": 'Telugu',
-    "pa": 'Punjabi',
-    "ne": 'Nepali',
-    "hy": 'Armenian',
-    "ka": 'Georgian',
-    "mn": 'Mongolian'
+    "hi": 'हिन्दी',
+    "bn": 'বাংলা',
+    "gu": 'ગુજરાતી',
+    "kn": 'ಕನ್ನಡ',
+    "ml": 'മലയാളം',
+    "mr": 'मराठी',
+    "ta": 'தமிழ்',
+    "te": 'తెలుగు',
+    "pa": 'ਪੰਜਾਬੀ',
+    "ne": 'नेपाली',
+    "hy": 'Հայերեն',
+    "ka": 'ქართული',
+    "mn": 'Монгол'
 }
 
 # Offered for a new selection only with the engine setting `experimental_languages`.
 # A locale that is configured already keeps working.
-EXPERIMENTAL_LANGUAGES = ('fr', 'nl', 'es', 'it', 'pt', 'ca', 'ro', 'da', 'nb', 'sv', 'fi', 'pt-BR', 'af', 'cs', 'sk', 'pl', 'hu', 'hr', 'sl', 'bg', 'el', 'sr', 'sr-Latn', 'uk', 'zh-CN', 'zh-TW', 'zh-HK', 'ar', 'he', 'fa', 'ur', 'tr', 'th', 'ko', 'ja', 'cy', 'et', 'eu', 'ga', 'gl', 'is', 'lb', 'kw', 'lt', 'lv', 'id', 'ms', 'sw', 'vi', 'hi', 'bn', 'gu', 'kn', 'ml', 'mr', 'ta', 'te', 'pa', 'ne', 'hy', 'ka', 'mn')
+REFERENCE_LANGUAGES = ('de', 'en', 'fr', 'nl', 'es', 'it', 'pt', 'ca', 'ro', 'da', 'nb', 'sv', 'fi', 'de-CH', 'de-AT', 'en-GB', 'pt-BR', 'af', 'cs', 'sk', 'pl', 'hu', 'hr', 'sl', 'bg', 'el', 'sr', 'sr-Latn', 'uk', 'zh-CN', 'zh-TW', 'zh-HK', 'ar', 'he', 'fa', 'ur', 'tr', 'th', 'ko', 'ja', 'cy', 'et', 'eu', 'ga', 'gl', 'is', 'lb', 'kw', 'lt', 'lv', 'id', 'ms', 'sw', 'vi', 'hi', 'bn', 'gu', 'kn', 'ml', 'mr', 'ta', 'te', 'pa', 'ne', 'hy', 'ka', 'mn')
+BETA_LANGUAGES = ()
+EXPERIMENTAL_LANGUAGES = ()

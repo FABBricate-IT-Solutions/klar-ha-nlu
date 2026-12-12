@@ -23,7 +23,14 @@ pub(super) enum Slack {
 }
 
 fn ignorable(word: &str, catalog: &Catalog, slack: Slack) -> bool {
-    catalog.is_filler(word) || (slack == Slack::Question && catalog.is_query_hint(word))
+    if catalog.is_filler(word) {
+        return true;
+    }
+    if slack != Slack::Question {
+        return false;
+    }
+    // Date and weekday asks may end with "today" / "heute" without becoming a diary query.
+    catalog.is_query_hint(word) || catalog.calendar_today().contains(word) || catalog.calendar_tomorrow().contains(word)
 }
 
 /// Walks the phrase through the utterance. Returns where the phrase ended, if every
@@ -73,7 +80,7 @@ mod tests {
     use crate::lang::catalog_for;
 
     fn hit(lang: &str, text: &str, phrase: &str, slack: Slack) -> bool {
-        is_phrase(&words(text), phrase, catalog_for(&[lang.into()]), slack)
+        is_phrase(&words(text), phrase, &catalog_for(&[lang.into()]), slack)
     }
 
     #[test]
@@ -112,8 +119,8 @@ mod tests {
     fn prefix_returns_the_rest() {
         let catalog = catalog_for(&["en".into()]);
         let said = words("please call it reading lamp");
-        assert_eq!(after_prefix(&said, "call it ", catalog), Some(&said[3..]));
-        assert_eq!(after_prefix(&words("recall it reading lamp"), "call it ", catalog), None);
+        assert_eq!(after_prefix(&said, "call it ", &catalog), Some(&said[3..]));
+        assert_eq!(after_prefix(&words("recall it reading lamp"), "call it ", &catalog), None);
     }
 
     #[test]

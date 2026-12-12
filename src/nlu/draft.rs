@@ -41,6 +41,8 @@ pub(super) struct Draft {
     pub inherits_risk: bool,
     pub response_briefing: bool,
     pub competing: bool,
+    /// Local clock, weekday or date speech from the household route.
+    pub clock_answer: bool,
     pub commit: SessionCommit,
     pub policy_trace: Option<crate::types::PolicyTrace>,
 }
@@ -112,7 +114,15 @@ pub(super) fn replay_or_decide(
 ) -> Draft {
     if intents.is_empty() {
         if let Some(previous) = last_visible(context.session, context.home) {
-            if let Some(number) = first_number(tokens) {
+            if previous.starts_with("climate.") && crate::parse::quantity::is_relative_temp(tokens) {
+                if let Some(step) = crate::parse::quantity::temperature_step(tokens) {
+                    intents.push(
+                        Intent::new("HassClimateSetTemperature")
+                            .with("entity_id", previous)
+                            .with("temperature_step", crate::parse::quantity::format_quantity(step)),
+                    );
+                }
+            } else if let Some(number) = first_number(tokens) {
                 let (name, slot) = if previous.starts_with("climate.") {
                     ("HassClimateSetTemperature", "temperature")
                 } else if previous.starts_with("fan.") {
@@ -129,6 +139,18 @@ pub(super) fn replay_or_decide(
                 let name = if context.catalog.any(tokens, context.catalog.replay_off()) { "HassTurnOff" } else { "HassTurnOn" };
                 intents.push(Intent::new(name).with("entity_id", previous));
             }
+        } else if crate::parse::clause_session::which_lights_query(tokens)
+            && !crate::parse::clause_session::session_has_light_areas(context.session, context.home)
+        {
+            // Ranking sometimes drops the list-status candidate; keep the ask (P-13).
+            // Skip when prior light rooms exist — SessionAreas answers those.
+            let mut intent = Intent::new("HassGetState").with("domain", "light").with("response", "list");
+            if context.catalog.any(tokens, context.catalog.on_words()) {
+                intent = intent.with("state", "on");
+            } else if context.catalog.any(tokens, context.catalog.off_words()) {
+                intent = intent.with("state", "off");
+            }
+            intents.push(intent);
         } else if context.catalog.any(tokens, context.catalog.on_words()) || context.catalog.any(tokens, context.catalog.off_words()) {
             let named_target = {
                 let resolved = crate::parse::resolve::resolve(tokens, context.home, None);
@@ -152,6 +174,7 @@ pub(super) fn replay_or_decide(
                 inherits_risk: false,
                 response_briefing: false,
                 competing: false,
+                clock_answer: false,
                 commit: SessionCommit { briefing: Some(false), ..SessionCommit::default() },
                 policy_trace: None,
             };
@@ -332,6 +355,7 @@ pub(super) fn reject(reason: RejectReason, speech: String) -> Draft {
         inherits_risk: false,
         response_briefing: false,
         competing: false,
+        clock_answer: false,
         commit: SessionCommit::default(),
         policy_trace: None,
     }
@@ -403,6 +427,7 @@ pub(super) fn execute_plan(
         inherits_risk: false,
         response_briefing: false,
         competing: false,
+        clock_answer: false,
         commit: SessionCommit { remember: intents, clear_pending, briefing: Some(false), ..SessionCommit::default() },
         policy_trace: None,
     }
@@ -421,9 +446,16 @@ pub(super) fn chat(speech: String, response_briefing: bool, next_briefing: bool)
         inherits_risk: false,
         response_briefing,
         competing: false,
+        clock_answer: false,
         commit: SessionCommit { briefing: Some(next_briefing), ..SessionCommit::default() },
         policy_trace: None,
     }
+}
+
+pub(super) fn clock_chat(speech: String) -> Draft {
+    let mut draft = chat(speech, false, false);
+    draft.clock_answer = true;
+    draft
 }
 
 pub(super) fn decide_execute_plan(

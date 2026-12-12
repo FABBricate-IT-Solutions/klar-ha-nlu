@@ -116,7 +116,13 @@ async fn body_byte_boundary_is_enforced_for_fixed_and_streamed_requests() {
         for extra in [0, 1] {
             let fixture = Fixture::new();
             let before = fixture.state.home.snapshot().await;
-            let mut bytes = serde_json::to_vec(&json!({"schema_version": HOME_SCHEMA_VERSION})).unwrap();
+            // A schema-only body is an empty snapshot (D-15 → 400). Pad it to probe the byte cap.
+            let mut bytes = serde_json::to_vec(&json!({
+                "schema_version": HOME_SCHEMA_VERSION,
+                "entities": [{"entity_id": "light.boundary", "name": "Boundary"}],
+                "assist": ["light.boundary"]
+            }))
+            .unwrap();
             bytes.resize(MAX_HOME_SNAPSHOT_BYTES + extra, b' ');
             let response = fixture.post("/api/v2/home", bytes, streamed).await;
             assert_eq!(
@@ -156,30 +162,31 @@ async fn invalid_snapshots_keep_the_last_successful_graph_and_live_sync_flag() {
 }
 
 #[tokio::test]
-async fn every_collection_cap_still_rejects_over_limit_without_replacing_graph() {
+async fn over_limit_collections_are_capped_instead_of_rejecting_the_graph() {
     let fixture = Fixture::new();
-    let before = fixture.state.home.snapshot().await;
-    for (field, count, record) in [
-        ("entities", MAX_SNAPSHOT_ENTITIES, json!({"entity_id": "light.fixture"})),
-        ("devices", MAX_SNAPSHOT_DEVICES, json!({"id": "device"})),
-        ("areas", MAX_SNAPSHOT_AREAS, json!({"id": "room", "name": "Room"})),
-        ("floors", MAX_SNAPSHOT_FLOORS, json!({"floor_id": "floor", "name": "Floor"})),
-        ("labels", MAX_SNAPSHOT_LABELS, json!({"label_id": "label", "name": "Label"})),
-        ("assist", MAX_SNAPSHOT_ASSIST, json!("light.fixture")),
-    ] {
-        let mut body = json!({"schema_version": HOME_SCHEMA_VERSION});
-        body[field] = Value::Array(vec![record; count + 1]);
-        assert_eq!(
-            fixture.post("/api/v2/home", serde_json::to_vec(&body).unwrap(), false).await.status(),
-            StatusCode::PAYLOAD_TOO_LARGE,
-            "{field}"
-        );
-        assert!(Arc::ptr_eq(&before, &fixture.state.home.snapshot().await));
-        assert!(!fixture.state.live_sync.load(Ordering::Relaxed));
-    }
-    let body = json!({"schema_version": HOME_SCHEMA_VERSION, "entities": [{"entity_id": "light.fixture", "aliases": vec!["alias"; MAX_SNAPSHOT_ALIASES + 1]}]});
-    assert_eq!(fixture.post("/api/v2/home", serde_json::to_vec(&body).unwrap(), false).await.status(), StatusCode::PAYLOAD_TOO_LARGE);
-    assert!(Arc::ptr_eq(&before, &fixture.state.home.snapshot().await));
+    // R-10: filter then cap — oversized keep_domain lists sync, truncated to the cap.
+    // D-15: ids must be unique; duplicates are rejected rather than silently collapsed.
+    let entities: Vec<_> = (0..MAX_SNAPSHOT_ENTITIES + 1).map(|index| json!({"entity_id": format!("light.fixture_{index}")})).collect();
+    let body = json!({
+        "schema_version": HOME_SCHEMA_VERSION,
+        "entities": entities,
+        "assist": (0..MAX_SNAPSHOT_ENTITIES + 1).map(|index| format!("light.fixture_{index}")).collect::<Vec<_>>(),
+    });
+    let response = fixture.post("/api/v2/home", serde_json::to_vec(&body).unwrap(), false).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(fixture.state.home.snapshot().await.entities.len(), MAX_SNAPSHOT_ENTITIES);
+    assert!(fixture.state.live_sync.load(Ordering::Relaxed));
+
+    let long_alias = "x".repeat(MAX_ALIAS_CHARS + 20);
+    let body = json!({
+        "schema_version": HOME_SCHEMA_VERSION,
+        "entities": [{"entity_id": "light.fixture", "aliases": [long_alias.clone(), "ok"]}],
+        "assist": ["light.fixture"]
+    });
+    assert_eq!(fixture.post("/api/v2/home", serde_json::to_vec(&body).unwrap(), false).await.status(), StatusCode::OK);
+    let home = fixture.state.home.snapshot().await;
+    assert_eq!(home.entities[0].aliases[0].chars().count(), MAX_ALIAS_CHARS);
+    assert!(home.entities[0].aliases.iter().any(|alias| alias == "ok"));
 }
 
 #[tokio::test]
@@ -190,6 +197,62 @@ async fn other_json_routes_keep_their_small_body_limit() {
         bytes.resize(16 * 1024 + 1, b' ');
         assert_eq!(fixture.post(path, bytes, false).await.status(), StatusCode::PAYLOAD_TOO_LARGE, "{path}");
     }
+}
+
+#[tokio::test]
+async fn speech_render_accepts_bodies_above_the_old_16kib_cap() {
+    use crate::io::limits::MAX_SPEECH_RENDER_BYTES;
+    let fixture = Fixture::new();
+    let hourly: Vec<_> = (0..48)
+        .map(|index| {
+            json!({
+                "datetime": format!("2026-11-24T{index:02}:00:00+01:00"),
+                "condition": "c".repeat(200),
+                "temperature": 1.0,
+                "templow": 1.0,
+                "precipitation": 1.0,
+                "precipitation_probability": 1.0,
+            })
+        })
+        .collect();
+    let entities: Vec<_> = (0..32)
+        .map(|index| {
+            json!({
+                "entity_id": format!("sensor.pad_{index}"),
+                "name": "n".repeat(128),
+                "domain": "sensor",
+                "state": "s".repeat(64),
+                "area": "a".repeat(64),
+                "area_name": "an".repeat(32),
+                "attributes": {
+                    "media_title": "t".repeat(256),
+                    "media_artist": "a".repeat(256),
+                    "media_album_name": "b".repeat(256),
+                }
+            })
+        })
+        .collect();
+    let snap = json!({
+        "schema_version": "1",
+        "language": "de",
+        "personality": "default",
+        "unit_system": "metric",
+        "now": "2026-11-24T21:00:00+01:00",
+        "intent": {"name": "HassTurnOn", "slots": [{"name": "name", "value": "Lampe"}]},
+        "outcome": "success",
+        "entities": entities,
+        "calendar_events": [],
+        "media_queue": [],
+        "forecast": [],
+        "hourly": hourly,
+    });
+    let bytes = serde_json::to_vec(&snap).unwrap();
+    assert!(bytes.len() > 18 * 1024, "fixture must exceed the reported 18 KiB failure, got {}", bytes.len());
+    assert!(bytes.len() < MAX_SPEECH_RENDER_BYTES);
+    assert_ne!(fixture.post("/api/v2/speech/render", bytes, false).await.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    let mut oversized = b"{}".to_vec();
+    oversized.resize(MAX_SPEECH_RENDER_BYTES + 1, b' ');
+    assert_eq!(fixture.post("/api/v2/speech/render", oversized, false).await.status(), StatusCode::PAYLOAD_TOO_LARGE);
 }
 
 #[tokio::test]
@@ -216,4 +279,17 @@ async fn unauthorized_large_snapshot_is_rejected_before_reading_the_body() {
         assert!(Arc::ptr_eq(&before, &fixture.state.home.snapshot().await));
         assert!(!fixture.state.live_sync.load(Ordering::Relaxed));
     }
+}
+
+#[tokio::test]
+async fn gaps_omits_the_overlay() {
+    let fixture = Fixture::new();
+    let mut request = Request::get("/api/gaps").header("x-klar-token", "home-test-token").body(Body::empty()).unwrap();
+    request.extensions_mut().insert(ConnectInfo("10.0.0.8:9".parse::<SocketAddr>().unwrap()));
+    let response = web::router(fixture.state.clone()).oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let body: Value = serde_json::from_slice(&to_bytes(response.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+    assert!(body.get("leftover").is_some(), "{body}");
+    assert!(body.get("rooms").is_some(), "{body}");
+    assert!(body.get("overlay").is_none(), "U-33: /api/gaps must not ship the overlay: {body}");
 }

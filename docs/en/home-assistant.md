@@ -8,7 +8,7 @@ Klar NLU attaches to Assist as a conversation entity. That is the **integration*
 
 Install both on Home Assistant OS if you want Assist **and** Mapping/Lab. The integration alone is enough for Assist without the App UI. The App alone does not hook Assist.
 
-V2 talks `POST /api/v2/parse` only. Update the integration and the engine in the same release; a mixed pair will fail. Every compiled Assist locale is first-class; Assist pins one pack per request.
+V2 talks `POST /api/v2/parse` only. Update the integration and the engine in the same release; a mixed pair will fail. Every compiled Assist locale uses the same engine path and is tiered (reference / beta / experimental); Assist pins one pack per request.
 
 ## Integration
 
@@ -86,9 +86,11 @@ Chat fallback uses Klar’s engine LLM. **Allow Assist tools on chat** is off by
 
 “What’s new?”, “latest news”, “morning briefing”, and the same kind of sentence in the Assist language. A topic goes with it: “sports news”, “news about sports”. Then “more on the first one”; close with “that’s enough”, “no”, or “thanks”. Without an LLM, Klar reads the headlines again on a follow-up.
 
+**Off by default:** set `news_briefing` in engine settings (`PATCH /api/settings` with `{"news_briefing": true}`), or no RSS fetch runs. Wikipedia/Wikidata (`web_lookup`) is also off by default.
+
 Needs the engine LLM under Settings → LLM. Otherwise Klar reads the headlines itself. Empty sources stay a short reply, with no invented stories.
 
-Custom feeds: Settings, field **News feeds** (`news_feeds`). One `http` or `https` URL per language, for example `de=https://…`. Empty uses Tagesschau, BBC, or NHK. One entry replaces only that language’s feed.
+Custom feeds: Settings, field **News feeds** (`news_feeds`). One `http` or `https` URL per language, for example `de=https://…`. Empty uses Tagesschau, BBC, or NHK — only when `news_briefing` is on. One entry replaces only that language’s feed.
 
 Feedreader: feeds already configured in Home Assistant are included. Nothing extra to set up.
 
@@ -164,10 +166,11 @@ The Supervisor reads the add-on repo from `main`. **Klar NLU (Staging)** shows i
 ```bash
 docker run --rm --network host \
   -v /path/to/homeassistant/config:/config:ro \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.9.5
+  -v /path/to/klar-data:/data \
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.11.3
 ```
 
-Use the CalVer that matches the engine (`Cargo.toml` / GitHub Release), not an old `0.1.x` tag. For a release candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
+Use the CalVer that matches the engine (`Cargo.toml` / GitHub Release), not an old `0.1.x` tag. Mount writable `/data` so the overlay keeps calibration across restarts. For a release candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
 
 Integration URL: `http://127.0.0.1:10520`. From source: `docker build -t klar-nlu .` (root Dockerfile).
 

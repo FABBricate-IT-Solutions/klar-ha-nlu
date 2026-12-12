@@ -1,8 +1,8 @@
-use crate::home::paths::{read_to_string_confined, write_confined};
+use crate::home::paths::{append_confined, read_to_string_confined, write_atomic_confined};
 use crate::io::auth::reads_allowed;
 use crate::io::privacy::replay_tokens;
 use crate::io::state::AppState;
-use crate::types::{ParseDecision, ParseOutcome, RefineBand};
+use crate::types::{ParseDecision, ParseOutcome, RefineBand, RejectReason};
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::get;
@@ -12,10 +12,12 @@ use std::net::SocketAddr;
 use std::path::{Path as FsPath, PathBuf};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
+use tokio::sync::broadcast;
 
 const MAX_TURNS: usize = 200;
 const TTL_MS: u64 = 24 * 60 * 60 * 1000;
 const JOURNAL_FILE: &str = "conversations.jsonl";
+const LIVE_CAP: usize = 64;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ConversationTurn {
@@ -26,6 +28,8 @@ pub struct ConversationTurn {
     #[serde(default)]
     pub tokens: Vec<String>,
     pub decision: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reject_reason: Option<String>,
     pub speech: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speech_source: Option<String>,
@@ -49,24 +53,46 @@ pub struct ConversationTurn {
 pub struct ConversationJournal {
     dir: PathBuf,
     lock: std::sync::Arc<Mutex<Vec<ConversationTurn>>>,
+    live: broadcast::Sender<ConversationTurn>,
 }
 
 impl ConversationJournal {
     pub fn open(data_dir: &FsPath) -> Self {
         let turns = read_turns(data_dir);
-        Self { dir: data_dir.to_path_buf(), lock: std::sync::Arc::new(Mutex::new(turns)) }
+        let (live, _) = broadcast::channel(LIVE_CAP);
+        Self { dir: data_dir.to_path_buf(), lock: std::sync::Arc::new(Mutex::new(turns)), live }
+    }
+
+    pub fn subscribe(&self) -> broadcast::Receiver<ConversationTurn> {
+        self.live.subscribe()
+    }
+
+    fn publish(&self, turn: &ConversationTurn) {
+        let _ = self.live.send(turn.clone());
     }
 
     pub fn append(&self, turn: ConversationTurn) {
         let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
         let now = turn.ts_ms;
+        let before = turns.len();
         turns.retain(|item| now.saturating_sub(item.ts_ms) <= TTL_MS);
-        turns.push(turn);
-        if turns.len() > MAX_TURNS {
+        let compacted = turns.len() != before;
+        turns.push(turn.clone());
+        let overflow = turns.len() > MAX_TURNS;
+        if overflow {
             let drop = turns.len() - MAX_TURNS;
             turns.drain(0..drop);
         }
-        let _ = write_turns(&self.dir, &turns);
+        // D-11: append one line when the file still matches memory; rewrite atomically when
+        // TTL or the turn cap drops older rows (kill mid-rename leaves the previous file).
+        if compacted || overflow {
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+        } else if let Err(err) = append_turn(&self.dir, &turn) {
+            tracing::warn!("conversations.jsonl nicht angehängt: {err}");
+        }
+        self.publish(&turn);
     }
 
     pub fn list(&self) -> Vec<ConversationTurn> {
@@ -88,35 +114,59 @@ impl ConversationJournal {
         if let Some(turn) = turns.iter_mut().rev().find(|turn| turn.conversation_id == id) {
             turn.speech = speech;
             turn.speech_source = Some(source.to_string());
-            turn.ts_ms = now_ms();
-        } else {
-            turns.push(llm_turn(id, speech, source));
-            if turns.len() > MAX_TURNS {
-                let drop = turns.len() - MAX_TURNS;
-                turns.drain(0..drop);
+            // Keep the original ts_ms: the card shows when the user spoke, not when the engine
+            // LLM answered, and the live view keys on conversation_id:ts_ms. A fresh ts would jump
+            // the card to the reply time and show it twice.
+            let published = turn.clone();
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
             }
+            drop(turns);
+            self.publish(&published);
+            return;
         }
-        let _ = write_turns(&self.dir, &turns);
+        let turn = llm_turn(id, speech, source);
+        turns.push(turn.clone());
+        if turns.len() > MAX_TURNS {
+            let drop = turns.len() - MAX_TURNS;
+            turns.drain(0..drop);
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+        } else if let Err(err) = append_turn(&self.dir, &turn) {
+            tracing::warn!("conversations.jsonl nicht angehängt: {err}");
+        }
+        drop(turns);
+        self.publish(&turn);
     }
 }
 
-pub fn turn_from_outcome(
-    outcome: &ParseOutcome,
-    include_text: bool,
-    last_names: Vec<String>,
-    preferred_area: Option<String>,
-) -> ConversationTurn {
+/// Builds the operator's journal line for one parse.
+///
+/// The journal is the local diagnostic view of this box: capped at 200 turns for 24 hours,
+/// served only to read-scoped callers. It keeps the heard utterance, its replay tokens, and
+/// the spoken answer, because the Conversations page, **Nochmal**, **Das war falsch**, and the
+/// trainer's case export are unusable without them. Raw-text consent (D-20) still gates every
+/// path that leaves the box: the support-bundle download (`bundle.rs`, `privacy.rs`), the
+/// metrics, and the turns handed to the LLM trainer (`trainer_turns.rs`).
+pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, preferred_area: Option<String>) -> ConversationTurn {
     let (confirm_prompt, candidate_id) = match &outcome.decision {
         ParseDecision::Confirm { prompt, candidate_id } => (Some(prompt.clone()), Some(candidate_id.clone())),
         ParseDecision::Clarify { prompt, .. } => (Some(prompt.clone()), None),
         _ => (None, None),
     };
+    let reject_reason = match &outcome.decision {
+        ParseDecision::Reject { reason } => Some(reject_reason_wire(reason).into()),
+        _ => None,
+    };
     ConversationTurn {
         conversation_id: outcome.conversation_id.clone(),
         ts_ms: now_ms(),
-        text: include_text.then(|| outcome.text.clone()),
+        text: Some(outcome.text.clone()),
+        // Tokens rebuild the utterance for the replay button; exports redact them (D-20).
         tokens: replay_tokens(&outcome.text),
         decision: decision_name(&outcome.decision).into(),
+        reject_reason,
         speech: outcome.speech.clone(),
         speech_source: None,
         refine_band: outcome.refine_band.map(band_name),
@@ -150,6 +200,19 @@ fn decision_name(decision: &ParseDecision) -> &'static str {
     }
 }
 
+fn reject_reason_wire(reason: &RejectReason) -> &'static str {
+    match reason {
+        RejectReason::EmptyInput => "empty_input",
+        RejectReason::InvalidInput => "invalid_input",
+        RejectReason::NoAction => "no_action",
+        RejectReason::OutOfDomain => "out_of_domain",
+        RejectReason::NoTarget => "no_target",
+        RejectReason::Ambiguous => "ambiguous",
+        RejectReason::Unsafe => "unsafe",
+        RejectReason::Unsupported => "unsupported",
+    }
+}
+
 fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
@@ -177,6 +240,7 @@ fn llm_turn(conversation_id: String, speech: String, source: &str) -> Conversati
         text: None,
         tokens: Vec::new(),
         decision: if source == "chat" { "chat".into() } else { "execute".into() },
+        reject_reason: None,
         speech,
         speech_source: Some(source.to_string()),
         refine_band: None,
@@ -192,21 +256,37 @@ fn llm_turn(conversation_id: String, speech: String, source: &str) -> Conversati
 
 fn read_turns(dir: &FsPath) -> Vec<ConversationTurn> {
     let raw = read_to_string_confined(dir, JOURNAL_FILE).unwrap_or_default();
-    raw.lines().filter_map(|line| serde_json::from_str(line).ok()).collect()
+    let now = now_ms();
+    let mut turns: Vec<ConversationTurn> = raw
+        .lines()
+        .filter_map(|line| serde_json::from_str(line).ok())
+        .filter(|turn: &ConversationTurn| now.saturating_sub(turn.ts_ms) <= TTL_MS)
+        .collect();
+    if turns.len() > MAX_TURNS {
+        turns = turns.split_off(turns.len() - MAX_TURNS);
+    }
+    turns
 }
 
-fn write_turns(dir: &FsPath, turns: &[ConversationTurn]) -> std::io::Result<()> {
+fn append_turn(dir: &FsPath, turn: &ConversationTurn) -> std::io::Result<()> {
+    let mut line = serde_json::to_string(turn).unwrap_or_default();
+    line.push('\n');
+    append_confined(dir, JOURNAL_FILE, line.as_bytes())
+}
+
+fn rewrite_turns(dir: &FsPath, turns: &[ConversationTurn]) -> std::io::Result<()> {
     let mut body = String::new();
     for turn in turns {
         body.push_str(&serde_json::to_string(turn).unwrap_or_default());
         body.push('\n');
     }
-    write_confined(dir, JOURNAL_FILE, body.as_bytes())
+    write_atomic_confined(dir, JOURNAL_FILE, body.as_bytes())
 }
 
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/v2/conversations", get(list_conversations))
+        .route("/api/v2/conversations/live", get(crate::io::journal_live::conversations_live))
         .route("/api/v2/conversations/{id}", get(get_conversation))
         .route("/api/v2/last-turn", get(last_turn))
 }
@@ -249,187 +329,5 @@ async fn last_turn(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::home::test_dir::TestDir;
-    use crate::types::{ParseDecision, ParseOutcome, RejectReason};
-
-    #[test]
-    fn confirm_turn_hides_plan() {
-        let outcome = ParseOutcome {
-            schema_version: "2.0".into(),
-            text: "lock the door".into(),
-            conversation_id: "c1".into(),
-            decision: ParseDecision::Confirm { prompt: "Really?".into(), candidate_id: "sel".into() },
-            speech: "Really?".into(),
-            confidence: 0.7,
-            margin: 1.0,
-            selected_candidate_id: None,
-            candidates: Vec::new(),
-            plan: None,
-            evidence: Vec::new(),
-            trace: Default::default(),
-            briefing: false,
-            news_topic: None,
-            retrieval: None,
-            policy_trace: None,
-            quiet_ack_eligible: false,
-            refine_band: Some(RefineBand::Status),
-        };
-        let turn = turn_from_outcome(&outcome, false, Vec::new(), None);
-        assert_eq!(turn.decision, "confirm");
-        assert!(turn.text.is_none());
-        assert_eq!(turn.tokens, replay_tokens("lock the door"));
-        assert_eq!(turn.confirm_prompt.as_deref(), Some("Really?"));
-        assert_eq!(turn.candidate_id.as_deref(), Some("sel"));
-        assert_eq!(turn.refine_band.as_deref(), Some("status"));
-        let json = serde_json::to_string(&turn).expect("turn json");
-        assert!(json.contains("\"last_names\":[]"), "{json}");
-        assert!(json.contains("\"evidence_kinds\":[]"), "{json}");
-        assert!(!json.contains("lock the door"), "{json}");
-        assert!(json.contains("\"tokens\""), "{json}");
-    }
-
-    #[test]
-    fn reject_turn_has_no_candidate() {
-        let outcome = ParseOutcome {
-            schema_version: "2.0".into(),
-            text: "x".into(),
-            conversation_id: "c1".into(),
-            decision: ParseDecision::Reject { reason: RejectReason::NoAction },
-            speech: String::new(),
-            confidence: 0.0,
-            margin: 0.0,
-            selected_candidate_id: None,
-            candidates: Vec::new(),
-            plan: None,
-            evidence: Vec::new(),
-            trace: Default::default(),
-            briefing: false,
-            news_topic: None,
-            retrieval: None,
-            policy_trace: None,
-            quiet_ack_eligible: false,
-            refine_band: None,
-        };
-        let turn = turn_from_outcome(&outcome, true, vec!["Kugel".into()], Some("kueche".into()));
-        assert_eq!(turn.preferred_area.as_deref(), Some("kueche"));
-        assert_eq!(turn.text.as_deref(), Some("x"));
-        assert_eq!(turn.tokens, replay_tokens("x"));
-        assert!(turn.candidate_id.is_none());
-    }
-
-    #[test]
-    fn default_journal_persists_tokens_not_raw_text() {
-        let spoken = "Mach das Küchenlicht an!";
-        let outcome = ParseOutcome {
-            schema_version: "2.0".into(),
-            text: spoken.into(),
-            conversation_id: "c1".into(),
-            decision: ParseDecision::Chat,
-            speech: "Verstanden.".into(),
-            confidence: 0.2,
-            margin: 0.0,
-            selected_candidate_id: None,
-            candidates: Vec::new(),
-            plan: None,
-            evidence: Vec::new(),
-            trace: Default::default(),
-            briefing: false,
-            news_topic: None,
-            retrieval: None,
-            policy_trace: None,
-            quiet_ack_eligible: false,
-            refine_band: None,
-        };
-        let turn = turn_from_outcome(&outcome, false, vec!["HassTurnOn".into()], None);
-        assert!(turn.text.is_none());
-        assert_eq!(turn.tokens, replay_tokens(spoken));
-        assert!(!turn.tokens.is_empty());
-        let json = serde_json::to_string(&turn).expect("turn json");
-        assert!(!json.contains(spoken), "{json}");
-        assert!(!json.contains("Küchenlicht"), "{json}");
-        assert!(json.contains("\"tokens\""), "{json}");
-    }
-
-    #[test]
-    fn journal_roundtrip_keeps_tokens_without_raw_text() {
-        let scratch = TestDir::new("journal-tokens");
-        let dir = scratch.path().to_path_buf();
-        let spoken = "Küche AN!";
-        let outcome = ParseOutcome {
-            schema_version: "2.0".into(),
-            text: spoken.into(),
-            conversation_id: "c9".into(),
-            decision: ParseDecision::Execute,
-            speech: "An.".into(),
-            confidence: 0.9,
-            margin: 1.0,
-            selected_candidate_id: None,
-            candidates: Vec::new(),
-            plan: None,
-            evidence: Vec::new(),
-            trace: Default::default(),
-            briefing: false,
-            news_topic: None,
-            retrieval: None,
-            policy_trace: None,
-            quiet_ack_eligible: false,
-            refine_band: None,
-        };
-        let journal = ConversationJournal::open(&dir);
-        journal.append(turn_from_outcome(&outcome, false, Vec::new(), None));
-        let reloaded = ConversationJournal::open(&dir);
-        let turns = reloaded.list();
-        assert_eq!(turns.len(), 1);
-        assert!(turns[0].text.is_none());
-        assert_eq!(turns[0].tokens, replay_tokens(spoken));
-        let raw = crate::home::paths::read_to_string_confined(&dir, JOURNAL_FILE).expect("journal file");
-        assert!(!raw.contains(spoken), "{raw}");
-        assert!(!raw.contains("Küche"), "{raw}");
-    }
-
-    #[test]
-    fn legacy_journal_line_defaults_empty_tokens() {
-        let line = r#"{"conversation_id":"c1","ts_ms":1,"decision":"chat","speech":"hi","confidence":0.1,"briefing":false}"#;
-        let turn: ConversationTurn = serde_json::from_str(line).expect("legacy turn");
-        assert!(turn.tokens.is_empty());
-        assert!(turn.text.is_none());
-        assert!(turn.speech_source.is_none());
-    }
-
-    #[test]
-    fn note_spoken_patches_chat_reply_on_latest_turn() {
-        let scratch = TestDir::new("journal-chat");
-        let dir = scratch.path().to_path_buf();
-        let outcome = ParseOutcome {
-            schema_version: "2.0".into(),
-            text: "erzähl einen witz".into(),
-            conversation_id: "c-chat".into(),
-            decision: ParseDecision::Chat,
-            speech: "Verstanden.".into(),
-            confidence: 0.2,
-            margin: 0.0,
-            selected_candidate_id: None,
-            candidates: Vec::new(),
-            plan: None,
-            evidence: Vec::new(),
-            trace: Default::default(),
-            briefing: false,
-            news_topic: None,
-            retrieval: None,
-            policy_trace: None,
-            quiet_ack_eligible: false,
-            refine_band: None,
-        };
-        let journal = ConversationJournal::open(&dir);
-        journal.append(turn_from_outcome(&outcome, false, Vec::new(), None));
-        journal.note_spoken(Some("c-chat"), "Zwei Roboter gehen in eine Bar.", "chat");
-        journal.note_spoken(Some("c-chat"), "KLAR_PARSE: licht an", "chat");
-        let turns = journal.list();
-        assert_eq!(turns.len(), 1);
-        assert_eq!(turns[0].speech, "Zwei Roboter gehen in eine Bar.");
-        assert_eq!(turns[0].speech_source.as_deref(), Some("chat"));
-        assert_eq!(turns[0].decision, "chat");
-    }
-}
+#[path = "conversations_tests.rs"]
+mod tests;
