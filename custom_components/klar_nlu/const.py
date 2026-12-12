@@ -55,16 +55,17 @@ def is_voice_satellite(satellite_id: object = None) -> bool:
 
 
 def continue_after_reply(requested: bool, decision: object, satellite: bool, followup: bool) -> bool:
-    """Close a finished satellite reply so a shared mic does not hear its own speech.
+    """Close the mic after a finished reply.
 
-    Clarify and confirm stay open. Text with no satellite id keeps ``requested``.
-    ``followup`` is the operator setting that re-opens chat on a satellite.
+    Companion Assist has no satellite id and was left listening, so the next
+    request waited until the mic closed. Clarify and confirm stay open.
+    ``followup`` re-opens chat only on a satellite.
     """
     if str(decision or "") in {"clarify", "confirm"}:
         return True
-    if satellite and not followup:
-        return False
-    return bool(requested)
+    if satellite and followup:
+        return bool(requested)
+    return False
 
 
 DEFAULT_URL = "http://127.0.0.1:10520"
