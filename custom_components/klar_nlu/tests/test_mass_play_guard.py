@@ -3,7 +3,9 @@ import ast
 import asyncio
 import difflib
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 SOURCE = Path(__file__).resolve().parents[1] / "dispatch_media.py"
 TREE = ast.parse(SOURCE.read_text())
@@ -23,8 +25,8 @@ for node in TREE.body:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in WANTED:
         module = ast.fix_missing_locations(ast.Module(body=[_future(), node], type_ignores=[]))
         exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
-canonical_play_data = NAMESPACE["canonical_play_data"]
-stop_media_playback = NAMESPACE["stop_media_playback"]
+canonical_play_data = cast(Callable[..., dict[str, Any]], NAMESPACE["canonical_play_data"])
+stop_media_playback = cast(Callable[..., Any], NAMESPACE["stop_media_playback"])
 
 LIBRARY = ["Mandy Moore", "Dido", "Katelyn Tarver", "Calvin Harris", "Queen"]
 

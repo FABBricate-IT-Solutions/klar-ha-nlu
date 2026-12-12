@@ -1,21 +1,28 @@
 """Tests for fuzzy artist correction on failed music searches."""
 import ast
 import difflib
-import re
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 SOURCE = Path(__file__).resolve().parents[1] / "dispatch_media.py"
 TREE = ast.parse(SOURCE.read_text())
 WANTED = {"clean_media_query", "_token_similarity", "choose_artist", "correction_for_query"}
-NAMESPACE = {"difflib": difflib, "re": re, "_PUNCT": re.compile(r"[^\w\s]+", re.UNICODE),
-             "_ROOM_FILLER": {"in", "on", "at", "the", "a", "an", "display", "speaker", "room", "bedroom", "kitchen", "living", "dining"}}
+NAMESPACE = {
+    "difflib": difflib,
+    "_ROOM_FILLER": {
+        "in", "on", "at", "the", "a", "an", "display", "speaker",
+        "room", "bedroom", "kitchen", "living", "dining",
+    },
+}
 for node in TREE.body:
     if isinstance(node, ast.FunctionDef) and node.name in WANTED:
-        exec(compile(ast.Module(body=[node], type_ignores=[]), str(SOURCE), "exec"), NAMESPACE)
-choose_artist = NAMESPACE["choose_artist"]
-clean_media_query = NAMESPACE["clean_media_query"]
-correction_for_query = NAMESPACE["correction_for_query"]
+        module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
+        exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
+choose_artist = cast(Callable[..., str | None], NAMESPACE["choose_artist"])
+clean_media_query = cast(Callable[..., str], NAMESPACE["clean_media_query"])
+correction_for_query = cast(Callable[..., dict[str, str] | None], NAMESPACE["correction_for_query"])
 
 
 class FuzzyArtistTests(unittest.TestCase):
