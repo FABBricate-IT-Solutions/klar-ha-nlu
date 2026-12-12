@@ -395,10 +395,7 @@ fn loc(area: &str, home: Option<&HomeGraph>) -> String {
     let room = pretty_room(area, home);
     let folded = compact(area);
     let id_folded = area_record(area, home).map(|rec| compact(&rec.area_id)).unwrap_or_else(|| folded.clone());
-    let feminine = pack.loc_der_rooms.contains(&folded.as_str())
-        || pack.loc_der_rooms.contains(&id_folded.as_str())
-        || room.ends_with('e')
-        || room.ends_with('E');
+    let feminine = pack.feminine_article(&room) || pack.feminine_article(&folded) || pack.feminine_article(&id_folded);
     let template = if feminine { pack.loc_in_der } else { pack.loc_in };
     template.replace("{room}", &room)
 }
