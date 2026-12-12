@@ -19,9 +19,11 @@ NAMESPACE = {
 }
 WANTED = {"clean_media_query", "_token_similarity", "choose_artist",
           "canonical_play_data", "stop_media_playback"}
+FUTURE = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
 for node in TREE.body:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in WANTED:
-        exec(compile(ast.Module(body=[node], type_ignores=[]), str(SOURCE), "exec"), NAMESPACE)
+        module = ast.Module(body=[FUTURE, node], type_ignores=[])
+        exec(compile(module, str(SOURCE), "exec"), NAMESPACE)
 canonical_play_data = NAMESPACE["canonical_play_data"]
 stop_media_playback = NAMESPACE["stop_media_playback"]
 

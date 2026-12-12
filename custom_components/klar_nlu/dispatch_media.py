@@ -130,6 +130,20 @@ def correction_for_query(query: str, names: list[str]) -> dict[str, str] | None:
     return {"media_id": corrected, "media_type": "artist"}
 
 
+async def _artist_correction(
+    hass: HomeAssistant, artist: bool, query: str, names: list[str]
+) -> dict[str, str] | None:
+    """A different library artist, or None. Tracks and albums never look up the library."""
+    if not artist:
+        return None
+    if not names:
+        names = await library_artist_names(hass)
+    correction = correction_for_query(query, names)
+    if not correction or correction["media_id"].casefold() == query.casefold():
+        return None
+    return correction
+
+
 def canonical_play_data(data: dict[str, Any], names: list[str]) -> dict[str, Any]:
     """Resolve a spoken artist to the canonical library name before playback."""
     if str(data.get("media_type") or "").casefold() != "artist":
@@ -221,32 +235,30 @@ async def run_mass(
             )
             if "radio_mode" in data:
                 data["radio_mode"] = str(data["radio_mode"]).lower() == "true"
-            names = await library_artist_names(hass)
-            data = canonical_play_data(data, names)
+            artist = str(data.get("media_type") or "").casefold() == "artist"
+            names: list[str] = []
+            if artist:
+                names = await library_artist_names(hass)
+                data = canonical_play_data(data, names)
             query = str(data.get("media_id") or "")
             try:
                 await play_mass_media(hass, entity_id, data)
             except Exception as first_err:  # noqa: BLE001 — MA search is a boundary
-                names = await library_artist_names(hass)
-                correction = correction_for_query(query, names)
-                if not correction:
+                correction = await _artist_correction(hass, artist, query, names)
+                if correction is None:
                     raise first_err
-                retry_data = {**data, **correction}
                 try:
-                    await play_mass_media(hass, entity_id, retry_data)
+                    await play_mass_media(hass, entity_id, {**data, **correction})
                 except Exception:  # noqa: BLE001 — retry is best effort
                     raise first_err
                 query = correction["media_id"]
             state = await wait_media_query_match(hass, entity_id, query, state)
             if not media_query_matches(query, state):
-                await stop_media_playback(hass, entity_id)
-                if not names:
-                    names = await library_artist_names(hass)
-                correction = correction_for_query(query, names)
-                if not correction:
+                correction = await _artist_correction(hass, artist, query, names)
+                if correction is None:
                     return fail("mass_wrong_match")
-                retry_data = {**data, **correction}
-                await play_mass_media(hass, entity_id, retry_data)
+                await stop_media_playback(hass, entity_id)
+                await play_mass_media(hass, entity_id, {**data, **correction})
                 state = await wait_media_query_match(hass, entity_id, correction["media_id"], state)
                 if not media_query_matches(correction["media_id"], state):
                     return fail("mass_fuzzy_retry_failed")
