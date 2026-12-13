@@ -28,6 +28,13 @@ def reminder_shaped(text: str) -> bool:
     return bool(_REMINDER.search(text or ""))
 
 
+def keep_parsed_speech_for_reminders(intents: list[Any], speech: str) -> bool:
+    """Keep the engine's reminder confirmation instead of generic execute speech."""
+    if not speech.strip() or not intents:
+        return False
+    return all(_is_reminder_intent(item) for item in intents)
+
+
 def should_delegate(text: str, intents: list[Any]) -> bool:
     # H-12: SetReminder* is not a Home Assistant intent — always hand the turn over.
     if any(_is_reminder_intent(item) for item in intents):
@@ -48,6 +55,7 @@ def _is_reminder_intent(item: Any) -> bool:
 __all__ = [
     "async_delegate_reminder",
     "delegation_accepted",
+    "keep_parsed_speech_for_reminders",
     "reminder_shaped",
     "should_delegate",
 ]

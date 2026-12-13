@@ -74,7 +74,11 @@ from .fallback import (
 )
 from .intents import keep_lab_plan, registered_intent_names
 from .passthrough import async_delegate_default_agent
-from .reminders import async_delegate_reminder, should_delegate
+from .reminders import (
+    async_delegate_reminder,
+    keep_parsed_speech_for_reminders,
+    should_delegate,
+)
 from .rag_tools import (
     leaks_klar_tools,
     parse_tool_reply,
@@ -414,7 +418,11 @@ class KlarConversationEntity(ConversationEntity):
                 conversation_id=conversation_id,
                 execute_plan=execute_plan,
             )
-            if executed.get("speech"):
+            outcome = str(executed.get("outcome") or "")
+            keep_reminder = outcome not in {"error", "partial"} and keep_parsed_speech_for_reminders(
+                intents, engine_speech
+            )
+            if executed.get("speech") and not keep_reminder:
                 speech = str(executed["speech"])
             if executed.get("outcome") == "error":
                 decision_type = "error"
