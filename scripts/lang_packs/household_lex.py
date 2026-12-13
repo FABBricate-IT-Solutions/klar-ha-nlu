@@ -127,6 +127,12 @@ EXTRA = {
         "today_ok": "Vandaag is {weekday}, {date}.",
     },
     "fr": {
+        "teach": ["appelle ca ", "appelle ceci ", "nomme ca "],
+        "explain": ["quas tu entendu", "quest ce que tu as entendu", "quas tu compris", "pourquoi tu tes arrete"],
+        "undo": ["annule ca", "annule", "reviens en arriere"],
+        "clock": ["quelle heure", "quelle heure est il", "il est quelle heure", "quelle heure il est", "tu as lheure"],
+        "weather": ["quel temps", "la meteo", "meteo"],
+        "clock_skip": ["minuteur", "minuterie", "reveil", "alarme"],
         "date": ["quelle date", "c est quelle date"],
         "weekday": ["quel jour", "quel jour sommes", "quel jour est il"],
         "today": ["on est quel jour"],

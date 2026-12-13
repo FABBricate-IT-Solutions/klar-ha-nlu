@@ -368,10 +368,11 @@ fn generic_light(name: &str) -> bool {
 }
 
 fn light_word(name: &str, speech: Speech) -> bool {
-    let folded = fold(name);
-    let noun = fold(speech.light_noun);
+    // Fold the name and the pack noun the same way, so "lumière" and Turkish "ışık" both count as light words.
+    let folded = crate::parse::normalize::fold_latin(name);
+    let noun = crate::parse::normalize::fold_latin(speech.light_noun);
     (!noun.is_empty() && (folded == noun || folded.contains(&noun)))
-        || ["licht", "light", "lampe", "lamp", "leuchte"].iter().any(|token| folded.contains(token))
+        || ["licht", "light", "lampe", "lamp", "leuchte", "lumiere"].iter().any(|token| folded.contains(token))
 }
 
 fn area_light_phrase(room: &str, speech: Speech) -> String {

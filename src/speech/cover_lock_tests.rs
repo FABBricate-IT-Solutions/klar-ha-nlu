@@ -153,3 +153,22 @@ fn generated_locales_name_the_cover_action() {
     assert!(open.contains("Volet"), "got {open:?}");
     assert!(close.contains("Volet"), "got {close:?}");
 }
+
+#[test]
+fn french_covers_are_worded() {
+    let out = say("fr", "HassTurnOn", "cover.volet", "Volet", "cover");
+    assert_eq!(out, "J'ouvre Volet.");
+}
+
+#[test]
+fn french_area_lights_use_room_gender() {
+    let say_area = |room: &str| render_snapshot(&snap("fr", "HassTurnOn", &[("area", room), ("domain", "light")], vec![])).speech;
+    assert_eq!(say_area("salon"), "J'ai allumé la lumière dans le salon.");
+    assert_eq!(say_area("cuisine"), "J'ai allumé la lumière dans la cuisine.");
+}
+
+#[test]
+fn french_light_name_is_not_suffixed_twice() {
+    let out = say("fr", "HassTurnOn", "light.bureau", "Lumière bureau", "light");
+    assert_eq!(out, "J'ai allumé Lumière bureau.");
+}

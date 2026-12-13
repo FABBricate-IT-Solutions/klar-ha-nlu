@@ -325,41 +325,41 @@ nouns:
   - tele
   - pc
 speech:
-  unknown: Je n'ai pas compris. Dis-moi par exemple quelle lumiere allumer.
-  need_on: Que dois-je allumer?
-  need_off: Que dois-je eteindre?
+  unknown: Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.
+  need_on: Que dois-je allumer ?
+  need_off: Que dois-je éteindre ?
   need_which: Dis-moi quel appareil tu veux.
-  correction: D'accord, j'oublie la derniere phrase.
-  clarify: Tu veux dire {names}?
+  correction: D'accord, j'oublie la dernière phrase.
+  clarify: Tu veux dire {names} ?
   clarify_or: ' ou '
   and_join: ' et '
-  group_on: '{names} sont allumes.'
-  group_off: '{names} sont eteints.'
-  turn_on: '{target} est allume.'
-  turn_on_scene: '{target} est lance.'
-  turn_off: '{target} est eteint.'
-  toggle: '{target} bascule.'
-  cover_open: ouvre {target}.
-  cover_close: ferme {target}.
-  lock: verrouille {target}.
-  unlock: deverrouille {target}.
-  light_set: '{target} est a {n} pour cent.'
-  light_step_up: '{target} est allume.'
-  light_step_down: '{target} est allume.'
-  set_position: '{target} est a {n} pour cent.'
-  light_color: '{target} est {color}.'
-  climate_set: '{noun} {target} est a {n} {unit}.'
+  group_on: J'ai allumé {names}.
+  group_off: J'ai éteint {names}.
+  turn_on: J'ai allumé {target}.
+  turn_on_scene: Je lance {target}.
+  turn_off: J'ai éteint {target}.
+  toggle: J'ai basculé {target}.
+  cover_open: J'ouvre {target}.
+  cover_close: Je ferme {target}.
+  lock: Je verrouille {target}.
+  unlock: Je déverrouille {target}.
+  light_set: '{target} est à {n} pour cent.'
+  light_step_up: J'ai allumé {target}.
+  light_step_down: J'ai allumé {target}.
+  set_position: '{target} est à {n} pour cent.'
+  light_color: '{target} passe en {color}.'
+  climate_set: '{noun} {target} à {n} degrés {unit}.'
   heat_noun: Chauffage
   cool_noun: Climatisation
-  get_temp: La temperature {loc}.
+  get_temp: La température {loc}.
   get_state: Je regarde {target}.
   media_pause: Lecture en pause.
   media_play: Lecture reprise.
   media_next: Piste suivante.
-  media_previous: Piste precedente.
-  media_mute: Son coupe.
-  media_unmute: Son reactive.
-  media_volume: Le volume est regle.
+  media_previous: Piste précédente.
+  media_mute: Son coupé.
+  media_unmute: Son réactivé.
+  media_volume: Volume réglé.
   media_search: Que dois-je jouer ?
   media_transfer: Musique déplacée.
   media_favorite: Titre ajouté aux favoris.
@@ -370,17 +370,17 @@ speech:
   timer_start: Minuteur lancé.
   timer_cancel: Minuteur arrêté.
   timer_pause: Minuteur en pause.
-  list_add: Ajoute a la liste.
-  list_remove: 'Fait: {item}.'
-  list_complete: 'Fait: {item}.'
-  done: 'Fait: {name}.'
-  light_suffix: ' lumiere'
-  area_light: la lumiere {loc}
+  list_add: Ajouté à la liste.
+  list_remove: 'C''est fait : {item}.'
+  list_complete: 'C''est fait : {item}.'
+  done: 'C''est fait : {name}.'
+  light_suffix: ' lumière'
+  area_light: la lumière {loc}
   loc_in: dans le {room}
   loc_in_der: dans la {room}
   loc_home: dans la maison
   or_home: l'appareil
-  confirm: Je dois vraiment le faire?
+  confirm: Je dois vraiment le faire ?
   calendar_list: '{items}'
   calendar_empty: Aucun rendez-vous.
   calendar_none: Pas de calendrier.
@@ -646,14 +646,27 @@ answers:
   - non
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'appelle ca '
+  - 'appelle ceci '
+  - 'nomme ca '
   explain:
+  - quas tu entendu
+  - quest ce que tu as entendu
+  - quas tu compris
+  - pourquoi tu tes arrete
   - qu as tu entendu
   - pourquoi as tu arrete
-  undo: []
+  undo:
+  - annule ca
+  - annule
+  - reviens en arriere
   clock:
   - quelle heure
   - quelle heure est il
+  - il est quelle heure
+  - quelle heure il est
+  - tu as lheure
   date:
   - quelle date
   - c est quelle date
@@ -665,4 +678,5 @@ household:
   - on est quel jour
   weather:
   - quel temps
+  - la meteo
   - meteo
