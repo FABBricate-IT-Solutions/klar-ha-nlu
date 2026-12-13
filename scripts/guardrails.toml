@@ -52,6 +52,12 @@ review_lines = 500
 ceiling_lines = 1000
 
 [[responsibility.module]]
+path = "custom_components/klar_nlu/dispatch_media.py"
+owner = "ha-glue"
+kind = "logic"
+job = "Turn media intents into Music Assistant and media_player service calls."
+
+[[responsibility.module]]
 path = "custom_components/klar_nlu/conversation.py"
 owner = "ha-glue"
 kind = "logic"
