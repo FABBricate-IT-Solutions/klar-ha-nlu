@@ -45,7 +45,7 @@ tower-http = { version = "0.7.0", features = ["fs", "timeout", "compression-gzip
 tar = { version = "0.4", default-features = false }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
-parking_lot = "0.12"
+parking_lot = "0.13"
 unicode-normalization = "0.1"
 
 [dev-dependencies]
