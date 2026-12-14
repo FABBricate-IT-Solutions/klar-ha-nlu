@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant.components.conversation import ConversationInput
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry, intent
+from homeassistant.helpers import intent
 
 from .calendar_ha import CALENDAR_INTENTS, handle_calendar_intent
 from .dispatch_media import (
@@ -22,7 +22,14 @@ from .dispatch_media import (
 from .dispatch_result import IntentStepResult, fail as _fail, ok as _ok
 from .dispatch_table import ENTITY_INTENTS, build_service_call
 from .dispatch_timer import prepare_timer_slots, run_timer_helper
-from .floor_query import floor_temperature_rooms, place_status_rooms
+from .floor_query import (
+    area_status_rooms,
+    entity_area_id,
+    floor_status_rooms,
+    floor_temperature_rooms,
+    place_status_rooms,
+    resolve_floor,
+)
 from .intents import (
     LIST_INTENTS,
     MASS_INTENTS,
@@ -135,8 +142,10 @@ async def handle_intent(
             return _fail("missing_entity")
         return await run_entity(hass, user_input, name, entity_id, slots, pack, item, exposed)
     # Slot intents need a named entity; generic on/off may still be area-wide via HA.
+    # HassLightSet is the exception: an area/floor target fans out per bulb below.
+    if name == "HassLightSet" and not entity_id:
+        return await light_set_place(hass, slots, pack, item, exposed)
     _needs_entity = {
-        "HassLightSet",
         "HassFanSetSpeed",
         "HassSetPosition",
         "HassStopMoving",
@@ -286,13 +295,11 @@ def climate_states_in_area(hass: HomeAssistant, area_key: str) -> list[Any]:
     area = resolve_area(hass, area_key)
     if area is None:
         return []
-    registry = entity_registry.async_get(hass)
-    found: list[Any] = []
-    for state in hass.states.async_all("climate"):
-        entry = registry.async_get(state.entity_id)
-        if entry is not None and entry.area_id == area.id:
-            found.append(state)
-    return found
+    return [
+        state
+        for state in hass.states.async_all("climate")
+        if entity_area_id(hass, str(state.entity_id)) == str(area.id)
+    ]
 
 
 def intent_query_text(_user_input: ConversationInput, name: str, _slots: dict[str, Any]) -> str:
@@ -406,6 +413,70 @@ async def run_entity(
     return _ok(await spoken_after_execute(hass, pack, "default", spoken, extra_entities=extra))
 
 
+async def light_set_place(
+    hass: HomeAssistant,
+    slots: dict[str, Any],
+    pack: str,
+    item: dict,
+    exposed: Callable[[str], bool],
+) -> IntentStepResult:
+    """Fan HassLightSet out across an area/floor: one light.turn_on per bulb.
+
+    Entity-targeted HassLightSet goes through run_entity; without an entity_id
+    the engine's area/floor slot resolves here instead. Service data comes
+    from the same build_service_call table as the single-entity path, so the
+    warm-white kelvin mapping and brightness steps behave identically.
+    """
+    area_key = str(slots.get("area", {}).get("value") or "")
+    floor_key = str(slots.get("floor", {}).get("value") or "")
+    rooms: list[tuple[str, list[Any]]] = []
+    if area_key:
+        rooms = area_status_rooms(hass, area_key, "light", exposed)
+    elif floor_key:
+        rooms = floor_status_rooms(hass, floor_key, "light", exposed)
+    targets = [state for _area_name, states in rooms for state in states]
+    if not targets:
+        return _fail("no_lights_in_area")
+    succeeded = False
+    last_error = "light_unavailable"
+    for state in targets:
+        entity_id = str(state.entity_id)
+        built = build_service_call("light", "HassLightSet", entity_id, slots, state)
+        if built is None:
+            continue
+        service, data = built
+        try:
+            await hass.services.async_call("light", service, data, blocking=True)
+        except Exception as err:  # noqa: BLE001 — HA services are a boundary
+            _LOGGER.debug("Gerät %s nicht geschaltet: %s", entity_id, err)
+            last_error = str(err) or "service_failed"
+            continue
+        succeeded = True
+    if not succeeded:
+        return _fail(last_error)
+    spoken_item = item
+    if area_key:
+        _, spoken_item = bind_area_name(hass, slots, item)
+    elif floor_key:
+        floor = resolve_floor(hass, floor_key)
+        label = str(getattr(floor, "name", None) or "") if floor is not None else ""
+        if label:
+            spoken_item = _with_slot(item, "area_name", label)
+    # No entity rows on purpose: the engine's pretty_where falls back to the
+    # first row's entity name ("Guest Bathroom 2 is blue"), which misstates an
+    # area-wide action. With an empty list the area_name slot drives the
+    # speech instead ("the light in the guest bathroom is blue"). Rows carry
+    # nothing the HassLightSet template reads besides names.
+    spoken = await spoken_after_execute(
+        hass,
+        pack,
+        "default",
+        {**spoken_item, "name": "HassLightSet"},
+        extra_entities=[],
+    )
+    return _ok(spoken) if spoken else _fail("speech_missing")
+
+
 async def climate_set(
     hass: HomeAssistant,
     user_input: ConversationInput,
@@ -418,11 +489,12 @@ async def climate_set(
     states = [state for state in climate_states_in_area(hass, area_key) if exposed(state.entity_id)]
     if not states:
         return _fail("climate_unavailable")
+    first_ok: IntentStepResult | None = None
     last = _fail("climate_unavailable")
     for state in states:
         last = await run_entity(
             hass, user_input, "HassClimateSetTemperature", state.entity_id, slots, pack, item, exposed
         )
-        if last.ok:
-            return last
-    return last
+        if last.ok and first_ok is None:
+            first_ok = last
+    return first_ok or last
