@@ -37,6 +37,11 @@ _FAILED_HINT = {
         "en": "That device is not exposed to Assist.",
         "fr": "Cet appareil n'est pas exposé à Assist.",
     },
+    "no_lights_in_area": {
+        "de": "In diesem Bereich sind keine Lampen verfügbar.",
+        "en": "There are no lights available in that area.",
+        "fr": "Il n'y a pas de lumières disponibles dans cette zone.",
+    },
 }
 _PARTIAL = {
     "de": "Ein Schritt ist fehlgeschlagen.",
