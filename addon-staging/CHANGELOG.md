@@ -6,6 +6,74 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.11.3...2026.12.0) - 2026-12-27
+
+
+
+### Other
+
+- Merge pull request #526 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([e13525d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e13525ddb78f55d172ed2bf241d40f075811e029))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([36bddf4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36bddf4f15679a50c91817ac12c90304f02b1fab))
+
+- Merge pull request #527 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([73c8480](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/73c8480ff36ca3497d808e01fe3faadad54fd0bc))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([41b1578](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/41b1578ac206bfc9eb8841b14314fa829b4658a7))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([d7c0678](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d7c0678e4bdecf1641614a4568b25e1b440ef022))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([811ed0a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/811ed0a5814ee83a6fc4af354ca3c4b8a4557109))
+
+- bump the npm-minor group across 1 directory with 3 updates([d8108b5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d8108b585d90971889be61afa977eae63b6f2bd9))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([bd621e2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bd621e29cbe983d592f048a2fc86e0dfafdc35a9))
+
+- Merge pull request #534 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/npm_and_yarn-eecf901934([a08f754](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a08f754d6e87001f21e49c8c833660d7e19e93ed))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([5114ef7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5114ef74e996d3a6be2f7b64b992321cd3a43255))
+
+- Merge pull request #530 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/npm_and_yarn-bbe0e13c1d([edb2568](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/edb256870572d6a4ff2d3d695f31048d5c69ae68))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/npm_and_yarn-bbe0e13c1d([4a57cc0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4a57cc0fe9ff52ee5315e522d0962efae328094d))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([3a6e72b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3a6e72b56cff776d05c41d5fe93a626948f1e126))
+
+- Merge pull request #524 from FABBricate-IT-Solutions/dependabot/cargo/main/rust-patch-ebaa388f55([c4ab5a5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c4ab5a5f3155076a8c2eedabd3e776412798d830))
+
+- bump the rust-patch group with 4 updates([06e44d5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/06e44d55c8f814dbfb23470db315328e8e7f4b3c))
+
+- bump the npm-patch group across 1 directory with 3 updates([c35358b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c35358b99302d8a50d70a250305ce41ac5df0e84))
+
+- Merge pull request #504 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([9f5ceba](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9f5cebaf0dc06e985a19d230509ed0a71e6628bf))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([1564b4a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1564b4abc1d6ea0bd2d36bd9ad040fcaa0c6f489))
+
+- Merge pull request #503 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-patch-5095baeb76([8e9eee8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8e9eee8d8dd630925cbc8e436c3d9f0adf49284a))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-5095baeb76([395f530](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/395f530e129408ee4e9b32190543df86ae075e85))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-5095baeb76([a9f05b8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a9f05b82fccb8749d527faf1556d8703367e081b))
+
+- bump the npm-patch group across 1 directory with 2 updates([b03e8c5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b03e8c50bec39af5e71974ce8ef839a5b48eaf0a))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([cef9fdc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cef9fdc359d1c5c8822e22b781f23430196eee69))
+
+- Merge pull request #507 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/npm_and_yarn-678b280d76([5b0b915](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5b0b9152ab9aeba2215edede50fa346824ee7bfe))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/npm_and_yarn-678b280d76([fbd0429](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fbd04292664479a6119b1e8d058b66303945b947))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([529f6e1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/529f6e12895bf9af50a4b58fce822c47839c90dd))
+
+- Merge pull request #510 from FABBricate-IT-Solutions/dependabot/cargo/serde-json-1.0.157([67fc061](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/67fc061885911c475d1908541d5cd13c4b510137))
+
+- bump serde_json to 1.0.157([4258ce5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4258ce5c8ec3650663b315d6ef6b804e9aef4c99))
+
+- Merge pull request #488 from FABBricate-IT-Solutions/dependabot/cargo/main/rust-patch-6593285197([36fb6ba](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36fb6baed72d79eb170475697c8f4095822cd8b1))
+
+- bump clap from 4.6.9 to 4.6.10 in the rust-patch group([e18895e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e18895e700a452ca7285a77d81bb63812f95221a))
+
+- bump the npm-minor group across 1 directory with 3 updates([04439b3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/04439b3cc6cac4c53c8a26fe963ae0cdd8ab8ec1))
+
 ## [2026.11.3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.11.2...2026.11.3) - 2026-11-24
 
 
