@@ -1,0 +1,42 @@
+name: Stale
+# Close issues whose released fix nobody confirmed. Only issues labelled
+# awaiting-feedback are touched: 90 days without activity, a reminder, 7 more days.
+# Pin Ubuntu 26.04. ubuntu-latest moves to this image through November 2026.
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stale
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    name: stale
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write # the action keeps its paging state in the Actions cache
+      issues: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-issue-labels: awaiting-feedback
+          days-before-issue-stale: 90
+          days-before-issue-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          # An answer means a maintainer has to look again, so the timer stops completely.
+          labels-to-remove-when-unstale: awaiting-feedback
+          close-issue-reason: completed
+          stale-issue-message: >-
+            A fix for this issue has been released, and there has been no reply for 90 days.
+            Does the problem still happen on the latest release? Any comment keeps this issue open.
+            Without one it closes in 7 days.
+          close-issue-message: >-
+            Closed because nobody reported the problem again after the fix was released.
+            If it still happens, comment here with your version and the phrase you used, and we will reopen it.
