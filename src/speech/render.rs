@@ -2,7 +2,7 @@
 
 use crate::lang::{LangId, Speech};
 use crate::types::{SpeechEntity, SpeechRenderOut, SpeechSnapshot};
-use crate::units::{entity_temp_scale, speak_temp};
+use crate::units::{speak_temp, TempScale};
 
 use super::render_climate::{climate_query, floor_temps};
 use super::render_media::{media_action, media_status};
@@ -127,9 +127,8 @@ fn climate_set(snap: &SpeechSnapshot, speech: Speech, where_: &str) -> String {
     let Some(raw) = slot(snap, "temperature") else {
         return speech.unknown.to_string();
     };
-    let ha =
-        entity_temp_scale(snap.entities.iter().find(|entity| entity.domain == "climate" || entity.domain == "weather"), snap.unit_system);
-    let temp = speak_temp(raw, ha, snap.unit_system);
+    // bind_set_temp stores the target in HA Celsius. Entity unit labels describe readings, not this slot.
+    let temp = speak_temp(raw, TempScale::Celsius, snap.unit_system);
     let unit = speech.unit_word(snap.unit_system);
     let noun = climate_noun(snap, speech);
     if noun.is_empty() || climate_named(where_, noun) {
