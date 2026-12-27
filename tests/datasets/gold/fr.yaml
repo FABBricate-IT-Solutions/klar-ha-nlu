@@ -9,6 +9,7 @@ devices:
   light_living: "Lumière du salon"
   light_kitchen: "Lumière de la cuisine"
   light_bedroom: "Lumière de la chambre"
+  light_hall: "Lumière de l'entrée"
   cover_bedroom: "Volets de la chambre"
   climate_living: "Chauffage"
   lock_front: "Porte d'entrée"
@@ -65,7 +66,6 @@ cases:
   - text: "Allume la lumière de l'entrée"
     expect: "TurnOn@hall"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Quelle heure est-il ?"
     expect: "CHAT"
     kind: chat
