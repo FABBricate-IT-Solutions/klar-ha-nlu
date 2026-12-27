@@ -10,6 +10,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("flakt", VerbKind::FanNoun),
     ("groen", VerbKind::Color),
     ("gul", VerbKind::Color),
+    ("orange", VerbKind::Color),
     ("hem", VerbKind::Dock),
     ("hur", VerbKind::Query),
     ("laegg", VerbKind::Add),

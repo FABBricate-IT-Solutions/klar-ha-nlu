@@ -11,6 +11,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("hjem", VerbKind::Dock),
     ("hvad", VerbKind::Query),
     ("hvid", VerbKind::Color),
+    ("orange", VerbKind::Color),
+    ("pink", VerbKind::Color),
     ("hvordan", VerbKind::Query),
     ("laas", VerbKind::Lock),
     ("las", VerbKind::Lock),
