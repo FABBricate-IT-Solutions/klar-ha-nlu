@@ -88,8 +88,7 @@ describe("the Settings page", () => {
     const engine = fakeEngine();
     const { user } = openSettings("languages");
     await screen.findByRole("switch", { name: en.experimentalLanguages });
-
-    await user.click(screen.getByRole("checkbox", { name: "Français" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Français" }));
     await user.click(screen.getByRole("button", { name: en.save }));
 
     expect(await screen.findByText(en.saveOk)).toBeInTheDocument();
