@@ -45,7 +45,7 @@ pub(super) fn climate_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity], s
     let area = slot(snap, "area_name").or_else(|| slot(snap, "area")).unwrap_or("");
     let unit = speech.unit_word(snap.unit_system);
     for entity in entities {
-        if let Some((raw, ha)) = entity_temperature(entity) {
+        if let Some((raw, ha)) = entity_temperature(entity, snap.unit_system) {
             let temp = speak_converted(raw, ha, snap.unit_system);
             let target = if area.is_empty() { entity.name.as_str() } else { area };
             return speech.temp_reading.replace("{target}", target).replace("{n}", &temp).replace("{unit}", unit).trim().to_string();
@@ -64,7 +64,7 @@ pub(super) fn climate_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity], s
 
 pub(super) fn area_temp_fact(entities: &[&SpeechEntity], unit_system: UnitSystem, speech: Speech) -> Option<String> {
     for entity in entities {
-        let Some((raw, ha)) = entity_temperature(entity) else {
+        let Some((raw, ha)) = entity_temperature(entity, unit_system) else {
             continue;
         };
         let temp = speak_converted(raw, ha, unit_system);

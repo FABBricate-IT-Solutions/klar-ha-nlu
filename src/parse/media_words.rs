@@ -16,6 +16,7 @@ const SKIP_MEDIA: &[&str] = &[
     "von",
     "by",
     "to",
+    "sur",
     "als",
     "naechstes",
     "next",
