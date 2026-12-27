@@ -330,13 +330,21 @@ pub(crate) fn fixture_word_hit(tokens: &[String], entity: &EntityRec) -> bool {
 pub(crate) fn fixture_matches(entity: &EntityRec, needle: &str) -> bool {
     let blob = format!("{} {} {}", entity.entity_id, fold_umlaut(&entity.name), entity.aliases.join(" "));
     let hits = fixture_aliases(needle);
-    let matched = hits.iter().any(|alias| blob.contains(alias));
+    let matched = hits.iter().any(|alias| names_fixture(&blob, alias));
     let cat = &catalog();
     if needle == "lamp" || cat.lamp_fixture().contains(needle) {
         matched && !blob.contains("decke") && cat.ceiling().iter().all(|word| !blob.contains(word))
     } else {
         matched
     }
+}
+
+/// `alias` stands in `name`. "Dishwasher" holds the letters of "washer" but is no washer.
+pub(crate) fn names_fixture(name: &str, alias: &str) -> bool {
+    if alias == "washer" {
+        return name.replace("dishwasher", "").contains(alias);
+    }
+    name.contains(alias)
 }
 
 pub(crate) fn fixture_aliases(token: &str) -> Vec<&str> {

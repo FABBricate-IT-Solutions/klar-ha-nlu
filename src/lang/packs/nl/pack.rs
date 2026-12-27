@@ -294,7 +294,7 @@ pub const PACK: LanguagePack = LanguagePack {
         ],
         numbers: NUMBERS,
         number_style: NumberStyle::OnesAndTens,
-        room_index_nouns: &["woonkamer"],
+        room_index_nouns: &["badkamer", "slaapkamer"],
     },
     chat: Chat {
         greet: &["hallo", "hoi"],

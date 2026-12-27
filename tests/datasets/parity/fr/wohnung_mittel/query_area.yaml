@@ -1,28 +1,28 @@
 query_area/spoken::status_licht_kuche_casual:
-- quel lumiere cuisine
+- est-ce que la lumière de la cuisine est allumée
 query_area/spoken::status_licht_wohnzimmer_casual:
-- quel lumiere salon
+- est-ce que la lumière du salon est allumée
 query_area/spoken_more::brennt_arbeitszimmer:
-- quel lumiere bureau
+- est-ce que la lumière du bureau est allumée
 query_area/spoken_more::brennt_esszimmer:
-- quel lumiere salle
+- est-ce que la lumière de la salle à manger est allumée
 query_area/spoken_more::status_licht_schlaf_casual:
-- quel lumiere chambre
+- est-ce que la lumière de la chambre est allumée
 query_area/status::status_alle_lichter:
-- quel tout lumiere
+- est-ce que toutes les lumières sont allumées
 query_area/status::status_licht_arbeitszimmer:
-- quel lumiere bureau
+- est-ce que la lumière du bureau est allumée
 query_area/status::status_licht_badezimmer:
-- capitale france
+- quelle est la capitale de la France
 query_area/status::status_licht_esszimmer:
-- quel lumiere salle
+- est-ce que la lumière de la salle à manger est allumée
 query_area/status::status_licht_kuche:
-- quel lumiere cuisine
+- est-ce que la lumière de la cuisine est allumée
 query_area/status::status_licht_wohnzimmer:
-- quel lumiere salon
+- est-ce que la lumière du salon est allumée
 query_area/status::status_wohn_und_esszimmer:
-- quel wohn und esszimmer
+- quel est l'état de wohn und esszimmer
 query_area/status::temperatur_wohnung:
-- capitale france
+- quelle est la capitale de la France
 query_area/status::temperatur_wohnzimmer:
-- quel chauffage salon
+- quel est l'état du chauffage du salon

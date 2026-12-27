@@ -27,6 +27,7 @@ use super::reach::reach;
 use crate::home::roles::{matches_domain, tv_asked};
 use crate::lang::Catalog;
 use crate::parse::action::{has_climate_noun, has_light_noun};
+use crate::parse::also::is_also_token;
 use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::{fixture_matches, light_level};
 use crate::parse::normalize::{compact, is_script_unit, tokenize};
@@ -299,6 +300,10 @@ impl<'a> Plan<'a> {
             return false;
         }
         let token = &tokens[at];
+        // "et la cuisine aussi": the word carries the last action over and names nothing.
+        if is_also_token(token) {
+            return false;
+        }
         if self.cat.names_any_kind(token) {
             return true;
         }

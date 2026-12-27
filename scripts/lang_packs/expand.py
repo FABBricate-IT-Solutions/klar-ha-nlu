@@ -342,7 +342,12 @@ def expand(core: dict) -> dict:
             "colors": colors,
             "numbers": numbers,
             "number_style": core.get("number_style") or number_style_for(core["code"]),
-            "room_index_nouns": [r[0] for r in rooms if r[1] in ("bedroom", "bathroom")] or [r[0] for r in rooms[:1]],
+            # "chambre 2": the number after these rooms names the room. Packs list them under
+            # their German ids; the last word of a two-word name stands next to the number.
+            "room_index_nouns": unique(
+                [r[0].split()[-1] for r in rooms if r[1] in ("bedroom", "bathroom", "schlafzimmer", "badezimmer")]
+            )
+            or [r[0] for r in rooms[:1]],
         },
         "chat": chat,
         "household": household_from(core, w, speech),

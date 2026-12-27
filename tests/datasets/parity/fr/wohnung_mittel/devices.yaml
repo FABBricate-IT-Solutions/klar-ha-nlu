@@ -1,52 +1,52 @@
 devices/geraete::deckenlampe_aus:
-- eteins plafond chambre
+- éteins le plafond de la chambre
 devices/geraete::device_arbeitszimmer_an:
-- allume lumiere bureau
+- allume la lumière du bureau
 devices/geraete::device_esszimmer_an:
-- allume lumiere salle
+- allume la lumière de la salle à manger
 devices/geraete::device_kuche_kuche_an:
-- allume lumiere cuisine
+- allume la lumière de la cuisine
 devices/geraete::device_wohnzimmer_an:
-- allume lumiere salon
+- allume la lumière du salon
 devices/geraete::filmabend:
-- allume scene filmabend
+- allume la scène filmabend
 devices/geraete::kugel_an:
-- allume globe
+- allume le globe
 devices/geraete::luefter_50:
-- mets ventilateur bureau 50
+- mets le ventilateur du bureau à 50 %
 devices/geraete::pc_an:
-- allume pc
+- allume le pc
 devices/geraete::r2d2_saugen:
-- allume aspirateur salon
+- allume l'aspirateur du salon
 devices/geraete::rollo_zu:
-- ferme store salon
+- ferme le store du salon
 devices/geraete::spuelmaschine_aus:
-- eteins lavevaisselle
+- éteins le lave-vaisselle
 devices/geraete::tuer_abschliessen:
-- verrouille serrure entree
+- verrouille la serrure de l'entrée
 devices/geraete::waschmaschine_an:
-- allume lave
+- allume le lave-linge
 devices/klima::klima_schlaf_21:
-- mets ac chambre 21
+- mets la clim de la chambre à 21 degrés
 devices/spoken::deckenlampe_an:
-- allume plafond chambre
+- allume le plafond de la chambre
 devices/spoken::kugel_aus:
-- eteins globe
+- éteins le globe
 devices/spoken::luefter_aus:
-- eteins ventilateur bureau
+- éteins le ventilateur du bureau
 devices/spoken::rollo_auf:
-- ouvre store salon
+- ouvre le store du salon
 devices/spoken::trockner_an:
-- allume sechelinge
+- allume le sèche-linge
 devices/spoken::tv_aus:
-- eteins tv
+- éteins la tv
 devices/spoken_more::decke_aus_casual:
-- eteins plafond chambre
+- éteins le plafond de la chambre
 devices/spoken_more::kugel_casual:
-- allume globe
+- allume le globe
 devices/spoken_more::pc_aus:
-- eteins pc
+- éteins le pc
 devices/spoken_more::spuelmaschine_an:
-- allume lavevaisselle
+- allume le lave-vaisselle
 devices/spoken_more::waschmaschine_aus:
-- eteins lave
+- éteins le lave-linge

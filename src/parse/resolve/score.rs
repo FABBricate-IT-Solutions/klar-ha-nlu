@@ -2,6 +2,7 @@ use crate::home::classify::is_generic_room_light;
 use crate::home::policy::is_infra_light;
 use crate::lang::catalog;
 use crate::parse::fuzzy::{evidence, Evidence, Profile};
+use crate::parse::infer::names_fixture;
 use crate::parse::normalize::{compact, fold_label, fold_umlaut};
 use crate::types::{EntityRec, HomeGraph};
 
@@ -265,7 +266,7 @@ fn fixture_boost(tokens: &[String], entity: &EntityRec) -> f64 {
     if tokens.iter().any(|t| {
         catalog().fixture_alias(t).iter().any(|alias| {
             let a = compact(alias);
-            a.len() >= 5 && !catalog().generic().contains(&a.as_str()) && name.contains(&a)
+            a.len() >= 5 && !catalog().generic().contains(&a.as_str()) && names_fixture(&name, &a)
         })
     }) {
         0.94

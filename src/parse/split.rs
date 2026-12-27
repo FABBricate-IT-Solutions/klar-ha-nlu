@@ -14,6 +14,11 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
     if protected_media_status(tokens) || phrase_spans_conj(tokens, home) {
         return vec![tokens.to_vec()];
     }
+    if let Some(at) = question_boundary(tokens) {
+        let mut clauses = split_clauses(&tokens[..at], home);
+        clauses.extend(split_clauses(&tokens[at + 1..], home));
+        return clauses;
+    }
     if let Some(at) = split_two_targets(tokens) {
         let mut left = tokens[..at].to_vec();
         let mut right = tokens[at + 1..].to_vec();
@@ -76,6 +81,10 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
         if is_same_command(a0, a1) && !has_conj {
             continue;
         }
+        // "mets la télé en pause": the verb only carries the pause, it switches nothing on.
+        if a1 == Action::MediaPause && !has_conj && catalog().verb(&tokens[i0]) == Some(VerbKind::Set) {
+            continue;
+        }
         if a0 == a1 && is_particle(&tokens[i1]) || trailing_power_particle(tokens, i1, a0, a1, has_conj) {
             continue;
         }
@@ -112,6 +121,26 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
     } else {
         clauses
     }
+}
+
+/// "éteins la lumière du salon et est-ce que la cuisine est allumée": a question opener right
+/// after the conjunction starts a clause of its own, and so does a verb right after a
+/// question. Without the cut the verb of one side would act on the device of the other.
+fn question_boundary(tokens: &[String]) -> Option<usize> {
+    let cat = &catalog();
+    let asks = opens_question(tokens);
+    (1..tokens.len().saturating_sub(1)).find(|&at| {
+        is_conj(&tokens[at])
+            && (opens_question(&tokens[at + 1..])
+                || asks && cat.verb(&tokens[at + 1]).is_some() && !is_particle(&tokens[at + 1]) && !is_device_noun(&tokens[at + 1]))
+    })
+}
+
+fn opens_question(tokens: &[String]) -> bool {
+    catalog().moods().flat_map(|words| words.question_openers.iter()).any(|opener| {
+        let words = opener.split(' ').count();
+        tokens.len() > words && opener.split(' ').zip(tokens).all(|(word, token)| word == token)
+    })
 }
 
 fn protected_media_followup(tokens: &[String], home: &HomeGraph) -> Option<usize> {

@@ -1,12 +1,12 @@
 - name: light_on
   sentences:
-    - allume la lumiere salon
+    - allume la lumière du salon
   nlu_expect:
     intents:
       - intent: HassTurnOn
 - name: light_off
   sentences:
-    - eteins la lumiere cuisine
+    - éteins la lumière de la cuisine
   nlu_expect:
     intents:
       - intent: HassTurnOff
@@ -18,19 +18,19 @@
       - intent: KlarGetCalendarEvents
 - name: calendar_create
   sentences:
-    - ajoute dentiste demain a 15 calendrier
+    - ajoute dentiste au calendrier demain à 15 heures
   nlu_expect:
     intents:
       - intent: KlarCreateCalendarEvent
 - name: calendar_delete
   sentences:
-    - supprime dentiste calendrier
+    - supprime dentiste du calendrier
   nlu_expect:
     intents:
       - intent: KlarDeleteCalendarEvent
 - name: calendar_move
   sentences:
-    - deplace dentiste demain a 16 calendrier
+    - déplace dentiste du calendrier à demain 16 heures
   nlu_expect:
     intents:
       - intent: KlarMoveCalendarEvent

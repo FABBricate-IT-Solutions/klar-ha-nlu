@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from conversation import conversation_overlay
+from french import natural_overlay, room_aliases
 from lang_packs.lexicons import ALL_CORES
 from lex import DATA, lex_of
 from sentences import sentence_for
@@ -34,6 +35,7 @@ def load_cases(path: Path) -> list[dict]:
 
 def write_rooms(lexes: list[dict]) -> None:
     out = {lex["code"]: {"areas": lex["rooms"], "floors": lex["floors"]} for lex in lexes}
+    out["fr"]["areas"] = room_aliases(out["fr"]["areas"])
     path = DATA / "parity" / "rooms.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(out, allow_unicode=True, sort_keys=True), encoding="utf-8")
@@ -56,6 +58,8 @@ def write_sentences(lex: dict) -> None:
                     for case in load_cases(path)
                 }
             )
+            if lex["code"] == "fr":
+                overlay = natural_overlay(overlay)
             if overlay:
                 dest = DATA / "parity" / lex["code"] / dest_suite / f"{group}.yaml"
                 dest.parent.mkdir(parents=True, exist_ok=True)

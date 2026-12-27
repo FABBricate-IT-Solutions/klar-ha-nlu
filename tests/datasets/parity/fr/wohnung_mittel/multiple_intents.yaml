@@ -1,30 +1,34 @@
 multiple_intents/multi::alle_ausser_schlaf_und_kueche:
-- eteins tout lumiere sauf chambre sauf cuisine
+- éteins toutes les lumières sauf la chambre sauf la cuisine
 multiple_intents/multi::licht_und_heizung:
-- allume tout lumiere salon puis mets chauffage salon 23
+- allume toutes les lumières du salon puis mets le chauffage du salon à 23 degrés
 multiple_intents/multi::wohn_und_ess_aus:
-- eteins tout lumiere salon puis eteins tout lumiere salle
+- éteins toutes les lumières du salon puis éteins toutes les lumières de la salle
+  à manger
 multiple_intents/multi::wohn_und_ess_rot:
-- mets tout lumiere salon rouge puis mets tout lumiere salle rouge
+- mets toutes les lumières du salon en rouge puis mets toutes les lumières de la salle
+  à manger en rouge
 multiple_intents/multi::wz_und_kuche_licht:
-- allume tout lumiere salon puis allume tout lumiere cuisine
+- allume toutes les lumières du salon puis allume toutes les lumières de la cuisine
 multiple_intents/multi::zwei_raeume_und_heizung:
-- allume tout lumiere salon puis allume tout lumiere cuisine puis mets chauffage salon
-  23
+- allume toutes les lumières du salon puis allume toutes les lumières de la cuisine
+  puis mets le chauffage du salon à 23 degrés
 multiple_intents/spoken::drei_raeume_an:
-- allume tout lumiere salon puis allume tout lumiere salle puis allume tout lumiere
-  cuisine
+- allume toutes les lumières du salon puis allume toutes les lumières de la salle
+  à manger puis allume toutes les lumières de la cuisine
 multiple_intents/spoken::drei_raeume_aus:
-- eteins tout lumiere salon puis eteins tout lumiere salle puis eteins tout lumiere
-  cuisine
+- éteins toutes les lumières du salon puis éteins toutes les lumières de la salle
+  à manger puis éteins toutes les lumières de la cuisine
 multiple_intents/spoken::ess_und_wohn_aus:
-- eteins tout lumiere salon puis eteins tout lumiere salle
+- éteins toutes les lumières du salon puis éteins toutes les lumières de la salle
+  à manger
 multiple_intents/spoken::kugel_und_decke_aus:
-- globe et plafond chambre eteins
+- éteins le globe et le plafond de la chambre
 multiple_intents/spoken_more::kuche_und_ess_an:
-- allume tout lumiere cuisine puis allume tout lumiere salle
+- allume toutes les lumières de la cuisine puis allume toutes les lumières de la salle
+  à manger
 multiple_intents/spoken_more::wz_ess_arbeit_aus:
-- eteins tout lumiere salon puis eteins tout lumiere salle puis eteins tout lumiere
-  bureau
+- éteins toutes les lumières du salon puis éteins toutes les lumières de la salle
+  à manger puis éteins toutes les lumières du bureau
 multiple_intents/spoken_more::wz_und_arbeit_aus:
-- eteins tout lumiere salon puis eteins tout lumiere bureau
+- éteins toutes les lumières du salon puis éteins toutes les lumières du bureau

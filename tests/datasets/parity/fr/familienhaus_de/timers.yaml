@@ -1,36 +1,36 @@
 timers/timers::abstract_start:
-- allume minuteur abstract 45 minute
+- lance le minuteur abstract pour 45 minutes
 timers/timers::abstract_start_hours_minutes:
-- allume minuteur abstract 20 minute
+- lance le minuteur abstract pour 20 minutes
 timers/timers::abstract_start_seconds:
-- allume minuteur abstract 45 seconde
+- lance le minuteur abstract pour 45 secondes
 timers/timers::cancel_all_timers:
-- eteins tout minuteur
+- éteins tous les minuteurs
 timers/timers::timer_laundry_cancel:
-- eteins minuteur laundry
+- éteins le minuteur laundry
 timers/timers::timer_laundry_decrease:
-- allume minuteur laundry 5 minute
+- lance le minuteur laundry pour 5 minutes
 timers/timers::timer_laundry_increase:
-- allume minuteur laundry 16 minute
+- lance le minuteur laundry pour 16 minutes
 timers/timers::timer_laundry_pause:
-- pause minuteur laundry
+- mets le minuteur laundry en pause
 timers/timers::timer_laundry_start:
-- allume minuteur laundry 90 seconde
+- lance le minuteur laundry pour 90 secondes
 timers/timers::timer_laundry_status:
-- quel minuteur laundry
+- quel est l'état du minuteur laundry
 timers/timers::timer_laundry_unpause:
-- joue minuteur laundry
+- reprends le minuteur laundry
 timers/timers::timer_oven_cancel:
-- eteins minuteur oven
+- éteins le minuteur oven
 timers/timers::timer_oven_decrease:
-- allume minuteur oven 44 minute
+- lance le minuteur oven pour 44 minutes
 timers/timers::timer_oven_increase:
-- allume minuteur oven 30 minute
+- lance le minuteur oven pour 30 minutes
 timers/timers::timer_oven_pause:
-- pause minuteur oven
+- mets le minuteur oven en pause
 timers/timers::timer_oven_start:
-- allume minuteur oven 2 minute
+- lance le minuteur oven pour 2 minutes
 timers/timers::timer_oven_status:
-- quel minuteur oven
+- quel est l'état du minuteur oven
 timers/timers::timer_oven_unpause:
-- joue minuteur oven
+- reprends le minuteur oven

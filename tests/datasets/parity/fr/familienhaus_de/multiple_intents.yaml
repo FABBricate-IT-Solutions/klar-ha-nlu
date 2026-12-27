@@ -1,34 +1,41 @@
 multiple_intents/multiple_intents::multi_0:
-- eteins lumiere toilettes puis allume scene good_morning
+- éteins la lumière des toilettes puis allume la scène good_morning
 multiple_intents/multiple_intents::multi_1:
-- quel lavevaisselle puis allume scene leaving_home
+- quel est l'état du lave-vaisselle puis allume la scène leaving_home
 multiple_intents/multiple_intents::multi_10:
-- mets ventilateur chambre2 50 puis quel store chambre2 puis quel store chambremaster
+- mets le ventilateur de la chambre 2 à 50 % puis est-ce que le store de la chambre
+  2 est ouvert puis est-ce que le store de la chambre parentale est ouvert
 multiple_intents/multiple_intents::multi_12:
-- eteins chevet left chambremaster puis allume tout lumiere buanderie
+- éteins la lampe de chevet gauche de la chambre parentale puis allume toutes les
+  lumières de la buanderie
 multiple_intents/multiple_intents::multi_14:
-- eteins tout lumiere cuisine puis quel lumiere couloir
+- éteins toutes les lumières de la cuisine puis est-ce que la lumière du couloir est
+  allumée
 multiple_intents/multiple_intents::multi_15:
-- quel store chambre2 puis eteins tout lumiere cuisine
+- est-ce que le store de la chambre 2 est ouvert puis éteins toutes les lumières de
+  la cuisine
 multiple_intents/multiple_intents::multi_16:
-- allume plafond cuisine puis quel lumiere couloir
+- allume le plafond de la cuisine puis est-ce que la lumière du couloir est allumée
 multiple_intents/multiple_intents::multi_18:
-- eteins ventilateur famille puis mets ilot cuisine 20
+- éteins le ventilateur de la salle familiale puis mets l'îlot de la cuisine à 20
+  %
 multiple_intents/multiple_intents::multi_19:
-- quel ventilateur chambre2 puis allume lumiere buanderie
+- quel est l'état du ventilateur de la chambre 2 puis allume la lumière de la buanderie
 multiple_intents/multiple_intents::multi_2:
-- quel lumiere garage puis ferme store salon
+- est-ce que la lumière du garage est allumée puis ferme le store du salon
 multiple_intents/multiple_intents::multi_3:
-- quel chauffage salon puis eteins plafond salon
+- quel est l'état du chauffage du salon puis éteins le plafond du salon
 multiple_intents/multiple_intents::multi_4:
-- ferme store chambre3 puis ferme store garage puis allume plafond chambre2
+- ferme le store de la chambre 3 puis ferme le store du garage puis allume le plafond
+  de la chambre 2
 multiple_intents/multiple_intents::multi_5:
-- eteins lumiere salle puis mets ventilateur chambre2 50
+- éteins la lumière de la salle à manger puis mets le ventilateur de la chambre 2
+  à 50 %
 multiple_intents/multiple_intents::multi_6:
-- allume plafond chambre3 puis eteins lumiere entree
+- allume le plafond de la chambre 3 puis éteins la lumière de l'entrée
 multiple_intents/multiple_intents::multi_7:
-- allume scene movie_night puis eteins lavevaisselle
+- allume la scène movie_night puis éteins le lave-vaisselle
 multiple_intents/multiple_intents::multi_8:
-- deverrouille serrure garage puis quel lumiere garage
+- déverrouille la serrure du garage puis est-ce que la lumière du garage est allumée
 multiple_intents/multiple_intents::multi_9:
-- pause tele salon puis eteins plafond salon
+- mets la télé du salon en pause puis éteins le plafond du salon

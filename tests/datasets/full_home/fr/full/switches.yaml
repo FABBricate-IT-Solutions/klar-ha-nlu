@@ -20,16 +20,16 @@
     entity_id: switch.washing_machine
     state: 'on'
   sentences:
-  - allume lave buanderie
-  - lave buanderie allume
+  - allume lavelinge buanderie
+  - lavelinge buanderie allume
 - name: switch.washing_machine_off
   conditions:
   - type: action
     entity_id: switch.washing_machine
     state: 'off'
   sentences:
-  - eteins lave buanderie
-  - lave buanderie eteins
+  - eteins lavelinge buanderie
+  - lavelinge buanderie eteins
 - name: switch.dryer_on
   conditions:
   - type: action

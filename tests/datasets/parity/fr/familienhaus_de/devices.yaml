@@ -1,272 +1,276 @@
 devices/climate_ground_thermostat::climate_ground_thermostat_set_temperature:
-- mets chauffage salon 23
+- mets le chauffage du salon à 23 degrés
 devices/climate_upper_thermostat::climate_upper_thermostat_set_temperature:
-- mets chauffage chambremaster 19
+- mets le chauffage de la chambre parentale à 19 degrés
 devices/cover_bedroom2_blinds::cover_bedroom2_blinds_change_position:
-- mets store chambre2 67
+- mets le store de la chambre 2 à 67 %
 devices/cover_bedroom2_blinds::cover_bedroom2_blinds_close:
-- ferme store chambre2
+- ferme le store de la chambre 2
 devices/cover_bedroom2_blinds::cover_bedroom2_blinds_open:
-- ouvre store chambre2
+- ouvre le store de la chambre 2
 devices/cover_bedroom3_blinds::cover_bedroom3_blinds_change_position:
-- mets store chambre3 27
+- mets le store de la chambre 3 à 27 %
 devices/cover_bedroom3_blinds::cover_bedroom3_blinds_close:
-- ferme store chambre3
+- ferme le store de la chambre 3
 devices/cover_bedroom3_blinds::cover_bedroom3_blinds_open:
-- ouvre store chambre3
+- ouvre le store de la chambre 3
 devices/cover_garage_door::cover_garage_door_change_position:
-- mets store garage 52
+- mets le store du garage à 52 %
 devices/cover_garage_door::cover_garage_door_close:
-- ferme store garage
+- ferme le store du garage
 devices/cover_garage_door::cover_garage_door_open:
-- ouvre store garage
+- ouvre le store du garage
 devices/cover_living_blinds::cover_living_blinds_change_position:
-- mets store salon 35
+- mets le store du salon à 35 %
 devices/cover_living_blinds::cover_living_blinds_close:
-- ferme store salon
+- ferme le store du salon
 devices/cover_living_blinds::cover_living_blinds_open:
-- ouvre store salon
+- ouvre le store du salon
 devices/cover_master_blinds::cover_master_blinds_change_position:
-- mets store chambremaster 19
+- mets le store de la chambre parentale à 19 %
 devices/cover_master_blinds::cover_master_blinds_close:
-- ferme store chambremaster
+- ferme le store de la chambre parentale
 devices/cover_master_blinds::cover_master_blinds_open:
-- ouvre store chambremaster
+- ouvre le store de la chambre parentale
 devices/fan_bedroom2_fan::fan_bedroom2_fan_set_fan_speed:
-- mets ventilateur chambre2 72
+- mets le ventilateur de la chambre 2 à 72 %
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_off:
-- eteins ventilateur chambre2
+- éteins le ventilateur de la chambre 2
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_on:
-- allume ventilateur chambre2
+- allume le ventilateur de la chambre 2
 devices/fan_family_fan::fan_family_fan_set_fan_speed:
-- mets ventilateur famille 63
+- mets le ventilateur de la salle familiale à 63 %
 devices/fan_family_fan::fan_family_fan_turn_off:
-- eteins ventilateur famille
+- éteins le ventilateur de la salle familiale
 devices/fan_family_fan::fan_family_fan_turn_on:
-- allume ventilateur famille
+- allume le ventilateur de la salle familiale
 devices/fan_master_fan::fan_master_fan_set_fan_speed:
-- mets ventilateur chambremaster 28
+- mets le ventilateur de la chambre parentale à 28 %
 devices/fan_master_fan::fan_master_fan_turn_off:
-- eteins ventilateur chambremaster
+- éteins le ventilateur de la chambre parentale
 devices/fan_master_fan::fan_master_fan_turn_on:
-- allume ventilateur chambremaster
+- allume le ventilateur de la chambre parentale
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_off:
-- eteins ventilateur chambremaster puis eteins ilot cuisine
+- éteins le ventilateur de la chambre parentale puis éteins l'îlot de la cuisine
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_on:
-- allume ventilateur chambremaster puis allume ilot cuisine
+- allume le ventilateur de la chambre parentale puis allume l'îlot de la cuisine
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_brightness:
-- mets plafond chambre2 94
+- mets le plafond de la chambre 2 à 94 %
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
-- mets plafond chambre2 rose
+- mets le plafond de la chambre 2 en rose
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_off:
-- eteins plafond chambre2
+- éteins le plafond de la chambre 2
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_on:
-- allume plafond chambre2
+- allume le plafond de la chambre 2
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_brightness:
-- mets plafond chambre3 36
+- mets le plafond de la chambre 3 à 36 %
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
-- mets plafond chambre3 jaune
+- mets le plafond de la chambre 3 en jaune
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_off:
-- eteins plafond chambre3
+- éteins le plafond de la chambre 3
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_on:
-- allume plafond chambre3
+- allume le plafond de la chambre 3
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_brightness:
-- mets plafond chambre4 60
+- mets le plafond de la chambre 4 à 60 %
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
-- mets plafond chambre4 rouge
+- mets le plafond de la chambre 4 en rouge
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_off:
-- eteins plafond chambre4
+- éteins le plafond de la chambre 4
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_on:
-- allume plafond chambre4
+- allume le plafond de la chambre 4
 devices/light_dining_pendant::light_dining_pendant_change_brightness:
-- mets lumiere salle 21
+- mets la lumière de la salle à manger à 21 %
 devices/light_dining_pendant::light_dining_pendant_change_color:
-- mets lumiere salle bleu
+- mets la lumière de la salle à manger en bleu
 devices/light_dining_pendant::light_dining_pendant_turn_off:
-- eteins lumiere salle
+- éteins la lumière de la salle à manger
 devices/light_dining_pendant::light_dining_pendant_turn_on:
-- allume lumiere salle
+- allume la lumière de la salle à manger
 devices/light_entryway_light::light_entryway_light_change_brightness:
-- mets lumiere entree 88
+- mets la lumière de l'entrée à 88 %
 devices/light_entryway_light::light_entryway_light_change_color:
-- mets lumiere entree jaune
+- mets la lumière de l'entrée en jaune
 devices/light_entryway_light::light_entryway_light_turn_off:
-- eteins lumiere entree
+- éteins la lumière de l'entrée
 devices/light_entryway_light::light_entryway_light_turn_on:
-- allume lumiere entree
+- allume la lumière de l'entrée
 devices/light_family_ceiling::light_family_ceiling_change_brightness:
-- mets plafond famille 98
+- mets le plafond de la salle familiale à 98 %
 devices/light_family_ceiling::light_family_ceiling_change_color:
-- mets plafond famille violet
+- mets le plafond de la salle familiale en violet
 devices/light_family_ceiling::light_family_ceiling_turn_off:
-- eteins plafond famille
+- éteins le plafond de la salle familiale
 devices/light_family_ceiling::light_family_ceiling_turn_on:
-- allume plafond famille
+- allume le plafond de la salle familiale
 devices/light_garage_light::light_garage_light_change_brightness:
-- mets lumiere garage 76
+- mets la lumière du garage à 76 %
 devices/light_garage_light::light_garage_light_change_color:
-- mets lumiere garage vert
+- mets la lumière du garage en vert
 devices/light_garage_light::light_garage_light_turn_off:
-- eteins lumiere garage
+- éteins la lumière du garage
 devices/light_garage_light::light_garage_light_turn_on:
-- allume lumiere garage
+- allume la lumière du garage
 devices/light_hallway_light::light_hallway_light_change_brightness:
-- mets lumiere couloir 11
+- mets la lumière du couloir à 11 %
 devices/light_hallway_light::light_hallway_light_change_color:
-- mets lumiere couloir blanc
+- mets la lumière du couloir en blanc
 devices/light_hallway_light::light_hallway_light_turn_off:
-- eteins lumiere couloir
+- éteins la lumière du couloir
 devices/light_hallway_light::light_hallway_light_turn_on:
-- allume lumiere couloir
+- allume la lumière du couloir
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_brightness:
-- mets plafond cuisine 25
+- mets le plafond de la cuisine à 25 %
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
-- mets plafond cuisine orange
+- mets le plafond de la cuisine en orange
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_off:
-- eteins plafond cuisine
+- éteins le plafond de la cuisine
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_on:
-- allume plafond cuisine
+- allume le plafond de la cuisine
 devices/light_kitchen_island::light_kitchen_island_change_brightness:
-- mets ilot cuisine 99
+- mets l'îlot de la cuisine à 99 %
 devices/light_kitchen_island::light_kitchen_island_change_color:
-- mets ilot cuisine vert
+- mets l'îlot de la cuisine en vert
 devices/light_kitchen_island::light_kitchen_island_turn_off:
-- eteins ilot cuisine
+- éteins l'îlot de la cuisine
 devices/light_kitchen_island::light_kitchen_island_turn_on:
-- allume ilot cuisine
+- allume l'îlot de la cuisine
 devices/light_laundry_light::light_laundry_light_change_brightness:
-- mets lumiere buanderie 18
+- mets la lumière de la buanderie à 18 %
 devices/light_laundry_light::light_laundry_light_change_color:
-- mets lumiere buanderie blanc
+- mets la lumière de la buanderie en blanc
 devices/light_laundry_light::light_laundry_light_turn_off:
-- eteins lumiere buanderie
+- éteins la lumière de la buanderie
 devices/light_laundry_light::light_laundry_light_turn_on:
-- allume lumiere buanderie
+- allume la lumière de la buanderie
 devices/light_living_ceiling::light_living_ceiling_change_brightness:
-- mets plafond salon 72
+- mets le plafond du salon à 72 %
 devices/light_living_ceiling::light_living_ceiling_change_color:
-- mets plafond salon noir
+- mets le plafond du salon en noir
 devices/light_living_ceiling::light_living_ceiling_turn_off:
-- eteins plafond salon
+- éteins le plafond du salon
 devices/light_living_ceiling::light_living_ceiling_turn_on:
-- allume plafond salon
+- allume le plafond du salon
 devices/light_living_lamp::light_living_lamp_change_brightness:
-- mets lampe salon 72
+- mets la lampe du salon à 72 %
 devices/light_living_lamp::light_living_lamp_change_color:
-- mets lampe salon rouge
+- mets la lampe du salon en rouge
 devices/light_living_lamp::light_living_lamp_turn_off:
-- eteins lampe salon
+- éteins la lampe du salon
 devices/light_living_lamp::light_living_lamp_turn_on:
-- allume lampe salon
+- allume la lampe du salon
 devices/light_main_bath_light::light_main_bath_light_change_brightness:
-- mets lumiere salledebain 85
+- mets la lumière de la salle de bain à 85 %
 devices/light_main_bath_light::light_main_bath_light_change_color:
-- mets lumiere salledebain bleu
+- mets la lumière de la salle de bain en bleu
 devices/light_main_bath_light::light_main_bath_light_turn_off:
-- eteins lumiere salledebain
+- éteins la lumière de la salle de bain
 devices/light_main_bath_light::light_main_bath_light_turn_on:
-- allume lumiere salledebain
+- allume la lumière de la salle de bain
 devices/light_master_bath_light::light_master_bath_light_change_brightness:
-- mets lumiere bainmaster 18
+- mets la lumière de la salle de bain parentale à 18 %
 devices/light_master_bath_light::light_master_bath_light_change_color:
-- mets lumiere bainmaster noir
+- mets la lumière de la salle de bain parentale en noir
 devices/light_master_bath_light::light_master_bath_light_turn_off:
-- eteins lumiere bainmaster
+- éteins la lumière de la salle de bain parentale
 devices/light_master_bath_light::light_master_bath_light_turn_on:
-- allume lumiere bainmaster
+- allume la lumière de la salle de bain parentale
 devices/light_master_bedside_right::light_master_bedside_right_change_brightness:
-- mets chevet right chambremaster 25
+- mets la lampe de chevet droite de la chambre parentale à 25 %
 devices/light_master_bedside_right::light_master_bedside_right_change_color:
-- mets chevet right chambremaster rouge
+- mets la lampe de chevet droite de la chambre parentale en rouge
 devices/light_master_bedside_right::light_master_bedside_right_turn_off:
-- eteins chevet right chambremaster
+- éteins la lampe de chevet droite de la chambre parentale
 devices/light_master_bedside_right::light_master_bedside_right_turn_on:
-- allume chevet right chambremaster
+- allume la lampe de chevet droite de la chambre parentale
 devices/light_master_ceiling::light_master_ceiling_change_brightness:
-- mets plafond chambremaster 77
+- mets le plafond de la chambre parentale à 77 %
 devices/light_master_ceiling::light_master_ceiling_change_color:
-- mets plafond chambremaster bleu
+- mets le plafond de la chambre parentale en bleu
 devices/light_master_ceiling::light_master_ceiling_turn_off:
-- eteins plafond chambremaster
+- éteins le plafond de la chambre parentale
 devices/light_master_ceiling::light_master_ceiling_turn_on:
-- allume plafond chambremaster
+- allume le plafond de la chambre parentale
 devices/light_master_ensuite::light_master_ensuite_change_brightness:
-- mets ankleide chambremaster 55
+- mets la lumière ankleide de la chambre parentale à 55 %
 devices/light_master_ensuite::light_master_ensuite_change_color:
-- mets ankleide chambremaster noir
+- mets la lumière ankleide de la chambre parentale en noir
 devices/light_master_ensuite::light_master_ensuite_turn_off:
-- eteins ankleide chambremaster
+- éteins la lumière ankleide de la chambre parentale
 devices/light_master_ensuite::light_master_ensuite_turn_on:
-- allume ankleide chambremaster
+- allume la lumière ankleide de la chambre parentale
 devices/light_powder_room_light::light_powder_room_light_change_brightness:
-- mets lumiere toilettes 22
+- mets la lumière des toilettes à 22 %
 devices/light_powder_room_light::light_powder_room_light_change_color:
-- mets lumiere toilettes noir
+- mets la lumière des toilettes en noir
 devices/light_powder_room_light::light_powder_room_light_turn_off:
-- eteins lumiere toilettes
+- éteins la lumière des toilettes
 devices/light_powder_room_light::light_powder_room_light_turn_on:
-- allume lumiere toilettes
+- allume la lumière des toilettes
 devices/lock_front_door::lock_front_door_lock:
-- verrouille serrure entree
+- verrouille la serrure de l'entrée
 devices/lock_front_door::lock_front_door_unlock:
-- deverrouille serrure entree
+- déverrouille la serrure de l'entrée
 devices/lock_garage_entry::lock_garage_entry_lock:
-- verrouille serrure garage
+- verrouille la serrure du garage
 devices/lock_garage_entry::lock_garage_entry_unlock:
-- deverrouille serrure garage
+- déverrouille la serrure du garage
 devices/media_player_family_tv::media_player_family_tv_mute:
-- allume tele famille
+- allume la télé de la salle familiale
 devices/media_player_family_tv::media_player_family_tv_pause:
-- pause tele famille
+- mets la télé de la salle familiale en pause
 devices/media_player_family_tv::media_player_family_tv_turn_off:
-- eteins tele famille
+- éteins la télé de la salle familiale
 devices/media_player_family_tv::media_player_family_tv_turn_on:
-- allume tele famille
+- allume la télé de la salle familiale
 devices/media_player_family_tv::media_player_family_tv_unmute:
-- allume tele famille
+- allume la télé de la salle familiale
 devices/media_player_family_tv::media_player_family_tv_unpause:
-- allume tele famille
+- allume la télé de la salle familiale
 devices/media_player_living_tv::media_player_living_tv_mute:
-- allume tele salon
+- allume la télé du salon
 devices/media_player_living_tv::media_player_living_tv_pause:
-- pause tele salon
+- mets la télé du salon en pause
 devices/media_player_living_tv::media_player_living_tv_turn_off:
-- eteins tele salon
+- éteins la télé du salon
 devices/media_player_living_tv::media_player_living_tv_turn_on:
-- allume tele salon
+- allume la télé du salon
 devices/media_player_living_tv::media_player_living_tv_unmute:
-- allume tele salon
+- allume la télé du salon
 devices/media_player_living_tv::media_player_living_tv_unpause:
-- allume tele salon
+- allume la télé du salon
 devices/scenes::dinner_time:
-- mets lumiere salle 90 puis allume plafond cuisine puis mets ilot cuisine 80
+- mets la lumière de la salle à manger à 90 % puis allume le plafond de la cuisine
+  puis mets l'îlot de la cuisine à 80 %
 devices/scenes::good_morning:
-- allume plafond cuisine puis mets lumiere salle 100 puis ouvre store salon puis ouvre
-  store chambremaster
+- allume le plafond de la cuisine puis mets la lumière de la salle à manger à 100
+  % puis ouvre le store du salon puis ouvre le store de la chambre parentale
 devices/scenes::kids_bedtime:
-- eteins plafond chambre2 puis eteins plafond chambre3 puis eteins plafond chambre4
-  puis mets lumiere couloir 15
+- éteins le plafond de la chambre 2 puis éteins le plafond de la chambre 3 puis éteins
+  le plafond de la chambre 4 puis mets la lumière du couloir à 15 %
 devices/scenes::movie_night:
-- eteins plafond salon puis mets lampe salon 20 puis allume tele salon puis ferme
-  store salon
+- éteins le plafond du salon puis mets la lampe du salon à 20 % puis allume la télé
+  du salon puis ferme le store du salon
 devices/scripts::good_night:
-- eteins plafond salon puis eteins lampe salon puis eteins lumiere salle puis eteins
-  plafond cuisine puis eteins ilot cuisine puis eteins plafond famille puis eteins
-  lumiere entree puis eteins lumiere couloir puis verrouille serrure entree puis verrouille
-  serrure garage puis mets chauffage chambremaster 20
+- éteins le plafond du salon puis éteins la lampe du salon puis éteins la lumière
+  de la salle à manger puis éteins le plafond de la cuisine puis éteins l'îlot de
+  la cuisine puis éteins le plafond de la salle familiale puis éteins la lumière de
+  l'entrée puis éteins la lumière du couloir puis verrouille la serrure de l'entrée
+  puis verrouille la serrure du garage puis mets le chauffage de la chambre parentale
+  à 20 degrés
 devices/scripts::leaving_home:
-- eteins plafond salon puis eteins lampe salon puis eteins plafond cuisine puis eteins
-  plafond famille puis eteins lumiere entree puis verrouille serrure entree puis verrouille
-  serrure garage puis ferme store garage
+- éteins le plafond du salon puis éteins la lampe du salon puis éteins le plafond
+  de la cuisine puis éteins le plafond de la salle familiale puis éteins la lumière
+  de l'entrée puis verrouille la serrure de l'entrée puis verrouille la serrure du
+  garage puis ferme le store du garage
 devices/switch_dishwasher::switch_dishwasher_turn_off:
-- eteins lavevaisselle
+- éteins le lave-vaisselle
 devices/switch_dishwasher::switch_dishwasher_turn_on:
-- allume lavevaisselle
+- allume le lave-vaisselle
 devices/switch_dryer::switch_dryer_turn_off:
-- eteins sechelinge
+- éteins le sèche-linge
 devices/switch_dryer::switch_dryer_turn_on:
-- allume sechelinge
+- allume le sèche-linge
 devices/switch_washing_machine::switch_washing_machine_turn_off:
-- eteins lave
+- éteins le lave-linge
 devices/switch_washing_machine::switch_washing_machine_turn_on:
-- allume lave
+- allume le lave-linge

@@ -11,6 +11,7 @@ pub use token::{tokenize, tokenize_with};
 pub(crate) use fillers::{article_one, is_time_unit};
 pub(crate) use token::{is_script_unit, is_word_char};
 
+use crate::lang::catalog;
 use crate::types::HomeGraph;
 
 /// Surfaces the CJK/Thai segmenter may join, from every pack set plus home names (L-13).
@@ -35,5 +36,24 @@ pub fn home_script_surfaces(home: &HomeGraph) -> Vec<String> {
 
 /// Tokenize with the active packs and this home's names in the segmenter dictionary.
 pub fn tokenize_home(text: &str, home: &HomeGraph) -> Vec<String> {
-    tokenize_with(text, &home_script_surfaces(home))
+    join_compounds(tokenize_with(text, &home_script_surfaces(home)))
+}
+
+/// "lave-vaisselle" and "sèche-linge" arrive as two tokens, and "lave" alone is another
+/// machine. Packs list such a device as one word, so the pair becomes that word again. The
+/// same goes for a colour of two words ("blanc chaud").
+fn join_compounds(tokens: Vec<String>) -> Vec<String> {
+    let cat = &catalog();
+    let mut out: Vec<String> = Vec::with_capacity(tokens.len());
+    for token in tokens {
+        if let Some(last) = out.last_mut() {
+            let joined = format!("{last}{token}");
+            if last.len() > 2 && token.len() > 2 && (!cat.fixture_alias(&joined).is_empty() || cat.color(&joined).is_some()) {
+                *last = joined;
+                continue;
+            }
+        }
+        out.push(token);
+    }
+    out
 }

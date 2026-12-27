@@ -1,19 +1,19 @@
 m0_exact/representative::exact_clarify:
-- allume tout lumiere salon
+- allume toutes les lumières du salon
 m0_exact/representative::exact_list_complete_from_setup:
-- fait bread aufgabenliste
+- coche bread sur la aufgabenliste
 m0_exact/representative::exact_multi_intent:
-- allume plafond chambre3 puis eteins lumiere entree
+- allume le plafond de la chambre 3 puis éteins la lumière de l'entrée
 m0_exact/representative::exact_reject:
-- capitale france
+- quelle est la capitale de la France
 m0_exact/representative::exact_shopping_list:
-- ajoute milk liste
+- ajoute milk à la liste
 m0_exact/representative::exact_state_persistence:
-- - quel lumiere entree
+- - quel est l'état de la lumière de l'entrée
   - '12'
 m0_exact/representative::exact_timer:
-- allume minuteur oven 2 minute
+- lance le minuteur oven pour 2 minutes
 m0_exact/representative::exact_timer_resume_preserves_duration:
-- allume minuteur oven
+- allume le minuteur oven
 m0_exact/representative::exact_todo_list:
-- ajoute apples aufgabenliste
+- ajoute apples à la aufgabenliste

@@ -1,6 +1,6 @@
 assist/ha_queries::ha_status_kueche:
-- quel lumiere cuisine
+- est-ce que la lumière de la cuisine est allumée
 assist/ha_queries::ha_status_kugel:
-- quel globe
+- quel est l'état du globe
 assist/ha_queries::ha_status_lichter:
-- quel tout lumiere
+- est-ce que toutes les lumières sont allumées
