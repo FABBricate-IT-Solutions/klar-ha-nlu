@@ -47,12 +47,15 @@ pub(crate) fn link_named_spans(tokens: &[String], home: &HomeGraph, floors: &[St
     let mut hits: Vec<Hit> = Vec::new();
     for entity in span_candidates(tokens, home) {
         for (label_index, label) in usable_labels(entity).into_iter().enumerate() {
-            if !linkable(&label, home) {
+            // Spans first: `linkable` folds every room and floor name, and most labels are
+            // not in the utterance at all.
+            let spans = label_spans(tokens, &label);
+            if spans.is_empty() || !linkable(&label, home) {
                 continue;
             }
             let parts = word_count(&label);
             let chars = compact(&label).chars().count();
-            for span in label_spans(tokens, &label) {
+            for span in spans {
                 hits.push(Hit { entity: entity.clone(), parts, chars, span, from_primary: label_index == 0 });
             }
         }
@@ -269,7 +272,7 @@ fn dedupe(entities: Vec<EntityRec>) -> Vec<EntityRec> {
 pub(crate) fn fully_named(tokens: &[String], entity: &EntityRec, home: &HomeGraph) -> bool {
     usable_labels(entity)
         .into_iter()
-        .any(|label| linkable(&label, home) && (token_hit(tokens, &fold_label(&label)) || !label_spans(tokens, &label).is_empty()))
+        .any(|label| (token_hit(tokens, &fold_label(&label)) || !label_spans(tokens, &label).is_empty()) && linkable(&label, home))
 }
 
 /// First token of an exception marker ("except", "außer", "but not", …), if any.
