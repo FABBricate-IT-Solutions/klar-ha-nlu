@@ -669,6 +669,121 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
         hass.services.async_call.assert_not_awaited()
         dispatch.intent.async_handle.assert_not_awaited()
 
+    async def test_area_light_set_turns_on_every_bulb(self) -> None:
+        left = _State("light.bad_left", "off", friendly_name="Bad links")
+        right = _State("light.bad_right", "off", friendly_name="Bad rechts")
+        hass = _hass(left, right)
+        with patch.object(dispatch, "area_status_rooms", return_value=[("Bad", [left, right])]):
+            spoken = await dispatch.handle_intent(
+                hass,
+                _input("Licht im Bad auf 40 Prozent"),
+                _item("HassLightSet", area="bad", brightness=40),
+                "de",
+                None,
+                lambda _entity_id: True,
+            )
+        self.assertTrue(spoken.ok)
+        self.assertEqual(hass.services.async_call.await_count, 2)
+        called = {call.args[2]["entity_id"] for call in hass.services.async_call.await_args_list}
+        self.assertEqual(called, {left.entity_id, right.entity_id})
+        for call in hass.services.async_call.await_args_list:
+            self.assertEqual(call.args[:2], ("light", "turn_on"))
+            self.assertEqual(call.args[2]["brightness_pct"], 40)
+            self.assertIsNotNone(call.kwargs.get("context"))
+        dispatch.intent.async_handle.assert_not_awaited()
+
+    async def test_floor_light_set_fans_out_per_bulb(self) -> None:
+        living = _State("light.wohnzimmer", "off", friendly_name="Wohnzimmer")
+        kitchen = _State("light.kuche", "off", friendly_name="Küche")
+        hass = _hass(living, kitchen)
+        floor = SimpleNamespace(name="Wohnung")
+        with (
+            patch.object(dispatch, "floor_status_rooms", return_value=[("Wohnzimmer", [living]), ("Küche", [kitchen])]),
+            patch.object(dispatch, "resolve_floor", return_value=floor),
+        ):
+            spoken = await dispatch.handle_intent(
+                hass,
+                _input("Licht in der Wohnung aus? nein, blau"),
+                _item("HassLightSet", floor="wohnung", color="blue"),
+                "de",
+                None,
+                lambda _entity_id: True,
+            )
+        self.assertTrue(spoken.ok)
+        self.assertEqual(hass.services.async_call.await_count, 2)
+        called = {call.args[2]["entity_id"] for call in hass.services.async_call.await_args_list}
+        self.assertEqual(called, {living.entity_id, kitchen.entity_id})
+        for call in hass.services.async_call.await_args_list:
+            self.assertEqual(call.args[2]["color_name"], "blue")
+
+    async def test_area_light_set_without_lights_fails(self) -> None:
+        hass = _hass()
+        with patch.object(dispatch, "area_status_rooms", return_value=[]):
+            spoken = await dispatch.handle_intent(
+                hass,
+                _input(),
+                _item("HassLightSet", area="bad", brightness=100),
+                "de",
+                None,
+                lambda _entity_id: True,
+            )
+        self.assertFalse(spoken.ok)
+        self.assertEqual(spoken.error, "no_lights_in_area")
+        hass.services.async_call.assert_not_awaited()
+
+    async def test_area_light_set_skips_unexposed_bulbs(self) -> None:
+        exposed_light = _State("light.bad_left", "off", friendly_name="Bad links")
+        hidden = _State("light.bad_hidden", "off", friendly_name="Bad versteckt")
+        hass = _hass(exposed_light, hidden)
+
+        def rooms(_hass: object, _area: str, _domain: str, exposed: object) -> list[tuple[str, list[_State]]]:
+            chosen = [state for state in (exposed_light, hidden) if exposed(state.entity_id)]
+            return [("Bad", chosen)] if chosen else []
+
+        with patch.object(dispatch, "area_status_rooms", side_effect=rooms):
+            spoken = await dispatch.handle_intent(
+                hass,
+                _input(),
+                _item("HassLightSet", area="bad", brightness=80),
+                "de",
+                None,
+                lambda entity_id: entity_id != hidden.entity_id,
+            )
+        self.assertTrue(spoken.ok)
+        self.assertEqual(hass.services.async_call.await_count, 1)
+        self.assertEqual(hass.services.async_call.await_args.args[2]["entity_id"], exposed_light.entity_id)
+
+    async def test_area_climate_set_updates_every_thermostat(self) -> None:
+        living = _State(
+            "climate.wohnzimmer",
+            "heat",
+            friendly_name="Heizung Wohnzimmer",
+            temperature=19.0,
+        )
+        bedroom = _State(
+            "climate.schlafzimmer",
+            "heat",
+            friendly_name="Heizung Schlafzimmer",
+            temperature=18.0,
+        )
+        hass = _hass(living, bedroom)
+        with patch.object(dispatch, "climate_states_in_area", return_value=[living, bedroom]):
+            spoken = await dispatch.handle_intent(
+                hass,
+                _input(),
+                _item("HassClimateSetTemperature", area="wohnung", temperature=21),
+                "de",
+                None,
+                lambda _entity_id: True,
+            )
+        self.assertTrue(spoken.ok)
+        self.assertEqual(hass.services.async_call.await_count, 2)
+        called = {call.args[2]["entity_id"] for call in hass.services.async_call.await_args_list}
+        self.assertEqual(called, {living.entity_id, bedroom.entity_id})
+        for call in hass.services.async_call.await_args_list:
+            self.assertEqual(call.args[:2], ("climate", "set_temperature"))
+            self.assertEqual(call.args[2]["temperature"], 21.0)
+
     async def test_idle_kitchen_music_starts_mass_playback(self) -> None:
         player = _State(
             "media_player.kuchenbereich",
@@ -734,7 +849,7 @@ class DispatchTests(unittest.IsolatedAsyncioTestCase):
         player = _State("media_player.kuchenbereich_2", "idle", friendly_name="Küchenbereich", volume_level=0.33)
         hass = _hass(player)
         entry = SimpleNamespace(platform="alexa_devices", device_id="kitchen-echo")
-        with patch.object(dispatch.entity_registry, "async_get", return_value=SimpleNamespace(async_get=lambda _id: entry)):
+        with patch.object(dispatch_media.entity_registry, "async_get", return_value=SimpleNamespace(async_get=lambda _id: entry)):
             spoken = await dispatch.handle_intent(
                 hass,
                 _input("Musik in der Küche"),
