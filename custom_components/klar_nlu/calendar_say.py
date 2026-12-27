@@ -192,9 +192,16 @@ def _as_start(event: dict[str, Any]) -> datetime | date | None:
         raw = raw.get("dateTime") or raw.get("date")
     if isinstance(raw, (datetime, date)):
         return raw
-    text = str(raw or "")
+    text = str(raw or "").strip()
     if not text:
         return None
+    # Python 3.11+ accepts a date-only string in datetime.fromisoformat and returns
+    # midnight. That made all-day events speak "12 AM" instead of "all day" (#508).
+    if "T" not in text and " " not in text:
+        try:
+            return date.fromisoformat(text[:10])
+        except ValueError:
+            return None
     try:
         return datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:

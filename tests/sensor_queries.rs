@@ -198,6 +198,12 @@ fn room_without_climate_uses_its_temperature_sensor() {
     assert_eq!(english, "HassGetState");
     assert!(english_slots.iter().any(|(key, value)| key == "area" && value == "kitchen"), "{english_slots:?}");
     assert!(english_slots.iter().all(|(_, value)| value != "climate.vtherm_salon"), "{english_slots:?}");
+
+    let (spoken_fr, spoken_slots) = intent_slots("quelle température fait-il dans la cuisine", "fr", &home);
+    assert_eq!(spoken_fr, "HassGetState");
+    assert!(spoken_slots.iter().any(|(key, value)| key == "area" && value == "cuisine"), "{spoken_slots:?}");
+    assert!(spoken_slots.iter().any(|(key, value)| key == "device_class" && value == "temperature"), "{spoken_slots:?}");
+    assert!(spoken_slots.iter().all(|(_, value)| value != "climate.vtherm_salon"), "{spoken_slots:?}");
 }
 
 /// Climate in the room wins over a temperature device_class list (full_home EN).

@@ -374,6 +374,18 @@ fn explicit_music_area_overrides_assist_area() {
 }
 
 #[test]
+fn french_play_on_named_player_drops_sur() {
+    let mut home = default_home();
+    home.entities.retain(|entity| entity.domain != "media_player");
+    home.entities.push(entity("media_player.echo_dot", "Echo Dot", "media_player", None, Some("bureau"), &["echo dot"], &["Musik"]));
+    let parsed = intents("joue RTL2 sur Echo Dot", "fr", &home, &mut Session::new());
+    assert_eq!(parsed.len(), 1, "{parsed:?}");
+    assert_eq!(parsed[0].name, "HassMediaSearchAndPlay");
+    assert_eq!(slot(&parsed[0], "search_query"), Some("rtl2"));
+    assert_eq!(slot(&parsed[0], "entity_id"), Some("media_player.echo_dot"));
+}
+
+#[test]
 fn play_on_plain_tagged_speaker_keeps_ha_search() {
     let mut home = default_home();
     home.entities.retain(|entity| entity.domain != "media_player");

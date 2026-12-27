@@ -451,6 +451,28 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertIn("10", line)
         self.assertNotIn("all day", line.lower())
 
+    def test_date_only_start_is_all_day(self) -> None:
+        # #508: HA get_events and Google Calendar send date-only starts for all-day
+        # events. datetime.fromisoformat would otherwise turn those into midnight.
+        say = calendar_ha.calendar_say
+        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
+        for start in ("2026-12-27", {"date": "2026-12-27"}):
+            event = {"summary": "Holiday", "start": start}
+            parsed = say._as_start(event)
+            self.assertIsInstance(parsed, date, start)
+            self.assertTrue(say.is_all_day(event, parsed), start)
+            line = say.event_line(event, "en", hass)
+            self.assertIn("all day", line.lower(), line)
+            self.assertNotIn("12 AM", line, line)
+
+    def test_timed_iso_start_keeps_the_clock(self) -> None:
+        say = calendar_ha.calendar_say
+        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
+        event = {"summary": "Spurs @ Celtics", "start": "2026-12-27T20:00:00+00:00"}
+        line = say.event_line(event, "en", hass)
+        self.assertIn("8 PM", line)
+        self.assertNotIn("all day", line.lower())
+
     def test_utc_across_midnight_uses_ha_timezone(self) -> None:
         # H-07: UTC 23:30 is tomorrow morning in Europe/Berlin.
         say = calendar_ha.calendar_say
