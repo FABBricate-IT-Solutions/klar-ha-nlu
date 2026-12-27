@@ -515,6 +515,24 @@ class FloorQueryTests(unittest.TestCase):
             [{"area_id": "wohnzimmer", "name": "Wohnzimmer", "floor": "wohnung", "temp": "21.5"}],
         )
 
+    def test_entity_area_falls_back_to_parent_device(self) -> None:
+        hass = SimpleNamespace()
+        entry = SimpleNamespace(area_id=None, device_id="child")
+        child = SimpleNamespace(id="child", area_id=None, via_device_id="parent")
+        parent = SimpleNamespace(id="parent", area_id="wohnzimmer", via_device_id=None)
+        devices = {"child": child, "parent": parent}
+        with (
+            patch(
+                "homeassistant.helpers.entity_registry.async_get",
+                return_value=SimpleNamespace(async_get=lambda _entity_id: entry),
+            ),
+            patch(
+                "homeassistant.helpers.device_registry.async_get",
+                return_value=SimpleNamespace(async_get=devices.get),
+            ),
+        ):
+            self.assertEqual(floor_query.entity_area_id(hass, "light.decke"), "wohnzimmer")
+
     def test_floor_alias_resolves(self) -> None:
         floor = SimpleNamespace(floor_id="wohnung", name="Wohnung", aliases=["zuhause", "home"])
         registry = SimpleNamespace(
