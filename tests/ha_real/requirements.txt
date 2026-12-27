@@ -6,6 +6,9 @@ pytest-homeassistant-custom-component==0.13.375
 # Requirements of the Home Assistant components the tests set up. Home Assistant does
 # not install these under test; the versions are the ones its 2026.10.4 manifests name.
 gazetteer-matcher==1.1.0
+# bluetooth/manifest.json pins this. An unpinned install pulled 10.0.1, which dropped
+# recover_adapter and failed every ha_real setup that patches that helper.
+habluetooth==7.1.2
 hassil==3.12.1
 home-assistant-frontend==20260930.5
 home-assistant-intents==2026.10.6
