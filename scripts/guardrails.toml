@@ -52,6 +52,12 @@ review_lines = 500
 ceiling_lines = 1000
 
 [[responsibility.module]]
+path = "custom_components/klar_nlu/dispatch.py"
+owner = "ha-glue"
+kind = "logic"
+job = "Run a parsed Klar intent through Home Assistant."
+
+[[responsibility.module]]
 path = "custom_components/klar_nlu/dispatch_media.py"
 owner = "ha-glue"
 kind = "logic"
