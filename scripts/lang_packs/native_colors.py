@@ -1,7 +1,8 @@
 """Native color words for non-Latin packs (package 4.4 / L-15).
 
-English color keys are fine as the *canonical* second tuple element. The spoken
-first element must be a word in the pack's script, never bare English.
+English color keys are fine as the *canonical* second tuple element. Script packs
+must not speak bare English. A Latin locale keeps an English spelling when that
+spelling is the locale word and no native alternative is listed.
 """
 
 from __future__ import annotations
@@ -251,7 +252,18 @@ NATIVE: dict[str, list[tuple[str, str]]] = {
 
 
 def drop_english_spoken(colors: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    return [(word, canon) for word, canon in colors if word.casefold() not in EN_COLOR_WORDS]
+    """Drop an English spelling only when the lexicon already has a native word.
+
+    French, Danish, and Swedish say "orange", and Danish also says "pink". Those
+    are the locale words, not leftover English keys.
+    """
+    native_canons = {canon for word, canon in colors if word.casefold() not in EN_COLOR_WORDS}
+    kept: list[tuple[str, str]] = []
+    for word, canon in colors:
+        if word.casefold() in EN_COLOR_WORDS and canon in native_canons:
+            continue
+        kept.append((word, canon))
+    return kept
 
 
 def colors_for(code: str, existing: list[tuple[str, str]] | None) -> list[tuple[str, str]] | None:
