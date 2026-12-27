@@ -171,6 +171,24 @@ class ExecutorTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("nicht erreichbar", payload["speech"])
         self.assertNotEqual(payload["speech"], "Das hat nicht geklappt.")
 
+    async def test_missing_area_lights_name_the_room(self) -> None:
+        with patch.object(
+            executor,
+            "handle_intent",
+            return_value=dispatch.IntentStepResult(False, error="no_lights_in_area"),
+        ):
+            payload = await executor.execute_plan(
+                SimpleNamespace(),
+                SimpleNamespace(text="x", context=object(), language="de"),
+                [_item("HassLightSet", area="bad", brightness=40)],
+                "de",
+                None,
+                lambda _entity_id: True,
+            )
+        self.assertEqual(payload["outcome"], "error")
+        self.assertIn("keine Lampen", payload["speech"])
+        self.assertNotEqual(payload["speech"], "Das hat nicht geklappt.")
+
     async def test_unavailable_tv_names_the_television(self) -> None:
         with patch.object(
             executor,
