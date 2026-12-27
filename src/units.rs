@@ -143,9 +143,9 @@ pub fn spoken_unit_word(system: UnitSystem, de: bool) -> &'static str {
     }
 }
 
-pub fn entity_temperature(entity: &SpeechEntity) -> Option<(f64, TempScale)> {
+pub fn entity_temperature(entity: &SpeechEntity, operator: UnitSystem) -> Option<(f64, TempScale)> {
     let raw = attr_num(entity, "current_temperature").or_else(|| attr_num(entity, "temperature")).or_else(|| sensor_state_temp(entity))?;
-    Some((raw, entity_temp_scale(Some(entity))))
+    Some((raw, entity_temp_scale(Some(entity), operator)))
 }
 
 fn sensor_state_temp(entity: &SpeechEntity) -> Option<f64> {
@@ -155,14 +155,16 @@ fn sensor_state_temp(entity: &SpeechEntity) -> Option<f64> {
     entity.state.parse().ok()
 }
 
-pub fn entity_temp_scale(entity: Option<&SpeechEntity>) -> TempScale {
+pub fn entity_temp_scale(entity: Option<&SpeechEntity>, operator: UnitSystem) -> TempScale {
     let Some(entity) = entity else {
-        return TempScale::Celsius;
+        return TempScale::from_unit_system(operator);
     };
     if let Some(label) = attr_str(entity, "temperature_unit").or_else(|| attr_str(entity, "unit_of_measurement")) {
         return TempScale::from_label(&label);
     }
-    TempScale::Celsius
+    // HA climate and weather states often omit the unit once values are already in
+    // the home unit system (H-05). A missing label follows the operator scale.
+    TempScale::from_unit_system(operator)
 }
 
 pub fn speak_temp(raw: &str, ha: TempScale, operator: UnitSystem) -> String {
@@ -263,9 +265,27 @@ mod tests {
             device_class: Some("temperature".into()),
             attributes: std::collections::BTreeMap::from([("unit_of_measurement".into(), serde_json::json!("°C"))]),
         };
-        let (raw, scale) = entity_temperature(&sensor).expect("sensor temp");
+        let (raw, scale) = entity_temperature(&sensor, UnitSystem::Metric).expect("sensor temp");
         assert_eq!(raw, 21.5);
         assert_eq!(scale, TempScale::Celsius);
+    }
+
+    #[test]
+    fn missing_unit_follows_operator_scale() {
+        let tub = SpeechEntity {
+            entity_id: "climate.hot_tub".into(),
+            name: "Hot Tub".into(),
+            domain: "climate".into(),
+            state: "heat".into(),
+            area: None,
+            area_name: None,
+            device_class: None,
+            attributes: std::collections::BTreeMap::from([("current_temperature".into(), serde_json::json!(97.0))]),
+        };
+        let (raw, scale) = entity_temperature(&tub, UnitSystem::Imperial).expect("tub temp");
+        assert_eq!(raw, 97.0);
+        assert_eq!(scale, TempScale::Fahrenheit);
+        assert_eq!(format_temp(convert_value(raw, scale, UnitSystem::Imperial)), "97");
     }
 
     #[test]
@@ -280,6 +300,6 @@ mod tests {
             device_class: Some("humidity".into()),
             attributes: std::collections::BTreeMap::new(),
         };
-        assert!(entity_temperature(&sensor).is_none());
+        assert!(entity_temperature(&sensor, UnitSystem::Metric).is_none());
     }
 }

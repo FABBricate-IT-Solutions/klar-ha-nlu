@@ -339,6 +339,11 @@ fn has_leftover_content(cat: &Catalog, tokens: &[String], kind: &Kind, areas: &[
         if place_label(home, areas, floors).iter().any(|label| crate::parse::normalize::tokenize(label).contains(word)) {
             return false;
         }
+        // French "quelle température fait-il" / "il fait combien": "fait" is also the
+        // shopping-list tick verb, so these words must not look like leftover content.
+        if kind.device_class == "temperature" && matches!(word.as_str(), "fait" | "il" | "combien") {
+            return false;
+        }
         true
     })
 }
