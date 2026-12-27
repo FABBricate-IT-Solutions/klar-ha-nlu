@@ -4,21 +4,21 @@
     temperature: 91
   conditions:
   - entity_id: climate.ground_thermostat
-    temperature: 95
+    temperature: 25
   sentences:
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Status Heizung Wohnzimmer
-    - auf 95
+    - auf 25
   - - Mach Heizung Wohnzimmer an
-    - auf 95
+    - auf 25

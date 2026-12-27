@@ -16,6 +16,7 @@ pub(super) fn action_hypotheses(tokens: &[String], catalog: &Catalog, home: &Hom
     // A timer verb that only sits inside a device name ("Timer Lamp") is not a timer command.
     detected.retain(|(index, action)| {
         !matches!(action, Action::TimerStart | Action::TimerAdd | Action::TimerRemove | Action::TimerCancel | Action::TimerPause)
+            || linked.names_timer()
             || !linked.consumed.contains(index)
     });
     let selected = prefer_action(&detected);

@@ -42,7 +42,7 @@ state_persistance/area_laundry_lights::laundry_lights_set_brightness:
   - ' 62'
 state_persistance/area_living_climates::living_climates_set_temperature:
 - - என்ன வெப்பம் அறை
-  - ' 95'
+  - ' 25'
 state_persistance/area_living_covers::living_covers_set_position:
 - - என்ன திரை அறை
   - ' 86'

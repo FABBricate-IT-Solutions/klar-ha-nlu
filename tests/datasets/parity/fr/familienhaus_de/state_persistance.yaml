@@ -43,7 +43,7 @@ state_persistance/area_laundry_lights::laundry_lights_set_brightness:
   - '62'
 state_persistance/area_living_climates::living_climates_set_temperature:
 - - quel est l'état du chauffage du salon
-  - '95'
+  - '25'
 state_persistance/area_living_covers::living_covers_set_position:
 - - est-ce que le store du salon est ouvert
   - '86'

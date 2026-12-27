@@ -34,6 +34,14 @@ pub(crate) struct LinkedNames {
     pub consumed: BTreeSet<usize>,
 }
 
+impl LinkedNames {
+    /// Whether a named device is itself a timer ("oven timer"), so the word "timer" in its
+    /// name still makes the sentence a timer command.
+    pub(crate) fn names_timer(&self) -> bool {
+        self.entities.iter().chain(&self.ambiguous).any(|entity| entity.domain == "timer")
+    }
+}
+
 /// Longest non-overlapping name spans; floor may disambiguate shared labels.
 pub(crate) fn link_named_spans(tokens: &[String], home: &HomeGraph, floors: &[String]) -> LinkedNames {
     let mut hits: Vec<Hit> = Vec::new();
@@ -122,7 +130,7 @@ pub(crate) fn free_tokens(tokens: &[String], linked: &LinkedNames) -> Vec<String
 /// A timer noun that is only part of a light name ("Timer Lamp") does not; a linked
 /// `timer.*` device ("oven timer") or a free timer word does.
 pub(crate) fn timer_noun_free(tokens: &[String], linked: &LinkedNames) -> bool {
-    if linked.entities.iter().chain(linked.ambiguous.iter()).any(|entity| entity.domain == "timer") {
+    if linked.names_timer() {
         return true;
     }
     tokens.iter().enumerate().any(|(index, token)| !linked.consumed.contains(&index) && catalog().timer_nouns().contains(token.as_str()))
@@ -305,6 +313,10 @@ pub(crate) fn take_linked(
     // Free tokens for "more targets" still come from the whole sentence so cover/light
     // nouns after "and" stay visible; exception-tail device names are not in `linked`.
     let free = if except.is_some() { free_tokens(tokens, &link_named_spans(tokens, home, floors)) } else { free_tokens(tokens, &linked) };
+    // "Garage door locks": the door only says which locks are meant.
+    if domain == Some("lock") && cat.any(&free, cat.lock_nouns()) && !linked.entities.iter().any(|entity| entity.domain == "lock") {
+        return None;
+    }
     let filtered_entities = filter_domain(linked.entities.clone(), domain);
     let filtered_ambiguous = filter_domain(linked.ambiguous.clone(), domain);
     let (mut entities, mut ambiguous) = if filtered_entities.is_empty() && filtered_ambiguous.is_empty() {

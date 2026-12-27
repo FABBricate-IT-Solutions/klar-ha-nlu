@@ -49,6 +49,7 @@ pub(super) fn trigger_word(tokens: &[String], catalog: &Catalog, home: &HomeGrap
     let mut detected = detect_actions_bounded(tokens, MAX_ACTION_HYPOTHESES);
     detected.retain(|(index, action)| {
         !matches!(action, Action::TimerStart | Action::TimerAdd | Action::TimerRemove | Action::TimerCancel | Action::TimerPause)
+            || linked.names_timer()
             || !linked.consumed.contains(index)
     });
     let selected = prefer_action(&detected)?;
