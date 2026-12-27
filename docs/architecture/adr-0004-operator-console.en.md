@@ -55,7 +55,7 @@ If the engine is unreachable, Assist keeps using leftover `entry.options` until 
 Settings is a **guided console**, not a dump of the same HA form:
 
 1. **Voice** — personality, extra prompt, refine, quiet ack
-2. **Assist languages** — all packs, or pin one (empty `languages` = every compiled locale)
+2. **Assist languages** — all packs, or a chosen subset (empty `languages` = every compiled locale)
 3. **LLM** — existing endpoint card (Assist chat + trainer)
 4. **When Klar misses** — NLU-RAG, calendar LLM, allow tools, confirm-risky, resolve-devices vs rooms
 5. **This screen** — theme, operator chrome language, write token

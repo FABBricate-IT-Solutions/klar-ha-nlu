@@ -55,7 +55,7 @@ Ist die Engine nicht erreichbar, nutzt Assist die übrig gebliebenen `entry.opti
 Settings ist eine **geführte Konsole**, kein Abklatsch des HA-Formulars:
 
 1. **Stimme** — Persönlichkeit, Extra-Prompt, Refine, Quiet-Ack
-2. **Assist-Sprachen** — alle Packs oder eines pinnen (leeres `languages` = jede kompilierte Locale)
+2. **Assist-Sprachen** — alle Packs oder eine gewählte Teilmenge (leeres `languages` = jede kompilierte Locale)
 3. **LLM** — bestehender Endpoint-Card (Assist-Chat + Trainer)
 4. **Wenn Klar danebenliegt** — NLU-RAG, Kalender-LLM, Werkzeuge, Confirm-risky, Geräte vs nur Räume
 5. **Diese Oberfläche** — Theme, Operator-Sprache, Write-Token
