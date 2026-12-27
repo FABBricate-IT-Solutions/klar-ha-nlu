@@ -30,7 +30,8 @@ STATIC = {
 
 def history(args: argparse.Namespace, config: dict) -> list[focus.Commit]:
     if args.base:
-        return focus.git_commits([f"{args.base}..HEAD"])
+        # A promotion to main carries commits from before the freeze. The rule starts at the baseline.
+        return focus.git_commits([f"--since-as-filter={config['focus']['baseline']}", f"{args.base}..HEAD"])
     return focus.git_commits([f"--since={args.since or config['focus']['baseline']}"])
 
 
