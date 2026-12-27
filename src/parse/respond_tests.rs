@@ -1,6 +1,6 @@
 use super::*;
 use crate::lang::bind;
-use crate::types::Intent;
+use crate::types::{AreaRec, EntityRec, HomeGraph, Intent};
 
 #[test]
 fn speech_follows_pinned_pack() {
@@ -262,4 +262,26 @@ fn p27_clarify_same_name_uses_floor_or_room() {
     let lights = speak_clarify(&["light.ceiling_kitchen".into(), "light.ceiling_living".into()], Some(&home));
     assert!(lights.contains("Ceiling Light (Kitchen)"), "{lights}");
     assert!(lights.contains("Ceiling Light (Living room)"), "{lights}");
+}
+
+#[test]
+fn climate_get_names_the_bound_entity_room() {
+    let _fr = bind(&["fr".into()]);
+    let home = HomeGraph {
+        areas: vec![AreaRec { area_id: "salon".into(), name: "Salon".into(), aliases: vec![], floor_id: None }],
+        entities: vec![EntityRec {
+            entity_id: "climate.vtherm_salon".into(),
+            name: "Thermostat Salon".into(),
+            domain: "climate".into(),
+            platform: None,
+            area: Some("salon".into()),
+            aliases: vec![],
+            tags: vec![],
+        }],
+        ..HomeGraph::default()
+    };
+    let intent = Intent::new("HassClimateGetTemperature").with("entity_id", "climate.vtherm_salon");
+    let speech = speak(&[intent], Personality::Default, false, Some(&home));
+    assert!(speech.contains("Salon"), "{speech}");
+    assert!(!speech.contains("maison"), "{speech}");
 }
