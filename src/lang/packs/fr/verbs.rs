@@ -43,6 +43,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("mettre", VerbKind::Set),
     ("minuterie", VerbKind::Timer),
     ("minuteur", VerbKind::Timer),
+    ("minuteurs", VerbKind::Timer),
     ("moins", VerbKind::Dim),
     ("monte", VerbKind::Open),
     ("monter", VerbKind::Open),

@@ -288,12 +288,19 @@ fn target_player<'a>(
         .map(|entity| entity.entity_id.as_str())
         .collect();
     if !resolved_ids.is_empty() && !now_playing_status(tokens) {
-        let candidates: Vec<&EntityRec> = home
+        let mut candidates: Vec<&EntityRec> = home
             .entities
             .iter()
             .filter(|entity| resolved_ids.contains(&entity.entity_id.as_str()))
             .filter(|entity| !mass_only || eligible_mass_player(entity, home))
             .collect();
+        // "mets la télé de la salle familiale en pause": every TV answers to "télé", the
+        // one room the sentence names picks among them.
+        if let [area] = resolved.areas.as_slice() {
+            if candidates.iter().any(|entity| entity.area.as_ref() == Some(area)) {
+                candidates.retain(|entity| entity.area.as_ref() == Some(area));
+            }
+        }
         return select_player(&candidates, session);
     }
     match resolved.areas.as_slice() {

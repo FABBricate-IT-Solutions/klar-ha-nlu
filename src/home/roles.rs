@@ -2,7 +2,7 @@ use crate::home::classify::is_tv_switch;
 use crate::home::expose::assist_visible;
 use crate::home::policy::is_infra;
 use crate::lang::{catalog, Catalog};
-use crate::parse::normalize::compact;
+use crate::parse::normalize::{compact, fold_label};
 use crate::types::{EntityRec, HomeGraph};
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -113,7 +113,16 @@ pub fn looks_like_tv(entity: &EntityRec) -> bool {
         return false;
     }
     let folded = compact(&format!("{} {} {}", entity.entity_id, entity.name, entity.aliases.join(" ")));
-    folded.contains("tv") || folded.contains("fernseher") || folded.contains("television")
+    folded.contains("tv") || folded.contains("fernseher") || folded.contains("television") || named_like_tv(entity)
+}
+
+/// The name says "television" in a bound language ("Télé salon"). Whole words only, so a
+/// "Telefon" is no TV.
+fn named_like_tv(entity: &EntityRec) -> bool {
+    let cat = catalog();
+    std::iter::once(&entity.name)
+        .chain(&entity.aliases)
+        .any(|label| fold_label(label).split([' ', '_', '-']).any(|word| cat.tv_words().contains(word)))
 }
 
 pub fn is_music_player(entity: &EntityRec) -> bool {

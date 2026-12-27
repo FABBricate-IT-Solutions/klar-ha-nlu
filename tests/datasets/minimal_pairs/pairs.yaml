@@ -3,7 +3,7 @@
 # runs them and decides which locales are stable.
 "de": {"on": ["schalte das licht im wohnzimmer ein", "mach das licht im wohnzimmer an", "licht wohnzimmer an"], "off": ["schalte das licht im wohnzimmer aus", "mach das licht im wohnzimmer aus", "licht wohnzimmer aus"]}
 "en": {"on": ["turn on the living room light", "switch the living room light on", "living room light on"], "off": ["turn off the living room light", "switch the living room light off", "living room light off"]}
-"fr": {"on": ["allume la lumiere salon", "allume lumiere salon"], "off": ["eteins la lumiere cuisine", "eteins lumiere salon"]}
+"fr": {"on": ["allume la lumière du salon", "allume lumiere salon"], "off": ["éteins la lumière de la cuisine", "eteins lumiere salon"]}
 "nl": {"on": ["zet het licht woonkamer aan", "aanzetten licht woonkamer"], "off": ["zet het licht keuken uit", "uitzetten licht woonkamer"]}
 "es": {"on": ["enciende luz salon"], "off": ["apaga luz cocina", "apaga luz salon"]}
 "it": {"on": ["accendi luce soggiorno"], "off": ["spegni luce cucina", "spegni luce soggiorno"]}

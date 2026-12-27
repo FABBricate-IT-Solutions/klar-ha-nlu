@@ -357,14 +357,14 @@ devices:
   - hotte
 - id: switch.washing_machine
   area_id: laundry
-  name: buanderie lave
+  name: buanderie lavelinge
   aliases:
-  - buanderie lave
-  - lave
+  - buanderie lavelinge
+  - lavelinge
   - washer
   tags:
   - washer
-  - lave
+  - lavelinge
 - id: switch.dryer
   area_id: laundry
   name: buanderie sechelinge

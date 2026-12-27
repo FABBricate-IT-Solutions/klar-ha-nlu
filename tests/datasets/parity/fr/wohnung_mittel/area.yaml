@@ -1,82 +1,82 @@
 area/heizung::heizung_badezimmer_23:
-- mets chauffage salledebain 23
+- mets le chauffage de la salle de bain à 23 degrés
 area/heizung::heizung_esszimmer_23:
-- mets chauffage salle 23
+- mets le chauffage de la salle à manger à 23 degrés
 area/heizung::heizung_schlafzimmer_23:
-- mets chauffage chambre 23
+- mets le chauffage de la chambre à 23 degrés
 area/heizung::heizung_wohnzimmer_23:
-- mets chauffage salon 23
+- mets le chauffage du salon à 23 degrés
 area/lichter::alle_an_ausser_kugel:
-- allume tout lumiere sauf globe
+- allume toutes les lumières sauf le globe
 area/lichter::alle_an_ausser_schlafzimmer:
-- allume tout lumiere sauf chambre
+- allume toutes les lumières sauf la chambre
 area/lichter::alle_auf_20_ausser_schlafzimmer:
-- mets tout lumiere sauf chambre 20
+- mets toutes les lumières sauf la chambre à 20 %
 area/lichter::alle_auf_rot_ausser_kugel:
-- mets tout lumiere sauf globe rouge
+- mets toutes les lumières sauf le globe en rouge
 area/lichter::alle_ausser_kugel:
-- eteins tout lumiere sauf globe
+- éteins toutes les lumières sauf le globe
 area/lichter::alle_ausser_schlafzimmer:
-- eteins tout lumiere sauf chambre
+- éteins toutes les lumières sauf la chambre
 area/lichter::alle_lichter_an:
-- allume tout lumiere
+- allume toutes les lumières
 area/lichter::alle_lichter_aus:
-- eteins tout lumiere
+- éteins toutes les lumières
 area/lichter::arbeitszimmer_lichter_an:
-- allume tout lumiere bureau
+- allume toutes les lumières du bureau
 area/lichter::arbeitszimmer_lichter_aus:
-- eteins tout lumiere bureau
+- éteins toutes les lumières du bureau
 area/lichter::esszimmer_lichter_an:
-- allume tout lumiere salle
+- allume toutes les lumières de la salle à manger
 area/lichter::esszimmer_lichter_aus:
-- eteins tout lumiere salle
+- éteins toutes les lumières de la salle à manger
 area/lichter::kuche_lichter_an:
-- allume tout lumiere cuisine
+- allume toutes les lumières de la cuisine
 area/lichter::kuche_lichter_aus:
-- eteins tout lumiere cuisine
+- éteins toutes les lumières de la cuisine
 area/lichter::schlafzimmer_auf_blau:
-- mets tout lumiere chambre bleu
+- mets toutes les lumières de la chambre en bleu
 area/lichter::schlafzimmer_auf_rot:
-- mets tout lumiere chambre rouge
+- mets toutes les lumières de la chambre en rouge
 area/lichter::wohnzimmer_helligkeit:
-- mets tout lumiere salon 45
+- mets toutes les lumières du salon à 45 %
 area/lichter::wohnzimmer_lichter_an:
-- allume tout lumiere salon
+- allume toutes les lumières du salon
 area/lichter::wohnzimmer_lichter_aus:
-- eteins tout lumiere salon
+- éteins toutes les lumières du salon
 area/spoken::alle_ausser_kugel_stt:
-- eteins tout lumiere sauf globe
+- éteins toutes les lumières sauf le globe
 area/spoken::alle_ausser_schlaf_stt:
-- eteins tout lumiere sauf chambre
+- éteins toutes les lumières sauf la chambre
 area/spoken::alle_ganzen_an:
-- allume tout lumiere
+- allume toutes les lumières
 area/spoken::alle_lampen_aus:
-- eteins tout lumiere
+- éteins toutes les lumières
 area/spoken::esszimmer_weiss:
-- mets tout lumiere salle blanc
+- mets toutes les lumières de la salle à manger en blanc
 area/spoken::stt_kuche_lichte:
-- eteins tout lumiere cuisine
+- éteins toutes les lumières de la cuisine
 area/spoken::stt_licht_wohnzimmer_an:
-- allume tout lumiere salon
+- allume toutes les lumières du salon
 area/spoken::stt_licht_wohnzimmer_aus:
-- eteins tout lumiere salon
+- éteins toutes les lumières du salon
 area/spoken::stt_schlafzimmer_dativ:
-- eteins tout lumiere chambre
+- éteins toutes les lumières de la chambre
 area/spoken::wohnzimmer_gruen:
-- mets tout lumiere salon vert
+- mets toutes les lumières du salon en vert
 area/spoken_more::alle_ausser_arbeitszimmer:
-- eteins tout lumiere sauf bureau
+- éteins toutes les lumières sauf le bureau
 area/spoken_more::arbeitszimmer_lampen_aus:
-- eteins tout lumiere bureau
+- éteins toutes les lumières du bureau
 area/spoken_more::esszimmer_30:
-- mets tout lumiere salle 30
+- mets toutes les lumières de la salle à manger à 30 %
 area/spoken_more::esszimmer_lichte_an:
-- allume tout lumiere salle
+- allume toutes les lumières de la salle à manger
 area/spoken_more::kuche_80:
-- mets tout lumiere cuisine 80
+- mets toutes les lumières de la cuisine à 80 %
 area/spoken_more::kuche_blau:
-- mets tout lumiere cuisine bleu
+- mets toutes les lumières de la cuisine en bleu
 area/spoken_more::ueberall_ausser_schlaf_stt:
-- eteins tout lumiere sauf chambre
+- éteins toutes les lumières sauf la chambre
 area/spoken_more::wohnzimmer_gelb:
-- mets tout lumiere salon jaune
+- mets toutes les lumières du salon en jaune

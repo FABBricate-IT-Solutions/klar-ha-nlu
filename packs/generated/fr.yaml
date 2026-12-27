@@ -91,6 +91,8 @@ verbs:
   - Timer
 - - minuteur
   - Timer
+- - minuteurs
+  - Timer
 - - moins
   - Dim
 - - monte
@@ -249,12 +251,16 @@ nouns:
   - lampe
   - eclairage
   - luminosite
+  - lumieres
+  - lampes
   light_singular:
   - lumiere
   - lampe
   - eclairage
   light_plural:
   - luminosite
+  - lumieres
+  - lampes
   cover_nouns:
   - store
   - stores
@@ -292,6 +298,7 @@ nouns:
   - minuteur
   - minuterie
   - timer
+  - minuteurs
   list_nouns:
   - liste
   - courses
@@ -308,21 +315,25 @@ nouns:
   - scene
   switch_plural:
   - interrupteur
+  - interrupteurs
   device_side:
   - lumiere
   - lampe
   - eclairage
   - luminosite
+  - lumieres
+  - lampes
   - ventilateur
   - tv
   - store
   - serrure
   - scene
-  - lave
+  - lavelinge
+  - laver
   - sechelinge
   named_device:
   - globe
-  - lave
+  - lavelinge
   - lavevaisselle
   - tele
   - pc

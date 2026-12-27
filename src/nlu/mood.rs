@@ -209,23 +209,24 @@ impl Sentence {
             return if asks_only { Verdict::Ask } else { Verdict::Refuse(RejectReason::NoAction) };
         }
         // Command clauses stand next to closed ones. A step stays if the command clauses
-        // alone produce it; a query stays anyway.
+        // alone produce it; a query stays anyway. The step of a question becomes the query
+        // that answers it, the step of a negated clause is gone.
         let open: Vec<String> =
             self.clauses.iter().zip(&closed).filter(|(_, closed)| !**closed).map(|((tokens, _), _)| spoken(tokens, context)).collect();
         let alone = probe(context, &open.join(" "));
-        let kept: Vec<Intent> = pending
-            .steps
-            .iter()
-            .filter(|step| !changes_state(&step.name) || alone.intents.iter().any(|found| same_step(found, step)))
-            .cloned()
-            .collect();
-        if kept.len() == pending.steps.len() {
-            Verdict::Act
-        } else if kept.is_empty() {
-            Verdict::Refuse(RejectReason::NoAction)
-        } else {
-            Verdict::Keep(kept)
+        let stays = |step: &Intent| !changes_state(&step.name) || alone.intents.iter().any(|found| same_step(found, step));
+        if pending.steps.iter().all(stays) {
+            return Verdict::Act;
         }
+        if !pending.steps.iter().any(stays) {
+            return Verdict::Refuse(RejectReason::NoAction);
+        }
+        let mut kept: Vec<Intent> = Vec::new();
+        for step in &pending.steps {
+            let step = if stays(step) { Some(step.clone()) } else { state_query(step, context.home).filter(|_| asks_only) };
+            kept.extend(step.filter(|step| !kept.iter().any(|known| same_step(known, step))));
+        }
+        Verdict::Keep(kept)
     }
 
     fn discarded_for_refuse(&self) -> Vec<DiscardedClause> {

@@ -2,6 +2,7 @@
 
 use crate::lang::catalog;
 use crate::lang::Catalog;
+use crate::parse::infer::names_fixture;
 use crate::parse::normalize::compact;
 use crate::types::{EntityRec, HomeGraph, LabelIndex};
 use std::collections::HashSet;
@@ -65,7 +66,7 @@ pub(super) fn fixture_alias_candidates(tokens: &[String], home: &HomeGraph) -> V
         .enumerate()
         .filter_map(|(index, entity)| {
             let name = compact(&entity.name);
-            needles.iter().any(|alias| name.contains(alias)).then_some(index)
+            needles.iter().any(|alias| names_fixture(&name, alias)).then_some(index)
         })
         .collect()
 }

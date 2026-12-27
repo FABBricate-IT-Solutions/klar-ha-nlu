@@ -323,7 +323,7 @@ WORDS = {
 
 # washer, dishwasher, tv
 APPLIANCES = {
-    "fr": ("lave", "lavevaisselle", "tele"),
+    "fr": ("lavelinge", "lavevaisselle", "tele"),
     "nl": ("wasmachine", "vaatwasser", "tv"),
     "es": ("lavadora", "lavavajillas", "tele"),
     "it": ("lavatrice", "lavastoviglie", "tv"),

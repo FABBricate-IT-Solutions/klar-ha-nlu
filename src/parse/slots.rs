@@ -310,9 +310,7 @@ fn list_item(tokens: &[String], target: Option<&EntityRec>, action: Action) -> O
     let cat = &catalog();
     // Keep "take out" inside an add item; strip remove verbs only for remove/complete (P-18).
     let strip_remove = matches!(action, Action::ListComplete | Action::ListRemove);
-    let words: Vec<&str> = tokens
-        .iter()
-        .map(String::as_str)
+    let words: Vec<&str> = without_list_link(tokens)
         .filter(|token| {
             if strip_remove && (*token == "out" || *token == "raus") {
                 return false;
@@ -331,6 +329,17 @@ fn list_item(tokens: &[String], target: Option<&EntityRec>, action: Action) -> O
     } else {
         Some(words.join(" "))
     }
+}
+
+/// Prepositions that tie an item to its list: "lait à la liste", "pain sur la liste". They
+/// go only right before the list, so "brosse à dents" stays whole.
+const LIST_LINKS: &[&str] = &["a", "sur"];
+
+fn without_list_link(tokens: &[String]) -> impl Iterator<Item = &str> {
+    let cat = &catalog();
+    let listed = tokens.iter().position(|token| cat.list_nouns().contains(token.as_str())).unwrap_or(0);
+    let link = tokens[..listed].iter().rposition(|token| !cat.is_filler(token)).filter(|at| LIST_LINKS.contains(&tokens[*at].as_str()));
+    tokens.iter().enumerate().filter(move |(at, _)| Some(*at) != link).map(|(_, token)| token.as_str())
 }
 
 fn target_label_token(token: &str, entity: &EntityRec) -> bool {

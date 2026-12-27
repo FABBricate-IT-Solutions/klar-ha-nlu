@@ -1,15 +1,15 @@
 state_persistance/followup::heizung_dann_grad:
-- - allume chauffage salon
-  - ' 21'
+- - allume le chauffage du salon
+  - '21'
 state_persistance/followup::wohnzimmer_dann_aus:
-- - allume lumiere salon
-  - eteins lumiere salon
+- - allume la lumière du salon
+  - éteins la lumière du salon
 state_persistance/spoken::kugel_dann_aus:
-- - allume globe
-  - eteins globe
+- - allume le globe
+  - éteins le globe
 state_persistance/spoken::wohnzimmer_dann_kueche:
-- - allume lumiere salon
-  - allume lumiere cuisine
+- - allume la lumière du salon
+  - allume la lumière de la cuisine
 state_persistance/spoken::wohnzimmer_dann_rot:
-- - allume tout lumiere salon
+- - allume toutes les lumières du salon
   - rouge

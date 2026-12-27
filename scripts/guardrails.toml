@@ -52,6 +52,12 @@ review_lines = 500
 ceiling_lines = 1000
 
 [[responsibility.module]]
+path = "src/parse/infer.rs"
+owner = "engine"
+kind = "logic"
+job = "Infer the action and target domain of a clause from its words and the session."
+
+[[responsibility.module]]
 path = "custom_components/klar_nlu/dispatch.py"
 owner = "ha-glue"
 kind = "logic"
