@@ -45,6 +45,10 @@ verbs:
   - Dim
 - - next
   - Next
+- - orange
+  - Color
+- - pink
+  - Color
 - - play
   - Play
 - - procent

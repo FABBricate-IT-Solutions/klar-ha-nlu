@@ -205,6 +205,8 @@ pub const PACK: LanguagePack = LanguagePack {
             ("bla", "blue"),
             ("gron", "green"),
             ("gul", "yellow"),
+            ("orange", "orange"),
+            ("pink", "pink"),
             ("sort", "black"),
             ("hvid", "white"),
             ("lilla", "purple"),
