@@ -139,7 +139,7 @@ fn weather_topic(fold: &str, pack_weather: bool) -> bool {
 }
 
 /// False when the ask names a remote place ("in paris", "weather france") — not home forecast (P-31).
-pub(super) fn leftover_is_home_forecast(fold: &str) -> bool {
+pub(super) fn leftover_is_home_forecast(fold: &str, own_words: &[&str]) -> bool {
     let stripped = strip_morning_words(fold);
     let toks: Vec<&str> = tokens(&stripped).collect();
     for (index, token) in toks.iter().enumerate() {
@@ -166,7 +166,7 @@ pub(super) fn leftover_is_home_forecast(fold: &str) -> bool {
             saw_weather = true;
             continue;
         }
-        if saw_weather && !weather_function_token(token) {
+        if saw_weather && !weather_function_token(token) && !own_words.contains(token) {
             return false;
         }
     }

@@ -67,3 +67,12 @@ fn a_short_door_command_asks_before_it_moves_the_lock() {
     assert_last("de", &de, &["Tür Eingang auf"], &["Confirm", "Haustür aufschließen"]);
     assert_last("de", &de, &["Ist die Tür im Eingang auf?"], &["HassGetState"]);
 }
+
+/// The Malay pack asks "cuaca bagaimana"; "bagaimana" is not a town.
+#[test]
+fn a_pack_weather_phrase_is_not_a_place() {
+    let home = fixture("family_home_en");
+    let seen = describe(&Talk::new("ms", &home).say("cuaca bagaimana"));
+    let bare = describe(&Talk::new("ms", &home).say("cuaca"));
+    assert_eq!(seen, bare);
+}
