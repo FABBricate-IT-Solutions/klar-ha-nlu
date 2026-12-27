@@ -252,10 +252,7 @@ sync_release_branch_with_main() {
   git merge origin/main -m "chore(release): sync main into ${tag}"
   write_changelog "$tag"
   python3 scripts/release-notes.py --sync-addons
-  git add Cargo.toml Cargo.lock addon/config.yaml \
-    custom_components/klar_nlu/manifest.json \
-    custom_components/klar_nlu/const.py CHANGELOG.md \
-    addon/CHANGELOG.md addon-staging/CHANGELOG.md
+  git add -u
   if ! git diff --cached --quiet; then
     git_ident commit -m "chore(release): refresh changelog for ${tag}"
   fi
@@ -267,10 +264,8 @@ prepare_via_pr() {
   local tag="$1"
   local branch="chore/release-${tag}"
   git checkout -B "$branch"
-  git add Cargo.toml Cargo.lock addon/config.yaml \
-    custom_components/klar_nlu/manifest.json \
-    custom_components/klar_nlu/const.py CHANGELOG.md \
-    addon/CHANGELOG.md addon-staging/CHANGELOG.md
+  # Everything bump-version.py and the changelog step touched, doc pins included.
+  git add -u
   if git diff --cached --quiet; then
     echo "Release files already match ${tag}"
   else
