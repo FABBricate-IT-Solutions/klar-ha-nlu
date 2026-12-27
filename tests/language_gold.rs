@@ -88,7 +88,7 @@ fn home_for(file: &GoldFile) -> HomeGraph {
         .iter()
         .map(|id| AreaRec { area_id: (*id).into(), name: file.rooms[*id].clone(), aliases: vec![], floor_id: None })
         .collect();
-    let entities = DEVICES
+    let mut entities: Vec<EntityRec> = DEVICES
         .iter()
         .map(|(key, id, area)| EntityRec {
             entity_id: (*id).into(),
@@ -99,8 +99,20 @@ fn home_for(file: &GoldFile) -> HomeGraph {
             aliases: vec![],
             tags: vec![],
         })
-        .chain([music_speaker()])
         .collect();
+    // A locale may add the hall light when a natural sentence names that room.
+    if let Some(name) = file.devices.get("light_hall") {
+        entities.push(EntityRec {
+            entity_id: "light.hall".into(),
+            name: name.clone(),
+            domain: "light".into(),
+            platform: None,
+            area: Some("hall".into()),
+            aliases: vec![],
+            tags: vec![],
+        });
+    }
+    entities.push(music_speaker());
     HomeGraph { areas, entities, ..HomeGraph::default() }
 }
 
