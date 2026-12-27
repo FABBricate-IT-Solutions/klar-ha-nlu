@@ -1,4 +1,5 @@
 import { Moon, Sun } from "lucide-react";
+import { AssistLanguageChecks } from "../AssistLanguageChecks";
 import { languageOptions, SearchSelect, withCurrent } from "../SearchSelect";
 import type { LanguagePack } from "../../api";
 import { localeCodes, type Messages } from "../../i18n";
@@ -118,16 +119,13 @@ export function ChromeStep({
         })}
       />
       {allAssist ? null : (
-        <Field>
-          <FieldLabel>{chrome.pinLanguage}</FieldLabel>
-          <SearchSelect
-            value={pinned}
-            options={withCurrent(assistOptions, pinned)}
-            onChange={(value) => onSettings({ ...settings, languages: value ? [value] : [] })}
-            allowEmpty={false}
-            placeholder={chrome.languageSearch}
-          />
-        </Field>
+        <AssistLanguageChecks
+          label={chrome.pinLanguage}
+          hint={chrome.assistLanguagesHint}
+          options={assistOptions}
+          selected={settings.languages}
+          onChange={(languages) => onSettings({ ...settings, languages })}
+        />
       )}
       <Field>
         <FieldLabel>{chrome.defaultLanguage}</FieldLabel>
