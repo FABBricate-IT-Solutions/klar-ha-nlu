@@ -7,6 +7,9 @@ use super::{timer_ops, Action};
 pub(super) fn list_action(tokens: &[String]) -> Action {
     let cat = &catalog();
     if tokens.iter().any(|token| matches!(cat.verb(token), Some(VerbKind::Add))) {
+        if puts_as_done(tokens) {
+            return Action::ListComplete;
+        }
         return Action::ListAdd;
     }
     if tokens.iter().any(|token| matches!(cat.verb(token), Some(VerbKind::ListRemove | VerbKind::Stop))) {
@@ -16,6 +19,17 @@ pub(super) fn list_action(tokens: &[String]) -> Action {
     } else {
         Action::ListAdd
     }
+}
+
+/// "Put bread on the done list", "place bread as finished on the shopping list": the verb
+/// adds, but the item goes to what is finished.
+fn puts_as_done(tokens: &[String]) -> bool {
+    let cat = &catalog();
+    tokens.iter().enumerate().any(|(at, token)| {
+        cat.list_complete().contains(token.as_str())
+            && (at.checked_sub(1).and_then(|before| tokens.get(before)).is_some_and(|before| matches!(before.as_str(), "as" | "als"))
+                || tokens.get(at + 1).is_some_and(|next| cat.list_nouns().contains(next.as_str())))
+    })
 }
 
 pub(super) fn has_list_noun(tokens: &[String]) -> bool {

@@ -135,6 +135,9 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
     if kind.device_class == "door" && prefers_named_lock(&context.catalog, context.home, tokens, open || closed) {
         return None;
     }
+    if kind.device_class == "door" && commands_room_lock(&context.catalog, context.home, tokens, &resolved.areas) {
+        return None;
+    }
     let mut intent =
         Intent::new("HassGetState").with("domain", kind.domain).with("device_class", kind.device_class).with("response", "list");
     if kind.binary && (open || closed) {
@@ -266,6 +269,18 @@ fn prefers_named_lock(cat: &Catalog, home: &HomeGraph, tokens: &[String], contac
         return false;
     }
     resolve(tokens, home, Some("lock")).entities.iter().any(|entity| entity.domain == "lock" && lock_mentioned(tokens, entity))
+}
+
+/// "Tür Eingang zu" is short for "mach … zu": a closing particle without a question is a
+/// command when the room has a lock.
+fn commands_room_lock(cat: &Catalog, home: &HomeGraph, tokens: &[String], areas: &[String]) -> bool {
+    let particle_last = tokens.last().is_some_and(|word| cat.is_particle(word));
+    if !particle_last || looks_like_question(tokens) || cat.any(tokens, cat.status_words()) || cat.any(tokens, cat.sensor_words()) {
+        return false;
+    }
+    home.entities.iter().any(|entity| {
+        entity.domain == "lock" && entity.area.as_ref().is_some_and(|area| areas.contains(area)) && assist_visible(entity, home)
+    })
 }
 
 fn wants_cover_not_contact(cat: &Catalog, tokens: &[String]) -> bool {

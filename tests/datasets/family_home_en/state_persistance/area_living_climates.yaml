@@ -7,29 +7,29 @@
   conditions:
     -
       entity_id: climate.ground_thermostat
-      temperature: 95
+      temperature: 25
   sentences:
     -
       - "What's the temperature in the living room?"
-      - 'Set it to 95.'
+      - 'Set it to 25.'
     -
       - 'Can you tell me the climate temperature for the living area please?'
-      - "If you don't mind, change it to 95 for me."
+      - "If you don't mind, change it to 25 for me."
     -
       - 'Temperature check on living room climates?'
-      - 'Flick it up to 95.'
+      - 'Flick it up to 25.'
     -
       - 'How warm is the living room right now?'
-      - 'Please bump it to 95.'
+      - 'Please bump it to 25.'
     -
       - 'Living room climate status?'
-      - 'Flip it to 95.'
+      - 'Flip it to 25.'
     -
       - "What's the current temperature for the living climates?"
-      - 'Crank it up to 95.'
+      - 'Crank it up to 25.'
     -
       - 'Tell me the living room temperature please?'
-      - 'Set that to 95.'
+      - 'Set that to 25.'
     -
       - 'Living room temps?'
-      - 'Make it 95.'
+      - 'Make it 25.'

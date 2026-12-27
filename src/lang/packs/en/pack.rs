@@ -305,7 +305,7 @@ pub const PACK: LanguagePack = LanguagePack {
         synonym_pairs: &[("left", "links"), ("right", "rechts"), ("globe", "kugel")],
         scene_synonyms: &[("movie", "filmabend"), ("cozy", "gemuetlich")],
         article_one: &["a", "an"],
-        strip_pairs: &[("right", "now"), ("right", "jetzt")],
+        strip_pairs: &[("right", "now"), ("right", "away"), ("right", "jetzt")],
         keep_after: &[(&["laundry", "every", "all", "the", "a", "each"], "switch")],
     },
     maps: Maps {

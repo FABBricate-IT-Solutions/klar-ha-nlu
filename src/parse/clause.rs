@@ -472,6 +472,8 @@ pub(crate) fn finish_intents(mut intents: Vec<Intent>, ctx: &Clause) -> ClauseOu
 /// detection does not treat them as brightness or a colour set.
 fn mask_name_values(tokens: &[String], linked: &crate::parse::resolve::LinkedNames) -> Vec<String> {
     let cat = &catalog();
+    // "Oven timer" names a timer: there the word is the command, not just a label.
+    let timer_device = linked.names_timer();
     tokens
         .iter()
         .enumerate()
@@ -482,7 +484,7 @@ fn mask_name_values(tokens: &[String], linked: &crate::parse::resolve::LinkedNam
             let is_value = token.parse::<i32>().is_ok()
                 || cat.number(token).is_some()
                 || cat.color(token).is_some()
-                || cat.timer_nouns().contains(token.as_str());
+                || (!timer_device && cat.timer_nouns().contains(token.as_str()));
             if is_value {
                 String::new()
             } else {

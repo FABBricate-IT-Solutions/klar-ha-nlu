@@ -57,7 +57,13 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
             return None;
         }
         // A place leftover is not the home forecast (P-31).
-        if !super::weather_lex::leftover_is_home_forecast(&blob) {
+        // The pack's own way to ask ("cuaca bagaimana") names no place.
+        let own_words: Vec<&str> = cat
+            .household_phrases(|pack| pack.household.weather)
+            .filter(|phrase| has_words(&said, phrase))
+            .flat_map(|phrase| phrase.split_whitespace())
+            .collect();
+        if !super::weather_lex::leftover_is_home_forecast(&blob, &own_words) {
             return None;
         }
         return Some(weather(context, class));

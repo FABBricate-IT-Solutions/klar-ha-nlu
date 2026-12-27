@@ -27,9 +27,13 @@ pub(crate) fn domain_hint_with(tokens: &[String], linked: &LinkedNames) -> Optio
         return Some("switch");
     }
     for (index, t) in tokens.iter().enumerate() {
-        // A domain word inside a linked device name ("timer" in "Timer Lamp") is not a hint.
+        // A domain word inside a linked device name ("timer" in "Timer Lamp") is not a hint,
+        // unless everything named is of that kind ("Entryway Light").
         if linked.consumed.contains(&index) {
-            continue;
+            match cat.domain_map.get(t.as_str()).copied() {
+                Some(own) if !linked.entities.is_empty() && linked.entities.iter().all(|entity| entity.domain == own) => return Some(own),
+                _ => continue,
+            }
         }
         if *t == "hue" {
             return Some("light");
