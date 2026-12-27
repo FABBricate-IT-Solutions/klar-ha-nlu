@@ -188,6 +188,8 @@
   "voiceHint": "Personība un runātās atbildes. Assist to lasa no dzinēja, ne no Home Assistant opcijām.",
   "extraPrompt": "Papildu prompt",
   "extraPromptHint": "Neobligāta rinda virs pakas personības. Atstāj tukšu, ja mājai nav savs noteikums.",
+  "systemPrompt": "Savs sistēmas prompt",
+  "systemPromptHint": "Assist atbildēs aizstāj pakas balsi, tās noteikumus un valodas ierobežojumu. Klar joprojām pievieno uzdevumu, piemēram, virsrakstus vai rīkus. Atstāj tukšu, lai paturētu pakas prompt.",
   "personalityPrompt": "Personības uzvedne",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM slīpējums",

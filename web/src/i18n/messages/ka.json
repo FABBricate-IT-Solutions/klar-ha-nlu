@@ -188,6 +188,8 @@
   "voiceHint": "პიროვნება და ნათქვამი პასუხები. Assist ამას ძრავიდან კითხულობს, არა Home Assistant პარამეტრებიდან.",
   "extraPrompt": "დამატებითი prompt",
   "extraPromptHint": "არასავალდებულო ხაზი პაკეტის პიროვნების თავზე. დატოვე ცარიელი, თუ სახლს საკუთარი წესი არ სჭირდება.",
+  "systemPrompt": "საკუთარი სისტემური prompt",
+  "systemPromptHint": "Assist-ის პასუხებში ცვლის პაკეტის ხმას, მის წესებს და ენის შეზღუდვას. Klar კვლავ ამატებს დავალებას, მაგალითად სათაურებს ან ხელსაწყოებს. დატოვე ცარიელი, რომ პაკეტის prompt დარჩეს.",
   "personalityPrompt": "პიროვნების Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM გაპრიალება",

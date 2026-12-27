@@ -5,7 +5,7 @@ use super::assist_rag::{holds_klar_tool_prefix, parse_tool_reply, KlarTool};
 use super::assist_yarn::{yarn_asks_permission, yarn_canned, yarn_nudge};
 use super::client::chat;
 use super::endpoint::LlmEndpoint;
-use super::refine_prompt::{refine_prompt_for, usable_extra};
+use super::refine_prompt::{language_lock, refine_prompt_for, usable_extra};
 use super::types::{ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmError, TokenUsage, ToolCall};
 use serde::Deserialize;
 
@@ -13,6 +13,7 @@ pub const ASSIST_TEMPERATURE: f32 = 0.65;
 pub const ASSIST_MAX_TOKENS: u32 = 2048;
 pub const MAX_TEXT_CHARS: usize = 4096;
 pub const MAX_EXTRA_CHARS: usize = 2048;
+pub const MAX_SYSTEM_PROMPT_CHARS: usize = 8000;
 pub const MAX_FACTS: usize = 16;
 pub const MAX_HISTORY: usize = 8;
 
@@ -41,6 +42,9 @@ pub struct AssistRequest {
     pub extra_prompt: Option<String>,
     #[serde(default)]
     pub custom_voice: Option<String>,
+    /// Replaces voice, rules and language lock. The task text (tools, facts, history) stays.
+    #[serde(default)]
+    pub system_prompt: Option<String>,
     #[serde(default)]
     pub conversation_id: String,
     #[serde(default)]
@@ -98,6 +102,7 @@ struct SanitizedAssist {
     extra_system: String,
     extra_prompt: String,
     custom_voice: String,
+    system_prompt: String,
     stream: bool,
     tools: Option<Vec<serde_json::Value>>,
     tool_messages: Vec<ChatMessage>,
@@ -133,6 +138,10 @@ impl AssistRequest {
         if custom_voice.chars().count() > MAX_EXTRA_CHARS {
             return Err(LlmError::InvalidRequest("custom_voice"));
         }
+        let system_prompt = self.system_prompt.unwrap_or_default();
+        if system_prompt.chars().count() > MAX_SYSTEM_PROMPT_CHARS {
+            return Err(LlmError::InvalidRequest("system_prompt"));
+        }
         let mut facts = self.facts.map(|facts| facts.lines()).unwrap_or_default();
         facts.truncate(MAX_FACTS);
         let mut history = self.history;
@@ -150,6 +159,7 @@ impl AssistRequest {
             extra_system,
             extra_prompt,
             custom_voice,
+            system_prompt,
             stream: self.stream.unwrap_or(true),
             tools: if self.nlu_rag { None } else { self.tools },
             tool_messages: if self.nlu_rag { Vec::new() } else { self.tool_messages },
@@ -172,7 +182,14 @@ impl SanitizedAssist {
                 base = format!("{base}\n\n{history}");
             }
         }
-        let voice = refine_prompt_for(&self.language, &self.personality, &self.custom_voice);
+        let own = self.system_prompt.trim();
+        let voice = if own.is_empty() {
+            refine_prompt_for(&self.language, &self.personality, &self.custom_voice)
+        } else {
+            // The operator decides the language too, so the task text drops its lock.
+            base = base.replace(&language_lock(&self.language), "").trim().to_string();
+            own.to_string()
+        };
         let mut prompt = with_personality(&base, &voice);
         if self.uses_ha_tools() {
             prompt = format!(
@@ -407,6 +424,7 @@ mod tests {
             extra_system: None,
             extra_prompt: None,
             custom_voice: None,
+            system_prompt: None,
             conversation_id: String::new(),
             stream: Some(true),
             tools: None,
@@ -440,11 +458,26 @@ mod tests {
             extra_system: None,
             extra_prompt: None,
             custom_voice: None,
+            system_prompt: None,
             conversation_id: String::new(),
             stream: Some(true),
             tools: None,
             tool_messages: vec![],
         }
+    }
+
+    #[test]
+    fn own_system_prompt_replaces_the_voice_but_not_the_task() {
+        let own = AssistRequest { system_prompt: Some("Du bist Opa Heinz.".into()), kind: "chat".into(), ..req_yarn() };
+        let system = own.sanitize().unwrap().system_prompt();
+        assert!(system.starts_with("Du bist Opa Heinz."), "{system}");
+        assert!(!system.contains("Stimme:"), "{system}");
+        assert!(!system.contains("nur auf Deutsch"), "{system}");
+        assert!(system.contains("Steuere keine Geräte"), "{system}");
+        let blank = AssistRequest { system_prompt: Some("  ".into()), ..req_yarn() }.sanitize().unwrap().system_prompt();
+        assert_eq!(blank, req_yarn().sanitize().unwrap().system_prompt());
+        let long = AssistRequest { system_prompt: Some("x".repeat(MAX_SYSTEM_PROMPT_CHARS + 1)), ..req_yarn() };
+        assert!(long.sanitize().is_err());
     }
 
     #[test]
@@ -462,6 +495,7 @@ mod tests {
             extra_system: None,
             extra_prompt: None,
             custom_voice: None,
+            system_prompt: None,
             conversation_id: String::new(),
             stream: None,
             tools: None,
@@ -485,6 +519,7 @@ mod tests {
             extra_system: None,
             extra_prompt: None,
             custom_voice: None,
+            system_prompt: None,
             conversation_id: String::new(),
             stream: Some(false),
             tools: Some(vec![serde_json::json!({"type":"function","function":{"name":"intent__HassTurnOn"}})]),

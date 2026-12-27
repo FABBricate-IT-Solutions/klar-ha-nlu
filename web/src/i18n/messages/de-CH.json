@@ -188,6 +188,8 @@
   "voiceHint": "Persönlichkeit und gredti Antworte. Assist lisst das us de Engine, nöd us de Home-Assistant-Optione.",
   "extraPrompt": "Extra-Prompt",
   "extraPromptHint": "Optionali Ziile über de Pack-Persönlichkeit. Leer loo, ussert s Huus en eigeni Regle bruucht.",
+  "systemPrompt": "Eigene Systemprompt",
+  "systemPromptHint": "Ersetzt i de Assist-Antworte d Pack-Stimm, ihri Regle und d Sprachvorgab. D Ufgab, öppe Schlagziile oder Werkzüg, hänkt Klar wiiter aa. Leer loo, zum de Pack-Prompt bhalte.",
   "personalityPrompt": "Persönlichkeits-Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-Verfiinerig",
