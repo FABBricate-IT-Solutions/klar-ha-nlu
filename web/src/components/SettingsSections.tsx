@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CustomVoiceInterview } from "./CustomVoiceInterview";
 import { PersonalityPrompt } from "./PersonalityPrompt";
+import { AssistLanguageChecks } from "./AssistLanguageChecks";
 import { languageOptions, SearchSelect, withCurrent } from "./SearchSelect";
 import { SettingsToggle } from "./SettingsToggle";
 import type { LanguagePack } from "../api";
@@ -271,20 +272,13 @@ export function SettingsLanguagesSection({
               })}
             />
             {allAssist ? null : (
-              <Field>
-                <FieldLabel>{t.pinLanguage}</FieldLabel>
-                <SearchSelect
-                  value={pinned}
-                  options={withCurrent(assistOptions, pinned)}
-                  onChange={(value) => {
-                    // Clearing the box must not flip Assist to "every locale" (U-24).
-                    if (!value) return;
-                    onSettings({ ...settings, languages: [value] });
-                  }}
-                  allowEmpty={false}
-                  placeholder={t.languageSearch}
-                />
-              </Field>
+              <AssistLanguageChecks
+                label={t.pinLanguage}
+                hint={t.assistLanguagesHint}
+                options={assistOptions}
+                selected={settings.languages}
+                onChange={(languages) => onSettings({ ...settings, languages })}
+              />
             )}
             <Field>
               <FieldLabel>{t.defaultLanguage}</FieldLabel>
