@@ -30,6 +30,12 @@ Two checks CI runs that you can run before pushing:
 
 Workflows pin every action by commit SHA with the release in a trailing comment. Tests take scratch directories from `tempfile` (`TestDir` in unit tests), never a fixed name under `/tmp`.
 
+## Issues waiting for feedback
+
+A fixed issue stays open until the reporter confirms it. Set the label `awaiting-feedback` once the fix is in a **stable** release, not while it is only on `staging`: most reporters cannot test it before that.
+
+The **Stale** workflow looks only at issues with that label. After 90 days without activity it posts a reminder, and 7 days later it closes the issue. A reply to the reminder removes both labels. If a reporter says earlier that the problem is still there, remove `awaiting-feedback` by hand. Pull requests and all other issues are never closed automatically.
+
 ## Guardrails
 
 `python3 scripts/check_guardrails.py` runs in CI (job `guardrails`). Its data is `scripts/guardrails.toml`.
