@@ -104,7 +104,7 @@ fn describe(intent: &Intent, home: Option<&HomeGraph>) -> String {
         return line;
     }
     let where_ = spoken_where(intent, home);
-    let area = intent.slot("area").unwrap_or("");
+    let area = spoken_area(intent, home);
     let target = or_home(&where_);
     let fill = |template: &str| template.replace("{target}", &target).replace("{loc}", &loc(area, home)).replace("{name}", &intent.name);
     let domain = intent_domain(intent);
@@ -386,6 +386,17 @@ fn title_word(raw: &str) -> String {
         Some(first) => format!("{}{}", first.to_uppercase(), chars.as_str()),
         None => String::new(),
     }
+}
+/// Area slot, or the bound entity's room when the plan only kept `entity_id`.
+fn spoken_area<'a>(intent: &'a Intent, home: Option<&'a HomeGraph>) -> &'a str {
+    if let Some(area) = intent.slot("area").filter(|area| !area.is_empty()) {
+        return area;
+    }
+    intent
+        .slot("entity_id")
+        .and_then(|id| home.and_then(|graph| graph.entities.iter().find(|entity| entity.entity_id == id)))
+        .and_then(|entity| entity.area.as_deref())
+        .unwrap_or("")
 }
 fn loc(area: &str, home: Option<&HomeGraph>) -> String {
     let pack = speech();
