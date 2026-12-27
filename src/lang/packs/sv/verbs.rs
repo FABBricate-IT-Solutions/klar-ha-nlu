@@ -22,6 +22,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("next", VerbKind::Next),
     ("oeppna", VerbKind::Open),
     ("oppna", VerbKind::Open),
+    ("orange", VerbKind::Color),
     ("pausa", VerbKind::Pause),
     ("play", VerbKind::Play),
     ("procent", VerbKind::Percent),

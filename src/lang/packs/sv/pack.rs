@@ -210,6 +210,7 @@ pub const PACK: LanguagePack = LanguagePack {
             ("bla", "blue"),
             ("groen", "green"),
             ("gul", "yellow"),
+            ("orange", "orange"),
             ("rosa", "pink"),
             ("svart", "black"),
             ("vit", "white"),
