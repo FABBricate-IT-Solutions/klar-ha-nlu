@@ -84,6 +84,18 @@ describe("the Settings page", () => {
     expect(engine.writes("/api/settings")).toEqual([]);
   });
 
+  it("saves more than one Assist pack when every locale is off", async () => {
+    const engine = fakeEngine();
+    const { user } = openSettings("languages");
+    await screen.findByRole("switch", { name: en.experimentalLanguages });
+
+    await user.click(screen.getByRole("checkbox", { name: "Français" }));
+    await user.click(screen.getByRole("button", { name: en.save }));
+
+    expect(await screen.findByText(en.saveOk)).toBeInTheDocument();
+    expect(engine.stored.settings.languages).toEqual(["de", "fr"]);
+  });
+
   it("saves the experimental switch and default pack with the rest of settings", async () => {
     const engine = fakeEngine();
     const { user } = openSettings("languages");
