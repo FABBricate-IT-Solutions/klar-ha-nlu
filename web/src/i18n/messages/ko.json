@@ -188,6 +188,8 @@
   "voiceHint": "성격과 말 대답. Assist는 엔진에서 읽고 Home Assistant 옵션에서는 읽지 않습니다.",
   "extraPrompt": "추가 프롬프트",
   "extraPromptHint": "팩 성격 위에 얹는 선택 한 줄. 집만의 규칙이 없으면 비워 두세요.",
+  "systemPrompt": "사용자 시스템 프롬프트",
+  "systemPromptHint": "Assist 답변에서 팩의 목소리, 규칙, 언어 고정을 대체합니다. 헤드라인이나 도구 같은 작업 내용은 Klar가 계속 덧붙입니다. 비워 두면 팩 프롬프트를 유지합니다.",
   "personalityPrompt": "성격 프롬프트",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM 다듬기",

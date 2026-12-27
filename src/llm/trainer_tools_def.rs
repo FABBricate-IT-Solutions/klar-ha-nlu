@@ -204,6 +204,7 @@ pub fn openai_tools() -> Vec<Value> {
                     ("support_bundle", json!({"type": "boolean"})),
                     ("support_bundle_raw_text", json!({"type": "boolean"})),
                     ("extra_prompt", str_prop("House rule user line. Empty keeps pack voice.")),
+                    ("system_prompt", str_prop("Replaces voice and rules in Assist answers. Empty keeps the pack prompt.")),
                     ("unit_system", str_prop("metric or imperial")),
                     ("custom_voice", str_prop("Voice block when personality is custom.")),
                     ("custom_voice_name", str_prop("Label for the custom voice.")),

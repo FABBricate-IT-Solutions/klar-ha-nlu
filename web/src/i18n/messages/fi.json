@@ -188,6 +188,8 @@
   "voiceHint": "Persoonallisuus ja puhutut vastaukset. Assist lukee ne moottorista, ei Home Assistant -valinnoista.",
   "extraPrompt": "Lisäkehote",
   "extraPromptHint": "Valinnainen rivi paketin persoonallisuuden päälle. Jätä tyhjäksi, ellei talo tarvitse omaa sääntöä.",
+  "systemPrompt": "Oma järjestelmäkehote",
+  "systemPromptHint": "Korvaa Assist-vastauksissa paketin äänen, sen säännöt ja kielilukon. Klar lisää yhä tehtävän, kuten otsikot tai työkalut. Jätä tyhjäksi, jos haluat pitää paketin kehotteen.",
   "personalityPrompt": "Persoonallisuuskehote",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-viimeistely",

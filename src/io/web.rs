@@ -223,7 +223,10 @@ async fn set_settings(
     let mut body = crate::lang::check_settings(body, &current).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     // D-10: refuse a nonsense timezone instead of silently falling back to UTC.
     body.time_zone = crate::io::trainer_settings::checked_time_zone(&body.time_zone).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
-    if body.extra_prompt.chars().count() > 2000 || body.default_language.chars().count() > 32 {
+    if body.extra_prompt.chars().count() > 2000
+        || body.system_prompt.chars().count() > crate::llm::MAX_SYSTEM_PROMPT_CHARS
+        || body.default_language.chars().count() > 32
+    {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;

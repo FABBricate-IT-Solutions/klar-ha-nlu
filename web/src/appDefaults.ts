@@ -36,6 +36,7 @@ export const defaultSettings: Settings = {
   fallback_llm: false,
   time_zone: "",
   extra_prompt: "",
+  system_prompt: "",
   unit_system: "metric",
   custom_voice: "",
   custom_voice_name: "",

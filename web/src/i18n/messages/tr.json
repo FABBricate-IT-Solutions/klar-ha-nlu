@@ -188,6 +188,8 @@
   "voiceHint": "Kişilik ve konuşulan yanıtlar. Assist bunu motordan okur, Home Assistant seçeneklerinden değil.",
   "extraPrompt": "Ek prompt",
   "extraPromptHint": "Paket kişiliğinin üstünde isteğe bağlı satır. Ev kendi kuralını istemiyorsa boş bırak.",
+  "systemPrompt": "Kendi sistem prompt'un",
+  "systemPromptHint": "Assist yanıtlarında paketin sesinin, kurallarının ve dil kilidinin yerine geçer. Klar görevi yine ekler, örneğin başlıklar veya araçlar. Paketin prompt'unu korumak için boş bırak.",
   "personalityPrompt": "Kişilik promptu",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM cilası",

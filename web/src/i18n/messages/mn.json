@@ -188,6 +188,8 @@
   "voiceHint": "Зан чанар болон ярьсан хариулт. Assist үүнийг хөдөлгүүрээс уншина, Home Assistant сонголтоос биш.",
   "extraPrompt": "Нэмэлт prompt",
   "extraPromptHint": "Багцын зан чанарын дээрх нэмэлт мөр. Гэрийн өөрийн дүрэм хэрэггүй бол хоосон орхи.",
+  "systemPrompt": "Өөрийн системийн prompt",
+  "systemPromptHint": "Assist-ийн хариултад багцын дуу хоолой, дүрэм, хэлний хязгаарыг орлоно. Гарчиг, хэрэгсэл зэрэг даалгаврыг Klar нэмсээр байна. Багцын prompt-ыг үлдээх бол хоосон орхи.",
   "personalityPrompt": "Зан чанарын сануулга",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM өнгөлөлт",

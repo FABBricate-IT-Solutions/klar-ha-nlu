@@ -188,6 +188,8 @@
   "voiceHint": "ਸ਼ਖਸੀਅਤ ਅਤੇ ਬੋਲੇ ਜਵਾਬ। Assist ਇਹ ਇੰਜਣ ਤੋਂ ਪੜ੍ਹਦਾ ਹੈ, Home Assistant ਚੋਣਾਂ ਤੋਂ ਨਹੀਂ।",
   "extraPrompt": "ਵਾਧੂ ਪ੍ਰਾਂਪਟ",
   "extraPromptHint": "ਪੈਕ ਸ਼ਖਸੀਅਤ ਉੱਤੇ ਵਿਕਲਪਿਕ ਲਾਈਨ। ਘਰ ਨੂੰ ਆਪਣਾ ਨਿਯਮ ਨਾ ਚਾਹੀਦਾ ਹੋਵੇ ਤਾਂ ਖਾਲੀ ਛੱਡੋ।",
+  "systemPrompt": "ਆਪਣਾ ਸਿਸਟਮ ਪ੍ਰਾਂਪਟ",
+  "systemPromptHint": "Assist ਦੇ ਜਵਾਬਾਂ ਵਿੱਚ ਪੈਕ ਦੀ ਆਵਾਜ਼, ਉਸਦੇ ਨਿਯਮ ਅਤੇ ਭਾਸ਼ਾ ਦੀ ਪਾਬੰਦੀ ਦੀ ਥਾਂ ਲੈਂਦਾ ਹੈ। Klar ਕੰਮ ਫਿਰ ਵੀ ਜੋੜਦਾ ਹੈ, ਜਿਵੇਂ ਸੁਰਖੀਆਂ ਜਾਂ ਟੂਲ। ਪੈਕ ਦਾ ਪ੍ਰਾਂਪਟ ਰੱਖਣ ਲਈ ਖਾਲੀ ਛੱਡੋ।",
   "personalityPrompt": "ਸ਼ਖਸੀਅਤ Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM ਸੁਧਾਰ",

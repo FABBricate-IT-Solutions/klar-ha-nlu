@@ -188,6 +188,8 @@
   "voiceHint": "Osebnost in govorjeni odgovori. Assist to bere iz pogona, ne iz možnosti Home Assistant.",
   "extraPrompt": "Dodatni prompt",
   "extraPromptHint": "Izbirna vrstica nad osebnostjo packa. Pustite prazno, razen če hiša potrebuje lastno pravilo.",
+  "systemPrompt": "Lasten sistemski prompt",
+  "systemPromptHint": "V odgovorih Assist nadomesti glas packa, njegova pravila in jezikovno omejitev. Klar še vedno doda nalogo, na primer naslove ali orodja. Pustite prazno, da ostane prompt packa.",
   "personalityPrompt": "Prompt osebnosti",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM izpilitev",

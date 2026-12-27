@@ -188,6 +188,8 @@
   "voiceHint": "Asmenybė ir tarti atsakymai. Assist skaito tai iš variklio, ne iš Home Assistant parinkčių.",
   "extraPrompt": "Papildomas prompt",
   "extraPromptHint": "Pasirenkama eilutė virš paketo asmenybės. Palikite tuščią, nebent namui reikia savos taisyklės.",
+  "systemPrompt": "Savas sistemos prompt",
+  "systemPromptHint": "Assist atsakymuose pakeičia paketo balsą, jo taisykles ir kalbos ribojimą. Klar vis tiek prideda užduotį, pvz., antraštes ar įrankius. Palikite tuščią, kad liktų paketo prompt.",
   "personalityPrompt": "Asmenybės užklausa",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM šlifavimas",

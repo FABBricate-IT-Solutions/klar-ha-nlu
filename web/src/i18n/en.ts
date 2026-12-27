@@ -170,6 +170,8 @@ export const en = {
   voiceHint: "Personality and spoken replies. Assist reads this from the engine, not from Home Assistant options.",
   extraPrompt: "Extra prompt",
   extraPromptHint: "House rule sent as a user message. Does not replace the packed voice. Leave empty unless the house needs its own rule.",
+  systemPrompt: "Custom system prompt",
+  systemPromptHint: "Replaces the packed voice, its rules and the language lock in Assist answers. Klar still adds the task, such as headlines or tools. Leave empty to keep the packed prompt.",
   personalityPrompt: "Personality prompt",
   personalityPromptHint: "System prompt for this voice: language lock, safety rules, and stock few-shots. Extra prompt is a separate user message.",
   refineSpeech: "LLM refine",

@@ -188,6 +188,8 @@
   "voiceHint": "వ్యక్తిత్వం మరియు మాట్లాడిన సమాధానాలు. Assist దీన్ని ఇంజిన్ నుండి చదువుతుంది, Home Assistant ఎంపికల నుండి కాదు.",
   "extraPrompt": "అదనపు ప్రాంప్ట్",
   "extraPromptHint": "ప్యాక్ వ్యక్తిత్వం పైన ఐచ్ఛిక పంక్తి. ఇంటికి సొంత నియమం అవసరం లేకపోతే ఖాళీగా ఉంచు.",
+  "systemPrompt": "సొంత సిస్టమ్ ప్రాంప్ట్",
+  "systemPromptHint": "Assist సమాధానాల్లో ప్యాక్ స్వరం, దాని నియమాలు, భాషా పరిమితి స్థానంలో వస్తుంది. ముఖ్యాంశాలు లేదా సాధనాల వంటి పనిని Klar ఇంకా జోడిస్తుంది. ప్యాక్ ప్రాంప్ట్ ఉంచడానికి ఖాళీగా ఉంచు.",
   "personalityPrompt": "వ్యక్తిత్వ Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM మెరుగుదల",

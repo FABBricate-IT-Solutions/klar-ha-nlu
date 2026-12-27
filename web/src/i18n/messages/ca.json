@@ -188,6 +188,8 @@
   "voiceHint": "Personalitat i respostes parlades. Assist les llegeix del motor, no de les opcions de Home Assistant.",
   "extraPrompt": "Prompt extra",
   "extraPromptHint": "Línia opcional per sobre de la personalitat del pack. Deixa-ho buit si no cal una regla de la casa.",
+  "systemPrompt": "Prompt de sistema propi",
+  "systemPromptHint": "Substitueix la veu del pack, les seves regles i l'idioma fixat a les respostes d'Assist. Klar encara hi afegeix la tasca, com ara titulars o eines. Deixa-ho buit per mantenir el prompt del pack.",
   "personalityPrompt": "Indicació de personalitat",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Refinament LLM",

@@ -193,6 +193,7 @@ The token comes from `--token`, `KLAR_TOKEN`, or `--token-file`.
 | `news_briefing` | `true` allows RSS fetches for news briefings. Off by default. |
 | `refine_speech` | `true` rewrites finished NLU speech with the engine LLM. Off by default. |
 | `extra_prompt` | House rule as a user message. Empty uses the pack voice only. Does not replace personality. |
+| `system_prompt` | Your own system prompt for Assist answers, at most 8000 characters. Replaces the pack's voice, rules and language lock. Klar still appends the task itself (no device control, tools, headlines, events, history). Does not apply to `refine_speech`. Empty = pack prompt. |
 | `quiet_ack` | `true` chimes instead of TTS on simple on/off. Off by default. |
 | `satellite_followup` | `true` keeps the satellite microphone open after a finished chat reply. Off by default, so a shared mic and speaker does not hear its own speech. Clarify and confirm stay open either way. Typed Assist has no satellite id and is unchanged. |
 | `calendar_llm` | `true` lets the engine LLM speak calendar events. Off by default. |

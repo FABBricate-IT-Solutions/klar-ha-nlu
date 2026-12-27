@@ -188,6 +188,8 @@
   "voiceHint": "人格と話し言葉の返答。Assist はエンジンから読み、Home Assistant のオプションからは読みません。",
   "extraPrompt": "追加プロンプト",
   "extraPromptHint": "パックの人格の上に載せる任意の一行。家独自の規則がなければ空のまま。",
+  "systemPrompt": "独自のシステムプロンプト",
+  "systemPromptHint": "Assist の回答で、パックの声・規則・言語の固定を置き換えます。見出しやツールなどの作業内容は、引き続き Klar が付け加えます。空のままならパックのプロンプトを使います。",
   "personalityPrompt": "人格プロンプト",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM 仕上げ",

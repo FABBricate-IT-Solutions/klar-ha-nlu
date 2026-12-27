@@ -188,6 +188,8 @@
   "voiceHint": "Isiksus ja räägitud vastused. Assist loeb seda mootorist, mitte Home Assistanti valikutest.",
   "extraPrompt": "Lisa-prompt",
   "extraPromptHint": "Valikuline rida paki isiksuse peale. Jäta tühjaks, kui maja ei vaja oma reeglit.",
+  "systemPrompt": "Oma süsteemiprompt",
+  "systemPromptHint": "Asendab Assisti vastustes paki hääle, selle reeglid ja keeleluku. Klar lisab ülesande endiselt, näiteks pealkirjad või tööriistad. Jäta tühjaks, et säilitada paki prompt.",
   "personalityPrompt": "Isiksuseviip",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-viimistlus",
