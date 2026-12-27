@@ -4,20 +4,30 @@ use crate::home::roles::is_light_like;
 use crate::lang::catalog;
 use crate::lang::VerbKind;
 use crate::parse::action::Action;
+use crate::parse::all_lights::{every_light, room_light_steps};
 use crate::parse::clause_area::area_slots;
 use crate::parse::infer::{
-    bind_domain, color_word, except_focus, except_tail, light_level, mentions_lamp_fixture, wants_all_lights, LightLevel,
+    bind_domain, color_word, cover_halfway_position, except_focus, except_tail, light_level, mentions_lamp_fixture, wants_all_lights,
+    LightLevel,
 };
 use crate::parse::normalize::compact;
 use crate::parse::resolve::resolve;
 use crate::types::{EntityRec, HomeGraph, Intent};
 use std::collections::HashSet;
 
+pub(crate) use crate::parse::quantity::{fill_pending_timer_duration, needs_timer_duration_prompt};
+
 fn whole_home_lights(home: &HomeGraph) -> Option<&crate::types::EntityRec> {
+    // Alias/label only — never a substring of entity_id (P-12).
     home.entities.iter().find(|e| {
         e.domain == "light"
-            && (e.entity_id.contains("alle") || e.aliases.iter().any(|a| matches!(a.as_str(), "all" | "alle" | "everywhere" | "ueberall")))
+            && (e.aliases.iter().any(|a| matches!(a.as_str(), "all" | "alle" | "everywhere" | "ueberall"))
+                || name_is_home_wide_group(&e.name))
     })
+}
+
+fn name_is_home_wide_group(name: &str) -> bool {
+    matches!(compact(name).as_str(), "all" | "alle" | "everywhere" | "ueberall" | "alllights" | "allelichter")
 }
 
 pub(crate) fn all_lights_clause(
@@ -36,17 +46,10 @@ pub(crate) fn all_lights_clause(
     let home_wide = whole_home_lights(home);
     let rooms: Vec<&String> = areas.iter().filter(|a| home_wide.is_none_or(|e| e.area.as_deref() != Some(a.as_str()))).collect();
     if rooms.is_empty() {
-        let e = home_wide?;
+        let Some(e) = home_wide else { return every_light(tokens, home, action, number) };
         return Some(ClauseOut::Intents(vec![fill_intent(action, tokens, number, Some(&e.entity_id), e.area.as_deref(), Some("light"))]));
     }
-    let intents: Vec<Intent> = rooms
-        .into_iter()
-        .filter_map(|area| {
-            let (id, slot, dom) = area_slots(action, area, Some("light"), home, tokens);
-            let intent = fill_intent(action, tokens, number, id.as_deref(), slot.as_deref(), dom.as_deref());
-            (intent.name != "Unknown").then_some(intent)
-        })
-        .collect();
+    let intents = room_light_steps(rooms.into_iter().map(String::as_str), tokens, home, action, number);
     (!intents.is_empty()).then_some(ClauseOut::Intents(intents))
 }
 
@@ -84,7 +87,7 @@ fn excepted_areas(tokens: &[String], home: &HomeGraph) -> HashSet<String> {
     let Some(focus) = except_focus(tokens) else {
         return HashSet::new();
     };
-    let cat = catalog();
+    let cat = &catalog();
     if cat.any(&focus, cat.named_device())
         || cat.any(&focus, cat.light_nouns())
         || cat.any(&focus, cat.island())
@@ -129,7 +132,7 @@ fn area_switchable_lights<'a>(home: &'a HomeGraph, area: &str) -> Vec<&'a Entity
         .iter()
         .filter(|entity| {
             assist_visible(entity, home)
-                && is_light_like(entity, catalog())
+                && is_light_like(entity, &catalog())
                 && !is_infra(entity)
                 && !is_infra_light(entity)
                 && entity.area.as_deref() == Some(area)
@@ -138,14 +141,12 @@ fn area_switchable_lights<'a>(home: &'a HomeGraph, area: &str) -> Vec<&'a Entity
         .collect()
 }
 
-fn is_home_group_light(entity: &EntityRec, home: &HomeGraph) -> bool {
+pub(crate) fn is_home_group_light(entity: &EntityRec, home: &HomeGraph) -> bool {
     if entity.domain != "light" {
         return false;
     }
-    let id = entity.entity_id.to_ascii_lowercase();
-    id.contains("alle")
-        || id.contains("_und_")
-        || id.contains("_and_")
+    name_is_home_wide_group(&entity.name)
+        || entity.aliases.iter().any(|a| name_is_home_wide_group(a) || matches!(a.as_str(), "all" | "alle" | "everywhere" | "ueberall"))
         || name_has_group_conj(&entity.name)
         || entity.area.as_ref().is_some_and(|area| home.areas.iter().any(|rec| rec.area_id == *area && is_whole_home(rec)))
 }
@@ -181,6 +182,7 @@ pub(crate) fn fill_intent(
                     | Action::TimerPause
                     | Action::ListAdd
                     | Action::ListComplete
+                    | Action::ListRemove
             ) {
                 intent = intent.with("domain", d);
             }
@@ -188,9 +190,11 @@ pub(crate) fn fill_intent(
     }
     match action {
         Action::SetLight => {
+            // Colour and brightness may both be spoken ("rot und 30 Prozent").
             if let Some(c) = color_word(tokens) {
                 intent = intent.with("color", c);
-            } else if let Some(n) = number {
+            }
+            if let Some(n) = number {
                 intent = intent.with("brightness", n.to_string());
             } else if let Some(level) = light_level(tokens) {
                 intent = match level {
@@ -200,7 +204,11 @@ pub(crate) fn fill_intent(
             }
         }
         Action::SetTemp => {
-            if let Some(n) = number {
+            if let Some(step) = crate::parse::quantity::temperature_step(tokens) {
+                intent = intent.with("temperature_step", crate::parse::quantity::format_quantity(step));
+            } else if let Some(temp) = crate::parse::quantity::absolute_temperature(tokens) {
+                intent = intent.with("temperature", crate::parse::quantity::format_quantity(temp));
+            } else if let Some(n) = number {
                 intent = intent.with("temperature", n.to_string());
             }
         }
@@ -210,17 +218,19 @@ pub(crate) fn fill_intent(
             }
         }
         Action::CoverSet => {
-            if let Some(n) = number {
+            if let Some(n) = number.or_else(|| cover_halfway_position(tokens)) {
                 intent = intent.with("position", n.to_string());
             }
         }
         Action::TimerStart | Action::TimerAdd | Action::TimerRemove => {
-            if let Some(n) = number {
-                intent = intent.with(timer_unit(tokens), n.to_string());
+            if crate::parse::quantity::extract_duration(tokens).is_some() {
+                intent = crate::parse::quantity::apply_duration(intent, tokens);
+            } else if let Some(n) = number.filter(|n| *n > 0) {
+                intent = intent.with(crate::parse::quantity::timer_unit(tokens), n.to_string());
             }
         }
-        Action::ListAdd | Action::ListComplete => {
-            if let Some(item) = list_item(tokens, None) {
+        Action::ListAdd | Action::ListComplete | Action::ListRemove => {
+            if let Some(item) = list_item(tokens, None, action) {
                 intent = intent.with("item", item);
             }
             if entity_id.is_none() {
@@ -232,42 +242,86 @@ pub(crate) fn fill_intent(
     intent
 }
 
-pub(crate) fn fill_list_intent(action: Action, tokens: &[String], target: Option<&EntityRec>) -> Intent {
-    let mut intent = intent_from_action(action, tokens);
-    if let Some(entity) = target {
-        intent = intent.with("entity_id", &entity.entity_id);
-    } else {
-        intent = intent.with("name", "shopping_list");
+/// One intent per list entry so "milk and eggs" becomes two adds (P-18).
+pub(crate) fn fill_list_intents(action: Action, tokens: &[String], target: Option<&EntityRec>) -> Vec<Intent> {
+    let items = list_items(tokens, target, action);
+    if items.is_empty() {
+        let mut intent = intent_from_action(action, tokens);
+        if let Some(entity) = target {
+            intent = intent.with("entity_id", &entity.entity_id);
+        } else {
+            intent = intent.with("name", "shopping_list");
+        }
+        return vec![intent];
     }
-    if let Some(item) = list_item(tokens, target) {
-        intent = intent.with("item", item);
-    }
-    intent
+    items
+        .into_iter()
+        .map(|item| {
+            let mut intent = intent_from_action(action, tokens);
+            if let Some(entity) = target {
+                intent = intent.with("entity_id", &entity.entity_id);
+            } else {
+                intent = intent.with("name", "shopping_list");
+            }
+            intent.with("item", item)
+        })
+        .collect()
 }
 
-fn timer_unit(tokens: &[String]) -> &'static str {
-    if catalog().any(tokens, catalog().hours()) || tokens.iter().any(|token| matches!(token.as_str(), "hour" | "hours" | "hrs")) {
-        "hours"
-    } else if catalog().any(tokens, catalog().seconds())
-        || tokens.iter().any(|token| matches!(token.as_str(), "second" | "seconds" | "sec" | "secs"))
-    {
-        "seconds"
+fn list_items(tokens: &[String], target: Option<&EntityRec>, action: Action) -> Vec<String> {
+    let Some(joined) = list_item(tokens, target, action) else {
+        return Vec::new();
+    };
+    if !matches!(action, Action::ListAdd) {
+        return vec![joined];
+    }
+    split_list_entries(&joined)
+}
+
+fn split_list_entries(joined: &str) -> Vec<String> {
+    let mut entries = Vec::new();
+    let mut buf = String::new();
+    for word in joined.split_whitespace() {
+        if catalog().is_conj(word) {
+            let item = buf.trim().to_string();
+            if !item.is_empty() {
+                entries.push(item);
+            }
+            buf.clear();
+            continue;
+        }
+        if !buf.is_empty() {
+            buf.push(' ');
+        }
+        buf.push_str(word);
+    }
+    let item = buf.trim().to_string();
+    if !item.is_empty() {
+        entries.push(item);
+    }
+    if entries.is_empty() {
+        vec![joined.to_string()]
     } else {
-        "minutes"
+        entries
     }
 }
 
-fn list_item(tokens: &[String], target: Option<&EntityRec>) -> Option<String> {
-    let cat = catalog();
-    let words: Vec<&str> = tokens
-        .iter()
-        .map(String::as_str)
+fn list_item(tokens: &[String], target: Option<&EntityRec>, action: Action) -> Option<String> {
+    let cat = &catalog();
+    // Keep "take out" inside an add item; strip remove verbs only for remove/complete (P-18).
+    let strip_remove = matches!(action, Action::ListComplete | Action::ListRemove);
+    let words: Vec<&str> = without_list_link(tokens)
         .filter(|token| {
-            !cat.list_skip().contains(token)
-                && !cat.list_nouns().contains(token)
-                && !cat.shopping_names().contains(token)
-                && !matches!(cat.verb(token), Some(VerbKind::Add | VerbKind::ListComplete | VerbKind::List))
-                && !target.is_some_and(|entity| target_label_token(token, entity))
+            if strip_remove && (*token == "out" || *token == "raus") {
+                return false;
+            }
+            let skip_verb = matches!(cat.verb(token), Some(VerbKind::Add | VerbKind::ListComplete | VerbKind::Stop | VerbKind::List))
+                || (strip_remove && matches!(cat.verb(token), Some(VerbKind::ListRemove)));
+            !(cat.list_skip().contains(token)
+                || cat.list_nouns().contains(token)
+                || cat.shopping_names().contains(token)
+                || skip_verb
+                || target.is_some_and(|entity| target_label_token(token, entity)))
         })
         .collect();
     if words.is_empty() {
@@ -275,6 +329,17 @@ fn list_item(tokens: &[String], target: Option<&EntityRec>) -> Option<String> {
     } else {
         Some(words.join(" "))
     }
+}
+
+/// Prepositions that tie an item to its list: "lait à la liste", "pain sur la liste". They
+/// go only right before the list, so "brosse à dents" stays whole.
+const LIST_LINKS: &[&str] = &["a", "sur"];
+
+fn without_list_link(tokens: &[String]) -> impl Iterator<Item = &str> {
+    let cat = &catalog();
+    let listed = tokens.iter().position(|token| cat.list_nouns().contains(token.as_str())).unwrap_or(0);
+    let link = tokens[..listed].iter().rposition(|token| !cat.is_filler(token)).filter(|at| LIST_LINKS.contains(&tokens[*at].as_str()));
+    tokens.iter().enumerate().filter(move |(at, _)| Some(*at) != link).map(|(_, token)| token.as_str())
 }
 
 fn target_label_token(token: &str, entity: &EntityRec) -> bool {
@@ -312,6 +377,7 @@ pub(crate) fn intent_from_action(action: Action, tokens: &[String]) -> Intent {
         Action::CoverOpen => Intent::new("HassTurnOn").with("domain", "cover"),
         Action::CoverClose => Intent::new("HassTurnOff").with("domain", "cover"),
         Action::CoverSet => Intent::new("HassSetPosition").with("domain", "cover"),
+        Action::CoverStop => Intent::new("HassStopMoving").with("domain", "cover"),
         Action::Lock => Intent::new("HassTurnOn").with("domain", "lock"),
         Action::Unlock => Intent::new("HassTurnOff").with("domain", "lock"),
         Action::TimerStart => Intent::new("HassStartTimer"),
@@ -321,6 +387,7 @@ pub(crate) fn intent_from_action(action: Action, tokens: &[String]) -> Intent {
         Action::TimerPause => Intent::new("HassPauseTimer"),
         Action::ListAdd => Intent::new("HassListAddItem"),
         Action::ListComplete => Intent::new("HassListCompleteItem"),
+        Action::ListRemove => Intent::new("HassListRemoveItem"),
         Action::ClarifyWrong => Intent::new("Unknown"),
     }
 }
@@ -385,71 +452,6 @@ pub(crate) fn timer_clause(
     (!intents.is_empty()).then_some(ClauseOut::Intents(intents))
 }
 
-pub(crate) fn start_timer_missing_duration(intent: &Intent) -> bool {
-    intent.name == "HassStartTimer" && timer_missing_duration(intent) && !named_timer_target(intent)
-}
-
-fn named_timer_target(intent: &Intent) -> bool {
-    intent.slot("timer_name").is_some() || intent.slot("entity_id").is_some_and(|id| id.starts_with("timer.") && !id.contains("abstract"))
-}
-
-fn timer_missing_duration(intent: &Intent) -> bool {
-    intent.slot("hours").is_none() && intent.slot("minutes").is_none() && intent.slot("seconds").is_none()
-}
-
-pub(crate) fn needs_timer_duration_prompt(intent: &Intent, tokens: &[String]) -> bool {
-    match intent.name.as_str() {
-        "HassStartTimer" => start_timer_missing_duration(intent) && !timer_keeps_existing_duration(tokens),
-        "HassIncreaseTimer" | "HassDecreaseTimer" => timer_missing_duration(intent),
-        _ => false,
-    }
-}
-
-pub(crate) fn fill_pending_timer_duration(template: &Intent, tokens: &[String]) -> Option<Intent> {
-    if !matches!(template.name.as_str(), "HassStartTimer" | "HassIncreaseTimer" | "HassDecreaseTimer") {
-        return None;
-    }
-    let number = crate::parse::numbers::first_number(tokens)?;
-    if !duration_reply(tokens) {
-        return None;
-    }
-    Some(template.clone().with_set(timer_unit(tokens), number.to_string()))
-}
-
-fn duration_reply(tokens: &[String]) -> bool {
-    let cat = catalog();
-    if cat.any(tokens, cat.hours())
-        || cat.any(tokens, cat.minutes())
-        || cat.any(tokens, cat.seconds())
-        || tokens.iter().any(|token| {
-            matches!(
-                token.as_str(),
-                "hour" | "hours" | "hrs" | "minute" | "minutes" | "min" | "mins" | "second" | "seconds" | "sec" | "secs"
-            )
-        })
-    {
-        return true;
-    }
-    tokens.len() <= 3
-        && tokens.iter().all(|token| {
-            token.parse::<i32>().is_ok()
-                || matches!(token.as_str(), "um" | "fuer" | "for" | "by" | "eine" | "einen" | "ein" | "a" | "an")
-                || cat.number(token).is_some()
-        })
-}
-
-fn timer_keeps_existing_duration(tokens: &[String]) -> bool {
-    let cat = catalog();
-    cat.any(tokens, cat.playback_resume())
-        || cat.any(tokens, cat.timer_pause())
-        || cat.any(tokens, cat.timer_cancel())
-        || cat.any(tokens, cat.timer_add())
-        || tokens.iter().any(|token| {
-            matches!(cat.verb(token), Some(VerbKind::Play | VerbKind::Pause))
-                || matches!(token.as_str(), "hold" | "halt" | "unpause" | "resume" | "restart")
-        })
-}
-
 pub(crate) fn laundry_switch_clause(
     tokens: &[String],
     home: &HomeGraph,
@@ -466,7 +468,7 @@ pub(crate) fn laundry_switch_clause(
     if catalog().any(tokens, catalog().laundry_machines()) {
         return None;
     }
-    let areas = crate::home::policy::laundry_areas(home, catalog());
+    let areas = crate::home::policy::laundry_areas(home, &catalog());
     let area = areas.first()?.as_str();
     let switches: Vec<String> = home
         .entities

@@ -1,18 +1,18 @@
 query_devices/spoken::status_kugel:
-- quel globe
+- quel est l'état du globe
 query_devices/spoken::status_pc:
-- quel pc
+- quel est l'état du pc
 query_devices/spoken::status_trockner:
-- quel sechelinge
+- quel est l'état du sèche-linge
 query_devices/spoken::status_tv:
-- quel tv
+- quel est l'état de la tv
 query_devices/spoken_more::status_decke:
-- quel plafond chambre
+- quel est l'état du plafond de la chambre
 query_devices/spoken_more::status_spuelmaschine:
-- quel lavevaisselle
+- quel est l'état du lave-vaisselle
 query_devices/spoken_more::status_wasch_casual:
-- quel lave
+- quel est l'état du lave-linge
 query_devices/status::status_r2d2:
-- quel aspirateur salon
+- quel est l'état de l'aspirateur du salon
 query_devices/status::status_waschmaschine:
-- quel lave
+- quel est l'état du lave-linge

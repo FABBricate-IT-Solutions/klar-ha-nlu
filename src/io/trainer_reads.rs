@@ -4,7 +4,7 @@ use crate::home::gaps::leftover;
 use crate::io::limits::MAX_PARSE_CHARS;
 use crate::io::state::AppState;
 use crate::io::trainer_args::arg_str;
-use crate::lang::catalog_for;
+use crate::lang::bound_catalog;
 use crate::nlu::parse_with_controls;
 use serde_json::{json, Value};
 
@@ -75,8 +75,8 @@ pub async fn try_sentence(state: &AppState, args: &Value) -> Result<Value, Strin
         return Err("text too long".into());
     }
     let conversation_id = args.get("conversation_id").and_then(Value::as_str).filter(|item| !item.is_empty());
-    if conversation_id.is_some_and(|id| id.len() > 128) {
-        return Err("conversation_id too long".into());
+    if conversation_id.is_some_and(|id| !crate::session::valid_id(id)) {
+        return Err("conversation_id is too long or has control characters".into());
     }
     let mut settings = state.settings.lock().await.clone();
     if let Some(language) = args.get("language").and_then(Value::as_str).filter(|item| !item.is_empty()) {
@@ -96,16 +96,13 @@ pub async fn try_sentence(state: &AppState, args: &Value) -> Result<Value, Strin
             return Err("preferred_area is not on the graph".into());
         }
     }
-    let mut session = {
-        let mut sessions = state.sessions.lock().await;
-        sessions.take(conversation_id)
-    };
+    // Lab-only dry run: never take/put a real Assist session (S-25).
+    let mut session = crate::session::Session::new();
     if let Some(area) = args.get("preferred_area").and_then(Value::as_str) {
         let area = area.trim();
         session.preferred_area = if area.is_empty() { None } else { Some(area.to_string()) };
     }
     let outcome = parse_with_controls(text, &home, &mut session, &custom, &settings, &policies, &speech_bank, &match_controls);
-    state.sessions.lock().await.put(session);
     Ok(with_view(
         "path",
         json!({
@@ -143,7 +140,7 @@ pub async fn list_floors(state: &AppState) -> Result<Value, String> {
 pub async fn count_house(state: &AppState) -> Result<Value, String> {
     let settings = state.settings.lock().await.clone();
     let home = state.home.snapshot().await;
-    let leftover = leftover(&home, catalog_for(&settings.languages)).len();
+    let leftover = leftover(&home, &bound_catalog(&settings)).len();
     Ok(with_view(
         "counts",
         json!({
@@ -164,6 +161,7 @@ pub async fn list_phrases(state: &AppState) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::home::test_dir::TestDir;
 
     #[test]
     fn explain_klar_sets_view() {
@@ -176,8 +174,8 @@ mod tests {
 
     #[tokio::test]
     async fn try_sentence_returns_path_view() {
-        let dir = std::env::temp_dir().join(format!("klar-lotse-read-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
+        let scratch = TestDir::new("lotse-read");
+        let dir = scratch.path().to_path_buf();
         let state = crate::io::state::AppState::new(
             crate::home::LoadedHome {
                 graph: crate::home::default_home(),
@@ -199,8 +197,38 @@ mod tests {
             .unwrap();
         assert_eq!(sat["preferred_area"], "wohnzimmer");
         assert_eq!(sat["nlu_rag"], true);
+        // Throwaway session: preferred_area must not land on the live store (S-25).
         let session = state.sessions.lock().await.take(Some("lotse-sat"));
-        assert_eq!(session.preferred_area.as_deref(), Some("wohnzimmer"));
+        assert!(session.preferred_area.is_none());
         assert!(try_sentence(&state, &json!({"text":"aus","preferred_area":"keller"})).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn try_sentence_leaves_open_confirm_untouched() {
+        use crate::types::{Intent, IntentPlan};
+        let scratch = TestDir::new("lotse-confirm");
+        let state = crate::io::state::AppState::new(
+            crate::home::LoadedHome {
+                graph: crate::home::default_home(),
+                settings: crate::types::Settings::pinned("de"),
+                custom: Vec::new(),
+                language: Default::default(),
+                policies: Vec::new(),
+                speech_bank: Default::default(),
+                match_controls: Vec::new(),
+            },
+            scratch.path().to_path_buf(),
+            None,
+        );
+        {
+            let mut sessions = state.sessions.lock().await;
+            let mut asked = sessions.take(Some("door"));
+            let plan = IntentPlan::from_intents(vec![Intent::new("HassTurnOff").with("entity_id", "lock.front")], 1.0, &[]);
+            assert!(asked.set_confirm("candidate".into(), plan, "Really?".into()));
+            sessions.put(asked);
+        }
+        let _ = try_sentence(&state, &json!({"text":"ja","conversation_id":"door"})).await.unwrap();
+        let after = state.sessions.lock().await.take(Some("door"));
+        assert!(after.pending_confirm().is_some(), "open Assist confirm must survive try_sentence");
     }
 }

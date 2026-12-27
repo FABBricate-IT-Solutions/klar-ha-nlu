@@ -25,14 +25,18 @@ export function RoutinesPage({ t }: { t: Messages }) {
   const [script, setScript] = useState("");
   const { scriptOptions } = useHouseCatalog();
 
-  const persist = async (next: CustomRule[], label: string) => {
+  const persist = async (next: CustomRule[], label: string): Promise<boolean> => {
+    // `rules` and `language` are empty placeholders until the overlay is loaded.
+    if (!overlay) return false;
     try {
       replace(await api.saveLangOverlay({ custom: next, language, label }));
       toastSaved(t);
       setStatus(t.saveOk);
+      return true;
     } catch (err) {
       toastSaveFailed(t, err);
       setStatus(saveFailMessage(t, err));
+      return false;
     }
   };
 
@@ -43,9 +47,11 @@ export function RoutinesPage({ t }: { t: Messages }) {
       setStatus(t.routineInvalid);
       return;
     }
-    setPhrase("");
-    setScript("");
-    await persist([...rules, { phrase: spoken, intent: "HassTurnOn", slots: { entity_id: entityId } }], spoken);
+    // Clear the form only after the engine accepts the save.
+    if (await persist([...rules, { phrase: spoken, intent: "HassTurnOn", slots: { entity_id: entityId } }], spoken)) {
+      setPhrase("");
+      setScript("");
+    }
   };
 
   const remove = async (index: number) => {
@@ -59,18 +65,19 @@ export function RoutinesPage({ t }: { t: Messages }) {
       <div className="card">
         <h2>{t.routines}</h2>
         <p className="muted">{t.routineHint}</p>
-        <label>{t.guideRoutinesSay}</label>
-        <input value={phrase} onChange={(ev) => setPhrase(ev.target.value)} placeholder={t.routinePhraseHint} />
-        <label>{t.guideRoutinesScript}</label>
+        <label htmlFor="klar-routine-phrase">{t.guideRoutinesSay}</label>
+        <input id="klar-routine-phrase" value={phrase} onChange={(ev) => setPhrase(ev.target.value)} placeholder={t.routinePhraseHint} />
+        <label htmlFor="klar-routine-script">{t.guideRoutinesScript}</label>
         <SearchSelect
+          id="klar-routine-script"
           value={script}
           options={withCurrent(scriptOptions, script.startsWith("script.") ? script : script ? `script.${script}` : "")}
           onChange={setScript}
-          placeholder="script.good_night"
+          placeholder={t.routineScriptHint}
           allowEmpty={false}
         />
         <div className="row" style={{ marginTop: 12 }}>
-          <button className="primary" type="button" onClick={() => void add()} disabled={offline}>{t.addRoutine}</button>
+          <button className="primary" type="button" onClick={() => void add()} disabled={!overlay}>{t.addRoutine}</button>
         </div>
         {status && <p className="caption">{status}</p>}
       </div>

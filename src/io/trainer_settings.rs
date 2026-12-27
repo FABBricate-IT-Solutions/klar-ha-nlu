@@ -1,10 +1,10 @@
 //! Engine and operator-chrome settings Lotse may change. Never the LLM endpoint.
 
-use crate::home::overlay::{load_overlay, save_overlay};
-use crate::io::state::AppState;
+use crate::home::overlay::load_overlay;
+use crate::io::state::{save_failed, AppState};
 use crate::io::trainer_reads::with_view;
-use crate::lang::{pin_language, LangId};
-use crate::types::{Mode, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
+use crate::lang::{check_selection, pin_language, LangId};
+use crate::types::{checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
 use serde_json::{json, Value};
 
 const FORBIDDEN: &[&str] = &["url", "base_url", "token", "api_key", "model", "endpoint", "llm_url", "fallback_llm", "fallback_agent"];
@@ -18,10 +18,13 @@ const ENGINE_KEYS: &[&str] = &[
     "confirm_risky_actions",
     "semantic_adapters",
     "nlu_rag",
+    "web_lookup",
+    "news_briefing",
     "refine_speech",
     "refine_bands",
     "calendar_llm",
     "quiet_ack",
+    "satellite_followup",
     "allow_llm_tools",
     "extra_prompt",
     "unit_system",
@@ -29,7 +32,11 @@ const ENGINE_KEYS: &[&str] = &[
     "custom_voice_name",
     "custom_voice_seed",
     "custom_voice_traits",
+    "news_feeds",
 ];
+
+/// Fields the Home Assistant integration may PATCH onto `/api/settings`.
+const HTTP_EXTRA_KEYS: &[&str] = &["time_zone", "default_language", "experimental_languages", "fallback_llm"];
 
 const UI_KEYS: &[&str] = &["theme", "locale"];
 
@@ -45,6 +52,7 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
             "nlu_rag": settings.nlu_rag,
             "calendar_llm": settings.calendar_llm,
             "quiet_ack": settings.quiet_ack,
+            "satellite_followup": settings.satellite_followup,
             "allow_llm_tools": settings.allow_llm_tools,
             "confirm_risky_actions": settings.confirm_risky_actions,
             "semantic_adapters": settings.semantic_adapters,
@@ -56,6 +64,7 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
             "custom_voice_name": settings.custom_voice_name,
             "custom_voice_seed": settings.custom_voice_seed,
             "custom_voice_traits": settings.custom_voice_traits,
+            "news_feeds": settings.news_feeds,
             "theme": theme,
             "locale": locale,
             "locale_set": locale_set,
@@ -73,22 +82,25 @@ pub async fn list_engine(state: &AppState) -> Result<Value, String> {
 
 pub async fn apply_engine(state: &AppState, args: &Value) -> Result<Value, String> {
     let next = patch_engine(&state.settings.lock().await.clone(), args)?;
+    crate::io::change_history::save_settings(state, next.clone(), "trainer".into()).map_err(|_| "save overlay")?;
     *state.settings.lock().await = next.clone();
-    let mut overlay = load_overlay(&state.data_dir);
-    overlay.settings = Some(next.clone());
-    save_overlay(&state.data_dir, &overlay).map_err(|_| "save overlay")?;
-    let ui = overlay.ui;
+    let ui = load_overlay(&state.data_dir).ui;
     let configured = state.llm.lock().await.is_some();
     Ok(engine_view(&next, &ui.theme, &ui.locale, ui.locale_set, configured))
 }
 
 pub async fn apply_ui(state: &AppState, args: &Value) -> Result<Value, String> {
-    let mut overlay = load_overlay(&state.data_dir);
-    overlay.ui = patch_ui(&overlay.ui, args)?;
-    save_overlay(&state.data_dir, &overlay).map_err(|_| "save overlay")?;
+    let ui = state
+        .overlay
+        .try_update(|overlay| {
+            overlay.ui = patch_ui(&overlay.ui, args)?;
+            Ok::<_, String>(overlay.ui.clone())
+        })
+        .map_err(save_failed)
+        .map_err(|_| "save overlay")??;
     let settings = state.settings.lock().await.clone();
     let configured = state.llm.lock().await.is_some();
-    Ok(engine_view(&settings, &overlay.ui.theme, &overlay.ui.locale, overlay.ui.locale_set, configured))
+    Ok(engine_view(&settings, &ui.theme, &ui.locale, ui.locale_set, configured))
 }
 
 pub fn preview_engine(current: &Settings, args: &Value) -> Result<Value, String> {
@@ -127,6 +139,7 @@ fn public_settings(settings: &Settings) -> Value {
         "nlu_rag": settings.nlu_rag,
         "calendar_llm": settings.calendar_llm,
         "quiet_ack": settings.quiet_ack,
+        "satellite_followup": settings.satellite_followup,
         "allow_llm_tools": settings.allow_llm_tools,
         "confirm_risky_actions": settings.confirm_risky_actions,
         "semantic_adapters": settings.semantic_adapters,
@@ -137,12 +150,54 @@ fn public_settings(settings: &Settings) -> Value {
         "custom_voice": settings.custom_voice,
         "custom_voice_name": settings.custom_voice_name,
         "custom_voice_seed": settings.custom_voice_seed,
-        "custom_voice_traits": settings.custom_voice_traits
+        "custom_voice_traits": settings.custom_voice_traits,
+        "news_feeds": settings.news_feeds
     })
+}
+
+/// Merge a partial settings document for HTTP PATCH (D-08). Validates languages,
+/// timezone, and string lengths (D-10).
+pub(crate) fn patch_settings_http(current: &Settings, args: &Value) -> Result<Settings, String> {
+    let mut allowed: Vec<&str> = ENGINE_KEYS.to_vec();
+    allowed.extend_from_slice(HTTP_EXTRA_KEYS);
+    reject_unknown(args, &allowed)?;
+    let mut next = patch_engine_fields(current, args)?;
+    if let Some(text) = args.get("time_zone").and_then(Value::as_str) {
+        next.time_zone = checked_time_zone(text)?;
+    }
+    if let Some(text) = args.get("default_language").and_then(Value::as_str) {
+        if text.chars().count() > 32 {
+            return Err("default_language too long".into());
+        }
+        next.default_language = text.to_string();
+    }
+    if let Some(flag) = args.get("experimental_languages").and_then(Value::as_bool) {
+        next.experimental_languages = flag;
+    }
+    if let Some(flag) = args.get("fallback_llm").and_then(Value::as_bool) {
+        next.fallback_llm = flag;
+    }
+    crate::lang::check_settings(next, current)
+}
+
+pub(crate) fn checked_time_zone(raw: &str) -> Result<String, String> {
+    let name = raw.trim();
+    if name.is_empty() {
+        return Ok(String::new());
+    }
+    if name.chars().count() > 64 {
+        return Err("time_zone too long".into());
+    }
+    jiff::tz::TimeZone::get(name).map_err(|_| format!("unknown time_zone: {name}"))?;
+    Ok(name.to_string())
 }
 
 fn patch_engine(current: &Settings, args: &Value) -> Result<Settings, String> {
     reject_unknown(args, ENGINE_KEYS)?;
+    patch_engine_fields(current, args)
+}
+
+fn patch_engine_fields(current: &Settings, args: &Value) -> Result<Settings, String> {
     let mut next = current.clone();
     if let Some(value) = args.get("personality") {
         next.personality = serde_json::from_value::<Personality>(value.clone()).map_err(|_| "unknown personality")?;
@@ -151,7 +206,7 @@ fn patch_engine(current: &Settings, args: &Value) -> Result<Settings, String> {
         next.mode = serde_json::from_value::<Mode>(value.clone()).map_err(|_| "unknown mode")?;
     }
     if let Some(value) = args.get("languages") {
-        next.languages = parse_languages(value)?;
+        next.languages = parse_languages(value, current)?;
     }
     if let Some(flag) = args.get("support_bundle").and_then(Value::as_bool) {
         next.support_bundle = flag;
@@ -168,6 +223,15 @@ fn patch_engine(current: &Settings, args: &Value) -> Result<Settings, String> {
     if let Some(flag) = args.get("nlu_rag").and_then(Value::as_bool) {
         next.nlu_rag = flag;
     }
+    // A-12: both outbound paths default off and stay off until an operator opens
+    // them here, so they patch like every other engine flag instead of needing a
+    // hand-written settings file.
+    if let Some(flag) = args.get("web_lookup").and_then(Value::as_bool) {
+        next.web_lookup = flag;
+    }
+    if let Some(flag) = args.get("news_briefing").and_then(Value::as_bool) {
+        next.news_briefing = flag;
+    }
     if let Some(flag) = args.get("refine_speech").and_then(Value::as_bool) {
         next.refine_speech = flag;
         if flag && next.refine_bands.is_empty() && args.get("refine_bands").is_none() {
@@ -182,6 +246,9 @@ fn patch_engine(current: &Settings, args: &Value) -> Result<Settings, String> {
     }
     if let Some(flag) = args.get("quiet_ack").and_then(Value::as_bool) {
         next.quiet_ack = flag;
+    }
+    if let Some(flag) = args.get("satellite_followup").and_then(Value::as_bool) {
+        next.satellite_followup = flag;
     }
     if let Some(flag) = args.get("allow_llm_tools").and_then(Value::as_bool) {
         next.allow_llm_tools = flag;
@@ -216,6 +283,10 @@ fn patch_engine(current: &Settings, args: &Value) -> Result<Settings, String> {
     if let Some(value) = args.get("custom_voice_traits") {
         next.custom_voice_traits = serde_json::from_value::<VoiceTraits>(value.clone()).map_err(|_| "bad custom_voice_traits")?.clamp();
     }
+    if let Some(value) = args.get("news_feeds") {
+        let feeds = serde_json::from_value::<Vec<NewsFeed>>(value.clone()).map_err(|_| "bad news_feeds")?;
+        next.news_feeds = checked_news_feeds(feeds)?;
+    }
     Ok(next)
 }
 
@@ -235,17 +306,16 @@ fn patch_ui(current: &crate::home::overlay::UiState, args: &Value) -> Result<cra
     Ok(next)
 }
 
-fn parse_languages(value: &Value) -> Result<Vec<String>, String> {
+/// A language the house already uses may stay; an experimental one cannot be added
+/// while `experimental_languages` is off.
+fn parse_languages(value: &Value, current: &Settings) -> Result<Vec<String>, String> {
     let rows = value.as_array().ok_or("languages must be an array")?;
     if rows.len() > 80 {
         return Err("too many languages".into());
     }
-    let mut out = Vec::new();
-    for row in rows {
-        let raw = row.as_str().ok_or("language must be a string")?;
-        out.push(pin_language(raw).map_err(|_| format!("unknown language {raw}"))?);
-    }
-    Ok(out)
+    let wanted =
+        rows.iter().map(|row| row.as_str().map(str::to_string).ok_or("language must be a string")).collect::<Result<Vec<_>, _>>()?;
+    check_selection(&wanted, &current.languages, current.experimental_languages)
 }
 
 fn resolve_locale(raw: &str) -> Result<String, String> {
@@ -261,12 +331,14 @@ fn reject_unknown(args: &Value, allowed: &[&str]) -> Result<(), String> {
         return Err("no settings to change".into());
     }
     for key in obj.keys() {
-        if FORBIDDEN.contains(&key.as_str()) {
+        let key = key.as_str();
+        if allowed.contains(&key) {
+            continue;
+        }
+        if FORBIDDEN.contains(&key) {
             return Err(format!("{key} stays in Settings → LLM"));
         }
-        if !allowed.contains(&key.as_str()) {
-            return Err(format!("unknown setting {key}"));
-        }
+        return Err(format!("unknown setting {key}"));
     }
     Ok(())
 }
@@ -274,13 +346,14 @@ fn reject_unknown(args: &Value, allowed: &[&str]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::home::test_dir::TestDir;
     use crate::home::{default_home, LoadedHome};
     use crate::io::state::AppState;
 
-    fn state() -> AppState {
-        let dir = std::env::temp_dir().join(format!("klar-lotse-settings-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
-        AppState::new(
+    fn state() -> (TestDir, AppState) {
+        let scratch = TestDir::new("lotse-settings");
+        let dir = scratch.path().to_path_buf();
+        let state = AppState::new(
             LoadedHome {
                 graph: default_home(),
                 settings: Settings::pinned("de"),
@@ -292,7 +365,8 @@ mod tests {
             },
             dir,
             None,
-        )
+        );
+        (scratch, state)
     }
 
     #[test]
@@ -328,9 +402,40 @@ mod tests {
         assert_eq!(custom.custom_voice_seed, "You are Spock.");
     }
 
+    #[test]
+    fn nested_http_patches_keep_each_other() {
+        // D-08 / acceptance: two nested patches both survive.
+        let set = Settings::pinned("de");
+        let first = patch_settings_http(&set, &json!({"quiet_ack": true, "extra_prompt": "Sprich kurz."})).unwrap();
+        assert!(first.quiet_ack);
+        assert_eq!(first.extra_prompt, "Sprich kurz.");
+        let second = patch_settings_http(&first, &json!({"personality": "butler"})).unwrap();
+        assert!(second.quiet_ack);
+        assert_eq!(second.extra_prompt, "Sprich kurz.");
+        assert_eq!(second.personality, Personality::Butler);
+        assert!(patch_settings_http(&set, &json!({"time_zone": "Not/A_Zone"})).is_err());
+        assert_eq!(patch_settings_http(&set, &json!({"time_zone": "Europe/Berlin"})).unwrap().time_zone, "Europe/Berlin");
+    }
+
+    #[test]
+    fn outbound_opt_in_flags_patch_and_stay_default_off() {
+        // A-12: wikipedia answers and news feeds leave the house only after an operator says yes.
+        let set = Settings::pinned("de");
+        assert!(!set.web_lookup, "wikipedia answers start closed");
+        assert!(!set.news_briefing, "news feeds start closed");
+        let open = patch_settings_http(&set, &json!({"news_briefing": true, "web_lookup": true})).unwrap();
+        assert!(open.news_briefing, "a settings patch opens the news path");
+        assert!(open.web_lookup, "a settings patch opens the lookup path");
+        assert_eq!(open.languages, set.languages, "untouched fields survive");
+        let half = patch_settings_http(&open, &json!({"news_briefing": false})).unwrap();
+        assert!(!half.news_briefing, "the same patch closes a path again");
+        assert!(half.web_lookup, "an unmentioned flag keeps its value");
+        assert!(patch_settings_http(&set, &json!({"news_flash": true})).is_err(), "unknown keys still fail");
+    }
+
     #[tokio::test]
     async fn persist_theme_and_engine() {
-        let state = state();
+        let (_scratch, state) = state();
         apply_ui(&state, &json!({"theme":"light","locale":"fr"})).await.unwrap();
         apply_engine(&state, &json!({"calendar_llm":true})).await.unwrap();
         let view = list_engine(&state).await.unwrap();

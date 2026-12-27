@@ -21,7 +21,7 @@
   "pathDockerTitle": "App or Docker",
   "pathDockerBody": "The graph was pushed from Home Assistant. In the integration pick “Use the Klar NLU App or Docker”. This console runs here.",
   "pathBinaryTitle": "Bundled engine",
-  "pathBinaryBody": "HACS-only or a binary on loopback (127.0.0.1:10520). Assist works. A phone cannot reach Settings or Lab.",
+  "pathBinaryBody": "Bundled engine (no App), or a binary on loopback (127.0.0.1:10520). Assist works. A phone cannot reach Settings or Lab.",
   "pathSampleTitle": "Sample house",
   "pathSampleBody": "Still the built-in default_home, not an HA snapshot. Save the Assist pipeline — then your house appears.",
   "modeTitle": "Voz",
@@ -55,5 +55,13 @@
   "phrasesMapping": "{count} devices without a sure room — next is House → Mapping.",
   "phrasesReopen": "Re-open this setup from Settings. It is not a seventh tab.",
   "phraseSay": "Decir",
-  "phraseExpect": "Esperado"
+  "phraseExpect": "Esperado",
+  "chromeTitle": "Esta pantalla",
+  "chromeLead": "Tema e idioma de esta consola. Assist puede conservar todos los packs.",
+  "unitsTitle": "Unidades",
+  "unitsLead": "Temperaturas habladas y analizadas. Luces y temporizadores no cambian.",
+  "restTitle": "Ajustes de la casa",
+  "restLead": "Permanecen en el motor. Home Assistant Configure no los necesita.",
+  "tutorialTitle": "Usar Klar",
+  "llmSkip": "Déjalo vacío para terminar sin LLM."
 }

@@ -91,10 +91,12 @@ def _load_stack() -> tuple[types.ModuleType, types.ModuleType, types.ModuleType]
         _load(f"{PACKAGE}.speech_status", "speech_status.py")
         _load(f"{PACKAGE}.floor_query", "floor_query.py")
         _load(f"{PACKAGE}.dispatch_result", "dispatch_result.py")
+        _load(f"{PACKAGE}.dispatch_table", "dispatch_table.py")
         _load(f"{PACKAGE}.refine", "refine.py")
         _load(f"{PACKAGE}.stream", "stream.py")
         _load(f"{PACKAGE}.engine_llm", "engine_llm.py")
         _load(f"{PACKAGE}.speech_snapshot", "speech_snapshot.py")
+        _load(f"{PACKAGE}.units", "units.py")
         _load(f"{PACKAGE}.speech_render", "speech_render.py")
         _load(f"{PACKAGE}.weather_forecast", "weather_forecast.py")
         _load(f"{PACKAGE}.dispatch_media", "dispatch_media.py")
@@ -167,6 +169,24 @@ class ExecutorTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(payload["outcome"], "error")
         self.assertIn("nicht erreichbar", payload["speech"])
+        self.assertNotEqual(payload["speech"], "Das hat nicht geklappt.")
+
+    async def test_missing_area_lights_name_the_room(self) -> None:
+        with patch.object(
+            executor,
+            "handle_intent",
+            return_value=dispatch.IntentStepResult(False, error="no_lights_in_area"),
+        ):
+            payload = await executor.execute_plan(
+                SimpleNamespace(),
+                SimpleNamespace(text="x", context=object(), language="de"),
+                [_item("HassLightSet", area="bad", brightness=40)],
+                "de",
+                None,
+                lambda _entity_id: True,
+            )
+        self.assertEqual(payload["outcome"], "error")
+        self.assertIn("keine Lampen", payload["speech"])
         self.assertNotEqual(payload["speech"], "Das hat nicht geklappt.")
 
     async def test_unavailable_tv_names_the_television(self) -> None:

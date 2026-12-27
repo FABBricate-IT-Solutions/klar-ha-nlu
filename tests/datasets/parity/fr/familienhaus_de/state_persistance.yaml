@@ -1,138 +1,141 @@
 state_persistance/area_bedroom_2_covers::bedroom_2_covers_set_position:
-- - quel store chambre2
-  - ' 51'
+- - est-ce que le store de la chambre 2 est ouvert
+  - '51'
 state_persistance/area_bedroom_2_lights::bedroom_2_lights_set_brightness:
-- - quel plafond chambre2
-  - ' 20'
+- - quel est l'état du plafond de la chambre 2
+  - '20'
 state_persistance/area_bedroom_3_covers::bedroom_3_covers_set_position:
-- - quel store chambre3
-  - ' 67'
+- - est-ce que le store de la chambre 3 est ouvert
+  - '67'
 state_persistance/area_bedroom_3_lights::bedroom_3_lights_set_brightness:
-- - quel plafond chambre3
-  - ' 63'
+- - quel est l'état du plafond de la chambre 3
+  - '63'
 state_persistance/area_bedroom_4_lights::bedroom_4_lights_set_brightness:
-- - quel plafond chambre4
-  - ' 80'
+- - quel est l'état du plafond de la chambre 4
+  - '80'
 state_persistance/area_dining_lights::dining_lights_set_brightness:
-- - quel lumiere salle
-  - ' 68'
+- - est-ce que la lumière de la salle à manger est allumée
+  - '68'
 state_persistance/area_entryway_lights::entryway_lights_set_brightness:
-- - quel lumiere entree
-  - ' 54'
+- - est-ce que la lumière de l'entrée est allumée
+  - '54'
 state_persistance/area_family_room_lights::family_room_lights_set_brightness:
-- - quel plafond famille
-  - ' 94'
+- - quel est l'état du plafond de la salle familiale
+  - '94'
 state_persistance/area_garage_covers::garage_covers_set_position:
-- - quel store garage
-  - ' 18'
+- - est-ce que le store du garage est ouvert
+  - '18'
 state_persistance/area_garage_lights::garage_lights_set_brightness:
-- - quel lumiere garage
-  - ' 27'
+- - est-ce que la lumière du garage est allumée
+  - '27'
 state_persistance/area_hallway_and_powder_room_lights::hallway_and_powder_room_lights_set_brightness:
-- - quel lumiere couloir puis quel lumiere toilettes
-  - ' 100'
+- - est-ce que la lumière du couloir est allumée puis est-ce que la lumière des toilettes
+    est allumée
+  - '100'
 state_persistance/area_hallway_lights::hallway_lights_set_brightness:
-- - quel lumiere couloir
-  - ' 69'
+- - est-ce que la lumière du couloir est allumée
+  - '69'
 state_persistance/area_kitchen_lights::kitchen_lights_set_brightness:
-- - quel lumiere cuisine
-  - ' 46'
+- - est-ce que la lumière de la cuisine est allumée
+  - '46'
 state_persistance/area_laundry_lights::laundry_lights_set_brightness:
-- - quel lumiere buanderie
-  - ' 62'
+- - est-ce que la lumière de la buanderie est allumée
+  - '62'
 state_persistance/area_living_climates::living_climates_set_temperature:
-- - quel chauffage salon
-  - ' 95'
+- - quel est l'état du chauffage du salon
+  - '25'
 state_persistance/area_living_covers::living_covers_set_position:
-- - quel store salon
-  - ' 86'
+- - est-ce que le store du salon est ouvert
+  - '86'
 state_persistance/area_living_lights::living_lights_set_brightness:
-- - quel lumiere salon
-  - ' 55'
+- - est-ce que la lumière du salon est allumée
+  - '55'
 state_persistance/area_main_bath_lights::main_bath_lights_set_brightness:
-- - quel lumiere salledebain
-  - ' 96'
+- - est-ce que la lumière de la salle de bain est allumée
+  - '96'
 state_persistance/area_master_bath_lights::master_bath_lights_set_brightness:
-- - quel lumiere bainmaster
-  - ' 50'
+- - est-ce que la lumière de la salle de bain parentale est allumée
+  - '50'
 state_persistance/area_master_bedroom_and_living_climates::master_bedroom_and_living_climates_set_temperature:
-- - quel chauffage chambremaster puis quel chauffage salon
-  - ' 69'
+- - quel est l'état du chauffage de la chambre parentale puis quel est l'état du chauffage
+    du salon
+  - '69'
 state_persistance/area_master_bedroom_and_living_covers::master_bedroom_and_living_covers_set_position:
-- - quel store chambremaster puis quel store salon
-  - ' 15'
+- - est-ce que le store de la chambre parentale est ouvert puis est-ce que le store
+    du salon est ouvert
+  - '15'
 state_persistance/area_master_bedroom_climates::master_bedroom_climates_set_temperature:
-- - quel chauffage chambremaster
-  - ' 44'
+- - quel est l'état du chauffage de la chambre parentale
+  - '44'
 state_persistance/area_master_bedroom_covers::master_bedroom_covers_set_position:
-- - quel store chambremaster
-  - ' 88'
+- - est-ce que le store de la chambre parentale est ouvert
+  - '88'
 state_persistance/area_powder_room_lights::powder_room_lights_set_brightness:
-- - quel lumiere toilettes
-  - ' 70'
+- - est-ce que la lumière des toilettes est allumée
+  - '70'
 state_persistance/device_cover_garage_door::cover_garage_door_close:
-- - quel store garage
-  - ferme
+- - est-ce que le store du garage est ouvert
+  - ferme le store du garage
 state_persistance/device_cover_garage_door::cover_garage_door_open:
-- - quel store garage
-  - ouvre
+- - est-ce que le store du garage est ouvert
+  - ouvre le store du garage
 state_persistance/device_cover_garage_door::cover_garage_door_persistance_position:
-- - quel store garage
+- - est-ce que le store du garage est ouvert
   - '23'
 state_persistance/device_cover_living_blinds::cover_living_blinds_close:
-- - quel store salon
-  - ferme
+- - est-ce que le store du salon est ouvert
+  - ferme le store du salon
 state_persistance/device_cover_living_blinds::cover_living_blinds_open:
-- - quel store salon
-  - ouvre
+- - est-ce que le store du salon est ouvert
+  - ouvre le store du salon
 state_persistance/device_cover_living_blinds::cover_living_blinds_persistance_position:
-- - quel store salon
+- - est-ce que le store du salon est ouvert
   - '85'
 state_persistance/device_fan_family_fan::fan_family_fan_persistance_percentage:
-- - quel ventilateur famille
-  - ' 43'
+- - quel est l'état du ventilateur de la salle familiale
+  - '43'
 state_persistance/device_fan_family_fan::fan_family_fan_turn_off:
-- - quel ventilateur famille
-  - eteins
+- - quel est l'état du ventilateur de la salle familiale
+  - éteins le ventilateur de la salle familiale
 state_persistance/device_fan_family_fan::fan_family_fan_turn_on:
-- - quel ventilateur famille
-  - allume
+- - quel est l'état du ventilateur de la salle familiale
+  - allume le ventilateur de la salle familiale
 state_persistance/device_light_entryway_light::light_entryway_light_persistance_brightness:
-- - quel lumiere entree
+- - est-ce que la lumière de l'entrée est allumée
   - '12'
 state_persistance/device_light_entryway_light::light_entryway_light_turn_off:
-- - quel lumiere entree
-  - eteins
+- - est-ce que la lumière de l'entrée est allumée
+  - éteins la lumière de l'entrée
 state_persistance/device_light_entryway_light::light_entryway_light_turn_on:
-- - quel lumiere entree
-  - allume
+- - est-ce que la lumière de l'entrée est allumée
+  - allume la lumière de l'entrée
 state_persistance/device_lock_front_door::lock_front_door_lock:
-- - quel serrure entree
-  - verrouille
+- - est-ce que la serrure de l'entrée est verrouillée
+  - verrouille la serrure de l'entrée
 state_persistance/device_lock_front_door::lock_front_door_unlock:
-- - quel serrure entree
-  - deverrouille
+- - est-ce que la serrure de l'entrée est verrouillée
+  - déverrouille la serrure de l'entrée
 state_persistance/device_lock_garage_entry::lock_garage_entry_lock:
-- - quel serrure garage
-  - verrouille
+- - est-ce que la serrure du garage est verrouillée
+  - verrouille la serrure du garage
 state_persistance/device_lock_garage_entry::lock_garage_entry_unlock:
-- - quel serrure garage
-  - deverrouille
+- - est-ce que la serrure du garage est verrouillée
+  - déverrouille la serrure du garage
 state_persistance/device_media_player_family_tv::media_player_family_tv_persistance_volume_level:
-- - quel tele famille
-  - ' 21'
+- - quel est l'état de la télé de la salle familiale
+  - '21'
 state_persistance/device_media_player_family_tv::media_player_family_tv_turn_off:
-- - quel tele famille
-  - eteins
+- - quel est l'état de la télé de la salle familiale
+  - éteins la télé de la salle familiale
 state_persistance/device_media_player_family_tv::media_player_family_tv_turn_on:
-- - quel tele famille
-  - allume
+- - quel est l'état de la télé de la salle familiale
+  - allume la télé de la salle familiale
 state_persistance/device_media_player_living_tv::media_player_living_tv_persistance_volume_level:
-- - quel tele salon
-  - ' 21'
+- - quel est l'état de la télé du salon
+  - '21'
 state_persistance/device_media_player_living_tv::media_player_living_tv_turn_off:
-- - quel tele salon
-  - eteins
+- - quel est l'état de la télé du salon
+  - éteins la télé du salon
 state_persistance/device_media_player_living_tv::media_player_living_tv_turn_on:
-- - quel tele salon
-  - allume
+- - quel est l'état de la télé du salon
+  - allume la télé du salon

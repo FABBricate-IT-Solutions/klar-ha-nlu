@@ -25,6 +25,8 @@ Wakeword am 3rd-Reality-Voice-&-Music-Assistant: **Okay Nabu** (oder Hey Jarvis 
 
 Die Glocke am Klar-Gerät (**Kurze Bestätigung**) bleibt aus, außer ein Ton statt Sprache bei einfachem An/Aus gewünscht ist. Die Entität mit dem Stern ist der Conversation-Agent; aktivieren, wenn dort Deaktiviert steht.
 
+Wiederholt ein Satellit die eigene Antwort, hört das Mikrofon den Lautsprecher am selben Gerät. **Am Satelliten weiter zuhören** (Einstellungen → Stimme) bleibt aus. Eine fertige Antwort schließt dann das Mikrofon. Eine Rückfrage wie „welches Licht?“ wartet weiter auf die Antwort. Die Einstellung nur einschalten, wenn der Satellit nach einem Chat weiter zuhören soll.
+
 ## Gerät nicht gefunden
 
 1. **Freigabe.** Einstellungen → Sprachassistenten → Freigeben. Die Option **Nur für Assist freigegebene Entitäten steuern** ist standardmäßig an. Versteckte Sensoren und Schalter sind keine Ziele.
@@ -62,6 +64,16 @@ Lab ist Parse-only (`speech` bleibt leer bis Assist ausführt). Zeigt Lab `KlarG
 
 °F vs °C: App → Settings → **Einheitensystem** (`imperial` / `metric`). Das wandelt gesprochene Temps um, nicht die HA-Speichereinheit.
 
+## Nachrichten
+
+| Lage | Was Klar tut |
+|------|----------------|
+| Kein Engine-LLM | Titel vorlesen, plus die Nachfrage |
+| Leerer Feed | Knappe Auskunft, keine erfundenen Meldungen |
+| `de-AT` / `de-CH` | Regionale Wörter zusätzlich zum `de`-Pack |
+
+Bedienung: [Home Assistant — Nachrichten](home-assistant.md#nachrichten).
+
 ## Eigene Sätze
 
 Unter Rules gespeicherte Phrasen liegen im Engine-Data-Dir (`klar_nlu.json` → `custom`) und laden nach Restart. Ist `/api/custom` nach Reboot leer auf einem alten Build (&lt; 2026.9.5): Engine + Integration gemeinsam updaten. Die Operator-UI leert die Phrasenliste, wenn die Engine offline ist — ein alter Tab kann voll aussehen, obwohl der Store leer ist.
@@ -90,14 +102,16 @@ Downloads sind redigiert:
 
 - Conversation-IDs werden gehasht
 - Entity- und Area-Namen werden pseudonymisiert
-- Rohtext und Sprachausgabe bleiben draußen, solange **support_bundle_raw_text** aus ist (Standard)
+- Rohtext, Sprachausgabe und Tokens bleiben draußen, solange **support_bundle_raw_text** aus ist (Standard)
 
-Das Conversation-Journal (UI **Gespräche**) hält die letzten 200 Turns 24 Stunden. Rohtext folgt derselben Flagge.
+Das Conversation-Journal (UI **Gespräche**) hält die letzten 200 Turns 24 Stunden auf der Box und zeigt den gehörten Satz – sonst fehlen Replay-Text, „Das war falsch“ und die Fallübergabe. Rohtext in **Downloads**, in den Ergebnis-Metriken und in der Übergabe an das Trainer-LLM folgt weiterhin **support_bundle_raw_text**.
 
 ## Was das Haus nicht verlässt
 
-Die Engine ist lokal. Keine Cloud, keine Modellgewichte, kein Phone-Home.
+Parse und Ranking bleiben lokal: keine Modellgewichte in `nlu::parse`, kein Phone-Home. Standardinstallation: null ausgehende Abrufe.
 
-Das Klar-Engine-LLM darf eine fertige Bestätigung umformulieren oder Chat führen. Konfiguration in der Operator-UI (Einstellungen → LLM). **Assist-Werkzeuge beim Chat** ist standardmäßig aus; an: Core-Assist-Toolnamen (2026.9-Präfixe) nach dem Klar-Parse. NLU-RAG (standardmäßig aus) schickt nur den gematchten Ausschnitt und schließt HA-Tools in derselben Runde aus.
+Optionale ausgehende Pfade bleiben aus, bis du sie einschaltest: Wikipedia/Wikidata (`web_lookup`) und Nachrichten-Feeds (`news_briefing`) mit `PATCH` oder `POST /api/settings`, das Engine-LLM (Refine / Chat / Assist) über Einstellungen → LLM. Schriften der Operator-UI sind gebündelt (kein Google Fonts). Unter Home-Assistant-Ingress liegt das Schreib-Token nur im Speicher, nicht in `localStorage`. Der lokale Engine-Kindprozess erbt keine Supervisor-Umgebung.
+
+Das Klar-Engine-LLM darf eine fertige Bestätigung umformulieren oder Chat führen, wenn es konfiguriert ist (Einstellungen → LLM). **Assist-Werkzeuge beim Chat** ist standardmäßig aus; an: Core-Assist-Toolnamen (2026.9-Präfixe) nach dem Klar-Parse. NLU-RAG (standardmäßig aus) schickt nur den gematchten Ausschnitt und schließt HA-Tools in derselben Runde aus.
 
 `KLAR_TOKEN`, `klar.token` und unredigierte Bundles nicht committen.

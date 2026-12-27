@@ -16,14 +16,24 @@ import type {
   PolicyTrace,
   RefineOutcome,
   Settings,
+  LanguageTier,
   TrainerChatEvent,
   TrainerContext,
-  TrainerProposal,
   TrainerTurn,
-  TrainerValidateOut,
   UiState,
+  WrongCaseDryRun,
+  WrongCaseUpdateDialog,
 } from "./types";
+import { ApiError, readErrorBody } from "./lib/apiError";
+import { parseJournalLivePayload, type JournalLiveEvent } from "./lib/journalLive";
+import { takeSseEvents } from "./lib/sse";
 import { parseV2Response } from "./parseContract";
+export type { JournalLiveEvent };
+
+export { ApiError, isApiError } from "./lib/apiError";
+
+/** Default client timeout; the HTTP server closes idle heads after 30s. */
+export const REQUEST_TIMEOUT_MS = 30_000;
 
 export type CustomRule = { phrase: string; intent: string; slots: Record<string, string> };
 export type LangOverlay = { custom: CustomRule[]; language: LanguageOverlay; history: Array<{ hash: string; label: string; saved_at: string }> };
@@ -35,14 +45,47 @@ export type LangExplain = {
   reply?: string;
   stages: string[];
   evidence: string[];
-  matched_custom?: string;
-  policy_trace?: PolicyTrace;
+  matched_custom?: string | null;
+  policy_trace?: PolicyTrace | null;
 };
-export type LanguagePack = { code: string; native_name: string; script: string; variants: string[] };
+export type LanguagePack = {
+  code: string;
+  native_name: string;
+  script: string;
+  variants: string[];
+  tier?: LanguageTier;
+  /** False only in an `?all=true` listing: experimental and not selectable yet. */
+  offered?: boolean;
+};
+
+export type EngineHealth = {
+  ok: boolean;
+  version: string;
+  sha: string;
+  home: { source: string; age_secs?: number | null; entities: number };
+  overlay: { status: string };
+  llm: LlmPublic;
+  wyoming: { listening: boolean };
+  ops: { requests?: number; overlay_writes?: number; wyoming_connects?: number };
+};
+
+/** True when the UI is served under Home Assistant ingress (shared HA origin). */
+export function isIngressOrigin(): boolean {
+  if (typeof window === "undefined") return false;
+  const path = `${window.location.pathname}${window.location.search}`;
+  return path.includes("hassio_ingress") || path.includes("/api/hassio") || path.includes("supervisor/ingress");
+}
+
+/** In-memory write token under ingress so it never lands in HA-origin localStorage (A-10). */
+let ingressToken = "";
+
+function readToken(): string {
+  if (isIngressOrigin()) return ingressToken;
+  return localStorage.getItem("klar_token") || "";
+}
 
 const jsonHeaders = () => {
-  // localStorage is readable by any script on this origin if XSS lands.
-  const token = localStorage.getItem("klar_token") || "";
+  const token = readToken();
   return {
     "content-type": "application/json",
     ...(token ? { "x-klar-token": token } : {}),
@@ -59,21 +102,55 @@ export function appPath(path: string): string {
   return `${dir}${rel}`;
 }
 
+function withTimeout(signal: AbortSignal | null | undefined, ms: number): { signal: AbortSignal; cancel: () => void } {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(new DOMException("Request timed out", "TimeoutError")), ms);
+  const onAbort = () => ctrl.abort(signal?.reason);
+  signal?.addEventListener("abort", onAbort, { once: true });
+  if (signal?.aborted) ctrl.abort(signal.reason);
+  return {
+    signal: ctrl.signal,
+    cancel: () => {
+      window.clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    },
+  };
+}
+
+async function throwHttpError(res: Response): Promise<never> {
+  throw new ApiError(res.status, res.statusText, await readErrorBody(res));
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(appPath(path), { ...init, headers: { ...jsonHeaders(), ...(init.headers || {}) } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  return res.json() as Promise<T>;
+  const { signal, cancel } = withTimeout(init.signal ?? null, REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(appPath(path), {
+      ...init,
+      signal,
+      headers: { ...jsonHeaders(), ...(init.headers || {}) },
+    });
+    if (!res.ok) await throwHttpError(res);
+    return (await res.json()) as T;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err instanceof DOMException && (err.name === "AbortError" || err.name === "TimeoutError")) {
+      throw new ApiError(0, err.name === "TimeoutError" ? "Request timed out" : "Aborted");
+    }
+    throw err;
+  } finally {
+    cancel();
+  }
 }
 
 async function llmWrite<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(appPath(path), {
-    method: "POST",
-    headers: jsonHeaders(),
-    body: JSON.stringify(body),
-  });
-  if (res.status === 503) throw new Error("llm-unconfigured");
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  return res.json() as Promise<T>;
+  try {
+    return await request<T>(path, { method: "POST", body: JSON.stringify(body) });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 503) {
+      throw new Error("llm-unconfigured", { cause: err });
+    }
+    throw err;
+  }
 }
 
 function asTrainerChatEvent(raw: unknown): TrainerChatEvent | null {
@@ -107,7 +184,7 @@ async function streamTrainerChat(
     signal,
   });
   if (res.status === 503) throw new Error("llm-unconfigured");
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  if (!res.ok) await throwHttpError(res);
   if (!res.body) return;
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -116,13 +193,9 @@ async function streamTrainerChat(
     const { done, value } = await reader.read();
     if (done) break;
     buf += decoder.decode(value, { stream: true });
-    const chunks = buf.split("\n\n");
-    buf = chunks.pop() ?? "";
-    for (const chunk of chunks) {
-      const line = chunk.split("\n").find((row) => row.startsWith("data:"));
-      if (!line) continue;
-      const payload = line.slice("data:".length).trim();
-      if (!payload || payload === "[DONE]") continue;
+    const { events, rest } = takeSseEvents(buf);
+    buf = rest;
+    for (const payload of events) {
       try {
         const event = asTrainerChatEvent(JSON.parse(payload) as unknown);
         if (event) onEvent(event);
@@ -134,21 +207,20 @@ async function streamTrainerChat(
 }
 
 export const api = {
+  health: () => request<EngineHealth>("/api/v2/health"),
   dashboard: () => request<Dashboard>("/api/dashboard"),
   ui: () => request<UiState>("/api/ui"),
   saveUi: (body: UiState) => request<UiState>("/api/ui", { method: "POST", body: JSON.stringify(body) }),
   settings: () => request<Settings>("/api/settings"),
   saveSettings: (body: Settings) => request<Settings>("/api/settings", { method: "POST", body: JSON.stringify(body) }),
-  languages: () => request<LanguagePack[]>("/api/v2/languages"),
+  languages: (all = false) =>
+    request<LanguagePack[]>(all ? "/api/v2/languages?all=true" : "/api/v2/languages"),
   entities: () => request<Entity[]>("/api/entities"),
   gaps: () => request<Gaps>("/api/gaps"),
-  custom: () => request<unknown[]>("/api/custom"),
-  saveCustom: (body: unknown[]) => request<unknown[]>("/api/custom", { method: "POST", body: JSON.stringify(body) }),
   langOverlay: () => request<LangOverlay>("/api/lang/overlay"),
-  saveLangOverlay: (body: { custom: CustomRule[]; language?: unknown; label?: string }) =>
+  /** The engine changes only the parts the body names: without `custom` the phrases stay as stored. */
+  saveLangOverlay: (body: { custom?: CustomRule[]; language?: unknown; label?: string }) =>
     request<LangOverlay>("/api/lang/overlay", { method: "POST", body: JSON.stringify(body) }),
-  previewLang: (body: { text: string; language?: string; custom?: CustomRule[] }) =>
-    request<unknown>("/api/lang/preview", { method: "POST", body: JSON.stringify(body) }),
   explainLang: (body: { text: string; language?: string; custom?: CustomRule[] }) =>
     request<LangExplain>("/api/lang/explain", { method: "POST", body: JSON.stringify(body) }),
   rollbackLang: (hash?: string) =>
@@ -166,8 +238,6 @@ export const api = {
     if (language) query.set("language", language);
     return request<TrainerContext>(`/api/v2/policies/trainer-context?${query.toString()}`);
   },
-  validateProposal: (body: TrainerProposal) =>
-    request<TrainerValidateOut>("/api/v2/policies/propose/validate", { method: "POST", body: JSON.stringify(body) }),
   llmEndpoint: () => request<LlmPublic>("/api/v2/llm/endpoint"),
   customVoice: (body: {
     language: string;
@@ -234,42 +304,128 @@ export const api = {
       body: JSON.stringify(body),
     }),
   conversations: () => request<ConversationTurn[]>("/api/v2/conversations"),
-  conversation: (id: string) => request<ConversationTurn[]>(`/api/v2/conversations/${encodeURIComponent(id)}`),
+  /** Live journal SSE. New utterances arrive without a page reload (6.7). */
+  journalLive: (onEvent: (event: JournalLiveEvent) => void, signal?: AbortSignal) => streamJournalLive(onEvent, signal),
+  previewPolicyTurns: (body: {
+    rule_id: string;
+    language?: string;
+    policies?: PolicyRule[];
+    match_controls?: MatchControl[];
+    last?: number;
+  }) =>
+    request<{ matched: number; scanned: number; with_text: number; samples: Array<{ ts_ms: number; decision: string; text: string }> }>(
+      "/api/v2/policies/preview-turns",
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+  policiesHistory: () => request<Array<{ hash: string; label: string; saved_at: string }>>("/api/v2/policies/history"),
+  rollbackPolicies: (hash?: string) =>
+    request<PolicyBundle>("/api/v2/policies/rollback", { method: "POST", body: JSON.stringify({ hash }) }),
+  settingsHistory: () => request<Array<{ hash: string; label: string; saved_at: string }>>("/api/v2/settings/history"),
+  rollbackSettings: (hash?: string) =>
+    request<Settings>("/api/v2/settings/rollback", { method: "POST", body: JSON.stringify({ hash }) }),
+  markWrong: (body: {
+    conversation_id: string;
+    ts_ms: number;
+    text?: string;
+    intent: string;
+    slots?: Record<string, string>;
+    reject?: boolean;
+    clarify?: boolean;
+    language?: string;
+  }) =>
+    request<{ id: string; case_yaml: string }>("/api/v2/conversations/mark-wrong", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  wrongCaseDryRun: () => request<WrongCaseDryRun>("/api/v2/wrong-cases/dry-run"),
+  wrongCaseUpdateDialog: () => request<WrongCaseUpdateDialog>("/api/v2/wrong-cases/update-dialog"),
+  ackWrongCaseUpdateDialog: () => request<WrongCaseUpdateDialog>("/api/v2/wrong-cases/update-dialog", { method: "POST" }),
   intents: () => request<string[]>("/api/v2/intents"),
   tagEntity: (body: { entity_id: string; aliases?: string[]; preferred?: boolean; nlu_ignore?: boolean; area?: string }) =>
     request<Entity>("/api/entities", { method: "POST", body: JSON.stringify(body) }),
   bundle: () => request<BundleList>("/api/bundle/entries"),
-  deleteBundle: (ids: string[]) => request<BundleList>("/api/bundle/entries", { method: "POST", body: JSON.stringify({ ids }) }),
   clearBundle: () => request<{ enabled: boolean; count: number; bytes: number }>("/api/bundle/clear", { method: "POST" }),
   applySuggestions: () => request<{ applied: number; rows: ApplyRow[] }>("/api/assignment/apply", { method: "POST" }),
   undoApply: () => request<{ applied: number; rows: ApplyRow[] }>("/api/assignment/undo", { method: "POST" }),
 };
 
+async function streamJournalLive(onEvent: (event: JournalLiveEvent) => void, signal?: AbortSignal): Promise<void> {
+  const res = await fetch(appPath("/api/v2/conversations/live"), {
+    method: "GET",
+    headers: jsonHeaders(),
+    signal,
+  });
+  if (!res.ok) await throwHttpError(res);
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const { events, rest } = takeSseEvents(buf);
+    buf = rest;
+    for (const payload of events) {
+      const parsed = parseJournalLivePayload(payload);
+      if (parsed) onEvent(parsed);
+    }
+  }
+}
+
 export function setToken(token: string) {
-  if (token.trim()) localStorage.setItem("klar_token", token.trim());
+  const next = token.trim();
+  if (isIngressOrigin()) {
+    ingressToken = next;
+    // Drop any leftover LAN token that an older build may have written on this origin.
+    localStorage.removeItem("klar_token");
+    return;
+  }
+  if (next) localStorage.setItem("klar_token", next);
+  else localStorage.removeItem("klar_token");
+}
+
+export function clearToken() {
+  ingressToken = "";
+  localStorage.removeItem("klar_token");
+}
+
+export function getToken(): string {
+  return readToken();
 }
 
 export async function download(path: string, fallback: string) {
-  const res = await fetch(appPath(path), { headers: jsonHeaders() });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  const blob = await res.blob();
-  const match = (res.headers.get("content-disposition") || "").match(/filename="([^"]+)"/);
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = (match && match[1]) || fallback;
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const { signal, cancel } = withTimeout(null, REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(appPath(path), { headers: jsonHeaders(), signal });
+    if (!res.ok) await throwHttpError(res);
+    const blob = await res.blob();
+    const match = (res.headers.get("content-disposition") || "").match(/filename="([^"]+)"/);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (match && match[1]) || fallback;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } finally {
+    cancel();
+  }
 }
 
 export async function uploadSettingsBackup(body: Blob) {
-  const token = localStorage.getItem("klar_token") || "";
-  const res = await fetch(appPath("/api/v2/settings/restore"), {
-    method: "POST",
-    headers: {
-      "content-type": body.type || "application/gzip",
-      ...(token ? { "x-klar-token": token } : {}),
-    },
-    body,
-  });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  const token = readToken();
+  const { signal, cancel } = withTimeout(null, REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(appPath("/api/v2/settings/restore"), {
+      method: "POST",
+      signal,
+      headers: {
+        "content-type": body.type || "application/gzip",
+        ...(token ? { "x-klar-token": token } : {}),
+      },
+      body,
+    });
+    if (!res.ok) await throwHttpError(res);
+  } finally {
+    cancel();
+  }
 }

@@ -149,6 +149,9 @@ pub fn sanitize_rules(rules: Vec<PolicyRule>) -> Result<Vec<PolicyRule>, &'stati
         if rule.id.is_empty() || rule.id.chars().count() > 64 || !seen.insert(rule.id.as_str()) {
             return Err("invalid policy id");
         }
+        if rule.enabled && when_is_empty(&rule.when) {
+            return Err("enabled policy needs a when clause");
+        }
         if rule.label.chars().count() > 80 {
             return Err("policy label too long");
         }
@@ -221,7 +224,38 @@ pub fn first_matching_rule<'a>(rules: &'a [PolicyRule], plan: &IntentPlan) -> Op
     })
 }
 
+/// The first enabled rule for each step, in plan order. A rule speaks only for the steps
+/// it matched: an allow on one device says nothing about the rest of a compound plan.
+pub fn step_rules<'a>(rules: &'a [PolicyRule], plan: &IntentPlan) -> Vec<Option<(&'a PolicyRule, PolicyHit)>> {
+    plan.steps
+        .iter()
+        .map(|step| {
+            rules
+                .iter()
+                .filter(|rule| rule.enabled)
+                .find(|rule| matches_when(&rule.when, &step.intent))
+                .map(|rule| (rule, PolicyHit::from_effect(rule.effect)))
+        })
+        .collect()
+}
+
+/// True when a rule's `when` has no criterion — such a rule would match every intent.
+pub fn when_is_empty(when: &PolicyMatch) -> bool {
+    when.intent.is_none()
+        && when.domain.is_none()
+        && when.area.is_none()
+        && when.entity_id.is_none()
+        && when.floor.is_none()
+        && when.name.is_none()
+        && when.phrase.is_none()
+        && !when.area_wide
+}
+
 pub fn matches_when(when: &PolicyMatch, intent: &Intent) -> bool {
+    // An empty `when` used to match every command (U-09).
+    if when_is_empty(when) {
+        return false;
+    }
     if when.phrase.is_some() {
         return false;
     }
@@ -246,13 +280,15 @@ fn domain_of(entity_id: &str) -> Option<&str> {
 }
 
 pub fn allow_permitted(plan: &IntentPlan) -> bool {
-    plan.steps.iter().all(|step| {
-        let intent = &step.intent;
-        intent.slot("entity_id").is_some()
-            && intent.slot("area").is_none()
-            && intent.slot("floor").is_none()
-            && !area_wide_lock_or_cover(intent)
-    })
+    plan.steps.iter().all(|step| allow_permitted_step(&step.intent))
+}
+
+/// An allow rule may lift the prompt only for one named device, never for a room or floor.
+pub fn allow_permitted_step(intent: &Intent) -> bool {
+    intent.slot("entity_id").is_some()
+        && intent.slot("area").is_none()
+        && intent.slot("floor").is_none()
+        && !area_wide_lock_or_cover(intent)
 }
 
 fn area_wide_lock_or_cover(intent: &Intent) -> bool {
@@ -386,5 +422,31 @@ mod tests {
             payload: None,
         }];
         assert!(sanitize_rules(rules).is_err());
+    }
+
+    #[test]
+    fn empty_when_does_not_match_and_cannot_be_enabled() {
+        let intent = Intent::new("HassTurnOn").with("entity_id", "light.kugel");
+        assert!(!matches_when(&PolicyMatch::default(), &intent));
+        let enabled_empty = vec![PolicyRule {
+            id: "blank".into(),
+            enabled: true,
+            label: String::new(),
+            when: PolicyMatch::default(),
+            effect: PolicyEffect::Confirm,
+            prefer: None,
+            payload: None,
+        }];
+        assert!(sanitize_rules(enabled_empty).is_err());
+        let draft = vec![PolicyRule {
+            id: "draft".into(),
+            enabled: false,
+            label: String::new(),
+            when: PolicyMatch::default(),
+            effect: PolicyEffect::Confirm,
+            prefer: None,
+            payload: None,
+        }];
+        assert!(sanitize_rules(draft).is_ok());
     }
 }

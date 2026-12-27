@@ -128,56 +128,154 @@ const WORD_SOURCES: &[(WordKey, WordPick)] = &[
     (WordKey::ChatWorld, |p: &Pack| p.chat.world),
     (WordKey::ChatAdvice, |p: &Pack| p.chat.advice),
     (WordKey::ChatOpen, |p: &Pack| p.chat.open),
-    (WordKey::ChatNews, |p: &Pack| p.chat.news),
-    (WordKey::ChatNewsDismiss, |p: &Pack| p.chat.news_dismiss),
+    (WordKey::ChatNews, |p: &Pack| p.chat.news.words),
+    (WordKey::ChatNewsDismiss, |p: &Pack| p.chat.news.dismiss),
+    (WordKey::ChatNewsFollow, |p: &Pack| p.chat.news.follow),
+    (WordKey::ChatNewsStory, |p: &Pack| p.chat.news.story),
+    (WordKey::ChatNewsAbout, |p: &Pack| p.chat.news.about),
+    (WordKey::ChatNewsAboutAfter, |p: &Pack| p.chat.news.about_after),
+    (WordKey::ChatNewsGlue, |p: &Pack| p.chat.news.glue),
 ];
+
+/// One bound language. A regional pack names the parent pack it inherits from.
+#[derive(Clone, Copy)]
+pub(in crate::lang) struct Layer {
+    pub pack: &'static Pack,
+    pub base: Option<&'static Pack>,
+}
 
 impl Catalog {
     pub(in crate::lang) fn merge(packs: &[&'static Pack]) -> Self {
+        let layers: Vec<Layer> = packs.iter().map(|&pack| Layer { pack, base: None }).collect();
+        Self::merge_layers(&layers)
+    }
+
+    /// A regional pack only adds or replaces words. Its parent's words are read first, so the
+    /// regional entry wins a shared key; replies and household texts stay the regional pack's own.
+    pub(in crate::lang) fn merge_layers(layers: &[Layer]) -> Self {
         let mut c = Self::empty();
-        c.packs = packs.to_vec();
-        for p in packs {
+        for layer in layers {
+            let p = layer.pack;
+            if c.packs.is_empty() {
+                c.ask = [Some(p), layer.base].into_iter().flatten().map(|pack| &pack.answers).find(|answers| !answers.ask.is_empty());
+            }
             c.langs.push(p.id);
+            c.packs.push(p);
             c.speech.push(&p.speech);
-            for &(w, k) in p.verbs {
-                c.verbs.insert(w, k);
+            c.absorb_lists(p);
+            if let Some(base) = layer.base {
+                c.packs.push(base);
+                c.speech.push(&base.speech);
+                c.absorb_lists(base);
+                c.absorb_maps(base);
             }
-            for &(w, d) in p.maps.domain_map {
-                c.domain_map.insert(w, d);
-            }
-            for &(w, color) in p.maps.colors {
-                c.colors.insert(w, color);
-            }
-            for &(w, n) in p.maps.numbers {
-                c.numbers.insert(w, n);
-            }
-            c.number_styles.push(p.maps.number_style);
-            for &(w, aliases) in p.fixtures.fixture_aliases {
-                c.fixture_aliases.insert(w, aliases);
-            }
-            if let Some(g) = &p.fixtures.group_clarify {
-                c.group_clarify.push(GroupClarify { trigger: g.trigger, pairs: g.pairs, triples: g.triples });
-            }
-            c.strip_pairs.extend(p.cues.strip_pairs.iter().copied());
-            c.keep_after.extend(p.cues.keep_after.iter().copied());
-            c.synonym_pairs.extend(p.cues.synonym_pairs.iter().copied());
-            c.scene_synonyms.extend(p.cues.scene_synonyms.iter().copied());
-            for (key, pick) in WORD_SOURCES {
-                c.sets.entry(*key).or_default().extend(pick(p).iter().copied());
-            }
-            if c.news_intro.is_empty() {
-                c.news_intro = p.chat.news_intro;
-                c.news_nudge = p.chat.news_nudge;
-                c.news_done = p.chat.news_done;
-            }
-            c.morphology.room_suffixes.extend(p.morphology.room_suffixes.iter().copied());
-            c.morphology.color_suffixes.extend(p.morphology.color_suffixes.iter().copied());
-            c.morphology.linking.extend(p.morphology.linking.iter().copied());
+            c.absorb_maps(p);
+            // The parent's glue list is part of a regional catalog, so its verdict counts.
+            c.news_open &= layer.base.unwrap_or(p).chat.news.open;
         }
         for extra in ["aufgabenliste", "liste"] {
             c.sets.entry(WordKey::ListNouns).or_default().insert(extra);
         }
+        c.typo_surfaces.sort_unstable();
+        c.typo_surfaces.dedup();
+        c.max_script_surface = c.measure_script_surfaces();
         c
+    }
+
+    fn measure_script_surfaces(&self) -> usize {
+        let mut best = 1usize;
+        let mut note = |word: &str| {
+            if !word.is_empty() && word.chars().all(is_script_surface_char) {
+                best = best.max(word.chars().count());
+            }
+        };
+        for word in self.verbs.keys() {
+            note(word);
+        }
+        for word in self.domain_map.keys() {
+            note(word);
+        }
+        for word in self.colors.keys() {
+            note(word);
+        }
+        for word in self.numbers.keys() {
+            note(word);
+        }
+        for set in self.sets.values() {
+            for word in set {
+                note(word);
+            }
+        }
+        for (left, right) in &self.synonym_pairs {
+            note(left);
+            note(right);
+        }
+        for (left, right) in &self.scene_synonyms {
+            note(left);
+            note(right);
+        }
+        for (left, _) in &self.strip_pairs {
+            note(left);
+        }
+        best
+    }
+
+    /// Ordered lists and first-wins texts: the earlier pack is found first.
+    fn absorb_lists(&mut self, p: &'static Pack) {
+        if let Some(g) = &p.fixtures.group_clarify {
+            self.group_clarify.push(GroupClarify { trigger: g.trigger, pairs: g.pairs, triples: g.triples });
+        }
+        self.strip_pairs.extend(p.cues.strip_pairs.iter().copied());
+        self.keep_after.extend(p.cues.keep_after.iter().copied());
+        self.synonym_pairs.extend(p.cues.synonym_pairs.iter().copied());
+        self.scene_synonyms.extend(p.cues.scene_synonyms.iter().copied());
+        if self.news_intro.is_empty() {
+            self.news_intro = p.chat.news.intro;
+            self.news_nudge = p.chat.news.nudge;
+            self.news_done = p.chat.news.done;
+        }
+        self.number_styles.push(p.maps.number_style);
+        self.morphology.room_suffixes.extend(p.morphology.room_suffixes.iter().copied());
+        self.morphology.color_suffixes.extend(p.morphology.color_suffixes.iter().copied());
+        self.morphology.linking.extend(p.morphology.linking.iter().copied());
+    }
+
+    /// Keyed words and word sets: the later pack wins a shared key.
+    fn absorb_maps(&mut self, p: &'static Pack) {
+        for &(w, k) in p.verbs {
+            self.verbs.insert(w, k);
+        }
+        for &(w, d) in p.maps.domain_map {
+            self.domain_map.insert(w, d);
+        }
+        for &(w, color) in p.maps.colors {
+            self.colors.insert(w, color);
+        }
+        for &(w, n) in p.maps.numbers {
+            self.numbers.insert(w, n);
+            // Prefer a single-token surface when several forms share a value (R-09 probes).
+            let replace = self.numbers_by_value.get(&n).is_none_or(|prev| prev.contains(' ') && !w.contains(' '));
+            if replace {
+                self.numbers_by_value.insert(n, w);
+            }
+            if w.chars().count() >= 6 && !w.contains(' ') {
+                self.typo_surfaces.push(w);
+            }
+        }
+        for &(w, _) in p.maps.colors {
+            if w.chars().count() >= 6 && !w.contains(' ') {
+                self.typo_surfaces.push(w);
+            }
+        }
+        for &(w, aliases) in p.fixtures.fixture_aliases {
+            self.fixture_aliases.insert(w, aliases);
+        }
+        for (key, pick) in WORD_SOURCES {
+            self.sets.entry(*key).or_default().extend(pick(p).iter().copied());
+        }
+        for &(word, query) in p.chat.news.topics {
+            self.news_topics.insert(word, query);
+        }
     }
 
     fn empty() -> Self {
@@ -188,6 +286,8 @@ impl Catalog {
             domain_map: HashMap::new(),
             colors: HashMap::new(),
             numbers: HashMap::new(),
+            numbers_by_value: HashMap::new(),
+            typo_surfaces: Vec::new(),
             number_styles: Vec::new(),
             fixture_aliases: HashMap::new(),
             group_clarify: Vec::new(),
@@ -200,8 +300,28 @@ impl Catalog {
             news_intro: "",
             news_nudge: "",
             news_done: "",
+            news_topics: HashMap::new(),
+            news_open: true,
             morphology: Morphology::default(),
             pack_intents: Vec::new(),
+            max_script_surface: 1,
+            ask: None,
         }
     }
+}
+
+fn is_script_surface_char(c: char) -> bool {
+    matches!(
+        c,
+        '\u{1100}'..='\u{11FF}'
+            | '\u{2E80}'..='\u{2EFF}'
+            | '\u{3040}'..='\u{30FF}'
+            | '\u{3400}'..='\u{4DBF}'
+            | '\u{4E00}'..='\u{9FFF}'
+            | '\u{A960}'..='\u{A97F}'
+            | '\u{AC00}'..='\u{D7AF}'
+            | '\u{F900}'..='\u{FAFF}'
+            | '\u{FF65}'..='\u{FF9F}'
+            | '\u{0E00}'..='\u{0E7F}'
+    )
 }

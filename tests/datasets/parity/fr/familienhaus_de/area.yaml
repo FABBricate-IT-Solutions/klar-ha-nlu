@@ -1,249 +1,264 @@
 area/bedroom_2_covers::bedroom_2_covers_close:
-- ferme store chambre2
+- ferme le store de la chambre 2
 area/bedroom_2_covers::bedroom_2_covers_open:
-- ouvre store chambre2
+- ouvre le store de la chambre 2
 area/bedroom_2_covers::bedroom_2_covers_set_position:
-- mets store chambre2 16
+- mets le store de la chambre 2 à 16 %
 area/bedroom_2_fans::bedroom_2_fans_set_fan_speed:
-- mets ventilateur chambre2 32
+- mets le ventilateur de la chambre 2 à 32 %
 area/bedroom_2_fans::bedroom_2_fans_turn_off:
-- eteins ventilateur chambre2
+- éteins le ventilateur de la chambre 2
 area/bedroom_2_fans::bedroom_2_fans_turn_on:
-- allume ventilateur chambre2
+- allume le ventilateur de la chambre 2
 area/bedroom_2_lights::bedroom_2_lights_change_brightness:
-- mets tout lumiere chambre2 65
+- mets toutes les lumières de la chambre 2 à 65 %
 area/bedroom_2_lights::bedroom_2_lights_change_color:
-- mets tout lumiere chambre2 rose
+- mets toutes les lumières de la chambre 2 en rose
 area/bedroom_2_lights::bedroom_2_lights_turn_off:
-- eteins tout lumiere chambre2
+- éteins toutes les lumières de la chambre 2
 area/bedroom_2_lights::bedroom_2_lights_turn_on:
-- allume tout lumiere chambre2
+- allume toutes les lumières de la chambre 2
 area/bedroom_3_covers::bedroom_3_covers_close:
-- ferme store chambre3
+- ferme le store de la chambre 3
 area/bedroom_3_covers::bedroom_3_covers_open:
-- ouvre store chambre3
+- ouvre le store de la chambre 3
 area/bedroom_3_covers::bedroom_3_covers_set_position:
-- mets store chambre3 29
+- mets le store de la chambre 3 à 29 %
 area/bedroom_3_lights::bedroom_3_lights_change_brightness:
-- mets tout lumiere chambre3 76
+- mets toutes les lumières de la chambre 3 à 76 %
 area/bedroom_3_lights::bedroom_3_lights_change_color:
-- mets tout lumiere chambre3 bleu
+- mets toutes les lumières de la chambre 3 en bleu
 area/bedroom_3_lights::bedroom_3_lights_turn_off:
-- eteins tout lumiere chambre3
+- éteins toutes les lumières de la chambre 3
 area/bedroom_3_lights::bedroom_3_lights_turn_on:
-- allume tout lumiere chambre3
+- allume toutes les lumières de la chambre 3
 area/bedroom_4_lights::bedroom_4_lights_change_brightness:
-- mets tout lumiere chambre4 69
+- mets toutes les lumières de la chambre 4 à 69 %
 area/bedroom_4_lights::bedroom_4_lights_change_color:
-- mets tout lumiere chambre4 vert
+- mets toutes les lumières de la chambre 4 en vert
 area/bedroom_4_lights::bedroom_4_lights_turn_off:
-- eteins tout lumiere chambre4
+- éteins toutes les lumières de la chambre 4
 area/bedroom_4_lights::bedroom_4_lights_turn_on:
-- allume tout lumiere chambre4
+- allume toutes les lumières de la chambre 4
 area/dining_lights::dining_lights_change_brightness:
-- mets tout lumiere salle 54
+- mets toutes les lumières de la salle à manger à 54 %
 area/dining_lights::dining_lights_change_color:
-- mets tout lumiere salle bleu
+- mets toutes les lumières de la salle à manger en bleu
 area/dining_lights::dining_lights_turn_off:
-- eteins tout lumiere salle
+- éteins toutes les lumières de la salle à manger
 area/dining_lights::dining_lights_turn_on:
-- allume tout lumiere salle
+- allume toutes les lumières de la salle à manger
 area/entryway_lights::entryway_lights_change_brightness:
-- mets tout lumiere entree 72
+- mets toutes les lumières de l'entrée à 72 %
 area/entryway_lights::entryway_lights_change_color:
-- mets tout lumiere entree noir
+- mets toutes les lumières de l'entrée en noir
 area/entryway_lights::entryway_lights_turn_off:
-- eteins tout lumiere entree
+- éteins toutes les lumières de l'entrée
 area/entryway_lights::entryway_lights_turn_on:
-- allume tout lumiere entree
+- allume toutes les lumières de l'entrée
 area/entryway_locks::entryway_locks_lock:
-- verrouille serrure entree
+- verrouille la serrure de l'entrée
 area/entryway_locks::entryway_locks_unlock:
-- deverrouille serrure entree
+- déverrouille la serrure de l'entrée
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_change_brightness:
-- mets tout lumiere famille 39 puis mets tout lumiere cuisine 39
+- mets toutes les lumières de la salle familiale à 39 % puis mets toutes les lumières
+  de la cuisine à 39 %
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_change_color:
-- mets tout lumiere famille violet puis mets tout lumiere cuisine violet
+- mets toutes les lumières de la salle familiale en violet puis mets toutes les lumières
+  de la cuisine en violet
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_off:
-- eteins tout lumiere famille puis eteins tout lumiere cuisine
+- éteins toutes les lumières de la salle familiale puis éteins toutes les lumières
+  de la cuisine
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_on:
-- allume tout lumiere famille puis allume tout lumiere cuisine
+- allume toutes les lumières de la salle familiale puis allume toutes les lumières
+  de la cuisine
 area/family_room_fans::family_room_fans_set_fan_speed:
-- mets ventilateur famille 32
+- mets le ventilateur de la salle familiale à 32 %
 area/family_room_fans::family_room_fans_turn_off:
-- eteins ventilateur famille
+- éteins le ventilateur de la salle familiale
 area/family_room_fans::family_room_fans_turn_on:
-- allume ventilateur famille
+- allume le ventilateur de la salle familiale
 area/family_room_lights::family_room_lights_change_brightness:
-- mets tout lumiere famille 44
+- mets toutes les lumières de la salle familiale à 44 %
 area/family_room_lights::family_room_lights_change_color:
-- mets tout lumiere famille vert
+- mets toutes les lumières de la salle familiale en vert
 area/family_room_lights::family_room_lights_turn_off:
-- eteins tout lumiere famille
+- éteins toutes les lumières de la salle familiale
 area/family_room_lights::family_room_lights_turn_on:
-- allume tout lumiere famille
+- allume toutes les lumières de la salle familiale
 area/garage_covers::garage_covers_close:
-- ferme store garage
+- ferme le store du garage
 area/garage_covers::garage_covers_open:
-- ouvre store garage
+- ouvre le store du garage
 area/garage_covers::garage_covers_set_position:
-- mets store garage 86
+- mets le store du garage à 86 %
 area/garage_lights::garage_lights_change_brightness:
-- mets tout lumiere garage 16
+- mets toutes les lumières du garage à 16 %
 area/garage_lights::garage_lights_change_color:
-- mets tout lumiere garage bleu
+- mets toutes les lumières du garage en bleu
 area/garage_lights::garage_lights_turn_off:
-- eteins tout lumiere garage
+- éteins toutes les lumières du garage
 area/garage_lights::garage_lights_turn_on:
-- allume tout lumiere garage
+- allume toutes les lumières du garage
 area/garage_locks::garage_locks_lock:
-- verrouille serrure garage
+- verrouille la serrure du garage
 area/garage_locks::garage_locks_unlock:
-- deverrouille serrure garage
+- déverrouille la serrure du garage
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_change_brightness:
-- mets tout lumiere couloir 26 puis mets tout lumiere toilettes 26
+- mets toutes les lumières du couloir à 26 % puis mets toutes les lumières des toilettes
+  à 26 %
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_change_color:
-- mets tout lumiere couloir violet puis mets tout lumiere toilettes violet
+- mets toutes les lumières du couloir en violet puis mets toutes les lumières des
+  toilettes en violet
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_off:
-- eteins tout lumiere couloir puis eteins tout lumiere toilettes
+- éteins toutes les lumières du couloir puis éteins toutes les lumières des toilettes
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_on:
-- allume tout lumiere couloir puis allume tout lumiere toilettes
+- allume toutes les lumières du couloir puis allume toutes les lumières des toilettes
 area/hallway_lights::hallway_lights_change_brightness:
-- mets tout lumiere couloir 61
+- mets toutes les lumières du couloir à 61 %
 area/hallway_lights::hallway_lights_change_color:
-- mets tout lumiere couloir orange
+- mets toutes les lumières du couloir en orange
 area/hallway_lights::hallway_lights_turn_off:
-- eteins tout lumiere couloir
+- éteins toutes les lumières du couloir
 area/hallway_lights::hallway_lights_turn_on:
-- allume tout lumiere couloir
+- allume toutes les lumières du couloir
 area/kitchen_lights::kitchen_lights_change_brightness:
-- mets tout lumiere cuisine 45
+- mets toutes les lumières de la cuisine à 45 %
 area/kitchen_lights::kitchen_lights_change_color:
-- mets tout lumiere cuisine rose
+- mets toutes les lumières de la cuisine en rose
 area/kitchen_lights::kitchen_lights_turn_off:
-- eteins tout lumiere cuisine
+- éteins toutes les lumières de la cuisine
 area/kitchen_lights::kitchen_lights_turn_on:
-- allume tout lumiere cuisine
+- allume toutes les lumières de la cuisine
 area/kitchen_switchs::kitchen_switchs_turn_off:
-- eteins tout interrupteur cuisine
+- éteins tous les interrupteurs de la cuisine
 area/kitchen_switchs::kitchen_switchs_turn_on:
-- allume tout interrupteur cuisine
+- allume tous les interrupteurs de la cuisine
 area/laundry_lights::laundry_lights_change_brightness:
-- mets tout lumiere buanderie 62
+- mets toutes les lumières de la buanderie à 62 %
 area/laundry_lights::laundry_lights_change_color:
-- mets tout lumiere buanderie jaune
+- mets toutes les lumières de la buanderie en jaune
 area/laundry_lights::laundry_lights_turn_off:
-- eteins tout lumiere buanderie
+- éteins toutes les lumières de la buanderie
 area/laundry_lights::laundry_lights_turn_on:
-- allume tout lumiere buanderie
+- allume toutes les lumières de la buanderie
 area/laundry_switchs::laundry_switchs_turn_off:
-- eteins tout interrupteur buanderie
+- éteins tous les interrupteurs de la buanderie
 area/laundry_switchs::laundry_switchs_turn_on:
-- allume tout interrupteur buanderie
+- allume tous les interrupteurs de la buanderie
 area/living_climates::living_climates_set_temperature:
-- mets chauffage salon 20
+- mets le chauffage du salon à 20 degrés
 area/living_covers::living_covers_close:
-- ferme store salon
+- ferme le store du salon
 area/living_covers::living_covers_open:
-- ouvre store salon
+- ouvre le store du salon
 area/living_covers::living_covers_set_position:
-- mets store salon 46
+- mets le store du salon à 46 %
 area/living_lights::living_lights_change_brightness:
-- mets tout lumiere salon 84
+- mets toutes les lumières du salon à 84 %
 area/living_lights::living_lights_change_color:
-- mets tout lumiere salon bleu
+- mets toutes les lumières du salon en bleu
 area/living_lights::living_lights_turn_off:
-- eteins tout lumiere salon
+- éteins toutes les lumières du salon
 area/living_lights::living_lights_turn_on:
-- allume tout lumiere salon
+- allume toutes les lumières du salon
 area/main_bath_lights::main_bath_lights_change_brightness:
-- mets tout lumiere salledebain 73
+- mets toutes les lumières de la salle de bain à 73 %
 area/main_bath_lights::main_bath_lights_change_color:
-- mets tout lumiere salledebain rose
+- mets toutes les lumières de la salle de bain en rose
 area/main_bath_lights::main_bath_lights_turn_off:
-- eteins tout lumiere salledebain
+- éteins toutes les lumières de la salle de bain
 area/main_bath_lights::main_bath_lights_turn_on:
-- allume tout lumiere salledebain
+- allume toutes les lumières de la salle de bain
 area/main_bath_switchs::main_bath_switchs_turn_off:
-- eteins tout interrupteur salledebain
+- éteins tous les interrupteurs de la salle de bain
 area/main_bath_switchs::main_bath_switchs_turn_on:
-- allume tout interrupteur salledebain
+- allume tous les interrupteurs de la salle de bain
 area/master_bath_lights::master_bath_lights_change_brightness:
-- mets tout lumiere bainmaster 60
+- mets toutes les lumières de la salle de bain parentale à 60 %
 area/master_bath_lights::master_bath_lights_change_color:
-- mets tout lumiere bainmaster noir
+- mets toutes les lumières de la salle de bain parentale en noir
 area/master_bath_lights::master_bath_lights_turn_off:
-- eteins tout lumiere bainmaster
+- éteins toutes les lumières de la salle de bain parentale
 area/master_bath_lights::master_bath_lights_turn_on:
-- allume tout lumiere bainmaster
+- allume toutes les lumières de la salle de bain parentale
 area/master_bath_switchs::master_bath_switchs_turn_off:
-- eteins tout interrupteur bainmaster
+- éteins tous les interrupteurs de la salle de bain parentale
 area/master_bath_switchs::master_bath_switchs_turn_on:
-- allume tout interrupteur bainmaster
+- allume tous les interrupteurs de la salle de bain parentale
 area/master_bedroom_and_living_climates::master_bedroom_and_living_climates_set_temperature:
-- mets chauffage chambremaster 20 puis mets chauffage salon 20
+- mets le chauffage de la chambre parentale à 20 degrés puis mets le chauffage du
+  salon à 20 degrés
 area/master_bedroom_and_living_covers::master_bedroom_and_living_covers_close:
-- ferme store chambremaster puis ferme store salon
+- ferme le store de la chambre parentale puis ferme le store du salon
 area/master_bedroom_and_living_covers::master_bedroom_and_living_covers_open:
-- ouvre store chambremaster puis ouvre store salon
+- ouvre le store de la chambre parentale puis ouvre le store du salon
 area/master_bedroom_and_living_covers::master_bedroom_and_living_covers_set_position:
-- mets store chambremaster 19 puis mets store salon 19
+- mets le store de la chambre parentale à 19 % puis mets le store du salon à 19 %
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_change_brightness:
-- mets tout lumiere chambremaster 25 puis mets tout lumiere salon 25
+- mets toutes les lumières de la chambre parentale à 25 % puis mets toutes les lumières
+  du salon à 25 %
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_change_color:
-- mets tout lumiere chambremaster blanc puis mets tout lumiere salon blanc
+- mets toutes les lumières de la chambre parentale en blanc puis mets toutes les lumières
+  du salon en blanc
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_off:
-- eteins tout lumiere chambremaster puis eteins tout lumiere salon
+- éteins toutes les lumières de la chambre parentale puis éteins toutes les lumières
+  du salon
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_on:
-- allume tout lumiere chambremaster puis allume tout lumiere salon
+- allume toutes les lumières de la chambre parentale puis allume toutes les lumières
+  du salon
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_brightness:
-- mets tout lumiere chambremaster 57 puis mets tout lumiere salledebain 57
+- mets toutes les lumières de la chambre parentale à 57 % puis mets toutes les lumières
+  de la salle de bain à 57 %
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_color:
-- mets tout lumiere chambremaster rose puis mets tout lumiere salledebain rose
+- mets toutes les lumières de la chambre parentale en rose puis mets toutes les lumières
+  de la salle de bain en rose
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_off:
-- eteins tout lumiere chambremaster puis eteins tout lumiere salledebain
+- éteins toutes les lumières de la chambre parentale puis éteins toutes les lumières
+  de la salle de bain
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_on:
-- allume tout lumiere chambremaster puis allume tout lumiere salledebain
+- allume toutes les lumières de la chambre parentale puis allume toutes les lumières
+  de la salle de bain
 area/master_bedroom_climates::master_bedroom_climates_set_temperature:
-- mets chauffage chambremaster 20
+- mets le chauffage de la chambre parentale à 20 degrés
 area/master_bedroom_covers::master_bedroom_covers_close:
-- ferme store chambremaster
+- ferme le store de la chambre parentale
 area/master_bedroom_covers::master_bedroom_covers_open:
-- ouvre store chambremaster
+- ouvre le store de la chambre parentale
 area/master_bedroom_covers::master_bedroom_covers_set_position:
-- mets store chambremaster 38
+- mets le store de la chambre parentale à 38 %
 area/master_bedroom_fans::master_bedroom_fans_set_fan_speed:
-- mets ventilateur chambremaster 79
+- mets le ventilateur de la chambre parentale à 79 %
 area/master_bedroom_fans::master_bedroom_fans_turn_off:
-- eteins ventilateur chambremaster
+- éteins le ventilateur de la chambre parentale
 area/master_bedroom_fans::master_bedroom_fans_turn_on:
-- allume ventilateur chambremaster
+- allume le ventilateur de la chambre parentale
 area/master_bedroom_lights::master_bedroom_lights_change_brightness:
-- mets tout lumiere chambremaster 73
+- mets toutes les lumières de la chambre parentale à 73 %
 area/master_bedroom_lights::master_bedroom_lights_change_color:
-- mets tout lumiere chambremaster rose
+- mets toutes les lumières de la chambre parentale en rose
 area/master_bedroom_lights::master_bedroom_lights_turn_off:
-- eteins tout lumiere chambremaster
+- éteins toutes les lumières de la chambre parentale
 area/master_bedroom_lights::master_bedroom_lights_turn_on:
-- allume tout lumiere chambremaster
+- allume toutes les lumières de la chambre parentale
 area/powder_room_lights::powder_room_lights_change_brightness:
-- mets tout lumiere toilettes 52
+- mets toutes les lumières des toilettes à 52 %
 area/powder_room_lights::powder_room_lights_change_color:
-- mets tout lumiere toilettes violet
+- mets toutes les lumières des toilettes en violet
 area/powder_room_lights::powder_room_lights_turn_off:
-- eteins tout lumiere toilettes
+- éteins toutes les lumières des toilettes
 area/powder_room_lights::powder_room_lights_turn_on:
-- allume tout lumiere toilettes
+- allume toutes les lumières des toilettes
 area/spoken_lights::spoken_bedroom_inflection:
-- mets tout lumiere chambremaster rouge
+- mets toutes les lumières de la chambre parentale en rouge
 area/spoken_lights::spoken_except_island:
-- eteins tout lumiere sauf ilot
+- éteins toutes les lumières sauf l'îlot
 area/spoken_lights::spoken_except_kitchen:
-- eteins tout lumiere sauf cuisine
+- éteins toutes les lumières sauf la cuisine
 area/spoken_lights::spoken_listing_living_dining_kitchen:
-- eteins tout lumiere salon puis eteins tout lumiere salle puis eteins tout lumiere
-  cuisine
+- éteins toutes les lumières du salon puis éteins toutes les lumières de la salle
+  à manger puis éteins toutes les lumières de la cuisine
 area/spoken_lights::spoken_stt_kitchen_off:
-- eteins tout lumiere cuisine
+- éteins toutes les lumières de la cuisine
 area/spoken_lights::spoken_stt_living_off:
-- eteins tout lumiere salon
+- éteins toutes les lumières du salon

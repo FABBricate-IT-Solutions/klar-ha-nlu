@@ -9,6 +9,17 @@ pub(super) fn prefer_tv(tokens: &[String], home: &HomeGraph, candidates: &mut Ve
     if !tv_utterance(tokens) {
         return;
     }
+    // An exact longer name that happens to contain "tv" ("TV Plug") keeps that device
+    // instead of the media player the domain word would pick.
+    let exact: Vec<(f64, EntityRec)> = candidates
+        .iter()
+        .filter(|(_, entity)| crate::parse::resolve::fully_named(tokens, entity, home) && entity.domain != "media_player")
+        .cloned()
+        .collect();
+    if !exact.is_empty() {
+        *candidates = exact;
+        return;
+    }
     let mentioned: Vec<String> =
         home.areas.iter().filter(|area| area_mentioned(tokens, &area.area_id, home)).map(|area| area.area_id.clone()).collect();
     if mentioned.is_empty() {
@@ -86,7 +97,7 @@ fn has_tv_alias(entity: &EntityRec) -> bool {
 }
 
 pub(super) fn prefer_light_over_script(tokens: &[String], candidates: &mut Vec<(f64, EntityRec)>) {
-    let cat = catalog();
+    let cat = &catalog();
     if cat.any(tokens, cat.script_words()) || cat.any(tokens, cat.scene_nouns()) || cat.any(tokens, cat.scene_named()) {
         return;
     }
@@ -99,7 +110,7 @@ pub(super) fn prefer_light_over_script(tokens: &[String], candidates: &mut Vec<(
 }
 
 pub(super) fn prefer_entry_lock(tokens: &[String], home: &HomeGraph, candidates: &mut Vec<(f64, EntityRec)>) {
-    let cat = catalog();
+    let cat = &catalog();
     if crate::parse::action::is_garage_cover(tokens) && !cat.any(tokens, cat.lock_verbs()) {
         return;
     }
@@ -146,8 +157,8 @@ pub(super) fn prefer_entry_lock(tokens: &[String], home: &HomeGraph, candidates:
     }
 }
 
-pub(super) fn lock_mentioned(tokens: &[String], entity: &EntityRec) -> bool {
-    let cat = catalog();
+pub(crate) fn lock_mentioned(tokens: &[String], entity: &EntityRec) -> bool {
+    let cat = &catalog();
     tokens.iter().any(|token| {
         if token.len() <= 2 || cat.lock_nouns().contains(token.as_str()) {
             return false;
@@ -192,14 +203,14 @@ pub(super) fn mentioned_locks(tokens: &[String], candidates: &[(f64, EntityRec)]
 }
 
 pub(super) fn two_lock_rooms(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     let has_entry = cat.any(tokens, cat.entry_words());
     let has_garage = tokens.iter().any(|token| token == "garage" || cat.garage_words().contains(token.as_str()));
     has_entry && has_garage && !garage_entry_phrase(tokens)
 }
 
 fn garage_entry_phrase(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     tokens.windows(2).any(|window| {
         (window[0] == "garage" || cat.garage_words().contains(window[0].as_str()))
             && (window[1] == "entry" || cat.entry_words().contains(window[1].as_str()))
@@ -210,7 +221,7 @@ fn should_seed_locks(tokens: &[String], has_lock: bool) -> bool {
     if two_lock_rooms(tokens) {
         return true;
     }
-    let cat = catalog();
+    let cat = &catalog();
     if cat.any(tokens, cat.lock_verbs()) && cat.any(tokens, cat.conjunctions()) {
         return true;
     }
@@ -225,10 +236,7 @@ fn should_seed_locks(tokens: &[String], has_lock: bool) -> bool {
     let grounded = door
         || cat.any(tokens, cat.entry_words())
         || tokens.iter().any(|token| token == "garage" || cat.garage_words().contains(token.as_str()));
-    if pronoun_follow(tokens) && !grounded {
-        return false;
-    }
-    true
+    !(pronoun_follow(tokens) && !grounded)
 }
 
 fn pronoun_follow(tokens: &[String]) -> bool {
@@ -236,14 +244,14 @@ fn pronoun_follow(tokens: &[String]) -> bool {
 }
 
 fn session_lock_follow(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     !cat.any(tokens, cat.door_nouns())
         && !cat.any(tokens, cat.entry_words())
         && !tokens.iter().any(|token| token == "garage" || cat.garage_words().contains(token.as_str()))
 }
 
 fn is_entry_lock(entity: &EntityRec) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     if entity.area.as_deref() == Some("garage") || entity.entity_id.contains("garage") {
         return false;
     }

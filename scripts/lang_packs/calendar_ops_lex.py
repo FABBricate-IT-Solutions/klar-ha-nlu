@@ -6,7 +6,7 @@ from __future__ import annotations
 OPS: dict[str, tuple[list[str], list[str], str, str, str, str, str, str]] = {
     "de": (["loesch", "lösch", "streich"], ["verschieb", "verleg"], "loesch zahnarzt kalender", "verschieb zahnarzt morgen um 16 kalender", "Termin gelöscht.", "{summary} {when}.", "Welcher Termin?", "Dieser Termin hat keine Kennung."),
     "en": (["delete", "cancel", "remove"], ["move", "reschedule"], "delete dentist calendar", "move dentist tomorrow at 4 calendar", "Event deleted.", "{summary} {when}.", "Which event?", "That event has no identifier."),
-    "fr": (["supprime", "annule"], ["deplace", "reporte"], "supprime dentiste calendrier", "deplace dentiste demain a 16 calendrier", "Rendez-vous supprime.", "{summary} {when}.", "Quel rendez-vous ?", "Pas d identifiant."),
+    "fr": (["supprime", "annule"], ["deplace", "reporte"], "supprime dentiste du calendrier", "déplace dentiste du calendrier à demain 16 heures", "Rendez-vous supprime.", "{summary} {when}.", "Quel rendez-vous ?", "Pas d identifiant."),
     "nl": (["verwijder", "wis"], ["verplaats", "verschuif"], "verwijder tandarts kalender", "verplaats tandarts morgen om 16 kalender", "Afspraak verwijderd.", "{summary} {when}.", "Welke afspraak?", "Geen kenmerk."),
     "es": (["borra", "elimina"], ["mueve", "cambia"], "borra dentista calendario", "mueve dentista manana a 16 calendario", "Cita borrada.", "{summary} {when}.", "Que cita?", "Sin identificador."),
     "it": (["cancella", "elimina"], ["sposta", "sposta"], "cancella dentista calendario", "sposta dentista domani alle 16 calendario", "Appuntamento cancellato.", "{summary} {when}.", "Quale appuntamento?", "Nessun identificativo."),

@@ -1,4 +1,4 @@
-use crate::lang::catalog;
+use crate::lang::{catalog, VerbKind};
 use crate::parse::action::{detect_actions, Action};
 use crate::parse::normalize::fold_umlaut;
 use crate::types::HomeGraph;
@@ -14,12 +14,17 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
     if protected_media_status(tokens) || phrase_spans_conj(tokens, home) {
         return vec![tokens.to_vec()];
     }
+    if let Some(at) = question_boundary(tokens) {
+        let mut clauses = split_clauses(&tokens[..at], home);
+        clauses.extend(split_clauses(&tokens[at + 1..], home));
+        return clauses;
+    }
     if let Some(at) = split_two_targets(tokens) {
         let mut left = tokens[..at].to_vec();
         let mut right = tokens[at + 1..].to_vec();
-        if detect_actions(&right).is_empty() {
+        if lacks_verb(&right) {
             for (i, _) in detect_actions(tokens) {
-                if i < at {
+                if i < at && !is_device_noun(&tokens[i]) {
                     right.insert(0, tokens[i].clone());
                 }
             }
@@ -27,12 +32,18 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
         // "Kugel und Decke aus" / "raito ribingu to kitchin keshite":
         // trailing particle or sole off/on verb belongs to both sides.
         if let Some(last) = tokens.last() {
-            if is_shared_tail(last) && !left.iter().any(|token| is_shared_tail(token)) {
+            // A reading cannot be switched: in "Temperatur Wohnzimmer und Licht Küche aus"
+            // the particle belongs to the light alone.
+            if is_shared_tail(last) && !left.iter().any(|token| is_shared_tail(token)) && !asks_reading(&left) {
                 left.push(last.clone());
             }
         }
         if !left.is_empty() && !right.is_empty() {
-            return vec![left, right];
+            // A side can hold several commands joined by a comma, which is gone by now:
+            // "turn off the TV, turn off the kitchen lights and turn on the hall light".
+            let mut clauses = split_clauses(&left, home);
+            clauses.extend(split_clauses(&right, home));
+            return clauses;
         }
     }
     let actions = detect_actions(tokens);
@@ -47,14 +58,31 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
         if i1 <= i0 {
             continue;
         }
+        if let Some(start) = verb_final_boundary(tokens, i0, i1) {
+            cuts.push(start);
+            continue;
+        }
+        // "turn off the hall and study heating": the device at the end is what the verb
+        // switches, not a status request of its own.
+        if a1 == Action::GetState && a0 != Action::GetState && actions.last() == Some(&(i1, a1)) && is_switched_noun(&tokens[i1]) {
+            continue;
+        }
         let between = &tokens[i0 + 1..i1];
         let has_conj = between.iter().any(|t| is_conj(t));
-        // Same verb twice ("mach … an") is one clause. A new verb, or
-        // the same verb after "und", starts another.
+        // Same verb twice ("mach … an") is one clause. A new verb, or the same verb
+        // restated for another device ("turn off the TV and turn off the kitchen
+        // lights", or with a comma instead of "and"), starts another.
         if a0 == a1 {
+            if is_conj(&tokens[i1 - 1]) || restated_verb_first(tokens, i0, i1) {
+                cuts.push(i1);
+            }
             continue;
         }
         if is_same_command(a0, a1) && !has_conj {
+            continue;
+        }
+        // "mets la télé en pause": the verb only carries the pause, it switches nothing on.
+        if a1 == Action::MediaPause && !has_conj && catalog().verb(&tokens[i0]) == Some(VerbKind::Set) {
             continue;
         }
         if a0 == a1 && is_particle(&tokens[i1]) || trailing_power_particle(tokens, i1, a0, a1, has_conj) {
@@ -69,6 +97,9 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
         }
     }
 
+    cuts.extend(opener_cuts(tokens));
+    cuts.sort_unstable();
+    cuts.dedup();
     if cuts.is_empty() {
         return vec![tokens.to_vec()];
     }
@@ -90,6 +121,26 @@ pub fn split_clauses(tokens: &[String], home: &HomeGraph) -> Vec<Vec<String>> {
     } else {
         clauses
     }
+}
+
+/// "éteins la lumière du salon et est-ce que la cuisine est allumée": a question opener right
+/// after the conjunction starts a clause of its own, and so does a verb right after a
+/// question. Without the cut the verb of one side would act on the device of the other.
+fn question_boundary(tokens: &[String]) -> Option<usize> {
+    let cat = &catalog();
+    let asks = opens_question(tokens);
+    (1..tokens.len().saturating_sub(1)).find(|&at| {
+        is_conj(&tokens[at])
+            && (opens_question(&tokens[at + 1..])
+                || asks && cat.verb(&tokens[at + 1]).is_some() && !is_particle(&tokens[at + 1]) && !is_device_noun(&tokens[at + 1]))
+    })
+}
+
+fn opens_question(tokens: &[String]) -> bool {
+    catalog().moods().flat_map(|words| words.question_openers.iter()).any(|opener| {
+        let words = opener.split(' ').count();
+        tokens.len() > words && opener.split(' ').zip(tokens).all(|(word, token)| word == token)
+    })
 }
 
 fn protected_media_followup(tokens: &[String], home: &HomeGraph) -> Option<usize> {
@@ -157,8 +208,20 @@ fn split_two_targets(tokens: &[String]) -> Option<usize> {
     let left = &tokens[..at];
     let right = &tokens[at + 1..];
     let right_head = right.split(|t| is_conj(t)).next().unwrap_or(right);
-    if device_side(left)
-        && device_side(right_head)
+    // "A auf x und B auf y": each side holds its own value — one value per clause (P-09).
+    if crate::parse::quantity::both_sides_valued(tokens, at)
+        && !right.iter().skip(right_head.len()).any(|t| is_conj(t))
+        && !both_covers(left, right_head)
+    {
+        return Some(at);
+    }
+    // "Heizung Wohnzimmer und alle Lichter in der Küche aus": a climate device or reading
+    // on one side and another kind of device on the other are two targets as well.
+    // Two sides with a verb each are cut at the verb further down.
+    let two_kinds = ((device_side(left) && climate_side(right_head)) || (climate_side(left) && device_side(right_head)))
+        && (only_names(left) || only_names(right))
+        && detect_actions(tokens).iter().any(|(_, action)| *action != Action::GetState);
+    if ((device_side(left) && device_side(right_head)) || two_kinds)
         && !right.iter().skip(right_head.len()).any(|t| is_conj(t))
         && !both_covers(left, right_head)
     {
@@ -169,13 +232,13 @@ fn split_two_targets(tokens: &[String]) -> Option<usize> {
 }
 
 fn both_covers(left: &[String], right: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     let cover = |tokens: &[String]| cat.any(tokens, cat.cover_nouns()) || cat.any(tokens, cat.curtain_nouns());
     cover(left) && cover(right)
 }
 
 fn device_side(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.any(tokens, cat.device_side())
         || cat.any(tokens, cat.named_device())
         || cat.any(tokens, cat.ceiling())
@@ -187,9 +250,106 @@ fn device_side(tokens: &[String]) -> bool {
         || tokens.iter().any(|token| matches!(token.as_str(), "dryer" | "washer"))
 }
 
+fn climate_side(tokens: &[String]) -> bool {
+    catalog().any(tokens, catalog().climate_nouns()) && !device_side(tokens)
+}
+
+/// "Temperatur Wohnzimmer": the side asks for a value and names no number to set.
+fn asks_reading(tokens: &[String]) -> bool {
+    climate_side(tokens) && catalog().any(tokens, catalog().temp_query()) && crate::parse::numbers::first_number(tokens).is_none()
+}
+
+/// A climate or fan noun counts as an action of its own ("Heizung" asks for its state),
+/// unlike "lock", which is noun and verb at once.
+fn is_device_noun(token: &str) -> bool {
+    catalog().climate_nouns().contains(token) || catalog().fan_nouns().contains(token)
+}
+
+/// A heating device, as opposed to the temperature, which is read and not switched.
+fn is_switched_noun(token: &str) -> bool {
+    catalog().climate_nouns().contains(token) && !catalog().temp_query().contains(token)
+}
+
+/// The side names a device and no verb of its own, so the verb of the other side is meant
+/// for it too. A device noun reads as a status request on its own and is no verb.
+fn lacks_verb(tokens: &[String]) -> bool {
+    !asks_reading(tokens) && only_names(tokens)
+}
+
+fn only_names(tokens: &[String]) -> bool {
+    detect_actions(tokens).iter().all(|(index, _)| is_device_noun(&tokens[*index]))
+}
+
 fn is_shared_tail(token: &str) -> bool {
-    is_particle(token)
-        || matches!(catalog().verb(token), Some(crate::lang::VerbKind::Off | crate::lang::VerbKind::On | crate::lang::VerbKind::OnParticle))
+    is_particle(token) || matches!(catalog().verb(token), Some(VerbKind::Off | VerbKind::On | VerbKind::OnParticle))
+}
+
+/// Verb-final clauses ("Licht an, mach Rollo zu und mach Vorhang zu",
+/// "Licht aus und Rollo und Vorhang auf"): a particle closes its clause, a new device
+/// follows, and another particle closes that clause. The next clause starts right after
+/// the first particle (and after "und" if one follows). Commas are gone by now, so this
+/// shape is the only sign of the boundary. Cutting at the last "und" instead would split
+/// "Rollo und Vorhang" apart.
+fn verb_final_boundary(tokens: &[String], i0: usize, i1: usize) -> Option<usize> {
+    if !is_particle(&tokens[i0]) || !is_particle(&tokens[i1]) {
+        return None;
+    }
+    // "Heizung auf 20 und Licht an": a number after the particle makes it a set-point,
+    // not the end of a clause.
+    if tokens.get(i0 + 1).is_some_and(|t| crate::parse::numbers::first_number(std::slice::from_ref(t)).is_some()) {
+        return None;
+    }
+    if !tokens.get(i1 + 1).is_none_or(|t| is_conj(t)) {
+        return None;
+    }
+    let start = if tokens.get(i0 + 1).is_some_and(|t| is_conj(t)) { i0 + 2 } else { i0 + 1 };
+    (start < i1 && names_device(&tokens[start..i1])).then_some(start)
+}
+
+/// "off tv livingroom off kitchen lights": the verb comes again with a device on each
+/// side of it, so it opens a new command (the comma between them is gone by now).
+fn restated_verb_first(tokens: &[String], i0: usize, i1: usize) -> bool {
+    // "off … off" restates the verb. In "schalte … aus" the particle closes the clause
+    // its verb opened instead.
+    if !is_particle(&tokens[i0]) || !is_particle(&tokens[i1]) {
+        return false;
+    }
+    // "… aus schalte …": a verb right after means "aus" ended its clause.
+    let after = &tokens[i1 + 1..];
+    if after.first().is_some_and(|t| catalog().verb(t).is_some()) {
+        return false;
+    }
+    let next = after.split(|t| is_conj(t)).next().unwrap_or(after);
+    names_device(&tokens[i0 + 1..i1]) && names_device(next)
+}
+
+/// "schalte Fernseher Wohnzimmer aus schalte Licht Küche aus": an opening verb that comes
+/// again after a device starts a new command, wherever the particles sit.
+fn opener_cuts(tokens: &[String]) -> Vec<usize> {
+    let mut cuts = Vec::new();
+    let mut start = 0;
+    for p in 1..tokens.len() {
+        if !opens_clause(&tokens[p]) || is_conj(&tokens[p - 1]) {
+            continue;
+        }
+        let rest = &tokens[p + 1..];
+        let end = rest.iter().position(|t| is_conj(t) || opens_clause(t)).unwrap_or(rest.len());
+        if names_device(&tokens[start..p]) && names_device(&rest[..end]) {
+            cuts.push(p);
+            start = p;
+        }
+    }
+    cuts
+}
+
+/// Only switch verbs ("schalte"): colours and other set verbs ("red") also sit in the
+/// verb list but never open a clause of their own.
+fn opens_clause(token: &str) -> bool {
+    matches!(catalog().verb(token), Some(VerbKind::Switch))
+}
+
+fn names_device(tokens: &[String]) -> bool {
+    device_side(tokens) || catalog().any(tokens, catalog().curtain_nouns())
 }
 
 fn is_conj(t: &str) -> bool {
@@ -224,8 +384,10 @@ fn is_same_command(a: Action, b: Action) -> bool {
             | (Action::FanSpeed, Action::On | Action::Off)
             | (Action::On | Action::Off, Action::SetLight)
             | (Action::SetLight, Action::On | Action::Off)
-            | (Action::CoverOpen | Action::CoverClose, Action::CoverSet)
-            | (Action::CoverSet, Action::CoverOpen | Action::CoverClose)
+            | (Action::CoverOpen | Action::CoverClose | Action::CoverStop, Action::CoverSet)
+            | (Action::CoverSet, Action::CoverOpen | Action::CoverClose | Action::CoverStop)
+            | (Action::CoverOpen | Action::CoverClose, Action::CoverStop)
+            | (Action::CoverStop, Action::CoverOpen | Action::CoverClose)
             | (Action::Lock | Action::Unlock, Action::On | Action::Off)
             | (Action::On | Action::Off, Action::Lock | Action::Unlock)
             | (Action::Lock, Action::Unlock)
@@ -236,10 +398,24 @@ fn is_same_command(a: Action, b: Action) -> bool {
             | (Action::FanSpeed | Action::SetLight | Action::SetTemp, Action::GetState)
             | (
                 Action::GetState,
-                Action::On | Action::Off | Action::Lock | Action::Unlock | Action::CoverOpen | Action::CoverClose | Action::CoverSet
+                Action::On
+                    | Action::Off
+                    | Action::Lock
+                    | Action::Unlock
+                    | Action::CoverOpen
+                    | Action::CoverClose
+                    | Action::CoverSet
+                    | Action::CoverStop
             )
             | (
-                Action::On | Action::Off | Action::Lock | Action::Unlock | Action::CoverOpen | Action::CoverClose | Action::CoverSet,
+                Action::On
+                    | Action::Off
+                    | Action::Lock
+                    | Action::Unlock
+                    | Action::CoverOpen
+                    | Action::CoverClose
+                    | Action::CoverSet
+                    | Action::CoverStop,
                 Action::GetState
             )
             | (Action::CoverOpen, Action::CoverClose)
@@ -258,8 +434,8 @@ fn is_same_command(a: Action, b: Action) -> bool {
             | (Action::VacuumDock | Action::VacuumStart, Action::GetState)
             | (Action::VacuumStart | Action::VacuumDock, Action::On | Action::Off)
             | (Action::On | Action::Off, Action::VacuumStart | Action::VacuumDock)
-            | (Action::ListAdd | Action::ListComplete, Action::On | Action::Off | Action::SetLight)
-            | (Action::On | Action::Off | Action::SetLight, Action::ListAdd | Action::ListComplete)
+            | (Action::ListAdd | Action::ListComplete | Action::ListRemove, Action::On | Action::Off | Action::SetLight)
+            | (Action::On | Action::Off | Action::SetLight, Action::ListAdd | Action::ListComplete | Action::ListRemove)
     )
 }
 
@@ -278,7 +454,7 @@ pub(crate) fn follow_fixture(tokens: &[String], home: &crate::types::HomeGraph, 
         .map(|e| e.entity_id.as_str())
         .collect();
     let find = |n: &str| lights.iter().find(|id| id.contains(n)).map(|s| (*s).to_string());
-    let cat = catalog();
+    let cat = &catalog();
     if cat.any(tokens, cat.island()) {
         return find("island").or_else(|| find("insel"));
     }
@@ -292,180 +468,5 @@ pub(crate) fn follow_fixture(tokens: &[String], home: &crate::types::HomeGraph, 
 }
 
 #[cfg(test)]
-mod tests {
-    use super::split_clauses;
-    use crate::parse::parse;
-    use crate::session::Session;
-    use crate::types::{AreaRec, EntityRec, FloorRec, HomeGraph, Settings};
-
-    fn rec(id: &str, name: &str, domain: &str, area: &str, aliases: &[&str]) -> EntityRec {
-        EntityRec {
-            entity_id: id.into(),
-            name: name.into(),
-            domain: domain.into(),
-            platform: None,
-            area: Some(area.into()),
-            aliases: aliases.iter().map(|value| (*value).into()).collect(),
-            tags: Vec::new(),
-        }
-    }
-
-    fn leftover_home() -> HomeGraph {
-        HomeGraph {
-            floors: vec![FloorRec {
-                floor_id: "basement".into(),
-                name: "Keller".into(),
-                aliases: vec!["keller".into(), "basement".into()],
-                level: Some(-1),
-            }],
-            areas: vec![
-                AreaRec {
-                    area_id: "living".into(),
-                    name: "Wohnzimmer".into(),
-                    aliases: vec!["wohnzimmer".into(), "living".into(), "ribingu".into()],
-                    floor_id: Some("ground".into()),
-                },
-                AreaRec {
-                    area_id: "office".into(),
-                    name: "Büro".into(),
-                    aliases: vec!["arbeitszimmer".into(), "office".into()],
-                    floor_id: Some("ground".into()),
-                },
-                AreaRec {
-                    area_id: "garden".into(),
-                    name: "Garten".into(),
-                    aliases: vec!["garten".into(), "garden".into()],
-                    floor_id: Some("ground".into()),
-                },
-                AreaRec {
-                    area_id: "basement".into(),
-                    name: "Keller".into(),
-                    aliases: vec!["keller".into(), "basement".into()],
-                    floor_id: Some("basement".into()),
-                },
-                AreaRec {
-                    area_id: "kitchen".into(),
-                    name: "Küche".into(),
-                    aliases: vec!["kuche".into(), "kitchen".into()],
-                    floor_id: Some("ground".into()),
-                },
-            ],
-            entities: vec![
-                rec("cover.living_blinds", "Rollo", "cover", "living", &["rollo"]),
-                rec("light.living_ceiling", "Wohnzimmer Decke", "light", "living", &["decke", "deckenlampe"]),
-                rec("light.living_globe", "Kugel", "light", "living", &["kugel", "globe"]),
-                rec("light.living_lamp", "Wohnzimmer Lampe", "light", "living", &["lampe", "lamp"]),
-                rec("light.office_ceiling", "Büro Decke", "light", "office", &["decke"]),
-                rec("light.garden", "Garten Licht", "light", "garden", &["garten licht"]),
-                rec("light.basement", "Keller Licht", "light", "basement", &["keller licht"]),
-                rec("light.kitchen", "Küche Licht", "light", "kitchen", &["kuche licht"]),
-            ],
-            ..HomeGraph::default()
-        }
-    }
-
-    fn parse_de(sentence: &str, home: HomeGraph) -> crate::types::ParseResult {
-        parse(sentence, &home, &mut Session::new(), &[], &Settings::pinned("de"))
-    }
-
-    #[test]
-    fn trailing_particle_clause_cuts() {
-        let _bound = crate::lang::bind_catalog(crate::lang::catalog_for(&["de".into(), "en".into()]));
-        let home = leftover_home();
-        let one = |words: &[&str]| words.iter().map(|word| (*word).to_string()).collect::<Vec<_>>();
-        assert_eq!(split_clauses(&one(&["activate", "all", "off"]), &home).len(), 1);
-        assert_eq!(split_clauses(&one(&["mach", "heizung", "schlafzimmer", "und", "wohnzimmer", "an"]), &home).len(), 1);
-        assert_eq!(split_clauses(&one(&["wie", "warm", "ist", "wohnzimmer", "und", "mach", "lichter", "aus"]), &home).len(), 2);
-        assert_eq!(split_clauses(&one(&["ist", "kinderzimmer", "an", "und", "mach", "lichter", "aus"]), &home).len(), 2);
-    }
-
-    #[test]
-    fn cover_and_ceiling_split_on_und() {
-        let tokens = ["mach", "rollo", "im", "wohnzimmer", "an", "und", "decke", "im", "wohnzimmer", "an"]
-            .into_iter()
-            .map(str::to_string)
-            .collect::<Vec<_>>();
-        let clauses = split_clauses(&tokens, &leftover_home());
-        assert_eq!(clauses.len(), 2, "{clauses:?}");
-        let result = parse_de("mach rollo im wohnzimmer an und decke im wohnzimmer an", leftover_home());
-        let ids: Vec<_> = result.intents.iter().filter_map(|intent| intent.slot("entity_id")).collect();
-        assert!(ids.contains(&"cover.living_blinds"), "{result:?}");
-        assert!(ids.contains(&"light.living_ceiling"), "{result:?}");
-        assert!(!ids.contains(&"light.office_ceiling"), "{result:?}");
-    }
-
-    #[test]
-    fn living_and_kitchen_off_stays_areas() {
-        let result = parse_de("licht wohnzimmer und kuche aus", leftover_home());
-        assert!(!result.clarify, "{result:?}");
-        let hit = |needle: &str| {
-            result
-                .intents
-                .iter()
-                .any(|intent| intent.slot("area") == Some(needle) || intent.slot("entity_id").is_some_and(|id| id.contains(needle)))
-        };
-        assert!(hit("living") || hit("wohnzimmer"), "{result:?}");
-        assert!(hit("kitchen") || hit("kuche"), "{result:?}");
-        assert!(result.intents.iter().all(|intent| intent.name == "HassTurnOff"), "{result:?}");
-    }
-
-    #[test]
-    fn basement_does_not_drop_garden() {
-        let result = parse_de("licht keller und garten an", leftover_home());
-        let hit = |needle: &str| {
-            result
-                .intents
-                .iter()
-                .any(|intent| intent.slot("area") == Some(needle) || intent.slot("entity_id").is_some_and(|id| id.contains(needle)))
-        };
-        assert!(hit("garden") || hit("garten"), "{result:?}");
-        assert!(hit("basement") || hit("keller"), "{result:?}");
-    }
-
-    #[test]
-    fn globe_and_ceiling_share_trailing_off() {
-        let result = parse_de("kugel und decke aus", leftover_home());
-        let ids: Vec<_> = result.intents.iter().filter_map(|intent| intent.slot("entity_id")).collect();
-        assert!(ids.contains(&"light.living_globe"), "{result:?}");
-        assert!(ids.contains(&"light.living_ceiling"), "{result:?}");
-        assert!(result.intents.iter().all(|intent| intent.name == "HassTurnOff"), "{result:?}");
-    }
-
-    #[test]
-    fn except_office_ceiling_skips_office_area() {
-        let result = parse_de("alle lichter aus ausser decke im arbeitszimmer", leftover_home());
-        assert!(!result.intents.iter().any(|intent| intent.slot("area") == Some("office")), "{result:?}");
-        assert!(!result.intents.iter().any(|intent| intent.slot("entity_id") == Some("light.office_ceiling")), "{result:?}");
-    }
-
-    #[test]
-    fn except_lamp_token_skips_living_lamp() {
-        let result = parse("keshite 全部 raito 以外 lamp ribingu", &leftover_home(), &mut Session::new(), &[], &Settings::pinned("ja"));
-        assert!(!result.intents.iter().any(|intent| intent.slot("entity_id") == Some("light.living_lamp")), "{result:?}");
-        assert!(
-            result
-                .intents
-                .iter()
-                .any(|intent| intent.slot("entity_id") == Some("light.living_ceiling") || intent.slot("area") == Some("living")),
-            "{result:?}"
-        );
-    }
-
-    #[test]
-    fn except_garden_turns_off_others() {
-        let result = parse("keshite 全部 raito 以外 garden", &leftover_home(), &mut Session::new(), &[], &Settings::pinned("ja"));
-        assert!(!result.clarify, "{result:?}");
-        assert!(result.intents.iter().any(|intent| intent.name == "HassTurnOff"), "{result:?}");
-        assert!(
-            !result.intents.iter().any(|intent| intent.slot("area") == Some("garden") || intent.slot("entity_id") == Some("light.garden")),
-            "{result:?}"
-        );
-        assert!(
-            result
-                .intents
-                .iter()
-                .any(|intent| intent.slot("area") == Some("living") || intent.slot("entity_id").is_some_and(|id| id.contains("living"))),
-            "{result:?}"
-        );
-    }
-}
+#[path = "split_tests.rs"]
+mod tests;

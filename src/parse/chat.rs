@@ -1,6 +1,6 @@
 use crate::lang::catalog;
+use crate::parse::news::is_news;
 use crate::parse::resolve::mentions_home;
-use crate::session::Session;
 use crate::types::HomeGraph;
 
 pub fn wants_llm(tokens: &[String], home: &HomeGraph) -> bool {
@@ -19,7 +19,7 @@ pub fn is_ood(tokens: &[String], home: &HomeGraph) -> bool {
 }
 
 fn has_home_domain_cue(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.any(tokens, cat.media_nouns())
         || cat.any(tokens, cat.timer_nouns())
         || cat.any(tokens, cat.list_nouns())
@@ -34,54 +34,12 @@ fn has_home_domain_cue(tokens: &[String]) -> bool {
         })
 }
 
-pub fn is_news(tokens: &[String], home: &HomeGraph) -> bool {
-    if tokens.is_empty() || looks_like_home(tokens, home) {
-        return false;
-    }
-    catalog().any(tokens, catalog().chat_news())
-}
-
-pub fn is_news_dismiss(tokens: &[String]) -> bool {
-    if tokens.is_empty() {
-        return false;
-    }
-    let cat = catalog();
-    if cat.any(tokens, cat.chat_news()) {
-        return false;
-    }
-    let closing = cat.any(tokens, cat.chat_news_dismiss()) || cat.any(tokens, cat.chat_thanks());
-    if !closing {
-        return false;
-    }
-    tokens.iter().all(|t| {
-        cat.chat_news_dismiss().contains(t.as_str())
-            || cat.chat_thanks().contains(t.as_str())
-            || cat.fillers().contains(t.as_str())
-            || cat.particles().contains(t.as_str())
-            || cat.affirm().contains(t.as_str())
-    })
-}
-
-pub fn briefing_followup(tokens: &[String], home: &HomeGraph, session: &Session) -> bool {
-    if !in_llm_turn(session) || tokens.is_empty() || looks_like_home(tokens, home) {
-        return false;
-    }
-    if session.briefing && is_news_dismiss(tokens) {
-        return false;
-    }
-    true
-}
-
-fn in_llm_turn(session: &Session) -> bool {
-    session.briefing || session.last_heard.as_ref().is_some_and(|heard| heard.decision == "chat")
-}
-
 pub(crate) fn looks_like_home(tokens: &[String], home: &HomeGraph) -> bool {
     mentions_home(tokens, home)
 }
 
 fn is_casual(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.any(tokens, cat.chat_greet())
         || cat.any(tokens, cat.chat_thanks())
         || cat.any(tokens, cat.chat_feeling())
@@ -106,19 +64,19 @@ fn is_wellbeing_question(tokens: &[String]) -> bool {
 }
 
 fn is_special(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     (cat.any(tokens, cat.chat_tell())
         && (cat.any(tokens, cat.chat_yarn()) || tokens.iter().any(|t| t.contains("witz") || t.contains("joke"))))
         || cat.any(tokens, cat.chat_yarn())
 }
 
 fn is_world_or_advice(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.any(tokens, cat.chat_world()) || cat.any(tokens, cat.chat_advice())
 }
 
 fn is_open_question(tokens: &[String]) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     tokens.first().is_some_and(|t| cat.is_question_start(t))
         || tokens.iter().any(|t| cat.is_question_word(t) || cat.chat_open().contains(t.as_str()))
 }
@@ -127,6 +85,7 @@ fn is_open_question(tokens: &[String]) -> bool {
 mod tests {
     use super::*;
     use crate::home::default_home;
+    use crate::parse::news::briefing_followup;
     use crate::session::Session;
 
     fn toks(text: &str) -> Vec<String> {
@@ -189,30 +148,6 @@ mod tests {
     }
 
     #[test]
-    fn news_nouns_are_news_not_home() {
-        let home = default_home();
-        for text in
-            ["Was sind die aktuellen Nachrichten", "Was sind die aktuellen News", "aktuelle Schlagzeilen", "What is the latest news"]
-        {
-            assert!(is_news(&toks(text), &home), "{text}");
-            assert!(!looks_like_home(&toks(text), &home), "{text}");
-        }
-        assert!(!is_news(&toks("Licht im Wohnzimmer an"), &home));
-        assert!(!is_news(&toks("Was ist die Hauptstadt von Frankreich"), &home));
-        assert!(!is_news(&toks("Wie ist das Wetter"), &home));
-    }
-
-    #[test]
-    fn news_dismiss_is_short_close() {
-        assert!(is_news_dismiss(&toks("nein")));
-        assert!(is_news_dismiss(&toks("nein danke")));
-        assert!(is_news_dismiss(&toks("das reicht")));
-        assert!(is_news_dismiss(&toks("danke")));
-        assert!(!is_news_dismiss(&toks("nein die erste")));
-        assert!(!is_news_dismiss(&toks("mehr zur ersten Meldung")));
-    }
-
-    #[test]
     fn llm_chat_keeps_story_replies() {
         let home = default_home();
         let mut session = Session::new();
@@ -223,6 +158,7 @@ mod tests {
             reason: None,
             area: Some("wohnzimmer".into()),
             names: Vec::new(),
+            trigger_word: None,
         });
         for text in ["über einen Elefanten", "länger", "egal", "science fiction"] {
             assert!(briefing_followup(&toks(text), &home, &session), "{text}");

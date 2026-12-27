@@ -74,6 +74,19 @@ def _payload(decision: dict[str, object], plan: dict[str, object] | None = None)
 
 
 class ContractTests(unittest.TestCase):
+    def test_news_topic_is_optional_on_a_briefing(self) -> None:
+        payload = _payload({"type": "chat"})
+        payload["briefing"] = True
+        payload["news_topic"] = "sport"
+        self.assertEqual(contracts.validate_v2_payload(payload)["news_topic"], "sport")
+        payload["news_topic"] = 1
+        with self.assertRaises(ValueError):
+            contracts.validate_v2_payload(payload)
+        bare = _payload({"type": "chat"})
+        bare["news_topic"] = "sport"
+        with self.assertRaises(ValueError):
+            contracts.validate_v2_payload(bare)
+
     def test_confirm_never_extracts_intents(self) -> None:
         payload = contracts.validate_v2_payload(
             _payload({"type": "confirm", "prompt": "Confirm?", "candidate_id": "selected-000"})
@@ -181,6 +194,14 @@ class ContractTests(unittest.TestCase):
         payload["candidates"] = [{}] * 65
         with self.assertRaises(ValueError):
             contracts.validate_v2_payload(payload)
+
+    def test_ignores_unknown_optional_fields(self) -> None:
+        # H-13: a newer engine may add fields; the turn must still parse.
+        payload = _payload({"type": "chat"})
+        payload["future_hint"] = {"kind": "experimental"}
+        validated = contracts.validate_v2_payload(payload)
+        self.assertNotIn("future_hint", validated)
+        self.assertEqual(validated["decision"]["type"], "chat")
 
     def _assert_no_executable_shape(self, value: object) -> None:
         if isinstance(value, dict):

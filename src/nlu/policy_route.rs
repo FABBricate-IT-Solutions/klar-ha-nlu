@@ -2,6 +2,7 @@ use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::normalize::{fold_umlaut, join_tokens, tokenize};
 use crate::types::{
     first_matching_rule, script_entity_id, Intent, IntentPlan, PolicyHit, PolicyMatch, PolicyRule, PolicyTrace, PolicyTraceLayer,
+    PolicyTraceMatch,
 };
 
 use super::context::ParseContext;
@@ -15,6 +16,20 @@ pub(super) fn route_phrase(context: &ParseContext<'_>) -> Option<Draft> {
 pub(super) fn apply_matched_action(context: &ParseContext<'_>, plan: &IntentPlan) -> Option<Draft> {
     let (rule, hit) = first_matching_rule(context.policies, plan)?;
     hit.is_action().then(|| apply_action(context, rule, hit)).flatten()
+}
+
+/// A script the operator named in a rule or a routine. It starts whether or not Home
+/// Assistant exposes it to Assist: the operator chose it in Klar, and that is how rules
+/// and routines worked before every route went through the safety decision. The user's
+/// block and confirm rules still apply to it.
+pub(super) fn operator_script(draft: &Draft) -> bool {
+    let named = matches!(draft.selected_candidate_id.as_deref(), Some("direct-policy-script" | "direct-household-routine"));
+    let script = |intent: &Intent| {
+        intent.name == "HassTurnOn"
+            && intent.slot("domain") == Some("script")
+            && intent.slot("entity_id").is_some_and(|id| script_entity_id(id).as_deref() == Some(id))
+    };
+    named && draft.plan.as_ref().is_some_and(|plan| matches!(plan.intents().as_slice(), [only] if script(only)))
 }
 
 pub(super) fn action_trace(rule: &PolicyRule, hit: PolicyHit) -> PolicyTrace {
@@ -79,6 +94,26 @@ fn matches_phrase(when: &PolicyMatch, text: &str) -> bool {
         return false;
     }
     evidence(&join_tokens(&tokens), &candidate, Profile::Phrase).is_some()
+}
+
+pub(super) fn overlay_trace(
+    draft: &Draft,
+    matched: Option<(&PolicyRule, PolicyHit)>,
+    seed_matched: Option<(&PolicyRule, PolicyHit)>,
+    compiled_risky: bool,
+    band: &str,
+) -> PolicyTrace {
+    PolicyTrace {
+        matched_rule: matched.map(|(rule, _)| rule.id.clone()).or_else(|| seed_matched.map(|(rule, _)| rule.id.clone())),
+        hit: matched.map(|(_, hit)| hit.as_str().into()).or_else(|| seed_matched.map(|(_, hit)| hit.as_str().into())),
+        compiled_risky,
+        payload: matched.and_then(|(rule, _)| rule.payload.clone()).or_else(|| seed_matched.and_then(|(rule, _)| rule.payload.clone())),
+        match_node: draft.output_candidate.as_ref().and_then(PolicyTraceMatch::from_candidate),
+        seed: seed_matched.map(|(rule, hit)| PolicyTraceLayer::seed(rule.id.clone(), hit.as_str())),
+        house: matched.map(|(rule, hit)| PolicyTraceLayer::house(rule.id.clone(), hit.as_str())),
+        band: Some(band.into()),
+        ..PolicyTrace::default()
+    }
 }
 
 #[cfg(test)]

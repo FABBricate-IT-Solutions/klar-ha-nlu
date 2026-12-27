@@ -22,6 +22,8 @@ type SearchSelectProps = {
   allowEmpty?: boolean;
   allowCustom?: boolean;
   id?: string;
+  /** Called each time the operator opens the list, by pointer or keyboard. */
+  onOpen?: () => void;
 };
 
 function floorsFromDashboard(data: Dashboard): SearchOption[] {
@@ -40,18 +42,20 @@ export function withCurrent(options: SearchOption[], value: string): SearchOptio
 }
 
 export function languageOptions(
-  packs: { code: string; native_name: string }[],
+  packs: { code: string; native_name: string; tier?: string }[],
   displayLocale = "en",
+  tierLabel?: (tier: string) => string,
 ): SearchOption[] {
   const names = new Intl.DisplayNames([displayLocale, "en"], { type: "language" });
   return packs.map((pack) => {
     const pretty = pack.native_name && pack.native_name !== pack.code
       ? pack.native_name
       : names.of(pack.code) || pack.code;
+    const tier = pack.tier && tierLabel ? tierLabel(pack.tier) : "";
     return {
       value: pack.code,
       label: pretty,
-      hint: pack.code,
+      hint: tier ? `${pack.code} · ${tier}` : pack.code,
       flag: languageFlag(pack.code),
     };
   });
@@ -106,6 +110,7 @@ export function SearchSelect({
   allowEmpty = true,
   allowCustom = false,
   id,
+  onOpen,
 }: SearchSelectProps) {
   const [query, setQuery] = useState("");
   const items = useMemo(() => {
@@ -124,6 +129,9 @@ export function SearchSelect({
       value={selected}
       onValueChange={(next) => onChange(next?.value ?? "")}
       onInputValueChange={(next) => setQuery(next)}
+      onOpenChange={(open) => {
+        if (open) onOpen?.();
+      }}
       isItemEqualToValue={(left, right) => left.value === right.value}
       itemToStringLabel={(row) => (row.flag ? `${row.flag} ${row.label}` : row.label)}
       itemToStringValue={(row) => row.value}

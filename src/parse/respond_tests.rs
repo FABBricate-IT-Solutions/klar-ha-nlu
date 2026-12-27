@@ -1,6 +1,6 @@
 use super::*;
 use crate::lang::bind;
-use crate::types::Intent;
+use crate::types::{AreaRec, EntityRec, HomeGraph, Intent};
 
 #[test]
 fn speech_follows_pinned_pack() {
@@ -54,6 +54,13 @@ fn vacuum_speech_uses_device_name() {
     let speech = speak(&[intent], Personality::Default, false, Some(&home));
     assert!(speech.contains("Saugroboter"), "{speech}");
     assert!(!speech.contains("R2D2"), "{speech}");
+}
+
+#[test]
+fn vacuum_start_does_not_repeat_vacuum() {
+    let _en = bind(&["en".into()]);
+    let speech = speak(&[Intent::new("HassVacuumStart")], Personality::Default, false, None);
+    assert_eq!(speech, "The vacuum has started cleaning.");
 }
 
 #[test]
@@ -144,7 +151,7 @@ fn clarify_and_confirm_follow_pinned_locale() {
     let cases = [
         ("de", "Meinst du", " oder ", "Soll ich das wirklich ausführen?"),
         ("en", "Do you mean", " or ", "Should I really do that?"),
-        ("fr", "Tu veux dire", " ou ", "Je dois vraiment le faire?"),
+        ("fr", "Tu veux dire", " ou ", "Je dois vraiment le faire ?"),
         ("ja", "Kitchen Light", "か", "本当に実行しますか？"),
     ];
     for (code, clarify, join, confirm) in cases {
@@ -157,4 +164,124 @@ fn clarify_and_confirm_follow_pinned_locale() {
         }
         assert_eq!(crate::lang::catalog().speech().confirm, confirm, "{code}");
     }
+}
+
+#[test]
+fn list_add_speech_repeats_the_item() {
+    let intent = Intent::new("HassListAddItem").with("name", "shopping_list").with("item", "painkillers");
+    let _en = bind(&["en".into()]);
+    assert_eq!(speak(std::slice::from_ref(&intent), Personality::Default, false, None), "Added painkillers to the list.");
+    drop(_en);
+    let _de = bind(&["de".into()]);
+    let milch = Intent::new("HassShoppingListAddItem").with("item", "milch");
+    assert_eq!(speak(&[milch], Personality::Default, false, None), "Milch auf die Liste gesetzt.");
+    assert_eq!(speak(&[Intent::new("HassListAddItem")], Personality::Default, false, None), "Auf die Liste gesetzt.");
+}
+
+#[test]
+fn list_complete_and_remove_speech_repeat_the_item() {
+    let _en = bind(&["en".into()]);
+    let item = |name: &str| Intent::new(name).with("name", "shopping_list").with("item", "painkillers");
+    assert_eq!(speak(&[item("HassListCompleteItem")], Personality::Default, false, None), "Ticked painkillers off the list.");
+    assert_eq!(speak(&[item("HassShoppingListCompleteItem")], Personality::Default, false, None), "Ticked painkillers off the list.");
+    assert_eq!(speak(&[item("HassListRemoveItem")], Personality::Default, false, None), "Removed painkillers from the list.");
+    drop(_en);
+    let _de = bind(&["de".into()]);
+    let milch = |name: &str| Intent::new(name).with("item", "milch");
+    assert_eq!(speak(&[milch("HassListCompleteItem")], Personality::Default, false, None), "Milch abgehakt.");
+    assert_eq!(speak(&[milch("HassListRemoveItem")], Personality::Default, false, None), "Milch von der Liste entfernt.");
+}
+
+#[test]
+fn p27_domain_verbs_capitalization_position_and_step() {
+    let _en = bind(&["en".into()]);
+    let cover = Intent::new("HassTurnOn").with("entity_id", "cover.office_blinds").with("domain", "cover");
+    assert_eq!(speak(std::slice::from_ref(&cover), Personality::Default, false, None), "Opened Office Blinds.");
+    let lock = Intent::new("HassTurnOn").with("entity_id", "lock.front_door").with("domain", "lock");
+    assert_eq!(speak(&[lock], Personality::Default, false, None), "Locked Front Door.");
+    let locks = [
+        Intent::new("HassTurnOn").with("entity_id", "lock.front_door").with("domain", "lock"),
+        Intent::new("HassTurnOn").with("entity_id", "lock.back_door").with("domain", "lock"),
+    ];
+    assert_eq!(speak(&locks, Personality::Default, false, None), "Locked Front Door and Back Door.");
+    let pos = Intent::new("HassSetPosition").with("entity_id", "cover.office_blinds").with("position", "50");
+    assert_eq!(speak(&[pos], Personality::Default, false, None), "Office Blinds is at 50 percent.");
+    let step = Intent::new("HassLightSet").with("entity_id", "light.desk_lamp").with("brightness_step", "up");
+    let step_speech = speak(&[step], Personality::Default, false, None);
+    assert!(step_speech.ends_with("is brighter."), "{step_speech}");
+    assert!(!step_speech.contains("is at  percent"), "{step_speech}");
+    let area = Intent::new("HassTurnOn").with("area", "kitchen").with("domain", "light");
+    assert_eq!(speak(&[area], Personality::Default, false, None), "The light in the Kitchen is on.");
+    drop(_en);
+    let _de = bind(&["de".into()]);
+    let rollo = Intent::new("HassTurnOn").with("entity_id", "cover.rollo").with("domain", "cover");
+    assert_eq!(speak(&[rollo], Personality::Default, false, None), "Rollo ist geöffnet.");
+    let pos_de = Intent::new("HassSetPosition").with("entity_id", "cover.rollo").with("position", "30");
+    assert_eq!(speak(&[pos_de], Personality::Default, false, None), "Rollo auf 30 Prozent.");
+}
+
+#[test]
+fn p27_clarify_same_name_uses_floor_or_room() {
+    use crate::types::{AreaRec, EntityRec, FloorRec, HomeGraph};
+    let home = HomeGraph {
+        floors: vec![
+            FloorRec { floor_id: "ground".into(), name: "Ground Floor".into(), aliases: vec![], level: Some(0) },
+            FloorRec { floor_id: "upper".into(), name: "Upstairs".into(), aliases: vec![], level: Some(1) },
+        ],
+        areas: vec![
+            AreaRec { area_id: "bath_ground".into(), name: "Bathroom".into(), aliases: vec![], floor_id: Some("ground".into()) },
+            AreaRec { area_id: "bath_upper".into(), name: "Bathroom".into(), aliases: vec![], floor_id: Some("upper".into()) },
+        ],
+        entities: vec![
+            EntityRec {
+                entity_id: "light.ceiling_kitchen".into(),
+                name: "Ceiling Light".into(),
+                domain: "light".into(),
+                platform: None,
+                area: Some("kitchen".into()),
+                aliases: vec![],
+                tags: vec![],
+            },
+            EntityRec {
+                entity_id: "light.ceiling_living".into(),
+                name: "Ceiling Light".into(),
+                domain: "light".into(),
+                platform: None,
+                area: Some("living_room".into()),
+                aliases: vec![],
+                tags: vec![],
+            },
+        ],
+        ..HomeGraph::default()
+    };
+    let _en = bind(&["en".into()]);
+    let bathrooms = speak_clarify(&["bath_ground".into(), "bath_upper".into()], Some(&home));
+    assert!(bathrooms.contains("Bathroom (Ground Floor)"), "{bathrooms}");
+    assert!(bathrooms.contains("Bathroom (Upstairs)"), "{bathrooms}");
+    assert!(!bathrooms.contains("Bathroom or Bathroom?"), "{bathrooms}");
+    let lights = speak_clarify(&["light.ceiling_kitchen".into(), "light.ceiling_living".into()], Some(&home));
+    assert!(lights.contains("Ceiling Light (Kitchen)"), "{lights}");
+    assert!(lights.contains("Ceiling Light (Living room)"), "{lights}");
+}
+
+#[test]
+fn climate_get_names_the_bound_entity_room() {
+    let _fr = bind(&["fr".into()]);
+    let home = HomeGraph {
+        areas: vec![AreaRec { area_id: "salon".into(), name: "Salon".into(), aliases: vec![], floor_id: None }],
+        entities: vec![EntityRec {
+            entity_id: "climate.vtherm_salon".into(),
+            name: "Thermostat Salon".into(),
+            domain: "climate".into(),
+            platform: None,
+            area: Some("salon".into()),
+            aliases: vec![],
+            tags: vec![],
+        }],
+        ..HomeGraph::default()
+    };
+    let intent = Intent::new("HassClimateGetTemperature").with("entity_id", "climate.vtherm_salon");
+    let speech = speak(&[intent], Personality::Default, false, Some(&home));
+    assert!(speech.contains("Salon"), "{speech}");
+    assert!(!speech.contains("maison"), "{speech}");
 }

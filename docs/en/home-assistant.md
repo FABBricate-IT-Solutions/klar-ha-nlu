@@ -4,24 +4,24 @@
 
 Household zero-to-Assist: [getting started](getting-started.md). Misses, token, bundle: [troubleshooting](troubleshooting.md).
 
-Klar NLU attaches to Assist as a conversation entity. That is the **HACS integration**. The **engine** that parses speech is separate: the Klar NLU App (add-on), the bundled child the integration starts, or Docker. Same parser either way — the App does not make Assist smarter.
+Klar NLU attaches to Assist as a conversation entity. That is the **integration**. The **engine** that parses speech is separate: the Klar NLU App (add-on), the bundled child the integration starts, or Docker. Same parser either way — the App does not make Assist smarter.
 
-Install both on Home Assistant OS if you want Assist **and** Mapping/Lab. HACS alone is enough for Assist without the App UI. The App alone does not hook Assist.
+Install both on Home Assistant OS if you want Assist **and** Mapping/Lab. The integration alone is enough for Assist without the App UI. The App alone does not hook Assist.
 
-V2 talks `POST /api/v2/parse` only. Update the integration and the engine in the same release; a mixed pair will fail. Every compiled Assist locale is first-class; Assist pins one pack per request.
+V2 talks `POST /api/v2/parse` only. Update the integration and the engine in the same release; a mixed pair will fail. Every compiled Assist locale uses the same engine path and is tiered (reference / beta / experimental); Assist pins one pack per request.
 
 ## Integration
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FABBricate-IT-Solutions&repository=klar-ha-nlu&category=integration)
 
-1. Click the badge, or HACS → Integrations → ⋮ → Custom repositories → `https://github.com/FABBricate-IT-Solutions/klar-ha-nlu` → category **Integration**.
+1. Click the badge, or Settings → Marketplace → Add from link → `https://github.com/FABBricate-IT-Solutions/klar-ha-nlu` → category **Integration**. A custom repository needs a GitHub connection. Before 2026.11 the same URL is HACS → Integrations → ⋮ → Custom repositories. An existing HACS install moves over on the first start of 2026.11.
 2. Download **Klar NLU** and restart Home Assistant.
 3. [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=klar_nlu)  
    or Settings → Devices & services → Add integration → **Klar NLU**.
-4. With the App running, pick **Use the Klar NLU App or Docker**. Without it, pick **Start the bundled engine (HACS only)** (needs a GitHub Release with linux tarballs).
+4. With the App running, pick **Use the Klar NLU App or Docker**. Without it, pick **Start the bundled engine (no App)** (needs a GitHub Release with linux tarballs).
 5. Bundled engine: **Release channel** = Stable (CalVer) or Staging (latest GitHub prerelease). You can change this later under Configure.
 
-Without HACS, copy `custom_components/klar_nlu` to `<config>/custom_components/klar_nlu` and restart.
+To install by hand, copy `custom_components/klar_nlu` to `<config>/custom_components/klar_nlu` and restart.
 
 One instance only. The URL stays in the first step. Voice and the engine LLM live in the Klar operator UI.
 
@@ -82,6 +82,20 @@ Flow:
 
 Chat fallback uses Klar’s engine LLM. **Allow Assist tools on chat** is off by default. When it is on, after Klar parse the model may call Home Assistant Assist tools with the names Core provides (2026.9 prefixes such as `intent__HassTurnOn`). Device commands still go through Klar parse first.
 
+## News
+
+“What’s new?”, “latest news”, “morning briefing”, and the same kind of sentence in the Assist language. A topic goes with it: “sports news”, “news about sports”. Then “more on the first one”; close with “that’s enough”, “no”, or “thanks”. Without an LLM, Klar reads the headlines again on a follow-up.
+
+**Off by default:** set `news_briefing` in engine settings (`PATCH /api/settings` with `{"news_briefing": true}`), or no RSS fetch runs. Wikipedia/Wikidata (`web_lookup`) is also off by default.
+
+Needs the engine LLM under Settings → LLM. Otherwise Klar reads the headlines itself. Empty sources stay a short reply, with no invented stories.
+
+Custom feeds: Settings, field **News feeds** (`news_feeds`). One `http` or `https` URL per language, for example `de=https://…`. Empty uses Tagesschau, BBC, or NHK — only when `news_briefing` is on. One entry replaces only that language’s feed.
+
+Feedreader: feeds already configured in Home Assistant are included. Nothing extra to set up.
+
+Search steps in when the topic has no section feed. Section feeds exist for sport, politics, business, culture, and science.
+
 ## Personality
 
 Klar operator UI → Settings → **Voice**, or the **Personality** select entity on the Klar device (it patches the engine).
@@ -135,13 +149,13 @@ On OpenAI-compatible agents Klar sends `chat_template_kwargs.enable_thinking=fal
 
 Pick **one** host. Reloading the integration onto the App URL stops the bundled child.
 
-**Home Assistant OS (recommended):** HACS integration **plus** the App. The App is the engine host and the Mapping/Lab UI (sidebar **Klar NLU**).
+**Home Assistant OS (recommended):** integration **plus** the App. The App is the engine host and the Mapping/Lab UI (sidebar **Klar NLU**).
 
 [![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFABBricate-IT-Solutions%2Fklar-ha-nlu)
 
 Add `https://github.com/FABBricate-IT-Solutions/klar-ha-nlu` as an App repository, install **Klar NLU** or **Klar NLU (Staging)**, start it, then in the integration choose **Use the Klar NLU App or Docker** (`http://klar-nlu:10520`).
 
-**Bundled (no App):** HACS integration → **Start the bundled engine (HACS only)**. Downloads the GitHub Release into `/config/klar_nlu/`. Assist works. Mapping/Lab bind `127.0.0.1` inside Core, so a phone cannot open them. Lovelace **Klar** is only the last Assist turn.
+**Bundled (no App):** integration → **Start the bundled engine (no App)**. Downloads the GitHub Release into `/config/klar_nlu/`. Assist works. Mapping/Lab bind `127.0.0.1` inside Core, so a phone cannot open them. Lovelace **Klar** is only the last Assist turn.
 
 **Engine vs channel:** two switches. Settings → Devices & services → Klar NLU → Configure → **Engine** switches App and bundled engine anytime. **Release channel** picks stable or staging for that host: the App uses that add-on, the bundled engine downloads that GitHub release. A custom URL is left alone. The bundled engine adds a sidebar item titled **Klar engine**. It is not listed under Settings → Apps. The integration reloads after the switch. Do not edit `.storage`.
 
@@ -152,10 +166,11 @@ The Supervisor reads the add-on repo from `main`. **Klar NLU (Staging)** shows i
 ```bash
 docker run --rm --network host \
   -v /path/to/homeassistant/config:/config:ro \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.9.5
+  -v /path/to/klar-data:/data \
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.12.0
 ```
 
-Use the CalVer that matches the engine (`Cargo.toml` / GitHub Release), not an old `0.1.x` tag. For a release candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
+Use the CalVer that matches the engine (`Cargo.toml` / GitHub Release), not an old `0.1.x` tag. Mount writable `/data` so the overlay keeps calibration across restarts. For a release candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
 
 Integration URL: `http://127.0.0.1:10520`. From source: `docker build -t klar-nlu .` (root Dockerfile).
 
@@ -195,6 +210,8 @@ The integration is the official sync path. After setup and on registry/expose up
   "assist": ["light.living"]
 }
 ```
+
+An entity may also carry `"device_class"` (the user's class, else the integration's; omitted when there is none). Klar asks before it moves a cover whose class is `garage`, `gate` or `door`, whichever way it moves; a cover without a class is judged by its name.
 
 `schema_version` must be `"1"`. The home-sync endpoint accepts at most **8 MiB (8,388,608 bytes)** of JSON, including all entity, device, area, floor, label, and Assist exposure data. This endpoint has its own body budget; ordinary JSON routes such as parse/settings/custom retain their 16 KiB limit. Authorization is checked before reading the home-sync body. The engine validates the snapshot at the API boundary: unknown fields and invalid JSON field types are rejected with `422`, invalid JSON syntax, empty IDs, control characters, and schema-version errors with `400`, and oversized bodies or collections with `413`. None of these crash the process. Caps: 4096 entities, 2048 devices, 256 areas, 64 floors, 256 labels, 4096 Assist IDs, 32 aliases per item. `assist: null` means no expose filter; an array limits visible IDs. Byte and collection caps are independent and apply to both fixed-length and chunked requests. A rejected request leaves the last accepted graph and live-sync status intact. The integration still sends every enabled entity; reducing the snapshot to Assist-exposed or command-capable entities is not a size workaround.
 

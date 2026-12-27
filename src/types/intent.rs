@@ -37,6 +37,7 @@ pub const KNOWN_INTENTS: &[&str] = &[
     "HassVacuumStart",
     "HassVacuumReturnToBase",
     "HassSetPosition",
+    "HassStopMoving",
     "HassStartTimer",
     "HassIncreaseTimer",
     "HassDecreaseTimer",
@@ -44,6 +45,7 @@ pub const KNOWN_INTENTS: &[&str] = &[
     "HassPauseTimer",
     "HassListAddItem",
     "HassListCompleteItem",
+    "HassListRemoveItem",
     "HassShoppingListAddItem",
     "HassShoppingListCompleteItem",
     "KlarGetCalendarEvents",
@@ -51,6 +53,9 @@ pub const KNOWN_INTENTS: &[&str] = &[
     "KlarDeleteCalendarEvent",
     "KlarMoveCalendarEvent",
     "KlarNoMusicPlayer",
+    "SetReminderRelative",
+    "SetReminderAbsolute",
+    "SetReminderDaypart",
 ];
 
 pub fn known_intent(name: &str) -> bool {

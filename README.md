@@ -15,13 +15,13 @@
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Deterministic voice control for Home Assistant — **67 languages**, on-device, no cloud. Assist alternative: **100% vs 31.3%** on 9,922 DE/EN household sentences ([benchmark](docs/en/benchmark-assist.md)). Klar executes house commands; an LLM only talks.
+Deterministic voice control for Home Assistant — **67 compiled locales** (reference / beta / experimental; see [languages](docs/en/languages.md)). Parse stays on-device; optional LLM, Wikipedia, and news are off by default. On the measured DE/EN household suites Klar gates at **fail = 0** vs Assist **31.3%** ([benchmark](docs/en/benchmark-assist.md)). Klar executes house commands; an LLM only talks.
 
 **Household path:** [Getting started](docs/en/getting-started.md) — install the pieces below → expose entities → Assist pipeline → five phrases → Mapping. If something misses: [troubleshooting](docs/en/troubleshooting.md).
 
 **Breaking V2:** HTTP parse is only `POST /api/v2/parse` (`schema_version: "2.0"`). Upgrade the Rust engine and the Home Assistant integration together. `POST /api/parse` is gone. Existing `klar_nlu.json` overlays still load; `klar migrate import --from` dry-runs conflicts, orphans, and unsafe settings before a V2 save.
 
-Every compiled Assist locale is first-class. German and English are hand-written reference packs and useful examples; generated packs use the same path. See [languages](docs/en/languages.md).
+Every compiled Assist locale uses the same engine path. German and English are hand-written reference packs and useful examples; generated packs use the same path. Locales that pass their on/off minimal pairs are stable; the others are experimental and are offered only with the experimental switch. See [languages](docs/en/languages.md).
 
 ```
 “Licht im Wohnzimmer an”     →  HassTurnOn   area=wohnzimmer  domain=light
@@ -47,22 +47,22 @@ Klar is two pieces. They do different jobs. Installing both does **not** make pa
 
 | Piece | Role | Install it if… |
 |-------|------|----------------|
-| **HACS integration** | Conversation agent for Assist: syncs rooms/devices, runs intents | You want Assist to use Klar (always) |
+| **Integration** | Conversation agent for Assist: syncs rooms/devices, runs intents | You want Assist to use Klar (always) |
 | **App (add-on)** | Runs the NLU engine in its own container and serves Mapping / Lab | You are on Home Assistant OS and want that UI |
 | **Bundled engine** | Same integration downloads the GitHub Release and starts the engine inside Core | You have no App (Container / Core, or HAOS without the App) |
 
 Pick **one** engine host. Do not run the App and the bundled engine together.
 
-- **Home Assistant OS:** install **both** — HACS for Assist, the App for the engine and Mapping/Lab. Sidebar **Klar NLU** is the App; Lovelace **Klar** is only the last Assist turn.
-- **No Supervisor:** HACS only, and keep **Start the bundled engine (HACS only)** at setup.
-- **App without HACS:** Mapping/Lab can open, but Assist will not use Klar.
+- **Home Assistant OS:** install **both** — the integration for Assist, the App for the engine and Mapping/Lab. Sidebar **Klar NLU** is the App; Lovelace **Klar** is only the last Assist turn.
+- **No Supervisor:** the integration only, and keep **Start the bundled engine (no App)** at setup.
+- **App without the integration:** Mapping/Lab can open, but Assist will not use Klar.
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FABBricate-IT-Solutions&repository=klar-ha-nlu&category=integration)
 
-1. Click the badge, or in HACS → Integrations → ⋮ → Custom repositories add `https://github.com/FABBricate-IT-Solutions/klar-ha-nlu` as **Integration**
+1. Click the badge, or Settings → Marketplace → Add from link → `https://github.com/FABBricate-IT-Solutions/klar-ha-nlu` as **Integration**. A custom repository needs a GitHub connection. Before 2026.11 the same URL is HACS → Integrations → ⋮ → Custom repositories. An existing HACS install moves over on the first start of 2026.11.
 2. Download **Klar NLU** and restart Home Assistant
 3. On Home Assistant OS, also add the [App repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFABBricate-IT-Solutions%2Fklar-ha-nlu), install **Klar NLU**, and start it
-4. [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=klar_nlu) — with the App running pick **Use the Klar NLU App or Docker**; without it pick **Start the bundled engine (HACS only)**
+4. [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=klar_nlu) — with the App running pick **Use the Klar NLU App or Docker**; without it pick **Start the bundled engine (no App)**
 5. Expose the devices you want to talk to (Settings → Voice assistants → Expose)
 6. Assist pipeline: conversation engine = **Klar NLU**
 7. Personality, LLM, and refine live in the Klar NLU App / operator Settings — not in the Home Assistant options form
@@ -73,12 +73,13 @@ Release candidates: Configure → **Release channel** → Staging. That points a
 
 ### Docker
 
-Pin the image tag to the engine CalVer (same as `Cargo.toml` / the GitHub Release). Current tree: **2026.9.5**.
+Pin the image tag to the engine CalVer (same as `Cargo.toml` / the GitHub Release). Current tree: **2026.12.0**. Mount a writable `/data` so calibration (aliases, areas, settings) survives restarts.
 
 ```bash
 docker run --rm --network host \
   -v /path/to/homeassistant/config:/config:ro \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.9.5
+  -v /path/to/klar-data:/data \
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.12.0
 ```
 
 Integration URL: `http://127.0.0.1:10520`. Images also exist per arch (`klar-nlu-amd64`, `klar-nlu-aarch64`). RC images: tag `staging`.
@@ -116,7 +117,7 @@ At runtime Klar NLU builds one effective home graph from the HA config and the w
 
 ## Quick start (from source)
 
-Rust 1.85+, then:
+Rust 1.100+, then:
 
 ```bash
 cargo run --release -- --config-dir /path/to/ha-config --http 0.0.0.0:10520 --wyoming 0.0.0.0:10500
@@ -159,8 +160,8 @@ cargo nextest run
 ```
 
 The enforced voice-suite gates are documented in
-[docs/en/testing.md](docs/en/testing.md); 100% remains the target, but the
-current blocking thresholds are lower for the generated comparison suites.
+[docs/en/testing.md](docs/en/testing.md). DE/EN oracle suites aim for fail = 0;
+generated comparison locales use the ceilings in `tests/fixtures/suite_bounds.yaml`.
 
 ## Credits
 

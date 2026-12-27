@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant.components.conversation import ConversationInput
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry, intent
+from homeassistant.helpers import intent
 
 from .calendar_ha import CALENDAR_INTENTS, handle_calendar_intent
 from .dispatch_media import (
@@ -20,10 +20,17 @@ from .dispatch_media import (
     start_idle_music,
 )
 from .dispatch_result import IntentStepResult, fail as _fail, ok as _ok
+from .dispatch_table import ENTITY_INTENTS, build_service_call
 from .dispatch_timer import prepare_timer_slots, run_timer_helper
-from .floor_query import floor_temperature_rooms, place_status_rooms
+from .floor_query import (
+    area_status_rooms,
+    entity_area_id,
+    floor_status_rooms,
+    floor_temperature_rooms,
+    place_status_rooms,
+    resolve_floor,
+)
 from .intents import (
-    ENTITY_SERVICES,
     LIST_INTENTS,
     MASS_INTENTS,
     TIMER_INTENTS,
@@ -133,13 +140,24 @@ async def handle_intent(
     if name in _SERVICE_ONLY:
         if not entity_id:
             return _fail("missing_entity")
-        return await run_entity(hass, name, entity_id, slots, pack, item, exposed)
+        return await run_entity(hass, user_input, name, entity_id, slots, pack, item, exposed)
+    # Slot intents need a named entity; generic on/off may still be area-wide via HA.
+    # HassLightSet is the exception: an area/floor target fans out per bulb below.
     if name == "HassLightSet" and not entity_id:
+        return await light_set_place(hass, user_input, slots, pack, item, exposed)
+    _needs_entity = {
+        "HassFanSetSpeed",
+        "HassSetPosition",
+        "HassStopMoving",
+        "HassVacuumStart",
+        "HassVacuumReturnToBase",
+    }
+    if name in _needs_entity and not entity_id:
         return _fail("missing_entity")
-    if entity_id and (name in ENTITY_SERVICES or name in {"HassLightSet", "HassClimateSetTemperature"}):
-        return await run_entity(hass, name, entity_id, slots, pack, item, exposed)
+    if entity_id and name in ENTITY_INTENTS:
+        return await run_entity(hass, user_input, name, entity_id, slots, pack, item, exposed)
     if name == "HassClimateSetTemperature":
-        return await climate_set(hass, slots, pack, item, exposed)
+        return await climate_set(hass, user_input, slots, pack, item, exposed)
     if entity_id:
         if not exposed(entity_id):
             return _fail("entity_not_exposed")
@@ -277,13 +295,11 @@ def climate_states_in_area(hass: HomeAssistant, area_key: str) -> list[Any]:
     area = resolve_area(hass, area_key)
     if area is None:
         return []
-    registry = entity_registry.async_get(hass)
-    found: list[Any] = []
-    for state in hass.states.async_all("climate"):
-        entry = registry.async_get(state.entity_id)
-        if entry is not None and entry.area_id == area.id:
-            found.append(state)
-    return found
+    return [
+        state
+        for state in hass.states.async_all("climate")
+        if entity_area_id(hass, str(state.entity_id)) == str(area.id)
+    ]
 
 
 def intent_query_text(_user_input: ConversationInput, name: str, _slots: dict[str, Any]) -> str:
@@ -339,6 +355,7 @@ async def invoke_intent(
 
 async def run_entity(
     hass: HomeAssistant,
+    user_input: ConversationInput,
     name: str,
     entity_id: str,
     slots: dict[str, Any],
@@ -354,17 +371,8 @@ async def run_entity(
     domain = entity_id.split(".", 1)[0]
     if domain == "media_player" and media_missing(state):
         return _fail("media_unavailable")
-    data: dict[str, Any] = {"entity_id": entity_id}
-    if name == "HassLightSet" and domain == "light":
-        service = "turn_on"
-        data.update(light_turn_on(slots))
-    elif name == "HassClimateSetTemperature" and domain == "climate":
-        service = "set_temperature"
-        extra = climate_set_data(slots, state)
-        if extra is None:
-            return _fail("invalid_temperature")
-        data.update(extra)
-    elif domain == "media_player" and name in MEDIA_SERVICES:
+    if domain == "media_player" and name in MEDIA_SERVICES:
+        data: dict[str, Any] = {"entity_id": entity_id}
         service = MEDIA_SERVICES[name]
         if name == "HassSetVolume":
             try:
@@ -376,15 +384,21 @@ async def run_entity(
             service = "volume_down" if step == "down" else "volume_up"
         elif name in {"HassMediaPlayerMute", "HassMediaPlayerUnmute"}:
             data["is_volume_muted"] = name == "HassMediaPlayerMute"
-    elif domain == "cover" and name in ENTITY_SERVICES:
-        # Covers expose open/close, not light-style turn_on/turn_off.
-        service = {"HassTurnOn": "open_cover", "HassTurnOff": "close_cover", "HassToggle": "toggle"}[name]
     else:
-        service = ENTITY_SERVICES.get(name)
-        if not service:
+        built = build_service_call(domain, name, entity_id, slots, state)
+        if built is None:
+            if name == "HassClimateSetTemperature":
+                return _fail("invalid_temperature")
             return _fail("unsupported_service")
+        service, data = built
     try:
-        await hass.services.async_call(domain, service, data, blocking=True)
+        await hass.services.async_call(
+            domain,
+            service,
+            data,
+            blocking=True,
+            context=getattr(user_input, "context", None),
+        )
     except Exception as err:  # noqa: BLE001 — HA services are a boundary
         _LOGGER.debug("Gerät %s nicht geschaltet: %s", entity_id, err)
         return _fail(str(err) or "service_failed")
@@ -399,39 +413,82 @@ async def run_entity(
     return _ok(await spoken_after_execute(hass, pack, "default", spoken, extra_entities=extra))
 
 
-def light_turn_on(slots: dict[str, Any]) -> dict[str, Any]:
-    data: dict[str, Any] = {}
-    if (bri := slots.get("brightness", {}).get("value")) is not None:
+async def light_set_place(
+    hass: HomeAssistant,
+    user_input: ConversationInput,
+    slots: dict[str, Any],
+    pack: str,
+    item: dict,
+    exposed: Callable[[str], bool],
+) -> IntentStepResult:
+    """Fan HassLightSet out across an area/floor: one light.turn_on per bulb.
+
+    Entity-targeted HassLightSet goes through run_entity; without an entity_id
+    the engine's area/floor slot resolves here instead. Service data comes
+    from the same build_service_call table as the single-entity path, so the
+    warm-white kelvin mapping and brightness steps behave identically.
+    """
+    area_key = str(slots.get("area", {}).get("value") or "")
+    floor_key = str(slots.get("floor", {}).get("value") or "")
+    if not area_key and not floor_key:
+        return _fail("missing_entity")
+    rooms: list[tuple[str, list[Any]]] = []
+    if area_key:
+        rooms = area_status_rooms(hass, area_key, "light", exposed)
+    elif floor_key:
+        rooms = floor_status_rooms(hass, floor_key, "light", exposed)
+    targets = [state for _area_name, states in rooms for state in states]
+    if not targets:
+        return _fail("no_lights_in_area")
+    succeeded = False
+    last_error = "light_unavailable"
+    for state in targets:
+        entity_id = str(state.entity_id)
+        built = build_service_call("light", "HassLightSet", entity_id, slots, state)
+        if built is None:
+            continue
+        service, data = built
         try:
-            data["brightness_pct"] = max(0, min(100, int(bri)))
-        except (TypeError, ValueError):
-            pass
-    step = str(slots.get("brightness_step", {}).get("value") or "")
-    if step in {"up", "down"}:
-        data["brightness_step_pct"] = 15 if step == "up" else -15
-    color = str(slots.get("color", {}).get("value") or "")
-    key = color.casefold().replace(" ", "").replace("ß", "ss")
-    if key in {"warmwhite", "warmweiss"}:
-        data["color_temp_kelvin"] = 2700
-    elif color:
-        data["color_name"] = color
-    return data
-
-
-def climate_set_data(slots: dict[str, Any], state: Any) -> dict[str, Any] | None:
-    try:
-        data = {"temperature": float(slots.get("temperature", {}).get("value"))}
-    except (TypeError, ValueError):
-        return None
-    attrs = getattr(state, "attributes", None) or {}
-    mode = str((attrs.get("hvac_mode") if isinstance(attrs, dict) else None) or getattr(state, "state", "") or "")
-    if mode.casefold() in {"off", "idle", "frost"}:
-        data["hvac_mode"] = "heat"
-    return data
+            await hass.services.async_call(
+                "light",
+                service,
+                data,
+                blocking=True,
+                context=getattr(user_input, "context", None),
+            )
+        except Exception as err:  # noqa: BLE001 — HA services are a boundary
+            _LOGGER.debug("Gerät %s nicht geschaltet: %s", entity_id, err)
+            last_error = str(err) or "service_failed"
+            continue
+        succeeded = True
+    if not succeeded:
+        return _fail(last_error)
+    spoken_item = item
+    if area_key:
+        _, spoken_item = bind_area_name(hass, slots, item)
+    elif floor_key:
+        floor = resolve_floor(hass, floor_key)
+        label = str(getattr(floor, "name", None) or "") if floor is not None else ""
+        if label:
+            spoken_item = _with_slot(item, "area_name", label)
+    # No entity rows on purpose: the engine's pretty_where falls back to the
+    # first row's entity name ("Guest Bathroom 2 is blue"), which misstates an
+    # area-wide action. With an empty list the area_name slot drives the
+    # speech instead ("the light in the guest bathroom is blue"). Rows carry
+    # nothing the HassLightSet template reads besides names.
+    spoken = await spoken_after_execute(
+        hass,
+        pack,
+        "default",
+        {**spoken_item, "name": "HassLightSet"},
+        extra_entities=[],
+    )
+    return _ok(spoken) if spoken else _fail("speech_missing")
 
 
 async def climate_set(
     hass: HomeAssistant,
+    user_input: ConversationInput,
     slots: dict[str, Any],
     pack: str,
     item: dict,
@@ -441,9 +498,12 @@ async def climate_set(
     states = [state for state in climate_states_in_area(hass, area_key) if exposed(state.entity_id)]
     if not states:
         return _fail("climate_unavailable")
+    first_ok: IntentStepResult | None = None
     last = _fail("climate_unavailable")
     for state in states:
-        last = await run_entity(hass, "HassClimateSetTemperature", state.entity_id, slots, pack, item, exposed)
-        if last.ok:
-            return last
-    return last
+        last = await run_entity(
+            hass, user_input, "HassClimateSetTemperature", state.entity_id, slots, pack, item, exposed
+        )
+        if last.ok and first_ok is None:
+            first_ok = last
+    return first_ok or last

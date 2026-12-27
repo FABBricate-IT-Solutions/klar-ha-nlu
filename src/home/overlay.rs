@@ -1,14 +1,29 @@
-use super::paths::{confined_file, read_to_string_confined, write_atomic_confined};
+use super::change_history::{PoliciesRevision, SettingsRevision};
+use super::overlay_store::OverlayStore;
 use crate::lang::{LanguageOverlay, LanguageRevision};
 use crate::types::{CustomSentence, HomeGraph, MatchControl, PolicyRule, Settings, SpeechBank};
-use serde::{Deserialize, Serialize};
+use serde::de::Error;
+use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UiPoint {
+    #[serde(deserialize_with = "finite")]
     pub x: f32,
+    #[serde(deserialize_with = "finite")]
     pub y: f32,
+}
+
+/// A coordinate that is still a number after it is stored. `1e39` does not fit and would be
+/// written as `null`, which no later read accepts.
+fn finite<'de, D: Deserializer<'de>>(source: D) -> Result<f32, D::Error> {
+    let value = f32::deserialize(source)?;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(D::Error::custom("number out of range"))
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -89,6 +104,9 @@ fn default_theme() -> String {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Overlay {
+    /// Schema version of the file. The store stamps it on every write; old files have none.
+    #[serde(default)]
+    pub version: u32,
     #[serde(default)]
     pub aliases: HashMap<String, Vec<String>>,
     #[serde(default)]
@@ -121,21 +139,27 @@ pub struct Overlay {
     pub speech_bank: SpeechBank,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub match_controls: Vec<MatchControl>,
+    /// Prior house-rule bundles (package 6.7). Newest last.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub policies_history: Vec<PoliciesRevision>,
+    /// Prior engine settings snapshots (package 6.7). Newest last.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub settings_history: Vec<SettingsRevision>,
 }
-
-const OVERLAY_FILE: &str = "klar_nlu.json";
 
 pub fn overlay_path(dir: &Path) -> std::path::PathBuf {
-    confined_file(dir, OVERLAY_FILE).unwrap_or_else(|_| PathBuf::from(OVERLAY_FILE))
+    OverlayStore::open(dir).path()
 }
 
+/// The overlay to run with. See [`OverlayStore::load`] for what an unreadable file gives.
 pub fn load_overlay(dir: &Path) -> Overlay {
-    let raw = read_to_string_confined(dir, OVERLAY_FILE).unwrap_or_default();
-    serde_json::from_str(&raw).unwrap_or_default()
+    OverlayStore::open(dir).load()
 }
 
+/// Write `overlay` as the whole file. Changes to a live file go through
+/// [`OverlayStore::update`] instead, which reads, edits and writes under one lock.
 pub fn save_overlay(dir: &Path, overlay: &Overlay) -> std::io::Result<()> {
-    write_atomic_confined(dir, OVERLAY_FILE, &serde_json::to_vec_pretty(overlay).unwrap_or_default())
+    OverlayStore::open(dir).replace(overlay)
 }
 
 pub fn apply_overlay(home: &mut HomeGraph, overlay: &Overlay) {
@@ -190,6 +214,7 @@ fn merge_policy(home: &mut HomeGraph, overlay: &Overlay) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::home::test_dir::TestDir;
     use crate::types::EntityRec;
 
     #[test]
@@ -214,19 +239,18 @@ mod tests {
 
     #[test]
     fn settings_survive_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("klar-overlay-set-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
+        let scratch = TestDir::new("overlay-set");
+        let dir = scratch.path().to_path_buf();
         let overlay = Overlay { settings: Some(Settings { support_bundle: true, ..Settings::default() }), ..Default::default() };
         save_overlay(&dir, &overlay).unwrap();
         let loaded = load_overlay(&dir);
         assert!(loaded.settings.unwrap().support_bundle);
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn ui_survives_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("klar-overlay-ui-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
+        let scratch = TestDir::new("overlay-ui");
+        let dir = scratch.path().to_path_buf();
         let overlay = Overlay {
             ui: UiState {
                 tab: "graph".into(),
@@ -260,7 +284,6 @@ mod tests {
         assert_eq!(loaded.ui.rules_view, "policies");
         assert_eq!(loaded.ui.settings_view, "voice");
         assert_eq!(loaded.ui.theme, "light");
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -277,8 +300,8 @@ mod tests {
 
     #[test]
     fn custom_sentences_survive_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("klar-overlay-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
+        let scratch = TestDir::new("overlay");
+        let dir = scratch.path().to_path_buf();
         let overlay = Overlay {
             custom: vec![CustomSentence { phrase: "filmabend".into(), intent: "HassTurnOn".into(), slots: HashMap::new() }],
             ..Default::default()
@@ -286,7 +309,6 @@ mod tests {
         save_overlay(&dir, &overlay).unwrap();
         let loaded = load_overlay(&dir);
         assert_eq!(loaded.custom[0].phrase, "filmabend");
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -333,8 +355,8 @@ mod tests {
 
     #[test]
     fn match_controls_survive_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("klar-overlay-match-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
+        let scratch = TestDir::new("overlay-match");
+        let dir = scratch.path().to_path_buf();
         let overlay = Overlay {
             match_controls: vec![MatchControl { id: "media".into(), enabled: false, precedence: Some(3) }],
             ..Default::default()
@@ -347,6 +369,5 @@ mod tests {
         assert_eq!(loaded.match_controls[0].precedence, Some(3));
         let empty: Overlay = serde_json::from_str("{}").unwrap();
         assert!(empty.match_controls.is_empty());
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }

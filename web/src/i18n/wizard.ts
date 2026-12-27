@@ -107,7 +107,7 @@ export const wizardDe: WizardMessages = {
     "Der Graph kommt von Home Assistant. In der Integration „Klar-NLU-App oder Docker“ wählen. Die Konsole läuft hier.",
   pathBinaryTitle: "Mitgelieferte Engine",
   pathBinaryBody:
-    "HACS-only oder Binary auf Loopback (127.0.0.1:10520). Assist funktioniert. Settings und Labor erreicht ein Telefon nicht.",
+    "Mitgelieferte Engine (ohne App) oder Binary auf Loopback (127.0.0.1:10520). Assist funktioniert. Settings und Labor erreicht ein Telefon nicht.",
   pathSampleTitle: "Beispielhaus",
   pathSampleBody:
     "Noch das eingebaute default_home, kein HA-Snapshot. Assist-Pipeline speichern — dann erscheint euer Haus.",
@@ -195,7 +195,7 @@ export const wizardEn: WizardMessages = {
     "The graph was pushed from Home Assistant. In the integration pick “Use the Klar NLU App or Docker”. This console runs here.",
   pathBinaryTitle: "Bundled engine",
   pathBinaryBody:
-    "HACS-only or a binary on loopback (127.0.0.1:10520). Assist works. A phone cannot reach Settings or Lab.",
+    "Bundled engine (no App), or a binary on loopback (127.0.0.1:10520). Assist works. A phone cannot reach Settings or Lab.",
   pathSampleTitle: "Sample house",
   pathSampleBody:
     "Still the built-in default_home, not an HA snapshot. Save the Assist pipeline — then your house appears.",
@@ -254,9 +254,10 @@ export const wizardEn: WizardMessages = {
   llmSkip: "Leave empty to finish without an LLM.",
 };
 
-const extras = import.meta.glob("./wizard/*.json", { eager: true, import: "default" }) as Record<
+/** Lazy loaders for generated wizard packs (U-20). de/en oracles stay in the main chunk. */
+const wizardLoaders = import.meta.glob("./wizard/*.json") as Record<
   string,
-  Partial<WizardMessages>
+  () => Promise<{ default: Partial<WizardMessages> }>
 >;
 
 function packFromPath(path: string): string {
@@ -264,9 +265,6 @@ function packFromPath(path: string): string {
 }
 
 const overlays: Record<string, Partial<WizardMessages>> = {};
-for (const [path, extra] of Object.entries(extras)) {
-  overlays[packFromPath(path)] = extra;
-}
 
 function oracle(locale?: string): WizardMessages {
   const tag = (locale || "").replaceAll("_", "-");
@@ -277,9 +275,8 @@ function oracle(locale?: string): WizardMessages {
   return wizardEn;
 }
 
-export function wizardMessages(locale?: string, extra?: Partial<WizardMessages>): WizardMessages {
+function mergeWizard(locale: string | undefined, overlay: Partial<WizardMessages> | undefined, extra?: Partial<WizardMessages>): WizardMessages {
   const tag = (locale || "").replaceAll("_", "-");
-  const overlay = overlays[tag] || overlays[locale || ""];
   const base = overlay
     ? { ...oracle(locale), ...overlay, phrases: overlay.phrases ?? oracle(locale).phrases }
     : oracle(locale);
@@ -288,6 +285,41 @@ export function wizardMessages(locale?: string, extra?: Partial<WizardMessages>)
   }
   if (!extra) return base;
   return { ...base, ...extra, phrases: extra.phrases ?? base.phrases };
+}
+
+async function ensureWizardOverlay(tag: string): Promise<Partial<WizardMessages> | undefined> {
+  if (overlays[tag]) {
+    return overlays[tag];
+  }
+  const path = Object.keys(wizardLoaders).find((entry) => packFromPath(entry) === tag);
+  if (!path) {
+    return undefined;
+  }
+  const mod = await wizardLoaders[path]!();
+  overlays[tag] = mod.default;
+  return mod.default;
+}
+
+/** Sync view of wizard copy. Returns the oracle until the overlay has been fetched. */
+export function wizardMessages(locale?: string, extra?: Partial<WizardMessages>): WizardMessages {
+  const tag = (locale || "").replaceAll("_", "-");
+  const overlay = overlays[tag] || overlays[locale || ""];
+  return mergeWizard(locale, overlay, extra);
+}
+
+/** Fetch the overlay for a locale (if any) and return the merged messages. */
+export async function ensureWizardMessages(locale?: string, extra?: Partial<WizardMessages>): Promise<WizardMessages> {
+  const tag = (locale || "").replaceAll("_", "-");
+  await ensureWizardOverlay(tag);
+  if (locale && locale !== tag) {
+    await ensureWizardOverlay(locale);
+  }
+  return wizardMessages(locale, extra);
+}
+
+/** Load every generated wizard overlay. Used by locale key-parity tests. */
+export async function loadAllWizardOverlays(): Promise<void> {
+  await Promise.all(Object.keys(wizardLoaders).map((path) => ensureWizardOverlay(packFromPath(path))));
 }
 
 export function fillWizard(template: string, slots: Record<string, string>): string {

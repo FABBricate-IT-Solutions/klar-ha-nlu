@@ -119,14 +119,15 @@ function applyEvent(
       }
       setLines((prev) => {
         const next = [...prev];
+        const result = event.text ?? undefined;
         for (let index = next.length - 1; index >= 0; index -= 1) {
           const row = next[index];
           if (row?.role === "tool" && row.name === event.tool && row.result === undefined) {
-            next[index] = { ...row, result: event.text };
+            next[index] = { ...row, result };
             return next;
           }
         }
-        return [...next, { role: "tool", name: event.tool, args: "", result: event.text }];
+        return [...next, { role: "tool", name: event.tool, args: "", result }];
       });
       return;
     case "done":
@@ -358,7 +359,17 @@ export function TrainerDrawer({
               <button className="primary" type="button" onClick={() => void decide("allow")}>{t.trainerAllow}</button>
               <button className="secondary" type="button" onClick={() => void decide("allow_once")}>{t.trainerAllowOnce}</button>
               <button className="ghost" type="button" onClick={() => void decide("deny")}>{t.trainerDeny}</button>
-              <button className="ghost danger" type="button" onClick={() => void decide("yolo")}>{t.trainerYolo}</button>
+              <button
+                className="ghost danger"
+                type="button"
+                onClick={() => {
+                  if (window.confirm(t.trainerYoloConfirm)) {
+                    void decide("yolo");
+                  }
+                }}
+              >
+                {t.trainerYolo}
+              </button>
             </div>
           </div>
         ) : null}
@@ -422,6 +433,16 @@ export function TrainerDrawer({
               {row.house ? ` · house ${row.house}` : ""}
             </span>
           ))}
+          {result.regression && result.regression.changed > 0 ? (
+            <div className="trainer-regression">
+              <p>{t.regressionTrainerChanged.replace("{n}", String(result.regression.changed))}</p>
+              <ul className="regression-sentences mono">
+                {(result.regression.cases ?? []).map((row) => (
+                  <li key={row.id}>{row.text}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </section>

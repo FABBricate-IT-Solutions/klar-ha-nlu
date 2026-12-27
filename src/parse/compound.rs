@@ -12,6 +12,7 @@ use std::collections::HashSet;
 mod compound_scene;
 pub(crate) use compound_scene::named_scene_or_script;
 
+#[derive(Debug)]
 pub struct CompoundSplit {
     pub tokens: Vec<String>,
     pub light_areas: Vec<String>,
@@ -19,10 +20,23 @@ pub struct CompoundSplit {
 
 pub fn expand_compounds(tokens: &[String], home: &HomeGraph) -> CompoundSplit {
     let prefixes = area_prefixes(home);
+    // Built only when a token looks like area+noun — overlay suites parse thousands of
+    // turns, and almost none need the lock/cover whole-label guard.
+    let mut entity_labels: Option<HashSet<String>> = None;
     let mut out = Vec::new();
     let mut light_areas = Vec::new();
     for token in tokens {
         if let Some((area, noun)) = split_area_device(token, &prefixes) {
+            // Keep whole device labels ("garagentor", "haustuer") — splitting them into
+            // area+noun drops the lock/cover name and breaks "haustuer und garagentor".
+            // Still split light compounds ("schlafzimmerlicht") for fixture preference.
+            if !is_light_noun(&noun) {
+                let labels = entity_labels.get_or_insert_with(|| entity_label_set(home));
+                if labels.contains(&compact(token)) {
+                    out.push(token.clone());
+                    continue;
+                }
+            }
             if is_light_noun(&noun) && !light_areas.contains(&area) {
                 light_areas.push(area.clone());
             }
@@ -37,6 +51,20 @@ pub fn expand_compounds(tokens: &[String], home: &HomeGraph) -> CompoundSplit {
         }
     }
     CompoundSplit { tokens: expand_room_shorts(&out, home), light_areas }
+}
+
+fn entity_label_set(home: &HomeGraph) -> HashSet<String> {
+    let mut labels = HashSet::new();
+    for entity in &home.entities {
+        let id_tail = entity.entity_id.split_once('.').map(|(_, tail)| tail).unwrap_or(entity.entity_id.as_str());
+        labels.insert(compact(&entity.name));
+        labels.insert(compact(id_tail));
+        for alias in &entity.aliases {
+            labels.insert(compact(alias));
+        }
+    }
+    labels.remove("");
+    labels
 }
 
 fn expand_room_shorts(tokens: &[String], home: &HomeGraph) -> Vec<String> {
@@ -183,7 +211,7 @@ fn split_fuzzy_area_device(token: &str, prefixes: &[(String, String)]) -> Option
 }
 
 fn compound_heads() -> Vec<&'static str> {
-    let cat = catalog();
+    let cat = &catalog();
     let mut nouns: Vec<&'static str> = cat
         .light_nouns()
         .iter()
@@ -216,7 +244,7 @@ fn strip_fuge(rest: &str) -> &str {
 }
 
 fn is_device_noun(token: &str) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.light_nouns().contains(token)
         || cat.light_singular().contains(token)
         || cat.climate_nouns().contains(token)
@@ -228,7 +256,7 @@ fn is_device_noun(token: &str) -> bool {
 }
 
 fn is_light_noun(token: &str) -> bool {
-    let cat = catalog();
+    let cat = &catalog();
     cat.light_nouns().contains(token) || cat.light_singular().contains(token) || token == "beleuchtung"
 }
 
@@ -251,13 +279,13 @@ pub(crate) fn room_light_standin(home: &HomeGraph, area: &str) -> Option<String>
     let entity = home.entities.iter().find(|entity| entity.entity_id == id)?;
     let name = compact(&entity.name);
     let room = compact(area);
-    (name == room || name == format!("{room}licht") || name == format!("{room}light") || is_generic_room_light(entity, home, catalog()))
+    (name == room || name == format!("{room}licht") || name == format!("{room}light") || is_generic_room_light(entity, home, &catalog()))
         .then_some(id)
 }
 
 pub(crate) fn light_aim(home: &HomeGraph, area: &str, tokens: &[String]) -> LightAim {
     if mentions_fixture_noun(tokens) {
-        if let Some(id) = crate::home::roles::unique_role_in_area(home, area, "light", catalog()) {
+        if let Some(id) = crate::home::roles::unique_role_in_area(home, area, "light", &catalog()) {
             return LightAim::Unique(id);
         }
         if area_light_count(home, area) > 1 {
@@ -270,10 +298,10 @@ pub(crate) fn light_aim(home: &HomeGraph, area: &str, tokens: &[String]) -> Ligh
     if room_light_id(home, area).is_some() {
         return LightAim::OccupiedId;
     }
-    if let Some(id) = crate::home::roles::unique_role_in_area(home, area, "light", catalog()) {
+    if let Some(id) = crate::home::roles::unique_role_in_area(home, area, "light", &catalog()) {
         return LightAim::Unique(id);
     }
-    let cat = catalog();
+    let cat = &catalog();
     let singular = cat.any(tokens, cat.light_singular())
         && !cat.any(tokens, cat.light_plural())
         && !cat.any(tokens, cat.room_level())
@@ -307,7 +335,7 @@ pub(crate) fn query_keeps_entity(
     if !light_areas.is_empty() && resolved.entities.len() == 1 {
         return true;
     }
-    let cat = catalog();
+    let cat = &catalog();
     if cat.any(tokens, cat.named_device()) {
         return true;
     }
@@ -328,14 +356,14 @@ pub(crate) fn query_keeps_entity(
     {
         return false;
     }
-    resolved.entities.iter().any(|e| e.domain != "light" || !is_generic_room_light(e, home, catalog()))
+    resolved.entities.iter().any(|e| e.domain != "light" || !is_generic_room_light(e, home, &catalog()))
 }
 
 fn room_status_only(tokens: &[String], home: &HomeGraph, resolved: &crate::parse::resolve::Resolved) -> bool {
     if resolved.areas.is_empty() || !catalog().any(tokens, catalog().status_words()) {
         return false;
     }
-    let cat = catalog();
+    let cat = &catalog();
     let rooms = area_words(home, &resolved.areas);
     tokens.iter().all(|token| {
         cat.is_filler(token)
@@ -383,16 +411,16 @@ fn pick_compound_light(home: &HomeGraph, area: &str) -> Option<EntityRec> {
     let named: Vec<&EntityRec> = lights
         .iter()
         .copied()
-        .filter(|e| !is_generic_room_light(e, home, catalog()))
+        .filter(|e| !is_generic_room_light(e, home, &catalog()))
         .filter(|e| {
             let blob = compact(&format!("{} {}", e.name, e.aliases.join(" ")));
             catalog().named_device().iter().any(|n| blob.contains(n))
         })
         .collect();
-    if let Some(hit) = crate::home::policy::preferred_named(&named, catalog()) {
+    if let Some(hit) = crate::home::policy::preferred_named(&named, &catalog()) {
         return Some(hit.clone());
     }
-    let specific: Vec<&EntityRec> = lights.iter().copied().filter(|e| !is_generic_room_light(e, home, catalog())).collect();
+    let specific: Vec<&EntityRec> = lights.iter().copied().filter(|e| !is_generic_room_light(e, home, &catalog())).collect();
     if specific.len() == 1 {
         return Some(specific[0].clone());
     }

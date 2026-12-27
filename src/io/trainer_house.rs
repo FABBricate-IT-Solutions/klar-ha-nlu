@@ -1,6 +1,5 @@
 //! Lotse house-policy writes: upsert/remove, govern seeds, speech bank.
 
-use crate::home::overlay::{load_overlay, save_overlay};
 use crate::io::state::AppState;
 use crate::io::trainer::validate_args;
 use crate::io::trainer_args::{arg_str, string_list};
@@ -137,30 +136,34 @@ pub async fn persist_policy_bundle(
     policies: Option<Vec<PolicyRule>>,
     match_controls: Option<Vec<MatchControl>>,
 ) -> Result<(), String> {
-    let mut overlay = load_overlay(&state.data_dir);
-    if let Some(policies) = policies {
-        overlay.policies = policies.clone();
-        *state.policies.lock().await = policies;
-    }
-    if let Some(match_controls) = match_controls {
-        overlay.match_controls = match_controls.clone();
-        *state.match_controls.lock().await = match_controls;
-    }
-    overlay.speech_bank = state.speech_bank.lock().await.clone();
-    save_overlay(&state.data_dir, &overlay).map_err(|_| "save overlay")?;
+    let speech_bank = state.speech_bank.lock().await.clone();
+    let policies_out = match policies {
+        Some(rows) => rows,
+        None => state.policies.lock().await.clone(),
+    };
+    let controls_out = match match_controls {
+        Some(rows) => rows,
+        None => state.match_controls.lock().await.clone(),
+    };
+    crate::io::change_history::save_policies(state, policies_out.clone(), speech_bank.clone(), controls_out.clone(), "trainer".into())
+        .map_err(|_| "save overlay")?;
+    *state.policies.lock().await = policies_out;
+    *state.speech_bank.lock().await = speech_bank;
+    *state.match_controls.lock().await = controls_out;
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::home::test_dir::TestDir;
     use crate::home::{default_home, LoadedHome};
     use crate::types::{Settings, SEED_CONFIRM_LOCK};
 
-    fn state(tag: &str) -> AppState {
-        let dir = std::env::temp_dir().join(format!("klar-trainer-house-{tag}-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
-        AppState::new(
+    fn state(tag: &str) -> (TestDir, AppState) {
+        let scratch = TestDir::new(&format!("trainer-house-{tag}"));
+        let dir = scratch.path().to_path_buf();
+        let state = AppState::new(
             LoadedHome {
                 graph: default_home(),
                 settings: Settings::pinned("de"),
@@ -172,12 +175,13 @@ mod tests {
             },
             dir,
             None,
-        )
+        );
+        (scratch, state)
     }
 
     #[tokio::test]
     async fn apply_house_removes_overlay_and_lists_seeds() {
-        let state = state("house");
+        let (_scratch, state) = state("house");
         apply_house(
             &state,
             &json!({"policies":[{"id":"guest-block","enabled":true,"label":"Guest","when":{"entity_id":"light.wohnzimmer"},"effect":"block"}]}),
@@ -206,7 +210,7 @@ mod tests {
 
     #[tokio::test]
     async fn apply_speech_writes_bank() {
-        let state = state("speech");
+        let (_scratch, state) = state("speech");
         apply_speech(&state, &json!({"rule_id":"guest-block","variants":[{"language":"de","personality":"default","text":"Gastmodus."}]}))
             .await
             .unwrap();

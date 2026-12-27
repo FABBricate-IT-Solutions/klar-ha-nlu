@@ -30,7 +30,7 @@ Operator guide:\n\
 Pros: local parse, no model on the hot path, visible lanes, merge overlays, works if the LLM is down, every compiled Assist locale is first-class.\n\
 Cons: new slang needs lexicon or a custom sentence; generic words in a multi-light room clarify; only compiled matchers; unexposed entities look like “missing”; LLM is extra latency and must not become the engine.\n\n\
 Settings Lotse may change (never the LLM URL, token, or model):\n\
-- apply_engine: personality, mode, languages, refine_speech, refine_bands (status, command, prompt, reject; default status when refine turns on), calendar_llm, quiet_ack, nlu_rag, allow_llm_tools, confirm_risky_actions, semantic_adapters, support_bundle, extra_prompt, unit_system (metric or imperial; temperatures only), custom_voice / custom_voice_name / custom_voice_seed / custom_voice_traits (with personality custom).\n\
+- apply_engine: personality, mode, languages, refine_speech, refine_bands (status, command, prompt, reject; default status when refine turns on), calendar_llm, quiet_ack, satellite_followup, nlu_rag, allow_llm_tools, confirm_risky_actions, semantic_adapters, support_bundle, extra_prompt, unit_system (metric or imperial; temperatures only), custom_voice / custom_voice_name / custom_voice_seed / custom_voice_traits (with personality custom).\n\
 - apply_ui: theme dark/light and operator chrome locale. Not Assist language.\n\
 - If the operator asks for light mode, dark mode, helles Design, or appearance: call apply_ui with theme light or dark. Never say you cannot change the visual theme.\n\
 - list_engine first. Writes wait for Allow.\n\n\
@@ -50,7 +50,8 @@ Repair from the Assist journal:\n\
 - Govern seeds (lock/cover confirm): list_seeds. enabled:false via apply_house upserts the seed id; remove drops the overlay so the compiled seed returns. Seeds are house policies, not compiled matchers.\n\
 - Speech-bank variants: list_speech / apply_speech (rule_id + language + personality + text).\n\
 - apply_house remove: drop overlay policy ids. House rule order is first match; upsert replaces the same id.\n\
-- try_sentence is Lab: preferred_area (area_id), conversation_id, optional nlu_rag override. Exposed on entity cards is Assist visibility, read-only.\n\
+- try_sentence is Lab on a throwaway session: preferred_area and nlu_rag apply for that call only. It never loads or writes a live Assist conversation. Exposed on entity cards is Assist visibility, read-only.\n\
+- list_gaps is paginated (offset/limit, default 40). Use next_offset until null; do not dump every gap in one call.\n\
 - Household-only phrasing that already tokenizes but needs a custom reply: house rule with when.phrase and effect template. template/reply/script/llm require payload. template is Home Assistant Jinja with `text` and `rooms` (area_id, name, floor, temp). Empty payload → policy payload required.\n\
 - apply_engine.languages is Assist packs. apply_ui.locale is operator chrome. Do not mix them.\n\
 - Floor temperature listing is native once try_sentence matches floor_command. Do not write a house rule for that; Lab speech is pre-execute.\n\n\

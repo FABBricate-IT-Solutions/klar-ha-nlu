@@ -915,9 +915,9 @@ fi:
     kids:
     - makuuhuonekids
     kitchen:
-    - keittio
+    - keittiö
     kuche:
-    - keittio
+    - keittiö
     laundry:
     - kodinhoito
     living:
@@ -946,24 +946,24 @@ fr:
     arbeitszimmer:
     - bureau
     badezimmer:
-    - salledebain
+    - salle de bain
     balkon:
     - balcon
     bedroom_2:
-    - chambre2
+    - chambre 2
     bedroom_3:
-    - chambre3
+    - chambre 3
     bedroom_4:
-    - chambre4
+    - chambre 4
     dining:
-    - salle
+    - salle à manger
     - familleess
     entryway:
-    - entree
+    - entrée
     esszimmer:
-    - salle
+    - salle à manger
     family_room:
-    - famille
+    - salle familiale
     flur:
     - couloir
     garage:
@@ -982,11 +982,11 @@ fr:
     living:
     - salon
     main_bath:
-    - salledebain
+    - salle de bain
     master_bath:
-    - bainmaster
+    - salle de bain parentale
     master_bedroom:
-    - chambremaster
+    - chambre parentale
     powder_room:
     - toilettes
     schlafzimmer:
@@ -3007,9 +3007,9 @@ sv:
     kids:
     - sovrumkids
     kitchen:
-    - kok
+    - kök
     kuche:
-    - kok
+    - kök
     laundry:
     - tvattstuga
     living:

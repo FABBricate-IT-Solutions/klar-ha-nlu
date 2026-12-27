@@ -8,9 +8,10 @@ import { TutorialStep } from "../components/wizard/TutorialStep";
 import { UnitsStep } from "../components/wizard/UnitsStep";
 import { VoiceStep } from "../components/wizard/VoiceStep";
 import type { Messages } from "../i18n";
-import { fillWizard, wizardMessages, type WizardMessages } from "../i18n/wizard";
-import { isProviderId, resolveProvider, writeStoredProvider } from "../llmProviders";
+import { ensureWizardMessages, fillWizard, wizardMessages, type WizardMessages } from "../i18n/wizard";
+import { saveFailMessage } from "../saveToast";
 import type { Locale, RefineBand, Settings, Theme } from "../types";
+import { useLlmForm } from "../useLlmForm";
 
 export type InstallPath = "addon" | "docker" | "binary" | "sample";
 export type WizardStep = 0 | 1 | 2 | 3 | 4 | 5;
@@ -149,14 +150,24 @@ export function Wizard({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
   const [draft, setDraft] = useState<Settings>(settings);
-  const [llmUrl, setLlmUrl] = useState("");
-  const [llmModel, setLlmModel] = useState("");
-  const [llmKey, setLlmKey] = useState("");
-  const [llmThinking, setLlmThinking] = useState(false);
-  const [llmReady, setLlmReady] = useState(false);
+  const llm = useLlmForm();
+  const { load: fillLlm } = llm;
+  const llmReady = llm.saved.configured;
+  // True only when the engine said at open that no LLM is configured: this run is the first setup.
+  const llmWasMissing = useRef(false);
+  const [saveError, setSaveError] = useState("");
   const [packs, setPacks] = useState<LanguagePack[]>([]);
   const draftRef = useRef(draft);
-  const copy = useMemo(() => wizardMessages(locale), [locale]);
+  const [copy, setCopy] = useState(() => wizardMessages(locale));
+  useEffect(() => {
+    let live = true;
+    void ensureWizardMessages(locale).then((messages) => {
+      if (live) setCopy(messages);
+    });
+    return () => {
+      live = false;
+    };
+  }, [locale]);
   const path = useMemo(
     () => detectInstallPath({ installPath, entityIds, ingress }),
     [installPath, entityIds, ingress],
@@ -165,63 +176,58 @@ export function Wizard({
   closeRef.current = onClose;
   draftRef.current = draft;
 
-  const persistSettings = async () => {
-    const next = draftRef.current;
+  /** Saves the draft. A save the engine refuses is not saved: the draft stays in the wizard. */
+  const persistSettings = async (next = draftRef.current): Promise<boolean> => {
     try {
       onSettings(await api.saveSettings(next));
-    } catch {
-      onSettings(next);
-    }
-  };
-
-  const persistLlm = async (): Promise<boolean> => {
-    if (!llmUrl.trim() && !llmModel.trim() && !llmKey.trim()) {
-      return llmReady;
-    }
-    try {
-      await api.saveLlmEndpoint({
-        base_url: llmUrl,
-        model: llmModel,
-        ...(llmKey.trim() ? { api_key: llmKey.trim() } : {}),
-        configured: true,
-        enable_thinking: llmThinking,
-        provider: resolveProvider(llmUrl),
-      });
-      setLlmReady(true);
+      setSaveError("");
       return true;
-    } catch {
+    } catch (err) {
+      setSaveError(saveFailMessage(chrome, err, "settings"));
       return false;
     }
   };
 
+  const persistLlm = async (): Promise<"untouched" | "saved" | "refused"> => {
+    if (!llm.baseUrl.trim() && !llm.model.trim() && !llm.apiKey.trim()) return "untouched";
+    // The key field shows what is missing: a cloud endpoint at a new address needs its own key.
+    if (llm.keyMissing) {
+      setSaveError(chrome.llmApiKeyRequired);
+      return "refused";
+    }
+    try {
+      fillLlm(await api.saveLlmEndpoint(llm.payload()));
+      setSaveError("");
+      return "saved";
+    } catch (err) {
+      setSaveError(saveFailMessage(chrome, err));
+      return "refused";
+    }
+  };
+
+  /** Skip, Escape and the backdrop: leave without writing settings or the LLM endpoint. */
+  const dismiss = () => closeRef.current();
+
   const finish = () => {
-    void persistLlm().finally(() => {
-      void persistSettings().finally(() => {
-        doneRef.current();
-        closeRef.current();
-      });
-    });
+    void (async () => {
+      if ((await persistLlm()) === "refused" || !(await persistSettings())) return;
+      doneRef.current();
+      closeRef.current();
+    })();
   };
 
   useEffect(() => {
     if (!open) return;
     setStep(0);
     setDraft(settings);
-    setLlmKey("");
-    api.languages().then(setPacks).catch(() => undefined);
+    setSaveError("");
+    llmWasMissing.current = false;
+    api.languages(true).then(setPacks).catch(() => undefined);
     api.llmEndpoint().then((next) => {
-      setLlmUrl(next.base_url || "");
-      setLlmModel(next.model || "");
-      setLlmThinking(Boolean(next.enable_thinking));
-      setLlmReady(Boolean(next.configured));
-      if (isProviderId(next.provider)) writeStoredProvider(next.provider);
-    }).catch(() => {
-      setLlmUrl("");
-      setLlmModel("");
-      setLlmThinking(false);
-      setLlmReady(false);
-    });
-  }, [open]);
+      fillLlm(next);
+      llmWasMissing.current = !next.configured;
+    }).catch(() => fillLlm({ configured: false }));
+  }, [open, fillLlm]);
 
   useEffect(() => {
     if (!open) return;
@@ -231,7 +237,7 @@ export function Wizard({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        finish();
+        dismiss();
         return;
       }
       if (event.key !== "Tab" || !node) return;
@@ -274,18 +280,32 @@ export function Wizard({
 
   const goNext = () => {
     void (async () => {
-      if (step === 0 || step === 1 || step === 3 || step === 4) await persistSettings();
-      if (step === 2) {
-        const ready = await persistLlm();
-        if (ready) {
-          const next = { ...draftRef.current, refine_speech: true, refine_bands: ["status"] as RefineBand[] };
-          setDraft(next);
-          draftRef.current = next;
-          try {
-            onSettings(await api.saveSettings(next));
-          } catch {
-            onSettings(next);
+      switch (step) {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+          if (!(await persistSettings())) return;
+          break;
+        case 2: {
+          const outcome = await persistLlm();
+          if (outcome === "refused") return;
+          // Speech refine is switched on once, when this run configures the first LLM. A replay
+          // over a configured LLM leaves the operator's refine choice alone.
+          if (outcome === "saved" && llmWasMissing.current) {
+            const next = { ...draftRef.current, refine_speech: true, refine_bands: ["status"] as RefineBand[] };
+            if (!(await persistSettings(next))) return;
+            llmWasMissing.current = false;
+            setDraft(next);
+            draftRef.current = next;
           }
+          break;
+        }
+        case 5:
+          break;
+        default: {
+          const _never: never = step;
+          return _never;
         }
       }
       setStep(clampStep(step + 1));
@@ -311,20 +331,7 @@ export function Wizard({
       case 1:
         return <UnitsStep copy={copy} chrome={chrome} settings={draft} onSettings={setDraft} />;
       case 2:
-        return (
-          <LlmStep
-            copy={copy}
-            chrome={chrome}
-            url={llmUrl}
-            model={llmModel}
-            apiKey={llmKey}
-            thinking={llmThinking}
-            onUrl={setLlmUrl}
-            onModel={setLlmModel}
-            onKey={setLlmKey}
-            onThinking={setLlmThinking}
-          />
-        );
+        return <LlmStep copy={copy} chrome={chrome} form={llm} />;
       case 3:
         return (
           <VoiceStep
@@ -333,12 +340,7 @@ export function Wizard({
             settings={draft}
             llmReady={llmReady}
             language={assistLang}
-            llm={{
-              baseUrl: llmUrl,
-              model: llmModel,
-              apiKey: llmKey,
-              provider: resolveProvider(llmUrl),
-            }}
+            llm={{ baseUrl: llm.baseUrl, model: llm.model, apiKey: llm.apiKey, provider: llm.provider }}
             onSettings={setDraft}
           />
         );
@@ -355,7 +357,7 @@ export function Wizard({
 
   return (
     <>
-      <button type="button" className="wizard-backdrop" aria-label={copy.skip} onClick={finish} />
+      <button type="button" className="wizard-backdrop" aria-label={copy.skip} onClick={dismiss} />
       <div className="wizard-overlay">
         <section
           ref={root}
@@ -369,7 +371,7 @@ export function Wizard({
               <KlarBrand />
               <p className="pill">{copy.title}</p>
             </div>
-            <button type="button" className="ghost" onClick={finish}>{copy.skip}</button>
+            <button type="button" className="ghost" onClick={dismiss}>{copy.skip}</button>
           </div>
           <h1 id="klar-wizard-title">{stepTitle(step, copy)}</h1>
           <p className="caption">{fillWizard(copy.stepOf, { n: String(step + 1), total: "6" })}</p>
@@ -389,6 +391,7 @@ export function Wizard({
           <div ref={scrollRef} className={scrollable ? "wizard-scroll is-scrollable" : "wizard-scroll"}>
             <div className="wizard-body">{body}</div>
           </div>
+          {saveError ? <p className="caption" role="alert" style={{ color: "var(--danger)" }}>{saveError}</p> : null}
           {notice ? <p className="caption">{notice}</p> : null}
           <div className="wizard-foot">
             <button type="button" className="secondary" onClick={() => setStep(clampStep(step - 1))} disabled={step === 0}>

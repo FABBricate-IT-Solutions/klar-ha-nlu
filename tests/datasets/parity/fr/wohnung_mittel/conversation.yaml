@@ -1,55 +1,55 @@
 conversation/climate::heat_on_then_set:
-- - allume chauffage salon
+- - allume le chauffage du salon
   - '21'
 conversation/climate::heat_setpoint:
-- mets chauffage salon 21
+- mets le chauffage du salon à 21 degrés
 conversation/climate::temperature_query:
-- quel chauffage salon
+- quelle est la température du salon
 conversation/followup::followup_not_poisoned_by_prior_off:
-- - eteins lumiere chambre
-  - allume lumiere salon
-  - et cuisine aussi
+- - éteins la lumière de la chambre
+  - allume la lumière du salon
+  - et la cuisine aussi
 conversation/followup::followup_same_action_other_room:
-- - allume lumiere salon
-  - et cuisine aussi
+- - allume la lumière du salon
+  - et la cuisine aussi
 conversation/house::clock_calendar_weather:
-- quel heure
-- quel calendrier
-- quel chauffage
+- quelle heure est-il
+- quels sont mes rendez-vous
+- quel temps fait-il
 conversation/house::false_done_forbidden:
-- capital france
+- quelle est la capitale de la France
 conversation/house::scene_all_off:
-- allume alloff
+- active alloff
 conversation/lights::ambiguous_light:
-- allume lumiere
+- allume la lumière
 conversation/lights::brightness_percent:
-- mets lumiere salon 30 pourcent
+- mets la lumière du salon à 30 pour cent
 conversation/lights::color_red:
-- - allume lumiere salon
+- - allume la lumière du salon
   - rouge
 conversation/lights::dim_then_level:
-- - sombre lumiere salon
+- - baisse la lumière du salon
   - moyen
 conversation/lights::relative_dim:
-- - allume lumiere salon
-  - sombre
+- - allume la lumière du salon
+  - plus sombre
 conversation/lights::warm_white:
-- - allume lumiere salon
-  - blancchaud
+- - allume la lumière du salon
+  - blanc chaud
 conversation/lights::which_lights_on:
-- - allume lumiere salon
-  - allume lumiere cuisine
-  - quel lumiere
+- - allume la lumière du salon
+  - allume la lumière de la cuisine
+  - est-ce que la lumière est allumée
 conversation/media::music_artist_then_now_playing:
-- - joue queen cuisine
-  - quel musique
+- - joue queen dans la cuisine
+  - quelle musique passe
 conversation/media::music_play_in_room:
-- joue musique cuisine
+- joue de la musique dans la cuisine
 conversation/media::next_and_pause:
-- - joue musique cuisine
-  - next
+- - joue de la musique dans la cuisine
+  - suivant
   - pause
 conversation/media::tv_not_light:
-- allume tele salon
+- allume la télé du salon
 conversation/media::volume_down:
-- moinsfort musique
+- mets la musique moins fort

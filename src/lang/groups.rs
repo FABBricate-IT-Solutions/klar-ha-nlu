@@ -1,3 +1,4 @@
+use super::mood::MoodWords;
 use super::morphology::PackMorphology;
 use super::speech::Speech;
 use super::verbs::VerbKind;
@@ -8,6 +9,10 @@ use super::LangId;
 pub enum NumberStyle {
     GermanUnd,
     EnglishTens,
+    /// Tens and ones with the pack conjunction between them ("treinta y cinco", "vinte e cinco").
+    TensAndOnes,
+    /// Ones then tens with the pack conjunction ("vijf en twintig", "fem og tyve").
+    OnesAndTens,
     ListedOnly,
 }
 
@@ -174,19 +179,41 @@ pub struct Chat {
     pub world: &'static [&'static str],
     pub advice: &'static [&'static str],
     pub open: &'static [&'static str],
-    pub news: &'static [&'static str],
-    pub news_dismiss: &'static [&'static str],
-    pub news_intro: &'static str,
-    pub news_nudge: &'static str,
-    pub news_done: &'static str,
+    pub news: News,
 }
 
-/// Teach / explain / undo / clock / weather. Same path for every compiled locale.
+/// News briefing words. Tokens are folded the way speech is tokenized; a phrase may hold spaces.
+pub struct News {
+    pub words: &'static [&'static str],
+    pub dismiss: &'static [&'static str],
+    pub intro: &'static str,
+    pub nudge: &'static str,
+    pub done: &'static str,
+    /// "more", "that", "the first": the user stays on the briefing that is open.
+    pub follow: &'static [&'static str],
+    /// One story ("Meldung", "article"). Asking for it never starts a new roundup.
+    pub story: &'static [&'static str],
+    /// "about": the topic comes after it.
+    pub about: &'static [&'static str],
+    /// Postposition: the topic comes before it.
+    pub about_after: &'static [&'static str],
+    /// Section words and the search words they stand for.
+    pub topics: &'static [(&'static str, &'static str)],
+    /// Request words ("give", "latest", "what"). They are never a topic and never proof of a home command.
+    pub glue: &'static [&'static str],
+    /// The glue list is complete enough that a leftover word may be taken as the topic.
+    pub open: bool,
+}
+
+/// Teach / explain / undo / clock / date / weather. Same path for every compiled locale.
 pub struct Household {
     pub teach: &'static [&'static str],
     pub explain: &'static [&'static str],
     pub undo: &'static [&'static str],
     pub clock: &'static [&'static str],
+    pub date: &'static [&'static str],
+    pub weekday: &'static [&'static str],
+    pub today: &'static [&'static str],
     pub weather: &'static [&'static str],
     pub clock_skip: &'static [&'static str],
     pub heard_nothing: &'static str,
@@ -205,7 +232,25 @@ pub struct Household {
     pub teach_ok: &'static str,
     pub clock_ok: &'static str,
     pub clock_missing: &'static str,
+    /// `{weekday}` is the spoken day name; `{date}` is the calendar date in the pack locale.
+    pub date_ok: &'static str,
+    pub weekday_ok: &'static str,
+    pub today_ok: &'static str,
     pub no_weather: &'static str,
+}
+
+/// Answers to an open question, and how a confirmation is asked. Phrases are whole
+/// utterances; a list a language cannot vouch for stays empty and the question expires.
+pub struct Answers {
+    pub yes: &'static [&'static str],
+    pub no: &'static [&'static str],
+    pub cancel: &'static [&'static str],
+    /// "Should I really {actions}?" Empty when the language has no action wording.
+    pub ask: &'static str,
+    /// Action wording by key ("lock", "close", "percent"), with `{target}` and `{n}`.
+    pub actions: &'static [(&'static str, &'static str)],
+    /// "{n} devices", spoken instead of a long list of names.
+    pub many: &'static str,
 }
 
 /// Static word lists for one compiled language. Register new packs in `registry.rs`.
@@ -219,6 +264,8 @@ pub struct LanguagePack {
     pub maps: Maps,
     pub chat: Chat,
     pub household: Household,
+    pub answers: Answers,
     pub speech: Speech,
     pub morphology: PackMorphology,
+    pub mood: MoodWords,
 }

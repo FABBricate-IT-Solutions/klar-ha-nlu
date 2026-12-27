@@ -357,14 +357,14 @@ devices:
   - hotte
 - id: switch.washing_machine
   area_id: laundry
-  name: buanderie lave
+  name: buanderie lavelinge
   aliases:
-  - buanderie lave
-  - lave
+  - buanderie lavelinge
+  - lavelinge
   - washer
   tags:
   - washer
-  - lave
+  - lavelinge
 - id: switch.dryer
   area_id: laundry
   name: buanderie sechelinge
@@ -478,10 +478,10 @@ devices:
   - humidite
 - id: weather.home
   area_id: garden
-  name: balcon weather
+  name: balcon quel temps
   aliases:
-  - balcon weather
-  - weather
+  - balcon quel temps
+  - quel temps
 scenes:
 - id: movie_night
   name: film

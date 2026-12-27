@@ -57,6 +57,8 @@ struct YamlDevice {
     platform: Option<String>,
     #[serde(default)]
     tags: Vec<String>,
+    #[serde(default)]
+    device_class: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -95,7 +97,7 @@ pub fn load_home_config(path: &Path) -> Result<HomeGraph, String> {
             level: floor.level,
         })
         .collect();
-    let areas = file
+    let mut areas = file
         .areas
         .into_iter()
         .map(|a| AreaRec {
@@ -104,6 +106,12 @@ pub fn load_home_config(path: &Path) -> Result<HomeGraph, String> {
             aliases: merge_area_aliases(&a.id, &a.name, a.aliases),
             floor_id: a.floor_id.filter(|id| !id.is_empty()),
         })
+        .collect::<Vec<_>>();
+    drop_borrowed_area_names(&mut areas);
+    let device_classes = file
+        .devices
+        .iter()
+        .filter_map(|d| Some((d.id.clone(), d.device_class.as_deref().map(str::trim).filter(|class| !class.is_empty())?.to_lowercase())))
         .collect();
     let mut entities: Vec<EntityRec> = file
         .devices
@@ -163,7 +171,19 @@ pub fn load_home_config(path: &Path) -> Result<HomeGraph, String> {
             });
         }
     }
-    Ok(HomeGraph { entities, areas, floors, scene_members, assist: None, policy: file.policy, registered_intents: Vec::new() })
+    let mut graph = HomeGraph {
+        entities,
+        areas,
+        floors,
+        scene_members,
+        assist: None,
+        policy: file.policy,
+        registered_intents: Vec::new(),
+        device_classes,
+        label_index: None,
+    };
+    crate::home::labels::rebuild_label_index(&mut graph);
+    Ok(graph)
 }
 
 fn yaml_entity_ids(value: &serde_yaml::Value) -> Vec<String> {
@@ -282,6 +302,16 @@ pub(crate) fn merge_area_aliases(area_id: &str, name: &str, existing: Vec<String
     aliases
 }
 
+/// "Ela's Office" must not answer to "office" when another area is called Office.
+pub(crate) fn drop_borrowed_area_names(areas: &mut [AreaRec]) {
+    let owned: Vec<(String, [String; 2])> =
+        areas.iter().map(|area| (area.area_id.clone(), [area.area_id.clone(), fold_umlaut(&area.name)])).collect();
+    for area in areas.iter_mut() {
+        let borrowed = |alias: &String| owned.iter().any(|(id, names)| *id != area.area_id && names.contains(alias));
+        area.aliases.retain(|alias| !borrowed(alias));
+    }
+}
+
 fn extra_area_aliases(id: &str) -> Vec<String> {
     match id {
         "entryway" => vec!["foyer".into(), "entrance".into(), "eingang".into(), "diele".into()],
@@ -342,11 +372,12 @@ fn extra_device_aliases(id: &str, name: &str, domain: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
+    use crate::home::test_dir::TestDir;
 
     #[test]
     fn yaml_keeps_music_assistant_platform() {
-        let dir = tempfile();
+        let scratch = TestDir::new("home-yaml");
+        let dir = scratch.path().to_path_buf();
         let path = dir.join("home.yaml");
         std::fs::write(
             &path,
@@ -357,11 +388,5 @@ mod tests {
         let player = home.entities.iter().find(|entity| entity.entity_id == "media_player.box").expect("player");
         assert_eq!(player.platform.as_deref(), Some("music_assistant"));
         assert_eq!(player.tags, vec!["Musik"]);
-    }
-
-    fn tempfile() -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("klar-home-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
-        dir
     }
 }

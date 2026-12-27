@@ -374,6 +374,18 @@ fn explicit_music_area_overrides_assist_area() {
 }
 
 #[test]
+fn french_play_on_named_player_drops_sur() {
+    let mut home = default_home();
+    home.entities.retain(|entity| entity.domain != "media_player");
+    home.entities.push(entity("media_player.echo_dot", "Echo Dot", "media_player", None, Some("bureau"), &["echo dot"], &["Musik"]));
+    let parsed = intents("joue RTL2 sur Echo Dot", "fr", &home, &mut Session::new());
+    assert_eq!(parsed.len(), 1, "{parsed:?}");
+    assert_eq!(parsed[0].name, "HassMediaSearchAndPlay");
+    assert_eq!(slot(&parsed[0], "search_query"), Some("rtl2"));
+    assert_eq!(slot(&parsed[0], "entity_id"), Some("media_player.echo_dot"));
+}
+
+#[test]
 fn play_on_plain_tagged_speaker_keeps_ha_search() {
     let mut home = default_home();
     home.entities.retain(|entity| entity.domain != "media_player");
@@ -539,9 +551,9 @@ fn transfer_requires_a_distinct_explicit_destination() {
     let source_only = intents("Move music from the living room", "en", &home, &mut session);
     assert!(source_only.is_empty(), "{source_only:?}");
 
+    // The transfer has no destination, so it cannot run; the light does not run without it.
     let source_with_followup = intents("Move music from the living room and turn on the light in the kitchen", "en", &home, &mut session);
-    assert!(source_with_followup.iter().all(|intent| intent.name != "MassTransferQueue"), "{source_with_followup:?}");
-    assert!(source_with_followup.iter().any(|intent| intent.name == "HassTurnOn"), "{source_with_followup:?}");
+    assert!(source_with_followup.is_empty(), "{source_with_followup:?}");
 
     let same = intents("Verschiebe die Musik ins Wohnzimmer", "de", &home, &mut session);
     assert!(same.is_empty(), "{same:?}");
@@ -622,4 +634,52 @@ fn protected_media_followup_splits_explicit_query() {
     assert_eq!(clauses.len(), 2, "{clauses:?}");
     assert_eq!(clauses[0].join(" "), "wie laut ist die musik");
     assert_eq!(clauses[1].first().map(String::as_str), Some("was"));
+}
+
+fn bedroom_with_satellite_and_display() -> HomeGraph {
+    let mut home = default_home();
+    home.entities.push(entity(
+        "media_player.bedroom_echo",
+        "Bedroom Echo",
+        "media_player",
+        Some("esphome"),
+        Some("schlafzimmer"),
+        &[],
+        &["music"],
+    ));
+    home.entities.push(entity(
+        "media_player.bedroom_display_2",
+        "Bedroom Display",
+        "media_player",
+        Some("music_assistant"),
+        None,
+        &[],
+        &[],
+    ));
+    home
+}
+
+#[test]
+fn play_in_the_bedroom_targets_the_music_assistant_display() {
+    let home = bedroom_with_satellite_and_display();
+    let mut session = Session::new();
+    for sentence in ["play katelyn tarver in the bedroom", "play the artist katelyn tarver in the bedroom"] {
+        let result = parse(sentence, &home, &mut session, &[], &settings("en"));
+        assert_eq!(result.intents.len(), 1, "{sentence}: {result:?}");
+        let intent = &result.intents[0];
+        assert_eq!(intent.name, "MassPlayMedia", "{sentence}: {intent:?}");
+        assert_eq!(slot(intent, "entity_id"), Some("media_player.bedroom_display_2"), "{sentence}");
+        assert_eq!(slot(intent, "media_id"), Some("katelyn tarver"), "{sentence}: {intent:?}");
+    }
+}
+
+#[test]
+fn play_in_the_bedroom_prefers_music_assistant_when_both_share_the_area() {
+    let mut home = bedroom_with_satellite_and_display();
+    let display = home.entities.iter_mut().find(|entity| entity.entity_id == "media_player.bedroom_display_2").expect("display");
+    display.area = Some("schlafzimmer".into());
+    let mut session = Session::new();
+    let result = parse("play katelyn tarver in the bedroom", &home, &mut session, &[], &settings("en"));
+    assert_eq!(result.intents.len(), 1, "{result:?}");
+    assert_eq!(slot(&result.intents[0], "entity_id"), Some("media_player.bedroom_display_2"));
 }

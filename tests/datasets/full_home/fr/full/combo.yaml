@@ -205,8 +205,8 @@
     entity_id: switch.dryer
     state: 'on'
   sentences:
-  - allume buanderie lave et buanderie sechelinge
-  - buanderie lave et buanderie sechelinge allume
+  - allume buanderie lavelinge et buanderie sechelinge
+  - buanderie lavelinge et buanderie sechelinge allume
 - name: off_living_kitchen
   conditions:
   - type: action

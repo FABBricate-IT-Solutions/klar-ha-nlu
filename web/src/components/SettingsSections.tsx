@@ -1,11 +1,22 @@
+import { useState } from "react";
 import { CustomVoiceInterview } from "./CustomVoiceInterview";
 import { PersonalityPrompt } from "./PersonalityPrompt";
+import { AssistLanguageChecks } from "./AssistLanguageChecks";
 import { languageOptions, SearchSelect, withCurrent } from "./SearchSelect";
 import { SettingsToggle } from "./SettingsToggle";
 import type { LanguagePack } from "../api";
-import { dictionaries, type Messages } from "../i18n";
+import { fill, localeCodes, plural, type Messages } from "../i18n";
 import { isPersonality, PERSONALITIES, personalityLabel } from "../personality";
-import { REFINE_BANDS, effectiveRefineBands, type BundleList, type Locale, type RefineBand, type Settings, type Theme } from "../types";
+import {
+  REFINE_BANDS,
+  effectiveRefineBands,
+  type BundleList,
+  type LanguageTier,
+  type Locale,
+  type RefineBand,
+  type Settings,
+  type Theme,
+} from "../types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -145,6 +156,13 @@ export function SettingsVoiceSection({
             checked={Boolean(settings.quiet_ack)}
             onCheckedChange={(checked) => onSettings({ ...settings, quiet_ack: checked })}
           />
+          <SettingsToggle
+            id="klar-satellite-followup"
+            label={t.satelliteFollowup}
+            description={t.satelliteFollowupHint}
+            checked={Boolean(settings.satellite_followup)}
+            onCheckedChange={(checked) => onSettings({ ...settings, satellite_followup: checked })}
+          />
           <Field>
             <FieldLabel>{t.unitSystem}</FieldLabel>
             <ToggleGroup
@@ -168,6 +186,35 @@ export function SettingsVoiceSection({
   );
 }
 
+function tierLabel(t: Messages, tier: string): string {
+  switch (tier) {
+    case "reference":
+      return t.languageTierReference;
+    case "beta":
+      return t.languageTierBeta;
+    case "experimental":
+      return t.languageTierExperimental;
+    default:
+      return tier;
+  }
+}
+
+type PackRow = { code: string; native_name: string; tier?: LanguageTier };
+
+/** Locales the draft settings may pick: stable always, experimental with the switch, and whatever is already in use. */
+function selectablePacks(packs: PackRow[], settings: Settings): PackRow[] {
+  const inUse = new Set(
+    [...settings.languages, settings.default_language]
+      .map((code) => code.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  return packs.filter((pack) => {
+    if (pack.tier !== "experimental") return true;
+    if (settings.experimental_languages) return true;
+    return inUse.has(pack.code.toLowerCase());
+  });
+}
+
 export function SettingsLanguagesSection({
   t,
   locale,
@@ -183,14 +230,18 @@ export function SettingsLanguagesSection({
   onSettings: (s: Settings) => void;
   packs: LanguagePack[];
 }) {
-  const chromeCodes = new Set(Object.keys(dictionaries));
+  const chromeCodes = new Set(localeCodes);
   const localePacks = packs.length
     ? packs.filter((pack) => chromeCodes.has(pack.code))
     : [...chromeCodes].map((code) => ({ code, native_name: code }));
-  const localeOptions = languageOptions(localePacks, locale);
-  const assistOptions = languageOptions(packs.length ? packs : localePacks, locale);
+  const labelTier = (tier: string) => tierLabel(t, tier);
+  const localeOptions = languageOptions(localePacks, locale, labelTier);
+  const offered = selectablePacks(packs.length ? packs : localePacks, settings);
+  const assistOptions = languageOptions(offered, locale, labelTier);
+  const defaultOptions = languageOptions(offered, locale, labelTier);
   const allAssist = settings.languages.length === 0;
   const pinned = settings.languages[0] || locale;
+  const defaultPack = settings.default_language || "";
   return (
     <div className="grid min-w-0 gap-4">
       <Card>
@@ -200,6 +251,16 @@ export function SettingsLanguagesSection({
         </CardHeader>
         <CardContent>
           <FieldGroup>
+            <SettingsToggle
+              id="klar-experimental-languages"
+              label={t.experimentalLanguages}
+              description={t.experimentalLanguagesHint}
+              checked={settings.experimental_languages}
+              onCheckedChange={(checked) => onSettings({
+                ...settings,
+                experimental_languages: checked,
+              })}
+            />
             <SettingsToggle
               id="klar-all-assist-languages"
               label={t.allAssistLanguages}
@@ -211,17 +272,26 @@ export function SettingsLanguagesSection({
               })}
             />
             {allAssist ? null : (
-              <Field>
-                <FieldLabel>{t.pinLanguage}</FieldLabel>
-                <SearchSelect
-                  value={pinned}
-                  options={withCurrent(assistOptions, pinned)}
-                  onChange={(value) => onSettings({ ...settings, languages: value ? [value] : [] })}
-                  allowEmpty={false}
-                  placeholder={t.languageSearch}
-                />
-              </Field>
+              <AssistLanguageChecks
+                label={t.pinLanguage}
+                hint={t.assistLanguagesHint}
+                options={assistOptions}
+                selected={settings.languages}
+                onChange={(languages) => onSettings({ ...settings, languages })}
+              />
             )}
+            <Field>
+              <FieldLabel>{t.defaultLanguage}</FieldLabel>
+              <FieldDescription>{t.defaultLanguageHint}</FieldDescription>
+              <SearchSelect
+                value={defaultPack}
+                options={withCurrent(defaultOptions, defaultPack)}
+                onChange={(value) => onSettings({ ...settings, default_language: value })}
+                allowEmpty
+                emptyLabel={t.defaultLanguageNone}
+                placeholder={t.languageSearch}
+              />
+            </Field>
           </FieldGroup>
         </CardContent>
       </Card>
@@ -247,26 +317,92 @@ export function SettingsLanguagesSection({
   );
 }
 
-export function SettingsEngineSection({
+function hostOk(host: string): boolean {
+  if (!host || host.includes("@")) return false;
+  if (host.startsWith("[")) return host.includes("]");
+  const name = host.split(":")[0] ?? "";
+  return name.toLowerCase() === "localhost" || name.includes(".");
+}
+
+function parseFeeds(text: string): { pack: string; url: string }[] | null {
+  const feeds: { pack: string; url: string }[] = [];
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq < 2) return null;
+    const pack = trimmed.slice(0, eq).trim();
+    const url = trimmed.slice(eq + 1).trim();
+    if (!/^[A-Za-z][A-Za-z0-9-]{1,15}$/.test(pack)) return null;
+    const host = url.split("://")[1]?.split(/[/?#]/)[0] ?? "";
+    if (!/^https?:\/\//.test(url) || !hostOk(host) || host.includes("@") || /\s/.test(url) || url.length > 200) return null;
+    feeds.push({ pack, url });
+    if (feeds.length > 8) return null;
+  }
+  return feeds;
+}
+
+function NewsFeedsField({
   t,
   settings,
   onSettings,
+}: {
+  t: Messages;
+  settings: Settings;
+  onSettings: (next: Settings) => void;
+}) {
+  const saved = (settings.news_feeds || []).map((feed) => `${feed.pack}=${feed.url}`).join("\n");
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? saved;
+  const parsed = parseFeeds(text);
+  const invalid = draft !== null && text.trim() !== "" && parsed === null;
+  return (
+    <Field>
+      <FieldLabel htmlFor="klar-news-feeds">{t.newsFeeds}</FieldLabel>
+      <Textarea
+        id="klar-news-feeds"
+        value={text}
+        placeholder="de=https://example.com/feed.xml"
+        aria-invalid={invalid || undefined}
+        onChange={(ev) => {
+          const next = ev.target.value;
+          setDraft(next);
+          const feeds = parseFeeds(next);
+          if (feeds) onSettings({ ...settings, news_feeds: feeds });
+        }}
+        onBlur={() => {
+          if (parsed) setDraft(null);
+        }}
+      />
+      <FieldDescription>{invalid ? t.newsFeedsInvalid : t.newsFeedsHint}</FieldDescription>
+    </Field>
+  );
+}
+
+export function SettingsEngineSection({
+  t,
+  settings,
+  loaded,
+  onSettings,
   token,
   onToken,
+  onApplyToken,
   theme,
   onTheme,
 }: {
   t: Messages;
   settings: Settings;
+  loaded: boolean;
   onSettings: (s: Settings) => void;
   token: string;
   onToken: (value: string) => void;
+  onApplyToken: () => void;
   theme: Theme;
   onTheme: (theme: Theme) => void;
 }) {
   return (
     <div className="grid min-w-0 gap-4">
-      <Card>
+      {loaded ? <Card>
         <CardHeader>
           <CardTitle>{t.missTitle}</CardTitle>
           <CardDescription>{t.missHint}</CardDescription>
@@ -320,6 +456,7 @@ export function SettingsEngineSection({
               checked={Boolean(settings.calendar_llm)}
               onCheckedChange={(checked) => onSettings({ ...settings, calendar_llm: checked })}
             />
+            <NewsFeedsField t={t} settings={settings} onSettings={onSettings} />
             <SettingsToggle
               id="klar-allow-llm-tools"
               label={t.allowLlmTools}
@@ -329,7 +466,7 @@ export function SettingsEngineSection({
             />
           </FieldGroup>
         </CardContent>
-      </Card>
+      </Card> : null}
       <Card>
         <CardHeader>
           <CardTitle>{t.operatorChrome}</CardTitle>
@@ -355,7 +492,10 @@ export function SettingsEngineSection({
             </Field>
             <Field>
               <FieldLabel htmlFor="klar-token">{t.token}</FieldLabel>
-              <Input id="klar-token" type="password" value={token} onChange={(ev) => onToken(ev.target.value)} />
+              <div className="flex gap-2">
+                <Input id="klar-token" type="password" value={token} onChange={(ev) => onToken(ev.target.value)} />
+                <Button type="button" variant="outline" disabled={!token.trim()} onClick={onApplyToken}>{t.apply}</Button>
+              </div>
               <FieldDescription>{t.tokenHint}</FieldDescription>
             </Field>
           </FieldGroup>
@@ -406,7 +546,13 @@ export function SettingsJournalSection({
           />
           <Field>
             <FieldLabel>{t.journal}</FieldLabel>
-            <FieldDescription>{bundle ? `${bundle.count} ${t.recordings}` : "..."}</FieldDescription>
+            <FieldDescription>
+              {bundle
+                ? fill(plural(bundle.count, { one: t.recordingsOne, other: t.recordingsOther }), {
+                  count: String(bundle.count),
+                })
+                : "..."}
+            </FieldDescription>
           </Field>
         </FieldGroup>
       </CardContent>

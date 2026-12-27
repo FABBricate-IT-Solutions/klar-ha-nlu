@@ -117,7 +117,7 @@ CALENDAR: dict[str, dict] = {
         ["a", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
         ["reprends", "continue"],
         "quels sont mes rendez-vous",
-        "ajoute dentiste demain a 15 calendrier",
+        "ajoute dentiste au calendrier demain à 15 heures",
         _sp("Je n'ai pas compris.", "{items}", "Aucun rendez-vous.", "Pas de calendrier.", "{summary} {when}.", "Quel titre ?", "Quand ?", "Calendrier en lecture seule.", "Pas de lecteur musique."),
     ),
     "nl": _row(

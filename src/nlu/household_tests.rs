@@ -19,8 +19,12 @@ fn inverts_on_off_and_skips_queries() {
     assert_eq!(invert_intent(&Intent::new("HassOpenCover").with("entity_id", "cover.a")).unwrap().name, "HassCloseCover");
     assert_eq!(invert_intent(&Intent::new("HassLock").with("entity_id", "lock.a")).unwrap().name, "HassUnlock");
     assert!(invert_intent(&Intent::new("HassGetState").with("entity_id", "lock.a")).is_none());
-    assert!(invert_intent(&Intent::new("HassLightSet").with("entity_id", "light.a")).is_none());
-    assert!(invert_intent(&Intent::new("HassSetPosition").with("entity_id", "cover.a")).is_none());
+    assert!(invert_intent(&Intent::new("HassLightSet").with("entity_id", "light.a").with("brightness", "30")).is_none());
+    assert!(invert_intent(&Intent::new("HassSetPosition").with("entity_id", "cover.a").with("position", "40")).is_none());
+    let restored =
+        invert_intent(&Intent::new("HassLightSet").with("entity_id", "light.a").with("brightness", "30").with("prior_brightness", "80"))
+            .unwrap();
+    assert_eq!(restored.slot("brightness"), Some("80"));
 }
 
 #[test]
@@ -56,12 +60,14 @@ fn explain_uses_last_heard() {
         reason: None,
         area: Some("kueche".into()),
         names: vec!["HassTurnOn".into()],
+        trigger_word: Some("an".into()),
     });
     let custom = Vec::new();
     let context = ctx("was hast du gehört", &home, &session, &custom);
     let draft = route(&context, &["was".into(), "hast".into(), "du".into(), "gehoert".into()]).expect("explain");
     assert!(draft.speech.contains("Licht an"));
     assert!(draft.speech.contains("kueche"));
+    assert!(draft.speech.contains("an"));
 }
 
 #[test]
@@ -172,10 +178,15 @@ fn clock_does_not_steal_timer() {
 }
 
 #[test]
-fn clock_formats_in_process() {
-    let spoken = spoken_clock(&FALLBACK);
-    assert!(spoken.contains(':') || spoken.is_empty());
-    assert!(!spoken.contains("date"));
+fn clock_formats_in_home_assistant_zone() {
+    let home = default_home();
+    let session = Session::new();
+    let custom = Vec::new();
+    let settings = Box::leak(Box::new(Settings { time_zone: "America/New_York".into(), ..Settings::pinned("en") }));
+    let catalog = catalog_for(&["en".into()]);
+    let context = ParseContext::new("what time is it", &home, &session, &custom, settings, catalog);
+    let spoken = spoken_clock(&context);
+    assert!(spoken.starts_with("It is "), "{spoken}");
     assert_eq!(spoken.matches(':').count(), 1, "{spoken}");
     assert!(!spoken.contains("sekunde"));
 }
@@ -270,4 +281,20 @@ fn outdoor_temperature_binds_weather_not_climate() {
     assert_eq!(intent.name, "HassGetState");
     assert_eq!(intent.slot("entity_id"), Some("weather.home"));
     assert_eq!(intent.slot("domain"), Some("weather"));
+}
+
+#[test]
+fn french_clock_and_weather_phrases() {
+    let home = default_home();
+    let session = Session::new();
+    let custom = Vec::new();
+    let settings = Box::leak(Box::new(Settings::pinned("fr")));
+    let catalog = catalog_for(&["fr".into()]);
+    for text in ["Quelle heure est-il ?", "il est quelle heure", "tu as l'heure", "quel temps fait-il"] {
+        let context = ParseContext::new(text, &home, &session, &custom, settings, catalog.clone());
+        assert!(route(&context, &crate::parse::normalize::tokenize(text)).is_some(), "{text}");
+    }
+    let text = "quel minuteur";
+    let context = ParseContext::new(text, &home, &session, &custom, settings, catalog.clone());
+    assert!(route(&context, &crate::parse::normalize::tokenize(text)).is_none(), "{text}");
 }

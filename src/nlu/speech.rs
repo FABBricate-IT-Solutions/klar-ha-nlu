@@ -7,7 +7,7 @@ pub(super) fn apply_rule_speech(draft: &mut Draft, context: &ParseContext<'_>, r
     let Some(rule) = rule else {
         return;
     };
-    let language = context.catalog.langs.first().map(|lang| lang.code()).unwrap_or("en");
+    let language = crate::lang::speech_lang().code();
     let Some(template) = pick_speech(
         context.speech_bank,
         &rule.id,
@@ -25,15 +25,7 @@ pub(super) fn apply_rule_speech(draft: &mut Draft, context: &ParseContext<'_>, r
     }
 }
 
-pub(super) fn confirmation_prompt(context: &ParseContext<'_>) -> String {
-    context.catalog.speech().confirm.to_string()
-}
-
 pub(super) fn mark_competing(mut draft: Draft, competing: bool) -> Draft {
     draft.competing = competing;
     draft
-}
-
-pub(super) fn affirmative(tokens: &[String], catalog: &crate::lang::Catalog) -> bool {
-    !tokens.is_empty() && tokens.iter().all(|token| catalog.is_affirm(token))
 }

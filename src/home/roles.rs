@@ -2,7 +2,7 @@ use crate::home::classify::is_tv_switch;
 use crate::home::expose::assist_visible;
 use crate::home::policy::is_infra;
 use crate::lang::{catalog, Catalog};
-use crate::parse::normalize::compact;
+use crate::parse::normalize::{compact, fold_label};
 use crate::types::{EntityRec, HomeGraph};
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -40,6 +40,17 @@ pub fn wanted_climate_kind(tokens: &[String], cat: &Catalog) -> Option<ClimateKi
         (false, true) => Some(ClimateKind::Heat),
         _ => None,
     }
+}
+
+/// Hot-water controllers are climate entities too, but "set the heating to 20" never means them.
+const HOT_WATER: &[&str] = &["water", "wasser"];
+
+pub fn is_hot_water(entity: &EntityRec) -> bool {
+    entity.domain == "climate" && HOT_WATER.iter().any(|word| climate_blob(entity).contains(word))
+}
+
+pub fn hot_water_asked(tokens: &[String]) -> bool {
+    tokens.iter().any(|token| HOT_WATER.iter().any(|word| compact(token).contains(word)))
 }
 
 pub fn climate_kind(entity: &EntityRec, cat: &Catalog) -> Option<ClimateKind> {
@@ -102,7 +113,16 @@ pub fn looks_like_tv(entity: &EntityRec) -> bool {
         return false;
     }
     let folded = compact(&format!("{} {} {}", entity.entity_id, entity.name, entity.aliases.join(" ")));
-    folded.contains("tv") || folded.contains("fernseher") || folded.contains("television")
+    folded.contains("tv") || folded.contains("fernseher") || folded.contains("television") || named_like_tv(entity)
+}
+
+/// The name says "television" in a bound language ("Télé salon"). Whole words only, so a
+/// "Telefon" is no TV.
+fn named_like_tv(entity: &EntityRec) -> bool {
+    let cat = catalog();
+    std::iter::once(&entity.name)
+        .chain(&entity.aliases)
+        .any(|label| fold_label(label).split([' ', '_', '-']).any(|word| cat.tv_words().contains(word)))
 }
 
 pub fn is_music_player(entity: &EntityRec) -> bool {
@@ -198,11 +218,11 @@ mod tests {
     #[test]
     fn allowlist_maps_known_tags() {
         let cat = crate::lang::catalog();
-        assert_eq!(role_of_tag("Licht", cat), Some("light"));
-        assert_eq!(role_of_tag("lüfter", cat), Some("fan"));
-        assert_eq!(role_of_tag("Heizung", cat), Some("climate"));
-        assert_eq!(role_of_tag("Klima", cat), Some("climate"));
-        assert_eq!(role_of_tag("TV", cat), Some("media_player"));
+        assert_eq!(role_of_tag("Licht", &cat), Some("light"));
+        assert_eq!(role_of_tag("lüfter", &cat), Some("fan"));
+        assert_eq!(role_of_tag("Heizung", &cat), Some("climate"));
+        assert_eq!(role_of_tag("Klima", &cat), Some("climate"));
+        assert_eq!(role_of_tag("TV", &cat), Some("media_player"));
         let ac = EntityRec {
             entity_id: "climate.schlafzimmer_ac".into(),
             name: "Schlafzimmer AC".into(),
@@ -221,13 +241,13 @@ mod tests {
             aliases: vec!["Heizung Schlafzimmer".into()],
             tags: vec!["Klima".into()],
         };
-        assert_eq!(climate_kind(&ac, cat), Some(ClimateKind::Cool));
-        assert_eq!(climate_kind(&heat, cat), Some(ClimateKind::Heat));
-        assert_eq!(wanted_climate_kind(&["klimaanlage".into(), "20".into()], cat), Some(ClimateKind::Cool));
-        assert_eq!(wanted_climate_kind(&["ac".into(), "20".into()], cat), Some(ClimateKind::Cool));
-        assert_eq!(wanted_climate_kind(&["heizung".into(), "20".into()], cat), Some(ClimateKind::Heat));
-        assert_eq!(role_of_tag("wichtig", cat), None);
-        assert_eq!(role_of_tag("og", cat), None);
+        assert_eq!(climate_kind(&ac, &cat), Some(ClimateKind::Cool));
+        assert_eq!(climate_kind(&heat, &cat), Some(ClimateKind::Heat));
+        assert_eq!(wanted_climate_kind(&["klimaanlage".into(), "20".into()], &cat), Some(ClimateKind::Cool));
+        assert_eq!(wanted_climate_kind(&["ac".into(), "20".into()], &cat), Some(ClimateKind::Cool));
+        assert_eq!(wanted_climate_kind(&["heizung".into(), "20".into()], &cat), Some(ClimateKind::Heat));
+        assert_eq!(role_of_tag("wichtig", &cat), None);
+        assert_eq!(role_of_tag("og", &cat), None);
     }
 
     #[test]
@@ -246,7 +266,7 @@ mod tests {
                 tags,
             },
             "light",
-            crate::lang::catalog()
+            &crate::lang::catalog()
         ));
     }
 }

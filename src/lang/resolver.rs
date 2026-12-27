@@ -70,9 +70,14 @@ pub fn overlay_for(tag: &str) -> Option<ExternalPack> {
         return None;
     };
     let chain: Vec<String> = locale.fallback_chain().into_iter().map(|item| item.tag).collect();
-    installed_packs()
+    let runtime = installed_packs()
         .into_iter()
-        .find(|pack| pack.locales().ok().into_iter().flatten().any(|item| chain.iter().any(|step| step == &item.tag || step == &pack.id)))
+        .find(|pack| pack.locales().ok().into_iter().flatten().any(|item| chain.iter().any(|step| step == &item.tag || step == &pack.id)));
+    if runtime.is_some() {
+        return runtime;
+    }
+    // Package 6.9: phrase corrections in packs/assist/{code}.yaml (one file).
+    super::assist_data::overlay_for(tag)
 }
 
 pub fn apply_overlay(catalog: &mut Catalog, pack: &ExternalPack) -> Result<(), String> {
@@ -92,7 +97,15 @@ pub fn apply_overlay(catalog: &mut Catalog, pack: &ExternalPack) -> Result<(), S
         catalog.colors.insert(leak(token), leak(color));
     }
     for (token, number) in &pack.maps.numbers {
-        catalog.numbers.insert(leak(token), *number);
+        let word = leak(token);
+        catalog.numbers.insert(word, *number);
+        let replace = catalog.numbers_by_value.get(number).is_none_or(|prev| prev.contains(' ') && !word.contains(' '));
+        if replace {
+            catalog.numbers_by_value.insert(*number, word);
+        }
+        if word.chars().count() >= 6 && !word.contains(' ') && !catalog.typo_surfaces.contains(&word) {
+            catalog.typo_surfaces.push(word);
+        }
     }
     for (path, words) in &pack.sets {
         let Some(key) = set_field(path) else {

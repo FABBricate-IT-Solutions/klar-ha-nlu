@@ -110,7 +110,7 @@ savePhrase	存为短语	存成語句	存成語句	フレーズとして保存	�
 ignoreTarget	忽略此目标	略過此目標	略過呢個目標	この対象を無視	이 대상 무시	ละเว้นเป้าหมายนี้	Bỏ mục tiêu này	Abaikan sasaran ini	Abai sasaran ini	Энэ зорилтыг үл тоомсорлох
 teachSaved	已保存。	已儲存。	儲存咗。	保存しました。	저장했습니다.	บันทึกแล้ว	Đã lưu.	Tersimpan.	Disimpan.	Хадгаллаа.
 journal	对话日志	對話日誌	對話日誌	会話日誌	대화 일지	บันทึกสนทนา	Nhật ký hội thoại	Jurnal percakapan	Jurnal perbualan	Ярианы тэмдэглэл
-journalHint	最近 200 轮、24 小时、已脱敏。原文仅随捆绑提供。	最近 200 輪、24 小時、已遮罩。原文只隨套件提供。	最近 200 輪、24 小時、已遮罩。原文只跟套件。	直近 200 往復、24 時間、伏せ字。原文はバンドル時のみ。	최근 200회, 24시간, 가림. 원문은 번들과만.	200 รอบล่าสุด 24 ชั่วโมง ปิดบัง ข้อความดิบเฉพาะตอนเปิดชุด	200 lượt gần nhất, 24 giờ, đã che. Văn thô chỉ kèm gói.	200 giliran terakhir, 24 jam, disamarkan. Teks mentah hanya bersama bundel.	200 giliran terakhir, 24 jam, disunting. Teks mentah hanya bersama bundel.	Сүүлийн 200 ээлж, 24 цаг, нууцласан. Түүхий текст зөвхөн багцтай.
+journalHint	最近 200 轮、24 小时、已脱敏。听到的句子保留在日志中。原文仅随捆绑提供。	最近 200 輪、24 小時、已遮罩。聽到的句子保留在日誌中。原文只隨套件提供。	最近 200 輪、24 小時、已遮罩。聽到的句子保留在日誌中。原文只跟套件。	直近 200 往復、24 時間、伏せ字。聞こえた文は日誌に残ります。原文はバンドル時のみ。	최근 200회, 24시간, 가림. 들은 문장은 일지에 남습니다. 원문은 번들과만.	200 รอบล่าสุด 24 ชั่วโมง ปิดบัง เก็บประโยคที่ได้ยินไว้ในบันทึก ข้อความดิบเฉพาะตอนเปิดชุด	200 lượt gần nhất, 24 giờ, đã che. Câu đã nghe được giữ trong nhật ký. Văn thô chỉ kèm gói.	200 giliran terakhir, 24 jam, disamarkan. Kalimat yang terdengar tetap di jurnal. Teks mentah hanya bersama bundel.	200 giliran terakhir, 24 jam, disunting. Ayat yang didengar kekal dalam jurnal. Teks mentah hanya bersama bundel.	Сүүлийн 200 ээлж, 24 цаг, нууцласан. Сонссон өгүүлбэр тэмдэглэлд үлдэнэ. Түүхий текст зөвхөн багцтай.
 decisionMix	判定	判定	判定	判定	결정	การตัดสิน	Quyết định	Keputusan	Keputusan	Шийдвэр
 mixCaption	来源：对话日志，每日轮次	來源：對話日誌，每日輪次	來源：對話日誌，每日輪次	出典：会話日誌、1日あたりの往復	출처: 대화 일지, 하루당 횟수	แหล่ง: บันทึกสนทนา รอบต่อวัน	Nguồn: nhật ký hội thoại, lượt mỗi ngày	Sumber: jurnal percakapan, giliran per hari	Sumber: jurnal perbualan, giliran sehari	Эх: ярианы тэмдэглэл, ээлж өдөрт
 coverageCaption	来源：住宅图谱，设备占比	來源：住家圖譜，裝置占比	來源：屋企圖譜，裝置占比	出典：家のグラフ、機器の割合	출처: 집 그래프, 기기 비율	แหล่ง: กราฟบ้าน สัดส่วนอุปกรณ์	Nguồn: đồ thị nhà, phần thiết bị	Sumber: graf rumah, bagian perangkat	Sumber: graf rumah, bahagian peranti	Эх: гэрийн график, төхөөрөмжийн хувь
@@ -130,6 +130,11 @@ compiledRisk	已编译风险	已編譯風險	已編譯風險	コンパイル済�
 finalBand	档位	級距	級距	帯	대역	แถบ	Dải	Pita	Pita	Бүс
 triggerFirst	HA 句子触发器优先，然后 Klar，然后已注册意图。	HA 句子觸發器優先，然後 Klar，然後已註冊意圖。	HA 句子觸發器先，然後 Klar，然後已註冊意圖。	HA の文トリガーが先、次に Klar、その後登録済み意図。	HA 문장 트리거가 먼저, 그다음 Klar, 그다음 등록된 의도.	ทริกเกอร์ประโยค HA ก่อน แล้ว Klar แล้วเจตนาที่ลงทะเบียน	Bộ kích câu HA trước, rồi Klar, rồi ý định đã đăng.	Pemicu kalimat HA dulu, lalu Klar, lalu niat terdaftar.	Pencetus ayat HA dulu, lalu Klar, lalu niat berdaftar.	HA өгүүлбэрийн триггер эхлээд, дараа Klar, дараа бүртгэлтэй зорилго.
 discarded	已丢弃	已捨棄	丟咗	破棄	폐기됨	ทิ้งแล้ว	Đã bỏ	Dibuang	Dibuang	Хаясан
+decisionTrace	决策追踪	決策追蹤	決策追蹤	決定トレース	결정 추적	ร่องรอยการตัดสินใจ	Dấu vết quyết định	Jejak keputusan	Jejak keputusan	Шийдлийн мөр
+triggerWord	触发词	觸發詞	觸發詞	トリガー語	트리거 단어	คำกระตุ้น	Từ kích hoạt	Kata pencetus	Kata pencetus	Өдөөгч үг
+consumedSpans	已消耗跨度	已消耗跨度	已消耗跨度	消費されたスパン	소비된 스팬	ช่วงที่ใช้แล้ว	Khoảng đã dùng	Span terpakai	Span terpakai	Зарцуулсан зай
+remainingTokens	剩余标记	剩餘標記	剩餘標記	残りのトークン	남은 토큰	โทเค็นที่เหลือ	Token còn lại	Token tersisa	Token tersisa	Үлдсэн токен
+discardedClause	已丢弃子句	已捨棄子句	丟棄嘅子句	破棄された節	폐기된 절	ประโยคที่ทิ้ง	Mệnh đề đã bỏ	Klausa dibuang	Klausa dibuang	Хаясан заалт
 stageTokens	词元	詞元	詞元	トークン	토큰	โทเคน	Mã từ	Leksem	Leksem	Токен
 stageBind	绑定	綁定	綁定	結び付け	연결	ผูก	Gắn	Ikat	Ikat	Холбох
 stageRank	排序	排序	排序	順位	순위	จัดอันดับ	Xếp	Peringkat	Kedudukan	Эрэмбэ
