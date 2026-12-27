@@ -705,6 +705,27 @@ fn weather_forecast_keeps_fahrenheit_reading() {
 }
 
 #[test]
+fn unlabeled_imperial_climate_keeps_fahrenheit_reading() {
+    let mut tub = snap(
+        "HassClimateGetTemperature",
+        vec![SpeechSlot { name: "entity_id".into(), value: "climate.hot_tub".into() }],
+        vec![entity(
+            "climate.hot_tub",
+            "Hot Tub",
+            "climate",
+            "heat",
+            BTreeMap::from([("current_temperature".into(), serde_json::json!(97.0))]),
+        )],
+    );
+    tub.language = "en".into();
+    tub.unit_system = UnitSystem::Imperial;
+    let spoken = render_snapshot(&tub).speech;
+    assert!(spoken.contains("97"), "{spoken}");
+    assert!(spoken.contains("Fahrenheit"), "{spoken}");
+    assert!(!spoken.contains("207"), "{spoken}");
+}
+
+#[test]
 fn weather_today_uses_forecast_day() {
     let mut today = snap(
         "HassGetState",

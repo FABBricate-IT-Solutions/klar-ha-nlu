@@ -150,8 +150,7 @@ fn area_facts(area: &str, entities: &[&SpeechEntity], speech: Speech, unit_syste
 }
 
 fn heading(room: &str, speech: Speech) -> String {
-    let folded = fold(room);
-    if speech.loc_der_rooms.iter().any(|key| folded.contains(key)) || folded.ends_with('e') {
+    if speech.feminine_article(room) {
         return cap_first(&speech.loc_in_der.replace("{room}", room));
     }
     let loc = speech.loc_in.replace("{room}", room);

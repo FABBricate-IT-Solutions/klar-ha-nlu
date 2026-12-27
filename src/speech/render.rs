@@ -127,7 +127,8 @@ fn climate_set(snap: &SpeechSnapshot, speech: Speech, where_: &str) -> String {
     let Some(raw) = slot(snap, "temperature") else {
         return speech.unknown.to_string();
     };
-    let ha = entity_temp_scale(snap.entities.iter().find(|entity| entity.domain == "climate" || entity.domain == "weather"));
+    let ha =
+        entity_temp_scale(snap.entities.iter().find(|entity| entity.domain == "climate" || entity.domain == "weather"), snap.unit_system);
     let temp = speak_temp(raw, ha, snap.unit_system);
     let unit = speech.unit_word(snap.unit_system);
     let noun = climate_noun(snap, speech);
