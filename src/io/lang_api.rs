@@ -164,7 +164,8 @@ async fn set_overlay(
     };
     let custom = match body.custom {
         Some(custom) => custom,
-        None => state.custom.lock().await.clone(),
+        // Disk is what GET serves; `state.custom` is updated only after that write.
+        None => load_overlay(&state.data_dir).custom,
     };
     persist_rules(&state, custom, language, body.label.unwrap_or_else(|| "save".into())).await
 }
@@ -187,7 +188,7 @@ async fn preview(
             }
             rows.clone()
         }
-        None => state.custom.lock().await.clone(),
+        None => load_overlay(&state.data_dir).custom,
     };
     if let Some(language) = &body.language_overlay {
         if !validate_language(language).is_empty() {
@@ -227,7 +228,7 @@ async fn rollback(
 }
 
 pub(crate) async fn persist_language_overlay(state: &AppState, language: LanguageOverlay, label: &str) -> Result<(), StatusCode> {
-    let custom = state.custom.lock().await.clone();
+    let custom = load_overlay(&state.data_dir).custom;
     persist_rules(state, custom, language, label.to_string()).await.map(|_| ())
 }
 

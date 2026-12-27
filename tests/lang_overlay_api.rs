@@ -42,6 +42,23 @@ async fn a_lexicon_save_without_custom_keeps_the_phrases() {
 }
 
 #[tokio::test]
+async fn a_lexicon_save_keeps_phrases_when_the_parser_copy_is_stale() {
+    let dir = TempDir::new("lexicon-keeps-stale-phrases");
+    let engine = Engine::start(dir.path());
+    assert_eq!(engine.post("/api/lang/overlay", json!({"custom": phrases(), "label": "phrases"})).await, StatusCode::OK);
+    engine.state.custom.lock().await.clear();
+
+    let status = engine.post("/api/lang/overlay", json!({"language": lexicon(), "label": "lexicon-add"})).await;
+
+    assert_eq!(status, StatusCode::OK);
+    let expected = vec!["feierabend im wintergarten".to_string(), "leselicht in der bibliothek".to_string()];
+    let (_, served) = engine.get("/api/lang/overlay").await;
+    assert_eq!(phrase_texts(&served), expected, "served phrases");
+    assert_eq!(phrase_texts(&read_json(&dir.file(OVERLAY_FILE))), expected, "phrases on disk");
+    assert_eq!(engine.state.custom.lock().await.len(), 2, "phrases the parser uses");
+}
+
+#[tokio::test]
 async fn an_explicit_empty_custom_list_clears_the_phrases() {
     let dir = TempDir::new("empty-custom-clears");
     let engine = Engine::start(dir.path());
