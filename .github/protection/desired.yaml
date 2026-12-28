@@ -70,14 +70,16 @@ rulesets:
           do_not_enforce_on_create: false
           use_shared_status_checks: true
 
-  # CalVer tags are YYYY.M.PATCH (and YYYY.M.PATCH-staging.*); they start with 20.
-  # Keep v* for any legacy version tags.
+  # CalVer tags are YYYY.M.PATCH (and v* legacy tags). Ephemeral staging RC tags
+  # (YYYY.M.PATCH-staging.*) are excluded so the Retention workflow can prune them.
   - name: Protect version tags
     target: tag
     enforcement: active
     include:
       - refs/tags/v*
       - refs/tags/20*
+    exclude:
+      - refs/tags/*-staging.*
     rules:
       - type: deletion
       - type: non_fast_forward

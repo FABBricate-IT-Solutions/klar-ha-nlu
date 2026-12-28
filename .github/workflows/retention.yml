@@ -22,29 +22,49 @@ jobs:
       contents: write
       packages: write
     steps:
-      - name: Delete old staging prereleases
+      - name: Delete old staging prereleases and orphan staging tags
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           KEEP: "20"
         run: |
           set -euo pipefail
           mapfile -t releases < <(
             gh api --paginate \
-              "/repos/${{ github.repository }}/releases" \
+              "/repos/${REPO}/releases" \
               --jq '.[] | select(.prerelease==true) | select(.tag_name | test("-staging\\.")) | [.created_at, .id, .tag_name] | @tsv' \
               | sort -r
           )
           total="${#releases[@]}"
           echo "staging prereleases: ${total} (keep ${KEEP})"
-          if (( total <= KEEP )); then
-            exit 0
+
+          declare -A keep_tags=()
+          for row in "${releases[@]:0:KEEP}"; do
+            tag="$(cut -f3 <<<"${row}")"
+            keep_tags["${tag}"]=1
+          done
+
+          if (( total > KEEP )); then
+            for row in "${releases[@]:KEEP}"; do
+              id="$(cut -f2 <<<"${row}")"
+              tag="$(cut -f3 <<<"${row}")"
+              echo "delete prerelease ${tag} (${id})"
+              gh api -X DELETE "/repos/${REPO}/releases/${id}"
+            done
           fi
-          for row in "${releases[@]:KEEP}"; do
-            id="$(cut -f2 <<<"$row")"
-            tag="$(cut -f3 <<<"$row")"
-            echo "delete prerelease ${tag} (${id})"
-            gh api -X DELETE "/repos/${{ github.repository }}/releases/${id}"
-            gh api -X DELETE "/repos/${{ github.repository }}/git/refs/tags/${tag}" || true
+
+          mapfile -t staging_tags < <(
+            gh api --paginate \
+              "/repos/${REPO}/git/refs/tags" \
+              --jq '.[].ref | sub("^refs/tags/"; "") | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+-staging\\.[0-9a-f]+$"))'
+          )
+          echo "staging tags found: ${#staging_tags[@]} (keeping ${#keep_tags[@]})"
+          for tag in "${staging_tags[@]}"; do
+            if [[ -n "${keep_tags[${tag}]+x}" ]]; then
+              continue
+            fi
+            echo "delete staging tag ${tag}"
+            gh api -X DELETE "/repos/${REPO}/git/refs/tags/${tag}"
           done
 
       - name: Delete untagged container package versions
