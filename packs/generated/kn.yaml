@@ -295,11 +295,12 @@ speech:
   light_noun: ಬೆಳಕು
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: ಡಿಗ್ರಿ
+  lux: '{n} ಲಕ್ಸ್'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: ಯಾರೋ ಇದ್ದಾರೆ
+  presence_no: ಖಾಲಿ
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -320,17 +321,41 @@ speech:
   empty_place: ಯಾವುದೇ ಸಾಧನವಿಲ್ಲ.
   states:
   - - 'on'
-    - चालू
+    - ಆನ್
   - - 'off'
-    - बंद
+    - ಆಫ್
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - ಪ್ಲೇ ಆಗುತ್ತಿದೆ
   - - paused
-    - रुका
+    - ವಿರಾಮ
+  - - docked
+    - ನಿಲ್ದಾಣದಲ್ಲಿ
+  - - cleaning
+    - ಸ್ವಚ್ಛಗೊಳಿಸುತ್ತಿದೆ
+  - - returning
+    - ಹಿಂತಿರುಗುತ್ತಿದೆ
+  - - idle
+    - ಸಿದ್ಧ
+  - - heat
+    - ಬೆಚ್ಚಗೆ
+  - - cool
+    - ತಂಪು
+  - - auto
+    - ಸ್ವಯಂ
+  - - dry
+    - ಒಣಗಿಸುತ್ತಿದೆ
+  - - fan_only
+    - ಫ್ಯಾನ್ ಮಾತ್ರ
+  - - error
+    - ದೋಷ
+  - - opening
+    - ತೆರೆಯುತ್ತಿದೆ
+  - - closing
+    - ಮುಚ್ಚುತ್ತಿದೆ
 numbers:
 - - sonne
   - 0

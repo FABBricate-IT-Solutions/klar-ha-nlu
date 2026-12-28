@@ -252,14 +252,15 @@ speech:
   entity_state: '{target} is {state}.'
   climate_at: '{target} is at {n} {unit}.'
   temp_reading: '{target} is {n} {unit}.'
-  light_noun: swiatlo
+  light_noun: światło
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: stopni
+  lux: '{n} luksów'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: zajęte
+  presence_no: pusto
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -280,9 +281,9 @@ speech:
   empty_place: Brak urządzeń.
   states:
   - - 'on'
-    - 'on'
+    - włączone
   - - 'off'
-    - 'off'
+    - wyłączone
   - - unavailable
     - unavailable
   - - unknown
@@ -296,15 +297,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - odtwarza
   - - paused
-    - paused
+    - wstrzymane
   - - idle
-    - idle
+    - gotowe
   - - heat
-    - heating
+    - grzeje
   - - cool
-    - cooling
+    - chłodzi
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -315,6 +316,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - w stacji
+  - - cleaning
+    - odkurza
+  - - returning
+    - wraca
+  - - auto
+    - auto
+  - - dry
+    - osusza
+  - - fan_only
+    - tylko wentylator
+  - - error
+    - błąd
+  - - opening
+    - otwiera
+  - - closing
+    - zamyka
 numbers:
 - - zero
   - 0

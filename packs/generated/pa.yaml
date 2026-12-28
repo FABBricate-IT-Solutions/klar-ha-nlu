@@ -291,11 +291,12 @@ speech:
   light_noun: ਰੋਸ਼ਨੀ
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: ਡਿਗਰੀ
+  lux: '{n} ਲਕਸ'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: ਕੋਈ ਹੈ
+  presence_no: ਖਾਲੀ
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -316,17 +317,41 @@ speech:
   empty_place: ਕੋਈ ਯੰਤਰ ਨਹੀਂ.
   states:
   - - 'on'
-    - चालू
+    - ਚਾਲੂ
   - - 'off'
-    - बंद
+    - ਬੰਦ
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - ਚੱਲ ਰਿਹਾ
   - - paused
-    - रुका
+    - ਰੋਕਿਆ
+  - - docked
+    - ਸਟੇਸ਼ਨ ਤੇ
+  - - cleaning
+    - ਸਾਫ਼ ਕਰ ਰਿਹਾ
+  - - returning
+    - ਵਾਪਸ ਆ ਰਿਹਾ
+  - - idle
+    - ਤਿਆਰ
+  - - heat
+    - ਗਰਮ
+  - - cool
+    - ਠੰਢਾ
+  - - auto
+    - ਆਟੋ
+  - - dry
+    - ਸੁਕਾਉਂਦਾ
+  - - fan_only
+    - ਸਿਰਫ਼ ਪੱਖਾ
+  - - error
+    - ਗਲਤੀ
+  - - opening
+    - ਖੁੱਲ੍ਹ ਰਿਹਾ
+  - - closing
+    - ਬੰਦ ਹੋ ਰਿਹਾ
 numbers:
 - - sifar
   - 0

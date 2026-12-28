@@ -63,7 +63,9 @@ pub(super) fn climate_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity], s
 }
 
 pub(super) fn area_temp_fact(entities: &[&SpeechEntity], unit_system: UnitSystem, speech: Speech) -> Option<String> {
-    for entity in entities {
+    // A room sensor reads the room; a thermostat often sits on the warm radiator.
+    let (thermostats, sensors): (Vec<&SpeechEntity>, Vec<&SpeechEntity>) = entities.iter().partition(|entity| entity.domain == "climate");
+    for entity in sensors.into_iter().chain(thermostats) {
         let Some((raw, ha)) = entity_temperature(entity, unit_system) else {
             continue;
         };

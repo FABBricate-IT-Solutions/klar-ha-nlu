@@ -287,11 +287,12 @@ speech:
   light_noun: પ્રકાશ
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: ડિગ્રી
+  lux: '{n} લક્સ'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: કોઈ છે
+  presence_no: ખાલી
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -312,17 +313,41 @@ speech:
   empty_place: કોઈ ઉપકરણ નથી.
   states:
   - - 'on'
-    - चालू
+    - ચાલુ
   - - 'off'
-    - बंद
+    - બંધ
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - ચાલે છે
   - - paused
-    - रुका
+    - થોભાવ્યું
+  - - docked
+    - સ્ટેશન પર
+  - - cleaning
+    - સાફ કરે છે
+  - - returning
+    - પાછું આવે છે
+  - - idle
+    - તૈયાર
+  - - heat
+    - ગરમ
+  - - cool
+    - ઠંડુ
+  - - auto
+    - આપોઆપ
+  - - dry
+    - સૂકવે
+  - - fan_only
+    - માત્ર પંખો
+  - - error
+    - ભૂલ
+  - - opening
+    - ખૂલે છે
+  - - closing
+    - બંધ થાય છે
 numbers:
 - - shunya
   - 0

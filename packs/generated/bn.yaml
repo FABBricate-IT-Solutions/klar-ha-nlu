@@ -285,11 +285,12 @@ speech:
   light_noun: আলো
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: ডিগ্রি
+  lux: '{n} লাক্স'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: কেউ আছে
+  presence_no: খালি
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -310,17 +311,41 @@ speech:
   empty_place: কোনো যন্ত্র নেই.
   states:
   - - 'on'
-    - चालू
+    - চালু
   - - 'off'
-    - बंद
+    - বন্ধ
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - বাজছে
   - - paused
-    - रुका
+    - বিরতি
+  - - docked
+    - স্টেশনে
+  - - cleaning
+    - পরিষ্কার করছে
+  - - returning
+    - ফিরছে
+  - - idle
+    - প্রস্তুত
+  - - heat
+    - গরম
+  - - cool
+    - ঠান্ডা
+  - - auto
+    - স্বয়ংক্রিয়
+  - - dry
+    - শুকনো
+  - - fan_only
+    - শুধু পাখা
+  - - error
+    - ত্রুটি
+  - - opening
+    - খুলছে
+  - - closing
+    - বন্ধ হচ্ছে
 numbers:
 - - shunno
   - 0

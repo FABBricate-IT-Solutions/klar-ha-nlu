@@ -170,10 +170,11 @@ speech:
   entity_state: '{target} ist {state}.'
   climate_at: '{target} auf {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
-  light_noun: liecht
+  light_noun: Liecht
   lights_on: '{n} Lichter an'
   lights_off: '{n} Lichter aus'
   unit_c: Grad
+  lux: '{n} Lux'
   unit_f: Fahrenheit
   reminder: 'Erinnerung: {task}.'
   presence_yes: jemand da
@@ -233,6 +234,24 @@ speech:
     - sonnig
   - - clear
     - klar
+  - - docked
+    - an der Station
+  - - cleaning
+    - saugt
+  - - returning
+    - fährt zur Station
+  - - auto
+    - automatisch
+  - - dry
+    - entfeuchtet
+  - - fan_only
+    - nur Lüfter
+  - - error
+    - Fehler
+  - - opening
+    - öffnet
+  - - closing
+    - schließt
 numbers:
 - - eis
   - 1

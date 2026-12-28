@@ -293,9 +293,10 @@ speech:
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
   unit_c: डिग्री
+  lux: '{n} लक्स'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
+  presence_yes: कोई है
   presence_no: खाली
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
@@ -328,6 +329,30 @@ speech:
     - चल रहा
   - - paused
     - रुका
+  - - docked
+    - स्टेशन पर
+  - - cleaning
+    - साफ कर रहा है
+  - - returning
+    - वापस आ रहा है
+  - - idle
+    - तैयार
+  - - heat
+    - गर्मी
+  - - cool
+    - ठंडक
+  - - auto
+    - स्वचालित
+  - - dry
+    - सूखा
+  - - fan_only
+    - केवल पंखा
+  - - error
+    - त्रुटि
+  - - opening
+    - खुल रहा
+  - - closing
+    - बंद हो रहा
 numbers:
 - - शून्य
   - 0

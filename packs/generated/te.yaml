@@ -292,11 +292,12 @@ speech:
   light_noun: వెలుగు
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: డిగ్రీలు
+  lux: '{n} లక్స్'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: ఎవరో ఉన్నారు
+  presence_no: ఖాళీ
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -317,17 +318,41 @@ speech:
   empty_place: పరికరాలు లేవు.
   states:
   - - 'on'
-    - चालू
+    - ఆన్
   - - 'off'
-    - बंद
+    - ఆఫ్
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - ప్లే అవుతోంది
   - - paused
-    - रुका
+    - పాజ్
+  - - docked
+    - స్టేషన్‌లో
+  - - cleaning
+    - శుభ్రం చేస్తోంది
+  - - returning
+    - తిరిగి వస్తోంది
+  - - idle
+    - సిద్ధం
+  - - heat
+    - వేడి
+  - - cool
+    - చల్లదనం
+  - - auto
+    - ఆటో
+  - - dry
+    - ఎండబెడుతోంది
+  - - fan_only
+    - ఫ్యాన్ మాత్రమే
+  - - error
+    - లోపం
+  - - opening
+    - తెరుస్తోంది
+  - - closing
+    - మూస్తోంది
 numbers:
 - - sunna
   - 0

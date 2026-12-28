@@ -288,9 +288,10 @@ speech:
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
   unit_c: डिग्री
+  lux: '{n} लक्स'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
+  presence_yes: कोही छ
   presence_no: खाली
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
@@ -312,17 +313,41 @@ speech:
   empty_place: कुनै उपकरण छैन.
   states:
   - - 'on'
-    - चालू
+    - अन
   - - 'off'
-    - बंद
+    - अफ
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - बज्दै
   - - paused
-    - रुका
+    - रोकियो
+  - - docked
+    - स्टेशनमा
+  - - cleaning
+    - सफा गर्दै
+  - - returning
+    - फर्किँदै
+  - - idle
+    - तयार
+  - - heat
+    - तातो
+  - - cool
+    - चिसो
+  - - auto
+    - स्वचालित
+  - - dry
+    - सुकाउँदै
+  - - fan_only
+    - पंखा मात्र
+  - - error
+    - त्रुटि
+  - - opening
+    - खुल्दै
+  - - closing
+    - बन्द हुँदै
 numbers:
 - - shunya
   - 0

@@ -241,11 +241,12 @@ speech:
   light_noun: lampu
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: derajat
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: ada orang
+  presence_no: kosong
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -266,9 +267,9 @@ speech:
   empty_place: Tidak ada perangkat.
   states:
   - - 'on'
-    - 'on'
+    - nyala
   - - 'off'
-    - 'off'
+    - mati
   - - unavailable
     - unavailable
   - - unknown
@@ -282,15 +283,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - memutar
   - - paused
-    - paused
+    - dijeda
   - - idle
-    - idle
+    - siap
   - - heat
-    - heating
+    - memanaskan
   - - cool
-    - cooling
+    - mendinginkan
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -301,6 +302,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - di stasiun
+  - - cleaning
+    - menyedot
+  - - returning
+    - kembali
+  - - auto
+    - otomatis
+  - - dry
+    - mengeringkan
+  - - fan_only
+    - hanya kipas
+  - - error
+    - error
+  - - opening
+    - membuka
+  - - closing
+    - menutup
 numbers:
 - - nol
   - 0

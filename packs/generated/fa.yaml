@@ -243,11 +243,12 @@ speech:
   light_noun: چراغ
   lights_on: '{n} أضواء تعمل'
   lights_off: '{n} أضواء مطفأة'
-  unit_c: درجة
+  unit_c: درجه
+  lux: '{n} لوکس'
   unit_f: فهرنهايت
   reminder: 'تذكير: {task}.'
-  presence_yes: مشغول
-  presence_no: فارغ
+  presence_yes: اشغال
+  presence_no: خالی
   list_none_found: لا توجد مستشعرات {kind}.
   list_none_state: لا {kind} {state}.
   list_state: 'هذه ال{kind} {state}: {names}.'
@@ -268,21 +269,45 @@ speech:
   empty_place: دستگاهی نیست.
   states:
   - - 'on'
-    - يعمل
+    - روشن
   - - 'off'
-    - مطفأ
+    - خاموش
   - - open
     - مفتوح
   - - closed
     - مغلق
   - - playing
-    - يشغل
+    - پخش
   - - paused
-    - متوقف
+    - مکث
   - - locked
     - مقفل
   - - unlocked
     - مفتوح
+  - - docked
+    - در پایگاه
+  - - cleaning
+    - جارو می‌کند
+  - - returning
+    - برمی‌گردد
+  - - idle
+    - آماده
+  - - heat
+    - گرمایش
+  - - cool
+    - سرمایش
+  - - auto
+    - خودکار
+  - - dry
+    - خشک‌کن
+  - - fan_only
+    - فقط فن
+  - - error
+    - خطا
+  - - opening
+    - باز می‌شود
+  - - closing
+    - بسته می‌شود
 numbers:
 - - صفر
   - 0

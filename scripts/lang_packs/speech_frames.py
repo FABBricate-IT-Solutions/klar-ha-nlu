@@ -11,6 +11,8 @@ from pathlib import Path
 from lang_packs.native_apply import is_script_pack
 
 _EMPTY = json.loads((Path(__file__).with_name("empty_place.json")).read_text(encoding="utf-8"))
+# Words of the room status, one row per locale: on/off, light, presence, units, device states.
+_STATUS = json.loads((Path(__file__).with_name("status_words.json")).read_text(encoding="utf-8"))
 
 # HA state → spoken. Locales may overlay; missing keys fall through to the raw HA token.
 _STATES = {
@@ -31,8 +33,8 @@ _STATES = {
         ("sunny", "sonnig"), ("clear", "klar"),
     ],
     "fr": [
-        ("on", "allumée"), ("off", "éteinte"), ("open", "ouvert"), ("closed", "ferme"),
-        ("locked", "verrouille"), ("unlocked", "deverrouille"),
+        ("on", "allumée"), ("off", "éteinte"), ("open", "ouvert"), ("closed", "fermé"),
+        ("locked", "verrouillé"), ("unlocked", "déverrouillé"),
         ("playing", "en lecture"), ("paused", "en pause"), ("idle", "inactif"),
         ("heat", "chauffe"), ("cool", "refroidit"),
     ],
@@ -367,12 +369,13 @@ def _base(code: str) -> str:
 
 
 def _states_for(code: str) -> list[tuple[str, str]]:
-    if code in _STATES:
-        return list(_STATES[code])
-    base = _base(code)
-    if base in _STATES:
-        return list(_STATES[base])
-    return list(_STATES["en"])
+    """Own table first, then the locale's status words, then the base table."""
+    row = _STATUS.get(code) or {}
+    words = {"on": row.get("on"), "off": row.get("off"), **(row.get("states") or {})}
+    native = {key: word for key, word in words.items() if word}
+    own = dict(_STATES.get(code) or {})
+    base = dict(_STATES.get(_base(code)) or _STATES["en"])
+    return list({**base, **native, **own}.items())
 
 
 def _kinds(code: str) -> tuple[str, str, str, str]:
@@ -391,7 +394,9 @@ def apply_speech_frames(code: str, speech: dict, core: dict) -> dict:
     """Fill pack-owned post-execute frames. Never leaves DE/EN engine branches as the source."""
     frames = _frames(code)
     window, door, motion, smoke = _kinds(code)
+    status = _STATUS.get(code) or {}
     light = (speech.get("light_noun")
+             or status.get("light")
              or ((core.get("w") or {}).get("light") or [None])[0]
              or frames["light_noun"])
     out = {
@@ -401,11 +406,12 @@ def apply_speech_frames(code: str, speech: dict, core: dict) -> dict:
         "light_noun": light,
         "lights_on": frames["lights_on"],
         "lights_off": frames["lights_off"],
-        "unit_c": frames["unit_c"],
+        "unit_c": status.get("degrees") or frames["unit_c"],
+        "lux": status.get("lux") or "{n} lux",
         "unit_f": frames["unit_f"],
         "reminder": frames["reminder"],
-        "presence_yes": frames["presence_yes"],
-        "presence_no": frames["presence_no"],
+        "presence_yes": status.get("present") or frames["presence_yes"],
+        "presence_no": status.get("absent") or frames["presence_no"],
         "list_none_found": frames["list_none_found"],
         "list_none_state": frames["list_none_state"],
         "list_state": frames["list_state"],

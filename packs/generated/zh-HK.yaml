@@ -315,10 +315,11 @@ speech:
   lights_on: '{n}盏灯开着'
   lights_off: '{n}盏灯关着'
   unit_c: 度
+  lux: '{n}勒克斯'
   unit_f: 华氏度
   reminder: 提醒：{task}。
   presence_yes: 有人
-  presence_no: 无人
+  presence_no: 沒人
   list_none_found: 没有找到{kind}传感器。
   list_none_state: 没有{kind}处于{state}。
   list_state: 这些{kind}是{state}：{names}。
@@ -339,9 +340,9 @@ speech:
   empty_place: 冇裝置。
   states:
   - - 'on'
-    - 开
+    - 開
   - - 'off'
-    - 关
+    - 關
   - - open
     - 开
   - - closed
@@ -349,17 +350,35 @@ speech:
   - - playing
     - 播放中
   - - paused
-    - 已暂停
+    - 已暫停
   - - idle
-    - 空闲
+    - 待機
   - - heat
-    - 制热
+    - 製熱
   - - cool
-    - 制冷
+    - 製冷
   - - locked
     - 已锁
   - - unlocked
     - 已开锁
+  - - docked
+    - 在基站
+  - - cleaning
+    - 清掃中
+  - - returning
+    - 返回中
+  - - auto
+    - 自動
+  - - dry
+    - 除濕
+  - - fan_only
+    - 僅風扇
+  - - error
+    - 故障
+  - - opening
+    - 打開中
+  - - closing
+    - 關閉中
 numbers:
 - - 零
   - 0
