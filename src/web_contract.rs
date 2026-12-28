@@ -48,7 +48,7 @@ pub fn parse_decisions() -> &'static [&'static str] {
 }
 
 pub fn chat_event_types() -> &'static [&'static str] {
-    &["delta", "done", "error", "proposal", "validate", "consent", "session", "tool_call", "tool"]
+    &["delta", "done", "error", "proposal", "validate", "consent", "session", "tool_call", "tool", "choices"]
 }
 
 /// Fields the Lab validator must accept on a parse response (required + optional).
@@ -328,6 +328,7 @@ pub fn assert_enums_match_lists() {
         ChatEvent::Session { yolo: false, allowed: Vec::new() },
         ChatEvent::ToolCall { id: String::new(), name: String::new(), arguments: String::new() },
         ChatEvent::Tool { tool: String::new(), text: None, intent: None, slots: None },
+        ChatEvent::Choices { choices: Vec::new() },
     ] {
         let wire = serde_json::to_value(&event).unwrap();
         let kind = wire.get("type").and_then(|v| v.as_str()).unwrap();
@@ -341,7 +342,8 @@ pub fn assert_enums_match_lists() {
             | ChatEvent::Consent { .. }
             | ChatEvent::Session { .. }
             | ChatEvent::ToolCall { .. }
-            | ChatEvent::Tool { .. } => {}
+            | ChatEvent::Tool { .. }
+            | ChatEvent::Choices { .. } => {}
         }
     }
 }

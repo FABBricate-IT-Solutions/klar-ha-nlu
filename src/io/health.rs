@@ -19,37 +19,37 @@ pub fn routes() -> Router<AppState> {
 }
 
 #[derive(Debug, Serialize)]
-struct Health {
-    ok: bool,
-    version: &'static str,
-    sha: &'static str,
-    home: HomeHealth,
-    overlay: OverlayHealth,
-    llm: LlmPublic,
-    wyoming: WyomingHealth,
+pub(crate) struct Health {
+    pub(crate) ok: bool,
+    pub(crate) version: &'static str,
+    pub(crate) sha: &'static str,
+    pub(crate) home: HomeHealth,
+    pub(crate) overlay: OverlayHealth,
+    pub(crate) llm: LlmPublic,
+    pub(crate) wyoming: WyomingHealth,
     /// Latency, sessions, overlay writes, catalog cache, Wyoming (3.10).
-    ops: OpsSnapshot,
+    pub(crate) ops: OpsSnapshot,
 }
 
 #[derive(Debug, Serialize)]
-struct HomeHealth {
+pub(crate) struct HomeHealth {
     /// `live` after a Home Assistant push, else `registry` or `empty`.
-    source: &'static str,
+    pub(crate) source: &'static str,
     /// Seconds since the last successful `POST /api/v2/home`. Absent until the first push.
     #[serde(skip_serializing_if = "Option::is_none")]
-    age_secs: Option<u64>,
-    entities: usize,
+    pub(crate) age_secs: Option<u64>,
+    pub(crate) entities: usize,
 }
 
 #[derive(Debug, Serialize)]
-struct OverlayHealth {
+pub(crate) struct OverlayHealth {
     /// `missing` | `ok` | `partial` | `unreadable`
-    status: &'static str,
+    pub(crate) status: &'static str,
 }
 
 #[derive(Debug, Serialize)]
-struct WyomingHealth {
-    listening: bool,
+pub(crate) struct WyomingHealth {
+    pub(crate) listening: bool,
 }
 
 fn build_sha() -> &'static str {
@@ -60,7 +60,7 @@ fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64
 }
 
-async fn health(State(state): State<AppState>) -> Json<Health> {
+pub(crate) async fn snapshot(state: &AppState) -> Health {
     let graph = state.home.snapshot().await;
     let live = state.live_sync.load(Ordering::Relaxed);
     let synced_ms = state.home_synced_ms.load(Ordering::Relaxed);
@@ -83,7 +83,7 @@ async fn health(State(state): State<AppState>) -> Json<Health> {
         let sessions = state.sessions.lock().await;
         ops().sync_sessions(sessions.created(), sessions.len() as u64);
     }
-    Json(Health {
+    Health {
         ok: true,
         version: env!("CARGO_PKG_VERSION"),
         sha: build_sha(),
@@ -92,7 +92,11 @@ async fn health(State(state): State<AppState>) -> Json<Health> {
         llm,
         wyoming: WyomingHealth { listening: state.wyoming_up.load(Ordering::Relaxed) },
         ops: ops().snapshot(),
-    })
+    }
+}
+
+async fn health(State(state): State<AppState>) -> Json<Health> {
+    Json(snapshot(&state).await)
 }
 
 #[cfg(test)]

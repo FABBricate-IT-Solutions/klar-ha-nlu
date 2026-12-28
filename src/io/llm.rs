@@ -130,8 +130,8 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/llm/chat", post(llm_chat))
         .route("/api/v2/llm/refine", post(llm_refine))
         .route("/api/v2/llm/assist", post(llm_assist))
-        .route("/api/v2/policies/trainer/chat", post(crate::io::trainer_chat::trainer_chat))
-        .route("/api/v2/policies/trainer/consent", post(crate::io::trainer_chat::trainer_consent))
+        .route("/api/v2/policies/trainer/chat", post(crate::io::trainer::trainer_chat))
+        .route("/api/v2/policies/trainer/consent", post(crate::io::trainer::trainer_consent))
         .layer(DefaultBodyLimit::max(LLM_BODY_LIMIT))
 }
 

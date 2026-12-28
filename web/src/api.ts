@@ -19,6 +19,7 @@ import type {
   LanguageTier,
   TrainerChatEvent,
   TrainerContext,
+  TrainerPageContext,
   TrainerTurn,
   UiState,
   WrongCaseDryRun,
@@ -166,6 +167,7 @@ function asTrainerChatEvent(raw: unknown): TrainerChatEvent | null {
     case "session":
     case "tool_call":
     case "tool":
+    case "choices":
       return raw as TrainerChatEvent;
     default:
       return null;
@@ -173,7 +175,7 @@ function asTrainerChatEvent(raw: unknown): TrainerChatEvent | null {
 }
 
 async function streamTrainerChat(
-  body: { message: string; layer?: string; language?: string; history?: TrainerTurn[] },
+  body: { message: string; layer?: string; language?: string; history?: TrainerTurn[]; context?: TrainerPageContext },
   onEvent: (event: TrainerChatEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
@@ -294,7 +296,7 @@ export const api = {
       text: String(row.text || ""),
     })),
   trainerChat: (
-    body: { message: string; layer?: string; language?: string; history?: TrainerTurn[] },
+    body: { message: string; layer?: string; language?: string; history?: TrainerTurn[]; context?: TrainerPageContext },
     onEvent: (event: TrainerChatEvent) => void,
     signal?: AbortSignal,
   ) => streamTrainerChat(body, onEvent, signal),

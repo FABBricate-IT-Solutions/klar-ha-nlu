@@ -1,8 +1,12 @@
+import { PlayIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { AreaTrend, Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
 import { Empty, Kpi } from "../components/common";
+import { DecisionBadge } from "../components/DecisionBadge";
+import { lotseCopy } from "../components/lotse/lotseCopy";
 import { Snackbar } from "../components/Snackbar";
+import { askLotse } from "../components/lotse/lotseAsk";
 
 const ResultMetricsCard = lazy(async () => {
   const mod = await import("../components/ResultMetricsCard");
@@ -170,6 +174,7 @@ export function DashboardPage({
   const canTeach = Boolean(last && MISS.has(last.decision) && heard);
   const leftoverMiss = inbox.length > 0 || canTeach;
   const samples = trySentences(view.rooms, t);
+  const lCopy = lotseCopy(locale);
   const undoLast = async () => {
     setBusy(true);
     try {
@@ -224,16 +229,29 @@ export function DashboardPage({
         <Card className="mb-4">
           <CardHeader className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
             <div className="flex min-w-0 flex-col gap-2">
-              <CardTitle>{t.lastTurn}</CardTitle>
-              <Badge variant="secondary" className="w-fit">{last.decision}</Badge>
-              {heard ? <p>{heard}</p> : <p className="muted">—</p>}
+              <div className="flex items-center gap-2">
+                <CardTitle>{t.lastTurn}</CardTitle>
+                <DecisionBadge decision={last.decision} />
+              </div>
+              {heard ? <p className="font-medium">{heard}</p> : <p className="muted">—</p>}
               {last.speech ? <p className="muted">{last.speech}</p> : null}
               {last.preferred_area && <p className="caption">{t.heardIn}: {last.preferred_area}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="ghost" type="button" onClick={() => setWhyOpen(true)}>{whyThisBand(t)}</Button>
-              <Button variant="ghost" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
-              <Button variant="outline" type="button" onClick={() => void undoLast()} disabled={busy}>{t.undoLastCommand}</Button>
+              <Button variant="ghost" size="sm" type="button" onClick={() => setWhyOpen(true)}>{whyThisBand(t)}</Button>
+              <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
+              {heard ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() => askLotse(`"${heard}" → ${last.decision}${last.speech ? ` (${last.speech})` : ""}`)}
+                >
+                  <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                  {lCopy.askLotse}
+                </Button>
+              ) : null}
+              <Button variant="outline" size="sm" type="button" onClick={() => void undoLast()} disabled={busy}>{t.undoLastCommand}</Button>
             </div>
           </CardHeader>
           {undoSpeech ? <CardContent><p className="muted" role="status">{undoSpeech}</p></CardContent> : null}
@@ -249,13 +267,20 @@ export function DashboardPage({
                 <h2>{view.counts.leftover} {t.needsWork}</h2>
                 <p className="muted">{inbox[0]?.name} · {(inbox[0]?.reasons ?? []).map((reason) => inboxReason(reason, t)).join(", ")}</p>
               </div>
-              <Button variant="outline" type="button" onClick={onOpenCalibrate}>{t.calibrate}</Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="ghost" size="sm" type="button" onClick={() => askLotse(t.trainerPromptGaps)}>
+                  <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                  {lCopy.askLotse}
+                </Button>
+                <Button variant="outline" size="sm" type="button" onClick={onOpenCalibrate}>{t.calibrate}</Button>
+              </div>
             </div>
           )}
           {canTeach && (
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
+                size="sm"
                 type="button"
                 disabled={!heard}
                 onClick={() => {
@@ -264,7 +289,7 @@ export function DashboardPage({
               >
                 {t.rememberAsPhrase}
               </Button>
-              <Button variant="ghost" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
+              <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
             </div>
           )}
           </CardContent>
@@ -278,7 +303,17 @@ export function DashboardPage({
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           {samples.map((sentence) => (
-            <Button key={sentence} variant="ghost" type="button" onClick={() => onReplay(sentence)}>{sentence}</Button>
+            <Button
+              key={sentence}
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              type="button"
+              onClick={() => onReplay(sentence)}
+            >
+              <PlayIcon data-icon="inline-start" className="size-3 text-primary" />
+              {sentence}
+            </Button>
           ))}
         </CardContent>
       </Card>
@@ -353,9 +388,12 @@ export function DashboardPage({
               {turns.slice(-6).reverse().map((row) => {
                 const line = journalHeard(row);
                 return (
-                  <div className="flex items-center justify-between gap-3 border-b border-border py-2" key={`${row.conversation_id}-${row.ts_ms}`}>
-                    <span>{line || row.decision}</span>
-                    <Button variant="ghost" type="button" onClick={() => onReplay(line)} disabled={!canJournalReplay(row)}>{t.replay}</Button>
+                  <div className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-b-0" key={`${row.conversation_id}-${row.ts_ms}`}>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <DecisionBadge decision={row.decision} />
+                      <span className="truncate">{line || row.decision}</span>
+                    </div>
+                    <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(line)} disabled={!canJournalReplay(row)}>{t.replay}</Button>
                   </div>
                 );
               })}

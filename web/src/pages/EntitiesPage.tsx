@@ -1,10 +1,17 @@
+import { SearchIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { lotseCopy } from "../components/lotse/lotseCopy";
 import type { Messages } from "../i18n";
 import type { Assignment, Dashboard } from "../types";
 
 type RoomBlock = { area_id: string; name: string; rows: Assignment[] };
 type FloorBlock = { floor_id: string; name: string; rooms: RoomBlock[] };
+
+function domainOf(entityId: string): string {
+  const dot = entityId.indexOf(".");
+  return dot > 0 ? entityId.slice(0, dot) : "";
+}
 
 function floorOf(areaId: string, mapped: Record<string, string>, rooms: Dashboard["rooms"]): string {
   if (mapped[areaId]) return mapped[areaId];
@@ -92,12 +99,13 @@ function DeviceButton({
       <div className="house-inbox-copy">
         <strong>{row.name}</strong>
         <div className="mono">{row.entity_id}</div>
-        <p className="muted">
+        <p className="muted text-xs mt-1 mb-0">
           {room}
           {row.tags.includes("preferred") ? ` · ${t.preferred}` : ""}
-          {` · ${t[row.confidence]}`}
+          {` · `}
+          <span className={`conf-${row.confidence}`}>{t[row.confidence]}</span>
         </p>
-        {row.aliases.length > 0 && <p className="muted">{row.aliases.join(", ")}</p>}
+        {row.aliases.length > 0 && <p className="muted text-xs mt-1 mb-0 truncate">{row.aliases.join(", ")}</p>}
       </div>
     </button>
   );
@@ -115,18 +123,23 @@ function RoomSection({
   onInspect: (row: Assignment) => void;
 }) {
   return (
-    <section style={{ display: "grid", gap: 8, marginTop: 16 }}>
-      <h3>{block.name}</h3>
-      {block.rows.map((row) => (
-        <DeviceButton
-          key={row.entity_id}
-          row={row}
-          room={block.name}
-          t={t}
-          active={row.entity_id === activeId}
-          onInspect={onInspect}
-        />
-      ))}
+    <section className="grid gap-2 mt-4">
+      <div className="flex items-center justify-between gap-2">
+        <h3>{block.name}</h3>
+        <span className="chip">{block.rows.length}</span>
+      </div>
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {block.rows.map((row) => (
+          <DeviceButton
+            key={row.entity_id}
+            row={row}
+            room={block.name}
+            t={t}
+            active={row.entity_id === activeId}
+            onInspect={onInspect}
+          />
+        ))}
+      </div>
     </section>
   );
 }
@@ -134,20 +147,37 @@ function RoomSection({
 export function EntitiesPage({
   data,
   t,
+  locale,
   onInspect,
   activeId,
 }: {
   data: Dashboard;
   t: Messages;
+  locale?: string;
   onInspect: (row: Assignment) => void;
   activeId?: string;
 }) {
   const [query, setQuery] = useState("");
+  const [domain, setDomain] = useState("");
   const [areaFloor, setAreaFloor] = useState<Record<string, string>>({});
+  const lCopy = lotseCopy(locale);
+
+  const domains = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of data.assignment) {
+      const d = domainOf(row.entity_id);
+      if (d) counts.set(d, (counts.get(d) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [data.assignment]);
+
   const rows = useMemo(() => {
     const q = query.toLowerCase();
-    return data.assignment.filter((row) => [row.name, row.entity_id, row.area || "", row.aliases.join(" ")].join(" ").toLowerCase().includes(q));
-  }, [data, query]);
+    return data.assignment.filter((row) => {
+      if (domain && domainOf(row.entity_id) !== domain) return false;
+      return [row.name, row.entity_id, row.area || "", row.aliases.join(" ")].join(" ").toLowerCase().includes(q);
+    });
+  }, [data, query, domain]);
 
   useEffect(() => {
     if ((data.floors ?? []).length === 0) return;
@@ -175,19 +205,45 @@ export function EntitiesPage({
       <section className="hero">
         <div>
           <h1>{t.entities}</h1>
-          <p className="muted">{data.counts.assist} {t.assistVisible}</p>
+          <p className="muted">{rows.length} / {data.counts.assist} {t.assistVisible}</p>
         </div>
       </section>
-      <label htmlFor="klar-device-search">{t.searchDevice}</label>
-      <input
-        id="klar-device-search"
-        value={query}
-        onChange={(ev) => setQuery(ev.target.value)}
-        autoComplete="off"
-      />
-      <div style={{ display: "grid", gap: 8, marginTop: 16 }}>
+
+      <div className="grid gap-3 mb-4">
+        <div className="relative">
+          <label htmlFor="klar-device-search" className="sr-only">{t.searchDevice}</label>
+          <SearchIcon className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="klar-device-search"
+            className="input-with-icon"
+            value={query}
+            placeholder={t.searchDevice}
+            onChange={(ev) => setQuery(ev.target.value)}
+            autoComplete="off"
+          />
+        </div>
+        {domains.length > 1 ? (
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" className={`chip${domain === "" ? " on" : ""}`} onClick={() => setDomain("")}>
+              {lCopy.allDomains} · {data.assignment.length}
+            </button>
+            {domains.map(([d, count]) => (
+              <button
+                key={d}
+                type="button"
+                className={`chip${domain === d ? " on" : ""}`}
+                onClick={() => setDomain(domain === d ? "" : d)}
+              >
+                {d} · {count}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid gap-3">
         {grouped.floors.map((floor) => (
-          <section key={floor.floor_id}>
+          <section key={floor.floor_id} className="grid gap-1">
             <h2>{floor.name}</h2>
             {floor.rooms.map((block) => (
               <RoomSection key={block.area_id} block={block} t={t} activeId={activeId} onInspect={onInspect} />
@@ -198,18 +254,23 @@ export function EntitiesPage({
           <RoomSection key={block.area_id} block={block} t={t} activeId={activeId} onInspect={onInspect} />
         ))}
         {grouped.unmapped.length > 0 && (
-          <section style={{ display: "grid", gap: 8, marginTop: 16 }}>
-            <h3>{t.unmapped}</h3>
-            {grouped.unmapped.map((row) => (
-              <DeviceButton
-                key={row.entity_id}
-                row={row}
-                room={t.unmapped}
-                t={t}
-                active={row.entity_id === activeId}
-                onInspect={onInspect}
-              />
-            ))}
+          <section className="grid gap-2 mt-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3>{t.unmapped}</h3>
+              <span className="chip on">{grouped.unmapped.length}</span>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {grouped.unmapped.map((row) => (
+                <DeviceButton
+                  key={row.entity_id}
+                  row={row}
+                  room={t.unmapped}
+                  t={t}
+                  active={row.entity_id === activeId}
+                  onInspect={onInspect}
+                />
+              ))}
+            </div>
           </section>
         )}
       </div>

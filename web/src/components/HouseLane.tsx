@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { OriginChip } from "./OriginChip";
 import { SearchSelect, withCurrent } from "./SearchSelect";
-import { policiesEmpty, SetupHint } from "./SetupHint";
+import { policiesEmpty } from "./SetupHint";
 import type { Messages } from "../i18n";
 import { POLICY_EFFECTS, type PolicyEffect, type PolicyRule, type SpeechBank } from "../types";
 import {
@@ -122,10 +122,7 @@ export function HouseLane({
       </div>
       <div className="lane-body">
       {houseRules.length === 0 && (
-        <div>
-          <p className="muted">{policiesEmpty(t)}</p>
-          <SetupHint t={t} />
-        </div>
+        <p className="muted">{policiesEmpty(t)}</p>
       )}
       {houseRules.map(({ rule, index }, order) => (
         <div
