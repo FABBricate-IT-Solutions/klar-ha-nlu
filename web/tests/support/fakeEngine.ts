@@ -119,6 +119,22 @@ function routesFor(stored: Stored): Record<string, Handler> {
       return { body: stored.llm };
     },
     "POST /api/v2/llm/models": { body: { models: ["house-model", "other-model"] } },
+    "POST /api/v2/llm/probe": (call) => {
+      const body = (call.body ?? {}) as { model?: string; provider?: string; enable_thinking?: boolean };
+      return {
+        body: {
+          ok: true,
+          latency_ms: 180,
+          voice_grade: "instant",
+          model: body.model || stored.llm.model || "house-model",
+          provider: body.provider || stored.llm.provider || "custom",
+          enable_thinking: Boolean(body.enable_thinking),
+          leaked_think_tag: false,
+          empty_reasoning_trap: false,
+          reply_preview: "OK",
+        },
+      };
+    },
     "POST /api/v2/llm/refine": { body: { type: "done", text: "Refined.", accepted: true } },
     "POST /api/v2/llm/assist": { body: { type: "done", text: "Chat answer." } },
     "GET /api/v2/policies": () => ({ body: stored.policies }),

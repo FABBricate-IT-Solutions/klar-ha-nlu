@@ -293,6 +293,19 @@ export type LlmPublic = {
   source?: string;
 };
 export type LlmModels = { models: string[] };
+export type LlmVoiceGrade = "instant" | "fast" | "slow" | "error";
+export type LlmProbeOutcome = {
+  ok: boolean;
+  latency_ms: number;
+  voice_grade: LlmVoiceGrade;
+  model: string;
+  provider: string;
+  enable_thinking: boolean;
+  leaked_think_tag: boolean;
+  empty_reasoning_trap: boolean;
+  reply_preview: string;
+  error?: string;
+};
 export type RefineOutcome = { type: string; text: string; accepted: boolean };
 export type TrainerConsent = {
   call_id: string;

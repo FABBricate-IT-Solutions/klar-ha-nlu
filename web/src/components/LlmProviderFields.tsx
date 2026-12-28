@@ -4,6 +4,7 @@ import type { LlmForm } from "../useLlmForm";
 import { SearchSelect } from "./SearchSelect";
 import { LlmModelField } from "./LlmModelField";
 import { SettingsToggle } from "./SettingsToggle";
+import { voiceLlmCopy } from "./llm/voiceLlmCopy";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -15,6 +16,8 @@ function providerLabel(t: Messages, id: LlmProviderId): string {
       return t.llmPresetAnthropic;
     case "google":
       return t.llmPresetGoogle;
+    case "ollama":
+      return "Ollama (Local)";
     case "lemonade":
       return t.llmPresetLemonade;
     case "llamacpp":
@@ -101,8 +104,8 @@ export function LlmProviderFields({
       </Field>
       <SettingsToggle
         id="klar-llm-thinking"
-        label={t.llmThinking}
-        description={t.llmThinkingHint}
+        label={`${t.llmThinking} (${voiceLlmCopy().voiceDefaultBadge})`}
+        description={thinking ? `${voiceLlmCopy().thinkingCaution} ${t.llmThinkingHint}` : t.llmThinkingHint}
         checked={thinking}
         onCheckedChange={(checked) => form.setThinking(checked)}
       />

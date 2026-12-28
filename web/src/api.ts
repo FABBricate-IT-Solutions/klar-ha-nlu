@@ -12,6 +12,7 @@ import type {
   MatchControl,
   LanguageOverlay,
   LlmModels,
+  LlmProbeOutcome,
   LlmPublic,
   PolicyTrace,
   RefineOutcome,
@@ -273,6 +274,17 @@ export const api = {
     }),
   llmModels: (body: { base_url?: string; api_key?: string; provider?: string }) =>
     request<LlmModels>("/api/v2/llm/models", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  llmProbe: (body: {
+    base_url?: string;
+    api_key?: string;
+    model?: string;
+    enable_thinking?: boolean;
+    provider?: string;
+  }) =>
+    request<LlmProbeOutcome>("/api/v2/llm/probe", {
       method: "POST",
       body: JSON.stringify(body),
     }),

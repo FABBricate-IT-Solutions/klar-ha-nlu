@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api } from "../api";
 import type { Messages } from "../i18n";
@@ -9,7 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function LlmSettingsCard({ t }: { t: Messages }) {
+const VoiceLlmStudio = lazy(async () => {
+  const mod = await import("./llm/VoiceLlmStudio");
+  return { default: mod.VoiceLlmStudio };
+});
+
+export function LlmSettingsCard({ t, locale }: { t: Messages; locale?: string }) {
   const form = useLlmForm();
   const { load: fill, saved: endpoint } = form;
   const [busy, setBusy] = useState(false);
@@ -53,29 +58,34 @@ export function LlmSettingsCard({ t }: { t: Messages }) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle>{t.llm}</CardTitle>
-          <Badge variant={endpoint.configured ? "default" : "outline"}>
-            {endpoint.configured ? t.llmConfigured : t.llmNotConfigured}
-          </Badge>
-        </div>
-        <CardDescription>{t.llmHint}</CardDescription>
-        {endpoint.configured ? (
-          <p className="font-mono text-xs text-muted-foreground">
-            {endpoint.model} · {endpoint.base_url}
-            {endpoint.source ? ` · ${t.source}: ${endpoint.source}` : null}
-          </p>
-        ) : null}
-      </CardHeader>
-      <CardContent>
-        <LlmProviderFields t={t} form={form} />
-      </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
-        <Button type="button" disabled={busy || !loaded || form.keyMissing} onClick={() => void save()}>{t.save}</Button>
-        <Button type="button" variant="ghost" disabled={busy || !endpoint.configured} onClick={() => void clear()}>{t.llmClear}</Button>
-      </CardFooter>
-    </Card>
+    <div className="flex min-w-0 flex-col gap-4">
+      <Suspense fallback={null}>
+        <VoiceLlmStudio form={form} locale={locale} />
+      </Suspense>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>{t.llm}</CardTitle>
+            <Badge variant={endpoint.configured ? "default" : "outline"}>
+              {endpoint.configured ? t.llmConfigured : t.llmNotConfigured}
+            </Badge>
+          </div>
+          <CardDescription>{t.llmHint}</CardDescription>
+          {endpoint.configured ? (
+            <p className="font-mono text-xs text-muted-foreground">
+              {endpoint.model} · {endpoint.base_url}
+              {endpoint.source ? ` · ${t.source}: ${endpoint.source}` : null}
+            </p>
+          ) : null}
+        </CardHeader>
+        <CardContent>
+          <LlmProviderFields t={t} form={form} />
+        </CardContent>
+        <CardFooter className="flex flex-wrap gap-2">
+          <Button type="button" disabled={busy || !loaded || form.keyMissing} onClick={() => void save()}>{t.save}</Button>
+          <Button type="button" variant="ghost" disabled={busy || !endpoint.configured} onClick={() => void clear()}>{t.llmClear}</Button>
+        </CardFooter>
+      </Card>
+    </div>
   );
 }

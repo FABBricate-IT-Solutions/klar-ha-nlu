@@ -1,4 +1,4 @@
-export const LLM_PROVIDER_IDS = ["openai", "anthropic", "google", "lemonade", "llamacpp", "custom"] as const;
+export const LLM_PROVIDER_IDS = ["openai", "anthropic", "google", "ollama", "lemonade", "llamacpp", "custom"] as const;
 
 export type LlmProviderId = (typeof LLM_PROVIDER_IDS)[number];
 
@@ -8,14 +8,140 @@ export type LlmProvider = {
   model: string;
 };
 
+export type VoiceFastPreset = {
+  id: string;
+  provider: LlmProviderId;
+  model: string;
+  label: string;
+  url?: string;
+  local: boolean;
+  noteDe: string;
+  noteEn: string;
+};
+
 export const LLM_PROVIDERS: LlmProvider[] = [
   { id: "openai", url: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-  { id: "anthropic", url: "https://api.anthropic.com/v1", model: "claude-sonnet-4-5" },
+  { id: "anthropic", url: "https://api.anthropic.com/v1", model: "claude-haiku-4-5" },
   { id: "google", url: "https://generativelanguage.googleapis.com/v1beta/openai/", model: "gemini-2.5-flash" },
+  { id: "ollama", url: "http://localhost:11434/v1", model: "gemma3:4b" },
   { id: "lemonade", url: "http://127.0.0.1:13305/api/v1", model: "" },
   { id: "llamacpp", url: "http://127.0.0.1:8080/v1", model: "" },
   { id: "custom", url: "", model: "" },
 ];
+
+/** Curated fast, no-thinking voice models per provider (local zero-cloud + ultra-fast cloud). */
+export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
+  {
+    id: "ollama-gemma3",
+    provider: "ollama",
+    model: "gemma3:4b",
+    url: "http://localhost:11434/v1",
+    label: "Gemma 3 4B",
+    local: true,
+    noteDe: "Lokal · sehr schnell für Sprache",
+    noteEn: "Local · very fast for voice",
+  },
+  {
+    id: "ollama-qwen3",
+    provider: "ollama",
+    model: "qwen3:4b",
+    url: "http://localhost:11434/v1",
+    label: "Qwen 3 4B (No-Think)",
+    local: true,
+    noteDe: "Lokal · stark in DE/EN mit think: false",
+    noteEn: "Local · strong multilingual with think: false",
+  },
+  {
+    id: "lemonade-qwen3",
+    provider: "lemonade",
+    model: "Qwen3-4B-Instruct",
+    label: "Qwen 3 4B",
+    local: true,
+    noteDe: "Lokal (NPU/GPU) · No-Thinking aktiv",
+    noteEn: "Local (NPU/GPU) · no-thinking active",
+  },
+  {
+    id: "llamacpp-gemma3",
+    provider: "llamacpp",
+    model: "gemma-3-4b-it",
+    label: "Gemma 3 4B",
+    local: true,
+    noteDe: "Lokal · kompakte Voice-Latenz",
+    noteEn: "Local · low voice latency",
+  },
+  {
+    id: "openai-4o-mini",
+    provider: "openai",
+    model: "gpt-4o-mini",
+    label: "GPT-4o mini",
+    local: false,
+    noteDe: "Cloud · bewährter Voice-Allrounder",
+    noteEn: "Cloud · proven low-latency voice default",
+  },
+  {
+    id: "openai-5-nano",
+    provider: "openai",
+    model: "gpt-5-nano",
+    label: "GPT-5 nano",
+    local: false,
+    noteDe: "Cloud · reasoning_effort: none",
+    noteEn: "Cloud · reasoning_effort: none",
+  },
+  {
+    id: "google-flash-lite",
+    provider: "google",
+    model: "gemini-2.5-flash-lite",
+    label: "Gemini 2.5 Flash-Lite",
+    local: false,
+    noteDe: "Cloud · thinking_budget: 0 (ultraschnell)",
+    noteEn: "Cloud · thinking_budget: 0 (ultra-fast)",
+  },
+  {
+    id: "google-flash",
+    provider: "google",
+    model: "gemini-2.5-flash",
+    label: "Gemini 2.5 Flash",
+    local: false,
+    noteDe: "Cloud · ausgewogen, thinking_budget: 0",
+    noteEn: "Cloud · balanced, thinking_budget: 0",
+  },
+  {
+    id: "anthropic-haiku",
+    provider: "anthropic",
+    model: "claude-haiku-4-5",
+    label: "Claude Haiku 4.5",
+    local: false,
+    noteDe: "Cloud · schnellstes Claude-Voice-Modell",
+    noteEn: "Cloud · fastest Claude voice model",
+  },
+];
+
+export function voicePresetsFor(provider: LlmProviderId): VoiceFastPreset[] {
+  const exact = VOICE_FAST_PRESETS.filter((p) => p.provider === provider);
+  if (exact.length > 0) return exact;
+  return VOICE_FAST_PRESETS.filter((p) => p.local).slice(0, 3);
+}
+
+export function noThinkingGuardLabel(provider: LlmProviderId): string {
+  switch (provider) {
+    case "openai":
+      return "reasoning_effort: none + <think> stream guard";
+    case "anthropic":
+      return "thinking omitted + <think> stream guard";
+    case "google":
+      return "thinking_budget: 0 + reasoning_effort: none";
+    case "ollama":
+      return "think: false + chat_template_kwargs + <think> guard";
+    case "lemonade":
+    case "llamacpp":
+    case "custom":
+      return "chat_template_kwargs: false + <think> stream guard";
+    default: {
+      const _never: never = provider;
+      return _never;
+    }
+  }
+}
 
 function norm(url: string): string {
   return url.trim().replace(/\/+$/, "").toLowerCase();
@@ -88,6 +214,7 @@ export function needsKey(provider: LlmProviderId): boolean {
     case "anthropic":
     case "google":
       return true;
+    case "ollama":
     case "lemonade":
     case "llamacpp":
     case "custom":
