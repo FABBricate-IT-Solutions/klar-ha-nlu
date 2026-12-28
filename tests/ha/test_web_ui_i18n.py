@@ -12,10 +12,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
+from ui_texts import I18N, main as check_ui_texts, ts_texts  # noqa: E402
+
 HA = ROOT / "custom_components" / "klar_nlu"
 EN = ROOT / "web" / "src" / "i18n" / "en.ts"
 DE = ROOT / "web" / "src" / "i18n" / "de.ts"
 MESSAGES = ROOT / "web" / "src" / "i18n" / "messages"
+
+# Texts that must not be left in English.
+LLM_TEXTS = (
+    "llmCalls", "llmCallsCaption", "llmNoCalls", "labThisTurn", "llmLatency", "llmLatencyCaption",
+    "llmTokensCaption", "llmAcceptRate",
+)
+SETTINGS_HINTS = (
+    "modeHint", "confirmRiskyHint", "recordProtocolHint", "includeRawTextHint", "semanticAdaptersHint",
+    "tokenHint", "refineBandStatus", "refineBandStatusHint", "refineBandCommand", "refineBandCommandHint",
+    "refineBandPrompt", "refineBandPromptHint", "refineBandReject", "refineBandRejectHint",
+    "refineBandsHint", "saveOk", "saveFail", "saveUnauthorized",
+)
+# The same word in English and in the language itself.
+LOANWORDS = {"refineBandStatus": {"Status"}}
 
 
 def _keys(text: str) -> list[str]:
@@ -99,37 +115,14 @@ class OperatorUiParity(unittest.TestCase):
         # Call site may pass experimental/selected kwargs (language tiers).
         self.assertIn("advertised_languages(", conversation)
 
-    def test_llm_chrome_is_translated(self) -> None:
-        from lang_packs.web_ui_keys import FALLBACKS
-        from lang_packs.web_ui_llm import CHECK_KEYS, KEYS
+    def test_every_file_has_the_keys_and_placeholders_of_the_english_original(self) -> None:
+        self.assertEqual(check_ui_texts([]), 0)
 
-        expected = set(_supported()) - {"de", "en"}
-        for code in sorted(expected):
+    def test_llm_texts_and_settings_hints_are_translated(self) -> None:
+        english = ts_texts((I18N / "en.ts").read_text(encoding="utf-8"), "en")
+        for code in sorted(set(_supported()) - {"de", "en", "en-GB"}):
             payload = json.loads((MESSAGES / f"{code}.json").read_text(encoding="utf-8"))
-            for key in KEYS:
-                value = payload[key]
-                self.assertNotIn("\ufffd", value, f"{code}.{key}")
-                self.assertTrue(value.strip(), f"{code}.{key}")
-            if code == "en-GB":
-                continue
-            for key in CHECK_KEYS:
-                self.assertNotEqual(payload[key], FALLBACKS[key], f"{code}.{key}")
-
-    def test_settings_hints_are_translated(self) -> None:
-        from lang_packs.settings_hints import KEYS
-        from lang_packs.web_ui_keys import FALLBACKS
-
-        english = {key: FALLBACKS[key] for key in KEYS}
-        loanwords = {"refineBandStatus": {"Status"}}
-        expected = set(_supported()) - {"de", "en"}
-        for code in sorted(expected):
-            payload = json.loads((MESSAGES / f"{code}.json").read_text(encoding="utf-8"))
-            for key in KEYS:
-                value = payload[key]
-                self.assertNotIn("\ufffd", value, f"{code}.{key}")
-                self.assertTrue(value.strip(), f"{code}.{key}")
-                if code == "en-GB":
-                    continue
-                if value in loanwords.get(key, ()):
-                    continue
-                self.assertNotEqual(value, english[key], f"{code}.{key}")
+            for key in LLM_TEXTS + SETTINGS_HINTS:
+                self.assertNotIn("\ufffd", payload[key], f"{code}.{key}")
+                if payload[key] not in LOANWORDS.get(key, ()):
+                    self.assertNotEqual(payload[key], english[key], f"{code}.{key}")

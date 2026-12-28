@@ -106,48 +106,6 @@ kind = "logic"
 job = "News briefing fetch and story reading (frozen non-core area)."
 
 [[responsibility.module]]
-path = "scripts/lang_packs/_build_native.py"
-owner = "tooling"
-kind = "logic"
-job = "Build native_surfaces.json and native_calendar.json from code points."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/ha_ui_europe.py"
-owner = "language-data"
-kind = "table"
-job = "Home Assistant UI copy for European locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/lanes_west.py"
-owner = "language-data"
-kind = "table"
-job = "Lane chrome copy for West European locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/settings_east.py"
-owner = "language-data"
-kind = "table"
-job = "Settings, LLM and trainer chrome copy for East Asian and Middle Eastern locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/settings_script.py"
-owner = "language-data"
-kind = "table"
-job = "Settings, LLM and trainer chrome copy for non-Latin-script locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/settings_west.py"
-owner = "language-data"
-kind = "table"
-job = "Settings, LLM and trainer chrome copy for West European locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/web_ui_keys.py"
-owner = "language-data"
-kind = "table"
-job = "Operator UI field map and aliases for the chrome catalogs."
-
-[[responsibility.module]]
 path = "src/io/bundle.rs"
 owner = "engine"
 kind = "logic"
