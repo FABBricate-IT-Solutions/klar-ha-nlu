@@ -340,7 +340,26 @@
     "today": ["wat is vandaag"],
     "date_ok": "Vandaag is {weekday}, {date}.",
     "weekday_ok": "Vandaag is {weekday}.",
-    "today_ok": "Vandaag is {weekday}, {date}."
+    "today_ok": "Vandaag is {weekday}, {date}.",
+    "thanks": ["dank", "bedankt", "dankjewel", "dankje"],
+    "undo": ["maak dat ongedaan", "maak het ongedaan", "maak dit ongedaan", "neem dat terug"],
+    "teach": ["noem dit ", "noem dat ", "noem het ", "dit heet "],
+    "heard_nothing": "Ik heb nog niets gehoord.",
+    "heard": "Ik hoorde: {text}.",
+    "executed": " Uitgevoerd: {names}.",
+    "asked_risky": " Ik heb het eerst gevraagd, omdat de actie riskant is.",
+    "unclear_device": " Ik wist niet welk apparaat je bedoelde.",
+    "stopped": " Ik ben gestopt ({reason})",
+    "no_match": "geen overeenkomst",
+    "was_chat": " Dat was een praatje, geen opdracht voor een apparaat.",
+    "decision": " Beslissing: {decision}.",
+    "in_area": " In de ruimte {area}.",
+    "nothing_undo": "Er is niets om ongedaan te maken.",
+    "teach_invalid": "Die naam is niet geldig.",
+    "teach_ok": "Oké. Ik noem dat {alias}.",
+    "clock_ok": "Het is {time}.",
+    "clock_missing": "De tijd is nu even niet beschikbaar.",
+    "no_weather": "Ik zie geen weergegevens."
   },
   "except": ["behalve", "uitgezonderd"],
   "floors": {
@@ -421,5 +440,10 @@
       "Geef me al het actuele nieuws daarover", "sportnieuws", "nieuws over Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
+    "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
+    "pattern": "{d} {month} {y}"
   }
 }

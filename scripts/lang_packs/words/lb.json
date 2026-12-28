@@ -231,7 +231,30 @@
     "weekday": ["wéi en dag", "wéi e wochendag"],
     "weather": ["wéi ass d wetter", "wetter"],
     "explain": ["wat hues de héieren", "firwat hues de gestoppt"],
-    "greet": ["moien", "hallo"]
+    "greet": ["moien", "hallo"],
+    "thanks": ["merci"],
+    "date": ["wéi en datum ass haut", "wéi en datum hu mir", "wat ass den datum", "de wéivillten ass haut"],
+    "undo": ["huel dat zréck"],
+    "teach": ["nenn dat ", "nenn et ", "dat heescht "],
+    "heard_nothing": "Ech hunn nach näischt héieren.",
+    "heard": "Ech hunn héieren: {text}.",
+    "executed": " Ausgefouert: {names}.",
+    "asked_risky": " Ech hunn nogefrot, well d'Aktioun riskant ass.",
+    "unclear_device": " Ech wousst net, wéi e Gerät s du mengs.",
+    "stopped": " Ech hu gestoppt ({reason})",
+    "no_match": "keen Treffer",
+    "was_chat": " Dat war e Gespréich, kee Befeel fir e Gerät.",
+    "decision": " Entscheedung: {decision}.",
+    "in_area": " Am Raum {area}.",
+    "nothing_undo": "Et gëtt näischt réckgängeg ze maachen.",
+    "teach_invalid": "Deen Numm ass net gëlteg.",
+    "teach_ok": "An der Rei. Ech nennen dat {alias}.",
+    "clock_ok": "Et ass {time}.",
+    "clock_missing": "D'Auerzäit ass grad net disponibel.",
+    "date_ok": "Haut ass {weekday}, {date}.",
+    "weekday_ok": "Haut ass {weekday}.",
+    "today_ok": "Haut ass {weekday}, {date}.",
+    "no_weather": "Ech gesi keng Wiederdaten."
   },
   "except": ["ausser", "ouni"],
   "floors": {
@@ -312,5 +335,10 @@
       "Gëff mir all déi aktuell Neiegkeeten doriwwer", "Sportneiegkeeten", "Neiegkeeten iwwer Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Méindeg", "Dënschdeg", "Mëttwoch", "Donneschdeg", "Freideg", "Samschdeg", "Sonndeg"],
+    "months": ["Januar", "Februar", "Mäerz", "Abrëll", "Mee", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    "pattern": "{d}. {month} {y}"
   }
 }

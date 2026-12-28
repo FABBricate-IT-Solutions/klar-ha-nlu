@@ -218,7 +218,30 @@
     "weekday": ["hari apa", "hari apa sekarang"],
     "weather": ["cuaca bagaimana", "cuaca"],
     "explain": ["apa yang kau dengar", "kenapa berhenti"],
-    "greet": ["halo", "hai"]
+    "greet": ["halo", "hai"],
+    "thanks": ["makasih", "terimakasih", "trims"],
+    "date": ["tanggal berapa", "tanggal berapa sekarang", "tanggal berapa hari ini", "hari ini tanggal berapa", "sekarang tanggal berapa"],
+    "undo": ["urungkan itu", "batalkan yang tadi", "batalkan yang barusan", "kembalikan seperti semula"],
+    "teach": ["sebut ini ", "namai ini ", "namakan ini ", "panggil ini "],
+    "heard_nothing": "Saya belum mendengar apa-apa.",
+    "heard": "Saya mendengar: {text}.",
+    "executed": " Dijalankan: {names}.",
+    "asked_risky": " Saya bertanya dulu karena tindakan itu berisiko.",
+    "unclear_device": " Saya tidak tahu perangkat mana yang Anda maksud.",
+    "stopped": " Saya berhenti ({reason})",
+    "no_match": "tidak ada yang cocok",
+    "was_chat": " Itu obrolan, bukan perintah untuk perangkat.",
+    "decision": " Keputusan: {decision}.",
+    "in_area": " Di {area}.",
+    "nothing_undo": "Tidak ada yang bisa dibatalkan.",
+    "teach_invalid": "Nama itu tidak valid.",
+    "teach_ok": "Baik. Saya akan menyebutnya {alias}.",
+    "clock_ok": "Sekarang pukul {time}.",
+    "clock_missing": "Informasi waktu sedang tidak tersedia.",
+    "date_ok": "Hari ini {weekday}, {date}.",
+    "weekday_ok": "Hari ini {weekday}.",
+    "today_ok": "Hari ini {weekday}, {date}.",
+    "no_weather": "Saya tidak menemukan data cuaca."
   },
   "except": ["kecuali", "selain"],
   "floors": {
@@ -299,5 +322,10 @@
       "Berikan semua berita terbaru tentang itu", "berita olahraga", "berita tentang Tesla"
     ],
     "want": ["olahraga", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
+    "months": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+    "pattern": "{d} {month} {y}"
   }
 }

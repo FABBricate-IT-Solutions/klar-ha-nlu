@@ -218,7 +218,23 @@
     "undo": ["undo that", "undo", "take that back"],
     "date": ["what date", "whats the date", "what is the date"],
     "today": ["whats today", "what is today"],
-    "clock_skip": ["timer", "alarm"]
+    "clock_skip": ["timer", "alarm"],
+    "heard_nothing": "I haven't heard anything yet.",
+    "heard": "I heard: {text}.",
+    "executed": " Executed: {names}.",
+    "asked_risky": " I asked first because the action is risky.",
+    "unclear_device": " I didn't know which device you meant.",
+    "stopped": " I stopped ({reason})",
+    "no_match": "no match",
+    "was_chat": " That was just chat, not a device command.",
+    "decision": " Decision: {decision}.",
+    "in_area": " In {area}.",
+    "nothing_undo": "There is nothing to undo.",
+    "teach_invalid": "That name isn't valid.",
+    "teach_ok": "Okay. I'll call that {alias}.",
+    "clock_ok": "It is {time}.",
+    "clock_missing": "The time isn't available right now.",
+    "no_weather": "I can't see any weather data."
   },
   "except": ["except", "without"],
   "floors": {
@@ -290,5 +306,10 @@
       "Give me all the current news about that", "sports news", "news about Tesla"
     ],
     "want": ["sports", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "pattern": "{d} {month} {y}"
   }
 }

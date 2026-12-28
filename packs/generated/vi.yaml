@@ -572,15 +572,26 @@ answers:
   - khong
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'goi cai nay la '
+  - 'goi no la '
+  - 'goi thiet bi nay la '
   explain:
   - ban da nghe gi
   - tai sao dung
-  undo: []
+  undo:
+  - hoan tac
+  - hoan tac viec do
+  - rut lai lenh vua roi
+  - tra lai nhu cu
   clock:
   - may gio
   - bay gio la may gio
-  date: []
+  date:
+  - hom nay ngay may
+  - hom nay la ngay may
+  - hom nay ngay bao nhieu
+  - hom nay la ngay bao nhieu
   weekday:
   - thu may
   - hom nay thu may

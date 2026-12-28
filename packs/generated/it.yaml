@@ -767,11 +767,18 @@ answers:
   - 'no'
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'chiamalo '
+  - 'chiamala '
+  - 'chiama questo '
+  - 'questo si chiama '
   explain:
   - cosa hai sentito
   - perche hai fermato
-  undo: []
+  undo:
+  - annulla quello che hai fatto
+  - annulla quello che hai appena fatto
+  - annulla questa azione
   clock:
   - che ore
   - che ore sono

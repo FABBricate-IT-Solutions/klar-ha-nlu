@@ -567,15 +567,27 @@ answers:
   - hapana
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'kiite '
+  - 'iite '
+  - 'kipe jina la '
+  - 'ipe jina la '
   explain:
   - ulisikia nini
   - kwa nini ulisimama
-  undo: []
+  undo:
+  - tendua hiyo
+  - tengua hiyo
+  - rudisha kama ilivyokuwa
   clock:
   - saa ngapi
   - ni saa ngapi
-  date: []
+  date:
+  - tarehe ngapi
+  - leo ni tarehe ngapi
+  - leo tarehe ngapi
+  - ni tarehe gani
+  - tarehe ya leo ni ngapi
   weekday:
   - siku gani
   - ni siku gani

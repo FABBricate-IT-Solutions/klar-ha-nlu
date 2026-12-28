@@ -224,7 +224,30 @@
     "weekday": ["hari apa", "hari apakah"],
     "weather": ["cuaca bagaimana", "cuaca"],
     "explain": ["apa yang kau dengar", "kenapa berhenti"],
-    "greet": ["halo", "hai"]
+    "greet": ["halo", "hai"],
+    "thanks": ["terimakasih", "thanks", "tq"],
+    "date": ["berapa hari bulan", "hari ini berapa hari bulan", "apa tarikh hari ini", "apakah tarikh hari ini", "tarikh hari ini"],
+    "undo": ["buat asal", "batalkan yang tadi", "kembalikan seperti asal"],
+    "teach": ["panggil ini ", "namakan ini ", "gelar ini "],
+    "heard_nothing": "Saya belum dengar apa-apa.",
+    "heard": "Saya dengar: {text}.",
+    "executed": " Dilaksanakan: {names}.",
+    "asked_risky": " Saya bertanya dahulu kerana tindakan itu berisiko.",
+    "unclear_device": " Saya tidak tahu peranti mana yang anda maksudkan.",
+    "stopped": " Saya berhenti ({reason})",
+    "no_match": "tiada padanan",
+    "was_chat": " Itu perbualan, bukan arahan untuk peranti.",
+    "decision": " Keputusan: {decision}.",
+    "in_area": " Di {area}.",
+    "nothing_undo": "Tiada apa-apa yang boleh dibatalkan.",
+    "teach_invalid": "Nama itu tidak sah.",
+    "teach_ok": "Baik. Saya akan memanggilnya {alias}.",
+    "clock_ok": "Sekarang pukul {time}.",
+    "clock_missing": "Maklumat masa tidak tersedia sekarang.",
+    "date_ok": "Hari ini {weekday}, {date}.",
+    "weekday_ok": "Hari ini {weekday}.",
+    "today_ok": "Hari ini {weekday}, {date}.",
+    "no_weather": "Saya tidak menemui maklumat cuaca."
   },
   "except": ["kecuali", "selain"],
   "floors": {
@@ -305,5 +328,10 @@
       "Berikan semua berita terkini tentang itu", "berita sukan", "berita tentang Tesla"
     ],
     "want": ["sukan", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"],
+    "months": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"],
+    "pattern": "{d} {month} {y}"
   }
 }

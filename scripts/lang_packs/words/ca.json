@@ -245,7 +245,30 @@
     "weekday": ["quin dia", "quin dia es"],
     "weather": ["quin temps", "el temps"],
     "explain": ["que has sentit", "per que has parat"],
-    "greet": ["hola", "bon dia"]
+    "greet": ["hola", "bon dia"],
+    "thanks": ["gracies", "merci"],
+    "date": ["quina data es", "quina data es avui", "quina es la data", "a quina data som", "a quants som"],
+    "undo": ["desfes aixo", "desfes-ho", "desfes el que has fet"],
+    "teach": ["anomena aixo ", "aixo es diu "],
+    "heard_nothing": "Encara no he sentit res.",
+    "heard": "He sentit: {text}.",
+    "executed": " Executat: {names}.",
+    "asked_risky": " T'he demanat confirmació perquè l'acció és arriscada.",
+    "unclear_device": " No sabia quin aparell volies dir.",
+    "stopped": " M'he aturat ({reason})",
+    "no_match": "cap coincidència",
+    "was_chat": " Això era conversa, no una ordre per a un aparell.",
+    "decision": " Decisió: {decision}.",
+    "in_area": " Zona: {area}.",
+    "nothing_undo": "No hi ha res per desfer.",
+    "teach_invalid": "Aquest nom no és vàlid.",
+    "teach_ok": "D'acord. D'això en diré {alias}.",
+    "clock_ok": "Són les {time}.",
+    "clock_missing": "L'hora no està disponible ara mateix.",
+    "date_ok": "Avui és {weekday}, {date}.",
+    "weekday_ok": "Avui és {weekday}.",
+    "today_ok": "Avui és {weekday}, {date}.",
+    "no_weather": "No veig cap informació del temps."
   },
   "except": ["excepte", "tret"],
   "floors": {
@@ -325,5 +348,13 @@
       "Dona'm totes les notícies actuals sobre això", "notícies d'esports", "notícies sobre Tesla"
     ],
     "want": ["esports", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"],
+    "months": [
+      "de gener", "de febrer", "de març", "d’abril", "de maig", "de juny", "de juliol", "d’agost", "de setembre", "d’octubre",
+      "de novembre", "de desembre"
+    ],
+    "pattern": "{d} {month} del {y}"
   }
 }

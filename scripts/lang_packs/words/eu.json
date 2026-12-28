@@ -218,7 +218,30 @@
     "weekday": ["zer egun", "zein egun"],
     "weather": ["zer eguraldi", "eguraldia"],
     "explain": ["zer entzun duzu", "zergatik gelditu zara"],
-    "greet": ["kaixo", "agur"]
+    "greet": ["kaixo", "agur"],
+    "thanks": ["eskerrik", "eskerrak", "milesker"],
+    "date": ["zein da gaurko data", "zer data da gaur", "zer data da", "hilak zenbat ditu gaur", "hilak zenbat ditu"],
+    "undo": ["desegin hori", "desegin azkena", "desegin azken ekintza"],
+    "teach": ["deitu honi ", "deitu horri "],
+    "heard_nothing": "Oraindik ez dut ezer entzun.",
+    "heard": "Hau entzun dut: {text}.",
+    "executed": " Egindakoa: {names}.",
+    "asked_risky": " Lehenik galdetu dut, ekintza arriskutsua delako.",
+    "unclear_device": " Ez nekien zein gailuri buruz ari zinen.",
+    "stopped": " Gelditu egin naiz ({reason})",
+    "no_match": "bat-etortzerik ez",
+    "was_chat": " Hori solasaldia zen, ez gailu baterako agindua.",
+    "decision": " Erabakia: {decision}.",
+    "in_area": " Lekua: {area}.",
+    "nothing_undo": "Ez dago desegiteko ezer.",
+    "teach_invalid": "Izen hori ez da baliozkoa.",
+    "teach_ok": "Ados, {alias} deituko diot.",
+    "clock_ok": "Ordua: {time}.",
+    "clock_missing": "Ordua ez dago erabilgarri une honetan.",
+    "date_ok": "Gaur {weekday} da, {date}.",
+    "weekday_ok": "Gaur {weekday} da.",
+    "today_ok": "Gaur {weekday} da, {date}.",
+    "no_weather": "Ez dut eguraldiaren daturik aurkitzen."
   },
   "except": ["izan", "ezik"],
   "floors": {
@@ -299,5 +322,10 @@
       "Eman horri buruzko azken albiste guztiak", "kirol albisteak", "Teslari buruzko albisteak"
     ],
     "want": ["kirola", "teslari"]
+  },
+  "dates": {
+    "weekdays": ["astelehena", "asteartea", "asteazkena", "osteguna", "ostirala", "larunbata", "igandea"],
+    "months": ["urtarrila", "otsaila", "martxoa", "apirila", "maiatza", "ekaina", "uztaila", "abuztua", "iraila", "urria", "azaroa", "abendua"],
+    "pattern": "{y}ko {month}ren {d}a"
   }
 }

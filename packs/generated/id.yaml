@@ -573,15 +573,28 @@ answers:
   - tidak
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'sebut ini '
+  - 'namai ini '
+  - 'namakan ini '
+  - 'panggil ini '
   explain:
   - apa yang kau dengar
   - kenapa berhenti
-  undo: []
+  undo:
+  - urungkan itu
+  - batalkan yang tadi
+  - batalkan yang barusan
+  - kembalikan seperti semula
   clock:
   - jam berapa
   - pukul berapa
-  date: []
+  date:
+  - tanggal berapa
+  - tanggal berapa sekarang
+  - tanggal berapa hari ini
+  - hari ini tanggal berapa
+  - sekarang tanggal berapa
   weekday:
   - hari apa
   - hari apa sekarang

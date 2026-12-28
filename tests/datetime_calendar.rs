@@ -76,9 +76,11 @@ fn p16_german_date_and_weekday() {
 #[test]
 fn p16_generated_locales_speak_fixed_weekday() {
     let cases = [
-        ("nl", "welke dag is het", "Monday"),
-        ("fr", "quel jour est il", "Monday"),
-        ("it", "che giorno e", "Monday"),
+        ("nl", "welke dag is het", "Vandaag is maandag."),
+        ("fr", "quel jour est il", "lundi"),
+        ("it", "che giorno e", "Oggi è lunedì."),
+        ("es", "¿qué fecha es hoy?", "Hoy es lunes, 23 de noviembre de 2026."),
+        ("pl", "jaka jest dzisiaj data", "Dzisiaj jest poniedziałek, 23 listopada 2026."),
         ("de-AT", "welcher Tag ist heute", "Montag"),
         ("en-GB", "what day is it", "Monday"),
     ];

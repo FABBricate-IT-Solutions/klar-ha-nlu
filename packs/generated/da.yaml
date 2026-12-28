@@ -726,15 +726,26 @@ answers:
   - nej
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'kald det her '
+  - 'kald den her '
+  - 'kald det '
+  - 'kald den '
   explain:
   - hvad horte du
   - hvorfor stoppede du
-  undo: []
+  undo:
+  - fortryd det
+  - fortryd det sidste
+  - tag det tilbage
   clock:
   - hvad er klokken
   - hvilken tid
-  date: []
+  date:
+  - hvilken dato er det
+  - hvad er datoen
+  - hvad er dagens dato
+  - hvilken dato har vi
   weekday:
   - hvilken dag
   - hvad er dagen

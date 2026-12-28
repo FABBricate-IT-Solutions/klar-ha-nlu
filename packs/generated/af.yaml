@@ -735,15 +735,24 @@ answers:
   - nee
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'noem dit '
+  - 'dit heet '
   explain:
   - wat het jy gehoor
   - hoekom gestop
-  undo: []
+  undo:
+  - maak dit ongedaan
+  - maak dit weer ongedaan
+  - neem dit terug
   clock:
   - hoe laat
   - watter tyd
-  date: []
+  date:
+  - watter datum is dit
+  - wat is die datum
+  - wat is vandag se datum
+  - watter datum is dit vandag
   weekday:
   - watter dag
   - watter weekdag

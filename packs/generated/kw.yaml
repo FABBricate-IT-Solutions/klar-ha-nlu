@@ -567,15 +567,23 @@ answers:
   - na
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'galw hemma '
+  - 'galw henna '
   explain:
   - pyth a glewsys
   - prag y hedhys
-  undo: []
+  undo:
+  - diswra henna
+  - gwra diswul henna
   clock:
   - py eur yw
   - py dermyn
-  date: []
+  date:
+  - pyth yw an dydhyas
+  - pyth yw an dedhyas
+  - py dydhyas yw hedhyw
+  - py dedhyas yw hedhyw
   weekday:
   - py jydh
   - py dydh

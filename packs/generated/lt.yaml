@@ -575,15 +575,24 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'tegul tai vadinasi '
+  - 'duok pavadinima '
   explain:
   - ka girdėjai
   - kodel sustojai
-  undo: []
+  undo:
+  - atsauk tai
+  - atsauk paskutini veiksma
+  - grazink kaip buvo
   clock:
   - kiek valandu
   - koks laikas
-  date: []
+  date:
+  - kokia siandien data
+  - kokia dabar data
+  - kokia data
+  - kelinta siandien diena
   weekday:
   - kokia diena
   - kuri diena

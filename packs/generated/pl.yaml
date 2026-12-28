@@ -588,15 +588,25 @@ answers:
   - nie
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'nazwij to '
+  - 'nazywaj to '
   explain:
   - co slyszales
   - dlaczego zatrzymales
-  undo: []
+  undo:
+  - cofnij to
+  - cofnij ostatnia czynnosc
+  - cofnij ostatnie polecenie
   clock:
   - ktora godzina
   - jaki czas
-  date: []
+  date:
+  - jaka jest data
+  - jaka jest dzisiaj data
+  - jaka jest dzisiejsza data
+  - ktorego dzisiaj mamy
+  - ktorego dzis mamy
   weekday:
   - jaki dzien
   - ktory dzien

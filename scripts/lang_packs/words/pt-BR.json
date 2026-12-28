@@ -244,7 +244,30 @@
     "weekday": ["que dia da semana", "qual o dia"],
     "weather": ["como esta o tempo", "previsao do tempo"],
     "explain": ["o que voce ouviu", "por que parou"],
-    "greet": ["ola", "oi"]
+    "greet": ["ola", "oi"],
+    "thanks": ["obrigado", "obrigada"],
+    "date": ["que data e hoje", "qual a data de hoje", "qual e a data", "qual e a data de hoje", "em que data estamos"],
+    "undo": ["desfaz isso", "desfaca isso", "desfaz a ultima acao", "desfaz o que voce fez"],
+    "teach": ["chama isso de ", "chame isso de ", "isso se chama "],
+    "heard_nothing": "Ainda não ouvi nada.",
+    "heard": "Ouvi: {text}.",
+    "executed": " Executado: {names}.",
+    "asked_risky": " Pedi confirmação porque a ação é arriscada.",
+    "unclear_device": " Eu não sabia de qual aparelho você estava falando.",
+    "stopped": " Parei ({reason})",
+    "no_match": "nenhuma correspondência",
+    "was_chat": " Isso era conversa, não um comando para um aparelho.",
+    "decision": " Decisão: {decision}.",
+    "in_area": " Em {area}.",
+    "nothing_undo": "Não há nada para desfazer.",
+    "teach_invalid": "Esse nome não é válido.",
+    "teach_ok": "Beleza. Vou chamar isso de {alias}.",
+    "clock_ok": "São {time}.",
+    "clock_missing": "A hora não está disponível no momento.",
+    "date_ok": "Hoje é {weekday}, {date}.",
+    "weekday_ok": "Hoje é {weekday}.",
+    "today_ok": "Hoje é {weekday}, {date}.",
+    "no_weather": "Não encontrei informações do tempo."
   },
   "except": ["exceto", "menos"],
   "floors": {
@@ -320,5 +343,10 @@
       "Me dá todas as notícias atuais sobre isso", "notícias de esportes", "notícias sobre a Tesla"
     ],
     "want": ["esportes", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"],
+    "months": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+    "pattern": "{d} de {month} de {y}"
   }
 }

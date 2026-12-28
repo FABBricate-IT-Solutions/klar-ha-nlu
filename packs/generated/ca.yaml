@@ -767,15 +767,25 @@ answers:
   - 'no'
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'anomena aixo '
+  - 'aixo es diu '
   explain:
   - que has sentit
   - per que has parat
-  undo: []
+  undo:
+  - desfes aixo
+  - desfes-ho
+  - desfes el que has fet
   clock:
   - quina hora
   - quina hora es
-  date: []
+  date:
+  - quina data es
+  - quina data es avui
+  - quina es la data
+  - a quina data som
+  - a quants som
   weekday:
   - quin dia
   - quin dia es

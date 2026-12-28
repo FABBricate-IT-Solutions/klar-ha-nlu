@@ -598,15 +598,27 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'rikej tomu '
+  - 'rikejte tomu '
+  - 'nazvi to '
+  - 'pojmenuj to '
   explain:
   - co jsi slysel
   - proc jsi zastavil
-  undo: []
+  undo:
+  - vrat to zpet
+  - vratte to zpet
+  - vezmi to zpet
   clock:
   - kolik je hodin
   - jaky cas
-  date: []
+  date:
+  - jake je datum
+  - jake je dnes datum
+  - kolikateho je
+  - kolikateho je dnes
+  - kolikateho dnes je
   weekday:
   - jaky den
   - ktery den

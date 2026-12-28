@@ -233,7 +233,30 @@
     "weekday": ["hvilken dag", "hvad er dagen"],
     "weather": ["hvordan er vejret", "vejret"],
     "explain": ["hvad horte du", "hvorfor stoppede du"],
-    "greet": ["hej", "goddag"]
+    "greet": ["hej", "goddag"],
+    "thanks": ["tak", "tusindtak"],
+    "date": ["hvilken dato er det", "hvad er datoen", "hvad er dagens dato", "hvilken dato har vi"],
+    "undo": ["fortryd det", "fortryd det sidste", "tag det tilbage"],
+    "teach": ["kald det her ", "kald den her ", "kald det ", "kald den "],
+    "heard_nothing": "Jeg har ikke hørt noget endnu.",
+    "heard": "Jeg hørte: {text}.",
+    "executed": " Udført: {names}.",
+    "asked_risky": " Jeg spurgte først, fordi handlingen er risikabel.",
+    "unclear_device": " Jeg vidste ikke, hvilken enhed du mente.",
+    "stopped": " Jeg stoppede ({reason})",
+    "no_match": "intet match",
+    "was_chat": " Det var snak, ikke en kommando til en enhed.",
+    "decision": " Beslutning: {decision}.",
+    "in_area": " I rummet {area}.",
+    "nothing_undo": "Der er ikke noget at fortryde.",
+    "teach_invalid": "Det navn er ikke gyldigt.",
+    "teach_ok": "Okay. Jeg kalder det {alias}.",
+    "clock_ok": "Klokken er {time}.",
+    "clock_missing": "Klokkeslættet er ikke tilgængeligt lige nu.",
+    "date_ok": "I dag er det {weekday} den {date}.",
+    "weekday_ok": "I dag er det {weekday}.",
+    "today_ok": "I dag er det {weekday} den {date}.",
+    "no_weather": "Jeg kan ikke finde nogen vejrdata."
   },
   "except": ["undtagen", "minus"],
   "floors": {
@@ -313,5 +336,10 @@
       "Giv mig alle de aktuelle nyheder om det", "sportsnyheder", "nyheder om Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"],
+    "months": ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"],
+    "pattern": "{d}. {month} {y}"
   }
 }

@@ -229,7 +229,30 @@
     "weekday": ["mis paev", "mis nadalapaev"],
     "weather": ["kuidas on ilm", "ilm"],
     "explain": ["mida sa kuulsid", "miks sa peatusid"],
-    "greet": ["tere", "tsau"]
+    "greet": ["tere", "tsau"],
+    "thanks": ["aitah", "tanan", "tanud", "aituma"],
+    "date": ["mis kuupaev on", "mis kuupaev tana on", "mis on tanane kuupaev", "mitmes kuupaev tana on"],
+    "undo": ["vota see tagasi", "vota tagasi", "tuhista viimane tegevus"],
+    "teach": ["pane sellele nimeks ", "selle nimi on "],
+    "heard_nothing": "Ma pole veel midagi kuulnud.",
+    "heard": "Kuulsin: {text}.",
+    "executed": " Käivitasin: {names}.",
+    "asked_risky": " Küsisin enne üle, sest see tegevus on riskantne.",
+    "unclear_device": " Ma ei teadnud, millist seadet sa mõtlesid.",
+    "stopped": " Peatusin ({reason})",
+    "no_match": "puuduv vaste",
+    "was_chat": " See oli jutuajamine, mitte käsk seadmele.",
+    "decision": " Otsus: {decision}.",
+    "in_area": " Koht: {area}.",
+    "nothing_undo": "Midagi pole tagasi võtta.",
+    "teach_invalid": "See nimi ei sobi.",
+    "teach_ok": "Selge, selle nimi on nüüd {alias}.",
+    "clock_ok": "Kell on {time}.",
+    "clock_missing": "Kellaaeg pole praegu saadaval.",
+    "date_ok": "Täna on {weekday}, {date}.",
+    "weekday_ok": "Täna on {weekday}.",
+    "today_ok": "Täna on {weekday}, {date}.",
+    "no_weather": "Ma ei leia ilmaandmeid."
   },
   "except": ["peale", "valja"],
   "floors": {
@@ -311,5 +334,10 @@
       "Anna mulle kõik värsked uudised selle kohta", "spordiuudised", "uudised Tesla kohta"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["esmaspäev", "teisipäev", "kolmapäev", "neljapäev", "reede", "laupäev", "pühapäev"],
+    "months": ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
+    "pattern": "{d}. {month} {y}"
   }
 }

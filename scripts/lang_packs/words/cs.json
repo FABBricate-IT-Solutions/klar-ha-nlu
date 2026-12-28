@@ -248,7 +248,30 @@
     "weekday": ["jaky den", "ktery den"],
     "weather": ["jake je pocasi", "pocasi"],
     "explain": ["co jsi slysel", "proc jsi zastavil"],
-    "greet": ["ahoj", "dobry den"]
+    "greet": ["ahoj", "dobry den"],
+    "thanks": ["dekuji", "dekuju", "diky", "dik"],
+    "date": ["jake je datum", "jake je dnes datum", "kolikateho je", "kolikateho je dnes", "kolikateho dnes je"],
+    "undo": ["vrat to zpet", "vratte to zpet", "vezmi to zpet"],
+    "teach": ["rikej tomu ", "rikejte tomu ", "nazvi to ", "pojmenuj to "],
+    "heard_nothing": "Zatím jsem nic neslyšel.",
+    "heard": "Slyšel jsem: {text}.",
+    "executed": " Provedeno: {names}.",
+    "asked_risky": " Nejdřív jsem se zeptal, protože ta akce je riziková.",
+    "unclear_device": " Nevěděl jsem, které zařízení myslíte.",
+    "stopped": " Zastavil jsem to ({reason})",
+    "no_match": "žádná shoda",
+    "was_chat": " To byl rozhovor, ne příkaz pro zařízení.",
+    "decision": " Rozhodnutí: {decision}.",
+    "in_area": " V místnosti {area}.",
+    "nothing_undo": "Není co vrátit zpět.",
+    "teach_invalid": "Tento název není platný.",
+    "teach_ok": "Dobře. Budu tomu říkat {alias}.",
+    "clock_ok": "Je {time}.",
+    "clock_missing": "Čas teď není k dispozici.",
+    "date_ok": "Dnes je {weekday}, {date}.",
+    "weekday_ok": "Dnes je {weekday}.",
+    "today_ok": "Dnes je {weekday}, {date}.",
+    "no_weather": "Nevidím žádné údaje o počasí."
   },
   "except": ["krome", "mimo"],
   "floors": {
@@ -329,5 +352,10 @@
       "sportovní zprávy", "zprávy o Tesle"
     ],
     "want": ["sport", "tesle"]
+  },
+  "dates": {
+    "weekdays": ["pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota", "neděle"],
+    "months": ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"],
+    "pattern": "{d}. {month} {y}"
   }
 }

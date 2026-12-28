@@ -222,7 +222,30 @@
     "weekday": ["que dia e", "que dia"],
     "weather": ["que tempo fai", "o tempo"],
     "explain": ["que escoitaches", "por que paraches"],
-    "greet": ["ola", "boas"]
+    "greet": ["ola", "boas"],
+    "thanks": ["grazas", "gracias"],
+    "date": ["que data e", "que data e hoxe", "cal e a data", "en que data estamos", "a cantos estamos"],
+    "undo": ["desfai iso", "desfai o ultimo", "desfai o que fixeches"],
+    "teach": ["chamalle a isto ", "isto chamase "],
+    "heard_nothing": "Aínda non escoitei nada.",
+    "heard": "Escoitei: {text}.",
+    "executed": " Executado: {names}.",
+    "asked_risky": " Pedinche confirmación porque a acción é arriscada.",
+    "unclear_device": " Non sabía a que aparello te referías.",
+    "stopped": " Detívenme ({reason})",
+    "no_match": "ningunha coincidencia",
+    "was_chat": " Iso era conversa, non unha orde para un aparello.",
+    "decision": " Decisión: {decision}.",
+    "in_area": " En {area}.",
+    "nothing_undo": "Non hai nada que desfacer.",
+    "teach_invalid": "Ese nome non é válido.",
+    "teach_ok": "De acordo. Chamareille {alias}.",
+    "clock_ok": "Son as {time}.",
+    "clock_missing": "A hora non está dispoñible agora mesmo.",
+    "date_ok": "Hoxe é {weekday}, {date}.",
+    "weekday_ok": "Hoxe é {weekday}.",
+    "today_ok": "Hoxe é {weekday}, {date}.",
+    "no_weather": "Non vexo información do tempo."
   },
   "except": ["excepto", "salvo"],
   "floors": {
@@ -302,5 +325,10 @@
       "Dáme todas as novas actuais sobre iso", "novas de deportes", "novas sobre Tesla"
     ],
     "want": ["deportes", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["luns", "martes", "mércores", "xoves", "venres", "sábado", "domingo"],
+    "months": ["xaneiro", "febreiro", "marzo", "abril", "maio", "xuño", "xullo", "agosto", "setembro", "outubro", "novembro", "decembro"],
+    "pattern": "{d} de {month} de {y}"
   }
 }

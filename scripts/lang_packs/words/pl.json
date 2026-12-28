@@ -239,7 +239,30 @@
     "weekday": ["jaki dzien", "ktory dzien"],
     "weather": ["jaka pogoda", "pogoda"],
     "explain": ["co slyszales", "dlaczego zatrzymales"],
-    "greet": ["czesc", "dzien dobry"]
+    "greet": ["czesc", "dzien dobry"],
+    "thanks": ["dziekuje", "dzieki", "dziekujemy"],
+    "date": ["jaka jest data", "jaka jest dzisiaj data", "jaka jest dzisiejsza data", "ktorego dzisiaj mamy", "ktorego dzis mamy"],
+    "undo": ["cofnij to", "cofnij ostatnia czynnosc", "cofnij ostatnie polecenie"],
+    "teach": ["nazwij to ", "nazywaj to "],
+    "heard_nothing": "Jeszcze nic nie usłyszałem.",
+    "heard": "Usłyszałem: {text}.",
+    "executed": " Wykonano: {names}.",
+    "asked_risky": " Najpierw zapytałem, bo to ryzykowne działanie.",
+    "unclear_device": " Nie wiedziałem, które urządzenie masz na myśli.",
+    "stopped": " Przerwałem ({reason})",
+    "no_match": "brak dopasowania",
+    "was_chat": " To była rozmowa, a nie polecenie dla urządzenia.",
+    "decision": " Decyzja: {decision}.",
+    "in_area": " W pomieszczeniu {area}.",
+    "nothing_undo": "Nie ma czego cofnąć.",
+    "teach_invalid": "Ta nazwa jest nieprawidłowa.",
+    "teach_ok": "Dobrze. Nowa nazwa to {alias}.",
+    "clock_ok": "Jest godzina {time}.",
+    "clock_missing": "Nie mogę teraz podać godziny.",
+    "date_ok": "Dzisiaj jest {weekday}, {date}.",
+    "weekday_ok": "Dzisiaj jest {weekday}.",
+    "today_ok": "Dzisiaj jest {weekday}, {date}.",
+    "no_weather": "Nie widzę danych o pogodzie."
   },
   "except": ["oprocz", "bez"],
   "floors": {
@@ -321,5 +344,10 @@
       "Podaj mi wszystkie aktualne wiadomości o tym", "wiadomości sportowe", "wiadomości o Tesli"
     ],
     "want": ["sport", "tesli"]
+  },
+  "dates": {
+    "weekdays": ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"],
+    "months": ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
+    "pattern": "{d} {month} {y}"
   }
 }

@@ -225,7 +225,30 @@
     "weekday": ["pa ddiwrnod", "pa ddydd"],
     "weather": ["sut mae'r tywydd", "tywydd"],
     "explain": ["beth glywaist ti", "pam wnaethost ti stopio"],
-    "greet": ["helo", "shwmae"]
+    "greet": ["helo", "shwmae"],
+    "thanks": ["diolch"],
+    "date": ["beth yw dyddiad heddiw", "beth ywr dyddiad", "pa ddyddiad yw hi", "pa ddyddiad yw heddiw"],
+    "undo": ["dadwna hynny", "dadwnewch hynny", "dadwneud hynny", "tynna hynny yn ol"],
+    "teach": ["galwa hwn yn ", "galwch hwn yn ", "enwa hwn yn "],
+    "heard_nothing": "Dydw i ddim wedi clywed dim byd eto.",
+    "heard": "Clywais i: {text}.",
+    "executed": " Gweithredwyd: {names}.",
+    "asked_risky": " Gofynnais i yn gyntaf achos bod y weithred yn beryglus.",
+    "unclear_device": " Doeddwn i ddim yn gwybod pa ddyfais roeddech chi'n ei golygu.",
+    "stopped": " Stopiais i ({reason})",
+    "no_match": "dim byd yn cyfateb",
+    "was_chat": " Sgwrs oedd hynny, nid gorchymyn i ddyfais.",
+    "decision": " Penderfyniad: {decision}.",
+    "in_area": " Lleoliad: {area}.",
+    "nothing_undo": "Does dim byd i'w ddadwneud.",
+    "teach_invalid": "Dydy'r enw hwnnw ddim yn ddilys.",
+    "teach_ok": "Iawn. Bydda i'n ei alw'n {alias}.",
+    "clock_ok": "Mae hi'n {time}.",
+    "clock_missing": "Dydy'r amser ddim ar gael ar hyn o bryd.",
+    "date_ok": "Heddiw yw {weekday}, {date}.",
+    "weekday_ok": "Heddiw yw {weekday}.",
+    "today_ok": "Heddiw yw {weekday}, {date}.",
+    "no_weather": "Dydw i ddim yn gweld unrhyw wybodaeth am y tywydd."
   },
   "except": ["heblaw", "ac eithrio"],
   "floors": {
@@ -307,5 +330,10 @@
       "Rho'r holl newyddion diweddaraf am hynny i mi", "newyddion chwaraeon", "newyddion am Tesla"
     ],
     "want": ["chwaraeon", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Dydd Llun", "Dydd Mawrth", "Dydd Mercher", "Dydd Iau", "Dydd Gwener", "Dydd Sadwrn", "Dydd Sul"],
+    "months": ["Ionawr", "Chwefror", "Mawrth", "Ebrill", "Mai", "Mehefin", "Gorffennaf", "Awst", "Medi", "Hydref", "Tachwedd", "Rhagfyr"],
+    "pattern": "{d} {month} {y}"
   }
 }
