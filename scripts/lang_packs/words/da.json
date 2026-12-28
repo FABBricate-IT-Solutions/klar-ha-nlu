@@ -230,7 +230,7 @@
   },
   "household": {
     "clock": ["hvad er klokken", "hvilken tid"],
-    "weekday": ["hvilken dag", "hvad er dagen"],
+    "weekday": ["hvilken dag", "hvad er dagen", "hvilken dag er det", "hvilken ugedag er det"],
     "weather": ["hvordan er vejret", "vejret"],
     "explain": ["hvad horte du", "hvorfor stoppede du"],
     "greet": ["hej", "goddag"],
@@ -310,7 +310,9 @@
       "hours": ["time"],
       "minutes": ["minut"],
       "seconds": ["sekund"]
-    }
+    },
+    "cancel": ["annuller", "afbryd", "stop", "slet"],
+    "nouns": ["timeren"]
   },
   "negation": ["ikke", "nej", "aldrig", "ingen", "intet", "ingenting"],
   "mood": {

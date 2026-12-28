@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["orodha"],
         chores: &["orodha"],
         weak_scene: &["katika", "ya"],
-        timer_cancel: &["zima"],
+        timer_cancel: &["acha", "futa", "ghairi", "simamisha", "zima"],
         timer_pause: &["halt", "hold", "sitisha"],
         timer_add: &[],
         timer_remove: &["minus", "punguza"],

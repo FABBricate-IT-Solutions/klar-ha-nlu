@@ -63,6 +63,8 @@ verbs:
   - ListComplete
 - - 定時
   - Timer
+- - 定時器
+  - Timer
 - - 打開
   - 'On'
 - - 掃地
@@ -95,6 +97,8 @@ verbs:
   - Color
 - - 藍
   - Color
+- - 計時器
+  - Timer
 - - 設置
   - Set
 - - 調暗
@@ -205,6 +209,8 @@ nouns:
   timer_nouns:
   - 定時
   - dingshi
+  - 計時器
+  - 定時器
   list_nouns:
   - 清單
   - qingdan

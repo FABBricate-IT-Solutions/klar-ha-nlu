@@ -38,6 +38,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("காட்சி", VerbKind::Scene),
     ("சிவப்பு", VerbKind::Color),
     ("சேர்", VerbKind::Add),
+    ("டைமரை", VerbKind::Timer),
     ("டைமர்", VerbKind::Timer),
     ("திற", VerbKind::Open),
     ("துடைப்பு", VerbKind::VacuumNoun),

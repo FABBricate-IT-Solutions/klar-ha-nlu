@@ -3,7 +3,7 @@
     "native": "islenska",
     "variants": ["is", "is-IS"],
     "on": ["kveiktu"],
-    "off": ["slokktu"],
+    "off": ["slokktu", "slökktu"],
     "open": ["opnadu"],
     "close": ["lokadu"],
     "query": ["hvad"],
@@ -224,7 +224,7 @@
   },
   "household": {
     "clock": ["hvad er klukkan", "hvada timi"],
-    "weekday": ["hvada dagur", "hvad er dagurinn"],
+    "weekday": ["hvada dagur", "hvad er dagurinn", "hvaða dagur er í dag", "hvaða vikudagur er"],
     "weather": ["hvernig er vedurid", "vedur"],
     "explain": ["hvad heyrdir thu", "af hverju stoppadir thu"],
     "greet": ["hallo", "saell"],
@@ -305,7 +305,9 @@
       "minutes": ["minuta"],
       "seconds": ["sekunda"]
     },
-    "music": ["tonlist"]
+    "music": ["tonlist"],
+    "cancel": ["hættu", "hætta", "stöðvaðu", "eyddu", "afturkalla"],
+    "nouns": ["tímamælir", "tímamæli", "tímamælinn"]
   },
   "negation": ["ekki", "nei", "aldrei", "enginn", "engin", "ekkert"],
   "mood": {

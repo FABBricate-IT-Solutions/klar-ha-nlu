@@ -300,7 +300,9 @@
       "hours": ["sat"],
       "minutes": ["minuta"],
       "seconds": ["sekunda"]
-    }
+    },
+    "cancel": ["otkazi", "ponisti", "prekini", "zaustavi", "obrisi"],
+    "nouns": ["timer", "timera", "tajmera"]
   },
   "negation": ["ne", "ni", "nikad", "nikada", "ništa", "nitko", "nijedan", "nijedna", "nemoj"],
   "mood": {

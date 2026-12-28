@@ -305,7 +305,8 @@
       "hours": ["gio"],
       "minutes": ["phut"],
       "seconds": ["giay"]
-    }
+    },
+    "cancel": ["huy", "xoa"]
   },
   "negation": ["không", "đừng", "chưa", "chẳng"],
   "mood": {

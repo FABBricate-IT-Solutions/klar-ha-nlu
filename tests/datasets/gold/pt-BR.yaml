@@ -47,7 +47,6 @@ cases:
   - text: "Coloca um timer de cinco minutos"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Adiciona leite na lista de compras"
     expect: "ListAdd:item=leite"
     kind: execute

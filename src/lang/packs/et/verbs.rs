@@ -35,6 +35,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("sueueta", VerbKind::On),
     ("sulge", VerbKind::Close),
     ("taimer", VerbKind::Timer),
+    ("taimeri", VerbKind::Timer),
+    ("taimerit", VerbKind::Timer),
     ("tolmuimeja", VerbKind::VacuumNoun),
     ("tumedam", VerbKind::Dim),
     ("vahenda", VerbKind::Lower),

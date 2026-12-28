@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["mongnok", "목록"],
         chores: &["mongnok"],
         weak_scene: &["를", "에", "을"],
-        timer_cancel: &["꺼"],
+        timer_cancel: &["꺼", "멈춰", "중지", "취소", "취소해", "취소해줘"],
         timer_pause: &["halt", "hold", "일시정지"],
         timer_add: &[],
         timer_remove: &["minus", "줄여"],

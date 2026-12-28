@@ -341,7 +341,7 @@
   },
   "household": {
     "clock": ["quelle heure", "quelle heure est il", "il est quelle heure", "quelle heure il est", "tu as lheure"],
-    "weekday": ["quel jour", "quel jour sommes", "quel jour est il"],
+    "weekday": ["quel jour", "quel jour sommes", "quel jour est il", "quel jour on est", "quel jour sommes nous", "on est quel jour de la semaine"],
     "weather": ["quel temps", "la meteo", "meteo"],
     "explain": ["quas tu entendu", "quest ce que tu as entendu", "quas tu compris", "pourquoi tu tes arrete", "qu as tu entendu", "pourquoi as tu arrete"],
     "greet": ["bonjour", "salut", "coucou", "bonsoir"],
@@ -423,7 +423,8 @@
       "hours": ["heure"],
       "minutes": ["minute"],
       "seconds": ["seconde"]
-    }
+    },
+    "cancel": ["annule", "annuler", "arrete", "arreter", "stoppe", "supprime"]
   },
   "negation": ["ne", "pas", "non", "jamais", "aucun", "aucune"],
   "mood": {

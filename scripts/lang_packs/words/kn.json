@@ -382,7 +382,8 @@
       "hours": ["gante"],
       "minutes": ["minute"],
       "seconds": ["second"]
-    }
+    },
+    "cancel": ["ರದ್ದು", "ನಿಲ್ಲಿಸಿ"]
   },
   "negation": ["ಬೇಡ", "ಇಲ್ಲ", "ಅಲ್ಲ", "ಬೇಡಿ"],
   "no": "ಇಲ್ಲ",

@@ -41,6 +41,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("taend", VerbKind::On),
     ("tand", VerbKind::On),
     ("timer", VerbKind::Timer),
+    ("timern", VerbKind::Timer),
     ("vad", VerbKind::Query),
     ("varmvit", VerbKind::Color),
     ("vit", VerbKind::Color),

@@ -14,6 +14,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("blocheaza", VerbKind::Lock),
     ("ce", VerbKind::Query),
     ("cronometru", VerbKind::Timer),
+    ("cronometrul", VerbKind::Timer),
     ("cum", VerbKind::Query),
     ("deschide", VerbKind::Open),
     ("galben", VerbKind::Color),
@@ -41,6 +42,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("stare", VerbKind::Query),
     ("statie", VerbKind::Dock),
     ("stinge", VerbKind::Off),
+    ("temporizator", VerbKind::Timer),
+    ("temporizatorul", VerbKind::Timer),
     ("ventilator", VerbKind::FanNoun),
     ("verde", VerbKind::Color),
 ];

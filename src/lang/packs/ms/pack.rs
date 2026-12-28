@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["senarai"],
         chores: &["senarai"],
         weak_scene: &["di", "yang"],
-        timer_cancel: &["matikan"],
+        timer_cancel: &["batal", "batalkan", "henti", "hentikan", "matikan", "padam"],
         timer_pause: &["halt", "hold", "jeda"],
         timer_add: &[],
         timer_remove: &["kurang", "minus"],

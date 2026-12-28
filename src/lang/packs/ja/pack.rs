@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["risuto", "リスト"],
         chores: &["risuto"],
         weak_scene: &["に", "の", "を"],
-        timer_cancel: &["消して"],
+        timer_cancel: &["キャンセル", "中止", "停止", "取り消し", "取り消して", "止めて", "消して"],
         timer_pause: &["halt", "hold", "pause", "一時停止"],
         timer_add: &["add", "追加"],
         timer_remove: &["minus", "減らす"],

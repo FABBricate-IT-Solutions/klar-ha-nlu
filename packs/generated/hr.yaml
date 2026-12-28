@@ -65,8 +65,14 @@ verbs:
   - Query
 - - tajmer
   - Timer
+- - tajmera
+  - Timer
 - - tamnije
   - Dim
+- - timer
+  - Timer
+- - timera
+  - Timer
 - - toplabijela
   - Color
 - - ugasi
@@ -152,6 +158,9 @@ nouns:
   - vrata
   timer_nouns:
   - tajmer
+  - timer
+  - timera
+  - tajmera
   list_nouns:
   - lista
   calendar_nouns:

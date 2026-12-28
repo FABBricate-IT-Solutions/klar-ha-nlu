@@ -89,7 +89,11 @@
       "abajur": "lampada",
       "luminaria": "lampada",
       "ventilador": "ventoinha",
-      "bota": "poe"
+      "bota": "poe",
+      "timer": "temporizador"
+    },
+    "add": {
+      "cues.timer_cancel": ["exclui"]
     }
   },
   "speech": {

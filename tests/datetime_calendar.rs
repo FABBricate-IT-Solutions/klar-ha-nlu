@@ -81,6 +81,8 @@ fn p16_generated_locales_speak_fixed_weekday() {
         ("it", "che giorno e", "Oggi è lunedì."),
         ("es", "¿qué fecha es hoy?", "Hoy es lunes, 23 de noviembre de 2026."),
         ("pl", "jaka jest dzisiaj data", "Dzisiaj jest poniedziałek, 23 listopada 2026."),
+        ("tr", "bugün hangi gün", "Bugün Pazartesi."),
+        ("sv", "vilken dag är det", "måndag"),
         ("de-AT", "welcher Tag ist heute", "Montag"),
         ("en-GB", "what day is it", "Monday"),
     ];

@@ -295,7 +295,8 @@
       "hours": ["jam"],
       "minutes": ["menit"],
       "seconds": ["detik"]
-    }
+    },
+    "cancel": ["batalkan", "batal", "hentikan", "stop", "hapus"]
   },
   "negation": ["tidak", "tak", "bukan", "jangan", "belum", "nggak", "enggak", "gak"],
   "mood": {

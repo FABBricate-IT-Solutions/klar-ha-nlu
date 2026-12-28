@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - sea ac magamistubamaster 18
-  - ac magamistubamaster 18
+  - sea küte magamistubamaster 18
+  - küte magamistubamaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - sea ac magamistubamaster 19
-  - ac magamistubamaster 19
+  - sea küte magamistubamaster 19
+  - küte magamistubamaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - sea ac magamistubamaster 20
-  - ac magamistubamaster 20
+  - sea küte magamistubamaster 20
+  - küte magamistubamaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - sea ac magamistubamaster 21
-  - ac magamistubamaster 21
+  - sea küte magamistubamaster 21
+  - küte magamistubamaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - sea ac magamistubamaster 22
-  - ac magamistubamaster 22
+  - sea küte magamistubamaster 22
+  - küte magamistubamaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - sea ac magamistubamaster 23
-  - ac magamistubamaster 23
+  - sea küte magamistubamaster 23
+  - küte magamistubamaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - sea ac magamistubamaster 24
-  - ac magamistubamaster 24
+  - sea küte magamistubamaster 24
+  - küte magamistubamaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - mis ac magamistubamaster
-  - ac magamistubamaster
+  - mis küte magamistubamaster
+  - küte magamistubamaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - mis ac magamistubamaster
-  - ac magamistubamaster
+  - mis küte magamistubamaster
+  - küte magamistubamaster

@@ -302,7 +302,8 @@
       "minutes": ["noimead"],
       "seconds": ["soicind"]
     },
-    "music": ["ceol"]
+    "music": ["ceol"],
+    "cancel": ["cealaigh", "stad", "scrios"]
   },
   "negation": ["ní", "níl", "ná", "nach", "riamh", "ar"],
   "mood": {

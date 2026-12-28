@@ -80,6 +80,8 @@ verbs:
   - Color
 - - சேர்
   - Add
+- - டைமரை
+  - Timer
 - - டைமர்
   - Timer
 - - திற
@@ -182,6 +184,7 @@ nouns:
   timer_nouns:
   - டைமர்
   - timer
+  - டைமரை
   list_nouns:
   - பட்டியல்
   - pattiyal

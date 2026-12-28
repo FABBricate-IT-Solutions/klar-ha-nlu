@@ -53,6 +53,8 @@ verbs:
   - VacuumNoun
 - - ดํา
   - Color
+- - ตัวจับเวลา
+  - Timer
 - - ตั้ง
   - Set
 - - ตั้งเวลา
@@ -184,6 +186,7 @@ nouns:
   timer_nouns:
   - ตั้งเวลา
   - tangwela
+  - ตัวจับเวลา
   list_nouns:
   - รายการ
   - raikan

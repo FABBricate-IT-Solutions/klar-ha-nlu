@@ -67,6 +67,8 @@ verbs:
   - ListComplete
 - - ժամաչափ
   - Timer
+- - ժամաչափը
+  - Timer
 - - ինչ
   - Query
 - - կանաչ
@@ -182,6 +184,7 @@ nouns:
   timer_nouns:
   - ժամաչափ
   - zhamachap
+  - ժամաչափը
   list_nouns:
   - ցուցակ
   - tsutsak

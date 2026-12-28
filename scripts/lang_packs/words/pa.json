@@ -377,7 +377,8 @@
       "hours": ["ghanta"],
       "minutes": ["minute"],
       "seconds": ["second"]
-    }
+    },
+    "cancel": ["ਰੱਦ", "ਬੰਦ"]
   },
   "negation": ["ਨਹੀਂ", "ਨਹੀ", "ਨਾ", "ਮਤ"],
   "mood": {

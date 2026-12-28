@@ -317,7 +317,9 @@
       "hours": ["godzina"],
       "minutes": ["minuta"],
       "seconds": ["sekunda"]
-    }
+    },
+    "cancel": ["anuluj", "zatrzymaj", "przerwij", "usun", "skasuj"],
+    "nouns": ["minutnika", "timer"]
   },
   "negation": ["nie", "nigdy", "nic", "nikt", "żaden", "żadna", "żadne", "ani"],
   "mood": {

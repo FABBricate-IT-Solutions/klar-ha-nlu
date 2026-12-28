@@ -80,6 +80,8 @@ verbs:
   - Color
 - - timer
   - Timer
+- - timeren
+  - Timer
 - - varmhvit
   - Color
 - - vifte
@@ -151,6 +153,7 @@ nouns:
   - dor
   timer_nouns:
   - timer
+  - timeren
   list_nouns:
   - liste
   calendar_nouns:
@@ -755,6 +758,8 @@ household:
   weekday:
   - hvilken dag
   - hva er dagen
+  - hvilken dag er det
+  - hvilken ukedag er det
   today: []
   weather:
   - hvordan er været

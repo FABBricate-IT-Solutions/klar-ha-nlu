@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["فهرست"],
         chores: &["فهرست"],
         weak_scene: &["به", "در", "را"],
-        timer_cancel: &["خاموش"],
+        timer_cancel: &["حذف", "خاموش", "لغو"],
         timer_pause: &["halt", "hold", "متوقف"],
         timer_add: &["اضافه"],
         timer_remove: &["minus", "کاهش"],

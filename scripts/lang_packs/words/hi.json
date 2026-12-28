@@ -400,7 +400,8 @@
       "hours": ["ghanta"],
       "minutes": ["minute"],
       "seconds": ["second"]
-    }
+    },
+    "cancel": ["रद्द", "बंद", "रोकें", "हटाओ"]
   },
   "negation": ["नहीं", "नही", "न", "मत", "नहि"],
   "mood": {

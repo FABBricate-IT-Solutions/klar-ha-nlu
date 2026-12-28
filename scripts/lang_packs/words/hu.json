@@ -227,7 +227,7 @@
     "weather": ["milyen az ido", "idojaras"],
     "explain": ["mit hallottal", "miert alltal le"],
     "greet": ["szia", "jo napot"],
-    "thanks": ["koszonom", "koszi", "koszonjuk"],
+    "thanks": ["koszonom", "koszi", "koszonjuk", "köszönöm", "köszi", "köszönjük"],
     "date": ["hanyadika van", "hanyadika van ma", "mi a mai datum", "mi a datum", "milyen datum van ma"],
     "undo": ["vond vissza", "vond vissza ezt", "csinald vissza"],
     "teach": ["legyen a neve ", "a neve legyen ", "ennek a neve "],
@@ -303,7 +303,9 @@
       "hours": ["ora"],
       "minutes": ["perc"],
       "seconds": ["masodperc"]
-    }
+    },
+    "cancel": ["töröld", "szakítsd", "törlés", "leállítás", "mégse"],
+    "nouns": ["időzítő", "időzítőt", "időmérőt"]
   },
   "negation": ["nem", "ne", "soha", "sosem", "nincs", "nincsen"],
   "mood": {

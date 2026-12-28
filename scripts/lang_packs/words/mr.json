@@ -378,7 +378,8 @@
       "hours": ["tas"],
       "minutes": ["minute"],
       "seconds": ["second"]
-    }
+    },
+    "cancel": ["रद्द", "बंद"]
   },
   "negation": ["नको", "नका", "नाही", "नये", "न"],
   "mood": {

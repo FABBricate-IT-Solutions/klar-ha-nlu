@@ -322,7 +322,8 @@
       "hours": ["hora"],
       "minutes": ["minut"],
       "seconds": ["segon"]
-    }
+    },
+    "cancel": ["cancel", "cancela", "cancella", "atura", "esborra"]
   },
   "negation": ["no", "mai", "ningú", "res", "tampoc", "ni"],
   "mood": {

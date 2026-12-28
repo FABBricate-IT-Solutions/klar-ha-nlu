@@ -321,7 +321,9 @@
       "hours": ["ora"],
       "minutes": ["minut"],
       "seconds": ["secunda"]
-    }
+    },
+    "cancel": ["anuleaza", "opreste", "sterge", "renunta"],
+    "nouns": ["cronometrul", "temporizator", "temporizatorul"]
   },
   "negation": ["nu", "nici", "niciodată", "niciun", "nicio", "nimic", "nimeni"],
   "mood": {

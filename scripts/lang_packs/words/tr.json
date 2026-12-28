@@ -226,7 +226,7 @@
     "weather": ["hava nasil", "hava durumu"],
     "explain": ["ne duydun", "neden durdun"],
     "greet": ["merhaba", "selam"],
-    "thanks": ["tesekkurler", "tesekkur", "sagol", "sagolun"],
+    "thanks": ["tesekkurler", "tesekkur", "sagol", "sagolun", "teşekkürler", "teşekkür", "sağol"],
     "date": ["bugunun tarihi ne", "bugunun tarihi nedir", "bugun tarih ne", "bugun ayin kaci", "tarih nedir"],
     "undo": ["bunu geri al", "geri al", "son islemi geri al"],
     "heard_nothing": "Henüz bir şey duymadım.",
@@ -301,7 +301,9 @@
       "hours": ["saat"],
       "minutes": ["dakika"],
       "seconds": ["saniye"]
-    }
+    },
+    "cancel": ["iptal", "durdur", "sil"],
+    "nouns": ["zamanlayıcıyı"]
   },
   "negation": ["değil", "hayır", "asla", "hiçbir", "hiç", "yok", "yapma", "deme"],
   "mood": {

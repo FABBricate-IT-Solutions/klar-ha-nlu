@@ -232,12 +232,15 @@
   },
   "household": {
     "clock": ["mita kello on", "paljonko kello"],
-    "weekday": ["mika paiva", "mika viikonpaiva"],
+    "weekday": ["mika paiva", "mika viikonpaiva", "mikä päivä tänään on", "mikä viikonpäivä tänään on"],
     "weather": ["millainen saa", "saa"],
     "explain": ["mita kuulit", "miksi pysahdyit"],
     "greet": ["hei", "moi"],
     "thanks": ["kiitos", "kiitoksia", "kiitti"],
-    "date": ["mika paivamaara on", "mika paivamaara tanaan on", "mika on taman paivan paivamaara", "monesko paiva tanaan on"],
+    "date": [
+      "mika paivamaara on", "mika paivamaara tanaan on", "mika on taman paivan paivamaara", "monesko paiva tanaan on",
+      "mikä on päivämäärä", "mikä päivämäärä tänään on"
+    ],
     "undo": ["kumoa se", "kumoa tuo", "kumoa viimeisin toiminto"],
     "teach": ["anna talle nimeksi ", "taman nimi on "],
     "heard_nothing": "En ole vielä kuullut mitään.",
@@ -312,7 +315,9 @@
       "hours": ["tunti"],
       "minutes": ["minuutti"],
       "seconds": ["sekunti"]
-    }
+    },
+    "cancel": ["peruuta", "peru", "keskeytä", "pysäytä", "lopeta", "poista"],
+    "nouns": ["ajastimen", "ajastinta"]
   },
   "negation": ["ei", "en", "et", "emme", "ette", "eivät", "älä", "koskaan"],
   "mood": {

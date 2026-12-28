@@ -7,6 +7,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("black", VerbKind::Color),
     ("blue", VerbKind::Color),
     ("casovac", VerbKind::Timer),
+    ("casovaca", VerbKind::Timer),
     ("co", VerbKind::Query),
     ("domov", VerbKind::Dock),
     ("green", VerbKind::Color),

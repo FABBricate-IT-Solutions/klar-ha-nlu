@@ -31,6 +31,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("դիր", VerbKind::Set),
     ("է", VerbKind::ListComplete),
     ("ժամաչափ", VerbKind::Timer),
+    ("ժամաչափը", VerbKind::Timer),
     ("ինչ", VerbKind::Query),
     ("կանաչ", VerbKind::Color),
     ("կապույտ", VerbKind::Color),

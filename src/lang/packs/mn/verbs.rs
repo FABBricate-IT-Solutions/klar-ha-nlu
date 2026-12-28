@@ -33,6 +33,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("нээ", VerbKind::Open),
     ("сэнс", VerbKind::FanNoun),
     ("таимер", VerbKind::Timer),
+    ("таимерыг", VerbKind::Timer),
     ("тоглуул", VerbKind::Play),
     ("тоос", VerbKind::VacuumNoun),
     ("тохируул", VerbKind::Set),

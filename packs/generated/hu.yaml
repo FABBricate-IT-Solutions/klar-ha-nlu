@@ -37,6 +37,12 @@ verbs:
   - Query
 - - idomer
   - Timer
+- - idomerot
+  - Timer
+- - idozito
+  - Timer
+- - idozitot
+  - Timer
 - - jatszd
   - Play
 - - jelenet
@@ -163,6 +169,9 @@ nouns:
   - ajtó
   timer_nouns:
   - időmér
+  - időzítő
+  - időzítőt
+  - időmérőt
   list_nouns:
   - lista
   calendar_nouns:

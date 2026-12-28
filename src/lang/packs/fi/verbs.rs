@@ -3,7 +3,9 @@ use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("active", VerbKind::On),
+    ("ajastimen", VerbKind::Timer),
     ("ajastin", VerbKind::Timer),
+    ("ajastinta", VerbKind::Timer),
     ("asema", VerbKind::Dock),
     ("aseta", VerbKind::Set),
     ("avaa", VerbKind::Open),
