@@ -71,6 +71,8 @@ verbs:
   - FanNoun
 - - таимер
   - Timer
+- - таимерыг
+  - Timer
 - - тоглуул
   - Play
 - - тоос
@@ -180,6 +182,7 @@ nouns:
   timer_nouns:
   - таймер
   - timer
+  - таймерыг
   list_nouns:
   - жагсаалт
   - jagsaalt

@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["zerrenda"],
         chores: &["zerrenda"],
         weak_scene: &["bat", "eta"],
-        timer_cancel: &["itzali"],
+        timer_cancel: &["ezabatu", "ezeztatu", "gelditu", "itzali", "utzi"],
         timer_pause: &["halt", "hold", "pausan"],
         timer_add: &["gehitu"],
         timer_remove: &["gutxitu", "minus"],

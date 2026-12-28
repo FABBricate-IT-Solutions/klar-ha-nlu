@@ -305,7 +305,9 @@
       "hours": ["hodina"],
       "minutes": ["minuta"],
       "seconds": ["sekunda"]
-    }
+    },
+    "cancel": ["zrus", "zrusit", "zastav", "ukonci", "vymaz"],
+    "nouns": ["časovača"]
   },
   "negation": ["nie", "ne", "nikdy", "nič", "nikto", "žiadny", "žiadna", "žiadne"],
   "mood": {

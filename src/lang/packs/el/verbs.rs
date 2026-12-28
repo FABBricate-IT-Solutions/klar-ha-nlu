@@ -35,5 +35,6 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("σταθμος", VerbKind::Dock),
     ("τι", VerbKind::Query),
     ("τοισεκατο", VerbKind::Percent),
+    ("χρονοδιακοπτη", VerbKind::Timer),
     ("χρονομετρο", VerbKind::Timer),
 ];

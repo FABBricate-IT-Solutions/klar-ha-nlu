@@ -67,12 +67,20 @@ verbs:
   - Scene
 - - settu
   - Set
+- - sloekktu
+  - 'Off'
 - - slokktu
   - 'Off'
 - - spila
   - Play
 - - stod
   - Dock
+- - timamaeli
+  - Timer
+- - timamaelinn
+  - Timer
+- - timamaelir
+  - Timer
 - - timi
   - Timer
 - - viftu
@@ -88,6 +96,7 @@ talk:
   action_keep:
   - kveiktu
   - slokktu
+  - slökktu
   - opnadu
   - lokadu
   conjunctions:
@@ -138,6 +147,9 @@ nouns:
   - hurd
   timer_nouns:
   - timi
+  - tímamælir
+  - tímamæli
+  - tímamælinn
   list_nouns:
   - listi
   calendar_nouns:
@@ -738,6 +750,8 @@ household:
   weekday:
   - hvada dagur
   - hvad er dagurinn
+  - hvaða dagur er í dag
+  - hvaða vikudagur er
   today: []
   weather:
   - hvernig er vedurid

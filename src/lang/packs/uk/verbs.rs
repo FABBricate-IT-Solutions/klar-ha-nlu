@@ -28,6 +28,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("станція", VerbKind::Dock),
     ("сцена", VerbKind::Scene),
     ("таимер", VerbKind::Timer),
+    ("таимера", VerbKind::Timer),
     ("темніше", VerbKind::Dim),
     ("теплиибілии", VerbKind::Color),
     ("увімкни", VerbKind::On),

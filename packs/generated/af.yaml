@@ -75,6 +75,8 @@ verbs:
   - Close
 - - toneel
   - Scene
+- - tydhouer
+  - Timer
 - - verminder
   - Lower
 - - voeg
@@ -155,6 +157,7 @@ nouns:
   - deur
   timer_nouns:
   - timer
+  - tydhouer
   list_nouns:
   - lys
   calendar_nouns:
@@ -756,6 +759,7 @@ household:
   weekday:
   - watter dag
   - watter weekdag
+  - watter dag is dit
   today: []
   weather:
   - hoe is die weer

@@ -10,7 +10,7 @@
     "set": ["sea"],
     "light": ["vali"],
     "cover": ["kardin"],
-    "climate": ["kyte"],
+    "climate": ["kyte", "küte"],
     "media": ["teler"],
     "lock": ["lukk"],
     "door": ["uks"],
@@ -226,12 +226,15 @@
   },
   "household": {
     "clock": ["mis kell on", "kui palju on kell"],
-    "weekday": ["mis paev", "mis nadalapaev"],
+    "weekday": ["mis paev", "mis nadalapaev", "mis päev täna on"],
     "weather": ["kuidas on ilm", "ilm"],
     "explain": ["mida sa kuulsid", "miks sa peatusid"],
     "greet": ["tere", "tsau"],
-    "thanks": ["aitah", "tanan", "tanud", "aituma"],
-    "date": ["mis kuupaev on", "mis kuupaev tana on", "mis on tanane kuupaev", "mitmes kuupaev tana on"],
+    "thanks": ["aitah", "tanan", "tanud", "aituma", "aitäh", "tänan", "tänud"],
+    "date": [
+      "mis kuupaev on", "mis kuupaev tana on", "mis on tanane kuupaev", "mitmes kuupaev tana on", "mis kuupäev täna on",
+      "mis kuupäev on", "mis on tänane kuupäev"
+    ],
     "undo": ["vota see tagasi", "vota tagasi", "tuhista viimane tegevus"],
     "teach": ["pane sellele nimeks ", "selle nimi on "],
     "heard_nothing": "Ma pole veel midagi kuulnud.",
@@ -307,7 +310,9 @@
       "minutes": ["minut"],
       "seconds": ["sekund"]
     },
-    "music": ["muusika"]
+    "music": ["muusika"],
+    "cancel": ["tühista", "katkesta", "lopeta", "kustuta"],
+    "nouns": ["taimeri", "taimerit"]
   },
   "negation": ["ei", "ära", "ärge", "mitte", "pole", "ega"],
   "mood": {

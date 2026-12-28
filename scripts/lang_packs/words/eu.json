@@ -296,7 +296,9 @@
       "minutes": ["minutu"],
       "seconds": ["segundo"]
     },
-    "music": ["musika"]
+    "music": ["musika"],
+    "cancel": ["ezeztatu", "utzi", "gelditu", "ezabatu"],
+    "nouns": ["tenporizadorea"]
   },
   "negation": ["ez", "ezta", "inoiz", "inor", "ezer", "ezin"],
   "mood": {

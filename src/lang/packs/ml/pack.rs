@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["pattika", "പട്ടിക"],
         chores: &["pattika"],
         weak_scene: &["ennu", "il"],
-        timer_cancel: &["അണയ്ക്ക്"],
+        timer_cancel: &["അണയ്ക്ക്", "നിർത്തുക", "റദ്ദാക്കുക", "റദ്ദാക്കൂ"],
         timer_pause: &["halt", "hold", "നിർത്തൂ", "നിർത്ത്"],
         timer_add: &["ചേർക്കൂ"],
         timer_remove: &["kuraykku", "minus"],

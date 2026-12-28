@@ -750,6 +750,9 @@ household:
   - quel jour
   - quel jour sommes
   - quel jour est il
+  - quel jour on est
+  - quel jour sommes nous
+  - on est quel jour de la semaine
   today:
   - on est quel jour
   weather:

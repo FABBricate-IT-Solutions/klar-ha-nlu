@@ -24,6 +24,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("ชมพู", VerbKind::Color),
     ("ดูดฝุ่น", VerbKind::VacuumNoun),
     ("ดํา", VerbKind::Color),
+    ("ตัวจับเวลา", VerbKind::Timer),
     ("ตั้ง", VerbKind::Set),
     ("ตั้งเวลา", VerbKind::Timer),
     ("น้ําเงิน", VerbKind::Color),

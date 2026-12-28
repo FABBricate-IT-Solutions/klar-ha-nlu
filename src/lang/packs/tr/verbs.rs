@@ -40,4 +40,5 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("yellow", VerbKind::Color),
     ("yuzde", VerbKind::Percent),
     ("zamanlayici", VerbKind::Timer),
+    ("zamanlayiciyi", VerbKind::Timer),
 ];

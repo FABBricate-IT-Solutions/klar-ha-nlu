@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["patti", "ಪಟ್ಟಿ"],
         chores: &["patti"],
         weak_scene: &["alli", "annu"],
-        timer_cancel: &["ಆರಿಸು"],
+        timer_cancel: &["ಆರಿಸು", "ನಿಲ್ಲಿಸಿ", "ರದ್ದು"],
         timer_pause: &["halt", "hold", "ನಿಲ್ಲಿಸು", "ವಿರಾಮಗೊಳಿಸಿ"],
         timer_add: &["ಸೇರಿಸಿ"],
         timer_remove: &["minus", "tagisu"],

@@ -303,7 +303,8 @@
       "minutes": ["munud"],
       "seconds": ["eiliad"]
     },
-    "music": ["cerddoriaeth"]
+    "music": ["cerddoriaeth"],
+    "cancel": ["canslo", "canslor", "canslwch", "stopio", "stopiwch", "dileu"]
   },
   "negation": ["ddim", "na", "nid", "nac", "byth", "dim", "paid", "peidiwch"],
   "mood": {

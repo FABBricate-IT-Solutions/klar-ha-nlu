@@ -71,6 +71,10 @@ verbs:
   - Lock
 - - stacija
   - Dock
+- - taimera
+  - Timer
+- - taimeri
+  - Timer
 - - taimeris
   - Timer
 - - tumsak
@@ -141,6 +145,8 @@ nouns:
   - durvis
   timer_nouns:
   - taimeris
+  - taimeri
+  - taimera
   list_nouns:
   - saraksts
   calendar_nouns:

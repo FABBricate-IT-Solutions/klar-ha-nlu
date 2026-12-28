@@ -376,7 +376,8 @@
       "hours": ["kalak"],
       "minutes": ["minute"],
       "seconds": ["second"]
-    }
+    },
+    "cancel": ["રદ", "બંધ", "રોકો"]
   },
   "negation": ["ના", "નહીં", "નહિ", "નથી"],
   "mood": {

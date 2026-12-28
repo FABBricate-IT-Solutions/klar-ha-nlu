@@ -33,6 +33,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("siltibalts", VerbKind::Color),
     ("sledzene", VerbKind::Lock),
     ("stacija", VerbKind::Dock),
+    ("taimera", VerbKind::Timer),
+    ("taimeri", VerbKind::Timer),
     ("taimeris", VerbKind::Timer),
     ("tumsak", VerbKind::Dim),
     ("ventilators", VerbKind::FanNoun),

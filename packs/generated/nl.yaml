@@ -874,6 +874,7 @@ household:
   - welke dag
   - welke weekdag
   - welke dag is het
+  - welke dag is het vandaag
   today:
   - wat is vandaag
   weather:

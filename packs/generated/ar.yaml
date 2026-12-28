@@ -35,6 +35,8 @@ verbs:
   - Open
 - - اقفل
   - Lock
+- - الموقت
+  - Timer
 - - انقص
   - Lower
 - - اوقف
@@ -140,6 +142,7 @@ nouns:
   - باب
   timer_nouns:
   - مؤقت
+  - المؤقت
   list_nouns:
   - قائمة
   calendar_nouns:

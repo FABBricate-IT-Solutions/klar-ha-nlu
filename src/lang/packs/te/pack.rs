@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["jabita", "జాబితా"],
         chores: &["jabita"],
         weak_scene: &["lo", "ni"],
-        timer_cancel: &["ఆర్పు"],
+        timer_cancel: &["ఆపండి", "ఆర్పు", "రద్దు"],
         timer_pause: &["halt", "hold", "ఆపు", "పాజ్"],
         timer_add: &["చేర్చు"],
         timer_remove: &["minus", "tagginchu"],

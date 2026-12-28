@@ -64,6 +64,8 @@ verbs:
   - Set
 - - tajmer
   - Timer
+- - tajmera
+  - Timer
 - - tamnije
   - Dim
 - - toplobelo
@@ -151,6 +153,7 @@ nouns:
   - vrata
   timer_nouns:
   - tajmer
+  - tajmera
   list_nouns:
   - lista
   calendar_nouns:

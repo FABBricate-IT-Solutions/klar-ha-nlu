@@ -33,6 +33,8 @@ verbs:
   - Query
 - - cronometru
   - Timer
+- - cronometrul
+  - Timer
 - - cum
   - Query
 - - deschide
@@ -87,6 +89,10 @@ verbs:
   - Dock
 - - stinge
   - 'Off'
+- - temporizator
+  - Timer
+- - temporizatorul
+  - Timer
 - - ventilator
   - FanNoun
 - - verde
@@ -171,6 +177,9 @@ nouns:
   - usa
   timer_nouns:
   - cronometru
+  - cronometrul
+  - temporizator
+  - temporizatorul
   list_nouns:
   - lista
   calendar_nouns:

@@ -27,6 +27,10 @@ verbs:
   - 'Off'
 - - kas
   - Query
+- - laikmacio
+  - Timer
+- - laikmati
+  - Timer
 - - laikmatis
   - Timer
 - - namo
@@ -140,6 +144,8 @@ nouns:
   - durys
   timer_nouns:
   - laikmatis
+  - laikmatį
+  - laikmačio
   list_nouns:
   - sarasas
   calendar_nouns:

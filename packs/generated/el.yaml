@@ -75,6 +75,8 @@ verbs:
   - Query
 - - τοισεκατο
   - Percent
+- - χρονοδιακοπτη
+  - Timer
 - - χρονομετρο
   - Timer
 talk:
@@ -140,6 +142,8 @@ nouns:
   - πορτα
   timer_nouns:
   - χρονομετρο
+  - χρονόμετρο
+  - χρονοδιακόπτη
   list_nouns:
   - λιστα
   calendar_nouns:

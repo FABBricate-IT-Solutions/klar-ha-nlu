@@ -298,7 +298,8 @@
       "hours": ["saa"],
       "minutes": ["dakika"],
       "seconds": ["sekunde"]
-    }
+    },
+    "cancel": ["ghairi", "futa", "simamisha", "acha"]
   },
   "negation": ["si", "sio", "hapana", "kamwe", "hakuna", "usi"],
   "mood": {

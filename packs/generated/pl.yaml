@@ -35,6 +35,8 @@ verbs:
   - List
 - - minutnik
   - Timer
+- - minutnika
+  - Timer
 - - next
   - Next
 - - niebieski
@@ -61,6 +63,8 @@ verbs:
   - Dim
 - - stacja
   - Dock
+- - timer
+  - Timer
 - - ustaw
   - Set
 - - wentylator
@@ -151,6 +155,8 @@ nouns:
   - drzwi
   timer_nouns:
   - minutnik
+  - minutnika
+  - timer
   list_nouns:
   - lista
   calendar_nouns:

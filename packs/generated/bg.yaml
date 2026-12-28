@@ -73,6 +73,8 @@ verbs:
   - Scene
 - - таимер
   - Timer
+- - таимера
+  - Timer
 - - топлобяло
   - Color
 - - червен
@@ -143,6 +145,7 @@ nouns:
   - врата
   timer_nouns:
   - таймер
+  - таймера
   list_nouns:
   - списък
   calendar_nouns:

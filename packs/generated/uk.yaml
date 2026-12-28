@@ -61,6 +61,8 @@ verbs:
   - Scene
 - - таимер
   - Timer
+- - таимера
+  - Timer
 - - темніше
   - Dim
 - - теплиибілии
@@ -140,6 +142,7 @@ nouns:
   - двері
   timer_nouns:
   - таймер
+  - таймера
   list_nouns:
   - список
   calendar_nouns:

@@ -300,7 +300,9 @@
       "hours": ["ura"],
       "minutes": ["minuta"],
       "seconds": ["sekunda"]
-    }
+    },
+    "cancel": ["preklici", "prekini", "izbrisi"],
+    "nouns": ["časovnika"]
   },
   "negation": ["ne", "ni", "nikoli", "nikdar", "nič", "nihče", "noben", "nobena", "nikar"],
   "mood": {

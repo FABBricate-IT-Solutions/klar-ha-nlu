@@ -75,6 +75,10 @@ verbs:
   - Close
 - - taimer
   - Timer
+- - taimeri
+  - Timer
+- - taimerit
+  - Timer
 - - tolmuimeja
   - VacuumNoun
 - - tumedam
@@ -139,6 +143,7 @@ nouns:
   - ventilaator
   climate_nouns:
   - kyte
+  - küte
   media_nouns:
   - muusika
   - teler
@@ -151,6 +156,8 @@ nouns:
   - uks
   timer_nouns:
   - taimer
+  - taimeri
+  - taimerit
   list_nouns:
   - nimekiri
   calendar_nouns:
@@ -606,9 +613,13 @@ household:
   - mis kuupaev tana on
   - mis on tanane kuupaev
   - mitmes kuupaev tana on
+  - mis kuupäev täna on
+  - mis kuupäev on
+  - mis on tänane kuupäev
   weekday:
   - mis paev
   - mis nadalapaev
+  - mis päev täna on
   today: []
   weather:
   - kuidas on ilm

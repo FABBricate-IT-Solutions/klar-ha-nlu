@@ -376,7 +376,9 @@
       "hours": ["tsag"],
       "minutes": ["minut"],
       "seconds": ["sekund"]
-    }
+    },
+    "cancel": ["цуцал", "цуцлах", "устга"],
+    "nouns": ["таймерыг"]
   },
   "negation": ["үгүй", "биш", "битгий", "бүү"],
   "mood": {

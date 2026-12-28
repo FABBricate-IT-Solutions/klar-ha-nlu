@@ -85,6 +85,8 @@ verbs:
   - Percent
 - - zamanlayici
   - Timer
+- - zamanlayiciyi
+  - Timer
 talk:
   fillers:
   - bir
@@ -149,6 +151,7 @@ nouns:
   - kapı
   timer_nouns:
   - zamanlayıcı
+  - zamanlayıcıyı
   list_nouns:
   - liste
   calendar_nouns:

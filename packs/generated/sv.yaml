@@ -87,6 +87,8 @@ verbs:
   - 'On'
 - - timer
   - Timer
+- - timern
+  - Timer
 - - vad
   - Query
 - - varmvit
@@ -164,6 +166,7 @@ nouns:
   - dörr
   timer_nouns:
   - timer
+  - timern
   list_nouns:
   - lista
   calendar_nouns:
@@ -769,6 +772,8 @@ household:
   weekday:
   - vilken dag
   - vad ar dagen
+  - vilken dag är det
+  - vilken veckodag är det
   today: []
   weather:
   - hur ar vadret

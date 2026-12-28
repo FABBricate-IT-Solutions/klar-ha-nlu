@@ -9,6 +9,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("בסיס", VerbKind::Dock),
     ("הדלק", VerbKind::On),
     ("הוסף", VerbKind::Add),
+    ("הטיימר", VerbKind::Timer),
     ("הפחת", VerbKind::Lower),
     ("השהה", VerbKind::Pause),
     ("ורוד", VerbKind::Color),

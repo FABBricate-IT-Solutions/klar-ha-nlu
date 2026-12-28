@@ -66,6 +66,8 @@ verbs:
   - VacuumNoun
 - - termyn
   - Timer
+- - termynell
+  - Timer
 - - tewldir
   - Dim
 - - tre
@@ -132,6 +134,7 @@ nouns:
   - daras
   timer_nouns:
   - termyn
+  - termynell
   list_nouns:
   - rol
   calendar_nouns:

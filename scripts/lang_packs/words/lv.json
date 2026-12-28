@@ -308,7 +308,9 @@
       "minutes": ["minute"],
       "seconds": ["sekunde"]
     },
-    "music": ["muzika"]
+    "music": ["muzika"],
+    "cancel": ["atcel", "atcelt", "aptur", "apturi", "izdzes", "partrauc"],
+    "nouns": ["taimeri", "taimera"]
   },
   "negation": ["nē", "ne", "nekad", "neviens", "nekas", "nav", "nedrīkst"],
   "mood": {

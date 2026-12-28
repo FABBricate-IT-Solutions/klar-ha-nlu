@@ -11,7 +11,11 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - ajastimen
+  - Timer
 - - ajastin
+  - Timer
+- - ajastinta
   - Timer
 - - asema
   - Dock
@@ -159,6 +163,8 @@ nouns:
   - ovi
   timer_nouns:
   - ajastin
+  - ajastimen
+  - ajastinta
   list_nouns:
   - lista
   calendar_nouns:
@@ -615,9 +621,13 @@ household:
   - mika paivamaara tanaan on
   - mika on taman paivan paivamaara
   - monesko paiva tanaan on
+  - mikä on päivämäärä
+  - mikä päivämäärä tänään on
   weekday:
   - mika paiva
   - mika viikonpaiva
+  - mikä päivä tänään on
+  - mikä viikonpäivä tänään on
   today: []
   weather:
   - millainen saa

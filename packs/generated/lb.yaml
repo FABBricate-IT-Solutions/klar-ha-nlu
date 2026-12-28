@@ -749,6 +749,8 @@ household:
   weekday:
   - wéi en dag
   - wéi e wochendag
+  - wéi en dag ass haut
+  - wat fir en dag ass haut
   today: []
   weather:
   - wéi ass d wetter

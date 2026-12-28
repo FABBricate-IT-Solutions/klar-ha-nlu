@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["lista"],
         chores: &["lista"],
         weak_scene: &["il", "la", "lo"],
-        timer_cancel: &["spegni"],
+        timer_cancel: &["annulla", "annullare", "cancella", "elimina", "ferma", "fermare", "interrompi", "spegni"],
         timer_pause: &["halt", "hold", "pausa"],
         timer_add: &["aggiungi"],
         timer_remove: &["minus", "riduci"],

@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["danhsach"],
         chores: &["danhsach"],
         weak_scene: &["cai", "o"],
-        timer_cancel: &["tat"],
+        timer_cancel: &["huy", "tat", "xoa"],
         timer_pause: &["halt", "hold", "tam"],
         timer_add: &["them"],
         timer_remove: &["giam", "minus"],

@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["talika", "তালিকা"],
         chores: &["talika"],
         weak_scene: &["ke", "te"],
-        timer_cancel: &["নিভাও"],
+        timer_cancel: &["নিভাও", "বন্ধ", "বাতিল", "মুছে"],
         timer_pause: &["halt", "hold", "থামাও"],
         timer_add: &["যোগ"],
         timer_remove: &["komau", "minus"],

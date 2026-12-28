@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["suchi", "सूची"],
         chores: &["suchi"],
         weak_scene: &["ko", "mein"],
-        timer_cancel: &["बुझाओ"],
+        timer_cancel: &["बंद", "बुझाओ", "रद्द", "रोकें", "हटाओ"],
         timer_pause: &["halt", "hold", "रोको"],
         timer_add: &[],
         timer_remove: &["ghatao", "minus"],

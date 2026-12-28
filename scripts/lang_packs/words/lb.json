@@ -228,7 +228,7 @@
   },
   "household": {
     "clock": ["wéi spéit", "wéi vill auer"],
-    "weekday": ["wéi en dag", "wéi e wochendag"],
+    "weekday": ["wéi en dag", "wéi e wochendag", "wéi en dag ass haut", "wat fir en dag ass haut"],
     "weather": ["wéi ass d wetter", "wetter"],
     "explain": ["wat hues de héieren", "firwat hues de gestoppt"],
     "greet": ["moien", "hallo"],
@@ -309,7 +309,8 @@
       "minutes": ["minutt"],
       "seconds": ["sekonn"]
     },
-    "music": ["musek"]
+    "music": ["musek"],
+    "cancel": ["annuléier", "ofbriechen", "stopp", "läsch"]
   },
   "negation": ["net", "nee", "nie", "keen", "keng", "näischt"],
   "mood": {

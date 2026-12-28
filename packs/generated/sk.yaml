@@ -19,6 +19,8 @@ verbs:
   - Color
 - - casovac
   - Timer
+- - casovaca
+  - Timer
 - - co
   - Query
 - - domov
@@ -149,6 +151,7 @@ nouns:
   - dvere
   timer_nouns:
   - casovac
+  - časovača
   list_nouns:
   - zoznam
   calendar_nouns:

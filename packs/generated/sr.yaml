@@ -63,6 +63,8 @@ verbs:
   - Dim
 - - тајмер
   - Timer
+- - тајмера
+  - Timer
 - - топлобело
   - Color
 - - угаси
@@ -146,6 +148,7 @@ nouns:
   - врата
   timer_nouns:
   - тајмер
+  - тајмера
   list_nouns:
   - листа
   calendar_nouns:

@@ -376,7 +376,8 @@
       "hours": ["ghonta"],
       "minutes": ["minute"],
       "seconds": ["second"]
-    }
+    },
+    "cancel": ["বাতিল", "বন্ধ", "মুছে"]
   },
   "negation": ["না", "নয়", "নেই", "নাই"],
   "mood": {

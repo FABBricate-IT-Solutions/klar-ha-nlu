@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["liosta"],
         chores: &["liosta"],
         weak_scene: &["an", "sa"],
-        timer_cancel: &["much"],
+        timer_cancel: &["cealaigh", "much", "scrios", "stad"],
         timer_pause: &["halt", "hold", "sos"],
         timer_add: &[],
         timer_remove: &["laghdaigh", "minus"],

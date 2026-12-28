@@ -300,7 +300,9 @@
       "minutes": ["mynysen"],
       "seconds": ["sekond"]
     },
-    "music": ["ilow"]
+    "music": ["ilow"],
+    "cancel": ["dileu", "stoppya", "hedhi"],
+    "nouns": ["termynell"]
   },
   "negation": ["na", "ny", "nyns", "nyn", "nag", "byth"],
   "no": "Na",

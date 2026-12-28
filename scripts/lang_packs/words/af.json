@@ -227,7 +227,7 @@
   },
   "household": {
     "clock": ["hoe laat", "watter tyd"],
-    "weekday": ["watter dag", "watter weekdag"],
+    "weekday": ["watter dag", "watter weekdag", "watter dag is dit"],
     "weather": ["hoe is die weer", "weer"],
     "explain": ["wat het jy gehoor", "hoekom gestop"],
     "greet": ["hallo", "hi"],
@@ -307,7 +307,9 @@
       "hours": ["uur"],
       "minutes": ["minuut"],
       "seconds": ["sekonde"]
-    }
+    },
+    "cancel": ["kanselleer", "stop", "staak", "verwyder"],
+    "nouns": ["tydhouer"]
   },
   "negation": ["nie", "nee", "nooit", "geen", "niks", "nêrens"],
   "mood": {

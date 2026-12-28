@@ -77,6 +77,8 @@ verbs:
   - Add
 - - timer
   - Timer
+- - timeren
+  - Timer
 - - varmhvid
   - Color
 - - ventilator
@@ -145,6 +147,7 @@ nouns:
   - doer
   timer_nouns:
   - timer
+  - timeren
   list_nouns:
   - liste
   calendar_nouns:
@@ -749,6 +752,8 @@ household:
   weekday:
   - hvilken dag
   - hvad er dagen
+  - hvilken dag er det
+  - hvilken ugedag er det
   today: []
   weather:
   - hvordan er vejret

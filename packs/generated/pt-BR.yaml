@@ -10,6 +10,8 @@ script: Latn
 verbs:
 - - bota
   - Set
+- - timer
+  - Timer
 - - ventilador
   - FanNoun
 talk:
@@ -44,7 +46,8 @@ nouns:
   door_nouns: []
   garage_words: []
   garage_cover: []
-  timer_nouns: []
+  timer_nouns:
+  - timer
   list_nouns: []
   calendar_nouns: []
   vacuum_nouns: []

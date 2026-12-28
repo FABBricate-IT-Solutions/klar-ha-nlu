@@ -19,6 +19,8 @@ verbs:
   - Color
 - - casovnik
   - Timer
+- - casovnika
+  - Timer
 - - green
   - Color
 - - kaj
@@ -147,6 +149,7 @@ nouns:
   - vrata
   timer_nouns:
   - casovnik
+  - časovnika
   list_nouns:
   - seznam
   calendar_nouns:

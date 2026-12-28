@@ -116,7 +116,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["sia", "სია"],
         chores: &["sia"],
         weak_scene: &["s", "shi"],
-        timer_cancel: &["გამორთე"],
+        timer_cancel: &["გააუქმე", "გამორთე", "გაუქმება", "შეაჩერე", "წაშალე"],
         timer_pause: &["halt", "hold", "დააპაუზე", "პაუზა"],
         timer_add: &["დაამატე"],
         timer_remove: &["minus", "sheamcire"],

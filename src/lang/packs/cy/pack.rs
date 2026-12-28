@@ -105,7 +105,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["rhestr"],
         chores: &["rhestr"],
         weak_scene: &["y", "yn"],
-        timer_cancel: &["diffodd"],
+        timer_cancel: &["canslo", "canslor", "canslwch", "diffodd", "dileu", "stopio", "stopiwch"],
         timer_pause: &["halt", "hold", "oedi"],
         timer_add: &[],
         timer_remove: &["lleihau", "minus"],

@@ -23,6 +23,8 @@ verbs:
   - 'On'
 - - הוסף
   - Add
+- - הטיימר
+  - Timer
 - - הפחת
   - Lower
 - - השהה
@@ -155,6 +157,7 @@ nouns:
   - דלת
   timer_nouns:
   - טיימר
+  - הטיימר
   list_nouns:
   - רשימה
   calendar_nouns:

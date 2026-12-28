@@ -332,7 +332,7 @@
   },
   "household": {
     "clock": ["hoe laat", "hoe laat is het"],
-    "weekday": ["welke dag", "welke weekdag", "welke dag is het"],
+    "weekday": ["welke dag", "welke weekdag", "welke dag is het", "welke dag is het vandaag"],
     "weather": ["hoe is het weer", "weerbericht"],
     "explain": ["wat heb je gehoord", "waarom gestopt"],
     "greet": ["hallo", "hoi"],
@@ -414,7 +414,8 @@
       "hours": ["uur"],
       "minutes": ["minuut"],
       "seconds": ["seconde"]
-    }
+    },
+    "cancel": ["annuleer", "annuleren", "stop", "stoppen", "verwijder", "beeindig"]
   },
   "negation": ["niet", "nee", "geen", "nooit", "niks", "niets", "nergens", "noch"],
   "mood": {

@@ -306,7 +306,9 @@
       "minutes": ["minute"],
       "seconds": ["sekunde"]
     },
-    "music": ["muzika"]
+    "music": ["muzika"],
+    "cancel": ["atsauk", "atsaukti", "nutrauk", "istrink"],
+    "nouns": ["laikmatį", "laikmačio"]
   },
   "negation": ["ne", "nė", "niekada", "niekas", "nieko", "nėra", "nebūk"],
   "mood": {
