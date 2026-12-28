@@ -19,7 +19,7 @@
   "pathAddonTitle": "אפליקציית Home Assistant",
   "pathAddonBody": "הגעתם לאפליקציה דרך Ingress. האינטגרציה מסנכרנת את הבית. כתובת ה-URL באינטגרציה: http://klar-nlu:10520.",
   "pathDockerTitle": "אפליקציה או Docker",
-  "pathDockerBody": "הגרף נשלח מ-Home Assistant. באינטגרציה בחרו ״שימוש באפליקציית Klar NLU או ב-Docker״. הקונסולה הזו פועלת כאן.",
+  "pathDockerBody": "הגרף נשלח מ-Home Assistant. באינטגרציה בחרו ״שימוש באפליקציית Klar NLU או Docker״. הקונסולה הזו פועלת כאן.",
   "pathBinaryTitle": "מנוע מובנה",
   "pathBinaryBody": "מנוע מובנה (ללא אפליקציה), או קובץ הפעלה על loopback (127.0.0.1:10520). Assist עובד. אי אפשר להגיע מהטלפון להגדרות או למעבדה.",
   "pathSampleTitle": "Sample house",

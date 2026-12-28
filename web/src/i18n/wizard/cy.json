@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Daethoch i'r Ap drwy ingress. Mae'r integreiddiad yn cysoni'r tŷ. URL yr integreiddiad: http://klar-nlu:10520.",
   "pathDockerTitle": "Ap neu Docker",
-  "pathDockerBody": "Anfonwyd y graff o Home Assistant. Yn yr integreiddiad, dewiswch “Defnyddio Ap Klar NLU neu Docker”. Mae'r consol hwn yn rhedeg yma.",
+  "pathDockerBody": "Anfonwyd y graff o Home Assistant. Yn yr integreiddiad, dewiswch “Defnyddio ap Klar NLU neu Docker”. Mae'r consol hwn yn rhedeg yma.",
   "pathBinaryTitle": "Peiriant mewnol",
   "pathBinaryBody": "Peiriant mewnol (heb Ap), neu ffeil ddeuaidd ar loopback (127.0.0.1:10520). Mae Assist yn gweithio. Ni all ffôn gyrraedd Gosodiadau na'r Labordy.",
   "pathSampleTitle": "Sample house",

@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Du bass iwwer Ingress an der App. D'Integratioun synchroniséiert d'Haus. URL fir d'Integratioun: http://klar-nlu:10520.",
   "pathDockerTitle": "App oder Docker",
-  "pathDockerBody": "De Graph koum vun Home Assistant. Wiel an der Integratioun „Klar NLU App oder Docker benotzen“. Dës Konsol leeft hei.",
+  "pathDockerBody": "De Graph koum vun Home Assistant. Wiel an der Integratioun „Klar-NLU-App oder Docker benotzen“. Dës Konsol leeft hei.",
   "pathBinaryTitle": "Matgeliwwert Engine",
   "pathBinaryBody": "Matgeliwwert Engine (ouni App) oder e Binary op Loopback (127.0.0.1:10520). Assist funktionéiert. En Telefon kënnt net op d'Astellungen oder de Labo.",
   "pathSampleTitle": "Sample house",
