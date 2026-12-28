@@ -253,14 +253,15 @@ speech:
   entity_state: '{target} is {state}.'
   climate_at: '{target} is at {n} {unit}.'
   temp_reading: '{target} is {n} {unit}.'
-  light_noun: vali
+  light_noun: valgus
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: kraadi
+  lux: '{n} luks'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: hõivatud
+  presence_no: tühi
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -281,9 +282,9 @@ speech:
   empty_place: Seadmeid pole.
   states:
   - - 'on'
-    - 'on'
+    - sees
   - - 'off'
-    - 'off'
+    - väljas
   - - unavailable
     - unavailable
   - - unknown
@@ -297,15 +298,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - mängib
   - - paused
-    - paused
+    - pausil
   - - idle
-    - idle
+    - valmis
   - - heat
-    - heating
+    - köetab
   - - cool
-    - cooling
+    - jahutab
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -316,6 +317,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - jaamas
+  - - cleaning
+    - imub
+  - - returning
+    - naaseb
+  - - auto
+    - automaatne
+  - - dry
+    - kuivatab
+  - - fan_only
+    - ainult ventilaator
+  - - error
+    - viga
+  - - opening
+    - avaneb
+  - - closing
+    - sulgeb
 numbers:
 - - 'null'
   - 0

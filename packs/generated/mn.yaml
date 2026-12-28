@@ -289,11 +289,12 @@ speech:
   light_noun: гэрэл
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: градус
+  lux: '{n} люкс'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: хүн байна
+  presence_no: хоосон
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -314,9 +315,9 @@ speech:
   empty_place: Төхөөрөмж байхгүй.
   states:
   - - 'on'
-    - 'on'
+    - асаалттай
   - - 'off'
-    - 'off'
+    - унтраалттай
   - - unavailable
     - unavailable
   - - unknown
@@ -330,15 +331,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - тоглож байна
   - - paused
-    - paused
+    - түр зогссон
   - - idle
-    - idle
+    - бэлэн
   - - heat
-    - heating
+    - халаана
   - - cool
-    - cooling
+    - хөргөнө
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -349,6 +350,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - буудал дээр
+  - - cleaning
+    - цэвэрлэж байна
+  - - returning
+    - буцаж байна
+  - - auto
+    - авто
+  - - dry
+    - хатаана
+  - - fan_only
+    - зөвхөн сэнс
+  - - error
+    - алдаа
+  - - opening
+    - нээгдэж байна
+  - - closing
+    - хаагдаж байна
 numbers:
 - - teg
   - 0

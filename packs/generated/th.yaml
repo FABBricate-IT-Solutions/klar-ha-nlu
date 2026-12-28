@@ -292,11 +292,12 @@ speech:
   light_noun: ไฟ
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: องศา
+  lux: '{n} ลักซ์'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: มีคน
+  presence_no: ว่าง
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -317,9 +318,9 @@ speech:
   empty_place: ไม่มีอุปกรณ์
   states:
   - - 'on'
-    - 'on'
+    - เปิด
   - - 'off'
-    - 'off'
+    - ปิด
   - - unavailable
     - unavailable
   - - unknown
@@ -333,15 +334,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - กำลังเล่น
   - - paused
-    - paused
+    - หยุดชั่วคราว
   - - idle
-    - idle
+    - พร้อม
   - - heat
-    - heating
+    - ทำความร้อน
   - - cool
-    - cooling
+    - ทำความเย็น
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -352,6 +353,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - ที่ฐาน
+  - - cleaning
+    - กำลังดูดฝุ่น
+  - - returning
+    - กำลังกลับ
+  - - auto
+    - อัตโนมัติ
+  - - dry
+    - ลดความชื้น
+  - - fan_only
+    - พัดลมอย่างเดียว
+  - - error
+    - ข้อผิดพลาด
+  - - opening
+    - กำลังเปิด
+  - - closing
+    - กำลังปิด
 numbers:
 - - ศูนย์
   - 0

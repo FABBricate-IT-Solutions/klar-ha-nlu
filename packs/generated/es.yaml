@@ -277,11 +277,12 @@ speech:
   light_noun: luz
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: grados
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: ocupado
+  presence_no: vacío
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -305,14 +306,56 @@ speech:
     - encendido
   - - 'off'
     - apagado
+  - - unavailable
+    - unavailable
+  - - unknown
+    - unknown
   - - open
     - abierto
   - - closed
     - cerrado
+  - - locked
+    - locked
+  - - unlocked
+    - unlocked
   - - playing
     - reproduciendo
   - - paused
     - en pausa
+  - - idle
+    - listo
+  - - heat
+    - calienta
+  - - cool
+    - enfría
+  - - cloudy
+    - cloudy
+  - - partlycloudy
+    - partly cloudy
+  - - rainy
+    - rainy
+  - - sunny
+    - sunny
+  - - clear
+    - clear
+  - - docked
+    - en la base
+  - - cleaning
+    - aspira
+  - - returning
+    - vuelve
+  - - auto
+    - automático
+  - - dry
+    - deshumidifica
+  - - fan_only
+    - solo ventilador
+  - - error
+    - error
+  - - opening
+    - abriendo
+  - - closing
+    - cerrando
 numbers:
 - - cero
   - 0

@@ -235,11 +235,12 @@ speech:
   light_noun: golow
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: gradh
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: prenys
+  presence_no: gwag
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -260,9 +261,9 @@ speech:
   empty_place: Ny vyjy.
   states:
   - - 'on'
-    - 'on'
+    - yn
   - - 'off'
-    - 'off'
+    - mes
   - - unavailable
     - unavailable
   - - unknown
@@ -276,15 +277,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - ow seni
   - - paused
-    - paused
+    - powesys
   - - idle
-    - idle
+    - parys
   - - heat
-    - heating
+    - ow tomma
   - - cool
-    - cooling
+    - ow yeynhe
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -295,6 +296,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - dhe'n orsav
+  - - cleaning
+    - ow sugna
+  - - returning
+    - ow dehweles
+  - - auto
+    - awtomatek
+  - - dry
+    - sygh
+  - - fan_only
+    - yn unig fan
+  - - error
+    - gwall
+  - - opening
+    - ow ygeri
+  - - closing
+    - ow degea
 numbers:
 - - mann
   - 0

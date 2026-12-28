@@ -250,14 +250,15 @@ speech:
   entity_state: '{target} ist {state}.'
   climate_at: '{target} auf {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
-  light_noun: luucht
+  light_noun: Luucht
   lights_on: '{n} Lichter an'
   lights_off: '{n} Lichter aus'
   unit_c: Grad
+  lux: '{n} Lux'
   unit_f: Fahrenheit
   reminder: 'Erinnerung: {task}.'
-  presence_yes: jemand da
-  presence_no: niemand da
+  presence_yes: een do
+  presence_no: keen do
   list_none_found: Es wurden keine {kind} gefunden.
   list_none_state: Es sind keine Fenster {state}.
   list_state: 'Diese Fenster sind {state}: {names}.'
@@ -278,7 +279,7 @@ speech:
   empty_place: Keng Geräter.
   states:
   - - 'on'
-    - an
+    - un
   - - 'off'
     - aus
   - - unavailable
@@ -294,15 +295,15 @@ speech:
   - - unlocked
     - offen
   - - playing
-    - spielt
+    - spillt
   - - paused
-    - pausiert
+    - pauséiert
   - - idle
-    - bereit
+    - bereet
   - - heat
     - heizt
   - - cool
-    - kühlt
+    - killt
   - - cloudy
     - bewölkt
   - - partlycloudy
@@ -313,6 +314,24 @@ speech:
     - sonnig
   - - clear
     - klar
+  - - docked
+    - op der Statioun
+  - - cleaning
+    - saugt
+  - - returning
+    - fiert zeréck
+  - - auto
+    - automatesch
+  - - dry
+    - entfiicht
+  - - fan_only
+    - nëmme Lüfter
+  - - error
+    - Feeler
+  - - opening
+    - mécht op
+  - - closing
+    - mécht zou
 numbers:
 - - 'null'
   - 0

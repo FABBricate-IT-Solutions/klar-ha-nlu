@@ -263,11 +263,12 @@ speech:
   light_noun: valo
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: astetta
+  lux: '{n} luksia'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: varattu
+  presence_no: tyhjä
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -288,9 +289,9 @@ speech:
   empty_place: Ei laitteita.
   states:
   - - 'on'
-    - 'on'
+    - päällä
   - - 'off'
-    - 'off'
+    - pois
   - - unavailable
     - unavailable
   - - unknown
@@ -304,15 +305,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - soi
   - - paused
-    - paused
+    - tauolla
   - - idle
-    - idle
+    - valmis
   - - heat
-    - heating
+    - lämmittää
   - - cool
-    - cooling
+    - jäähdyttää
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -323,6 +324,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - asemalla
+  - - cleaning
+    - imuroi
+  - - returning
+    - palaa
+  - - auto
+    - automaattinen
+  - - dry
+    - kuivattaa
+  - - fan_only
+    - vain tuuletin
+  - - error
+    - virhe
+  - - opening
+    - avautuu
+  - - closing
+    - sulkeutuu
 numbers:
 - - nolla
   - 0

@@ -243,11 +243,12 @@ speech:
   light_noun: روشنی
   lights_on: '{n} أضواء تعمل'
   lights_off: '{n} أضواء مطفأة'
-  unit_c: درجة
+  unit_c: ڈگری
+  lux: '{n} لکس'
   unit_f: فهرنهايت
   reminder: 'تذكير: {task}.'
-  presence_yes: مشغول
-  presence_no: فارغ
+  presence_yes: موجود
+  presence_no: خالی
   list_none_found: لا توجد مستشعرات {kind}.
   list_none_state: لا {kind} {state}.
   list_state: 'هذه ال{kind} {state}: {names}.'
@@ -268,21 +269,45 @@ speech:
   empty_place: کوئی آلہ نہیں.
   states:
   - - 'on'
-    - يعمل
+    - آن
   - - 'off'
-    - مطفأ
+    - آف
   - - open
     - مفتوح
   - - closed
     - مغلق
   - - playing
-    - يشغل
+    - چل رہا ہے
   - - paused
-    - متوقف
+    - توقف
   - - locked
     - مقفل
   - - unlocked
     - مفتوح
+  - - docked
+    - اسٹیشن پر
+  - - cleaning
+    - صاف کر رہا ہے
+  - - returning
+    - واپس آ رہا ہے
+  - - idle
+    - تیار
+  - - heat
+    - گرم
+  - - cool
+    - ٹھنڈا
+  - - auto
+    - خودکار
+  - - dry
+    - خشک
+  - - fan_only
+    - صرف پنکھا
+  - - error
+    - خرابی
+  - - opening
+    - کھل رہا
+  - - closing
+    - بند ہو رہا
 numbers:
 - - صفر
   - 0

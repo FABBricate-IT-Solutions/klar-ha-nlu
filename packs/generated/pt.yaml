@@ -278,11 +278,12 @@ speech:
   light_noun: luz
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: graus
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: ocupado
+  presence_no: vazio
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -303,17 +304,41 @@ speech:
   empty_place: Nenhum aparelho.
   states:
   - - 'on'
-    - encendido
+    - acesa
   - - 'off'
-    - apagado
+    - apagada
   - - open
     - abierto
   - - closed
     - cerrado
   - - playing
-    - reproduciendo
+    - a tocar
   - - paused
-    - en pausa
+    - em pausa
+  - - docked
+    - na base
+  - - cleaning
+    - aspira
+  - - returning
+    - regressa
+  - - idle
+    - pronto
+  - - heat
+    - aquece
+  - - cool
+    - arrefece
+  - - auto
+    - automático
+  - - dry
+    - desumidifica
+  - - fan_only
+    - só ventoinha
+  - - error
+    - erro
+  - - opening
+    - a abrir
+  - - closing
+    - a fechar
 numbers:
 - - zero
   - 0

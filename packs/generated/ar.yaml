@@ -246,6 +246,7 @@ speech:
   lights_on: '{n} أضواء تعمل'
   lights_off: '{n} أضواء مطفأة'
   unit_c: درجة
+  lux: '{n} لكس'
   unit_f: فهرنهايت
   reminder: 'تذكير: {task}.'
   presence_yes: مشغول
@@ -285,6 +286,30 @@ speech:
     - مقفل
   - - unlocked
     - مفتوح
+  - - docked
+    - في القاعدة
+  - - cleaning
+    - ينظف
+  - - returning
+    - يعود
+  - - idle
+    - جاهز
+  - - heat
+    - تدفئة
+  - - cool
+    - تبريد
+  - - auto
+    - تلقائي
+  - - dry
+    - تجفيف
+  - - fan_only
+    - مروحة فقط
+  - - error
+    - خطأ
+  - - opening
+    - يفتح
+  - - closing
+    - يغلق
 numbers:
 - - صفر
   - 0

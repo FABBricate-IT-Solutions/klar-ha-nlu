@@ -297,11 +297,12 @@ speech:
   light_noun: വിളക്ക്
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: ഡിഗ്രി
+  lux: '{n} ലക്സ്'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: ആരെങ്കിലും ഉണ്ട്
+  presence_no: ശൂന്യം
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -322,17 +323,41 @@ speech:
   empty_place: ഉപകരണങ്ങളില്ല.
   states:
   - - 'on'
-    - चालू
+    - ഓൺ
   - - 'off'
-    - बंद
+    - ഓഫ്
   - - open
     - खुला
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - പ്ലേ ചെയ്യുന്നു
   - - paused
-    - रुका
+    - താൽക്കാലികമായി നിർത്തി
+  - - docked
+    - സ്റ്റേഷനിൽ
+  - - cleaning
+    - വൃത്തിയാക്കുന്നു
+  - - returning
+    - മടങ്ങുന്നു
+  - - idle
+    - തയ്യാർ
+  - - heat
+    - ചൂട്
+  - - cool
+    - തണുപ്പ്
+  - - auto
+    - ഓട്ടോ
+  - - dry
+    - ഉണക്കുന്നു
+  - - fan_only
+    - ഫാൻ മാത്രം
+  - - error
+    - പിശക്
+  - - opening
+    - തുറക്കുന്നു
+  - - closing
+    - അടയ്ക്കുന്നു
 numbers:
 - - poojyam
   - 0

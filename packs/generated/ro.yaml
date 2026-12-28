@@ -273,14 +273,15 @@ speech:
   entity_state: '{target} is {state}.'
   climate_at: '{target} is at {n} {unit}.'
   temp_reading: '{target} is {n} {unit}.'
-  light_noun: lumina
+  light_noun: lumină
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: grade
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: ocupat
+  presence_no: gol
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -301,9 +302,9 @@ speech:
   empty_place: Niciun aparat.
   states:
   - - 'on'
-    - 'on'
+    - aprinsă
   - - 'off'
-    - 'off'
+    - stinsă
   - - unavailable
     - unavailable
   - - unknown
@@ -317,15 +318,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - redă
   - - paused
-    - paused
+    - în pauză
   - - idle
-    - idle
+    - gata
   - - heat
-    - heating
+    - încălzește
   - - cool
-    - cooling
+    - răcește
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -336,6 +337,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - la bază
+  - - cleaning
+    - aspiră
+  - - returning
+    - se întoarce
+  - - auto
+    - automat
+  - - dry
+    - dezumidifică
+  - - fan_only
+    - doar ventilator
+  - - error
+    - eroare
+  - - opening
+    - se deschide
+  - - closing
+    - se închide
 numbers:
 - - zero
   - 0

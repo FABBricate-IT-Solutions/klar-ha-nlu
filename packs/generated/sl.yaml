@@ -247,14 +247,15 @@ speech:
   entity_state: '{target} is {state}.'
   climate_at: '{target} is at {n} {unit}.'
   temp_reading: '{target} is {n} {unit}.'
-  light_noun: luc
+  light_noun: luč
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: stopinj
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: zasedeno
+  presence_no: prazno
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -275,9 +276,9 @@ speech:
   empty_place: Ni naprav.
   states:
   - - 'on'
-    - 'on'
+    - prižgano
   - - 'off'
-    - 'off'
+    - ugasnjeno
   - - unavailable
     - unavailable
   - - unknown
@@ -291,15 +292,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - predvaja
   - - paused
-    - paused
+    - pavzirano
   - - idle
-    - idle
+    - pripravljeno
   - - heat
-    - heating
+    - ogreva
   - - cool
-    - cooling
+    - hladi
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -310,6 +311,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - na postaji
+  - - cleaning
+    - sesa
+  - - returning
+    - se vrača
+  - - auto
+    - samodejno
+  - - dry
+    - razvlažuje
+  - - fan_only
+    - samo ventilator
+  - - error
+    - napaka
+  - - opening
+    - odpira
+  - - closing
+    - zapira
 numbers:
 - - nic
   - 0

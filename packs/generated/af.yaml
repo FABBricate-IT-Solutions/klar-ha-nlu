@@ -258,11 +258,12 @@ speech:
   light_noun: lig
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: grade
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: beset
+  presence_no: leeg
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -283,9 +284,9 @@ speech:
   empty_place: Geen toestelle.
   states:
   - - 'on'
-    - 'on'
+    - aan
   - - 'off'
-    - 'off'
+    - af
   - - unavailable
     - unavailable
   - - unknown
@@ -299,15 +300,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - speel
   - - paused
-    - paused
+    - gepouseer
   - - idle
-    - idle
+    - gereed
   - - heat
-    - heating
+    - verhit
   - - cool
-    - cooling
+    - verkoel
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -318,6 +319,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - by die stasie
+  - - cleaning
+    - stofsuig
+  - - returning
+    - gaan terug
+  - - auto
+    - outomaties
+  - - dry
+    - ontvogtig
+  - - fan_only
+    - net waaier
+  - - error
+    - fout
+  - - opening
+    - maak oop
+  - - closing
+    - maak toe
 numbers:
 - - nul
   - 0

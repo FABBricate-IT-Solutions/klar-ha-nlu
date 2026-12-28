@@ -410,13 +410,14 @@ speech:
   entity_state: '{target} est {state}.'
   climate_at: '{target} est a {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
-  light_noun: lumiere
+  light_noun: lumière
   lights_on: '{n} lumieres allumees'
   lights_off: '{n} lumieres eteintes'
-  unit_c: degres
+  unit_c: degrés
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Rappel: {task}.'
-  presence_yes: occupe
+  presence_yes: occupé
   presence_no: vide
   list_none_found: Aucun capteur {kind} trouve.
   list_none_state: Aucune {kind} {state}.
@@ -444,11 +445,11 @@ speech:
   - - open
     - ouvert
   - - closed
-    - ferme
+    - fermé
   - - locked
-    - verrouille
+    - verrouillé
   - - unlocked
-    - deverrouille
+    - déverrouillé
   - - playing
     - en lecture
   - - paused
@@ -459,6 +460,24 @@ speech:
     - chauffe
   - - cool
     - refroidit
+  - - docked
+    - à la base
+  - - cleaning
+    - aspire
+  - - returning
+    - rentre
+  - - auto
+    - auto
+  - - dry
+    - déshumidifie
+  - - fan_only
+    - ventilation
+  - - error
+    - erreur
+  - - opening
+    - s'ouvre
+  - - closing
+    - se ferme
 numbers:
 - - zero
   - 0

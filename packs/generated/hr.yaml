@@ -255,11 +255,12 @@ speech:
   light_noun: svjetlo
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: stupnjeva
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: zauzeto
+  presence_no: prazno
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -280,9 +281,9 @@ speech:
   empty_place: Nema uređaja.
   states:
   - - 'on'
-    - 'on'
+    - uključeno
   - - 'off'
-    - 'off'
+    - isključeno
   - - unavailable
     - unavailable
   - - unknown
@@ -296,15 +297,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - svira
   - - paused
-    - paused
+    - pauzirano
   - - idle
-    - idle
+    - spreman
   - - heat
-    - heating
+    - grije
   - - cool
-    - cooling
+    - hladi
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -315,6 +316,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - na stanici
+  - - cleaning
+    - usisava
+  - - returning
+    - vraća se
+  - - auto
+    - automatski
+  - - dry
+    - odvlažuje
+  - - fan_only
+    - samo ventilator
+  - - error
+    - greška
+  - - opening
+    - otvara
+  - - closing
+    - zatvara
 numbers:
 - - nula
   - 0

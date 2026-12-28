@@ -235,11 +235,12 @@ speech:
   light_noun: taa
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: digrii
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: kuna mtu
+  presence_no: tupu
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -260,9 +261,9 @@ speech:
   empty_place: Hakuna vifaa.
   states:
   - - 'on'
-    - 'on'
+    - washa
   - - 'off'
-    - 'off'
+    - zima
   - - unavailable
     - unavailable
   - - unknown
@@ -276,15 +277,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - inacheza
   - - paused
-    - paused
+    - imesimamishwa
   - - idle
-    - idle
+    - tayari
   - - heat
-    - heating
+    - inapasha
   - - cool
-    - cooling
+    - inapoa
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -295,6 +296,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - kwenye kituo
+  - - cleaning
+    - inasafisha
+  - - returning
+    - inarudi
+  - - auto
+    - otomatiki
+  - - dry
+    - kukausha
+  - - fan_only
+    - feni tu
+  - - error
+    - hitilafu
+  - - opening
+    - inafungua
+  - - closing
+    - inafunga
 numbers:
 - - sifuri
   - 0

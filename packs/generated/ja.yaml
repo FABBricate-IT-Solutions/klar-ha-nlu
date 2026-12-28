@@ -332,10 +332,11 @@ speech:
   entity_state: '{target}は{state}。'
   climate_at: '{target}は{n}{unit}。'
   temp_reading: '{target} {n}{unit}。'
-  light_noun: 電気
+  light_noun: 照明
   lights_on: ライト{n}個オン
   lights_off: ライト{n}個オフ
   unit_c: 度
+  lux: '{n}ルクス'
   unit_f: 華氏
   reminder: 'リマインダー: {task}。'
   presence_yes: 在室
@@ -381,6 +382,24 @@ speech:
     - 施錠
   - - unlocked
     - 解錠
+  - - docked
+    - ステーション
+  - - cleaning
+    - 掃除中
+  - - returning
+    - 帰還中
+  - - auto
+    - 自動
+  - - dry
+    - 除湿
+  - - fan_only
+    - 送風
+  - - error
+    - エラー
+  - - opening
+    - 開いています
+  - - closing
+    - 閉じています
 numbers:
 - - ゼロ
   - 0

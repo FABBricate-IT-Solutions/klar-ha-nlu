@@ -252,11 +252,12 @@ speech:
   light_noun: svetlo
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: stupňov
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: obsadené
+  presence_no: prázdne
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -277,9 +278,9 @@ speech:
   empty_place: Žiadne zariadenia.
   states:
   - - 'on'
-    - 'on'
+    - zapnuté
   - - 'off'
-    - 'off'
+    - vypnuté
   - - unavailable
     - unavailable
   - - unknown
@@ -293,15 +294,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - hrá
   - - paused
-    - paused
+    - pozastavené
   - - idle
-    - idle
+    - nečinný
   - - heat
-    - heating
+    - kúri
   - - cool
-    - cooling
+    - chladí
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -312,6 +313,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - v doku
+  - - cleaning
+    - vysáva
+  - - returning
+    - vracia sa
+  - - auto
+    - auto
+  - - dry
+    - odvlhčuje
+  - - fan_only
+    - len ventilátor
+  - - error
+    - chyba
+  - - opening
+    - otvára
+  - - closing
+    - zatvára
 numbers:
 - - nula
   - 0

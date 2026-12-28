@@ -260,6 +260,7 @@ speech:
   lights_on: '{n} אורות דולקים'
   lights_off: '{n} אורות כבויים'
   unit_c: מעלות
+  lux: '{n} לוקס'
   unit_f: פרנהייט
   reminder: 'תזכורת: {task}.'
   presence_yes: תפוס
@@ -295,6 +296,30 @@ speech:
     - מתנגן
   - - paused
     - מושהה
+  - - docked
+    - בתחנה
+  - - cleaning
+    - שואב
+  - - returning
+    - חוזר
+  - - idle
+    - מוכן
+  - - heat
+    - מחמם
+  - - cool
+    - מקרר
+  - - auto
+    - אוטומטי
+  - - dry
+    - מייבש
+  - - fan_only
+    - מאוורר בלבד
+  - - error
+    - שגיאה
+  - - opening
+    - נפתח
+  - - closing
+    - נסגר
 numbers:
 - - אפס
   - 0

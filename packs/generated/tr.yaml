@@ -252,11 +252,12 @@ speech:
   light_noun: ışık
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
-  unit_c: degrees
+  unit_c: derece
+  lux: '{n} lüks'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
+  presence_yes: dolu
+  presence_no: boş
   list_none_found: No {kind} sensors were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
@@ -277,9 +278,9 @@ speech:
   empty_place: Cihaz yok.
   states:
   - - 'on'
-    - 'on'
+    - açık
   - - 'off'
-    - 'off'
+    - kapalı
   - - unavailable
     - unavailable
   - - unknown
@@ -293,15 +294,15 @@ speech:
   - - unlocked
     - unlocked
   - - playing
-    - playing
+    - çalıyor
   - - paused
-    - paused
+    - duraklatıldı
   - - idle
-    - idle
+    - hazır
   - - heat
-    - heating
+    - ısıtıyor
   - - cool
-    - cooling
+    - soğutuyor
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -312,6 +313,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - istasyonda
+  - - cleaning
+    - süpürüyor
+  - - returning
+    - dönüyor
+  - - auto
+    - otomatik
+  - - dry
+    - nem alıyor
+  - - fan_only
+    - sadece fan
+  - - error
+    - hata
+  - - opening
+    - açılıyor
+  - - closing
+    - kapanıyor
 numbers:
 - - sifir
   - 0

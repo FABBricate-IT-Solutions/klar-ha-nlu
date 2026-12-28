@@ -294,11 +294,12 @@ speech:
   light_noun: दिवा
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
-  unit_c: डिग्री
+  unit_c: अंश
+  lux: '{n} लक्स'
   unit_f: फ़ारेनहाइट
   reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
-  presence_no: खाली
+  presence_yes: कोणीतरी आहे
+  presence_no: रिकामे
   list_none_found: कोई {kind} सेंसर नहीं।
   list_none_state: कोई {kind} {state} नहीं।
   list_state: 'ये {kind} {state}: {names}।'
@@ -327,9 +328,33 @@ speech:
   - - closed
     - बंद
   - - playing
-    - चल रहा
+    - चालू आहे
   - - paused
-    - रुका
+    - थांबवले
+  - - docked
+    - स्टेशनवर
+  - - cleaning
+    - साफ करते
+  - - returning
+    - परत येते
+  - - idle
+    - तयार
+  - - heat
+    - उष्ण
+  - - cool
+    - थंड
+  - - auto
+    - आपोआप
+  - - dry
+    - सुकवत
+  - - fan_only
+    - फक्त पंखा
+  - - error
+    - त्रुटी
+  - - opening
+    - उघडते
+  - - closing
+    - बंद होते
 numbers:
 - - shunya
   - 0

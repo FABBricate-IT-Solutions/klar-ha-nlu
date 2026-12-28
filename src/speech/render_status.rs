@@ -28,11 +28,13 @@ const OFF: &[&str] = &["off", "not_home", "clear", "closed", "locked", "idle", "
 const ON: &[&str] = &["on", "home", "detected", "open", "unlocked", "playing", "cleaning"];
 
 pub(super) fn place_status(snap: &SpeechSnapshot, entities: &[&SpeechEntity], speech: Speech, pack: &str) -> String {
+    // A device Home Assistant cannot reach has no state to report. It must not count as off.
+    let entities: Vec<&SpeechEntity> = entities.iter().copied().filter(|entity| reachable(entity)).collect();
     if entities.is_empty() {
         return empty_place(pack);
     }
     let mut groups: Vec<(String, Vec<&SpeechEntity>)> = Vec::new();
-    for entity in entities {
+    for entity in &entities {
         let key = entity
             .area_name
             .as_deref()
@@ -48,7 +50,7 @@ pub(super) fn place_status(snap: &SpeechSnapshot, entities: &[&SpeechEntity], sp
     }
     if groups.len() == 1 && groups[0].0.is_empty() {
         let fallback = slot(snap, "area_name").or_else(|| slot(snap, "area")).or_else(|| slot(snap, "floor")).unwrap_or("");
-        let line = area_status(fallback, entities, speech, pack, snap.unit_system);
+        let line = area_status(fallback, &entities, speech, pack, snap.unit_system);
         return if line.is_empty() { empty_place(pack) } else { line };
     }
     let mut parts = Vec::new();
@@ -72,7 +74,7 @@ pub(super) fn place_status(snap: &SpeechSnapshot, entities: &[&SpeechEntity], sp
 
 fn area_status(area: &str, entities: &[&SpeechEntity], speech: Speech, pack: &str, unit_system: UnitSystem) -> String {
     let pretty = speech.room_name(&fold(area)).map_or_else(|| preserve(area), str::to_string);
-    let facts = area_facts(&pretty, entities, speech, unit_system);
+    let facts = area_facts(&[&pretty, area], entities, speech, unit_system);
     if facts.is_empty() {
         return String::new();
     }
@@ -87,7 +89,7 @@ fn area_status(area: &str, entities: &[&SpeechEntity], speech: Speech, pack: &st
     }
 }
 
-fn area_facts(area: &str, entities: &[&SpeechEntity], speech: Speech, unit_system: UnitSystem) -> Vec<String> {
+fn area_facts(area: &[&str], entities: &[&SpeechEntity], speech: Speech, unit_system: UnitSystem) -> Vec<String> {
     let lights: Vec<_> = entities.iter().copied().filter(|entity| entity.domain == "light").collect();
     let sockets: Vec<_> = entities.iter().copied().filter(|entity| class_of(entity) == "outlet").collect();
     let presence: Vec<_> = entities.iter().copied().filter(|entity| is_presence(entity)).collect();
@@ -121,12 +123,13 @@ fn area_facts(area: &str, entities: &[&SpeechEntity], speech: Speech, unit_syste
         let occupied = presence.iter().any(|entity| is_on(entity));
         facts.push(if occupied { speech.presence_yes.into() } else { speech.presence_no.into() });
     }
-    if let Some(temp) = area_temp_fact(entities, unit_system, speech) {
-        facts.push(temp);
+    let temp = area_temp_fact(entities, unit_system, speech);
+    let have_temp = temp.is_some();
+    facts.extend(temp);
+    let lux = entities.iter().filter(|entity| class_of(entity) == "illuminance").find_map(|entity| entity.state.parse::<f64>().ok());
+    if let Some(lux) = lux {
+        facts.push(speech.lux.replace("{n}", &format!("{lux:.0}")));
     }
-    let have_temp = facts
-        .iter()
-        .any(|fact| fact.contains(speech.unit_c) || fact.contains(speech.unit_f) || fact.contains("Grad") || fact.contains("degree"));
     for entity in entities {
         if entity.domain == "light" || class_of(entity) == "outlet" || is_presence(entity) {
             continue;
@@ -160,7 +163,7 @@ fn heading(room: &str, speech: Speech) -> String {
     cap_first(&loc)
 }
 
-fn device_label(entity: &SpeechEntity, area: &str, speech: Speech) -> String {
+fn device_label(entity: &SpeechEntity, area: &[&str], speech: Speech) -> String {
     let stripped = strip_area(&entity.name, area);
     if entity.domain == "light" && generic_light(&stripped, speech) {
         return speech.light_noun.to_string();
@@ -168,18 +171,20 @@ fn device_label(entity: &SpeechEntity, area: &str, speech: Speech) -> String {
     stripped
 }
 
-fn strip_area(name: &str, area: &str) -> String {
+/// Drops a leading room name. `areas` holds the spoken room name and the one from Home
+/// Assistant, which differ when the pack translates it.
+fn strip_area(name: &str, areas: &[&str]) -> String {
     let pretty = preserve(name);
-    if area.is_empty() {
-        return pretty;
-    }
-    let area_l = area.to_lowercase();
-    let pretty_l = pretty.to_lowercase();
-    if pretty_l == area_l {
-        return String::new();
-    }
-    if let Some(rest) = pretty_l.strip_prefix(&(area_l + " ")) {
-        return preserve(rest);
+    for area in areas.iter().map(|area| preserve(area)).filter(|area| !area.is_empty()) {
+        let length = area.chars().count();
+        let head: String = pretty.chars().take(length).collect();
+        if head.to_lowercase() != area.to_lowercase() {
+            continue;
+        }
+        let rest: String = pretty.chars().skip(length).collect();
+        if rest.is_empty() || rest.starts_with(' ') {
+            return cap_first(rest.trim_start());
+        }
     }
     pretty
 }
@@ -191,7 +196,30 @@ fn generic_light(label: &str, speech: Speech) -> bool {
 }
 
 fn clause(name: &str, entity: &SpeechEntity, speech: Speech) -> String {
-    format!("{name} {}", speech.state_word(&entity.state)).trim().to_string()
+    format!("{name} {}", spoken_state(&entity.state, speech)).trim().to_string()
+}
+
+/// A reading with at most one decimal, or the pack's word for the state.
+fn spoken_state(raw: &str, speech: Speech) -> String {
+    if let Ok(number) = raw.parse::<f64>() {
+        let text = format!("{number:.1}");
+        return text.strip_suffix(".0").map_or_else(|| text.clone(), str::to_string);
+    }
+    let key = raw.to_lowercase().replace('-', "_");
+    let key = match key.as_str() {
+        "return_to_base" | "returning_to_base" => "returning",
+        "heating" => "heat",
+        "cooling" => "cool",
+        "fan" | "fanonly" => "fan_only",
+        "drying" => "dry",
+        "automatic" => "auto",
+        other => other,
+    };
+    speech.state_word(key).replace('_', " ")
+}
+
+fn reachable(entity: &SpeechEntity) -> bool {
+    !matches!(entity.state.to_lowercase().as_str(), "unavailable" | "unknown")
 }
 
 fn is_presence(entity: &SpeechEntity) -> bool {
