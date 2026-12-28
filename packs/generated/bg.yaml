@@ -182,22 +182,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' или '
   and_join: ' и '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: включено.'
+  group_off: '{names}: изключено.'
   turn_on: '{target}: включено.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: стартирано.'
   turn_off: '{target}: изключено.'
   toggle: '{target}: превключено.'
   cover_open: '{target}: отворено.'
   cover_close: '{target}: затворено.'
   lock: '{target}: заключено.'
   unlock: '{target}: отключено.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: по-ярка светлина.'
   light_step_down: '{target}: по-слаба светлина.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: отопление
   cool_noun: климатик
   get_temp: Температурата {loc}.
@@ -220,8 +220,8 @@ speech:
   timer_cancel: Таймерът е спрян.
   timer_pause: Таймерът е на пауза.
   list_add: 'Добавено в списъка: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Премахнато от списъка: {item}.'
+  list_complete: 'Отметнато в списъка: {item}.'
   done: 'Готово: {name}.'
   light_suffix: ' светлина'
   area_light: светлина {loc}
@@ -255,16 +255,16 @@ speech:
   lux: '{n} лукса'
   unit_f: градуса по Фаренхайт
   reminder: 'Напомняне: {task}.'
-  presence_yes: заето
+  presence_yes: има някой
   presence_no: празно
   list_none_found: '{kind}: няма намерени.'
   list_none_state: '{kind}: няма {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Прозорци
-  kind_door: Врати
-  kind_motion: Датчици за движение
-  kind_smoke: Датчици за дим
+  kind_window: прозорци
+  kind_door: врати
+  kind_motion: датчици за движение
+  kind_smoke: датчици за дим
   state_open: отворени
   state_closed: затворени
   media_volume_set: '{target}: сила на звука {n} процента.'

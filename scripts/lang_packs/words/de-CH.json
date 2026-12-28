@@ -121,6 +121,14 @@
     "smoke": [["liecht wohnzimmer aa", "HassTurnOn"], ["liecht chuchi uus", "HassTurnOff"]]
   },
   "speech": {
+    "list_remove": "{item} isch vo de Liste gno.",
+    "list_complete": "{item} isch abghööklet.",
+    "turn_on_scene": "{target} isch gstartet.",
+    "group_on": "{names} sind aa.",
+    "group_off": "{names} sind uus.",
+    "light_set": "{target} isch uf {n} Prozent.",
+    "set_position": "{target} isch uf {n} Prozent.",
+    "climate_set": "{noun} {target} isch uf {n} {unit}.",
     "timer_start": "Timer lauft.",
     "timer_cancel": "Timer isch uus.",
     "timer_pause": "Timer isch pausiert.",
@@ -158,7 +166,7 @@
     "entity_state": "{target} isch {state}.",
     "climate_at": "{target} uf {n} {unit}.",
     "list_state": "Die Fenster sind {state}: {names}.",
-    "list_all": "Fenstersensore: {names}.",
+    "list_all": "{kind}: {names}.",
     "list_none_found": "Kei {kind} gfunde.",
     "list_none_state": "Es sind kei Fenster {state}.",
     "kind_window": "Fenstersensore",

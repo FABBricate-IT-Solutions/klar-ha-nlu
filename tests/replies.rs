@@ -84,3 +84,22 @@ fn window_list_replies() {
         assert_eq!(reply(lang, "HassGetState", &ask(state), entities), wanted, "[{lang}] state={state:?}");
     }
 }
+
+#[test]
+fn door_and_motion_lists_never_talk_about_windows() {
+    let closed =
+        json!([{"entity_id": "binary_sensor.front", "name": "Front", "domain": "binary_sensor", "state": "off", "device_class": "door"}]);
+    let moving =
+        json!([{"entity_id": "binary_sensor.hall", "name": "Hall", "domain": "binary_sensor", "state": "on", "device_class": "motion"}]);
+    for (lang, class, state, entities, wanted) in [
+        ("en", "door", "on", closed.clone(), "No door sensors are open."),
+        ("en", "door", "off", closed.clone(), "These door sensors are closed: Front."),
+        ("de", "door", "on", closed.clone(), "Es sind keine Türsensoren offen."),
+        ("nl", "door", "off", closed.clone(), "Deze deursensoren staan gesloten: Front."),
+        ("en", "motion", "on", moving.clone(), "These motion sensors are on: Hall."),
+        ("de", "motion", "on", moving.clone(), "Diese Bewegungsmelder sind an: Hall."),
+    ] {
+        let slots = [("domain", "binary_sensor"), ("device_class", class), ("response", "list"), ("state", state)];
+        assert_eq!(reply(lang, "HassGetState", &slots, entities), wanted, "[{lang}] {class} {state}");
+    }
+}

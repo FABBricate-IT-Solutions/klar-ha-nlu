@@ -92,6 +92,14 @@
     "lock_v": ["încuie"]
   },
   "speech": {
+    "list_remove": "Am scos {item} de pe listă.",
+    "list_complete": "Am bifat {item} pe listă.",
+    "turn_on_scene": "Am activat {target}.",
+    "group_on": "Am pornit {names}.",
+    "group_off": "Am oprit {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporizatorul rulează.",
     "timer_cancel": "Temporizator anulat.",
     "timer_pause": "Temporizator în pauză.",
@@ -152,16 +160,16 @@
     "media_playing": "Se redă: {title}.",
     "media_playing_by": "Se redă: {title}, de {artist}.",
     "queue_empty": "Coada de redare este goală.",
-    "kind_window": "Ferestre",
-    "kind_door": "Uși",
-    "kind_motion": "Senzori de mișcare",
-    "kind_smoke": "Detectoare de fum"
+    "kind_window": "ferestre",
+    "kind_door": "uși",
+    "kind_motion": "senzori de mișcare",
+    "kind_smoke": "detectoare de fum"
   },
   "status": {
     "on": "aprinsă",
     "off": "stinsă",
     "light": "lumină",
-    "present": "ocupat",
+    "present": "e cineva acolo",
     "absent": "gol",
     "degrees": "grade",
     "lux": "{n} lux",

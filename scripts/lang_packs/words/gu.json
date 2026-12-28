@@ -93,6 +93,14 @@
       "done": ["થયું"]
     },
     "speech": {
+      "list_remove": "{item} યાદીમાંથી કાઢી નાખ્યું છે.",
+      "list_complete": "{item} યાદીમાં પૂર્ણ થયું છે.",
+      "turn_on_scene": "{target} શરૂ થયું છે.",
+      "group_on": "{names} ચાલુ છે.",
+      "group_off": "{names} બંધ છે.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "મને સમજાયું નહીં.",
       "need_on": "શું ચાલુ કરું?",
       "need_off": "શું બંધ કરું?",

@@ -195,22 +195,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' או '
   and_join: ' וגם '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: הפעלתי את {names}.
+  group_off: כיביתי את {names}.
   turn_on: הפעלתי את {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: הפעלתי את {target}.
   turn_off: כיביתי את {target}.
   toggle: החלפתי את המצב של {target}.
   cover_open: פתחתי את {target}.
   cover_close: סגרתי את {target}.
   lock: נעלתי את {target}.
   unlock: ביטלתי את הנעילה של {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: האור חזק יותר.'
   light_step_down: '{target}: האור חלש יותר.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: חימום
   cool_noun: מיזוג
   get_temp: הטמפרטורה {loc}.
@@ -233,8 +233,8 @@ speech:
   timer_cancel: הטיימר בוטל.
   timer_pause: הטיימר מושהה.
   list_add: 'הוספתי לרשימה: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'הסרתי מהרשימה: {item}.'
+  list_complete: 'סימנתי כבוצע: {item}.'
   done: 'בוצע: {name}.'
   light_suffix: ' אור'
   area_light: האור {loc}

@@ -225,22 +225,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' эсвэл '
   and_join: ' ба '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} аслаа.'
+  group_off: '{names} унтарлаа.'
   turn_on: '{target} аслаа.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} эхэллээ.'
   turn_off: '{target} унтарлаа.'
   toggle: '{target}: төлөв өөрчлөгдлөө.'
   cover_open: '{target} нээгдлээ.'
   cover_close: '{target} хаагдлаа.'
   lock: '{target} түгжигдлээ.'
   unlock: '{target}: түгжээ тайлагдлаа.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} илүү тод боллоо.'
   light_step_down: '{target} бүдгэрлээ.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Халаалт
   cool_noun: Агааржуулагч
   get_temp: Температур {loc}.
@@ -263,8 +263,8 @@ speech:
   timer_cancel: Таймер цуцлагдлаа.
   timer_pause: Таймер түр зогслоо.
   list_add: '{item} жагсаалтад нэмэгдлээ.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} жагсаалтаас хасагдлаа.'
+  list_complete: '{item} жагсаалтад дууссанаар тэмдэглэгдлээ.'
   done: 'Боллоо: {name}.'
   light_suffix: ' гэрэл'
   area_light: гэрэл {loc}
@@ -304,10 +304,10 @@ speech:
   list_none_state: '{state} {kind}: байхгүй.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Цонхнууд
-  kind_door: Хаалганууд
-  kind_motion: Хөдөлгөөн мэдрэгчүүд
-  kind_smoke: Утаа мэдрэгчүүд
+  kind_window: цонхнууд
+  kind_door: хаалганууд
+  kind_motion: хөдөлгөөн мэдрэгчүүд
+  kind_smoke: утаа мэдрэгчүүд
   state_open: нээлттэй
   state_closed: хаалттай
   media_volume_set: '{target}: дууны түвшин {n} хувь байна.'

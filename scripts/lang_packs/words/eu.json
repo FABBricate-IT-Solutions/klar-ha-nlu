@@ -71,6 +71,14 @@
     "lock_v": ["giltzapetu"]
   },
   "speech": {
+    "list_remove": "Zerrendatik kendu dut: {item}.",
+    "list_complete": "Zerrendan eginda markatu dut: {item}.",
+    "turn_on_scene": "{target} abiarazi dut.",
+    "group_on": "{names} piztuta daude.",
+    "group_off": "{names} itzalita daude.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Tenporizadorea martxan dago.",
     "timer_cancel": "Tenporizadorea bertan behera geratu da.",
     "timer_pause": "Tenporizadorea pausatuta dago.",
@@ -124,10 +132,10 @@
     "media_playing": "Entzungai: {title}.",
     "media_playing_by": "Entzungai: {title}, {artist}.",
     "queue_empty": "Ilara hutsik dago.",
-    "kind_window": "Leihoak",
-    "kind_door": "Ateak",
-    "kind_motion": "Mugimendu-sentsoreak",
-    "kind_smoke": "Ke-detektagailuak"
+    "kind_window": "leihoak",
+    "kind_door": "ateak",
+    "kind_motion": "mugimendu-sentsoreak",
+    "kind_smoke": "ke-detektagailuak"
   },
   "status": {
     "on": "piztuta",

@@ -70,6 +70,14 @@
     "add": ["thêm"]
   },
   "speech": {
+    "list_remove": "Đã xóa {item} khỏi danh sách.",
+    "list_complete": "Đã đánh dấu xong {item} trong danh sách.",
+    "turn_on_scene": "Đã bật {target}.",
+    "group_on": "{names} đang bật.",
+    "group_off": "{names} đã tắt.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Hẹn giờ đang chạy.",
     "timer_cancel": "Đã hủy hẹn giờ.",
     "timer_pause": "Hẹn giờ đang tạm dừng.",
@@ -134,10 +142,10 @@
     "media_playing": "Đang phát: {title}.",
     "media_playing_by": "Đang phát: {title} của {artist}.",
     "queue_empty": "Danh sách chờ trống.",
-    "kind_window": "Cửa sổ",
-    "kind_door": "Cửa ra vào",
-    "kind_motion": "Cảm biến chuyển động",
-    "kind_smoke": "Máy báo khói"
+    "kind_window": "cửa sổ",
+    "kind_door": "cửa ra vào",
+    "kind_motion": "cảm biến chuyển động",
+    "kind_smoke": "máy báo khói"
   },
   "status": {
     "on": "bật",

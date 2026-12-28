@@ -201,7 +201,7 @@ impl Speech {
         let line = match item {
             Some(item) => template.replace("{item}", item),
             // Languages that end on the item ("Přidáno na seznam: {item}.") lose the colon with it.
-            None => template.replace(": {item}", "").replace("{item} ", "").replace("{item}", ""),
+            None => template.replace(": {item}", "").replace("：{item}", "").replace("{item} ", "").replace("{item}", ""),
         };
         let line = line.trim();
         let mut chars = line.chars();

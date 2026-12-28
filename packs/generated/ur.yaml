@@ -176,22 +176,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' یا '
   and_join: ' اور '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} چالو ہیں۔'
+  group_off: '{names} بند ہیں۔'
   turn_on: '{target} چالو ہے۔'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} شروع ہو گیا ہے۔'
   turn_off: '{target} بند ہے۔'
   toggle: '{target}: حالت بدل دی گئی ہے۔'
   cover_open: '{target} کو کھول دیا گیا ہے۔'
   cover_close: '{target} کو بند کر دیا گیا ہے۔'
   lock: '{target} کو لاک کر دیا گیا ہے۔'
   unlock: '{target} کو ان لاک کر دیا گیا ہے۔'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%۔'
   light_step_up: '{target}: روشنی بڑھا دی گئی ہے۔'
   light_step_down: '{target}: روشنی کم کر دی گئی ہے۔'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%۔'
   light_color: '{target}: {color}۔'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}۔'
   heat_noun: ہیٹنگ
   cool_noun: اے سی
   get_temp: درجہ حرارت {loc}۔
@@ -214,8 +214,8 @@ speech:
   timer_cancel: ٹائمر بند ہو گیا۔
   timer_pause: ٹائمر عارضی طور پر رک گیا ہے۔
   list_add: '{item} کو فہرست میں شامل کر دیا گیا ہے۔'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} کو فہرست سے ہٹا دیا گیا ہے۔'
+  list_complete: '{item} کو فہرست میں مکمل کر دیا گیا ہے۔'
   done: 'ہو گیا: {name}۔'
   light_suffix: ' بتی'
   area_light: بتی {loc}

@@ -75,6 +75,14 @@
     "lock_v": ["kilitle"]
   },
   "speech": {
+    "list_remove": "Listeden çıkarıldı: {item}.",
+    "list_complete": "Listede işaretlendi: {item}.",
+    "turn_on_scene": "{target} başlatıldı.",
+    "group_on": "{names} açık.",
+    "group_off": "{names} kapalı.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Zamanlayıcı çalışıyor.",
     "timer_cancel": "Zamanlayıcı iptal edildi.",
     "timer_pause": "Zamanlayıcı duraklatıldı.",
@@ -131,10 +139,10 @@
     "media_playing": "Çalıyor: {title}.",
     "media_playing_by": "Çalıyor: {title}, {artist}.",
     "queue_empty": "Sıra boş.",
-    "kind_window": "Pencereler",
-    "kind_door": "Kapılar",
-    "kind_motion": "Hareket sensörleri",
-    "kind_smoke": "Duman dedektörleri"
+    "kind_window": "pencereler",
+    "kind_door": "kapılar",
+    "kind_motion": "hareket sensörleri",
+    "kind_smoke": "duman dedektörleri"
   },
   "status": {
     "on": "açık",

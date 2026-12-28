@@ -94,6 +94,14 @@
       "done": ["भयो"]
     },
     "speech": {
+      "list_remove": "{item} सूचीबाट हटाइयो।",
+      "list_complete": "{item} सूचीमा पूरा भयो।",
+      "turn_on_scene": "{target} सुरु भयो।",
+      "group_on": "{names} अन छन्।",
+      "group_off": "{names} अफ छन्।",
+      "light_set": "{target}: {n}%।",
+      "set_position": "{target}: {n}%।",
+      "climate_set": "{noun} {target}: {n} {unit}।",
       "unknown": "मैले बुझिनँ।",
       "need_on": "के अन गरूँ?",
       "need_off": "के अफ गरूँ?",

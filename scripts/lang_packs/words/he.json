@@ -87,6 +87,14 @@
     ["סגול", "purple"]
   ],
   "speech": {
+    "list_remove": "הסרתי מהרשימה: {item}.",
+    "list_complete": "סימנתי כבוצע: {item}.",
+    "turn_on_scene": "הפעלתי את {target}.",
+    "group_on": "הפעלתי את {names}.",
+    "group_off": "כיביתי את {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "הטיימר רץ.",
     "timer_cancel": "הטיימר בוטל.",
     "timer_pause": "הטיימר מושהה.",

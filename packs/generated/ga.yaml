@@ -178,22 +178,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' nó '
   and_join: ' agus '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Tá {names} ar siúl.
+  group_off: Tá {names} múchta.
   turn_on: Tá {target} ar siúl.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Tá {target} tosaithe.
   turn_off: Tá {target} múchta.
   toggle: Tá {target} athraithe.
   cover_open: Tá {target} ar oscailt.
   cover_close: Tá {target} dúnta.
   lock: Tá {target} faoi ghlas.
   unlock: Tá {target} díghlasáilte.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: Tá {target} níos gile.
   light_step_down: Tá {target} níos dorcha.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: Tá {target} {color} anois.
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: téamh
   cool_noun: aerchóiriú
   get_temp: An teocht {loc}.
@@ -216,8 +216,8 @@ speech:
   timer_cancel: Tá an t-amadóir curtha ar ceal.
   timer_pause: Tá an t-amadóir ar sos.
   list_add: Tá {item} ar an liosta.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Baineadh {item} den liosta.
+  list_complete: Marcáladh {item} mar déanta ar an liosta.
   done: 'Déanta: {name}.'
   light_suffix: ' solas'
   area_light: solas {loc}
@@ -257,10 +257,10 @@ speech:
   list_none_state: '{kind} {state}: níl aon cheann ann.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Fuinneoga
-  kind_door: Doirse
-  kind_motion: Braiteoirí gluaisne
-  kind_smoke: Brathadóirí deataigh
+  kind_window: fuinneoga
+  kind_door: doirse
+  kind_motion: braiteoirí gluaisne
+  kind_smoke: brathadóirí deataigh
   state_open: ar oscailt
   state_closed: dúnta
   media_volume_set: '{target}: fuaim ag {n} faoin gcéad.'

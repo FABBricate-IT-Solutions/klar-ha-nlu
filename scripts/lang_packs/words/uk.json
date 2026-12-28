@@ -83,6 +83,14 @@
     ["фіолетовий", "purple"]
   ],
   "speech": {
+    "list_remove": "Вилучено зі списку: {item}.",
+    "list_complete": "Позначено виконаним: {item}.",
+    "turn_on_scene": "{target}: запущено.",
+    "group_on": "{names}: увімкнено.",
+    "group_off": "{names}: вимкнено.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Таймер запущено.",
     "timer_cancel": "Таймер вимкнено.",
     "timer_pause": "Таймер на паузі.",
@@ -138,16 +146,16 @@
     "media_playing": "Грає: {title}.",
     "media_playing_by": "Грає: {title}, {artist}.",
     "queue_empty": "Черга порожня.",
-    "kind_window": "Вікна",
-    "kind_door": "Двері",
-    "kind_motion": "Датчики руху",
-    "kind_smoke": "Датчики диму"
+    "kind_window": "вікна",
+    "kind_door": "двері",
+    "kind_motion": "датчики руху",
+    "kind_smoke": "датчики диму"
   },
   "status": {
     "on": "увімкнено",
     "off": "вимкнено",
     "light": "світло",
-    "present": "зайнято",
+    "present": "хтось є",
     "absent": "порожньо",
     "degrees": "градусів",
     "lux": "{n} люкс",

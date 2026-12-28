@@ -71,6 +71,14 @@
     "lock_v": ["læstu"]
   },
   "speech": {
+    "list_remove": "Tekið af listanum: {item}.",
+    "list_complete": "Hakað við á listanum: {item}.",
+    "turn_on_scene": "{target}: ræst.",
+    "group_on": "{names}: kveikt.",
+    "group_off": "{names}: slökkt.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Tímamælirinn er í gangi.",
     "timer_cancel": "Slökkt er á tímamælinum.",
     "timer_pause": "Tímamælirinn er í bið.",
@@ -133,16 +141,16 @@
     "media_playing": "Spilar: {title}.",
     "media_playing_by": "Spilar: {title}, {artist}.",
     "queue_empty": "Biðröðin er tóm.",
-    "kind_window": "Gluggar",
-    "kind_door": "Dyraskynjarar",
-    "kind_motion": "Hreyfiskynjarar",
-    "kind_smoke": "Reykskynjarar"
+    "kind_window": "gluggar",
+    "kind_door": "dyraskynjarar",
+    "kind_motion": "hreyfiskynjarar",
+    "kind_smoke": "reykskynjarar"
   },
   "status": {
     "on": "kveikt",
     "off": "slökkt",
     "light": "ljós",
-    "present": "upptekið",
+    "present": "einhver er þar",
     "absent": "autt",
     "degrees": "gráður",
     "lux": "{n} lux",

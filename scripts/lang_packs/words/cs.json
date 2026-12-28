@@ -92,6 +92,14 @@
     "off": ["zhasni"]
   },
   "speech": {
+    "list_remove": "Odebráno ze seznamu: {item}.",
+    "list_complete": "Odškrtnuto na seznamu: {item}.",
+    "turn_on_scene": "{target}: spuštěno.",
+    "group_on": "{names}: zapnuto.",
+    "group_off": "{names}: vypnuto.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Časovač běží.",
     "timer_cancel": "Časovač je vypnutý.",
     "timer_pause": "Časovač je pozastavený.",
@@ -154,16 +162,16 @@
     "media_playing": "Hraje: {title}.",
     "media_playing_by": "Hraje: {title}, {artist}.",
     "queue_empty": "Fronta je prázdná.",
-    "kind_window": "Okna",
-    "kind_door": "Dveře",
-    "kind_motion": "Pohybová čidla",
-    "kind_smoke": "Kouřová čidla"
+    "kind_window": "okna",
+    "kind_door": "dveře",
+    "kind_motion": "pohybová čidla",
+    "kind_smoke": "kouřová čidla"
   },
   "status": {
     "on": "zapnuto",
     "off": "vypnuto",
     "light": "světlo",
-    "present": "obsazeno",
+    "present": "někdo tam je",
     "absent": "prázdno",
     "degrees": "stupňů",
     "lux": "{n} lux",

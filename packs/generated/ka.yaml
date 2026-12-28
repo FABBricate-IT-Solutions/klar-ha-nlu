@@ -222,22 +222,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ან '
   and_join: ' და '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ჩართულია.'
+  group_off: '{names} გამორთულია.'
   turn_on: '{target} ჩართულია.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} გაშვებულია.'
   turn_off: '{target} გამორთულია.'
   toggle: '{target}: მდგომარეობა შეიცვალა.'
   cover_open: '{target} გახსნილია.'
   cover_close: '{target} დახურულია.'
   lock: '{target} ჩაკეტილია.'
   unlock: '{target}: საკეტი გახსნილია.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} უფრო კაშკაშაა.'
   light_step_down: '{target} უფრო მკრთალია.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: გათბობა
   cool_noun: კონდიციონერი
   get_temp: ტემპერატურა {loc}.
@@ -260,8 +260,8 @@ speech:
   timer_cancel: ტაიმერი გაუქმდა.
   timer_pause: ტაიმერი შეჩერდა.
   list_add: '{item} სიას დაემატა.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} სიიდან წაიშალა.'
+  list_complete: '{item} სიაში შესრულებულად მოინიშნა.'
   done: 'შესრულდა: {name}.'
   light_suffix: ' შუქი'
   area_light: შუქი {loc}

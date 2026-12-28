@@ -227,22 +227,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' կամ '
   and_join: ' և '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} միացված են։'
+  group_off: '{names} անջատված են։'
   turn_on: '{target} միացված է։'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} գործարկվեց։'
   turn_off: '{target} անջատված է։'
   toggle: '{target}: վիճակը փոխվեց։'
   cover_open: '{target} բացված է։'
   cover_close: '{target} փակված է։'
   lock: '{target} կողպված է։'
   unlock: '{target} ապակողպված է։'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%։'
   light_step_up: '{target} ավելի պայծառ է։'
   light_step_down: '{target} ավելի աղոտ է։'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%։'
   light_color: '{target}: {color}։'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}։'
   heat_noun: Ջեռուցում
   cool_noun: Օդորակիչ
   get_temp: Ջերմաստիճանը {loc}։
@@ -265,8 +265,8 @@ speech:
   timer_cancel: Ժամաչափը չեղարկվեց։
   timer_pause: Ժամաչափը դադարեցված է։
   list_add: '{item} ավելացվեց ցուցակին։'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} հեռացվեց ցուցակից։'
+  list_complete: '{item} նշվեց որպես կատարված։'
   done: 'Կատարված է: {name}։'
   light_suffix: ' լույս'
   area_light: լույսը {loc}
@@ -308,10 +308,10 @@ speech:
   list_none_state: '{state} {kind}: չկան։'
   list_state: '{kind} {state}: {names}։'
   list_all: '{kind}: {names}։'
-  kind_window: Պատուհաններ
-  kind_door: Դռներ
-  kind_motion: Շարժման սենսորներ
-  kind_smoke: Ծխի սենսորներ
+  kind_window: պատուհաններ
+  kind_door: դռներ
+  kind_motion: շարժման սենսորներ
+  kind_smoke: ծխի սենսորներ
   state_open: բաց
   state_closed: փակ
   media_volume_set: '{target}: ձայնը {n} տոկոս է։'

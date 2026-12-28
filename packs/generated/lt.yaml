@@ -182,22 +182,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' arba '
   and_join: ' ir '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: įjungta.'
+  group_off: '{names}: išjungta.'
   turn_on: '{target}: įjungta.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: paleista.'
   turn_off: '{target}: išjungta.'
   toggle: '{target}: perjungta.'
   cover_open: '{target}: atidaryta.'
   cover_close: '{target}: uždaryta.'
   lock: '{target}: užrakinta.'
   unlock: '{target}: atrakinta.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: šviesiau.'
   light_step_down: '{target}: tamsiau.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: šildymas
   cool_noun: vėsinimas
   get_temp: Temperatura {loc}.
@@ -220,8 +220,8 @@ speech:
   timer_cancel: Laikmatis atšauktas.
   timer_pause: Laikmatis pristabdytas.
   list_add: 'Įtraukta į sąrašą: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Pašalinta iš sąrašo: {item}.'
+  list_complete: 'Pažymėta kaip atlikta: {item}.'
   done: 'Atlikta: {name}.'
   light_suffix: ' šviesa'
   area_light: šviesa {loc}
@@ -261,10 +261,10 @@ speech:
   list_none_state: '{kind} {state}: nėra.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Langai
-  kind_door: Durys
-  kind_motion: Judesio jutikliai
-  kind_smoke: Dūmų detektoriai
+  kind_window: langai
+  kind_door: durys
+  kind_motion: judesio jutikliai
+  kind_smoke: dūmų detektoriai
   state_open: atidaryti
   state_closed: uždaryti
   media_volume_set: '{target}: garsumas {n} procentų.'

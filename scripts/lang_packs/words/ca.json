@@ -91,6 +91,14 @@
     "open": ["obre"]
   },
   "speech": {
+    "list_remove": "He tret {item} de la llista.",
+    "list_complete": "He marcat {item} a la llista.",
+    "turn_on_scene": "He activat {target}.",
+    "group_on": "He encès {names}.",
+    "group_off": "He apagat {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporitzador en marxa.",
     "timer_cancel": "Temporitzador cancel·lat.",
     "timer_pause": "Temporitzador en pausa.",
@@ -153,16 +161,16 @@
     "media_playing": "Sona: {title}.",
     "media_playing_by": "Sona: {title}, de {artist}.",
     "queue_empty": "La cua és buida.",
-    "kind_window": "Finestres",
-    "kind_door": "Portes",
-    "kind_motion": "Detectors de moviment",
-    "kind_smoke": "Detectors de fum"
+    "kind_window": "finestres",
+    "kind_door": "portes",
+    "kind_motion": "detectors de moviment",
+    "kind_smoke": "detectors de fum"
   },
   "status": {
     "on": "encesa",
     "off": "apagada",
     "light": "llum",
-    "present": "ocupat",
+    "present": "hi ha algú",
     "absent": "buit",
     "degrees": "graus",
     "lux": "{n} lux",

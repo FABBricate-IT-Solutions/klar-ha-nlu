@@ -94,6 +94,14 @@
       "done": ["అయింది"]
     },
     "speech": {
+      "list_remove": "{item} జాబితా నుండి తీసేశాను.",
+      "list_complete": "{item} జాబితాలో పూర్తయింది.",
+      "turn_on_scene": "{target} మొదలైంది.",
+      "group_on": "{names} ఆన్‌లో ఉన్నాయి.",
+      "group_off": "{names} ఆఫ్‌లో ఉన్నాయి.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "నాకు అర్థం కాలేదు.",
       "need_on": "ఏది ఆన్ చేయాలి?",
       "need_off": "ఏది ఆఫ్ చేయాలి?",

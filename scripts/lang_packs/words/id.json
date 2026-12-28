@@ -70,6 +70,14 @@
     "on": ["hidupkan"]
   },
   "speech": {
+    "list_remove": "{item} sudah dihapus dari daftar.",
+    "list_complete": "{item} sudah dicentang di daftar.",
+    "turn_on_scene": "{target} sudah dijalankan.",
+    "group_on": "{names} menyala.",
+    "group_off": "{names} mati.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timer berjalan.",
     "timer_cancel": "Timer dibatalkan.",
     "timer_pause": "Timer dijeda.",
@@ -124,10 +132,10 @@
     "media_playing": "Memutar: {title}.",
     "media_playing_by": "Memutar: {title} oleh {artist}.",
     "queue_empty": "Antrean kosong.",
-    "kind_window": "Jendela",
-    "kind_door": "Pintu",
-    "kind_motion": "Sensor gerak",
-    "kind_smoke": "Detektor asap"
+    "kind_window": "jendela",
+    "kind_door": "pintu",
+    "kind_motion": "sensor gerak",
+    "kind_smoke": "detektor asap"
   },
   "status": {
     "on": "nyala",

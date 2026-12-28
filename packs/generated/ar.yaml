@@ -181,22 +181,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' أو '
   and_join: ' و '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: تم تشغيل {names}.
+  group_off: تم إطفاء {names}.
   turn_on: تم تشغيل {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: تم تفعيل {target}.
   turn_off: تم إطفاء {target}.
   toggle: تم تبديل حالة {target}.
   cover_open: تم فتح {target}.
   cover_close: تم إغلاق {target}.
   lock: تم قفل {target}.
   unlock: تم فتح قفل {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: تمت زيادة سطوع {target}.
   light_step_down: تم خفض سطوع {target}.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: التدفئة
   cool_noun: المكيّف
   get_temp: درجة الحرارة {loc}.
@@ -219,8 +219,8 @@ speech:
   timer_cancel: أُلغي المؤقت.
   timer_pause: تم إيقاف المؤقت مؤقتًا.
   list_add: تمت إضافة {item} إلى القائمة.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: تمت إزالة {item} من القائمة.
+  list_complete: تم إنجاز {item} في القائمة.
   done: 'تم: {name}.'
   light_suffix: ' ضوء'
   area_light: الضوء {loc}

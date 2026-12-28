@@ -70,6 +70,14 @@
     "on": ["prende"]
   },
   "speech": {
+    "list_remove": "Quitei {item} da lista.",
+    "list_complete": "Marquei {item} na lista.",
+    "turn_on_scene": "Activei {target}.",
+    "group_on": "Acendín {names}.",
+    "group_off": "Apaguei {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "O temporizador está en marcha.",
     "timer_cancel": "Temporizador cancelado.",
     "timer_pause": "Temporizador en pausa.",
@@ -130,16 +138,16 @@
     "media_playing": "Soa: {title}.",
     "media_playing_by": "Soa: {title}, de {artist}.",
     "queue_empty": "A cola está baleira.",
-    "kind_window": "Ventás",
-    "kind_door": "Portas",
-    "kind_motion": "Detectores de movemento",
-    "kind_smoke": "Detectores de fume"
+    "kind_window": "ventás",
+    "kind_door": "portas",
+    "kind_motion": "detectores de movemento",
+    "kind_smoke": "detectores de fume"
   },
   "status": {
     "on": "acesa",
     "off": "apagada",
     "light": "luz",
-    "present": "ocupado",
+    "present": "hai alguén",
     "absent": "baleiro",
     "degrees": "graos",
     "lux": "{n} lux",

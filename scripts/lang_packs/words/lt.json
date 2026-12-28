@@ -72,6 +72,14 @@
     "lock_v": ["užrakink"]
   },
   "speech": {
+    "list_remove": "Pašalinta iš sąrašo: {item}.",
+    "list_complete": "Pažymėta kaip atlikta: {item}.",
+    "turn_on_scene": "{target}: paleista.",
+    "group_on": "{names}: įjungta.",
+    "group_off": "{names}: išjungta.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Laikmatis veikia.",
     "timer_cancel": "Laikmatis atšauktas.",
     "timer_pause": "Laikmatis pristabdytas.",
@@ -134,10 +142,10 @@
     "media_playing": "Groja: {title}.",
     "media_playing_by": "Groja: {title}, {artist}.",
     "queue_empty": "Eilė tuščia.",
-    "kind_window": "Langai",
-    "kind_door": "Durys",
-    "kind_motion": "Judesio jutikliai",
-    "kind_smoke": "Dūmų detektoriai"
+    "kind_window": "langai",
+    "kind_door": "durys",
+    "kind_motion": "judesio jutikliai",
+    "kind_smoke": "dūmų detektoriai"
   },
   "status": {
     "on": "įjungta",

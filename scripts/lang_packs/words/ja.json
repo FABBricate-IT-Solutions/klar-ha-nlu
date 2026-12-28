@@ -54,7 +54,7 @@
       "media_mute": "消音しました。",
       "media_unmute": "消音を解除しました。",
       "media_volume": "音量を設定しました。",
-      "list_add": "リストに追加しました。"
+      "list_add": "リストに追加しました：{item}。"
     },
     "personality": {
       "butler": ["わかりました。 ", "喜んで。 ", ""],
@@ -115,6 +115,14 @@
       ["紫", "purple"]
     ],
     "speech": {
+      "list_remove": "リストから削除しました：{item}。",
+      "list_complete": "リストで完了にしました：{item}。",
+      "turn_on_scene": "{target}を開始しました。",
+      "group_on": "{names}はついています。",
+      "group_off": "{names}は消えています。",
+      "light_set": "{target}：{n}%。",
+      "set_position": "{target}：{n}%。",
+      "climate_set": "{noun} {target}：{n}{unit}。",
       "unknown": "すみません、聞き取れませんでした。",
       "need_on": "何をつけますか？",
       "need_off": "何を消しますか？",
@@ -138,7 +146,7 @@
     "light_suffix": "の電気",
     "area_light": "{loc}のライト",
     "or_home": "機器",
-    "list_add": "リストに追加しました。",
+    "list_add": "リストに追加しました：{item}。",
     "jarvis": ["承知しました。 ", "すぐに。 ", ""],
     "personality": {
       "butler": ["わかりました。 ", "喜んで。 ", ""],

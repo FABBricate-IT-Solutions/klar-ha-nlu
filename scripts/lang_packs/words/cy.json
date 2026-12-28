@@ -72,6 +72,14 @@
     "off": ["diffodd"]
   },
   "speech": {
+    "list_remove": "Mae {item} wedi'i dynnu o'r rhestr.",
+    "list_complete": "Mae {item} wedi'i dicio ar y rhestr.",
+    "turn_on_scene": "Mae {target} wedi dechrau.",
+    "group_on": "Mae {names} ymlaen.",
+    "group_off": "Mae {names} i ffwrdd.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Mae'r amserydd yn rhedeg.",
     "timer_cancel": "Mae'r amserydd wedi'i ganslo.",
     "timer_pause": "Mae'r amserydd ar saib.",
@@ -131,10 +139,10 @@
     "media_playing": "Yn chwarae: {title}.",
     "media_playing_by": "Yn chwarae: {title} gan {artist}.",
     "queue_empty": "Mae'r ciw yn wag.",
-    "kind_window": "Ffenestri",
-    "kind_door": "Drysau",
-    "kind_motion": "Synwyryddion symudiad",
-    "kind_smoke": "Larymau mwg"
+    "kind_window": "ffenestri",
+    "kind_door": "drysau",
+    "kind_motion": "synwyryddion symudiad",
+    "kind_smoke": "larymau mwg"
   },
   "status": {
     "on": "ymlaen",

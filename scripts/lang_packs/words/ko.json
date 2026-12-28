@@ -104,6 +104,13 @@
       ["보라", "purple"]
     ],
     "speech": {
+      "list_remove": "목록에서 {item} 뺐어요.",
+      "list_complete": "목록에서 {item} 완료했어요.",
+      "turn_on_scene": "{target} 시작했어요.",
+      "group_on": "{names} 켜졌어요.",
+      "group_off": "{names} 꺼졌어요.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "잘 못 들었어요.",
       "need_on": "뭘 켤까요?",
       "need_off": "뭘 끌까요?",
@@ -130,7 +137,7 @@
     "light_suffix": " 조명",
     "area_light": "{loc} 조명",
     "or_home": "기기",
-    "light_set": "{target} {n}%",
+    "light_set": "{target}: {n}%.",
     "jarvis": ["물론이죠, 선생님. ", "바로요. ", ""],
     "need_which": "어떤 기기인지 말해 주세요.",
     "clarify_or": " 아니면 ",

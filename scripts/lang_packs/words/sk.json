@@ -72,6 +72,14 @@
     "on": ["rozsviet"]
   },
   "speech": {
+    "list_remove": "Odstránené zo zoznamu: {item}.",
+    "list_complete": "Odškrtnuté na zozname: {item}.",
+    "turn_on_scene": "{target}: spustené.",
+    "group_on": "{names}: zapnuté.",
+    "group_off": "{names}: vypnuté.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Časovač beží.",
     "timer_cancel": "Časovač je vypnutý.",
     "timer_pause": "Časovač je pozastavený.",
@@ -133,16 +141,16 @@
     "media_playing": "Hrá: {title}.",
     "media_playing_by": "Hrá: {title}, {artist}.",
     "queue_empty": "Zoznam na prehrávanie je prázdny.",
-    "kind_window": "Okná",
-    "kind_door": "Dvere",
-    "kind_motion": "Pohybové senzory",
-    "kind_smoke": "Dymové hlásiče"
+    "kind_window": "okná",
+    "kind_door": "dvere",
+    "kind_motion": "pohybové senzory",
+    "kind_smoke": "dymové hlásiče"
   },
   "status": {
     "on": "zapnuté",
     "off": "vypnuté",
     "light": "svetlo",
-    "present": "obsadené",
+    "present": "niekto tam je",
     "absent": "prázdne",
     "degrees": "stupňov",
     "lux": "{n} lux",

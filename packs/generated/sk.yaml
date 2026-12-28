@@ -188,22 +188,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' alebo '
   and_join: ' a '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: zapnuté.'
+  group_off: '{names}: vypnuté.'
   turn_on: '{target}: zapnuté.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: spustené.'
   turn_off: '{target}: vypnuté.'
   toggle: '{target}: prepnuté.'
   cover_open: '{target}: otvorené.'
   cover_close: '{target}: zatvorené.'
   lock: '{target}: zamknuté.'
   unlock: '{target}: odomknuté.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: jasnejšie.'
   light_step_down: '{target}: tlmenejšie.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: kúrenie
   cool_noun: klimatizácia
   get_temp: Teplota {loc}.
@@ -226,8 +226,8 @@ speech:
   timer_cancel: Časovač je vypnutý.
   timer_pause: Časovač je pozastavený.
   list_add: 'Pridané na zoznam: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Odstránené zo zoznamu: {item}.'
+  list_complete: 'Odškrtnuté na zozname: {item}.'
   done: 'Hotovo: {name}.'
   light_suffix: ' svetlo'
   area_light: svetlo {loc}
@@ -261,16 +261,16 @@ speech:
   unit_c: stupňov
   unit_f: stupňov Fahrenheita
   reminder: 'Pripomienka: {task}.'
-  presence_yes: obsadené
+  presence_yes: niekto tam je
   presence_no: prázdne
   list_none_found: '{kind}: nič sa nenašlo.'
   list_none_state: '{kind}: žiadne nie sú {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okná
-  kind_door: Dvere
-  kind_motion: Pohybové senzory
-  kind_smoke: Dymové hlásiče
+  kind_window: okná
+  kind_door: dvere
+  kind_motion: pohybové senzory
+  kind_smoke: dymové hlásiče
   state_open: otvorené
   state_closed: zatvorené
   media_volume_set: '{target}: hlasitosť {n} percent.'

@@ -87,6 +87,14 @@
     "on": ["sit"]
   },
   "speech": {
+    "list_remove": "{item} is van die lys af.",
+    "list_complete": "{item} is afgemerk.",
+    "turn_on_scene": "{target} is begin.",
+    "group_on": "{names} is aan.",
+    "group_off": "{names} is af.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Die tydhouer loop.",
     "timer_cancel": "Die tydhouer is af.",
     "timer_pause": "Die tydhouer is onderbreek.",
@@ -136,16 +144,16 @@
     "media_playing": "Speel nou: {title}.",
     "media_playing_by": "Speel nou: {title}, {artist}.",
     "queue_empty": "Die tou is leeg.",
-    "kind_window": "Vensters",
-    "kind_door": "Deure",
-    "kind_motion": "Bewegingsensors",
-    "kind_smoke": "Rookalarms"
+    "kind_window": "vensters",
+    "kind_door": "deure",
+    "kind_motion": "bewegingsensors",
+    "kind_smoke": "rookalarms"
   },
   "status": {
     "on": "aan",
     "off": "af",
     "light": "lig",
-    "present": "beset",
+    "present": "iemand is daar",
     "absent": "leeg",
     "degrees": "grade",
     "lux": "{n} lux",

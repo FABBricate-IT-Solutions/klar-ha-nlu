@@ -70,6 +70,14 @@
     "on": ["las", "siúl"]
   },
   "speech": {
+    "list_remove": "Baineadh {item} den liosta.",
+    "list_complete": "Marcáladh {item} mar déanta ar an liosta.",
+    "turn_on_scene": "Tá {target} tosaithe.",
+    "group_on": "Tá {names} ar siúl.",
+    "group_off": "Tá {names} múchta.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Tá an t-amadóir ar siúl.",
     "timer_cancel": "Tá an t-amadóir curtha ar ceal.",
     "timer_pause": "Tá an t-amadóir ar sos.",
@@ -131,10 +139,10 @@
     "media_playing": "Ag seinm: {title}.",
     "media_playing_by": "Ag seinm: {title} le {artist}.",
     "queue_empty": "Tá an scuaine folamh.",
-    "kind_window": "Fuinneoga",
-    "kind_door": "Doirse",
-    "kind_motion": "Braiteoirí gluaisne",
-    "kind_smoke": "Brathadóirí deataigh"
+    "kind_window": "fuinneoga",
+    "kind_door": "doirse",
+    "kind_motion": "braiteoirí gluaisne",
+    "kind_smoke": "brathadóirí deataigh"
   },
   "status": {
     "on": "ann",

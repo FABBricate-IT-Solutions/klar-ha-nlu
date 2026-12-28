@@ -94,6 +94,14 @@
       "done": ["ആയി"]
     },
     "speech": {
+      "list_remove": "{item} പട്ടികയിൽ നിന്ന് നീക്കി.",
+      "list_complete": "{item} പട്ടികയിൽ പൂർത്തിയായി.",
+      "turn_on_scene": "{target} തുടങ്ങി.",
+      "group_on": "{names} ഓണാണ്.",
+      "group_off": "{names} ഓഫാണ്.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "എനിക്ക് മനസ്സിലായില്ല.",
       "need_on": "എന്ത് ഓണാക്കണം?",
       "need_off": "എന്ത് ഓഫാക്കണം?",

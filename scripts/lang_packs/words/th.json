@@ -105,6 +105,14 @@
       ["ม่วง", "purple"]
     ],
     "speech": {
+      "list_remove": "ลบ {item} ออกจากรายการแล้ว",
+      "list_complete": "ทำเครื่องหมาย {item} ในรายการว่าเสร็จแล้ว",
+      "turn_on_scene": "เริ่ม {target} แล้ว",
+      "group_on": "{names} เปิดแล้ว",
+      "group_off": "{names} ปิดแล้ว",
+      "light_set": "{target}: {n}%",
+      "set_position": "{target}: {n}%",
+      "climate_set": "{noun} {target}: {n} {unit}",
       "unknown": "ขอโทษ ฉันไม่เข้าใจ",
       "need_on": "จะให้เปิดอะไร",
       "need_off": "จะให้ปิดอะไร",

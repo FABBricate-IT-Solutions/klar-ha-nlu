@@ -94,6 +94,14 @@
       "done": ["झाले"]
     },
     "speech": {
+      "list_remove": "{item} यादीतून काढले आहे.",
+      "list_complete": "{item} यादीत पूर्ण झाले आहे.",
+      "turn_on_scene": "{target} सुरू झाले आहे.",
+      "group_on": "{names} चालू आहेत.",
+      "group_off": "{names} बंद आहेत.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "मला ते समजले नाही.",
       "need_on": "काय चालू करू?",
       "need_off": "काय बंद करू?",

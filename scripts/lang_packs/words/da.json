@@ -81,6 +81,14 @@
     "lock_v": ["lås"]
   },
   "speech": {
+    "list_remove": "{item} er fjernet fra listen.",
+    "list_complete": "{item} er krydset af på listen.",
+    "turn_on_scene": "{target} er startet.",
+    "group_on": "{names} er tændt.",
+    "group_off": "{names} er slukket.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timeren kører.",
     "timer_cancel": "Timeren er slukket.",
     "timer_pause": "Timeren er sat på pause.",
@@ -139,16 +147,16 @@
     "media_playing": "Spiller: {title}.",
     "media_playing_by": "Spiller: {title}, {artist}.",
     "queue_empty": "Køen er tom.",
-    "kind_window": "Vinduer",
-    "kind_door": "Døre",
-    "kind_motion": "Bevægelsessensorer",
-    "kind_smoke": "Røgalarmer"
+    "kind_window": "vinduer",
+    "kind_door": "døre",
+    "kind_motion": "bevægelsessensorer",
+    "kind_smoke": "røgalarmer"
   },
   "status": {
     "on": "tændt",
     "off": "slukket",
     "light": "lys",
-    "present": "optaget",
+    "present": "der er nogen",
     "absent": "tomt",
     "degrees": "grader",
     "lux": "{n} lux",

@@ -168,22 +168,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' au '
   and_join: ' na '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Nimewasha {names}.
+  group_off: Nimezima {names}.
   turn_on: Nimewasha {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Nimeanzisha {target}.
   turn_off: Nimezima {target}.
   toggle: Nimebadilisha hali ya {target}.
   cover_open: Nimefungua {target}.
   cover_close: Nimefunga {target}.
   lock: Nimefunga {target} kwa ufunguo.
   unlock: Nimefungua kufuli ya {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: Nimeongeza mwanga wa {target}.
   light_step_down: Nimepunguza mwanga wa {target}.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: kipasha joto
   cool_noun: kiyoyozi
   get_temp: Halijoto {loc}.
@@ -206,8 +206,8 @@ speech:
   timer_cancel: Kipima muda kimeghairiwa.
   timer_pause: Kipima muda kimesimamishwa.
   list_add: Nimeongeza {item} kwenye orodha.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Nimeondoa {item} kwenye orodha.
+  list_complete: Nimekamilisha {item} kwenye orodha.
   done: 'Imekamilika: {name}.'
   light_suffix: ' taa'
   area_light: taa {loc}
@@ -247,10 +247,10 @@ speech:
   list_none_state: '{kind} {state}: hakuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Madirisha
-  kind_door: Milango
-  kind_motion: Vihisi vya mwendo
-  kind_smoke: Vihisi vya moshi
+  kind_window: madirisha
+  kind_door: milango
+  kind_motion: vihisi vya mwendo
+  kind_smoke: vihisi vya moshi
   state_open: wazi
   state_closed: yaliyofungwa
   media_volume_set: '{target}: sauti asilimia {n}.'

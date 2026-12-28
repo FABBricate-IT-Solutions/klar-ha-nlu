@@ -85,6 +85,14 @@
     ["μοβ", "purple"]
   ],
   "speech": {
+    "list_remove": "Αφαίρεσα από τη λίστα: {item}.",
+    "list_complete": "Σημείωσα ως ολοκληρωμένο: {item}.",
+    "turn_on_scene": "Ενεργοποίησα: {target}.",
+    "group_on": "Άνοιξα: {names}.",
+    "group_off": "Έκλεισα: {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Το χρονόμετρο τρέχει.",
     "timer_cancel": "Το χρονόμετρο σταμάτησε.",
     "timer_pause": "Το χρονόμετρο είναι σε παύση.",
@@ -150,10 +158,10 @@
     "media_playing": "Παίζει: {title}.",
     "media_playing_by": "Παίζει: {title}, {artist}.",
     "queue_empty": "Η ουρά είναι άδεια.",
-    "kind_window": "Παράθυρα",
-    "kind_door": "Πόρτες",
-    "kind_motion": "Αισθητήρες κίνησης",
-    "kind_smoke": "Ανιχνευτές καπνού"
+    "kind_window": "παράθυρα",
+    "kind_door": "πόρτες",
+    "kind_motion": "αισθητήρες κίνησης",
+    "kind_smoke": "ανιχνευτές καπνού"
   },
   "status": {
     "on": "αναμμένο",

@@ -117,6 +117,14 @@
     "add": ["加"]
   },
   "speech": {
+    "list_remove": "{item}已从清单中删除。",
+    "list_complete": "{item}已在清单中勾选。",
+    "turn_on_scene": "{target}已启动。",
+    "group_on": "{names}开了。",
+    "group_off": "{names}关了。",
+    "light_set": "{target}：{n}%。",
+    "set_position": "{target}：{n}%。",
+    "climate_set": "{noun} {target}：{n}{unit}。",
     "timer_start": "定时器已开始。",
     "timer_cancel": "定时器已取消。",
     "timer_pause": "定时器已暂停。",

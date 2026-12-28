@@ -636,6 +636,17 @@ fn area_temperature_stays_one_room_without_floor_slot() {
 }
 
 #[test]
+fn no_pack_answers_with_a_bare_name() {
+    for lang in crate::lang::LangId::all() {
+        let speech = lang.pack().speech;
+        for line in [speech.group_on, speech.group_off, speech.turn_on_scene, speech.list_add, speech.list_remove, speech.list_complete] {
+            let words = line.replace("{names}", "").replace("{target}", "").replace("{item}", "");
+            assert!(words.chars().any(char::is_alphabetic), "{}: {line:?} says nothing", lang.code());
+        }
+    }
+}
+
+#[test]
 fn asking_for_a_state_never_claims_an_action() {
     for (language, state, expected) in [
         ("es", "on", "Lampe: encendido."),

@@ -89,6 +89,14 @@
     }
   },
   "speech": {
+    "list_remove": "Retirei {item} da lista.",
+    "list_complete": "Marquei {item} na lista.",
+    "turn_on_scene": "Ativei {target}.",
+    "group_on": "Liguei {names}.",
+    "group_off": "Desliguei {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporizador a correr.",
     "timer_cancel": "Temporizador cancelado.",
     "timer_pause": "Temporizador em pausa.",
@@ -148,16 +156,16 @@
     "media_playing": "A tocar: {title}.",
     "media_playing_by": "A tocar: {title}, de {artist}.",
     "queue_empty": "A fila está vazia.",
-    "kind_window": "Janelas",
-    "kind_door": "Portas",
-    "kind_motion": "Sensores de movimento",
-    "kind_smoke": "Detetores de fumo"
+    "kind_window": "janelas",
+    "kind_door": "portas",
+    "kind_motion": "sensores de movimento",
+    "kind_smoke": "detetores de fumo"
   },
   "status": {
     "on": "acesa",
     "off": "apagada",
     "light": "luz",
-    "present": "ocupado",
+    "present": "há alguém",
     "absent": "vazio",
     "degrees": "graus",
     "lux": "{n} lux",

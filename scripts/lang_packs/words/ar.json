@@ -82,6 +82,14 @@
     ["بنفسجي", "purple"]
   ],
   "speech": {
+    "list_remove": "تمت إزالة {item} من القائمة.",
+    "list_complete": "تم إنجاز {item} في القائمة.",
+    "turn_on_scene": "تم تفعيل {target}.",
+    "group_on": "تم تشغيل {names}.",
+    "group_off": "تم إطفاء {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "بدأ المؤقت.",
     "timer_cancel": "أُلغي المؤقت.",
     "timer_pause": "تم إيقاف المؤقت مؤقتًا.",

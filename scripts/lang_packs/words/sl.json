@@ -71,6 +71,14 @@
     "on": ["vklopi"]
   },
   "speech": {
+    "list_remove": "Odstranjeno s seznama: {item}.",
+    "list_complete": "Odkljukano na seznamu: {item}.",
+    "turn_on_scene": "{target}: zagnano.",
+    "group_on": "{names}: vklopljeno.",
+    "group_off": "{names}: izklopljeno.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Časovnik teče.",
     "timer_cancel": "Časovnik je izklopljen.",
     "timer_pause": "Časovnik je začasno ustavljen.",
@@ -129,16 +137,16 @@
     "media_playing": "Predvaja se: {title}.",
     "media_playing_by": "Predvaja se: {title}, {artist}.",
     "queue_empty": "Čakalna vrsta je prazna.",
-    "kind_window": "Okna",
-    "kind_door": "Vrata",
-    "kind_motion": "Senzorji gibanja",
-    "kind_smoke": "Detektorji dima"
+    "kind_window": "okna",
+    "kind_door": "vrata",
+    "kind_motion": "senzorji gibanja",
+    "kind_smoke": "detektorji dima"
   },
   "status": {
     "on": "prižgano",
     "off": "ugasnjeno",
     "light": "luč",
-    "present": "zasedeno",
+    "present": "nekdo je tam",
     "absent": "prazno",
     "degrees": "stopinj",
     "lux": "{n} lux",

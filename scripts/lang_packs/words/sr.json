@@ -85,6 +85,14 @@
     ["љубичаста", "purple"]
   ],
   "speech": {
+    "list_remove": "Уклоњено са списка: {item}.",
+    "list_complete": "Означено као завршено: {item}.",
+    "turn_on_scene": "{target}: покренуто.",
+    "group_on": "{names}: укључено.",
+    "group_off": "{names}: искључено.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Тајмер је покренут.",
     "timer_cancel": "Тајмер је искључен.",
     "timer_pause": "Тајмер је паузиран.",
@@ -140,16 +148,16 @@
     "media_playing": "Свира: {title}.",
     "media_playing_by": "Свира: {title}, {artist}.",
     "queue_empty": "Ред за репродукцију је празан.",
-    "kind_window": "Прозори",
-    "kind_door": "Врата",
-    "kind_motion": "Сензори покрета",
-    "kind_smoke": "Детектори дима"
+    "kind_window": "прозори",
+    "kind_door": "врата",
+    "kind_motion": "сензори покрета",
+    "kind_smoke": "детектори дима"
   },
   "status": {
     "on": "укључено",
     "off": "искључено",
     "light": "светло",
-    "present": "заузето",
+    "present": "неко је ту",
     "absent": "празно",
     "degrees": "степени",
     "lux": "{n} лукса",
