@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.7...2026.12.8) - 2026-12-28
+
+
+
+### Features
+
+- **web:** redesign chosen Assist packs picker with search, pills, and tile grid([98c1880](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/98c1880f65aecc24a290f15dffca648ceb075eba))
+
+
+### Miscellaneous
+
+- promote staging into main([3033710](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/30337106294627679f718b522105b27c0ed2a3e9))
+
+
+### Refactor
+
+- **news:** move news briefing fetch and story picking into the Rust engine (#618)([f3effcd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f3effcdde7d23684f406555ac1961e9aa38ddbe5))
+
+- **lookup:** move Wikipedia/Wikidata lookup into the Rust engine (#617)([faff615](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/faff6156d7a4270780ab121a8b0b60939865f731))
+
 ## [2026.12.7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.6...2026.12.7) - 2026-12-28
 
 
