@@ -2,6 +2,7 @@ import { SearchIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { lotseCopy } from "../components/lotse/lotseCopy";
+import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
 import type { Messages } from "../i18n";
 import type { Assignment, Dashboard } from "../types";
 
@@ -178,6 +179,19 @@ export function EntitiesPage({
       return [row.name, row.entity_id, row.area || "", row.aliases.join(" ")].join(" ").toLowerCase().includes(q);
     });
   }, [data, query, domain]);
+
+  useEffect(() => {
+    publishLotsePageSnapshot({
+      tab: "house",
+      subview: "entities",
+      search: query.trim() || undefined,
+      domain: domain || undefined,
+      visible_entities: rows.slice(0, 12).map((r) => r.entity_id),
+      visible_total: rows.length,
+    });
+  }, [query, domain, rows]);
+
+  useEffect(() => () => clearLotsePageSnapshot("house", "entities"), []);
 
   useEffect(() => {
     if ((data.floors ?? []).length === 0) return;

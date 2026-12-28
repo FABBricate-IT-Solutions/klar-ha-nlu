@@ -7,13 +7,20 @@ pub fn openai_tools() -> Vec<Value> {
         tool("list_languages", "Assist languages from settings.languages.", json!({"type": "object", "properties": {}})),
         tool(
             "search_house",
-            "Search entities, areas, and floors on the graph. Wohnung is often a floor_id, not an area. Entity rows include exposed (Assist), not a write.",
-            object(&[("q", str_prop("Name, id, or alias fragment."))], &["q"]),
+            "Search entities, areas, and floors on the live home graph by query `q`, room `area` (area_id or room name like Esszimmer), and/or `domain` (light, climate, cover, media_player, switch, sensor, lock, fan). Exposed (Assist-visible) devices are returned first. Always call this fresh when asked which devices exist in a room or whether a light/device exists.",
+            object(
+                &[
+                    ("q", str_prop("Optional search text: entity_id, device name, room name, alias, or domain word (e.g. 'Esszimmer', 'Esszimmer Licht', 'light.esszimmer')")),
+                    ("area", str_prop("Optional area_id or room name filter, e.g. 'esszimmer' or 'Wohnzimmer'")),
+                    ("domain", str_prop("Optional HA domain filter, e.g. light, climate, cover, media_player, switch")),
+                ],
+                &[],
+            ),
         ),
         tool(
             "get_entity",
-            "One graph entity: aliases, area, tags, exposed, suggested_area. Read-only; rooms use apply_area.",
-            object(&[("entity_id", str_prop("entity_id"))], &["entity_id"]),
+            "Inspect one graph entity by entity_id (e.g. light.esszimmer): name, domain, area, aliases, tags, exposed, suggested_area. Call immediately whenever the operator mentions an entity_id.",
+            object(&[("entity_id", str_prop("Exact entity_id, e.g. light.esszimmer"))], &["entity_id"]),
         ),
         tool("list_lexicon_paths", "Known lexicon set paths (SET_KEYS).", json!({"type": "object", "properties": {}})),
         tool(

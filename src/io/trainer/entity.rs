@@ -11,47 +11,164 @@ use crate::lang::bound_catalog;
 use crate::types::EntityRec;
 use serde_json::{json, Value};
 
+fn domain_synonym(token: &str) -> Option<&'static str> {
+    match token {
+        "licht" | "lichter" | "lampe" | "lampen" | "beleuchtung" | "leuchte" | "light" | "lights" => Some("light"),
+        "heizung" | "heizungen" | "thermostat" | "klima" | "climate" => Some("climate"),
+        "rollo" | "rollos" | "rollladen" | "jalousie" | "jalousien" | "vorhang" | "markise" | "cover" | "blinds" => Some("cover"),
+        "fernseher" | "tv" | "glotze" | "musik" | "lautsprecher" | "medien" | "media" | "media_player" => Some("media_player"),
+        "schalter" | "steckdose" | "steckdosen" | "switch" => Some("switch"),
+        "schloss" | "schlösser" | "lock" => Some("lock"),
+        "ventilator" | "lüfter" | "luefter" | "fan" => Some("fan"),
+        "staubsauger" | "sauger" | "vacuum" => Some("vacuum"),
+        "sensor" | "sensoren" | "temperatur" => Some("sensor"),
+        _ => None,
+    }
+}
+
 pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, String> {
-    let query = arg_str(args, "q")?.to_lowercase();
+    let raw_q = args.get("q").or_else(|| args.get("query")).and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
+    let area_filter = args.get("area").and_then(Value::as_str).map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty());
+    let domain_filter = args
+        .get("domain")
+        .and_then(Value::as_str)
+        .map(|s| s.trim().to_lowercase())
+        .filter(|s| !s.is_empty())
+        .map(|d| domain_synonym(&d).map(String::from).unwrap_or(d));
+    if raw_q.is_empty() && area_filter.is_none() && domain_filter.is_none() {
+        return Err("missing q, area, or domain".into());
+    }
     let home = state.home.snapshot().await;
-    let entities: Vec<Value> = home
+    let resolved_area_id: Option<String> = area_filter.as_ref().map(|needle| {
+        home.areas
+            .iter()
+            .find(|a| {
+                a.area_id.to_lowercase() == *needle
+                    || a.name.to_lowercase() == *needle
+                    || a.aliases.iter().any(|al| al.to_lowercase() == *needle)
+                    || a.name.to_lowercase().contains(needle.as_str())
+            })
+            .map(|a| a.area_id.to_lowercase())
+            .unwrap_or_else(|| needle.clone())
+    });
+
+    let query_tokens: Vec<&str> = raw_q
+        .split(|c: char| !c.is_alphanumeric() && c != '.' && c != '_')
+        .filter(|t| !t.is_empty() && !matches!(*t, "im" | "in" | "der" | "die" | "das" | "den" | "dem" | "the"))
+        .collect();
+
+    let mut matched_entities: Vec<(&EntityRec, bool)> = home
         .entities
         .iter()
         .filter(|entity| {
-            entity.entity_id.to_lowercase().contains(&query)
-                || entity.name.to_lowercase().contains(&query)
-                || entity.aliases.iter().any(|alias| alias.to_lowercase().contains(&query))
+            let area_rec = entity.area.as_deref().and_then(|aid| home.areas.iter().find(|a| a.area_id == aid));
+            if let Some(want_area) = resolved_area_id.as_deref() {
+                let entity_area_ok = entity.area.as_deref().is_some_and(|a| a.to_lowercase() == want_area)
+                    || area_rec.is_some_and(|a| a.name.to_lowercase().contains(want_area));
+                if !entity_area_ok {
+                    return false;
+                }
+            }
+            if let Some(want_dom) = domain_filter.as_deref() {
+                if entity.domain.to_lowercase() != want_dom {
+                    return false;
+                }
+            }
+            if raw_q.is_empty() {
+                return true;
+            }
+            let id_low = entity.entity_id.to_lowercase();
+            let name_low = entity.name.to_lowercase();
+            let dom_low = entity.domain.to_lowercase();
+            let area_id_low = entity.area.as_deref().unwrap_or("").to_lowercase();
+            let area_name_low = area_rec.map(|a| a.name.to_lowercase()).unwrap_or_default();
+            if id_low.contains(&raw_q)
+                || name_low.contains(&raw_q)
+                || area_id_low.contains(&raw_q)
+                || area_name_low.contains(&raw_q)
+                || entity.aliases.iter().any(|alias| alias.to_lowercase().contains(&raw_q))
+                || area_rec.is_some_and(|a| a.aliases.iter().any(|al| al.to_lowercase().contains(&raw_q)))
+            {
+                return true;
+            }
+            if query_tokens.is_empty() {
+                return false;
+            }
+            query_tokens.iter().all(|tok| {
+                let dom_match = domain_synonym(tok).is_some_and(|syn| dom_low == syn);
+                dom_match
+                    || dom_low == *tok
+                    || id_low.contains(tok)
+                    || name_low.contains(tok)
+                    || area_id_low.contains(tok)
+                    || area_name_low.contains(tok)
+                    || entity.aliases.iter().any(|alias| alias.to_lowercase().contains(tok))
+                    || area_rec.is_some_and(|a| a.aliases.iter().any(|al| al.to_lowercase().contains(tok)))
+            })
         })
-        .take(24)
-        .map(|entity| entity_card(entity, &home))
+        .map(|entity| (entity, assist_visible(entity, &home)))
         .collect();
-    let areas: Vec<Value> = home
-        .areas
-        .iter()
-        .filter(|area| area.area_id.to_lowercase().contains(&query) || area.name.to_lowercase().contains(&query))
-        .take(12)
-        .map(|area| json!({"area_id": area.area_id, "name": area.name, "floor": area.floor_id}))
-        .collect();
-    let floors: Vec<Value> = home
-        .floors
-        .iter()
-        .filter(|floor| {
-            floor.floor_id.to_lowercase().contains(&query)
-                || floor.name.to_lowercase().contains(&query)
-                || floor.aliases.iter().any(|alias| alias.to_lowercase().contains(&query))
-        })
-        .take(8)
-        .map(|floor| json!({"floor_id": floor.floor_id, "name": floor.name, "aliases": floor.aliases}))
-        .collect();
-    Ok(with_view("house", json!({ "entities": entities, "areas": areas, "floors": floors })))
+
+    // Put Assist-visible (exposed) devices first so non-exposed sensors never crowd out lights/switches.
+    matched_entities.sort_by(|(a, a_exp), (b, b_exp)| b_exp.cmp(a_exp).then_with(|| a.entity_id.cmp(&b.entity_id)));
+    let total_entities = matched_entities.len();
+    let exposed_count = matched_entities.iter().filter(|(_, exp)| *exp).count();
+    let entities: Vec<Value> = matched_entities.into_iter().take(24).map(|(entity, _)| entity_card(entity, &home)).collect();
+
+    let area_query = area_filter.as_deref().unwrap_or(&raw_q);
+    let areas: Vec<Value> = if area_query.is_empty() {
+        Vec::new()
+    } else {
+        home.areas
+            .iter()
+            .filter(|area| {
+                area.area_id.to_lowercase().contains(area_query)
+                    || area.name.to_lowercase().contains(area_query)
+                    || area.aliases.iter().any(|al| al.to_lowercase().contains(area_query))
+            })
+            .take(12)
+            .map(|area| json!({"area_id": area.area_id, "name": area.name, "floor": area.floor_id}))
+            .collect()
+    };
+    let floors: Vec<Value> = if raw_q.is_empty() {
+        Vec::new()
+    } else {
+        home.floors
+            .iter()
+            .filter(|floor| {
+                floor.floor_id.to_lowercase().contains(&raw_q)
+                    || floor.name.to_lowercase().contains(&raw_q)
+                    || floor.aliases.iter().any(|alias| alias.to_lowercase().contains(&raw_q))
+            })
+            .take(8)
+            .map(|floor| json!({"floor_id": floor.floor_id, "name": floor.name, "aliases": floor.aliases}))
+            .collect()
+    };
+    Ok(with_view(
+        "house",
+        json!({
+            "entities": entities,
+            "total_entities": total_entities,
+            "exposed_count": exposed_count,
+            "areas": areas,
+            "floors": floors,
+        }),
+    ))
 }
 
 pub async fn get_entity(state: &AppState, args: &Value) -> Result<Value, String> {
-    let entity_id = arg_str(args, "entity_id")?;
+    let entity_id = args
+        .get("entity_id")
+        .or_else(|| args.get("id"))
+        .or_else(|| args.get("q"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "missing entity_id".to_string())?;
     let home = state.home.snapshot().await;
     home.entities
         .iter()
-        .find(|entity| entity.entity_id == entity_id)
+        .find(|entity| entity.entity_id == entity_id || entity.entity_id.eq_ignore_ascii_case(entity_id))
         .map(|entity| with_view("entity", entity_card(entity, &home)))
         .ok_or_else(|| "entity is not on the graph".into())
 }
@@ -339,5 +456,45 @@ mod tests {
         // Unpaged dump of 600+ gaps would blow the message budget (R-14).
         let dump = list_gaps(&state, &json!({"offset": 0, "limit": 80})).await.unwrap();
         assert!(dump.to_string().chars().count() < crate::llm::MAX_MESSAGE_CHARS);
+    }
+
+    #[tokio::test]
+    async fn search_house_matches_area_domain_tokens_and_prioritizes_exposed() {
+        let (_scratch, state) = state("search-area");
+        state
+            .home
+            .edit(|home| {
+                // Add 30 non-exposed sensors in wohnzimmer before checking that exposed lights still appear first.
+                for idx in 0..30 {
+                    home.entities.push(EntityRec {
+                        entity_id: format!("sensor.aa_wohnzimmer_diag_{idx:02}"),
+                        name: format!("Wohnzimmer Diag {idx}"),
+                        domain: "sensor".into(),
+                        platform: None,
+                        area: Some("wohnzimmer".into()),
+                        aliases: Vec::new(),
+                        tags: vec!["not_exposed".into()],
+                    });
+                }
+                home.entities.push(EntityRec {
+                    entity_id: "light.deckenlampe_x".into(),
+                    name: "Deckenlampe".into(),
+                    domain: "light".into(),
+                    platform: None,
+                    area: Some("wohnzimmer".into()),
+                    aliases: Vec::new(),
+                    tags: vec!["assist".into()],
+                });
+                Some(())
+            })
+            .await;
+
+        let by_room_and_domain = search_house(&state, &json!({"q": "Wohnzimmer Licht"})).await.unwrap();
+        let ids: Vec<&str> = by_room_and_domain["entities"].as_array().unwrap().iter().filter_map(|e| e["entity_id"].as_str()).collect();
+        assert!(ids.contains(&"light.deckenlampe_x"), "expected room+domain token search to find light.deckenlampe_x, got {ids:?}");
+
+        let by_area_only = search_house(&state, &json!({"area": "Wohnzimmer"})).await.unwrap();
+        let first_exposed = by_area_only["entities"].as_array().unwrap()[0]["exposed"].as_bool().unwrap();
+        assert!(first_exposed, "exposed entities must sort before non-exposed diagnostics");
     }
 }

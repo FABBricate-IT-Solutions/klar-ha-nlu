@@ -317,6 +317,10 @@ export type TrainerPageContext = {
   tab?: string;
   subview?: string;
   entity_id?: string;
+  search?: string;
+  domain?: string;
+  visible_entities?: string[];
+  visible_total?: number;
 };
 
 export type TrainerChatEvent =

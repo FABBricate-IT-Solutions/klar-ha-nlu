@@ -133,10 +133,16 @@ fn context_stub_is_compact() {
             tab: Some("house".into()),
             subview: Some("entities".into()),
             entity_id: Some("light.schlafzimmer".into()),
+            search: Some("ess".into()),
+            visible_entities: vec!["light.esszimmer".into()],
+            visible_total: Some(1),
+            ..Default::default()
         }),
     );
     assert!(with_page.contains("\"current_view\""));
     assert!(with_page.contains("\"entity_id\":\"light.schlafzimmer\""));
+    assert!(with_page.contains("\"search\":\"ess\""));
+    assert!(with_page.contains("\"light.esszimmer\""));
 }
 
 #[tokio::test]
