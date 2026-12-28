@@ -1,6 +1,8 @@
 //! Trainer chat streams through the engine LLM client, then runs tools with consent.
 
 use super::apply::{dispatch, preview_write, write_summary};
+pub(crate) use super::args::clip_tool_result;
+use super::args::shrink_json_to_budget;
 use super::consent::{ConsentDecision, PendingWrite, TrainerConsentHub};
 use super::{context_stub, load_context, TrainerPageContext, TrainerQuery};
 use crate::io::auth::writes_allowed;
@@ -9,7 +11,6 @@ use crate::io::state::AppState;
 use crate::llm::{
     chat_stream_turn, history_messages, is_write_tool, openai_tools_for, parse_text_tools, resolve_reply_choices, strip_lotse_marks,
     system_prompt, tool_allowed_for_layer, ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmEndpoint, TrainerTurn,
-    MAX_MESSAGE_CHARS,
 };
 use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -23,8 +24,6 @@ use tokio::sync::mpsc::{self, UnboundedSender};
 use tokio_stream::wrappers::UnboundedReceiverStream;
 
 const MAX_ROUNDS: usize = 8;
-/// Keep tool payloads under half the message cap so a round with several tools still sanitizes.
-const MAX_TOOL_RESULT_CHARS: usize = MAX_MESSAGE_CHARS / 2;
 
 #[derive(Debug, Deserialize)]
 pub struct TrainerChatIn {
@@ -810,16 +809,6 @@ fn merge_calls(turn: CompletionTurn) -> (String, Vec<crate::llm::ToolCall>) {
     (prose, calls)
 }
 
-pub(crate) fn clip_tool_result(raw: String) -> String {
-    let count = raw.chars().count();
-    if count <= MAX_TOOL_RESULT_CHARS {
-        return raw;
-    }
-    let keep = MAX_TOOL_RESULT_CHARS.saturating_sub(96);
-    let truncated: String = raw.chars().take(keep).collect();
-    format!("{truncated}\n…truncated chars={count}; page with offset/limit")
-}
-
 async fn handle_call(
     state: &AppState,
     session: &str,
@@ -833,7 +822,7 @@ async fn handle_call(
         arguments: call.function.arguments.clone(),
     })));
     let out = clip_tool_result(run_call(state, session, layer, tx, call).await);
-    let preview: String = out.chars().take(8000).collect();
+    let preview = shrink_json_to_budget(&out, 7800);
     let _ = tx.send(Ok(json_event(&ChatEvent::Tool { tool: call.function.name.clone(), text: Some(preview), intent: None, slots: None })));
     out
 }
@@ -892,8 +881,9 @@ async fn run_call(
 
 #[cfg(test)]
 mod tests {
+    use super::super::args::MAX_TOOL_RESULT_CHARS;
     use super::*;
-    use crate::llm::ToolCall;
+    use crate::llm::{ToolCall, MAX_MESSAGE_CHARS};
 
     #[test]
     fn off_lane_write_is_named() {
