@@ -1,5 +1,8 @@
+import { SparklesIcon } from "lucide-react";
 import { Bars } from "./charts";
 import { Empty } from "./common";
+import { askLotse } from "./lotse/lotseAsk";
+import { telemetryCopy } from "./telemetry/telemetryCopy";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { download } from "../api";
@@ -9,10 +12,13 @@ import type { ResultWindow } from "../types";
 export function ResultMetricsCard({
   results,
   t,
+  locale = "en",
 }: {
   results?: ResultWindow | null;
   t: Messages;
+  locale?: string;
 }) {
+  const copy = telemetryCopy(locale);
   const top = results?.top_rejections ?? [];
   const mix = results?.decision_mix;
   const matchers = results?.matcher_hit_rates ?? [];
@@ -66,7 +72,19 @@ export function ResultMetricsCard({
                       data-testid={`top-rejection-${row.reason}`}
                     >
                       <span>{row.reason}</span>
-                      <span className="muted">{fill(t.rejectionCount, { count: String(row.count) })}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="muted">{fill(t.rejectionCount, { count: String(row.count) })}</span>
+                        <button
+                          type="button"
+                          className="lotse-row-link"
+                          title={copy.analyzeWithLotse}
+                          aria-label={`${copy.analyzeWithLotse}: ${row.reason}`}
+                          onClick={() =>
+                            askLotse(`Analysiere die ${row.count} Rejects mit Grund "${row.reason}" und schlage konkrete Verbesserungen vor.`)}
+                        >
+                          <SparklesIcon className="size-3.5" />
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ol>
