@@ -157,7 +157,7 @@ jobs:
           shared-key: ci-budget
           cache-on-failure: true
       - name: Latency and leak gates (release)
-        run: cargo nextest run --locked --release --no-fail-fast -E 'binary(request_budget)'
+        run: cargo nextest run --locked --cargo-profile gate --no-fail-fast -E 'binary(request_budget)'
 
   # Klar's own dataset suites (wohnung_*, full_home, per-locale wohnung overlay).
   # The filter lives in .config/nextest.toml, profile ci-datasets. The full tier is

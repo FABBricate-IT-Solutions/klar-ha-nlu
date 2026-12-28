@@ -64,3 +64,10 @@ lto = true
 codegen-units = 1
 opt-level = 3
 strip = true
+
+# The speed limits in CI (tests/request_budget.rs). Builds in a fraction of the time of
+# `release` and runs a little slower, so it never passes code that `release` would fail.
+[profile.gate]
+inherits = "release"
+lto = false
+codegen-units = 16
