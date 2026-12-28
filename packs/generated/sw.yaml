@@ -247,10 +247,10 @@ speech:
   list_none_state: '{kind} {state}: hakuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Madirisha
-  kind_door: Milango
-  kind_motion: Vihisi vya mwendo
-  kind_smoke: Vihisi vya moshi
+  kind_window: madirisha
+  kind_door: milango
+  kind_motion: vihisi vya mwendo
+  kind_smoke: vihisi vya moshi
   state_open: wazi
   state_closed: yaliyofungwa
   media_volume_set: '{target}: sauti asilimia {n}.'

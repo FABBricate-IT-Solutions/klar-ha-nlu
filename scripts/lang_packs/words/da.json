@@ -147,16 +147,16 @@
     "media_playing": "Spiller: {title}.",
     "media_playing_by": "Spiller: {title}, {artist}.",
     "queue_empty": "Køen er tom.",
-    "kind_window": "Vinduer",
-    "kind_door": "Døre",
-    "kind_motion": "Bevægelsessensorer",
-    "kind_smoke": "Røgalarmer"
+    "kind_window": "vinduer",
+    "kind_door": "døre",
+    "kind_motion": "bevægelsessensorer",
+    "kind_smoke": "røgalarmer"
   },
   "status": {
     "on": "tændt",
     "off": "slukket",
     "light": "lys",
-    "present": "optaget",
+    "present": "der er nogen",
     "absent": "tomt",
     "degrees": "grader",
     "lux": "{n} lux",

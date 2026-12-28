@@ -142,10 +142,10 @@
     "media_playing": "Đang phát: {title}.",
     "media_playing_by": "Đang phát: {title} của {artist}.",
     "queue_empty": "Danh sách chờ trống.",
-    "kind_window": "Cửa sổ",
-    "kind_door": "Cửa ra vào",
-    "kind_motion": "Cảm biến chuyển động",
-    "kind_smoke": "Máy báo khói"
+    "kind_window": "cửa sổ",
+    "kind_door": "cửa ra vào",
+    "kind_motion": "cảm biến chuyển động",
+    "kind_smoke": "máy báo khói"
   },
   "status": {
     "on": "bật",

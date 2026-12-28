@@ -153,16 +153,16 @@
     "media_playing": "In riproduzione: {title}.",
     "media_playing_by": "In riproduzione: {title}, di {artist}.",
     "queue_empty": "La coda è vuota.",
-    "kind_window": "Finestre",
-    "kind_door": "Porte",
-    "kind_motion": "Sensori di movimento",
-    "kind_smoke": "Rilevatori di fumo"
+    "kind_window": "finestre",
+    "kind_door": "porte",
+    "kind_motion": "sensori di movimento",
+    "kind_smoke": "rilevatori di fumo"
   },
   "status": {
     "on": "accesa",
     "off": "spenta",
     "light": "luce",
-    "present": "occupato",
+    "present": "c'è qualcuno",
     "absent": "vuoto",
     "degrees": "gradi",
     "lux": "{n} lux",

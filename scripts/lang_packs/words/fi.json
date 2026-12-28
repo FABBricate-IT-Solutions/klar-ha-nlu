@@ -149,10 +149,10 @@
     "media_playing": "Soi: {title}.",
     "media_playing_by": "Soi: {title}, {artist}.",
     "queue_empty": "Jono on tyhjä.",
-    "kind_window": "Ikkunat",
-    "kind_door": "Ovet",
-    "kind_motion": "Liiketunnistimet",
-    "kind_smoke": "Palovaroittimet"
+    "kind_window": "ikkunat",
+    "kind_door": "ovet",
+    "kind_motion": "liiketunnistimet",
+    "kind_smoke": "palovaroittimet"
   },
   "status": {
     "on": "päällä",

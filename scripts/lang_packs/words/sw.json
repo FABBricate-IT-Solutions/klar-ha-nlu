@@ -137,10 +137,10 @@
     "media_playing": "Inacheza: {title}.",
     "media_playing_by": "Inacheza: {title}, {artist}.",
     "queue_empty": "Foleni ni tupu.",
-    "kind_window": "Madirisha",
-    "kind_door": "Milango",
-    "kind_motion": "Vihisi vya mwendo",
-    "kind_smoke": "Vihisi vya moshi"
+    "kind_window": "madirisha",
+    "kind_door": "milango",
+    "kind_motion": "vihisi vya mwendo",
+    "kind_smoke": "vihisi vya moshi"
   },
   "status": {
     "on": "washa",

@@ -214,7 +214,7 @@
     "on": "aan",
     "off": "uit",
     "light": "licht",
-    "present": "bezet",
+    "present": "iemand aanwezig",
     "absent": "leeg",
     "degrees": "graden",
     "lux": "{n} lux",

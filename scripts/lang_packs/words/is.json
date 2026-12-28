@@ -141,16 +141,16 @@
     "media_playing": "Spilar: {title}.",
     "media_playing_by": "Spilar: {title}, {artist}.",
     "queue_empty": "Biðröðin er tóm.",
-    "kind_window": "Gluggar",
-    "kind_door": "Dyraskynjarar",
-    "kind_motion": "Hreyfiskynjarar",
-    "kind_smoke": "Reykskynjarar"
+    "kind_window": "gluggar",
+    "kind_door": "dyraskynjarar",
+    "kind_motion": "hreyfiskynjarar",
+    "kind_smoke": "reykskynjarar"
   },
   "status": {
     "on": "kveikt",
     "off": "slökkt",
     "light": "ljós",
-    "present": "upptekið",
+    "present": "einhver er þar",
     "absent": "autt",
     "degrees": "gráður",
     "lux": "{n} lux",

@@ -261,10 +261,10 @@ speech:
   list_none_state: '{kind} {state}: nėra.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Langai
-  kind_door: Durys
-  kind_motion: Judesio jutikliai
-  kind_smoke: Dūmų detektoriai
+  kind_window: langai
+  kind_door: durys
+  kind_motion: judesio jutikliai
+  kind_smoke: dūmų detektoriai
   state_open: atidaryti
   state_closed: uždaryti
   media_volume_set: '{target}: garsumas {n} procentų.'

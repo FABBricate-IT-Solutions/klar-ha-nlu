@@ -258,16 +258,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Påmindelse: {task}.'
-  presence_yes: optaget
+  presence_yes: der er nogen
   presence_no: tomt
   list_none_found: Ingen {kind} fundet.
   list_none_state: Ingen {kind} er {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Vinduer
-  kind_door: Døre
-  kind_motion: Bevægelsessensorer
-  kind_smoke: Røgalarmer
+  kind_window: vinduer
+  kind_door: døre
+  kind_motion: bevægelsessensorer
+  kind_smoke: røgalarmer
   state_open: åbne
   state_closed: lukkede
   media_volume_set: '{target}: lydstyrke {n} procent.'

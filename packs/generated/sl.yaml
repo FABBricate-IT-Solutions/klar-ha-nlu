@@ -259,16 +259,16 @@ speech:
   unit_c: stopinj
   unit_f: stopinj Fahrenheita
   reminder: 'Opomnik: {task}.'
-  presence_yes: zasedeno
+  presence_yes: nekdo je tam
   presence_no: prazno
   list_none_found: '{kind}: ni zadetkov.'
   list_none_state: '{kind}: nič ni {state}.'
   list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okna
-  kind_door: Vrata
-  kind_motion: Senzorji gibanja
-  kind_smoke: Detektorji dima
+  kind_window: okna
+  kind_door: vrata
+  kind_motion: senzorji gibanja
+  kind_smoke: detektorji dima
   state_open: odprto
   state_closed: zaprto
   media_volume_set: '{target}: glasnost {n} odstotkov.'

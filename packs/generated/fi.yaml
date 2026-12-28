@@ -283,10 +283,10 @@ speech:
   list_none_state: '{kind} {state}: ei yhtään.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ikkunat
-  kind_door: Ovet
-  kind_motion: Liiketunnistimet
-  kind_smoke: Palovaroittimet
+  kind_window: ikkunat
+  kind_door: ovet
+  kind_motion: liiketunnistimet
+  kind_smoke: palovaroittimet
   state_open: auki
   state_closed: kiinni
   media_volume_set: '{target}: äänenvoimakkuus {n} prosenttia.'

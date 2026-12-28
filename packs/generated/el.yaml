@@ -259,10 +259,10 @@ speech:
   list_none_state: '{kind} {state}: δεν υπάρχουν.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Παράθυρα
-  kind_door: Πόρτες
-  kind_motion: Αισθητήρες κίνησης
-  kind_smoke: Ανιχνευτές καπνού
+  kind_window: παράθυρα
+  kind_door: πόρτες
+  kind_motion: αισθητήρες κίνησης
+  kind_smoke: ανιχνευτές καπνού
   state_open: ανοιχτά
   state_closed: κλειστά
   media_volume_set: '{target}: ένταση {n} τοις εκατό.'

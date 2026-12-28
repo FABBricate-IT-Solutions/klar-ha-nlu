@@ -148,16 +148,16 @@
     "media_playing": "Свира: {title}.",
     "media_playing_by": "Свира: {title}, {artist}.",
     "queue_empty": "Ред за репродукцију је празан.",
-    "kind_window": "Прозори",
-    "kind_door": "Врата",
-    "kind_motion": "Сензори покрета",
-    "kind_smoke": "Детектори дима"
+    "kind_window": "прозори",
+    "kind_door": "врата",
+    "kind_motion": "сензори покрета",
+    "kind_smoke": "детектори дима"
   },
   "status": {
     "on": "укључено",
     "off": "искључено",
     "light": "светло",
-    "present": "заузето",
+    "present": "неко је ту",
     "absent": "празно",
     "degrees": "степени",
     "lux": "{n} лукса",

@@ -246,16 +246,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatorio: {task}.'
-  presence_yes: ocupado
+  presence_yes: hai alguén
   presence_no: baleiro
   list_none_found: '{kind}: non atopei nada.'
   list_none_state: '{kind} {state}: ningunha.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ventás
-  kind_door: Portas
-  kind_motion: Detectores de movemento
-  kind_smoke: Detectores de fume
+  kind_window: ventás
+  kind_door: portas
+  kind_motion: detectores de movemento
+  kind_smoke: detectores de fume
   state_open: abertas
   state_closed: pechadas
   media_volume_set: '{target}: volume ao {n} por cento.'

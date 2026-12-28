@@ -214,10 +214,10 @@
     "media_playing": "Тоглож байна: {title}.",
     "media_playing_by": "Тоглож байна: {title}, {artist}.",
     "queue_empty": "Дараалал хоосон байна.",
-    "kind_window": "Цонхнууд",
-    "kind_door": "Хаалганууд",
-    "kind_motion": "Хөдөлгөөн мэдрэгчүүд",
-    "kind_smoke": "Утаа мэдрэгчүүд"
+    "kind_window": "цонхнууд",
+    "kind_door": "хаалганууд",
+    "kind_motion": "хөдөлгөөн мэдрэгчүүд",
+    "kind_smoke": "утаа мэдрэгчүүд"
   },
   "status": {
     "on": "асаалттай",

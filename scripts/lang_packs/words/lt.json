@@ -142,10 +142,10 @@
     "media_playing": "Groja: {title}.",
     "media_playing_by": "Groja: {title}, {artist}.",
     "queue_empty": "Eilė tuščia.",
-    "kind_window": "Langai",
-    "kind_door": "Durys",
-    "kind_motion": "Judesio jutikliai",
-    "kind_smoke": "Dūmų detektoriai"
+    "kind_window": "langai",
+    "kind_door": "durys",
+    "kind_motion": "judesio jutikliai",
+    "kind_smoke": "dūmų detektoriai"
   },
   "status": {
     "on": "įjungta",

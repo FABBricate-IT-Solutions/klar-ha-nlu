@@ -132,10 +132,10 @@
     "media_playing": "Memutar: {title}.",
     "media_playing_by": "Memutar: {title} oleh {artist}.",
     "queue_empty": "Antrean kosong.",
-    "kind_window": "Jendela",
-    "kind_door": "Pintu",
-    "kind_motion": "Sensor gerak",
-    "kind_smoke": "Detektor asap"
+    "kind_window": "jendela",
+    "kind_door": "pintu",
+    "kind_motion": "sensor gerak",
+    "kind_smoke": "detektor asap"
   },
   "status": {
     "on": "nyala",

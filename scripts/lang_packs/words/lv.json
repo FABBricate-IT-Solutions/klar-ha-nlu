@@ -146,10 +146,10 @@
     "media_playing": "Skan: {title}.",
     "media_playing_by": "Skan: {title}, {artist}.",
     "queue_empty": "Rinda ir tukša.",
-    "kind_window": "Logi",
-    "kind_door": "Durvis",
-    "kind_motion": "Kustību sensori",
-    "kind_smoke": "Dūmu detektori"
+    "kind_window": "logi",
+    "kind_door": "durvis",
+    "kind_motion": "kustību sensori",
+    "kind_smoke": "dūmu detektori"
   },
   "status": {
     "on": "ieslēgts",

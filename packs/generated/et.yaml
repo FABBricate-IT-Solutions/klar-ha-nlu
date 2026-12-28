@@ -275,10 +275,10 @@ speech:
   list_none_state: '{kind} {state}: pole ühtegi.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Aknad
-  kind_door: Uksed
-  kind_motion: Liikumisandurid
-  kind_smoke: Suitsuandurid
+  kind_window: aknad
+  kind_door: uksed
+  kind_motion: liikumisandurid
+  kind_smoke: suitsuandurid
   state_open: lahti
   state_closed: kinni
   media_volume_set: '{target}: helitugevus {n} protsenti.'

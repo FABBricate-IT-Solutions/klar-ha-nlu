@@ -267,16 +267,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Herinnering: {task}.'
-  presence_yes: beset
+  presence_yes: iemand is daar
   presence_no: leeg
   list_none_found: Geen {kind} is gevind nie.
   list_none_state: Geen {kind} is {state} nie.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Vensters
-  kind_door: Deure
-  kind_motion: Bewegingsensors
-  kind_smoke: Rookalarms
+  kind_window: vensters
+  kind_door: deure
+  kind_motion: bewegingsensors
+  kind_smoke: rookalarms
   state_open: oop
   state_closed: toe
   media_volume_set: '{target}: volume {n} persent.'

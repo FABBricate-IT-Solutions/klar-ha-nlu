@@ -139,10 +139,10 @@
     "media_playing": "Çalıyor: {title}.",
     "media_playing_by": "Çalıyor: {title}, {artist}.",
     "queue_empty": "Sıra boş.",
-    "kind_window": "Pencereler",
-    "kind_door": "Kapılar",
-    "kind_motion": "Hareket sensörleri",
-    "kind_smoke": "Duman dedektörleri"
+    "kind_window": "pencereler",
+    "kind_door": "kapılar",
+    "kind_motion": "hareket sensörleri",
+    "kind_smoke": "duman dedektörleri"
   },
   "status": {
     "on": "açık",

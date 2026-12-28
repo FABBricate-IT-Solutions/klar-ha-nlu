@@ -254,10 +254,10 @@ speech:
   list_none_state: '{kind} {state}: dim un.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ffenestri
-  kind_door: Drysau
-  kind_motion: Synwyryddion symudiad
-  kind_smoke: Larymau mwg
+  kind_window: ffenestri
+  kind_door: drysau
+  kind_motion: synwyryddion symudiad
+  kind_smoke: larymau mwg
   state_open: ar agor
   state_closed: ar gau
   media_volume_set: Mae sain {target} ar {n} y cant.

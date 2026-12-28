@@ -263,16 +263,16 @@ speech:
   lux: '{n} luksa'
   unit_f: stepeni Farenhajta
   reminder: 'Podsetnik: {task}.'
-  presence_yes: zauzeto
+  presence_yes: neko je tu
   presence_no: prazno
   list_none_found: '{kind}: ništa nije pronađeno.'
   list_none_state: '{kind}: ništa nije {state}.'
   list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Prozori
-  kind_door: Vrata
-  kind_motion: Senzori pokreta
-  kind_smoke: Detektori dima
+  kind_window: prozori
+  kind_door: vrata
+  kind_motion: senzori pokreta
+  kind_smoke: detektori dima
   state_open: otvoreno
   state_closed: zatvoreno
   media_volume_set: '{target}: jačina zvuka {n} posto.'

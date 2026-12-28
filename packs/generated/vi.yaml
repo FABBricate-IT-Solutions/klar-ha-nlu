@@ -252,10 +252,10 @@ speech:
   list_none_state: '{kind} {state}: không có.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Cửa sổ
-  kind_door: Cửa ra vào
-  kind_motion: Cảm biến chuyển động
-  kind_smoke: Máy báo khói
+  kind_window: cửa sổ
+  kind_door: cửa ra vào
+  kind_motion: cảm biến chuyển động
+  kind_smoke: máy báo khói
   state_open: đang mở
   state_closed: đang đóng
   media_volume_set: '{target}: âm lượng {n} phần trăm.'

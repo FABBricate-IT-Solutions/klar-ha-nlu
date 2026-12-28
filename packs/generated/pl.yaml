@@ -267,16 +267,16 @@ speech:
   lux: '{n} luksów'
   unit_f: stopni Fahrenheita
   reminder: 'Przypomnienie: {task}.'
-  presence_yes: zajęte
+  presence_yes: ktoś jest
   presence_no: pusto
   list_none_found: '{kind}: nie znaleziono.'
   list_none_state: '{kind}: żadne nie są {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okna
-  kind_door: Drzwi
-  kind_motion: Czujniki ruchu
-  kind_smoke: Czujniki dymu
+  kind_window: okna
+  kind_door: drzwi
+  kind_motion: czujniki ruchu
+  kind_smoke: czujniki dymu
   state_open: otwarte
   state_closed: zamknięte
   media_volume_set: '{target}: głośność {n} procent.'

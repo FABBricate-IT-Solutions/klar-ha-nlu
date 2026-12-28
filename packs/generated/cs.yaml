@@ -274,16 +274,16 @@ speech:
   unit_c: stupňů
   unit_f: stupňů Fahrenheita
   reminder: 'Připomínka: {task}.'
-  presence_yes: obsazeno
+  presence_yes: někdo tam je
   presence_no: prázdno
   list_none_found: '{kind}: nic nenalezeno.'
   list_none_state: '{kind}: nic není {state}.'
   list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okna
-  kind_door: Dveře
-  kind_motion: Pohybová čidla
-  kind_smoke: Kouřová čidla
+  kind_window: okna
+  kind_door: dveře
+  kind_motion: pohybová čidla
+  kind_smoke: kouřová čidla
   state_open: otevřeno
   state_closed: zavřeno
   media_volume_set: '{target}: hlasitost {n} procent.'

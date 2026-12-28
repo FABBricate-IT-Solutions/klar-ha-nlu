@@ -136,10 +136,10 @@
     "media_playing": "Ow seni: {title}.",
     "media_playing_by": "Ow seni: {title} gans {artist}.",
     "queue_empty": "Gwag yw an lost.",
-    "kind_window": "Fenestri",
-    "kind_door": "Darasow",
-    "kind_motion": "Tavellow gwayans",
-    "kind_smoke": "Tavellow mog"
+    "kind_window": "fenestri",
+    "kind_door": "darasow",
+    "kind_motion": "tavellow gwayans",
+    "kind_smoke": "tavellow mog"
   },
   "status": {
     "on": "yn",

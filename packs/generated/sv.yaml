@@ -278,16 +278,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Påminnelse: {task}.'
-  presence_yes: upptaget
+  presence_yes: någon är där
   presence_no: tomt
   list_none_found: Inga {kind} hittades.
   list_none_state: Inga {kind} är {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Fönster
-  kind_door: Dörrar
-  kind_motion: Rörelsesensorer
-  kind_smoke: Brandvarnare
+  kind_window: fönster
+  kind_door: dörrar
+  kind_motion: rörelsesensorer
+  kind_smoke: brandvarnare
   state_open: öppna
   state_closed: stängda
   media_volume_set: '{target}: volym {n} procent.'

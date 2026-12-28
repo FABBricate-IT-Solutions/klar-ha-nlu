@@ -138,10 +138,10 @@
     "media_playing": "Memainkan: {title}.",
     "media_playing_by": "Memainkan: {title} oleh {artist}.",
     "queue_empty": "Baris gilir kosong.",
-    "kind_window": "Tingkap",
-    "kind_door": "Pintu",
-    "kind_motion": "Penderia gerakan",
-    "kind_smoke": "Pengesan asap"
+    "kind_window": "tingkap",
+    "kind_door": "pintu",
+    "kind_motion": "penderia gerakan",
+    "kind_smoke": "pengesan asap"
   },
   "status": {
     "on": "hidup",

@@ -137,16 +137,16 @@
     "media_playing": "Svira: {title}.",
     "media_playing_by": "Svira: {title}, {artist}.",
     "queue_empty": "Red za reprodukciju je prazan.",
-    "kind_window": "Prozori",
-    "kind_door": "Vrata",
-    "kind_motion": "Senzori pokreta",
-    "kind_smoke": "Detektori dima"
+    "kind_window": "prozori",
+    "kind_door": "vrata",
+    "kind_motion": "senzori pokreta",
+    "kind_smoke": "detektori dima"
   },
   "status": {
     "on": "uključeno",
     "off": "isključeno",
     "light": "svjetlo",
-    "present": "zauzeto",
+    "present": "netko je tu",
     "absent": "prazno",
     "degrees": "stupnjeva",
     "lux": "{n} lux",

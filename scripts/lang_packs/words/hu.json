@@ -140,10 +140,10 @@
     "media_playing": "Most szól: {title}.",
     "media_playing_by": "Most szól: {title}, {artist}.",
     "queue_empty": "A lejátszási sor üres.",
-    "kind_window": "Ablakok",
-    "kind_door": "Ajtók",
-    "kind_motion": "Mozgásérzékelők",
-    "kind_smoke": "Füstérzékelők"
+    "kind_window": "ablakok",
+    "kind_door": "ajtók",
+    "kind_motion": "mozgásérzékelők",
+    "kind_smoke": "füstérzékelők"
   },
   "status": {
     "on": "be",

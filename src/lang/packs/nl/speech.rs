@@ -96,7 +96,7 @@ pub(super) const SPEECH: Speech = Speech {
     unit_f: "Fahrenheit",
     lux: "{n} lux",
     reminder: "Herinnering: {task}.",
-    presence_yes: "bezet",
+    presence_yes: "iemand aanwezig",
     presence_no: "leeg",
     list_none_found: "Er zijn geen {kind} gevonden.",
     list_none_state: "Er staan geen ramen {state}.",

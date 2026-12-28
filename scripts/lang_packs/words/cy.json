@@ -139,10 +139,10 @@
     "media_playing": "Yn chwarae: {title}.",
     "media_playing_by": "Yn chwarae: {title} gan {artist}.",
     "queue_empty": "Mae'r ciw yn wag.",
-    "kind_window": "Ffenestri",
-    "kind_door": "Drysau",
-    "kind_motion": "Synwyryddion symudiad",
-    "kind_smoke": "Larymau mwg"
+    "kind_window": "ffenestri",
+    "kind_door": "drysau",
+    "kind_motion": "synwyryddion symudiad",
+    "kind_smoke": "larymau mwg"
   },
   "status": {
     "on": "ymlaen",

@@ -141,16 +141,16 @@
     "media_playing": "Spelar: {title}.",
     "media_playing_by": "Spelar: {title}, {artist}.",
     "queue_empty": "Kön är tom.",
-    "kind_window": "Fönster",
-    "kind_door": "Dörrar",
-    "kind_motion": "Rörelsesensorer",
-    "kind_smoke": "Brandvarnare"
+    "kind_window": "fönster",
+    "kind_door": "dörrar",
+    "kind_motion": "rörelsesensorer",
+    "kind_smoke": "brandvarnare"
   },
   "status": {
     "on": "på",
     "off": "av",
     "light": "ljus",
-    "present": "upptaget",
+    "present": "någon är där",
     "absent": "tomt",
     "degrees": "grader",
     "lux": "{n} lux",

@@ -132,10 +132,10 @@
     "media_playing": "Entzungai: {title}.",
     "media_playing_by": "Entzungai: {title}, {artist}.",
     "queue_empty": "Ilara hutsik dago.",
-    "kind_window": "Leihoak",
-    "kind_door": "Ateak",
-    "kind_motion": "Mugimendu-sentsoreak",
-    "kind_smoke": "Ke-detektagailuak"
+    "kind_window": "leihoak",
+    "kind_door": "ateak",
+    "kind_motion": "mugimendu-sentsoreak",
+    "kind_smoke": "ke-detektagailuak"
   },
   "status": {
     "on": "piztuta",

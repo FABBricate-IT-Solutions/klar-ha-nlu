@@ -304,10 +304,10 @@ speech:
   list_none_state: '{state} {kind}: байхгүй.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Цонхнууд
-  kind_door: Хаалганууд
-  kind_motion: Хөдөлгөөн мэдрэгчүүд
-  kind_smoke: Утаа мэдрэгчүүд
+  kind_window: цонхнууд
+  kind_door: хаалганууд
+  kind_motion: хөдөлгөөн мэдрэгчүүд
+  kind_smoke: утаа мэдрэгчүүд
   state_open: нээлттэй
   state_closed: хаалттай
   media_volume_set: '{target}: дууны түвшин {n} хувь байна.'

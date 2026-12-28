@@ -148,16 +148,16 @@
     "media_playing": "Spiller: {title}.",
     "media_playing_by": "Spiller: {title}, {artist}.",
     "queue_empty": "Køen er tom.",
-    "kind_window": "Vinduer",
-    "kind_door": "Dører",
-    "kind_motion": "Bevegelsessensorer",
-    "kind_smoke": "Røykvarslere"
+    "kind_window": "vinduer",
+    "kind_door": "dører",
+    "kind_motion": "bevegelsessensorer",
+    "kind_smoke": "røykvarslere"
   },
   "status": {
     "on": "på",
     "off": "av",
     "light": "lys",
-    "present": "opptatt",
+    "present": "det er noen der",
     "absent": "tomt",
     "degrees": "grader",
     "lux": "{n} lux",

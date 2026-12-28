@@ -254,10 +254,10 @@ speech:
   list_none_state: '{kind} {state}: bat ere ez.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Leihoak
-  kind_door: Ateak
-  kind_motion: Mugimendu-sentsoreak
-  kind_smoke: Ke-detektagailuak
+  kind_window: leihoak
+  kind_door: ateak
+  kind_motion: mugimendu-sentsoreak
+  kind_smoke: ke-detektagailuak
   state_open: irekita
   state_closed: itxita
   media_volume_set: '{target}: bolumena ehuneko {n}.'

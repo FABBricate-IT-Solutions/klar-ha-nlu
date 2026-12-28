@@ -222,7 +222,7 @@
     "on": "allumée",
     "off": "éteinte",
     "light": "lumière",
-    "present": "occupé",
+    "present": "quelqu'un est là",
     "absent": "vide",
     "degrees": "degrés",
     "lux": "{n} lux",

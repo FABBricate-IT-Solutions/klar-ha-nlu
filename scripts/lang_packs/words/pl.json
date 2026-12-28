@@ -153,16 +153,16 @@
     "media_playing": "Gra: {title}.",
     "media_playing_by": "Gra: {title}, {artist}.",
     "queue_empty": "Kolejka jest pusta.",
-    "kind_window": "Okna",
-    "kind_door": "Drzwi",
-    "kind_motion": "Czujniki ruchu",
-    "kind_smoke": "Czujniki dymu"
+    "kind_window": "okna",
+    "kind_door": "drzwi",
+    "kind_motion": "czujniki ruchu",
+    "kind_smoke": "czujniki dymu"
   },
   "status": {
     "on": "włączone",
     "off": "wyłączone",
     "light": "światło",
-    "present": "zajęte",
+    "present": "ktoś jest",
     "absent": "pusto",
     "degrees": "stopni",
     "lux": "{n} luksów",

@@ -144,16 +144,16 @@
     "media_playing": "Speel nou: {title}.",
     "media_playing_by": "Speel nou: {title}, {artist}.",
     "queue_empty": "Die tou is leeg.",
-    "kind_window": "Vensters",
-    "kind_door": "Deure",
-    "kind_motion": "Bewegingsensors",
-    "kind_smoke": "Rookalarms"
+    "kind_window": "vensters",
+    "kind_door": "deure",
+    "kind_motion": "bewegingsensors",
+    "kind_smoke": "rookalarms"
   },
   "status": {
     "on": "aan",
     "off": "af",
     "light": "lig",
-    "present": "beset",
+    "present": "iemand is daar",
     "absent": "leeg",
     "degrees": "grade",
     "lux": "{n} lux",

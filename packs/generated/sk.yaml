@@ -261,16 +261,16 @@ speech:
   unit_c: stupňov
   unit_f: stupňov Fahrenheita
   reminder: 'Pripomienka: {task}.'
-  presence_yes: obsadené
+  presence_yes: niekto tam je
   presence_no: prázdne
   list_none_found: '{kind}: nič sa nenašlo.'
   list_none_state: '{kind}: žiadne nie sú {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okná
-  kind_door: Dvere
-  kind_motion: Pohybové senzory
-  kind_smoke: Dymové hlásiče
+  kind_window: okná
+  kind_door: dvere
+  kind_motion: pohybové senzory
+  kind_smoke: dymové hlásiče
   state_open: otvorené
   state_closed: zatvorené
   media_volume_set: '{target}: hlasitosť {n} percent.'

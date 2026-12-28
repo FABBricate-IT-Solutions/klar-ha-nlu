@@ -143,10 +143,10 @@
     "media_playing": "Mängib: {title}.",
     "media_playing_by": "Mängib: {title}, {artist}.",
     "queue_empty": "Järjekord on tühi.",
-    "kind_window": "Aknad",
-    "kind_door": "Uksed",
-    "kind_motion": "Liikumisandurid",
-    "kind_smoke": "Suitsuandurid"
+    "kind_window": "aknad",
+    "kind_door": "uksed",
+    "kind_motion": "liikumisandurid",
+    "kind_smoke": "suitsuandurid"
   },
   "status": {
     "on": "sees",

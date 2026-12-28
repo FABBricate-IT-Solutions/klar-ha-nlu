@@ -146,16 +146,16 @@
     "media_playing": "Грає: {title}.",
     "media_playing_by": "Грає: {title}, {artist}.",
     "queue_empty": "Черга порожня.",
-    "kind_window": "Вікна",
-    "kind_door": "Двері",
-    "kind_motion": "Датчики руху",
-    "kind_smoke": "Датчики диму"
+    "kind_window": "вікна",
+    "kind_door": "двері",
+    "kind_motion": "датчики руху",
+    "kind_smoke": "датчики диму"
   },
   "status": {
     "on": "увімкнено",
     "off": "вимкнено",
     "light": "світло",
-    "present": "зайнято",
+    "present": "хтось є",
     "absent": "порожньо",
     "degrees": "градусів",
     "lux": "{n} люкс",

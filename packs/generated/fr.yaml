@@ -421,7 +421,7 @@ speech:
   unit_c: degrés
   lux: '{n} lux'
   unit_f: Fahrenheit
-  presence_yes: occupé
+  presence_yes: quelqu'un est là
   presence_no: vide
   list_none_found: '{kind} : aucun capteur trouvé.'
   list_none_state: '{kind} {state} : aucune.'

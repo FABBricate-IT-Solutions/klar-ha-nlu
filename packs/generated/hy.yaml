@@ -308,10 +308,10 @@ speech:
   list_none_state: '{state} {kind}: չկան։'
   list_state: '{kind} {state}: {names}։'
   list_all: '{kind}: {names}։'
-  kind_window: Պատուհաններ
-  kind_door: Դռներ
-  kind_motion: Շարժման սենսորներ
-  kind_smoke: Ծխի սենսորներ
+  kind_window: պատուհաններ
+  kind_door: դռներ
+  kind_motion: շարժման սենսորներ
+  kind_smoke: ծխի սենսորներ
   state_open: բաց
   state_closed: փակ
   media_volume_set: '{target}: ձայնը {n} տոկոս է։'

@@ -280,16 +280,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Promemoria: {task}.'
-  presence_yes: occupato
+  presence_yes: c'è qualcuno
   presence_no: vuoto
   list_none_found: '{kind}: non ho trovato nulla.'
   list_none_state: '{kind} {state}: nessuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Finestre
-  kind_door: Porte
-  kind_motion: Sensori di movimento
-  kind_smoke: Rilevatori di fumo
+  kind_window: finestre
+  kind_door: porte
+  kind_motion: sensori di movimento
+  kind_smoke: rilevatori di fumo
   state_open: aperte
   state_closed: chiuse
   media_volume_set: '{target}: volume {n} per cento.'

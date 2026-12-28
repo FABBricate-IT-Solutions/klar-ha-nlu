@@ -280,16 +280,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatori: {task}.'
-  presence_yes: ocupat
+  presence_yes: hi ha algú
   presence_no: buit
   list_none_found: '{kind}: no n''he trobat cap.'
   list_none_state: '{kind} {state}: cap.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Finestres
-  kind_door: Portes
-  kind_motion: Detectors de moviment
-  kind_smoke: Detectors de fum
+  kind_window: finestres
+  kind_door: portes
+  kind_motion: detectors de moviment
+  kind_smoke: detectors de fum
   state_open: obertes
   state_closed: tancades
   media_volume_set: '{target}: volum al {n} per cent.'

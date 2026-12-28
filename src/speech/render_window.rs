@@ -22,7 +22,7 @@ pub(super) fn window_list(snap: &SpeechSnapshot) -> Option<String> {
         .collect();
     let kind = kind(speech, class);
     if of_class.is_empty() {
-        return Some(speech.list_none_found.replace("{kind}", &kind));
+        return Some(capitalize(&speech.list_none_found.replace("{kind}", &kind)));
     }
     let names: Vec<_> = of_class
         .iter()
