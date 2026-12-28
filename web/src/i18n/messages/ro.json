@@ -188,6 +188,8 @@
   "voiceHint": "Personalitate și răspunsuri vorbite. Assist le citește din motor, nu din opțiunile Home Assistant.",
   "extraPrompt": "Prompt extra",
   "extraPromptHint": "Linie opțională deasupra personalității pack-ului. Lasă gol dacă nu e o regulă a casei.",
+  "systemPrompt": "Prompt de sistem propriu",
+  "systemPromptHint": "Înlocuiește vocea pack-ului, regulile ei și limba impusă în răspunsurile Assist. Klar adaugă în continuare sarcina, cum ar fi titlurile sau uneltele. Lasă gol pentru a păstra promptul pack-ului.",
   "personalityPrompt": "Prompt de personalitate",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Rafinare LLM",

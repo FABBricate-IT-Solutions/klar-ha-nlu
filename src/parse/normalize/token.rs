@@ -30,8 +30,14 @@ pub fn tokenize(text: &str) -> Vec<String> {
 
 /// Like [`tokenize`], with extra CJK/Thai surfaces (home names) for segmentation (L-13).
 pub fn tokenize_with(text: &str, extra_surfaces: &[String]) -> Vec<String> {
+    tokenize_surfaces(text, || extra_surfaces)
+}
+
+/// [`tokenize_with`] that asks for the extra surfaces only when the text has CJK/Thai in it.
+pub(super) fn tokenize_surfaces<S: AsRef<[String]>>(text: &str, extra_surfaces: impl FnOnce() -> S) -> Vec<String> {
     let folded = fold_latin(text);
-    let mut tokens = if folded.chars().any(is_script_unit) { tokenize_script(&folded, extra_surfaces) } else { tokenize_latin(&folded) };
+    let mut tokens =
+        if folded.chars().any(is_script_unit) { tokenize_script(&folded, extra_surfaces().as_ref()) } else { tokenize_latin(&folded) };
     repair_asr_off(&mut tokens);
     tokens
 }

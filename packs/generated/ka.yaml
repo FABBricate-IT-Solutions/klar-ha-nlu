@@ -283,62 +283,63 @@ speech:
   calendar_which: რომელი შეხვედრა?
   calendar_no_uid: იდენტიფიკატორი არაა.
   timer_how_long: რამდენ ხანს?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: სინათლე
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  lights_on: 'სინათლე ჩართული: {n}'
+  lights_off: 'სინათლე გამორთული: {n}'
+  unit_c: გრადუსი
+  lux: '{n} ლუქსი'
+  unit_f: ფარენჰეიტი
+  reminder: 'შეხსენება: {task}.'
+  presence_yes: დაკავებული
+  presence_no: ცარიელი
+  list_none_found: '{kind}: არცერთი.'
+  list_none_state: '{kind} {state}: არცერთი.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: ფანჯრები
+  kind_door: კარები
+  kind_motion: მოძრაობის სენსორები
+  kind_smoke: კვამლის სენსორები
+  state_open: ღიაა
+  state_closed: დახურულია
+  media_volume_set: '{target}: ხმა {n} პროცენტი.'
+  media_volume_up: '{target}: უფრო ხმამაღლა.'
+  media_volume_down: '{target}: უფრო ჩუმად.'
+  media_volume_query: ხმა {n} პროცენტი.
+  media_playing: 'უკრავს: {title}.'
+  media_playing_by: 'უკრავს: {title}, {artist}.'
+  queue_empty: რიგი ცარიელია.
   empty_place: მოწყობილობა არ არის.
   states:
   - - 'on'
-    - 'on'
+    - ჩართული
   - - 'off'
-    - 'off'
+    - გამორთული
   - - unavailable
-    - unavailable
+    - მიუწვდომელია
   - - unknown
-    - unknown
+    - უცნობია
   - - open
-    - open
+    - ღიაა
   - - closed
-    - closed
+    - დაკეტილია
   - - locked
-    - locked
+    - ჩაკეტილია
   - - unlocked
-    - unlocked
+    - გაღებულია
   - - playing
-    - playing
+    - უკრავს
   - - paused
-    - paused
+    - დაპაუზებული
   - - idle
-    - idle
+    - მზადაა
   - - heat
-    - heating
+    - ათბობს
   - - cool
-    - cooling
+    - აგრილებს
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -349,6 +350,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - სადგურზე
+  - - cleaning
+    - ასუფთავებს
+  - - returning
+    - ბრუნდება
+  - - auto
+    - ავტო
+  - - dry
+    - აშრობს
+  - - fan_only
+    - მხოლოდ ვენტილატორი
+  - - error
+    - შეცდომა
+  - - opening
+    - იღება
+  - - closing
+    - იხურება
 numbers:
 - - nuli
   - 0

@@ -1,6 +1,7 @@
 //! Longest device labels first: find name spans, consume those tokens, leave verbs/numbers/colours.
 
 use super::index_lookup::{content_candidates, entities_for_indices};
+use super::report::remembered_links;
 use super::{token_eq, token_hit};
 use crate::home::classify::is_generic_room_light;
 use crate::home::expose::assist_visible;
@@ -44,6 +45,10 @@ impl LinkedNames {
 
 /// Longest non-overlapping name spans; floor may disambiguate shared labels.
 pub(crate) fn link_named_spans(tokens: &[String], home: &HomeGraph, floors: &[String]) -> LinkedNames {
+    remembered_links(tokens, floors, || read_named_spans(tokens, home, floors))
+}
+
+fn read_named_spans(tokens: &[String], home: &HomeGraph, floors: &[String]) -> LinkedNames {
     let mut hits: Vec<Hit> = Vec::new();
     for entity in span_candidates(tokens, home) {
         for (label_index, label) in usable_labels(entity).into_iter().enumerate() {
@@ -179,11 +184,6 @@ fn linkable(label: &str, home: &HomeGraph) -> bool {
     }
     let word = parts[0].as_str();
     let cat = &catalog();
-    // A lone floor or room name on a device (alias "obergeschoss" on the upstairs heater)
-    // is not an entity link — that word scopes the floor or room.
-    if names_floor_or_area(word, home) {
-        return false;
-    }
     // A bare TV word is a domain hint, not a device label ("Fernseher" on a bedroom
     // switch must not steal "Fernseher im Wohnzimmer" from the living-room player).
     if is_tv_word(word) {
@@ -198,6 +198,10 @@ fn linkable(label: &str, home: &HomeGraph) -> bool {
         && !cat.is_filler(word)
         && !cat.is_particle(word)
         && cat.verb(word).is_none()
+        // A lone floor or room name on a device (alias "obergeschoss" on the upstairs heater)
+        // is not an entity link — that word scopes the floor or room. Asked last: it reads
+        // every room and floor name of the home.
+        && !names_floor_or_area(word, home)
 }
 
 fn is_tv_word(word: &str) -> bool {

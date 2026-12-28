@@ -188,6 +188,8 @@
   "voiceHint": "Personlighet och talade svar. Assist läser det från motorn, inte från Home Assistant-alternativ.",
   "extraPrompt": "Extra prompt",
   "extraPromptHint": "Valfri rad ovanpå pack-personligheten. Lämna tom om huset inte behöver en egen regel.",
+  "systemPrompt": "Egen systemprompt",
+  "systemPromptHint": "Ersätter pack-rösten, dess regler och språklåset i Assist-svar. Klar lägger fortfarande till uppgiften, som rubriker eller verktyg. Lämna tom för att behålla pack-prompten.",
   "personalityPrompt": "Personlighetsprompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-finslipning",

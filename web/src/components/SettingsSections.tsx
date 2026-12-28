@@ -123,6 +123,16 @@ export function SettingsVoiceSection({
             />
             <FieldDescription>{t.extraPromptHint}</FieldDescription>
           </Field>
+          <Field>
+            <FieldLabel htmlFor="klar-system-prompt">{t.systemPrompt}</FieldLabel>
+            <Textarea
+              id="klar-system-prompt"
+              maxLength={8000}
+              value={settings.system_prompt || ""}
+              onChange={(ev) => onSettings({ ...settings, system_prompt: ev.target.value })}
+            />
+            <FieldDescription>{t.systemPromptHint}</FieldDescription>
+          </Field>
           <SettingsToggle
             id="klar-refine-speech"
             label={t.refineSpeech}

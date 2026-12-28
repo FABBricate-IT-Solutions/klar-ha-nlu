@@ -1,5 +1,6 @@
 use crate::home::expose::assist_visible;
 use crate::lang::Catalog;
+use crate::parse::memo::Memo;
 use crate::parse::normalize::compact;
 use crate::types::{AreaRec, EntityRec, HomeGraph};
 use std::sync::OnceLock;
@@ -97,9 +98,12 @@ fn platform_needles() -> &'static [&'static str] {
 }
 
 fn infra_hit(entity: &EntityRec) -> bool {
-    let id = entity.entity_id.to_ascii_lowercase();
-    let name = compact(&entity.name);
-    platform_needles().iter().any(|needle| id.contains(needle) || name.contains(needle))
+    static HITS: Memo<bool> = Memo::new();
+    HITS.get(&format!("{}\u{1f}{}", entity.entity_id, entity.name), || {
+        let id = entity.entity_id.to_ascii_lowercase();
+        let name = compact(&entity.name);
+        platform_needles().iter().any(|needle| id.contains(needle) || name.contains(needle))
+    })
 }
 
 pub fn preferred_named<'a>(named: &[&'a EntityRec], cat: &Catalog) -> Option<&'a EntityRec> {

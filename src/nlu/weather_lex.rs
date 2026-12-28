@@ -1,6 +1,7 @@
 //! Shared weather ask lexicon. Packs stay untouched; rain and umbrella match alone.
 
 use crate::parse::normalize::fold_umlaut;
+use std::borrow::Cow;
 
 use super::weather_words::{
     AFTERNOON, AMBIG_UMBRELLA, DAYS, EVENING, FORECAST, FUTURE, GREET_STRIP, MORNING, NEED, NIGHT, OUTDOOR, OUTDOOR_TEMP, RAIN, SNOW,
@@ -162,7 +163,7 @@ pub(super) fn leftover_is_home_forecast(fold: &str, own_words: &[&str]) -> bool 
     // "weather france" / "wetter berlin": weather stem then a non-grammar leftover.
     let mut saw_weather = false;
     for token in &toks {
-        if ascii_in(token, WEATHER) || ascii_in(token, FORECAST) || WEATHER.iter().any(|w| fold_umlaut(w) == *token) {
+        if ascii_in(token, WEATHER) || ascii_in(token, FORECAST) || WEATHER.iter().any(|w| folded(w) == *token) {
             saw_weather = true;
             continue;
         }
@@ -197,7 +198,7 @@ pub(super) fn bare_temperature_ask(fold: &str) -> bool {
 
 fn distinctive_hit(fold: &str, words: &[&str]) -> bool {
     words.iter().any(|word| {
-        let needle = fold_umlaut(word);
+        let needle = folded(word);
         if needle.is_empty() {
             return false;
         }
@@ -208,7 +209,7 @@ fn distinctive_hit(fold: &str, words: &[&str]) -> bool {
         if needle.contains(|ch: char| ch.is_whitespace() || ch == '-') {
             return bounded_contains(fold, &needle);
         }
-        fold.contains(&needle)
+        fold.contains(needle.as_ref())
     })
 }
 
@@ -239,12 +240,21 @@ fn weather_function_token(token: &str) -> bool {
         || ascii_in(token, EVENING)
         || ascii_in(token, NIGHT)
         || ascii_in(token, SNOW)
-        || DAYS.iter().any(|(word, _)| fold_umlaut(word) == token)
+        || DAYS.iter().any(|(word, _)| folded(word) == token)
+}
+
+/// A listed word as [`fold_umlaut`] writes it. Most are plain already and need no copy.
+fn folded(word: &str) -> Cow<'_, str> {
+    if word.bytes().all(|byte| byte.is_ascii() && !byte.is_ascii_uppercase() && byte != b'`') {
+        Cow::Borrowed(word)
+    } else {
+        Cow::Owned(fold_umlaut(word))
+    }
 }
 
 fn ascii_in(token: &str, words: &[&str]) -> bool {
     words.iter().any(|word| {
-        let needle = fold_umlaut(word);
+        let needle = folded(word);
         needle == token && needle.is_ascii() && !needle.contains(|ch: char| ch.is_whitespace() || ch == '-')
     })
 }
@@ -298,7 +308,7 @@ fn weekday(fold: &str) -> Option<u8> {
 
 fn hit(fold: &str, words: &[&str]) -> bool {
     words.iter().any(|word| {
-        let needle = fold_umlaut(word);
+        let needle = folded(word);
         if needle.is_empty() {
             return false;
         }
@@ -306,9 +316,10 @@ fn hit(fold: &str, words: &[&str]) -> bool {
             return bounded_contains(fold, &needle);
         }
         if needle.is_ascii() {
-            tokens(fold).any(|token| token == needle)
+            // Splitting the sentence is the dear part, and most words are not in it at all.
+            fold.contains(needle.as_ref()) && tokens(fold).any(|token| token == needle)
         } else {
-            fold.contains(&needle)
+            fold.contains(needle.as_ref())
         }
     })
 }
@@ -335,7 +346,7 @@ fn tokens(fold: &str) -> impl Iterator<Item = &str> {
 fn strip_morning_words(fold: &str) -> String {
     let mut out = fold.to_string();
     for phrase in GREET_STRIP {
-        out = out.replace(&fold_umlaut(phrase), " ");
+        out = out.replace(folded(phrase).as_ref(), " ");
     }
     out
 }

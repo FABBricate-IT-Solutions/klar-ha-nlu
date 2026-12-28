@@ -250,62 +250,63 @@ speech:
   calendar_which: Milline sundmus?
   calendar_no_uid: Pole id.
   timer_how_long: Kui kaua?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
-  light_noun: vali
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
+  light_noun: valgus
+  lights_on: 'valgus sees: {n}'
+  lights_off: 'valgus väljas: {n}'
+  unit_c: kraadi
+  lux: '{n} luks'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Meeldetuletus: {task}.'
+  presence_yes: hõivatud
+  presence_no: tühi
+  list_none_found: '{kind}: pole ühtegi.'
+  list_none_state: '{kind} {state}: pole ühtegi.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Aknad
+  kind_door: Uksed
+  kind_motion: Liikumisandurid
+  kind_smoke: Suitsuandurid
+  state_open: lahti
+  state_closed: kinni
+  media_volume_set: '{target}: helitugevus {n} protsenti.'
+  media_volume_up: '{target}: valjemaks.'
+  media_volume_down: '{target}: vaiksemaks.'
+  media_volume_query: Helitugevus {n} protsenti.
+  media_playing: 'Mängib: {title}.'
+  media_playing_by: 'Mängib: {title}, {artist}.'
+  queue_empty: Järjekord on tühi.
   empty_place: Seadmeid pole.
   states:
   - - 'on'
-    - 'on'
+    - sees
   - - 'off'
-    - 'off'
+    - väljas
   - - unavailable
-    - unavailable
+    - pole saadaval
   - - unknown
-    - unknown
+    - teadmata
   - - open
-    - open
+    - lahti
   - - closed
-    - closed
+    - kinni
   - - locked
-    - locked
+    - lukus
   - - unlocked
-    - unlocked
+    - lukust lahti
   - - playing
-    - playing
+    - mängib
   - - paused
-    - paused
+    - pausil
   - - idle
-    - idle
+    - valmis
   - - heat
-    - heating
+    - köetab
   - - cool
-    - cooling
+    - jahutab
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -316,6 +317,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - jaamas
+  - - cleaning
+    - imub
+  - - returning
+    - naaseb
+  - - auto
+    - automaatne
+  - - dry
+    - kuivatab
+  - - fan_only
+    - ainult ventilaator
+  - - error
+    - viga
+  - - opening
+    - avaneb
+  - - closing
+    - sulgeb
 numbers:
 - - 'null'
   - 0

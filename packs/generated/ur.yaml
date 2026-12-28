@@ -237,52 +237,81 @@ speech:
   calendar_which: کون سی تقریب؟
   calendar_no_uid: کوئی شناخت نہیں۔
   timer_how_long: کتنا دیر؟
-  entity_state: '{target} {state}.'
-  climate_at: '{target} على {n} {unit}.'
-  temp_reading: '{target} {n} {unit}.'
+  entity_state: '{target}: {state}۔'
+  climate_at: '{target}: {n} {unit}۔'
+  temp_reading: '{target}: {n} {unit}۔'
   light_noun: روشنی
-  lights_on: '{n} أضواء تعمل'
-  lights_off: '{n} أضواء مطفأة'
-  unit_c: درجة
-  unit_f: فهرنهايت
-  reminder: 'تذكير: {task}.'
-  presence_yes: مشغول
-  presence_no: فارغ
-  list_none_found: لا توجد مستشعرات {kind}.
-  list_none_state: لا {kind} {state}.
-  list_state: 'هذه ال{kind} {state}: {names}.'
-  list_all: '{kind}: {names}.'
-  kind_window: نوافذ
-  kind_door: أبواب
-  kind_motion: مستشعرات حركة
-  kind_smoke: أجهزة دخان
-  state_open: مفتوحة
-  state_closed: مغلقة
-  media_volume_set: مستوى صوت {target} على {n} بالمئة.
-  media_volume_up: رفع صوت {target}.
-  media_volume_down: خفض صوت {target}.
-  media_volume_query: المستوى {n} بالمئة.
-  media_playing: تشغيل {title}.
-  media_playing_by: تشغيل {title} لـ {artist}.
-  queue_empty: قائمة الانتظار فارغة.
+  lights_on: 'روشنی آن: {n}'
+  lights_off: 'روشنی آف: {n}'
+  unit_c: ڈگری
+  lux: '{n} لکس'
+  unit_f: فارن ہائیٹ
+  reminder: 'یاد دہانی: {task}۔'
+  presence_yes: موجود
+  presence_no: خالی
+  list_none_found: '{kind}: کوئی نہیں۔'
+  list_none_state: '{kind} {state}: کوئی نہیں۔'
+  list_state: '{kind} {state}: {names}۔'
+  list_all: '{kind}: {names}۔'
+  kind_window: کھڑکیاں
+  kind_door: دروازے
+  kind_motion: حرکت کے سینسر
+  kind_smoke: دھوئیں کے سینسر
+  state_open: کھلی
+  state_closed: بند
+  media_volume_set: '{target}: آواز {n} فیصد۔'
+  media_volume_up: '{target}: آواز بڑھا دی۔'
+  media_volume_down: '{target}: آواز کم کر دی۔'
+  media_volume_query: آواز {n} فیصد۔
+  media_playing: 'چل رہا ہے: {title}۔'
+  media_playing_by: 'چل رہا ہے: {title}, {artist}۔'
+  queue_empty: قطار خالی ہے۔
   empty_place: کوئی آلہ نہیں.
   states:
   - - 'on'
-    - يعمل
+    - آن
   - - 'off'
-    - مطفأ
+    - آف
   - - open
-    - مفتوح
+    - کھلا
   - - closed
-    - مغلق
+    - بند
   - - playing
-    - يشغل
+    - چل رہا ہے
   - - paused
-    - متوقف
+    - توقف
   - - locked
     - مقفل
   - - unlocked
-    - مفتوح
+    - غیر مقفل
+  - - docked
+    - اسٹیشن پر
+  - - cleaning
+    - صاف کر رہا ہے
+  - - returning
+    - واپس آ رہا ہے
+  - - idle
+    - تیار
+  - - heat
+    - گرم
+  - - cool
+    - ٹھنڈا
+  - - auto
+    - خودکار
+  - - dry
+    - خشک
+  - - fan_only
+    - صرف پنکھا
+  - - error
+    - خرابی
+  - - opening
+    - کھل رہا
+  - - closing
+    - بند ہو رہا
+  - - unavailable
+    - دستیاب نہیں
+  - - unknown
+    - نامعلوم
 numbers:
 - - صفر
   - 0

@@ -170,6 +170,8 @@ export const de = {
   voiceHint: "Persönlichkeit und gesprochene Antworten. Assist liest das aus der Engine, nicht aus den Home-Assistant-Optionen.",
   extraPrompt: "Extra-Prompt",
   extraPromptHint: "Hausregel als User-Nachricht. Ersetzt die Pack-Stimme nicht. Leer lassen, außer das Haus braucht eine eigene Regel.",
+  systemPrompt: "Eigener Systemprompt",
+  systemPromptHint: "Ersetzt in Assist-Antworten die Pack-Stimme, ihre Regeln und die Sprachvorgabe. Die Aufgabe, etwa Schlagzeilen oder Werkzeuge, ergänzt Klar weiter. Leer lassen, um den Pack-Prompt zu behalten.",
   personalityPrompt: "Persönlichkeits-Prompt",
   personalityPromptHint: "Systemprompt für diese Stimme: Language-Lock, Safety-Rules und Stock-Few-Shots. Extra-Prompt ist eine eigene User-Nachricht.",
   refineSpeech: "LLM-Verfeinerung",

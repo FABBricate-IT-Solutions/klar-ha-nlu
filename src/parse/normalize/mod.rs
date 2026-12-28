@@ -8,7 +8,8 @@ pub use fillers::{compact, inflected_eq, join_tokens, strip_fillers, strip_fille
 pub use fold::{fold_label, fold_latin, fold_marks, fold_umlaut, umlaut_eq};
 pub use token::{tokenize, tokenize_with};
 
-pub(crate) use fillers::{article_one, is_time_unit};
+pub(crate) use fillers::{article_one, is_time_unit, AreaNames};
+use token::tokenize_surfaces;
 pub(crate) use token::{is_script_unit, is_word_char};
 
 use crate::lang::catalog;
@@ -36,7 +37,7 @@ pub fn home_script_surfaces(home: &HomeGraph) -> Vec<String> {
 
 /// Tokenize with the active packs and this home's names in the segmenter dictionary.
 pub fn tokenize_home(text: &str, home: &HomeGraph) -> Vec<String> {
-    join_compounds(tokenize_with(text, &home_script_surfaces(home)))
+    join_compounds(tokenize_surfaces(text, || home_script_surfaces(home)))
 }
 
 /// "lave-vaisselle" and "sèche-linge" arrive as two tokens, and "lave" alone is another

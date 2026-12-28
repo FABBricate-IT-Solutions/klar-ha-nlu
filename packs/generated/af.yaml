@@ -252,62 +252,63 @@ speech:
   calendar_which: Watter afspraak?
   calendar_no_uid: Geen id.
   timer_how_long: Hoe lank?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: lig
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'lig aan: {n}'
+  lights_off: 'lig af: {n}'
+  unit_c: grade
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Herinnering: {task}.'
+  presence_yes: beset
+  presence_no: leeg
+  list_none_found: '{kind}: geen.'
+  list_none_state: '{kind} {state}: geen.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Vensters
+  kind_door: Deure
+  kind_motion: Bewegingsensors
+  kind_smoke: Rookalarms
+  state_open: oop
+  state_closed: toe
+  media_volume_set: '{target}: volume {n} persent.'
+  media_volume_up: '{target}: harder.'
+  media_volume_down: '{target}: sagter.'
+  media_volume_query: Volume {n} persent.
+  media_playing: 'Speel nou: {title}.'
+  media_playing_by: 'Speel nou: {title}, {artist}.'
+  queue_empty: Die tou is leeg.
   empty_place: Geen toestelle.
   states:
   - - 'on'
-    - 'on'
+    - aan
   - - 'off'
-    - 'off'
+    - af
   - - unavailable
-    - unavailable
+    - nie beskikbaar nie
   - - unknown
-    - unknown
+    - onbekend
   - - open
-    - open
+    - oop
   - - closed
-    - closed
+    - toe
   - - locked
-    - locked
+    - gesluit
   - - unlocked
-    - unlocked
+    - oopgesluit
   - - playing
-    - playing
+    - speel
   - - paused
-    - paused
+    - gepouseer
   - - idle
-    - idle
+    - gereed
   - - heat
-    - heating
+    - verhit
   - - cool
-    - cooling
+    - verkoel
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -318,6 +319,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - by die stasie
+  - - cleaning
+    - stofsuig
+  - - returning
+    - gaan terug
+  - - auto
+    - outomaties
+  - - dry
+    - ontvogtig
+  - - fan_only
+    - net waaier
+  - - error
+    - fout
+  - - opening
+    - maak oop
+  - - closing
+    - maak toe
 numbers:
 - - nul
   - 0

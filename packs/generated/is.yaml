@@ -235,62 +235,63 @@ speech:
   calendar_which: Hvad atburdur?
   calendar_no_uid: Ekkert id.
   timer_how_long: Hversu lengi?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
-  light_noun: ljos
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
+  light_noun: ljós
+  lights_on: 'ljós kveikt: {n}'
+  lights_off: 'ljós slökkt: {n}'
+  unit_c: gráður
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Áminning: {task}.'
+  presence_yes: upptekið
+  presence_no: autt
+  list_none_found: '{kind}: enginn.'
+  list_none_state: '{kind} {state}: enginn.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Gluggar
+  kind_door: Dyr
+  kind_motion: Hreyfiskynjarar
+  kind_smoke: Reykskynjarar
+  state_open: opnir
+  state_closed: lokaðir
+  media_volume_set: '{target}: hljóðstyrkur {n} prósent.'
+  media_volume_up: '{target}: hærra.'
+  media_volume_down: '{target}: lægra.'
+  media_volume_query: Hljóðstyrkur {n} prósent.
+  media_playing: 'Spilar: {title}.'
+  media_playing_by: 'Spilar: {title}, {artist}.'
+  queue_empty: Biðröðin er tóm.
   empty_place: Engin tæki.
   states:
   - - 'on'
-    - 'on'
+    - kveikt
   - - 'off'
-    - 'off'
+    - slökkt
   - - unavailable
-    - unavailable
+    - ekki tiltækt
   - - unknown
-    - unknown
+    - óþekkt
   - - open
-    - open
+    - opið
   - - closed
-    - closed
+    - lokað
   - - locked
-    - locked
+    - læst
   - - unlocked
-    - unlocked
+    - ólæst
   - - playing
-    - playing
+    - spilar
   - - paused
-    - paused
+    - í hléi
   - - idle
-    - idle
+    - tilbúið
   - - heat
-    - heating
+    - hitar
   - - cool
-    - cooling
+    - kælir
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -301,6 +302,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - við stöðina
+  - - cleaning
+    - ryksugar
+  - - returning
+    - snýr aftur
+  - - auto
+    - sjálfvirkt
+  - - dry
+    - þurrkar
+  - - fan_only
+    - bara viftu
+  - - error
+    - villa
+  - - opening
+    - opnast
+  - - closing
+    - lokast
 numbers:
 - - 'null'
   - 0

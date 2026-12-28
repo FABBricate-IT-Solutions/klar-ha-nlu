@@ -283,62 +283,63 @@ speech:
   calendar_which: Аль уулзалт?
   calendar_no_uid: Таних тэмдэг алга.
   timer_how_long: Хэр удаан?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: гэрэл
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  lights_on: 'гэрэл асаалттай: {n}'
+  lights_off: 'гэрэл унтраалттай: {n}'
+  unit_c: градус
+  lux: '{n} люкс'
+  unit_f: Фаренгейт
+  reminder: 'Сануулга: {task}.'
+  presence_yes: хүн байна
+  presence_no: хоосон
+  list_none_found: '{kind}: байхгүй.'
+  list_none_state: '{kind} {state}: байхгүй.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Цонхнууд
+  kind_door: Хаалганууд
+  kind_motion: Хөдөлгөөн мэдрэгчүүд
+  kind_smoke: Утаа мэдрэгчүүд
+  state_open: нээлттэй
+  state_closed: хаалттай
+  media_volume_set: '{target}: дууны түвшин {n} хувь.'
+  media_volume_up: '{target}: чангаллаа.'
+  media_volume_down: '{target}: намсгалаа.'
+  media_volume_query: Дууны түвшин {n} хувь.
+  media_playing: 'Тоглож байна: {title}.'
+  media_playing_by: 'Тоглож байна: {title}, {artist}.'
+  queue_empty: Дараалал хоосон байна.
   empty_place: Төхөөрөмж байхгүй.
   states:
   - - 'on'
-    - 'on'
+    - асаалттай
   - - 'off'
-    - 'off'
+    - унтраалттай
   - - unavailable
-    - unavailable
+    - холбогдохгүй байна
   - - unknown
-    - unknown
+    - тодорхойгүй
   - - open
-    - open
+    - нээлттэй
   - - closed
-    - closed
+    - хаалттай
   - - locked
-    - locked
+    - түгжээтэй
   - - unlocked
-    - unlocked
+    - түгжээгүй
   - - playing
-    - playing
+    - тоглож байна
   - - paused
-    - paused
+    - түр зогссон
   - - idle
-    - idle
+    - бэлэн
   - - heat
-    - heating
+    - халаана
   - - cool
-    - cooling
+    - хөргөнө
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -349,6 +350,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - буудал дээр
+  - - cleaning
+    - цэвэрлэж байна
+  - - returning
+    - буцаж байна
+  - - auto
+    - авто
+  - - dry
+    - хатаана
+  - - fan_only
+    - зөвхөн сэнс
+  - - error
+    - алдаа
+  - - opening
+    - нээгдэж байна
+  - - closing
+    - хаагдаж байна
 numbers:
 - - teg
   - 0

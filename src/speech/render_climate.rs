@@ -5,6 +5,7 @@ use crate::types::{SpeechEntity, SpeechSnapshot, UnitSystem};
 use crate::units::{entity_temperature, speak_converted};
 
 use super::render_place::slot;
+use super::weather_i18n::locale_temp;
 
 pub(super) fn floor_temps(snap: &SpeechSnapshot, speech: Speech, entities: &[&SpeechEntity]) -> String {
     let mut groups: Vec<(String, Vec<&SpeechEntity>)> = Vec::new();
@@ -32,7 +33,7 @@ pub(super) fn floor_temps(snap: &SpeechSnapshot, speech: Speech, entities: &[&Sp
         } else {
             name.as_str()
         };
-        let Some(temp) = area_temp_fact(&rows, snap.unit_system, speech) else {
+        let Some(temp) = area_temp_fact(&rows, snap.unit_system, speech, &snap.language) else {
             continue;
         };
         let pretty = speech.room_name(&fold(label)).map_or_else(|| preserve_name(label), str::to_string);
@@ -46,7 +47,7 @@ pub(super) fn climate_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity], s
     let unit = speech.unit_word(snap.unit_system);
     for entity in entities {
         if let Some((raw, ha)) = entity_temperature(entity, snap.unit_system) {
-            let temp = speak_converted(raw, ha, snap.unit_system);
+            let temp = locale_temp(speak_converted(raw, ha, snap.unit_system), &snap.language);
             let target = if area.is_empty() { entity.name.as_str() } else { area };
             return speech.temp_reading.replace("{target}", target).replace("{n}", &temp).replace("{unit}", unit).trim().to_string();
         }
@@ -62,12 +63,14 @@ pub(super) fn climate_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity], s
     String::new()
 }
 
-pub(super) fn area_temp_fact(entities: &[&SpeechEntity], unit_system: UnitSystem, speech: Speech) -> Option<String> {
-    for entity in entities {
+pub(super) fn area_temp_fact(entities: &[&SpeechEntity], unit_system: UnitSystem, speech: Speech, pack: &str) -> Option<String> {
+    // A room sensor reads the room; a thermostat often sits on the warm radiator.
+    let (thermostats, sensors): (Vec<&SpeechEntity>, Vec<&SpeechEntity>) = entities.iter().partition(|entity| entity.domain == "climate");
+    for entity in sensors.into_iter().chain(thermostats) {
         let Some((raw, ha)) = entity_temperature(entity, unit_system) else {
             continue;
         };
-        let temp = speak_converted(raw, ha, unit_system);
+        let temp = locale_temp(speak_converted(raw, ha, unit_system), pack);
         let unit = speech.unit_word(unit_system);
         return Some(format!("{temp} {unit}"));
     }

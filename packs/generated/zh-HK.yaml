@@ -309,57 +309,80 @@ speech:
   calendar_no_uid: 冇識別。
   timer_how_long: 幾耐？
   entity_state: '{target}是{state}。'
-  climate_at: '{target}设为{n}{unit}。'
+  climate_at: '{target}設為{n}{unit}。'
   temp_reading: '{target} {n}{unit}。'
   light_noun: 燈
-  lights_on: '{n}盏灯开着'
-  lights_off: '{n}盏灯关着'
+  lights_on: '{n}盞燈開着'
+  lights_off: '{n}盞燈關着'
   unit_c: 度
-  unit_f: 华氏度
+  lux: '{n}勒克斯'
+  unit_f: 華氏度
   reminder: 提醒：{task}。
   presence_yes: 有人
-  presence_no: 无人
-  list_none_found: 没有找到{kind}传感器。
-  list_none_state: 没有{kind}处于{state}。
-  list_state: 这些{kind}是{state}：{names}。
+  presence_no: 沒人
+  list_none_found: 沒有找到{kind}傳感器。
+  list_none_state: 沒有{kind}處于{state}。
+  list_state: 這些{kind}是{state}：{names}。
   list_all: '{kind}: {names}.'
-  kind_window: 窗户
-  kind_door: 门
-  kind_motion: 移动传感器
-  kind_smoke: 烟雾报警器
-  state_open: 打开
-  state_closed: 关闭
-  media_volume_set: '{target}音量设为{n}%。'
-  media_volume_up: '{target}音量已调高。'
-  media_volume_down: '{target}音量已调低。'
+  kind_window: 窗戶
+  kind_door: 門
+  kind_motion: 移動傳感器
+  kind_smoke: 煙霧報警器
+  state_open: 打開
+  state_closed: 關閉
+  media_volume_set: '{target}音量設為{n}%。'
+  media_volume_up: '{target}音量已調高。'
+  media_volume_down: '{target}音量已調低。'
   media_volume_query: 音量是{n}%。
   media_playing: 正在播放{title}。
   media_playing_by: 正在播放{artist}的{title}。
-  queue_empty: 队列为空。
+  queue_empty: 隊列為空。
   empty_place: 冇裝置。
   states:
   - - 'on'
-    - 开
+    - 開
   - - 'off'
-    - 关
+    - 關
   - - open
-    - 开
+    - 開
   - - closed
-    - 关
+    - 關
   - - playing
     - 播放中
   - - paused
-    - 已暂停
+    - 已暫停
   - - idle
-    - 空闲
+    - 待機
   - - heat
-    - 制热
+    - 製熱
   - - cool
-    - 制冷
+    - 製冷
   - - locked
-    - 已锁
+    - 已上鎖
   - - unlocked
-    - 已开锁
+    - 未上鎖
+  - - docked
+    - 在基站
+  - - cleaning
+    - 清掃中
+  - - returning
+    - 返回中
+  - - auto
+    - 自動
+  - - dry
+    - 除濕
+  - - fan_only
+    - 僅風扇
+  - - error
+    - 故障
+  - - opening
+    - 打開中
+  - - closing
+    - 關閉中
+  - - unavailable
+    - 無法使用
+  - - unknown
+    - 未知
 numbers:
 - - 零
   - 0

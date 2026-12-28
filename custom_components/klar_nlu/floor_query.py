@@ -1,14 +1,14 @@
-"""Speak GetState for a floor or area instead of one mixed HA result."""
+"""Collect the states of a floor or area. The engine speaks them."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
 
 from .intents import _area_hit, resolve_area
-from .speech_status import _infra_state, empty_status_speech, rooms_status_speech
 
 _STATUS_DOMAINS = (
     "light",
@@ -22,6 +22,31 @@ _STATUS_DOMAINS = (
     "fan",
     "media_player",
 )
+
+
+def _infra_needles() -> tuple[str, ...]:
+    path = Path(__file__).with_name("infra_needles.txt")
+    return tuple(
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    )
+
+
+_INFRA = _infra_needles()
+
+
+def _infra_state(state: Any) -> bool:
+    entity_id = str(getattr(state, "entity_id", "") or "").lower()
+    name = str(getattr(state, "name", "") or "").lower()
+    attrs = getattr(state, "attributes", None) or {}
+    if isinstance(attrs, dict):
+        name = str(attrs.get("friendly_name") or name).lower()
+        tags = attrs.get("tags") or []
+        if isinstance(tags, list) and any(str(tag).lower() == "infra" for tag in tags):
+            return True
+    blob = f"{entity_id} {name}"
+    return any(needle in blob for needle in _INFRA)
 
 
 def place_status_rooms(
@@ -48,45 +73,6 @@ def place_status_rooms(
             exposed,
         )
     return None
-
-
-def place_get_state(
-    hass: Any,
-    slots: dict[str, Any],
-    pack: str,
-    exposed: Callable[[str], bool],
-    unit_system: str = "metric",
-) -> str:
-    rooms = place_status_rooms(hass, slots, exposed)
-    if rooms is None:
-        return ""
-    return rooms_status_speech(rooms, pack, unit_system) or empty_status_speech(pack)
-
-
-def floor_get_state(
-    hass: Any,
-    slots: dict[str, Any],
-    pack: str,
-    exposed: Callable[[str], bool],
-    unit_system: str = "metric",
-) -> str:
-    floor_key = str(slots.get("floor", {}).get("value") or "")
-    domain = str(slots.get("domain", {}).get("value") or "")
-    rooms = floor_status_rooms(hass, floor_key, domain, exposed)
-    return rooms_status_speech(rooms, pack, unit_system)
-
-
-def area_get_state(
-    hass: Any,
-    slots: dict[str, Any],
-    pack: str,
-    exposed: Callable[[str], bool],
-    unit_system: str = "metric",
-) -> str:
-    area_key = str(slots.get("area", {}).get("value") or "")
-    domain = str(slots.get("domain", {}).get("value") or "")
-    rooms = area_status_rooms(hass, area_key, domain, exposed)
-    return rooms_status_speech(rooms, pack, unit_system)
 
 
 def floor_status_rooms(

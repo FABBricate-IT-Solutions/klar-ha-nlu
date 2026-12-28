@@ -107,6 +107,7 @@ pub(super) const SPEECH: Speech = Speech {{
     empty_place: {rust_str(s.get("empty_place", "—"))},
     unit_c: {rust_str(s.get("unit_c", "degrees"))},
     unit_f: {rust_str(s.get("unit_f", "Fahrenheit"))},
+    lux: {rust_str(s.get("lux", "{{n}} lux"))},
     reminder: {rust_str(s.get("reminder", "Reminder: {{task}}."))},
     presence_yes: {rust_str(s.get("presence_yes", "occupied"))},
     presence_no: {rust_str(s.get("presence_no", "empty"))},

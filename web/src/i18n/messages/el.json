@@ -188,6 +188,8 @@
   "voiceHint": "Προσωπικότητα και προφορικές απαντήσεις. Το Assist τις διαβάζει από τη μηχανή, όχι από επιλογές Home Assistant.",
   "extraPrompt": "Επιπλέον προτροπή",
   "extraPromptHint": "Προαιρετική γραμμή πάνω από την προσωπικότητα του πακέτου. Άφησέ την κενή αν το σπίτι δεν χρειάζεται δικό του κανόνα.",
+  "systemPrompt": "Δική σου προτροπή συστήματος",
+  "systemPromptHint": "Αντικαθιστά τη φωνή του πακέτου, τους κανόνες της και το κλείδωμα γλώσσας στις απαντήσεις του Assist. Το Klar προσθέτει ακόμη την εργασία, όπως τίτλους ή εργαλεία. Άφησέ την κενή για να μείνει η προτροπή του πακέτου.",
   "personalityPrompt": "Prompt προσωπικότητας",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Λείανση LLM",

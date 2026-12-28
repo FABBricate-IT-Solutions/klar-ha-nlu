@@ -188,6 +188,8 @@
   "voiceHint": "Personalidade e respostas faladas. O Assist lê isso no motor, não nas opções do Home Assistant.",
   "extraPrompt": "Prompt extra",
   "extraPromptHint": "Linha opcional acima da personalidade do pack. Deixe vazio salvo uma regra da casa.",
+  "systemPrompt": "Prompt de sistema próprio",
+  "systemPromptHint": "Substitui a voz do pack, as regras dela e o idioma fixo nas respostas do Assist. O Klar ainda acrescenta a tarefa, como manchetes ou ferramentas. Deixe vazio para manter o prompt do pack.",
   "personalityPrompt": "Prompt de personalidade",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Refino LLM",

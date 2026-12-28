@@ -188,6 +188,8 @@
   "voiceHint": "شخصیت اور بولی گئی جوابات۔ Assist یہ انجن سے پڑھتا ہے، Home Assistant اختیارات سے نہیں۔",
   "extraPrompt": "اضافی پرامپٹ",
   "extraPromptHint": "پیک کی شخصیت کے اوپر اختیاری سطر۔ خالی چھوڑیں جب تک گھر کو اپنا قاعدہ نہ چاہیے۔",
+  "systemPrompt": "اپنا سسٹم پرامپٹ",
+  "systemPromptHint": "Assist کے جوابات میں پیک کی آواز، اس کے قواعد اور زبان کی پابندی کی جگہ لیتا ہے۔ Klar کام پھر بھی شامل کرتا ہے، جیسے سرخیاں یا ٹولز۔ پیک کا پرامپٹ رکھنے کے لیے خالی چھوڑیں۔",
   "personalityPrompt": "شخصیت کا پرامپٹ",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM صفائی",

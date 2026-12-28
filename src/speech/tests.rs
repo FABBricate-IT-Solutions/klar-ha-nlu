@@ -199,7 +199,7 @@ fn climate_speech_uses_operator_unit() {
         vec![climate],
     );
     query.unit_system = UnitSystem::Imperial;
-    assert_eq!(render_snapshot(&query).speech, "Wohnzimmer 70.7 Fahrenheit.");
+    assert_eq!(render_snapshot(&query).speech, "Wohnzimmer 70,7 Fahrenheit.");
 }
 
 #[test]
@@ -570,7 +570,7 @@ fn floor_temperature_lists_each_room() {
     ));
     assert!(out.speech.contains("Wohnzimmer"), "{}", out.speech);
     assert!(out.speech.contains("Esszimmer"), "{}", out.speech);
-    assert!(out.speech.contains("21.5"), "{}", out.speech);
+    assert!(out.speech.contains("21,5"), "{}", out.speech);
     assert!(out.speech.contains("22"), "{}", out.speech);
     assert!(out.speech.contains("Grad"), "{}", out.speech);
 }
@@ -606,7 +606,7 @@ fn area_temperature_stays_one_room_without_floor_slot() {
         vec![living, kitchen],
     ));
     assert!(out.speech.contains("Wohnzimmer"), "{}", out.speech);
-    assert!(out.speech.contains("21.5"), "{}", out.speech);
+    assert!(out.speech.contains("21,5"), "{}", out.speech);
     assert!(!out.speech.contains("Esszimmer"), "{}", out.speech);
 }
 

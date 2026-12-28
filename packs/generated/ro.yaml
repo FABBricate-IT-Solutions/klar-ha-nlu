@@ -270,62 +270,63 @@ speech:
   calendar_which: Care eveniment?
   calendar_no_uid: Fara identificator.
   timer_how_long: Cât timp?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
-  light_noun: lumina
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
+  light_noun: lumină
+  lights_on: 'lumină aprinsă: {n}'
+  lights_off: 'lumină stinsă: {n}'
+  unit_c: grade
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Memento: {task}.'
+  presence_yes: ocupat
+  presence_no: gol
+  list_none_found: '{kind}: niciuna.'
+  list_none_state: '{kind} {state}: niciuna.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Ferestre
+  kind_door: Uși
+  kind_motion: Senzori de mișcare
+  kind_smoke: Detectoare de fum
+  state_open: deschise
+  state_closed: închise
+  media_volume_set: '{target}: volum {n} la sută.'
+  media_volume_up: '{target}: mai tare.'
+  media_volume_down: '{target}: mai încet.'
+  media_volume_query: Volum {n} la sută.
+  media_playing: 'Se redă: {title}.'
+  media_playing_by: 'Se redă: {title}, {artist}.'
+  queue_empty: Coada este goală.
   empty_place: Niciun aparat.
   states:
   - - 'on'
-    - 'on'
+    - aprinsă
   - - 'off'
-    - 'off'
+    - stinsă
   - - unavailable
-    - unavailable
+    - indisponibil
   - - unknown
-    - unknown
+    - necunoscut
   - - open
-    - open
+    - deschis
   - - closed
-    - closed
+    - închis
   - - locked
-    - locked
+    - încuiat
   - - unlocked
-    - unlocked
+    - descuiat
   - - playing
-    - playing
+    - redă
   - - paused
-    - paused
+    - în pauză
   - - idle
-    - idle
+    - gata
   - - heat
-    - heating
+    - încălzește
   - - cool
-    - cooling
+    - răcește
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -336,6 +337,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - la bază
+  - - cleaning
+    - aspiră
+  - - returning
+    - se întoarce
+  - - auto
+    - automat
+  - - dry
+    - dezumidifică
+  - - fan_only
+    - doar ventilator
+  - - error
+    - eroare
+  - - opening
+    - se deschide
+  - - closing
+    - se închide
 numbers:
 - - zero
   - 0

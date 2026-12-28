@@ -188,6 +188,8 @@
   "voiceHint": "Pearsantacht agus freagraí labhartha. Léann Assist é seo ón inneall, ní ó roghanna Home Assistant.",
   "extraPrompt": "Leid bhreise",
   "extraPromptHint": "Líne roghnach ar bharr phearsantacht an phacáiste. Fág folamh mura bhfuil riail tí uait.",
+  "systemPrompt": "Leid chórais shaincheaptha",
+  "systemPromptHint": "Cuirtear in ionad ghuth an phacáiste, a rialacha agus an ghlais teanga i bhfreagraí Assist. Cuireann Klar an tasc leis fós, amhail ceannlínte nó uirlisí. Fág folamh chun leid an phacáiste a choinneáil.",
   "personalityPrompt": "Leid phearsantachta",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Mionchoigeartú LLM",

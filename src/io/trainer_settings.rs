@@ -27,6 +27,7 @@ const ENGINE_KEYS: &[&str] = &[
     "satellite_followup",
     "allow_llm_tools",
     "extra_prompt",
+    "system_prompt",
     "unit_system",
     "custom_voice",
     "custom_voice_name",
@@ -59,6 +60,7 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
             "support_bundle": settings.support_bundle,
             "support_bundle_raw_text": settings.support_bundle_raw_text,
             "extra_prompt": settings.extra_prompt,
+            "system_prompt": settings.system_prompt,
             "unit_system": settings.unit_system,
             "custom_voice": settings.custom_voice,
             "custom_voice_name": settings.custom_voice_name,
@@ -146,6 +148,7 @@ fn public_settings(settings: &Settings) -> Value {
         "support_bundle": settings.support_bundle,
         "support_bundle_raw_text": settings.support_bundle_raw_text,
         "extra_prompt": settings.extra_prompt,
+            "system_prompt": settings.system_prompt,
         "unit_system": settings.unit_system,
         "custom_voice": settings.custom_voice,
         "custom_voice_name": settings.custom_voice_name,
@@ -258,6 +261,12 @@ fn patch_engine_fields(current: &Settings, args: &Value) -> Result<Settings, Str
             return Err("extra_prompt too long".into());
         }
         next.extra_prompt = text.to_string();
+    }
+    if let Some(text) = args.get("system_prompt").and_then(Value::as_str) {
+        if text.chars().count() > crate::llm::MAX_SYSTEM_PROMPT_CHARS {
+            return Err("system_prompt too long".into());
+        }
+        next.system_prompt = text.to_string();
     }
     if let Some(value) = args.get("unit_system") {
         next.unit_system = serde_json::from_value::<UnitSystem>(value.clone()).map_err(|_| "unknown unit_system")?;

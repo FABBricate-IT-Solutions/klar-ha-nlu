@@ -188,6 +188,8 @@
   "voiceHint": "Personlighed og talte svar. Assist læser det fra motoren, ikke fra Home Assistant-indstillinger.",
   "extraPrompt": "Ekstra prompt",
   "extraPromptHint": "Valgfri linje oven på pack-personligheden. Lad stå tom, medmindre huset har en egen regel.",
+  "systemPrompt": "Egen systemprompt",
+  "systemPromptHint": "Erstatter pack-stemmen, dens regler og sproglåsen i Assist-svar. Klar tilføjer stadig opgaven, f.eks. overskrifter eller værktøjer. Lad stå tom for at beholde pack-prompten.",
   "personalityPrompt": "Personlighedsprompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-finpudsning",

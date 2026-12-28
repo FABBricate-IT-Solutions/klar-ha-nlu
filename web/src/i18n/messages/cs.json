@@ -188,6 +188,8 @@
   "voiceHint": "Osobnost a mluvené odpovědi. Assist to čte z enginu, ne z voleb Home Assistant.",
   "extraPrompt": "Extra prompt",
   "extraPromptHint": "Volitelný řádek nad osobností packu. Nechte prázdné, pokud dům nepotřebuje vlastní pravidlo.",
+  "systemPrompt": "Vlastní systémový prompt",
+  "systemPromptHint": "V odpovědích Assist nahradí hlas packu, jeho pravidla i jazykové omezení. Klar dál přidává úkol, například titulky nebo nástroje. Nechte prázdné, pokud má zůstat prompt packu.",
   "personalityPrompt": "Prompt osobnosti",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM vylepšení",

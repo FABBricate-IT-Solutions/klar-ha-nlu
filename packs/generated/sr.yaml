@@ -243,62 +243,63 @@ speech:
   calendar_which: Који догађај?
   calendar_no_uid: Нема id.
   timer_how_long: Колико дуго?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: светло
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  lights_on: 'светло укључено: {n}'
+  lights_off: 'светло искључено: {n}'
+  unit_c: степени
+  lux: '{n} лукса'
+  unit_f: Фаренхајта
+  reminder: 'Подсетник: {task}.'
+  presence_yes: заузето
+  presence_no: празно
+  list_none_found: '{kind}: ниједан.'
+  list_none_state: '{kind} {state}: ниједан.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Прозори
+  kind_door: Врата
+  kind_motion: Сензори покрета
+  kind_smoke: Детектори дима
+  state_open: отворени
+  state_closed: затворени
+  media_volume_set: '{target}: јачина звука {n} посто.'
+  media_volume_up: '{target}: гласније.'
+  media_volume_down: '{target}: тише.'
+  media_volume_query: Јачина звука {n} посто.
+  media_playing: 'Свира: {title}.'
+  media_playing_by: 'Свира: {title}, {artist}.'
+  queue_empty: Ред је празан.
   empty_place: Нема уређаја.
   states:
   - - 'on'
-    - 'on'
+    - укључено
   - - 'off'
-    - 'off'
+    - искључено
   - - unavailable
-    - unavailable
+    - недоступно
   - - unknown
-    - unknown
+    - непознато
   - - open
-    - open
+    - отворено
   - - closed
-    - closed
+    - затворено
   - - locked
-    - locked
+    - закључано
   - - unlocked
-    - unlocked
+    - откључано
   - - playing
-    - playing
+    - свира
   - - paused
-    - paused
+    - паузирано
   - - idle
-    - idle
+    - спремно
   - - heat
-    - heating
+    - греје
   - - cool
-    - cooling
+    - хлади
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -309,6 +310,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - на станици
+  - - cleaning
+    - усисава
+  - - returning
+    - враћа се
+  - - auto
+    - аутоматски
+  - - dry
+    - одвлажује
+  - - fan_only
+    - само вентилатор
+  - - error
+    - грешка
+  - - opening
+    - отвара
+  - - closing
+    - затвара
 numbers:
 - - нула
   - 0

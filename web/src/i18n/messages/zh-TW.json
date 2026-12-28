@@ -188,6 +188,8 @@
   "voiceHint": "人格與口播回覆。Assist 從引擎讀取，不是從 Home Assistant 選項。",
   "extraPrompt": "額外提示",
   "extraPromptHint": "疊在語言包人格之上的可選一行。沒有宅規就留空。",
+  "systemPrompt": "自訂系統提示",
+  "systemPromptHint": "在 Assist 回答中取代語言包的語氣、規則和語言限定。Klar 仍會附加任務內容，例如新聞標題或工具。留空則保留語言包提示。",
   "personalityPrompt": "人格提示",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM 潤飾",

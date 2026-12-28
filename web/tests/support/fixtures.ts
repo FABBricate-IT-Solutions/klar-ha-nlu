@@ -38,6 +38,7 @@ export const storedSettings: Settings = {
   fallback_llm: true,
   time_zone: "Europe/Berlin",
   extra_prompt: "Sprich kurz.",
+  system_prompt: "",
   unit_system: "metric",
   custom_voice: "",
   custom_voice_name: "",

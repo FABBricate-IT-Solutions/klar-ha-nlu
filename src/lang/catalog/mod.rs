@@ -43,6 +43,8 @@ pub struct Catalog {
     pub pack_intents: Vec<CustomSentence>,
     /// Longest CJK/Thai surface in this catalog; caps script tokenization lookahead (R-07).
     pub max_script_surface: usize,
+    /// Every surface of the bound packs, for the CJK/Thai segmenter (L-13).
+    surfaces: HashSet<&'static str>,
     ask: Option<&'static crate::lang::Answers>,
 }
 
@@ -200,17 +202,7 @@ impl Catalog {
     }
 
     pub fn knows_surface(&self, token: &str) -> bool {
-        // Every pack set plus keyed maps so CJK/Thai segmentation sees the full catalog (L-13).
-        self.verbs.contains_key(token)
-            || self.domain_map.contains_key(token)
-            || self.colors.contains_key(token)
-            || self.numbers.contains_key(token)
-            || self.fixture_aliases.contains_key(token)
-            || self.sets.values().any(|set| set.contains(token))
-            || self.is_except(token)
-            || self.synonym_pairs.iter().any(|(alias, canonical)| *alias == token || *canonical == token)
-            || self.scene_synonyms.iter().any(|(alias, canonical)| *alias == token || *canonical == token)
-            || self.news_topics.contains_key(token)
+        self.surfaces.contains(token)
     }
 
     /// Cap for joining consecutive CJK/Thai units into one token (R-07).

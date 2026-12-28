@@ -188,6 +188,8 @@
   "voiceHint": "Личност и изговорени отговори. Assist ги чете от двигателя, не от опциите на Home Assistant.",
   "extraPrompt": "Допълнителен prompt",
   "extraPromptHint": "Незадължителен ред върху личността на pack-а. Оставете празно, освен ако домът няма собствено правило.",
+  "systemPrompt": "Собствен системен prompt",
+  "systemPromptHint": "Заменя гласа на pack-а, правилата му и езиковото ограничение в отговорите на Assist. Klar пак добавя задачата, например заглавия или инструменти. Оставете празно, за да запазите prompt-а на pack-а.",
   "personalityPrompt": "Промпт за личност",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM изглаждане",

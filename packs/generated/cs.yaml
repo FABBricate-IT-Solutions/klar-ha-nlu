@@ -259,62 +259,63 @@ speech:
   calendar_which: Ktera udalost?
   calendar_no_uid: Bez id.
   timer_how_long: Jak dlouho?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
-  light_noun: svetlo
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
+  light_noun: světlo
+  lights_on: 'světlo zapnuto: {n}'
+  lights_off: 'světlo vypnuto: {n}'
+  unit_c: stupňů
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Připomínka: {task}.'
+  presence_yes: obsazeno
+  presence_no: prázdno
+  list_none_found: '{kind}: žádná.'
+  list_none_state: '{kind} {state}: žádná.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Okna
+  kind_door: Dveře
+  kind_motion: Pohybová čidla
+  kind_smoke: Kouřová čidla
+  state_open: otevřená
+  state_closed: zavřená
+  media_volume_set: '{target}: hlasitost {n} procent.'
+  media_volume_up: '{target}: hlasitěji.'
+  media_volume_down: '{target}: tišeji.'
+  media_volume_query: Hlasitost {n} procent.
+  media_playing: 'Hraje: {title}.'
+  media_playing_by: 'Hraje: {title}, {artist}.'
+  queue_empty: Fronta je prázdná.
   empty_place: Žádná zařízení.
   states:
   - - 'on'
-    - 'on'
+    - zapnuto
   - - 'off'
-    - 'off'
+    - vypnuto
   - - unavailable
-    - unavailable
+    - nedostupné
   - - unknown
-    - unknown
+    - neznámé
   - - open
-    - open
+    - otevřeno
   - - closed
-    - closed
+    - zavřeno
   - - locked
-    - locked
+    - zamčeno
   - - unlocked
-    - unlocked
+    - odemčeno
   - - playing
-    - playing
+    - hraje
   - - paused
-    - paused
+    - pozastaveno
   - - idle
-    - idle
+    - nečinný
   - - heat
-    - heating
+    - topí
   - - cool
-    - cooling
+    - chladí
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -325,6 +326,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - v doku
+  - - cleaning
+    - vysává
+  - - returning
+    - vrací se
+  - - auto
+    - auto
+  - - dry
+    - odvlhčuje
+  - - fan_only
+    - jen ventilátor
+  - - error
+    - chyba
+  - - opening
+    - otevírá
+  - - closing
+    - zavírá
 numbers:
 - - nula
   - 0

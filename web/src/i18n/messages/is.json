@@ -188,6 +188,8 @@
   "voiceHint": "Persónuleiki og töluð svör. Assist les þetta úr vélinni, ekki úr Home Assistant-valkostum.",
   "extraPrompt": "Auka prompt",
   "extraPromptHint": "Valfrjáls lína ofan á persónuleika pakkans. Skildu eftir tómt nema húsið þurfi eigin reglu.",
+  "systemPrompt": "Eigin kerfisprompt",
+  "systemPromptHint": "Kemur í stað raddar pakkans, reglna hennar og tungumálalássins í svörum Assist. Klar bætir verkefninu áfram við, svo sem fyrirsögnum eða verkfærum. Skildu eftir tómt til að halda prompti pakkans.",
   "personalityPrompt": "Persónuleikakvaðning",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-fínstilling",

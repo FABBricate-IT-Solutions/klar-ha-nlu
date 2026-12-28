@@ -188,6 +188,8 @@
   "voiceHint": "الشخصية والردود المنطوقة. Assist يقرأها من المحرك لا من خيارات Home Assistant.",
   "extraPrompt": "موجه إضافي",
   "extraPromptHint": "سطر اختياري فوق شخصية الحزمة. اتركه فارغًا ما لم تحتج قاعدة خاصة بالمنزل.",
+  "systemPrompt": "موجه نظام خاص",
+  "systemPromptHint": "يحل محل صوت الحزمة وقواعدها وقفل اللغة في إجابات Assist. يواصل Klar إضافة المهمة، مثل العناوين أو الأدوات. اتركه فارغًا للإبقاء على موجه الحزمة.",
   "personalityPrompt": "موجّه الشخصية",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "صقل LLM",

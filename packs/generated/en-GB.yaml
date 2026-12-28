@@ -129,6 +129,7 @@ speech:
   lights_on: '{n} lights on'
   lights_off: '{n} lights off'
   unit_c: degrees
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Reminder: {task}.'
   presence_yes: occupied
@@ -188,6 +189,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - docked
+  - - cleaning
+    - cleaning
+  - - returning
+    - returning
+  - - auto
+    - auto
+  - - dry
+    - drying
+  - - fan_only
+    - fan only
+  - - error
+    - error
+  - - opening
+    - opening
+  - - closing
+    - closing
 numbers:
 - - twenty and one
   - 21

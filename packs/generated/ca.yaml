@@ -268,48 +268,81 @@ speech:
   calendar_which: Quina cita?
   calendar_no_uid: Sense identificador.
   timer_how_long: Quant de temps?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: llum
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'llum encesa: {n}'
+  lights_off: 'llum apagada: {n}'
+  unit_c: graus
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Recordatori: {task}.'
+  presence_yes: ocupat
+  presence_no: buit
+  list_none_found: '{kind}: cap.'
+  list_none_state: '{kind} {state}: cap.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Finestres
+  kind_door: Portes
+  kind_motion: Detectors de moviment
+  kind_smoke: Detectors de fum
+  state_open: obertes
+  state_closed: tancades
+  media_volume_set: '{target}: volum {n} per cent.'
+  media_volume_up: '{target}: més alt.'
+  media_volume_down: '{target}: més baix.'
+  media_volume_query: Volum {n} per cent.
+  media_playing: 'Sona: {title}.'
+  media_playing_by: 'Sona: {title}, {artist}.'
+  queue_empty: La cua és buida.
   empty_place: Cap aparell.
   states:
   - - 'on'
-    - encendido
+    - encesa
   - - 'off'
-    - apagado
+    - apagada
   - - open
-    - abierto
+    - obert
   - - closed
-    - cerrado
+    - tancat
   - - playing
-    - reproduciendo
+    - reprodueix
   - - paused
     - en pausa
+  - - docked
+    - a la base
+  - - cleaning
+    - aspira
+  - - returning
+    - torna
+  - - idle
+    - llest
+  - - heat
+    - escalfa
+  - - cool
+    - refreda
+  - - auto
+    - automàtic
+  - - dry
+    - deshumidifica
+  - - fan_only
+    - només ventilador
+  - - error
+    - error
+  - - opening
+    - s'obre
+  - - closing
+    - es tanca
+  - - locked
+    - tancat amb clau
+  - - unlocked
+    - sense clau
+  - - unavailable
+    - no disponible
+  - - unknown
+    - desconegut
 numbers:
 - - zero
   - 0

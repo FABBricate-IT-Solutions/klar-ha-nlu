@@ -188,6 +188,8 @@
   "voiceHint": "Personoleth ha gorthypow kewsys. Assist a red hemma dhyworth an jynn, a-dhann ny dhyworth dewisow Home Assistant.",
   "extraPrompt": "Prompt keworansel",
   "extraPromptHint": "Linen dewisedh a-ugh personoleth an pakke. Ges gwag marnas rewl chi yw res.",
+  "systemPrompt": "Prompt system personel",
+  "systemPromptHint": "Y hwra yn le lev an pakke, y rewlys ha'n alhwedh yeth yn gorthebow Assist. Klar a geworr an oberen hwath, kepar ha pennlinennow po toulys. Gas gwag rag gwitha prompt an pakke.",
   "personalityPrompt": "Prompt personoleth",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Finwans LLM",
