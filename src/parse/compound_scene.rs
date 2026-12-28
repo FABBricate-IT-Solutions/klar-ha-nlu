@@ -4,9 +4,14 @@ use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::mentions_fixture_noun;
 use crate::parse::media::is_media_move_or_play;
 use crate::parse::normalize::{compact, fold_umlaut, strip_fillers_for_areas, tokenize};
+use crate::parse::resolve::remembered_scene;
 use crate::types::HomeGraph;
 
 pub(crate) fn named_scene_or_script(tokens: &[String], home: &HomeGraph) -> Option<String> {
+    remembered_scene(tokens, || read_scene_or_script(tokens, home))
+}
+
+fn read_scene_or_script(tokens: &[String], home: &HomeGraph) -> Option<String> {
     let media = is_media_move_or_play(tokens) || catalog().any(tokens, catalog().media_nouns());
     if media && !explicit_named_script(tokens, home) {
         return None;

@@ -2,7 +2,7 @@ use crate::home::classify::is_generic_room_light;
 use crate::home::expose::assist_visible;
 use crate::home::policy::is_infra;
 use crate::home::roles::{looks_like_tv, matches_domain, tv_asked};
-use crate::lang::{catalog, Catalog};
+use crate::lang::{catalog, with_catalog, Catalog};
 use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::fixture_matches;
 use crate::parse::normalize::{compact, fold_label, inflected_eq, umlaut_eq};
@@ -365,25 +365,26 @@ pub(crate) fn token_eq(token: &str, label: &str) -> bool {
     if token == label || umlaut_eq(token, label) {
         return true;
     }
-    let cat = &catalog();
-    same_number(cat, token, label)
-        || same_number(cat, label, token)
-        || inflected_eq(token, label)
-        // Pairs count in both directions, so one look from either side is enough.
-        || cat.synonyms(token).any(|alias| alias == label)
+    // One side of a number pair is written in digits.
+    let digits = |word: &str| word.starts_with(|c: char| c == '-' || c == '+' || c.is_ascii_digit());
+    with_catalog(|cat| {
+        // Synonym pairs count in both directions, so one look from either side is enough.
+        cat.synonyms(token).any(|alias| alias == label)
+            || ((digits(token) || digits(label)) && (same_number(cat, token, label) || same_number(cat, label, token)))
+    }) || inflected_eq(token, label)
 }
 
 /// Whether `word` is a number and `other` is its counterpart: "drei" and "3".
 fn same_number(cat: &Catalog, word: &str, other: &str) -> bool {
     if let Some(value) = cat.number(word) {
-        return other.starts_with(|c: char| c == '-' || c.is_ascii_digit()) && value.to_string() == other;
+        return value.to_string() == other;
     }
-    word.starts_with(|c: char| c == '-' || c == '+' || c.is_ascii_digit())
-        && word.parse::<i32>().is_ok_and(|value| cat.number_word(value) == Some(other))
+    word.parse::<i32>().is_ok_and(|value| cat.number_word(value) == Some(other))
 }
 
 pub use hints::domain_hint;
 pub(crate) use hints::{climates_of_kind, domain_hint_with, pick_timers, unique_in_area};
+pub(crate) use report::remembered_scene;
 
 #[cfg(test)]
 mod tests;

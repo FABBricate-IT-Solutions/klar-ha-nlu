@@ -90,6 +90,7 @@ pub fn compact(s: &str) -> String {
 /// "Schlafzimmern" / "Wohnzimmers" / "bedrooms" match the room stem.
 pub fn inflected_eq(token: &str, label: &str) -> bool {
     label.len() >= 6
+        && token.starts_with(label)
         && catalog().morphology.effective_room_suffixes().iter().any(|suffix| token.strip_suffix(suffix).is_some_and(|stem| stem == label))
 }
 

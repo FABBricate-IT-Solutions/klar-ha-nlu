@@ -1,5 +1,6 @@
 use super::index_lookup::{content_candidates, fixture_alias_candidates};
 use super::score::{fuzzy_index_entities, fuzzy_tokens, score_entity};
+use super::spans::LinkedNames;
 use super::{entity_name_is_mentioned, resolve_from_candidates, token_hit, Resolved};
 use crate::home::expose::assist_visible;
 use crate::home::policy::is_infra;
@@ -8,20 +9,28 @@ use crate::lang::catalog;
 use crate::types::{EntityRec, HomeGraph};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::hash::Hash;
+
+/// What one sentence was already read as. Routes and hypotheses ask the same questions about
+/// the same words again; home and catalog do not change while a sentence is read.
+#[derive(Default)]
+struct Seen {
+    reports: HashMap<(String, String), ResolveReport>,
+    links: HashMap<(String, String), LinkedNames>,
+    scenes: HashMap<String, Option<String>>,
+}
 
 thread_local! {
-    static ACTIVE: RefCell<Option<HashMap<(String, String), ResolveReport>>> = const { RefCell::new(None) };
+    static ACTIVE: RefCell<Option<Seen>> = const { RefCell::new(None) };
 }
 
 pub(crate) struct Guard {
-    previous: Option<HashMap<(String, String), ResolveReport>>,
+    previous: Option<Seen>,
 }
 
 impl Guard {
     pub(crate) fn enter() -> Self {
-        let previous = ACTIVE.with(|slot| slot.borrow_mut().take());
-        ACTIVE.with(|slot| *slot.borrow_mut() = Some(HashMap::new()));
-        Self { previous }
+        Self { previous: ACTIVE.with(|slot| slot.borrow_mut().replace(Seen::default())) }
     }
 }
 
@@ -32,28 +41,40 @@ impl Drop for Guard {
     }
 }
 
-fn cached(tokens: &[String], domain: Option<&str>) -> Option<ResolveReport> {
+/// The remembered answer, or a fresh one that is remembered while a [`Guard`] is held.
+fn remembered<K: Eq + Hash, V: Clone>(pick: fn(&mut Seen) -> &mut HashMap<K, V>, key: impl FnOnce() -> K, read: impl FnOnce() -> V) -> V {
+    if ACTIVE.with(|slot| slot.borrow().is_none()) {
+        return read();
+    }
+    let key = key();
+    if let Some(hit) = ACTIVE.with(|slot| slot.borrow_mut().as_mut().and_then(|seen| pick(seen).get(&key).cloned())) {
+        return hit;
+    }
+    // Not under the borrow: reading asks for other remembered answers.
+    let fresh = read();
     ACTIVE.with(|slot| {
-        let map = slot.borrow();
-        map.as_ref()?.get(&key(tokens, domain)).cloned()
-    })
-}
-
-fn store(tokens: &[String], domain: Option<&str>, report: ResolveReport) {
-    ACTIVE.with(|slot| {
-        if let Some(map) = slot.borrow_mut().as_mut() {
-            map.insert(key(tokens, domain), report);
+        if let Some(seen) = slot.borrow_mut().as_mut() {
+            pick(seen).insert(key, fresh.clone());
         }
     });
+    fresh
 }
 
-fn key(tokens: &[String], domain: Option<&str>) -> (String, String) {
+pub(super) fn remembered_links(tokens: &[String], floors: &[String], read: impl FnOnce() -> LinkedNames) -> LinkedNames {
+    remembered(|seen| &mut seen.links, || (joined(tokens), joined(floors)), read)
+}
+
+pub(crate) fn remembered_scene(tokens: &[String], read: impl FnOnce() -> Option<String>) -> Option<String> {
+    remembered(|seen| &mut seen.scenes, || joined(tokens), read)
+}
+
+fn joined(words: &[String]) -> String {
     let mut text = String::new();
-    for token in tokens {
+    for word in words {
         text.push('\u{1f}');
-        text.push_str(token);
+        text.push_str(word);
     }
-    (text, domain.unwrap_or("").to_string())
+    text
 }
 
 #[derive(Debug, Clone)]
@@ -72,16 +93,15 @@ pub(crate) struct ResolveReport {
 }
 
 pub(crate) fn resolve_scored(tokens: &[String], home: &HomeGraph, domain: Option<&str>) -> ResolveReport {
-    if let Some(hit) = cached(tokens, domain) {
-        return hit;
-    }
+    remembered(|seen| &mut seen.reports, || (joined(tokens), domain.unwrap_or("").to_string()), || score_and_resolve(tokens, home, domain))
+}
+
+fn score_and_resolve(tokens: &[String], home: &HomeGraph, domain: Option<&str>) -> ResolveReport {
     let fuzzy = fuzzy_tokens(tokens, home);
     let scored = collect_scored(tokens, home, domain, &fuzzy);
     let candidates = scored.iter().filter(|(_, entity)| !crate::parse::calendar::is_calendar_control(entity)).cloned().collect();
     let resolved = resolve_from_candidates(tokens, home, domain, candidates);
-    let report = rank(tokens, home, scored, resolved);
-    store(tokens, domain, report.clone());
-    report
+    rank(tokens, home, scored, resolved)
 }
 
 fn collect_scored(tokens: &[String], home: &HomeGraph, domain: Option<&str>, fuzzy: &[&str]) -> Vec<(f64, EntityRec)> {

@@ -109,6 +109,7 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
     let raw_tokens = fold_spoken_numbers(&tokenize_home(context.text, context.home));
     let split = expand_compounds(&strip_fillers_for_areas(&raw_tokens, &context.home.areas), context.home);
     let _speech = prefer_speech(context, &split.tokens);
+    let _seen = crate::parse::resolve::cache_scope();
     trace.tokens = split.tokens.iter().take(MAX_NORMALIZED_TOKENS).cloned().collect();
     trace.normalized = trace.tokens.join(" ");
     super::explain_trace::record_spans(&mut trace, &split.tokens, context.home);
@@ -418,15 +419,6 @@ fn apply_resolved_lock_pair(ranking: &mut super::ranking::RankingResult, context
     if ranking.competing && !paired_lock_command(tokens) {
         return;
     }
-    let locks = crate::parse::resolve::resolve(tokens, context.home, Some("lock"))
-        .entities
-        .into_iter()
-        .filter(|entity| entity.domain == "lock")
-        .map(|entity| entity.entity_id)
-        .collect::<Vec<_>>();
-    if locks.len() < 2 {
-        return;
-    }
     if ranking.selected.as_ref().is_some_and(|candidate| {
         candidate.plan.steps.iter().any(|step| matches!(step.intent.name.as_str(), "HassGetState" | "HassClimateGetTemperature"))
     }) {
@@ -442,6 +434,15 @@ fn apply_resolved_lock_pair(ranking: &mut super::ranking::RankingResult, context
     // Named locks ("haustuer und garagentor") may leave ranking empty; still install the pair.
     let install_pair = lock_only || clarifying_locks || (ranking.selected.is_none() && paired_lock_command(tokens));
     if !install_pair {
+        return;
+    }
+    let locks = crate::parse::resolve::resolve(tokens, context.home, Some("lock"))
+        .entities
+        .into_iter()
+        .filter(|entity| entity.domain == "lock")
+        .map(|entity| entity.entity_id)
+        .collect::<Vec<_>>();
+    if locks.len() < 2 {
         return;
     }
     let name = ranking

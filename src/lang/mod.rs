@@ -261,6 +261,15 @@ pub fn catalog() -> Arc<Catalog> {
     CURRENT.with(|c| c.borrow().clone()).unwrap_or_else(unbound_catalog)
 }
 
+/// [`catalog`] for the hottest leaf helpers: a look without counting up the `Arc`.
+/// `read` must not bind another catalog.
+pub(crate) fn with_catalog<T>(read: impl FnOnce(&Catalog) -> T) -> T {
+    CURRENT.with(|current| match current.borrow().as_deref() {
+        Some(catalog) => read(catalog),
+        None => read(&unbound_catalog()),
+    })
+}
+
 fn unbound_catalog() -> Arc<Catalog> {
     // Production: empty until Assist/Wyoming pins a locale (do not merge 67 packs).
     // Unit tests still call leaf helpers without bind(); they expect the bilingual
