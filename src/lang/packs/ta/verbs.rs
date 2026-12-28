@@ -23,7 +23,9 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("velukkuvellai", VerbKind::Color),
     ("visiri", VerbKind::FanNoun),
     ("அணை", VerbKind::Off),
+    ("அன்லாக்", VerbKind::Unlock),
     ("அமை", VerbKind::Set),
+    ("ஆஃப்", VerbKind::Off),
     ("ஆச்சு", VerbKind::ListComplete),
     ("ஆன்", VerbKind::On),
     ("ஆரஞ்சு", VerbKind::Color),
@@ -49,6 +51,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("பூட்டு", VerbKind::Lock),
     ("மஞ்சள்", VerbKind::Color),
     ("மூடு", VerbKind::Close),
+    ("லாக்", VerbKind::Lock),
     ("விசிறி", VerbKind::FanNoun),
     ("வெள்ளை", VerbKind::Color),
 ];

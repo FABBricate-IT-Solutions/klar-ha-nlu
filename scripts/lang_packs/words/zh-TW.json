@@ -115,7 +115,11 @@
     ]
   },
   "everyday": {
-    "add": ["加"]
+    "add": ["加"],
+    "unlock": ["解鎖", "開鎖"],
+    "lock_v": ["鎖上", "上鎖", "鎖定"],
+    "off": ["關掉"],
+    "close_also": ["關", "關閉"]
   },
   "speech": {
     "list_remove": "{item}已從清單中刪除。",

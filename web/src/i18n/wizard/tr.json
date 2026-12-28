@@ -36,7 +36,7 @@
   "missLead": "Assist sohbeti, cilalama ve eğitmen bu OpenAI uyumlu uç noktayı paylaşır. Home Assistant LLM entegrasyonu yok.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Çalıştır, netleştir veya reddet. Laboratuvar işlem hattını gösterir.",
-  "missSliceTitle": "Kaçırmada ev bağlamı",
+  "missSliceTitle": "Anlaşılmadığında ev bağlamı",
   "missSliceBody": "İsteğe bağlı. Önceden eşleşen adlar, odalar ve son tur. Embedding, belge dizini ve Assist araçları yok. Varsayılan olarak kapalı.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist sohbeti, cilalama ve eğitmen Settings’te yaşar, bir Home Assistant sohbet entegrasyonunda değil.",

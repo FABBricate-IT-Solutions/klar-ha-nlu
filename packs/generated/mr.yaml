@@ -49,6 +49,8 @@ verbs:
   - Open
 - - yadi
   - List
+- - अनलॉक
+  - Unlock
 - - उघड
   - Open
 - - उघडा
@@ -648,7 +650,8 @@ answers:
   - ho
   'no':
   - नाही
-  cancel: []
+  cancel:
+  - रद्द
 household:
   teach: []
   explain:

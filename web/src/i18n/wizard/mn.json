@@ -36,7 +36,7 @@
   "missLead": "Assist чат, засвар, дасгалжуулагч энэ OpenAI нийцтэй төгсгөлийг хуваалцана. Home Assistant LLM интеграци байхгүй.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Гүйцэтгэх, тодруулах эсвэл татгалзах. Туршилт хэсэгт pipeline харагдана.",
-  "missSliceTitle": "Алдагдахад гэрийн контекст",
+  "missSliceTitle": "Ойлгоогүй үед гэрийн контекст",
   "missSliceBody": "Заавал биш. Аль хэдийн таарсан нэр, өрөө, сүүлийн ээлж. Embedding, баримтын индекс, Assist хэрэгсэл ашиглахгүй. Анхдагчаар унтраалттай.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist чат, засвар, дасгалжуулагч Settings-д амьдарна, Home Assistant ярианы интеграцид биш.",

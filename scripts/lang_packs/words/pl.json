@@ -104,8 +104,10 @@
   "everyday": {
     "pause": ["wstrzymaj"],
     "add": ["dodaj"],
-    "on": ["zapal"],
-    "off": ["zgaś"]
+    "on": ["zapal", "włączyć"],
+    "off": ["zgaś", "wyłączyć"],
+    "lock_v": ["zablokuj", "zablokować"],
+    "unlock": ["odblokuj", "odblokować"]
   },
   "speech": {
     "list_remove": "Usunięto z listy: {item}.",

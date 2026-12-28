@@ -36,7 +36,7 @@
   "missLead": "Assist-Chat, Refine und Trainer nüzet de gliich OpenAI-kompatibel Endpunkt. Kei HA-LLM-Integration.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Ausführen, nachfragen, ablehnen. Labor zeigt die Pipeline.",
-  "missSliceTitle": "Hauskontext bei einem Miss",
+  "missSliceTitle": "Huuskontext, wenn nöd verstande",
   "missSliceBody": "Optional. Schon gematchte Namen, Räume, letzter Zug. Keine Embeddings, kein Dokumentindex, keine Assist-Tools. Standard aus.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-Chat, Refine und Trainer ligged i Settings, nöd i ere Home-Assistant-Conversation-Integration.",

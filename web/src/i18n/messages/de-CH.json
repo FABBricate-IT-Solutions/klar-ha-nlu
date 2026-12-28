@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Kei Intent",
   "loading": "Klar ladet...",
-  "nluRag": "Huuskontext bi eme Miss",
+  "nluRag": "Huuskontext, wenn nöd verstande",
   "nluRagHint": "Standard uus. Nume de scho gmatchti Uschnitt, nie Assist-Wärchzüüg.",
   "confirmRisky": "Riskanti Aktione bestätige",
   "confirmRiskyHint": "Aa: Schlösser, zueladendi Rolllade und grossi oder rüumwiti riskanti Befähl fröge zersch eimal. Us: si laufe sofort.",
@@ -533,6 +533,6 @@
   "houseDevices": "Grät",
   "houseMap": "Zuornig",
   "matchedRule": "Regle",
-  "ragMode": "Huuskontext bi eme Miss",
+  "ragMode": "Huuskontext, wenn nöd verstande",
   "sentences": "Sätz"
 }

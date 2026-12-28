@@ -36,7 +36,7 @@
   "missLead": "Assist-чат, доопрацювання й тренер ділять цей OpenAI-сумісний endpoint. Немає інтеграції LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Виконує, уточнює або відмовляє. «Лаб» показує pipeline.",
-  "missSliceTitle": "Контекст дому при miss",
+  "missSliceTitle": "Контекст дому, коли не зрозуміло",
   "missSliceBody": "Необов’язково. Уже розпізнані назви, кімнати й остання репліка. Без embeddings, індексу документів та інструментів Assist. Типово вимкнено.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-чат, доопрацювання й тренер живуть у Settings, не в інтеграції розмови Home Assistant.",

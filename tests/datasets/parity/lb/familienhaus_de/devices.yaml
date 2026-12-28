@@ -37,23 +37,23 @@ devices/fan_bedroom2_fan::fan_bedroom2_fan_set_fan_speed:
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_off:
 - maachaus ventilator schlofzëmmer2
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_on:
-- maach ventilator schlofzëmmer2
+- un ventilator schlofzëmmer2
 devices/fan_family_fan::fan_family_fan_set_fan_speed:
 - stell ventilator wunnsall 63
 devices/fan_family_fan::fan_family_fan_turn_off:
 - maachaus ventilator wunnsall
 devices/fan_family_fan::fan_family_fan_turn_on:
-- maach ventilator wunnsall
+- un ventilator wunnsall
 devices/fan_master_fan::fan_master_fan_set_fan_speed:
 - stell ventilator schlofzëmmermaster 28
 devices/fan_master_fan::fan_master_fan_turn_off:
 - maachaus ventilator schlofzëmmermaster
 devices/fan_master_fan::fan_master_fan_turn_on:
-- maach ventilator schlofzëmmermaster
+- un ventilator schlofzëmmermaster
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_off:
 - maachaus ventilator schlofzëmmermaster then maachaus eiland kichen
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_on:
-- maach ventilator schlofzëmmermaster then maach eiland kichen
+- un ventilator schlofzëmmermaster then un eiland kichen
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_brightness:
 - stell decken schlofzëmmer2 94
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
@@ -61,7 +61,7 @@ devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_off:
 - maachaus decken schlofzëmmer2
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_on:
-- maach decken schlofzëmmer2
+- un decken schlofzëmmer2
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_brightness:
 - stell decken schlofzëmmer3 36
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
@@ -69,7 +69,7 @@ devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_off:
 - maachaus decken schlofzëmmer3
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_on:
-- maach decken schlofzëmmer3
+- un decken schlofzëmmer3
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_brightness:
 - stell decken schlofzëmmer4 60
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
@@ -77,7 +77,7 @@ devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_off:
 - maachaus decken schlofzëmmer4
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_on:
-- maach decken schlofzëmmer4
+- un decken schlofzëmmer4
 devices/light_dining_pendant::light_dining_pendant_change_brightness:
 - stell luucht wunnsalless 21
 devices/light_dining_pendant::light_dining_pendant_change_color:
@@ -85,7 +85,7 @@ devices/light_dining_pendant::light_dining_pendant_change_color:
 devices/light_dining_pendant::light_dining_pendant_turn_off:
 - maachaus luucht wunnsalless
 devices/light_dining_pendant::light_dining_pendant_turn_on:
-- maach luucht wunnsalless
+- un luucht wunnsalless
 devices/light_entryway_light::light_entryway_light_change_brightness:
 - stell luucht entrada 88
 devices/light_entryway_light::light_entryway_light_change_color:
@@ -93,7 +93,7 @@ devices/light_entryway_light::light_entryway_light_change_color:
 devices/light_entryway_light::light_entryway_light_turn_off:
 - maachaus luucht entrada
 devices/light_entryway_light::light_entryway_light_turn_on:
-- maach luucht entrada
+- un luucht entrada
 devices/light_family_ceiling::light_family_ceiling_change_brightness:
 - stell decken wunnsall 98
 devices/light_family_ceiling::light_family_ceiling_change_color:
@@ -101,7 +101,7 @@ devices/light_family_ceiling::light_family_ceiling_change_color:
 devices/light_family_ceiling::light_family_ceiling_turn_off:
 - maachaus decken wunnsall
 devices/light_family_ceiling::light_family_ceiling_turn_on:
-- maach decken wunnsall
+- un decken wunnsall
 devices/light_garage_light::light_garage_light_change_brightness:
 - stell luucht garage 76
 devices/light_garage_light::light_garage_light_change_color:
@@ -109,7 +109,7 @@ devices/light_garage_light::light_garage_light_change_color:
 devices/light_garage_light::light_garage_light_turn_off:
 - maachaus luucht garage
 devices/light_garage_light::light_garage_light_turn_on:
-- maach luucht garage
+- un luucht garage
 devices/light_hallway_light::light_hallway_light_change_brightness:
 - stell luucht entradagang 11
 devices/light_hallway_light::light_hallway_light_change_color:
@@ -117,7 +117,7 @@ devices/light_hallway_light::light_hallway_light_change_color:
 devices/light_hallway_light::light_hallway_light_turn_off:
 - maachaus luucht entradagang
 devices/light_hallway_light::light_hallway_light_turn_on:
-- maach luucht entradagang
+- un luucht entradagang
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_brightness:
 - stell decken kichen 25
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
@@ -125,7 +125,7 @@ devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_off:
 - maachaus decken kichen
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_on:
-- maach decken kichen
+- un decken kichen
 devices/light_kitchen_island::light_kitchen_island_change_brightness:
 - stell eiland kichen 99
 devices/light_kitchen_island::light_kitchen_island_change_color:
@@ -133,7 +133,7 @@ devices/light_kitchen_island::light_kitchen_island_change_color:
 devices/light_kitchen_island::light_kitchen_island_turn_off:
 - maachaus eiland kichen
 devices/light_kitchen_island::light_kitchen_island_turn_on:
-- maach eiland kichen
+- un eiland kichen
 devices/light_laundry_light::light_laundry_light_change_brightness:
 - stell luucht waschraum 18
 devices/light_laundry_light::light_laundry_light_change_color:
@@ -141,7 +141,7 @@ devices/light_laundry_light::light_laundry_light_change_color:
 devices/light_laundry_light::light_laundry_light_turn_off:
 - maachaus luucht waschraum
 devices/light_laundry_light::light_laundry_light_turn_on:
-- maach luucht waschraum
+- un luucht waschraum
 devices/light_living_ceiling::light_living_ceiling_change_brightness:
 - stell decken wunnen 72
 devices/light_living_ceiling::light_living_ceiling_change_color:
@@ -149,7 +149,7 @@ devices/light_living_ceiling::light_living_ceiling_change_color:
 devices/light_living_ceiling::light_living_ceiling_turn_off:
 - maachaus decken wunnen
 devices/light_living_ceiling::light_living_ceiling_turn_on:
-- maach decken wunnen
+- un decken wunnen
 devices/light_living_lamp::light_living_lamp_change_brightness:
 - stell lamp wunnen 72
 devices/light_living_lamp::light_living_lamp_change_color:
@@ -157,7 +157,7 @@ devices/light_living_lamp::light_living_lamp_change_color:
 devices/light_living_lamp::light_living_lamp_turn_off:
 - maachaus lamp wunnen
 devices/light_living_lamp::light_living_lamp_turn_on:
-- maach lamp wunnen
+- un lamp wunnen
 devices/light_main_bath_light::light_main_bath_light_change_brightness:
 - stell luucht main bath 85
 devices/light_main_bath_light::light_main_bath_light_change_color:
@@ -165,7 +165,7 @@ devices/light_main_bath_light::light_main_bath_light_change_color:
 devices/light_main_bath_light::light_main_bath_light_turn_off:
 - maachaus luucht main bath
 devices/light_main_bath_light::light_main_bath_light_turn_on:
-- maach luucht main bath
+- un luucht main bath
 devices/light_master_bath_light::light_master_bath_light_change_brightness:
 - stell luucht bademaster 18
 devices/light_master_bath_light::light_master_bath_light_change_color:
@@ -173,7 +173,7 @@ devices/light_master_bath_light::light_master_bath_light_change_color:
 devices/light_master_bath_light::light_master_bath_light_turn_off:
 - maachaus luucht bademaster
 devices/light_master_bath_light::light_master_bath_light_turn_on:
-- maach luucht bademaster
+- un luucht bademaster
 devices/light_master_bedside_right::light_master_bedside_right_change_brightness:
 - stell nuettsdesch right schlofzëmmermaster 25
 devices/light_master_bedside_right::light_master_bedside_right_change_color:
@@ -181,7 +181,7 @@ devices/light_master_bedside_right::light_master_bedside_right_change_color:
 devices/light_master_bedside_right::light_master_bedside_right_turn_off:
 - maachaus nuettsdesch right schlofzëmmermaster
 devices/light_master_bedside_right::light_master_bedside_right_turn_on:
-- maach nuettsdesch right schlofzëmmermaster
+- un nuettsdesch right schlofzëmmermaster
 devices/light_master_ceiling::light_master_ceiling_change_brightness:
 - stell decken schlofzëmmermaster 77
 devices/light_master_ceiling::light_master_ceiling_change_color:
@@ -189,7 +189,7 @@ devices/light_master_ceiling::light_master_ceiling_change_color:
 devices/light_master_ceiling::light_master_ceiling_turn_off:
 - maachaus decken schlofzëmmermaster
 devices/light_master_ceiling::light_master_ceiling_turn_on:
-- maach decken schlofzëmmermaster
+- un decken schlofzëmmermaster
 devices/light_master_ensuite::light_master_ensuite_change_brightness:
 - stell ankleide schlofzëmmermaster 55
 devices/light_master_ensuite::light_master_ensuite_change_color:
@@ -197,7 +197,7 @@ devices/light_master_ensuite::light_master_ensuite_change_color:
 devices/light_master_ensuite::light_master_ensuite_turn_off:
 - maachaus ankleide schlofzëmmermaster
 devices/light_master_ensuite::light_master_ensuite_turn_on:
-- maach ankleide schlofzëmmermaster
+- un ankleide schlofzëmmermaster
 devices/light_powder_room_light::light_powder_room_light_change_brightness:
 - stell luucht toilette 22
 devices/light_powder_room_light::light_powder_room_light_change_color:
@@ -205,7 +205,7 @@ devices/light_powder_room_light::light_powder_room_light_change_color:
 devices/light_powder_room_light::light_powder_room_light_turn_off:
 - maachaus luucht toilette
 devices/light_powder_room_light::light_powder_room_light_turn_on:
-- maach luucht toilette
+- un luucht toilette
 devices/lock_front_door::lock_front_door_lock:
 - schlass schlass entrada
 devices/lock_front_door::lock_front_door_unlock:
@@ -215,39 +215,39 @@ devices/lock_garage_entry::lock_garage_entry_lock:
 devices/lock_garage_entry::lock_garage_entry_unlock:
 - opmaachen schlass garage
 devices/media_player_family_tv::media_player_family_tv_mute:
-- maach tv wunnsall
+- un tv wunnsall
 devices/media_player_family_tv::media_player_family_tv_pause:
 - pause tv wunnsall
 devices/media_player_family_tv::media_player_family_tv_turn_off:
 - maachaus tv wunnsall
 devices/media_player_family_tv::media_player_family_tv_turn_on:
-- maach tv wunnsall
+- un tv wunnsall
 devices/media_player_family_tv::media_player_family_tv_unmute:
-- maach tv wunnsall
+- un tv wunnsall
 devices/media_player_family_tv::media_player_family_tv_unpause:
-- maach tv wunnsall
+- un tv wunnsall
 devices/media_player_living_tv::media_player_living_tv_mute:
-- maach tv wunnen
+- un tv wunnen
 devices/media_player_living_tv::media_player_living_tv_pause:
 - pause tv wunnen
 devices/media_player_living_tv::media_player_living_tv_turn_off:
 - maachaus tv wunnen
 devices/media_player_living_tv::media_player_living_tv_turn_on:
-- maach tv wunnen
+- un tv wunnen
 devices/media_player_living_tv::media_player_living_tv_unmute:
-- maach tv wunnen
+- un tv wunnen
 devices/media_player_living_tv::media_player_living_tv_unpause:
-- maach tv wunnen
+- un tv wunnen
 devices/scenes::dinner_time:
-- stell luucht wunnsalless 90 then maach decken kichen then stell eiland kichen 80
+- stell luucht wunnsalless 90 then un decken kichen then stell eiland kichen 80
 devices/scenes::good_morning:
-- maach decken kichen then stell luucht wunnsalless 100 then opmaachen riddo wunnen
-  then opmaachen riddo schlofzëmmermaster
+- un decken kichen then stell luucht wunnsalless 100 then opmaachen riddo wunnen then
+  opmaachen riddo schlofzëmmermaster
 devices/scenes::kids_bedtime:
 - maachaus decken schlofzëmmer2 then maachaus decken schlofzëmmer3 then maachaus decken
   schlofzëmmer4 then stell luucht entradagang 15
 devices/scenes::movie_night:
-- maachaus decken wunnen then stell lamp wunnen 20 then maach tv wunnen then zoumaachen
+- maachaus decken wunnen then stell lamp wunnen 20 then un tv wunnen then zoumaachen
   riddo wunnen
 devices/scripts::good_night:
 - maachaus decken wunnen then maachaus lamp wunnen then maachaus luucht wunnsalless
@@ -261,12 +261,12 @@ devices/scripts::leaving_home:
 devices/switch_dishwasher::switch_dishwasher_turn_off:
 - maachaus spuelmaschinn
 devices/switch_dishwasher::switch_dishwasher_turn_on:
-- maach spuelmaschinn
+- un spuelmaschinn
 devices/switch_dryer::switch_dryer_turn_off:
 - maachaus dryer
 devices/switch_dryer::switch_dryer_turn_on:
-- maach dryer
+- un dryer
 devices/switch_washing_machine::switch_washing_machine_turn_off:
 - maachaus waschmaschinn
 devices/switch_washing_machine::switch_washing_machine_turn_on:
-- maach waschmaschinn
+- un waschmaschinn

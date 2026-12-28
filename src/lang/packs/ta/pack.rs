@@ -75,7 +75,7 @@ pub const PACK: LanguagePack = LanguagePack {
         singular_lamp_block: &["vilakku", "விளக்கு"],
     },
     cues: Cues {
-        power_words: &["anai", "eru", "அணை", "ஆன்", "எரியவிடு", "ஏற்று"],
+        power_words: &["anai", "eru", "அணை", "ஆஃப்", "ஆன்", "எரியவிடு", "ஏற்று"],
         command_hedges: &[],
         skip_light: &["dryer", "karuvi", "pattiram", "pc", "tv", "visiri", "washing", "டிவி", "விசிறி"],
         laundry_area: &["salavai"],
@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["thira", "திற"],
         close_words: &["moodu", "மூடு"],
         roll_close: &["மூடு"],
-        unlock_follow: &["அணை", "திற"],
+        unlock_follow: &["அன்", "திற"],
         cover_open_follow: &["திற"],
         garage_lock_block: &["poottu", "பூட்டு"],
         on_words: &["eru", "ஏற்று"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["அணை", "ஏற்று"],
         replay_off: &["அணை"],
         sensor_words: &["sensor"],
-        lock_verbs: &["poottu", "பூட்டு"],
+        lock_verbs: &["poottu", "அன்லாக்", "பூட்டு", "லாக்"],
         entry_words: &["nuzhaivu"],
         oven: &["oven"],
         laundry_timer: &["salavai"],
@@ -282,7 +282,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "இன்று {weekday}, {date}.",
         no_weather: "வானிலைத் தகவல் எதுவும் கிடைக்கவில்லை.",
     },
-    answers: Answers { yes: &["aam", "ஆம்"], no: &["இல்லை"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["aam", "ஆம்"], no: &["இல்லை"], cancel: &["நிறுத்தவும்", "ரத்து"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

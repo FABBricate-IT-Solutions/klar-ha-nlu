@@ -355,7 +355,7 @@
     "explain": ["quas tu entendu", "quest ce que tu as entendu", "quas tu compris", "pourquoi tu tes arrete", "qu as tu entendu", "pourquoi as tu arrete"],
     "greet": ["bonjour", "salut", "coucou", "bonsoir"],
     "teach": ["appelle ca ", "appelle ceci ", "nomme ca "],
-    "undo": ["annule ca", "annule", "reviens en arriere", "defais ca", "annule la derniere action", "annule ce que tu as fait"],
+    "undo": ["annule ca", "defais ca", "annule la derniere action", "annule ce que tu as fait"],
     "clock_skip": ["minuteur", "minuterie", "reveil", "alarme"],
     "date": ["quelle date", "c est quelle date"],
     "today": ["on est quel jour"],

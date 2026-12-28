@@ -36,7 +36,7 @@
   "missLead": "Assist pokalbis, tobulinimas ir treneris dalijasi šiuo OpenAI suderinamu galutiniu tašku. Nėra Home Assistant LLM integracijos.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Įvykdyti, patikslinti arba atmesti. Laboratorija rodo konvejerį.",
-  "missSliceTitle": "Namo kontekstas praleidus",
+  "missSliceTitle": "Namo kontekstas nesupratus",
   "missSliceBody": "Neprivaloma. Jau atpažinti pavadinimai, kambariai, paskutinis ėjimas. Be embeddings, be dokumentų indekso, be Assist įrankių. Pagal numatymą išjungta.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist pokalbis, tobulinimas ir treneris gyvena Settings, ne Home Assistant pokalbių integracijoje.",

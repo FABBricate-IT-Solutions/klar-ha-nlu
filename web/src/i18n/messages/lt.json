@@ -152,7 +152,7 @@
   "score": "Balas",
   "noIntent": "Nėra ketinimo",
   "loading": "Įkeliamas Klar...",
-  "nluRag": "Namo kontekstas praleidus",
+  "nluRag": "Namo kontekstas nesupratus",
   "nluRagHint": "Pagal numatymą išjungta. Tik atpažinta dalis, niekada Assist įrankiai.",
   "confirmRisky": "Patvirtinti rizikingus veiksmus",
   "confirmRiskyHint": "Įjungta: spynos, užuolaidų uždarymas ir didelės ar viso kambario rizikingos komandos pirma klausia. Išjungta: jos vykdomos iškart.",
@@ -533,6 +533,6 @@
   "houseDevices": "Įrenginiai",
   "houseMap": "Susiejimas",
   "matchedRule": "Taisyklė",
-  "ragMode": "Namo kontekstas praleidus",
+  "ragMode": "Namo kontekstas nesupratus",
   "sentences": "Frazės"
 }

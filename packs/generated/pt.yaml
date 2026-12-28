@@ -11,7 +11,11 @@ script: Latn
 verbs:
 - - abre
   - Open
+- - acenda
+  - 'On'
 - - acende
+  - 'On'
+- - acender
   - 'On'
 - - active
   - 'On'
@@ -23,6 +27,10 @@ verbs:
   - Color
 - - apaga
   - 'Off'
+- - apagar
+  - 'Off'
+- - apague
+  - 'Off'
 - - aspirador
   - VacuumNoun
 - - ativa
@@ -31,6 +39,8 @@ verbs:
   - Color
 - - base
   - Dock
+- - bloqueia
+  - Lock
 - - branca
   - Color
 - - branco
@@ -41,8 +51,20 @@ verbs:
   - Scene
 - - como
   - Query
+- - desbloqueia
+  - Unlock
 - - desliga
   - 'Off'
+- - desligar
+  - 'Off'
+- - desligue
+  - 'Off'
+- - destranca
+  - Unlock
+- - destrancar
+  - Unlock
+- - destranque
+  - Unlock
 - - diminui
   - Lower
 - - escurecer
@@ -58,6 +80,10 @@ verbs:
 - - laranja
   - Color
 - - liga
+  - 'On'
+- - ligar
+  - 'On'
+- - ligue
   - 'On'
 - - lista
   - List
@@ -90,6 +116,10 @@ verbs:
 - - toca
   - Play
 - - tranca
+  - Lock
+- - trancar
+  - Lock
+- - tranque
   - Lock
 - - ventoinha
   - FanNoun
@@ -800,7 +830,12 @@ answers:
   - ok
   'no':
   - nao
-  cancel: []
+  cancel:
+  - cancela
+  - cancelar
+  - cancele
+  - parar
+  - elimina
 household:
   teach:
   - 'chama a isto '

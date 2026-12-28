@@ -92,7 +92,10 @@
   },
   "everyday": {
     "pause": ["pausa"],
-    "add": ["lägg"]
+    "add": ["lägg"],
+    "switch_verbs": ["slå"],
+    "off_particles": ["av"],
+    "unlock_particles": ["upp"]
   },
   "speech": {
     "list_remove": "{item} är borttaget från listan.",

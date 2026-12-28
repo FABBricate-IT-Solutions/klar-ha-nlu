@@ -5,7 +5,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht wunnen
+  - un luucht wunnen
 - name: lights_living_off
   conditions:
   - type: action
@@ -21,7 +21,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht kichen
+  - un luucht kichen
 - name: lights_kitchen_off
   conditions:
   - type: action
@@ -37,7 +37,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht garage
+  - un luucht garage
 - name: lights_garage_off
   conditions:
   - type: action
@@ -53,7 +53,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht office
+  - un luucht office
 - name: lights_office_off
   conditions:
   - type: action
@@ -69,7 +69,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht garden
+  - un luucht garden
 - name: lights_garden_off
   conditions:
   - type: action
@@ -85,7 +85,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht schlofzëmmermaster
+  - un luucht schlofzëmmermaster
 - name: lights_master_bedroom_off
   conditions:
   - type: action
@@ -101,7 +101,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht hallway
+  - un luucht hallway
 - name: lights_hallway_off
   conditions:
   - type: action
@@ -117,7 +117,7 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht basement
+  - un luucht basement
 - name: lights_basement_off
   conditions:
   - type: action
@@ -132,7 +132,7 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - maach decken wunnen
+  - un decken wunnen
 - name: light.living_ceiling_off
   conditions:
   - type: action
@@ -154,7 +154,7 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - maach lamp wunnen
+  - un lamp wunnen
 - name: light.living_lamp_off
   conditions:
   - type: action
@@ -168,7 +168,7 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - maach decken kichen
+  - un decken kichen
 - name: light.kitchen_ceiling_off
   conditions:
   - type: action
@@ -182,7 +182,7 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - maach eiland kichen
+  - un eiland kichen
 - name: light.kitchen_island_off
   conditions:
   - type: action
@@ -196,7 +196,7 @@
     entity_id: light.master_ceiling
     state: 'on'
   sentences:
-  - maach decken schlofzëmmermaster
+  - un decken schlofzëmmermaster
 - name: light.master_ceiling_off
   conditions:
   - type: action
@@ -210,7 +210,7 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - maach nuettsdesch schlofzëmmermaster
+  - un nuettsdesch schlofzëmmermaster
 - name: light.master_bedside_left_off
   conditions:
   - type: action
@@ -224,7 +224,7 @@
     entity_id: light.office_ceiling
     state: 'on'
   sentences:
-  - maach decken office
+  - un decken office
 - name: light.office_ceiling_off
   conditions:
   - type: action
@@ -238,7 +238,7 @@
     entity_id: light.garden
     state: 'on'
   sentences:
-  - maach luucht garden
+  - un luucht garden
 - name: light.garden_off
   conditions:
   - type: action

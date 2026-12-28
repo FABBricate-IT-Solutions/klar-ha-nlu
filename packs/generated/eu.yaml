@@ -23,8 +23,12 @@ verbs:
   - Color
 - - black
   - Color
+- - blokeatu
+  - Lock
 - - blue
   - Color
+- - desblokeatu
+  - Unlock
 - - ehuneko
   - Percent
 - - erreproduzitu
@@ -40,6 +44,8 @@ verbs:
 - - gehitu
   - Add
 - - giltzapetu
+  - Lock
+- - giltzatu
   - Lock
 - - gorri
   - Color
@@ -627,7 +633,11 @@ answers:
   - bai
   'no':
   - ez
-  cancel: []
+  cancel:
+  - ezeztatu
+  - utzi
+  - gelditu
+  - ezabatu
 household:
   teach:
   - 'deitu honi '

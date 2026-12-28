@@ -47,6 +47,8 @@ verbs:
   - Pause
 - - zenme
   - Query
+- - 上锁
+  - Lock
 - - 中等
   - Dim
 - - 什么
@@ -79,6 +81,8 @@ verbs:
   - 'On'
 - - 开启
   - Open
+- - 开锁
+  - Unlock
 - - 怎么
   - Query
 - - 打开
@@ -111,6 +115,8 @@ verbs:
   - Color
 - - 蓝
   - Color
+- - 解锁
+  - Unlock
 - - 计时器
   - Timer
 - - 设置
@@ -118,6 +124,10 @@ verbs:
 - - 调暗
   - Dim
 - - 锁
+  - Lock
+- - 锁上
+  - Lock
+- - 锁定
   - Lock
 - - 风扇
   - FanNoun
@@ -677,7 +687,10 @@ answers:
   - 行
   'no':
   - 否
-  cancel: []
+  cancel:
+  - 取消
+  - 停止
+  - 删除
 household:
   teach:
   - '把这个叫做 '

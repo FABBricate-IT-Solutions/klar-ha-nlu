@@ -67,6 +67,8 @@ verbs:
   - 'On'
 - - play
   - Play
+- - pois
+  - 'Off'
 - - prosenttia
   - Percent
 - - punainen
@@ -118,12 +120,14 @@ talk:
   - sytytä
   - sytyta
   - sammuta
+  - pois
   - avaa
   - sulje
   conjunctions:
   - ja
   - then
-  particles: []
+  particles:
+  - pois
   affirm:
   - kyllä
   - kylla
@@ -640,7 +644,13 @@ answers:
   - ok
   'no':
   - ei
-  cancel: []
+  cancel:
+  - peruuta
+  - peru
+  - keskeytä
+  - pysäytä
+  - lopeta
+  - poista
 household:
   teach:
   - 'anna talle nimeksi '

@@ -5,8 +5,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht entrada
-  - luucht entrada maach
+  - un luucht entrada
+  - luucht entrada un
 - name: lights_entryway_off
   conditions:
   - type: action
@@ -23,8 +23,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht wunnen
-  - luucht wunnen maach
+  - un luucht wunnen
+  - luucht wunnen un
 - name: lights_living_off
   conditions:
   - type: action
@@ -41,8 +41,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht wunnsalless
-  - luucht wunnsalless maach
+  - un luucht wunnsalless
+  - luucht wunnsalless un
 - name: lights_dining_off
   conditions:
   - type: action
@@ -59,8 +59,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht kichen
-  - luucht kichen maach
+  - un luucht kichen
+  - luucht kichen un
 - name: lights_kitchen_off
   conditions:
   - type: action
@@ -77,8 +77,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht wunnsall
-  - luucht wunnsall maach
+  - un luucht wunnsall
+  - luucht wunnsall un
 - name: lights_family_room_off
   conditions:
   - type: action
@@ -95,8 +95,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht waschraum
-  - luucht waschraum maach
+  - un luucht waschraum
+  - luucht waschraum un
 - name: lights_laundry_off
   conditions:
   - type: action
@@ -113,8 +113,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht toilette
-  - luucht toilette maach
+  - un luucht toilette
+  - luucht toilette un
 - name: lights_powder_room_off
   conditions:
   - type: action
@@ -131,8 +131,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht garage
-  - luucht garage maach
+  - un luucht garage
+  - luucht garage un
 - name: lights_garage_off
   conditions:
   - type: action
@@ -149,8 +149,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht office
-  - luucht office maach
+  - un luucht office
+  - luucht office un
 - name: lights_office_off
   conditions:
   - type: action
@@ -167,8 +167,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht garden
-  - luucht garden maach
+  - un luucht garden
+  - luucht garden un
 - name: lights_garden_off
   conditions:
   - type: action
@@ -185,8 +185,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht schlofzëmmermaster
-  - luucht schlofzëmmermaster maach
+  - un luucht schlofzëmmermaster
+  - luucht schlofzëmmermaster un
 - name: lights_master_bedroom_off
   conditions:
   - type: action
@@ -203,8 +203,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht schlofzëmmer2
-  - luucht schlofzëmmer2 maach
+  - un luucht schlofzëmmer2
+  - luucht schlofzëmmer2 un
 - name: lights_bedroom_2_off
   conditions:
   - type: action
@@ -221,8 +221,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht schlofzëmmer3
-  - luucht schlofzëmmer3 maach
+  - un luucht schlofzëmmer3
+  - luucht schlofzëmmer3 un
 - name: lights_bedroom_3_off
   conditions:
   - type: action
@@ -239,8 +239,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht schlofzëmmer4
-  - luucht schlofzëmmer4 maach
+  - un luucht schlofzëmmer4
+  - luucht schlofzëmmer4 un
 - name: lights_bedroom_4_off
   conditions:
   - type: action
@@ -257,8 +257,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht bademaster
-  - luucht bademaster maach
+  - un luucht bademaster
+  - luucht bademaster un
 - name: lights_master_bath_off
   conditions:
   - type: action
@@ -275,8 +275,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht main bath
-  - luucht main bath maach
+  - un luucht main bath
+  - luucht main bath un
 - name: lights_main_bath_off
   conditions:
   - type: action
@@ -293,8 +293,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht hallway
-  - luucht hallway maach
+  - un luucht hallway
+  - luucht hallway un
 - name: lights_hallway_off
   conditions:
   - type: action
@@ -311,8 +311,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht basement
-  - luucht basement maach
+  - un luucht basement
+  - luucht basement un
 - name: lights_basement_off
   conditions:
   - type: action
@@ -328,8 +328,8 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - maach decken wunnen
-  - decken wunnen maach
+  - un decken wunnen
+  - decken wunnen un
 - name: light.living_ceiling_off
   conditions:
   - type: action
@@ -398,8 +398,8 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - maach lamp wunnen
-  - lamp wunnen maach
+  - un lamp wunnen
+  - lamp wunnen un
 - name: light.living_lamp_off
   conditions:
   - type: action
@@ -468,8 +468,8 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - maach decken kichen
-  - decken kichen maach
+  - un decken kichen
+  - decken kichen un
 - name: light.kitchen_ceiling_off
   conditions:
   - type: action
@@ -538,8 +538,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - maach eiland kichen
-  - eiland kichen maach
+  - un eiland kichen
+  - eiland kichen un
 - name: light.kitchen_island_off
   conditions:
   - type: action
@@ -608,8 +608,8 @@
     entity_id: light.master_ceiling
     state: 'on'
   sentences:
-  - maach decken schlofzëmmermaster
-  - decken schlofzëmmermaster maach
+  - un decken schlofzëmmermaster
+  - decken schlofzëmmermaster un
 - name: light.master_ceiling_off
   conditions:
   - type: action
@@ -678,8 +678,8 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - maach nuettsdesch schlofzëmmermaster
-  - nuettsdesch schlofzëmmermaster maach
+  - un nuettsdesch schlofzëmmermaster
+  - nuettsdesch schlofzëmmermaster un
 - name: light.master_bedside_left_off
   conditions:
   - type: action
@@ -748,8 +748,8 @@
     entity_id: light.office_ceiling
     state: 'on'
   sentences:
-  - maach decken office
-  - decken office maach
+  - un decken office
+  - decken office un
 - name: light.office_ceiling_off
   conditions:
   - type: action
@@ -818,8 +818,8 @@
     entity_id: light.garden
     state: 'on'
   sentences:
-  - maach luucht garden
-  - luucht garden maach
+  - un luucht garden
+  - luucht garden un
 - name: light.garden_off
   conditions:
   - type: action
@@ -888,8 +888,8 @@
     entity_id: light.basement
     state: 'on'
   sentences:
-  - maach luucht basement
-  - luucht basement maach
+  - un luucht basement
+  - luucht basement un
 - name: light.basement_off
   conditions:
   - type: action
@@ -958,8 +958,8 @@
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - maach luucht hallway
-  - luucht hallway maach
+  - un luucht hallway
+  - luucht hallway un
 - name: light.hallway_light_off
   conditions:
   - type: action
@@ -1028,8 +1028,8 @@
     entity_id: light.family_ceiling
     state: 'on'
   sentences:
-  - maach decken wunnsall
-  - decken wunnsall maach
+  - un decken wunnsall
+  - decken wunnsall un
 - name: light.family_ceiling_off
   conditions:
   - type: action
@@ -1098,8 +1098,8 @@
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - maach luucht wunnsalless
-  - luucht wunnsalless maach
+  - un luucht wunnsalless
+  - luucht wunnsalless un
 - name: light.dining_pendant_off
   conditions:
   - type: action
@@ -1168,8 +1168,8 @@
     entity_id: light.garage_light
     state: 'on'
   sentences:
-  - maach luucht garage
-  - luucht garage maach
+  - un luucht garage
+  - luucht garage un
 - name: light.garage_light_off
   conditions:
   - type: action
@@ -1238,8 +1238,8 @@
     entity_id: light.bedroom2_ceiling
     state: 'on'
   sentences:
-  - maach decken schlofzëmmer2
-  - decken schlofzëmmer2 maach
+  - un decken schlofzëmmer2
+  - decken schlofzëmmer2 un
 - name: light.bedroom2_ceiling_off
   conditions:
   - type: action
@@ -1308,8 +1308,8 @@
     entity_id: light.bedroom3_ceiling
     state: 'on'
   sentences:
-  - maach decken schlofzëmmer3
-  - decken schlofzëmmer3 maach
+  - un decken schlofzëmmer3
+  - decken schlofzëmmer3 un
 - name: light.bedroom3_ceiling_off
   conditions:
   - type: action
@@ -1378,8 +1378,8 @@
     entity_id: light.bedroom4_ceiling
     state: 'on'
   sentences:
-  - maach decken schlofzëmmer4
-  - decken schlofzëmmer4 maach
+  - un decken schlofzëmmer4
+  - decken schlofzëmmer4 un
 - name: light.bedroom4_ceiling_off
   conditions:
   - type: action
@@ -1448,8 +1448,8 @@
     entity_id: light.entryway_light
     state: 'on'
   sentences:
-  - maach luucht entrada
-  - luucht entrada maach
+  - un luucht entrada
+  - luucht entrada un
 - name: light.entryway_light_off
   conditions:
   - type: action
@@ -1518,8 +1518,8 @@
     entity_id: light.laundry_light
     state: 'on'
   sentences:
-  - maach luucht waschraum
-  - luucht waschraum maach
+  - un luucht waschraum
+  - luucht waschraum un
 - name: light.laundry_light_off
   conditions:
   - type: action
@@ -1588,8 +1588,8 @@
     entity_id: light.main_bath_light
     state: 'on'
   sentences:
-  - maach luucht main bath
-  - luucht main bath maach
+  - un luucht main bath
+  - luucht main bath un
 - name: light.main_bath_light_off
   conditions:
   - type: action
@@ -1658,8 +1658,8 @@
     entity_id: light.powder_room_light
     state: 'on'
   sentences:
-  - maach luucht toilette
-  - luucht toilette maach
+  - un luucht toilette
+  - luucht toilette un
 - name: light.powder_room_light_off
   conditions:
   - type: action
@@ -1728,8 +1728,8 @@
     entity_id: light.master_ensuite
     state: 'on'
   sentences:
-  - maach ensuite schlofzëmmermaster
-  - ensuite schlofzëmmermaster maach
+  - un ensuite schlofzëmmermaster
+  - ensuite schlofzëmmermaster un
 - name: light.master_ensuite_off
   conditions:
   - type: action
@@ -1798,8 +1798,8 @@
     entity_id: light.master_bedside_right
     state: 'on'
   sentences:
-  - maach nuettsdesch schlofzëmmermaster
-  - nuettsdesch schlofzëmmermaster maach
+  - un nuettsdesch schlofzëmmermaster
+  - nuettsdesch schlofzëmmermaster un
 - name: light.master_bedside_right_off
   conditions:
   - type: action
@@ -1868,8 +1868,8 @@
     entity_id: light.master_bath_light
     state: 'on'
   sentences:
-  - maach luucht bademaster
-  - luucht bademaster maach
+  - un luucht bademaster
+  - luucht bademaster un
 - name: light.master_bath_light_off
   conditions:
   - type: action
@@ -3480,8 +3480,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht ierd
-  - luucht ierd maach
+  - un all luucht ierd
+  - luucht ierd un
 - name: floor_ground_off
   conditions:
   - type: action
@@ -3496,8 +3496,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht iwwer
-  - luucht iwwer maach
+  - un all luucht iwwer
+  - luucht iwwer un
 - name: floor_upper_off
   conditions:
   - type: action
@@ -3512,8 +3512,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht basement
-  - luucht basement maach
+  - un all luucht basement
+  - luucht basement un
 - name: floor_basement_off
   conditions:
   - type: action
@@ -4578,29 +4578,29 @@
     entity_id: light.basement
     state: 'on'
   sentences:
-  - maach luucht basement
-  - luucht basement maach
+  - un luucht basement
+  - luucht basement un
 - name: light.hallway_light_on_extra
   conditions:
   - type: action
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - maach luucht hallway
-  - luucht hallway maach
+  - un luucht hallway
+  - luucht hallway un
 - name: light.family_ceiling_on_extra
   conditions:
   - type: action
     entity_id: light.family_ceiling
     state: 'on'
   sentences:
-  - maach decken wunnsall
-  - decken wunnsall maach
+  - un decken wunnsall
+  - decken wunnsall un
 - name: light.dining_pendant_on_extra
   conditions:
   - type: action
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - maach luucht wunnsalless
-  - luucht wunnsalless maach
+  - un luucht wunnsalless
+  - luucht wunnsalless un

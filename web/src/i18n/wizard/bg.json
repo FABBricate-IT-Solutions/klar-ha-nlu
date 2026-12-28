@@ -36,7 +36,7 @@
   "missLead": "Assist чат, доизглаждане и треньорът споделят тази OpenAI-съвместима крайна точка. Няма Home Assistant LLM интеграция.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Изпълнява, пита за уточнение или отказва. „Лаб“ показва целия pipeline.",
-  "missSliceTitle": "Контекст на къщата при miss",
+  "missSliceTitle": "Контекст на къщата при неразбрана команда",
   "missSliceBody": "По избор. Вече съвпаднали имена, стаи и последната реплика. Без embeddings, без индекс на документи, без инструменти на Assist. Изключено по подразбиране.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist чат, доизглаждане и треньорът живеят в Settings, не в Home Assistant разговорна интеграция.",

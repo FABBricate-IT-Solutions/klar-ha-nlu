@@ -83,6 +83,8 @@ verbs:
   - Set
 - - scen
   - Scene
+- - sla
+  - Switch
 - - slack
   - 'Off'
 - - slaeck
@@ -131,6 +133,7 @@ talk:
   - och
   - then
   particles:
+  - av
   - tänd
   - tand
   affirm:
@@ -790,7 +793,11 @@ answers:
   - ok
   'no':
   - nej
-  cancel: []
+  cancel:
+  - avbryt
+  - stoppa
+  - stopp
+  - radera
 household:
   teach:
   - 'kalla det har '

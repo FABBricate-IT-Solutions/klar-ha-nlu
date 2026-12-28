@@ -49,6 +49,8 @@ verbs:
   - Timer
 - - zyadagehra
   - Dim
+- - अनलॉक
+  - Unlock
 - - काला
   - Color
 - - क्या
@@ -646,7 +648,10 @@ answers:
   - haan
   'no':
   - नहीं
-  cancel: []
+  cancel:
+  - रद्द
+  - रोकें
+  - हटाओ
 household:
   teach: []
   explain:

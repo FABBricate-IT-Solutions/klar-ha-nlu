@@ -152,7 +152,7 @@
   "score": "Punteggio",
   "noIntent": "Nessun intento",
   "loading": "Caricamento di Klar...",
-  "nluRag": "Contesto casa in caso di miss",
+  "nluRag": "Contesto casa se non compreso",
   "nluRagHint": "Disattivato per impostazione predefinita. Solo il frammento corrispondente, mai gli strumenti Assist.",
   "confirmRisky": "Conferma le azioni rischiose",
   "confirmRiskyHint": "Attivo: serrature, chiusura di tapparelle e comandi rischiosi ampi o per tutta la stanza chiedono prima conferma. Spento: partono subito.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispositivi",
   "houseMap": "Associazione",
   "matchedRule": "Regola",
-  "ragMode": "Contesto casa in caso di miss",
+  "ragMode": "Contesto casa se non compreso",
   "sentences": "Frasi"
 }

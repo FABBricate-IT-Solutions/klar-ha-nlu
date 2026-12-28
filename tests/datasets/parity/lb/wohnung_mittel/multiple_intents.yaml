@@ -1,18 +1,17 @@
 multiple_intents/multi::alle_ausser_schlaf_und_kueche:
 - maachaus all luucht ausser schlofzëmmer ausser kichen
 multiple_intents/multi::licht_und_heizung:
-- maach all luucht wunnen then stell heizung wunnen 23
+- un all luucht wunnen then stell heizung wunnen 23
 multiple_intents/multi::wohn_und_ess_aus:
 - maachaus all luucht wunnen then maachaus all luucht wunnsalless
 multiple_intents/multi::wohn_und_ess_rot:
 - stell all luucht wunnen red then stell all luucht wunnsalless red
 multiple_intents/multi::wz_und_kuche_licht:
-- maach all luucht wunnen then maach all luucht kichen
+- un all luucht wunnen then un all luucht kichen
 multiple_intents/multi::zwei_raeume_und_heizung:
-- maach all luucht wunnen then maach all luucht kichen then stell heizung wunnen 23
+- un all luucht wunnen then un all luucht kichen then stell heizung wunnen 23
 multiple_intents/spoken::drei_raeume_an:
-- maach all luucht wunnen then maach all luucht wunnsalless then maach all luucht
-  kichen
+- un all luucht wunnen then un all luucht wunnsalless then un all luucht kichen
 multiple_intents/spoken::drei_raeume_aus:
 - maachaus all luucht wunnen then maachaus all luucht wunnsalless then maachaus all
   luucht kichen
@@ -21,7 +20,7 @@ multiple_intents/spoken::ess_und_wohn_aus:
 multiple_intents/spoken::kugel_und_decke_aus:
 - kugel an decken schlofzëmmer maachaus
 multiple_intents/spoken_more::kuche_und_ess_an:
-- maach all luucht kichen then maach all luucht wunnsalless
+- un all luucht kichen then un all luucht wunnsalless
 multiple_intents/spoken_more::wz_ess_arbeit_aus:
 - maachaus all luucht wunnen then maachaus all luucht wunnsalless then maachaus all
   luucht office

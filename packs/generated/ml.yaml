@@ -53,6 +53,8 @@ verbs:
   - Close
 - - അണയ്ക്ക്
   - 'Off'
+- - അൺലോക്ക്
+  - Unlock
 - - ആയി
   - ListComplete
 - - ഇടൂ
@@ -105,6 +107,8 @@ verbs:
   - Color
 - - രംഗം
   - Scene
+- - ലോക്ക്
+  - Lock
 - - വാരൽ
   - VacuumNoun
 - - വെള്ള
@@ -651,7 +655,10 @@ answers:
   - athe
   'no':
   - ഇല്ല
-  cancel: []
+  cancel:
+  - റദ്ദാക്കുക
+  - റദ്ദാക്കൂ
+  - നിർത്തുക
 household:
   teach: []
   explain:

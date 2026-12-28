@@ -50,6 +50,14 @@ fn teach_writes_alias_on_last_entity() {
 }
 
 #[test]
+fn a_taught_name_keeps_its_spelling() {
+    let name = |words: &[&str]| join_name(&words.iter().map(|word| word.to_string()).collect::<Vec<_>>());
+    assert_eq!(name(&["客", "厅", "灯"]), "客厅灯");
+    assert_eq!(name(&["lese", "lampe"]), "lese lampe");
+    assert_eq!(name(&["거실", "조명"]), "거실 조명");
+}
+
+#[test]
 fn explain_uses_last_heard() {
     let home = default_home();
     let mut session = Session::new();

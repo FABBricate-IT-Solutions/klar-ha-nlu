@@ -36,7 +36,7 @@
   "missLead": "Chat Assist, tinh chỉnh và trainer dùng chung endpoint tương thích OpenAI này. Không có tích hợp LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Thực hiện, hỏi lại hoặc từ chối. Thí nghiệm hiển thị pipeline.",
-  "missSliceTitle": "Ngữ cảnh nhà khi trượt",
+  "missSliceTitle": "Ngữ cảnh nhà khi không hiểu",
   "missSliceBody": "Tùy chọn. Gồm tên và phòng đã khớp, cùng lượt gần nhất. Không embedding, không chỉ mục tài liệu, không công cụ Assist. Mặc định tắt.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Chat Assist, tinh chỉnh và trainer sống trong Settings, không trong tích hợp hội thoại Home Assistant.",

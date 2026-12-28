@@ -36,7 +36,7 @@
   "missLead": "Assist-chatt, förfining och tränaren delar denna OpenAI-kompatibla endpoint. Ingen Home Assistant-LLM-integration.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Utför, fråga eller avvisa. Lab visar pipelinen.",
-  "missSliceTitle": "Huskontext vid miss",
+  "missSliceTitle": "Huskontext när något inte förstås",
   "missSliceBody": "Valfritt. Redan matchade namn, rum, senaste turen. Inga embeddings, inget dokumentindex, inga Assist-verktyg. Av som standard.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-chatt, förfining och tränaren bor i Settings, inte i en Home Assistant-samtalsintegration.",

@@ -36,7 +36,7 @@
   "missLead": "Chat Assist, refine și trainer împart acest endpoint compatibil OpenAI. Fără integrare LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Execută, cere o clarificare sau respinge. Laborator arată pipeline-ul.",
-  "missSliceTitle": "Contextul casei la un miss",
+  "missSliceTitle": "Contextul casei când nu se înțelege",
   "missSliceBody": "Opțional. Nume și camere deja recunoscute, ultima tură. Fără embeddings, index de documente sau unelte Assist. Dezactivat implicit.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Chat Assist, refine și trainer stau în Settings, nu într-o integrare de conversație Home Assistant.",

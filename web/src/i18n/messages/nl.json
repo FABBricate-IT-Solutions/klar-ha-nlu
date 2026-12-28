@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Geen intentie",
   "loading": "Klar wordt geladen...",
-  "nluRag": "Huisontext bij een miss",
+  "nluRag": "Huiscontext als het niet is begrepen",
   "nluRagHint": "Standaard uit. Alleen het herkende stuk, nooit Assist-hulpmiddelen.",
   "confirmRisky": "Riskante acties bevestigen",
   "confirmRiskyHint": "Aan: sloten, sluitende rolluiken en grote of ruimtebrede riskante commando’s vragen eerst een keer. Uit: ze worden meteen uitgevoerd.",
@@ -533,6 +533,6 @@
   "houseDevices": "Apparaten",
   "houseMap": "Toewijzing",
   "matchedRule": "Regel",
-  "ragMode": "Huisontext bij een miss",
+  "ragMode": "Huiscontext als het niet is begrepen",
   "sentences": "Zinnen"
 }

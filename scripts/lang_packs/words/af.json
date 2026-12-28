@@ -3,7 +3,7 @@
   "lexicon": {
     "native": "Afrikaans",
     "variants": ["af", "af-ZA"],
-    "on": ["skakel"],
+    "on": ["aan"],
     "off": ["doof"],
     "open": ["oop"],
     "close": ["toe"],
@@ -85,7 +85,8 @@
     "pause": ["onderbreek", "pouseer"],
     "add": ["voeg"],
     "lock_v": ["sluit"],
-    "on": ["sit"]
+    "switch_verbs": ["skakel", "sit"],
+    "unlock": ["ontsluit"]
   },
   "speech": {
     "list_remove": "{item} is van die lys af.",

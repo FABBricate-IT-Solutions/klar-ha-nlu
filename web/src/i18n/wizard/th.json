@@ -36,7 +36,7 @@
   "missLead": "แชท Assist การขัดเกลา และเทรนเนอร์ใช้เอนด์พอยต์ที่เข้ากันกับ OpenAI นี้ ไม่มีการรวม LLM ของ Home Assistant",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "ทำตามคำสั่ง ถามให้ชัด หรือปฏิเสธ หน้าทดลองจะแสดงไปป์ไลน์",
-  "missSliceTitle": "บริบทบ้านเมื่อพลาด",
+  "missSliceTitle": "บริบทบ้านเมื่อไม่เข้าใจ",
   "missSliceBody": "ไม่บังคับ ใช้ชื่อและห้องที่จับคู่ได้แล้ว กับบทสนทนารอบล่าสุด ไม่มี embedding ไม่มีดัชนีเอกสาร ไม่มีเครื่องมือ Assist ปิดไว้ตามค่าเริ่มต้น",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "แชท Assist การขัดเกลา และเทรนเนอร์อยู่ใน Settings ไม่ได้อยู่ในการรวมสนทนาของ Home Assistant",

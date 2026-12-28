@@ -49,6 +49,8 @@ verbs:
   - List
 - - અટકાવો
   - Pause
+- - અનલોક
+  - Unlock
 - - ઉમેરો
   - Add
 - - કાળો
@@ -641,7 +643,9 @@ answers:
   - ha
   'no':
   - ના
-  cancel: []
+  cancel:
+  - રદ
+  - રોકો
 household:
   teach: []
   explain:

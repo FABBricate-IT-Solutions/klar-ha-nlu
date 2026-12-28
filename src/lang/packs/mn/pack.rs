@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["nee", "нээ"],
         close_words: &["khaa", "хаа"],
         roll_close: &["хаа"],
-        unlock_follow: &["нээ", "унтраа"],
+        unlock_follow: &["нээ"],
         cover_open_follow: &["нээ"],
         garage_lock_block: &["tugjee", "түгжээ"],
         on_words: &["asaa", "асаа"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["асаа", "унтраа"],
         replay_off: &["унтраа"],
         sensor_words: &["sensor"],
-        lock_verbs: &["tugjee", "түгжээ", "цоожло"],
+        lock_verbs: &["tugjee", "таил", "түгж", "түгжээ", "цоожло"],
         entry_words: &["orol"],
         oven: &["oven"],
         laundry_timer: &["ugaalga"],
@@ -282,7 +282,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "Өнөөдөр {weekday}, {date}.",
         no_weather: "Цаг агаарын мэдээлэл олдсонгүй.",
     },
-    answers: Answers { yes: &["tiim", "тиим"], no: &["үгүи"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["tiim", "тиим"], no: &["үгүи"], cancel: &["устга", "цуцал", "цуцлах"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

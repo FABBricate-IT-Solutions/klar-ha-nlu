@@ -152,7 +152,7 @@
   "score": "Nilai",
   "noIntent": "Tidak ada niat",
   "loading": "Memuat Klar...",
-  "nluRag": "Konteks rumah saat miss",
+  "nluRag": "Konteks rumah saat tidak dipahami",
   "nluRagHint": "Mati secara bawaan. Hanya potongan yang cocok, tidak pernah alat Assist.",
   "confirmRisky": "Konfirmasi aksi berisiko",
   "confirmRiskyHint": "Nyala: gembok, menutup penutup, dan perintah berisiko besar atau se-ruangan bertanya dulu sekali. Mati: langsung dijalankan.",
@@ -533,6 +533,6 @@
   "houseDevices": "Perangkat",
   "houseMap": "Pemetaan",
   "matchedRule": "Aturan",
-  "ragMode": "Konteks rumah saat miss",
+  "ragMode": "Konteks rumah saat tidak dipahami",
   "sentences": "Frasa"
 }

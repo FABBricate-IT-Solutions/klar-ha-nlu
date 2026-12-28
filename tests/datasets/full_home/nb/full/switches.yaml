@@ -4,8 +4,8 @@
     entity_id: switch.dishwasher
     state: 'on'
   sentences:
-  - skru oppvask kjokken
-  - oppvask kjokken skru
+  - tenn oppvask kjokken
+  - oppvask kjokken tenn
 - name: switch.dishwasher_off
   conditions:
   - type: action
@@ -20,8 +20,8 @@
     entity_id: switch.washing_machine
     state: 'on'
   sentences:
-  - skru vaskemaskin vaskerom
-  - vaskemaskin vaskerom skru
+  - tenn vaskemaskin vaskerom
+  - vaskemaskin vaskerom tenn
 - name: switch.washing_machine_off
   conditions:
   - type: action
@@ -36,8 +36,8 @@
     entity_id: switch.dryer
     state: 'on'
   sentences:
-  - skru dryer vaskerom
-  - dryer vaskerom skru
+  - tenn dryer vaskerom
+  - dryer vaskerom tenn
 - name: switch.dryer_off
   conditions:
   - type: action
@@ -52,8 +52,8 @@
     entity_id: switch.rangehood
     state: 'on'
   sentences:
-  - skru rangehood kjokken
-  - rangehood kjokken skru
+  - tenn rangehood kjokken
+  - rangehood kjokken tenn
 - name: switch.rangehood_off
   conditions:
   - type: action
@@ -68,8 +68,8 @@
     entity_id: switch.master_bath_fan
     state: 'on'
   sentences:
-  - skru viftebad badmaster
-  - viftebad badmaster skru
+  - tenn viftebad badmaster
+  - viftebad badmaster tenn
 - name: switch.master_bath_fan_off
   conditions:
   - type: action
@@ -84,8 +84,8 @@
     entity_id: switch.main_bath_fan
     state: 'on'
   sentences:
-  - skru viftebad main bath
-  - viftebad main bath skru
+  - tenn viftebad main bath
+  - viftebad main bath tenn
 - name: switch.main_bath_fan_off
   conditions:
   - type: action

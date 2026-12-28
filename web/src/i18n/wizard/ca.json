@@ -36,7 +36,7 @@
   "missLead": "El xat Assist, refine i el trainer comparteixen aquest endpoint compatible OpenAI. Sense integració LLM de Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Executa, demana un aclariment o rebutja. Laboratori mostra el pipeline.",
-  "missSliceTitle": "Context de la casa en un miss",
+  "missSliceTitle": "Context de la casa si no s’entén",
   "missSliceBody": "Opcional. Noms i estances que ja coincideixen i l’últim torn. Sense embeddings, índex de documents ni eines Assist. Desactivat per defecte.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "El xat Assist, refine i el trainer viuen a Settings, no en una integració de conversa de Home Assistant.",

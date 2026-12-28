@@ -20,7 +20,6 @@ cases:
   - text: "Skakel die lig in die kombuis af"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: rejected (Unsupported)"
   - text: "Sit die lig in die sitkamer aan"
     expect: "TurnOn@living"
     kind: execute
@@ -54,7 +53,6 @@ cases:
   - text: "Skakel die lig in die sitkamer aan en die lig in die kombuis af"
     expect: "TurnOn@living+TurnOff@kitchen"
     kind: execute
-    soft: "known gap: rejected (Unsupported)"
   - text: "Sluit die voordeur"
     expect: "CONFIRM"
     kind: confirm

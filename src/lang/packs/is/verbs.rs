@@ -3,6 +3,7 @@ use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("active", VerbKind::On),
+    ("aflaestu", VerbKind::Unlock),
     ("appelsinugult", VerbKind::Color),
     ("appelsinugulur", VerbKind::Color),
     ("baettu", VerbKind::Add),

@@ -68,7 +68,10 @@
   },
   "everyday": {
     "pause": ["روکو"],
-    "lock_v": ["لاک"]
+    "lock_v": ["لاک"],
+    "unlock": ["انلاک"],
+    "unlock_particles": ["ان"],
+    "close_also": ["بند"]
   },
   "colors": [
     ["سرخ", "red"],

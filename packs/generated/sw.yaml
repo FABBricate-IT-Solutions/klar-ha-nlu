@@ -616,7 +616,11 @@ answers:
   - ndiyo
   'no':
   - hapana
-  cancel: []
+  cancel:
+  - ghairi
+  - futa
+  - simamisha
+  - acha
 household:
   teach:
   - 'kiite '

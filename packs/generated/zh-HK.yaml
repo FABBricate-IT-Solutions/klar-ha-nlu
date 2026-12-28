@@ -45,6 +45,8 @@ verbs:
   - Pause
 - - zenme
   - Query
+- - 上鎖
+  - Lock
 - - 中等
   - Dim
 - - 加
@@ -83,6 +85,10 @@ verbs:
   - List
 - - 減少
   - Lower
+- - 熄
+  - 'Off'
+- - 熄咗
+  - 'Off'
 - - 白
   - Color
 - - 百分之
@@ -97,6 +103,8 @@ verbs:
   - Color
 - - 藍
   - Color
+- - 解鎖
+  - Unlock
 - - 計時器
   - Timer
 - - 設置
@@ -105,10 +113,16 @@ verbs:
   - Dim
 - - 鎖
   - Lock
+- - 鎖上
+  - Lock
+- - 閂
+  - 'Off'
 - - 開
   - 'On'
 - - 開啟
   - Open
+- - 開鎖
+  - Unlock
 - - 關
   - 'Off'
 - - 關上
@@ -674,7 +688,10 @@ answers:
   - 得
   'no':
   - 唔係
-  cancel: []
+  cancel:
+  - 取消
+  - 停止
+  - 刪除
 household:
   teach:
   - '叫呢個做 '

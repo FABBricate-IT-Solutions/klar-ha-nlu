@@ -36,7 +36,7 @@
   "missLead": "Assist-spjall, fínstilling og þjálfarinn deila þessum OpenAI-samhæfða endapunkti. Engin Home Assistant-LLM-samþætting.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Framkvæma, spyrja nánar eða hafna. Lab sýnir pípuna.",
-  "missSliceTitle": "Hússamhengi við miss",
+  "missSliceTitle": "Hússamhengi þegar ekki skilst",
   "missSliceBody": "Valfrjálst. Nöfn sem þegar fundust, herbergi, síðasta umferð. Engar innfellingar, engin skjalaskrá, engin Assist-verkfæri. Sjálfgefið slökkt.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-spjall, fínstilling og þjálfarinn búa í Settings, ekki í Home Assistant-samtalssamþættingu.",

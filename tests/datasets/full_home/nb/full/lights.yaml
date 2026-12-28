@@ -5,8 +5,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys entree
-  - lys entree skru
+  - tenn lys entree
+  - lys entree tenn
 - name: lights_entryway_off
   conditions:
   - type: action
@@ -23,8 +23,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stue
-  - lys stue skru
+  - tenn lys stue
+  - lys stue tenn
 - name: lights_living_off
   conditions:
   - type: action
@@ -41,8 +41,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stuefamess
-  - lys stuefamess skru
+  - tenn lys stuefamess
+  - lys stuefamess tenn
 - name: lights_dining_off
   conditions:
   - type: action
@@ -59,8 +59,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys kjokken
-  - lys kjokken skru
+  - tenn lys kjokken
+  - lys kjokken tenn
 - name: lights_kitchen_off
   conditions:
   - type: action
@@ -77,8 +77,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stuefam
-  - lys stuefam skru
+  - tenn lys stuefam
+  - lys stuefam tenn
 - name: lights_family_room_off
   conditions:
   - type: action
@@ -95,8 +95,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys vaskerom
-  - lys vaskerom skru
+  - tenn lys vaskerom
+  - lys vaskerom tenn
 - name: lights_laundry_off
   conditions:
   - type: action
@@ -113,8 +113,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys toalett
-  - lys toalett skru
+  - tenn lys toalett
+  - lys toalett tenn
 - name: lights_powder_room_off
   conditions:
   - type: action
@@ -131,8 +131,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys garage
-  - lys garage skru
+  - tenn lys garage
+  - lys garage tenn
 - name: lights_garage_off
   conditions:
   - type: action
@@ -149,8 +149,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys office
-  - lys office skru
+  - tenn lys office
+  - lys office tenn
 - name: lights_office_off
   conditions:
   - type: action
@@ -167,8 +167,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys garden
-  - lys garden skru
+  - tenn lys garden
+  - lys garden tenn
 - name: lights_garden_off
   conditions:
   - type: action
@@ -185,8 +185,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverommaster
-  - lys soverommaster skru
+  - tenn lys soverommaster
+  - lys soverommaster tenn
 - name: lights_master_bedroom_off
   conditions:
   - type: action
@@ -203,8 +203,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverom2
-  - lys soverom2 skru
+  - tenn lys soverom2
+  - lys soverom2 tenn
 - name: lights_bedroom_2_off
   conditions:
   - type: action
@@ -221,8 +221,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverom3
-  - lys soverom3 skru
+  - tenn lys soverom3
+  - lys soverom3 tenn
 - name: lights_bedroom_3_off
   conditions:
   - type: action
@@ -239,8 +239,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverom4
-  - lys soverom4 skru
+  - tenn lys soverom4
+  - lys soverom4 tenn
 - name: lights_bedroom_4_off
   conditions:
   - type: action
@@ -257,8 +257,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys badmaster
-  - lys badmaster skru
+  - tenn lys badmaster
+  - lys badmaster tenn
 - name: lights_master_bath_off
   conditions:
   - type: action
@@ -275,8 +275,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys main bath
-  - lys main bath skru
+  - tenn lys main bath
+  - lys main bath tenn
 - name: lights_main_bath_off
   conditions:
   - type: action
@@ -293,8 +293,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys hallway
-  - lys hallway skru
+  - tenn lys hallway
+  - lys hallway tenn
 - name: lights_hallway_off
   conditions:
   - type: action
@@ -311,8 +311,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys basement
-  - lys basement skru
+  - tenn lys basement
+  - lys basement tenn
 - name: lights_basement_off
   conditions:
   - type: action
@@ -328,8 +328,8 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - skru tak stue
-  - tak stue skru
+  - tenn tak stue
+  - tak stue tenn
 - name: light.living_ceiling_off
   conditions:
   - type: action
@@ -398,8 +398,8 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - skru lamp stue
-  - lamp stue skru
+  - tenn lamp stue
+  - lamp stue tenn
 - name: light.living_lamp_off
   conditions:
   - type: action
@@ -468,8 +468,8 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - skru tak kjokken
-  - tak kjokken skru
+  - tenn tak kjokken
+  - tak kjokken tenn
 - name: light.kitchen_ceiling_off
   conditions:
   - type: action
@@ -538,8 +538,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skru oy kjokken
-  - oy kjokken skru
+  - tenn oy kjokken
+  - oy kjokken tenn
 - name: light.kitchen_island_off
   conditions:
   - type: action
@@ -608,8 +608,8 @@
     entity_id: light.master_ceiling
     state: 'on'
   sentences:
-  - skru tak soverommaster
-  - tak soverommaster skru
+  - tenn tak soverommaster
+  - tak soverommaster tenn
 - name: light.master_ceiling_off
   conditions:
   - type: action
@@ -678,8 +678,8 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - skru nattbord soverommaster
-  - nattbord soverommaster skru
+  - tenn nattbord soverommaster
+  - nattbord soverommaster tenn
 - name: light.master_bedside_left_off
   conditions:
   - type: action
@@ -748,8 +748,8 @@
     entity_id: light.office_ceiling
     state: 'on'
   sentences:
-  - skru tak office
-  - tak office skru
+  - tenn tak office
+  - tak office tenn
 - name: light.office_ceiling_off
   conditions:
   - type: action
@@ -818,8 +818,8 @@
     entity_id: light.garden
     state: 'on'
   sentences:
-  - skru lys garden
-  - lys garden skru
+  - tenn lys garden
+  - lys garden tenn
 - name: light.garden_off
   conditions:
   - type: action
@@ -888,8 +888,8 @@
     entity_id: light.basement
     state: 'on'
   sentences:
-  - skru lys basement
-  - lys basement skru
+  - tenn lys basement
+  - lys basement tenn
 - name: light.basement_off
   conditions:
   - type: action
@@ -958,8 +958,8 @@
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - skru lys hallway
-  - lys hallway skru
+  - tenn lys hallway
+  - lys hallway tenn
 - name: light.hallway_light_off
   conditions:
   - type: action
@@ -1028,8 +1028,8 @@
     entity_id: light.family_ceiling
     state: 'on'
   sentences:
-  - skru tak stuefam
-  - tak stuefam skru
+  - tenn tak stuefam
+  - tak stuefam tenn
 - name: light.family_ceiling_off
   conditions:
   - type: action
@@ -1098,8 +1098,8 @@
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - skru lys stuefamess
-  - lys stuefamess skru
+  - tenn lys stuefamess
+  - lys stuefamess tenn
 - name: light.dining_pendant_off
   conditions:
   - type: action
@@ -1168,8 +1168,8 @@
     entity_id: light.garage_light
     state: 'on'
   sentences:
-  - skru lys garage
-  - lys garage skru
+  - tenn lys garage
+  - lys garage tenn
 - name: light.garage_light_off
   conditions:
   - type: action
@@ -1238,8 +1238,8 @@
     entity_id: light.bedroom2_ceiling
     state: 'on'
   sentences:
-  - skru tak soverom2
-  - tak soverom2 skru
+  - tenn tak soverom2
+  - tak soverom2 tenn
 - name: light.bedroom2_ceiling_off
   conditions:
   - type: action
@@ -1308,8 +1308,8 @@
     entity_id: light.bedroom3_ceiling
     state: 'on'
   sentences:
-  - skru tak soverom3
-  - tak soverom3 skru
+  - tenn tak soverom3
+  - tak soverom3 tenn
 - name: light.bedroom3_ceiling_off
   conditions:
   - type: action
@@ -1378,8 +1378,8 @@
     entity_id: light.bedroom4_ceiling
     state: 'on'
   sentences:
-  - skru tak soverom4
-  - tak soverom4 skru
+  - tenn tak soverom4
+  - tak soverom4 tenn
 - name: light.bedroom4_ceiling_off
   conditions:
   - type: action
@@ -1448,8 +1448,8 @@
     entity_id: light.entryway_light
     state: 'on'
   sentences:
-  - skru lys entree
-  - lys entree skru
+  - tenn lys entree
+  - lys entree tenn
 - name: light.entryway_light_off
   conditions:
   - type: action
@@ -1518,8 +1518,8 @@
     entity_id: light.laundry_light
     state: 'on'
   sentences:
-  - skru lys vaskerom
-  - lys vaskerom skru
+  - tenn lys vaskerom
+  - lys vaskerom tenn
 - name: light.laundry_light_off
   conditions:
   - type: action
@@ -1588,8 +1588,8 @@
     entity_id: light.main_bath_light
     state: 'on'
   sentences:
-  - skru lys main bath
-  - lys main bath skru
+  - tenn lys main bath
+  - lys main bath tenn
 - name: light.main_bath_light_off
   conditions:
   - type: action
@@ -1658,8 +1658,8 @@
     entity_id: light.powder_room_light
     state: 'on'
   sentences:
-  - skru lys toalett
-  - lys toalett skru
+  - tenn lys toalett
+  - lys toalett tenn
 - name: light.powder_room_light_off
   conditions:
   - type: action
@@ -1728,8 +1728,8 @@
     entity_id: light.master_ensuite
     state: 'on'
   sentences:
-  - skru ensuite soverommaster
-  - ensuite soverommaster skru
+  - tenn ensuite soverommaster
+  - ensuite soverommaster tenn
 - name: light.master_ensuite_off
   conditions:
   - type: action
@@ -1798,8 +1798,8 @@
     entity_id: light.master_bedside_right
     state: 'on'
   sentences:
-  - skru nattbord soverommaster
-  - nattbord soverommaster skru
+  - tenn nattbord soverommaster
+  - nattbord soverommaster tenn
 - name: light.master_bedside_right_off
   conditions:
   - type: action
@@ -1868,8 +1868,8 @@
     entity_id: light.master_bath_light
     state: 'on'
   sentences:
-  - skru lys badmaster
-  - lys badmaster skru
+  - tenn lys badmaster
+  - lys badmaster tenn
 - name: light.master_bath_light_off
   conditions:
   - type: action
@@ -3480,8 +3480,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys forste
-  - lys forste skru
+  - tenn alle lys forste
+  - lys forste tenn
 - name: floor_ground_off
   conditions:
   - type: action
@@ -3496,8 +3496,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys overetasje
-  - lys overetasje skru
+  - tenn alle lys overetasje
+  - lys overetasje tenn
 - name: floor_upper_off
   conditions:
   - type: action
@@ -3512,8 +3512,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys basement
-  - lys basement skru
+  - tenn alle lys basement
+  - lys basement tenn
 - name: floor_basement_off
   conditions:
   - type: action
@@ -4578,29 +4578,29 @@
     entity_id: light.basement
     state: 'on'
   sentences:
-  - skru lys basement
-  - lys basement skru
+  - tenn lys basement
+  - lys basement tenn
 - name: light.hallway_light_on_extra
   conditions:
   - type: action
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - skru lys hallway
-  - lys hallway skru
+  - tenn lys hallway
+  - lys hallway tenn
 - name: light.family_ceiling_on_extra
   conditions:
   - type: action
     entity_id: light.family_ceiling
     state: 'on'
   sentences:
-  - skru tak stuefam
-  - tak stuefam skru
+  - tenn tak stuefam
+  - tak stuefam tenn
 - name: light.dining_pendant_on_extra
   conditions:
   - type: action
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - skru lys stuefamess
-  - lys stuefamess skru
+  - tenn lys stuefamess
+  - lys stuefamess tenn

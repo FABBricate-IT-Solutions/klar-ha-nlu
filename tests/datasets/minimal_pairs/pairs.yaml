@@ -11,14 +11,14 @@
 "ca": {"on": ["encen llum sala"], "off": ["apaga llum cuina", "apaga llum sala"]}
 "ro": {"on": ["aprinde lumina sufragerie"], "off": ["stinge lumina bucatarie", "stinge lumina sufragerie"]}
 "da": {"on": ["taend lys stue"], "off": ["sluk lys kokken", "sluk lys stue"]}
-"nb": {"on": ["skru lys stue"], "off": ["slaa lys kjokken", "slaa lys stue"]}
+"nb": {"on": ["tenn lys stue"], "off": ["slaa lys kjokken", "slaa lys stue"]}
 "sv": {"on": ["tänd ljus vardagsrum"], "off": ["släck ljus kök", "släck ljus vardagsrum"]}
 "fi": {"on": ["sytytä valo olohuone"], "off": ["sammuta valo keittiö", "sammuta valo olohuone"]}
 "de-CH": {"on": ["liecht wohnzimmer aa"], "off": ["liecht chuchi uus"], "also": "de"}
 "de-AT": {"on": ["licht wohnzimmer aufdrehen"], "off": ["licht kuche abdrehen"], "also": "de"}
 "en-GB": {"on": ["switch on the living room light"], "off": ["switch off the kitchen light"], "also": "en"}
 "pt-BR": {"on": ["liga luz sala"], "off": ["desliga luz cozinha"], "also": "pt"}
-"af": {"on": ["skakel lig sitkamer"], "off": ["doof lig kombuis", "doof lig sitkamer"]}
+"af": {"on": ["aan lig sitkamer"], "off": ["doof lig kombuis", "doof lig sitkamer"]}
 "cs": {"on": ["zapni svetlo obyvak"], "off": ["vypni svetlo kuchyne", "vypni svetlo obyvak"]}
 "sk": {"on": ["zapni svetlo obyvacka"], "off": ["vypni svetlo kuchyne", "vypni svetlo obyvacka"]}
 "pl": {"on": ["wlacz swiatlo salon"], "off": ["wylacz swiatlo kuchnia", "wylacz swiatlo salon"]}
@@ -47,7 +47,7 @@
 "ga": {"on": ["cas solas seomra"], "off": ["much solas cistin", "much solas seomra"]}
 "gl": {"on": ["acende luz salon"], "off": ["apaga luz cociña", "apaga luz salon"]}
 "is": {"on": ["kveiktu ljos stofa"], "off": ["slokktu ljos eldhus", "slokktu ljos stofa"]}
-"lb": {"on": ["maach luucht wunnen"], "off": ["maachaus luucht kichen", "maachaus luucht wunnen"]}
+"lb": {"on": ["un luucht wunnen"], "off": ["maachaus luucht kichen", "maachaus luucht wunnen"]}
 "kw": {"on": ["enow golow stafell"], "off": ["diffyg golow kegin", "diffyg golow stafell"]}
 "lt": {"on": ["ijunk sviesa svetaine"], "off": ["isjunk sviesa virtuve", "isjunk sviesa svetaine"]}
 "lv": {"on": ["iesledz gaisma istaba"], "off": ["izsledz gaisma virtuve", "izsledz gaisma istaba"]}

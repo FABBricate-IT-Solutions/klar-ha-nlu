@@ -1,5 +1,5 @@
 conversation/climate::heat_on_then_set:
-- - skakel verwarming sitkamer
+- - aan verwarming sitkamer
   - '21'
 conversation/climate::heat_setpoint:
 - stel verwarming sitkamer 21
@@ -7,10 +7,10 @@ conversation/climate::temperature_query:
 - wat verwarming sitkamer
 conversation/followup::followup_not_poisoned_by_prior_off:
 - - doof lig slaapkamer
-  - skakel lig sitkamer
+  - aan lig sitkamer
   - en kombuis ook
 conversation/followup::followup_same_action_other_room:
-- - skakel lig sitkamer
+- - aan lig sitkamer
   - en kombuis ook
 conversation/house::clock_calendar_weather:
 - hoe laat
@@ -19,26 +19,26 @@ conversation/house::clock_calendar_weather:
 conversation/house::false_done_forbidden:
 - capital france
 conversation/house::scene_all_off:
-- skakel alloff
+- aan alloff
 conversation/lights::ambiguous_light:
-- skakel lig
+- aan lig
 conversation/lights::brightness_percent:
 - stel lig sitkamer 30 persent
 conversation/lights::color_red:
-- - skakel lig sitkamer
+- - aan lig sitkamer
   - rooi
 conversation/lights::dim_then_level:
 - - donkerder lig sitkamer
   - medium
 conversation/lights::relative_dim:
-- - skakel lig sitkamer
+- - aan lig sitkamer
   - donkerder
 conversation/lights::warm_white:
-- - skakel lig sitkamer
+- - aan lig sitkamer
   - warmwit
 conversation/lights::which_lights_on:
-- - skakel lig sitkamer
-  - skakel lig kombuis
+- - aan lig sitkamer
+  - aan lig kombuis
   - wat lig
 conversation/media::music_artist_then_now_playing:
 - - speel queen kombuis
@@ -50,6 +50,6 @@ conversation/media::next_and_pause:
   - next
   - pause
 conversation/media::tv_not_light:
-- skakel tv sitkamer
+- aan tv sitkamer
 conversation/media::volume_down:
 - sagter musiek

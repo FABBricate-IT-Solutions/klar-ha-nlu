@@ -647,7 +647,10 @@ answers:
   - tamam
   'no':
   - hayir
-  cancel: []
+  cancel:
+  - iptal
+  - durdur
+  - sil
 household:
   teach: []
   explain:

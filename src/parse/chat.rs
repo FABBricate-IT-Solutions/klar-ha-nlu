@@ -4,10 +4,18 @@ use crate::parse::resolve::mentions_home;
 use crate::types::HomeGraph;
 
 pub fn wants_llm(tokens: &[String], home: &HomeGraph) -> bool {
+    if only_thanks(tokens) {
+        return true;
+    }
     if tokens.is_empty() || looks_like_home(tokens, home) {
         return false;
     }
     is_casual(tokens) || is_special(tokens)
+}
+
+/// Nothing but a thank-you. Vietnamese "cảm ơn" folds to "cam on", and "on" is a command in English.
+fn only_thanks(tokens: &[String]) -> bool {
+    catalog().chat_thanks().iter().any(|phrase| phrase.split_whitespace().eq(tokens.iter().map(String::as_str)))
 }
 
 pub fn is_ood(tokens: &[String], home: &HomeGraph) -> bool {

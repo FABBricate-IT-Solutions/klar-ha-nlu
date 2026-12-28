@@ -152,7 +152,7 @@
   "score": "Poäng",
   "noIntent": "Ingen avsikt",
   "loading": "Laddar Klar...",
-  "nluRag": "Huskontext vid miss",
+  "nluRag": "Huskontext när något inte förstås",
   "nluRagHint": "Av som standard. Endast det matchade utsnittet, aldrig Assist-verktyg.",
   "confirmRisky": "Bekräfta riskfyllda åtgärder",
   "confirmRiskyHint": "På: lås, stängning av persienner och stora eller rumsvida riskabla kommandon frågar först en gång. Av: de körs genast.",
@@ -533,6 +533,6 @@
   "houseDevices": "Enheter",
   "houseMap": "Mappning",
   "matchedRule": "Regel",
-  "ragMode": "Huskontext vid miss",
+  "ragMode": "Huskontext när något inte förstås",
   "sentences": "Fraser"
 }

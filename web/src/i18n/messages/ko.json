@@ -152,7 +152,7 @@
   "score": "점수",
   "noIntent": "의도 없음",
   "loading": "Klar 불러오는 중...",
-  "nluRag": "놓쳤을 때 집 맥락",
+  "nluRag": "이해하지 못했을 때 집 맥락",
   "nluRagHint": "기본은 꺼짐. 맞춘 조각만, Assist 도구는 쓰지 않습니다.",
   "confirmRisky": "위험한 동작 확인",
   "confirmRiskyHint": "켜짐: 잠금, 커버 닫기, 넓거나 방 전체의 위험한 명령은 먼저 한 번 묻습니다. 꺼짐: 바로 실행됩니다.",
@@ -533,6 +533,6 @@
   "houseDevices": "기기",
   "houseMap": "대응",
   "matchedRule": "규칙",
-  "ragMode": "놓쳤을 때 집 맥락",
+  "ragMode": "이해하지 못했을 때 집 맥락",
   "sentences": "구문"
 }

@@ -39,6 +39,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("saett", VerbKind::Set),
     ("satt", VerbKind::Set),
     ("scen", VerbKind::Scene),
+    ("sla", VerbKind::Switch),
     ("slack", VerbKind::Off),
     ("slaeck", VerbKind::Off),
     ("spela", VerbKind::Play),

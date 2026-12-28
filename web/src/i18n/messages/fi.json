@@ -152,7 +152,7 @@
   "score": "Pisteet",
   "noIntent": "Ei tarkoitusta",
   "loading": "Ladataan Klar...",
-  "nluRag": "Talon konteksti ohiheidossa",
+  "nluRag": "Talon konteksti, kun ei ymmärretty",
   "nluRagHint": "Oletuksena pois. Vain tunnistettu ote, ei koskaan Assist-työkaluja.",
   "confirmRisky": "Vahvista riskialttiit toiminnot",
   "confirmRiskyHint": "Päällä: lukot, kaihtimien sulkeminen ja suuret tai huoneenlaajuiset riskikomennot kysyvät ensin kerran. Pois: ne ajetaan heti.",
@@ -533,6 +533,6 @@
   "houseDevices": "Laitteet",
   "houseMap": "Kartoitus",
   "matchedRule": "Sääntö",
-  "ragMode": "Talon konteksti ohiheidossa",
+  "ragMode": "Talon konteksti, kun ei ymmärretty",
   "sentences": "Lauseet"
 }

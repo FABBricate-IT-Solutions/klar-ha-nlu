@@ -49,6 +49,8 @@ verbs:
   - Color
 - - veliginchu
   - 'On'
+- - అన్లాక్
+  - Unlock
 - - అయింది
   - ListComplete
 - - ఆకుపచ్చ
@@ -646,7 +648,9 @@ answers:
   - avunu
   'no':
   - కాదు
-  cancel: []
+  cancel:
+  - రద్దు
+  - ఆపండి
 household:
   teach: []
   explain:

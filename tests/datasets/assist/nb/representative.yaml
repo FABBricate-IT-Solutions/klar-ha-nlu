@@ -1,6 +1,6 @@
 - name: light_on
   sentences:
-    - skru lys stue
+    - tenn lys stue
   nlu_expect:
     intents:
       - intent: HassTurnOn

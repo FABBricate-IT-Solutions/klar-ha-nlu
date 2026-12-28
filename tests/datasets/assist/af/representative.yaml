@@ -1,6 +1,6 @@
 - name: light_on
   sentences:
-    - skakel lig sitkamer
+    - aan lig sitkamer
   nlu_expect:
     intents:
       - intent: HassTurnOn

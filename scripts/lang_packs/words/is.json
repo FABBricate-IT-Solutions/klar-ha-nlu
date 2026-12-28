@@ -97,7 +97,8 @@
   "everyday": {
     "pause": ["pásu"],
     "add": ["bættu"],
-    "lock_v": ["læstu"]
+    "lock_v": ["læstu"],
+    "unlock": ["aflæstu"]
   },
   "speech": {
     "list_remove": "Tekið af listanum: {item}.",

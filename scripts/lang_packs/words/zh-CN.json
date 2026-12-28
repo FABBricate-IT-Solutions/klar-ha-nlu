@@ -115,7 +115,10 @@
     ]
   },
   "everyday": {
-    "add": ["加"]
+    "add": ["加"],
+    "unlock": ["解锁", "开锁"],
+    "lock_v": ["锁上", "上锁", "锁定"],
+    "close_also": ["关", "关闭"]
   },
   "speech": {
     "list_remove": "{item}已从清单中删除。",

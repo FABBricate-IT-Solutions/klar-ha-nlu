@@ -9,8 +9,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig sitkamer en kombuis
-  - lig sitkamer en kombuis skakel
+  - aan lig sitkamer en kombuis
+  - lig sitkamer en kombuis aan
 - name: multi_off_lock
   conditions:
   - type: action
@@ -34,8 +34,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig kombuis en sitkamerfamess
-  - lig kombuis en sitkamerfamess skakel
+  - aan lig kombuis en sitkamerfamess
+  - lig kombuis en sitkamerfamess aan
 - name: multi_office_hallway
   conditions:
   - type: action
@@ -47,8 +47,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig office en hallway
-  - lig office en hallway skakel
+  - aan lig office en hallway
+  - lig office en hallway aan
 - name: multi_garage_garden
   conditions:
   - type: action
@@ -60,8 +60,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig garage en garden
-  - lig garage en garden skakel
+  - aan lig garage en garden
+  - lig garage en garden aan
 - name: multi_master_bedroom_main_bath
   conditions:
   - type: action
@@ -73,8 +73,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig slaapkamermaster en main bath
-  - lig slaapkamermaster en main bath skakel
+  - aan lig slaapkamermaster en main bath
+  - lig slaapkamermaster en main bath aan
 - name: multi_family_room_living
   conditions:
   - type: action
@@ -86,8 +86,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig sitkamerfam en sitkamer
-  - lig sitkamerfam en sitkamer skakel
+  - aan lig sitkamerfam en sitkamer
+  - lig sitkamerfam en sitkamer aan
 - name: multi_basement_garden
   conditions:
   - type: action
@@ -99,8 +99,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig basement en garden
-  - lig basement en garden skakel
+  - aan lig basement en garden
+  - lig basement en garden aan
 - name: multi_hallway_office
   conditions:
   - type: action
@@ -112,8 +112,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig hallway en office
-  - lig hallway en office skakel
+  - aan lig hallway en office
+  - lig hallway en office aan
 - name: multi_dining_kitchen
   conditions:
   - type: action
@@ -125,8 +125,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig sitkamerfamess en kombuis
-  - lig sitkamerfamess en kombuis skakel
+  - aan lig sitkamerfamess en kombuis
+  - lig sitkamerfamess en kombuis aan
 - name: multi_bedroom_2_bedroom_3
   conditions:
   - type: action
@@ -138,5 +138,5 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig slaapkamer2 en slaapkamer3
-  - lig slaapkamer2 en slaapkamer3 skakel
+  - aan lig slaapkamer2 en slaapkamer3
+  - lig slaapkamer2 en slaapkamer3 aan
