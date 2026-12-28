@@ -281,48 +281,81 @@ speech:
   calendar_which: कुन घटना?
   calendar_no_uid: पहिचान छैन।
   timer_how_long: कति बेर?
-  entity_state: '{target} {state} है।'
-  climate_at: '{target} {n} {unit} पर।'
-  temp_reading: '{target} {n} {unit}।'
+  entity_state: '{target}: {state}।'
+  climate_at: '{target}: {n} {unit}।'
+  temp_reading: '{target}: {n} {unit}।'
   light_noun: बत्ती
-  lights_on: '{n} लाइट चालू'
-  lights_off: '{n} लाइट बंद'
+  lights_on: 'बत्ती अन: {n}'
+  lights_off: 'बत्ती अफ: {n}'
   unit_c: डिग्री
-  unit_f: फ़ारेनहाइट
-  reminder: 'याद दिलाना: {task}।'
-  presence_yes: भरा
+  lux: '{n} लक्स'
+  unit_f: फरेनहाइट
+  reminder: 'सम्झना: {task}।'
+  presence_yes: कोही छ
   presence_no: खाली
-  list_none_found: कोई {kind} सेंसर नहीं।
-  list_none_state: कोई {kind} {state} नहीं।
-  list_state: 'ये {kind} {state}: {names}।'
-  list_all: '{kind}: {names}.'
-  kind_window: खिड़कियाँ
-  kind_door: दरवाज़े
-  kind_motion: मोशन सेंसर
-  kind_smoke: स्मोक अलार्म
-  state_open: खुले
-  state_closed: बंद
-  media_volume_set: '{target} वॉल्यूम {n} प्रतिशत।'
-  media_volume_up: '{target} वॉल्यूम बढ़ाया।'
-  media_volume_down: '{target} वॉल्यूम घटाया।'
-  media_volume_query: वॉल्यूम {n} प्रतिशत।
-  media_playing: '{title} चल रहा है।'
-  media_playing_by: '{artist} का {title} चल रहा है।'
-  queue_empty: कतार खाली है।
+  list_none_found: '{kind}: कुनै छैन।'
+  list_none_state: '{kind} {state}: कुनै छैन।'
+  list_state: '{kind} {state}: {names}।'
+  list_all: '{kind}: {names}।'
+  kind_window: झ्यालहरू
+  kind_door: ढोकाहरू
+  kind_motion: चाल सेन्सरहरू
+  kind_smoke: धुवाँ सेन्सरहरू
+  state_open: खुला
+  state_closed: बन्द
+  media_volume_set: '{target}: आवाज {n} प्रतिशत।'
+  media_volume_up: '{target}: आवाज बढाइयो।'
+  media_volume_down: '{target}: आवाज घटाइयो।'
+  media_volume_query: आवाज {n} प्रतिशत।
+  media_playing: 'बज्दैछ: {title}।'
+  media_playing_by: 'बज्दैछ: {title}, {artist}।'
+  queue_empty: लाइन खाली छ।
   empty_place: कुनै उपकरण छैन.
   states:
   - - 'on'
-    - चालू
+    - अन
   - - 'off'
-    - बंद
+    - अफ
   - - open
     - खुला
   - - closed
-    - बंद
+    - बन्द
   - - playing
-    - चल रहा
+    - बज्दै
   - - paused
-    - रुका
+    - रोकियो
+  - - docked
+    - स्टेशनमा
+  - - cleaning
+    - सफा गर्दै
+  - - returning
+    - फर्किँदै
+  - - idle
+    - तयार
+  - - heat
+    - तातो
+  - - cool
+    - चिसो
+  - - auto
+    - स्वचालित
+  - - dry
+    - सुकाउँदै
+  - - fan_only
+    - पंखा मात्र
+  - - error
+    - त्रुटि
+  - - opening
+    - खुल्दै
+  - - closing
+    - बन्द हुँदै
+  - - locked
+    - ताला लागेको
+  - - unlocked
+    - ताला खुला
+  - - unavailable
+    - उपलब्ध छैन
+  - - unknown
+    - अज्ञात
 numbers:
 - - shunya
   - 0

@@ -188,6 +188,8 @@
   "voiceHint": "Persoonlijkheid en gesproken antwoorden. Assist leest dit uit de engine, niet uit Home Assistant-opties.",
   "extraPrompt": "Extra prompt",
   "extraPromptHint": "Optionele regel bovenop de pack-persoonlijkheid. Leeg laten tenzij het huis een eigen regel nodig heeft.",
+  "systemPrompt": "Eigen systeemprompt",
+  "systemPromptHint": "Vervangt in Assist-antwoorden de pack-stem, de regels en de taalvoorgave. Klar voegt de taak nog steeds toe, zoals koppen of tools. Laat leeg om de pack-prompt te houden.",
   "personalityPrompt": "Persoonlijkheidsprompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-verfijning",

@@ -243,62 +243,63 @@ speech:
   calendar_which: Hvilken aftale?
   calendar_no_uid: Intet id.
   timer_how_long: Hvor længe?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: lys
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'lys tændt: {n}'
+  lights_off: 'lys slukket: {n}'
+  unit_c: grader
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Påmindelse: {task}.'
+  presence_yes: optaget
+  presence_no: tomt
+  list_none_found: '{kind}: ingen.'
+  list_none_state: '{kind} {state}: ingen.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Vinduer
+  kind_door: Døre
+  kind_motion: Bevægelsessensorer
+  kind_smoke: Røgalarmer
+  state_open: åbne
+  state_closed: lukkede
+  media_volume_set: '{target}: lydstyrke {n} procent.'
+  media_volume_up: '{target}: højere.'
+  media_volume_down: '{target}: lavere.'
+  media_volume_query: Lydstyrke {n} procent.
+  media_playing: 'Spiller: {title}.'
+  media_playing_by: 'Spiller: {title}, {artist}.'
+  queue_empty: Køen er tom.
   empty_place: Ingen enheder.
   states:
   - - 'on'
-    - 'on'
+    - tændt
   - - 'off'
-    - 'off'
+    - slukket
   - - unavailable
-    - unavailable
+    - ikke tilgængelig
   - - unknown
-    - unknown
+    - ukendt
   - - open
-    - open
+    - åben
   - - closed
-    - closed
+    - lukket
   - - locked
-    - locked
+    - låst
   - - unlocked
-    - unlocked
+    - låst op
   - - playing
-    - playing
+    - spiller
   - - paused
-    - paused
+    - pauset
   - - idle
-    - idle
+    - klar
   - - heat
-    - heating
+    - varmer
   - - cool
-    - cooling
+    - køler
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -309,6 +310,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - ved stationen
+  - - cleaning
+    - støvsuger
+  - - returning
+    - kører hjem
+  - - auto
+    - automatisk
+  - - dry
+    - affugter
+  - - fan_only
+    - kun blæser
+  - - error
+    - fejl
+  - - opening
+    - åbner
+  - - closing
+    - lukker
 numbers:
 - - nul
   - 0

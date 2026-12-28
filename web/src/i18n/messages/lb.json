@@ -188,6 +188,8 @@
   "voiceHint": "Perséinlechkeet a geschwate Äntwerten. Assist liest dat aus der Engine, net aus den Home-Assistant-Optiounen.",
   "extraPrompt": "Extra-Prompt",
   "extraPromptHint": "Optional Zeil iwwer der Pack-Perséinlechkeet. Eidel loossen, ausser d Haus brauch eng eegen Reegel.",
+  "systemPrompt": "Eegene Systemprompt",
+  "systemPromptHint": "Ersetzt an den Assist-Äntwerten d'Pack-Stëmm, hir Reegelen an d'Sproochvirgab. D'Aufgab, wéi Schlagzeilen oder Tools, setzt Klar weider derbäi. Eidel loossen, fir de Pack-Prompt ze halen.",
   "personalityPrompt": "Perséinlechkeets-Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-Verfeinerung",

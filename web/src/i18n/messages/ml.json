@@ -188,6 +188,8 @@
   "voiceHint": "വ്യക്തിത്വവും സംസാരിച്ച മറുപടികളും. Assist ഇത് എഞ്ചിനിൽ നിന്ന് വായിക്കുന്നു, Home Assistant ഓപ്ഷനുകളിൽ നിന്നല്ല.",
   "extraPrompt": "അധിക പ്രോംപ്റ്റ്",
   "extraPromptHint": "പായ്ക്ക് വ്യക്തിത്വത്തിന് മുകളിലുള്ള ഐച്ഛിക വരി. വീടിന് സ്വന്തം നിയമം വേണ്ടെങ്കിൽ ശൂന്യമായി വിടുക.",
+  "systemPrompt": "സ്വന്തം സിസ്റ്റം പ്രോംപ്റ്റ്",
+  "systemPromptHint": "Assist മറുപടികളിൽ പായ്ക്കിന്റെ ശബ്ദം, നിയമങ്ങൾ, ഭാഷാ പരിധി എന്നിവയ്ക്ക് പകരമാകുന്നു. തലക്കെട്ടുകളോ ഉപകരണങ്ങളോ പോലുള്ള ജോലി Klar തുടർന്നും ചേർക്കും. പായ്ക്ക് പ്രോംപ്റ്റ് നിലനിർത്താൻ ശൂന്യമാക്കി വിടുക.",
   "personalityPrompt": "വ്യക്തിത്വ Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM മിനുക്കൽ",

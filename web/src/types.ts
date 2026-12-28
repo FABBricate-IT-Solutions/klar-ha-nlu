@@ -49,6 +49,7 @@ export type Settings = {
   /** IANA timezone from Home Assistant. Empty uses the process timezone, then UTC. */
   time_zone?: string;
   extra_prompt?: string;
+  system_prompt?: string;
   unit_system?: UnitSystem;
   custom_voice?: string;
   custom_voice_name?: string;

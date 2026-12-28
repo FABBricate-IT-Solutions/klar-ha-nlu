@@ -162,6 +162,9 @@ pub struct Settings {
     /// Extra line on the packed personality prompt. Empty uses the pack voice only.
     #[serde(default)]
     pub extra_prompt: String,
+    /// Replaces voice, rules and language lock in Assist answers. Empty keeps the pack prompt.
+    #[serde(default)]
+    pub system_prompt: String,
     /// Operator temperatures for parse and speech. Default metric so old overlays stay Celsius.
     #[serde(default)]
     pub unit_system: UnitSystem,
@@ -234,6 +237,8 @@ struct SettingsJson {
     #[serde(default)]
     extra_prompt: String,
     #[serde(default)]
+    system_prompt: String,
+    #[serde(default)]
     unit_system: UnitSystem,
     #[serde(default)]
     custom_voice: String,
@@ -277,6 +282,7 @@ impl From<SettingsJson> for Settings {
             time_zone: raw.time_zone,
             clock_unix: None,
             extra_prompt: raw.extra_prompt,
+            system_prompt: raw.system_prompt,
             unit_system: raw.unit_system,
             custom_voice: raw.custom_voice,
             custom_voice_name: raw.custom_voice_name,
@@ -312,6 +318,7 @@ impl Default for Settings {
             time_zone: String::new(),
             clock_unix: None,
             extra_prompt: String::new(),
+            system_prompt: String::new(),
             unit_system: UnitSystem::Metric,
             custom_voice: String::new(),
             custom_voice_name: String::new(),
@@ -408,6 +415,7 @@ mod tests {
         assert!(!set.fallback_llm);
         assert!(set.time_zone.is_empty());
         assert!(set.extra_prompt.is_empty());
+        assert!(set.system_prompt.is_empty());
         assert!(set.custom_voice.is_empty());
         assert!(set.custom_voice_name.is_empty());
         assert!(set.custom_voice_seed.is_empty());

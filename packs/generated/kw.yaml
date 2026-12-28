@@ -229,62 +229,63 @@ speech:
   calendar_which: Py hwarvos?
   calendar_no_uid: Heb id.
   timer_how_long: Pys termyn?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: golow
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'golow yn: {n}'
+  lights_off: 'golow mes: {n}'
+  unit_c: gradh
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Kovheans: {task}.'
+  presence_yes: prenys
+  presence_no: gwag
+  list_none_found: '{kind}: nagonan.'
+  list_none_state: '{kind} {state}: nagonan.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Fenestri
+  kind_door: Darasow
+  kind_motion: Tavellow gwayans
+  kind_smoke: Tavellow mog
+  state_open: ygor
+  state_closed: degeys
+  media_volume_set: '{target}: son {n} kansran.'
+  media_volume_up: '{target}: ughella.'
+  media_volume_down: '{target}: isella.'
+  media_volume_query: Son {n} kansran.
+  media_playing: 'Ow kwari: {title}.'
+  media_playing_by: 'Ow kwari: {title}, {artist}.'
+  queue_empty: Gwag yw an lost.
   empty_place: Ny vyjy.
   states:
   - - 'on'
-    - 'on'
+    - yn
   - - 'off'
-    - 'off'
+    - mes
   - - unavailable
-    - unavailable
+    - nyns yw kavadow
   - - unknown
-    - unknown
+    - anaswonnys
   - - open
-    - open
+    - ygor
   - - closed
-    - closed
+    - degeys
   - - locked
-    - locked
+    - alhwedhys
   - - unlocked
-    - unlocked
+    - dialhwedhys
   - - playing
-    - playing
+    - ow seni
   - - paused
-    - paused
+    - powesys
   - - idle
-    - idle
+    - parys
   - - heat
-    - heating
+    - ow tomma
   - - cool
-    - cooling
+    - ow yeynhe
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -295,6 +296,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - dhe'n orsav
+  - - cleaning
+    - ow sugna
+  - - returning
+    - ow dehweles
+  - - auto
+    - awtomatek
+  - - dry
+    - sygh
+  - - fan_only
+    - yn unig fan
+  - - error
+    - gwall
+  - - opening
+    - ow ygeri
+  - - closing
+    - ow degea
 numbers:
 - - mann
   - 0

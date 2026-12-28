@@ -188,6 +188,8 @@
   "voiceHint": "Անհատականություն և խոսված պատասխաններ։ Assist-ը կարդում է շարժիչից, ոչ Home Assistant ընտրանքներից։",
   "extraPrompt": "Լրացուցիչ հուշում",
   "extraPromptHint": "Ընտրովի տող փաթեթի անհատականության վրա։ Թող դատարկ, եթե տունը սեփական կանոն չի ուզում։",
+  "systemPrompt": "Սեփական համակարգային հուշում",
+  "systemPromptHint": "Assist-ի պատասխաններում փոխարինում է փաթեթի ձայնը, կանոնները և լեզվի սահմանափակումը։ Klar-ը շարունակում է ավելացնել առաջադրանքը, օրինակ՝ վերնագրեր կամ գործիքներ։ Թող դատարկ՝ փաթեթի հուշումը պահելու համար։",
   "personalityPrompt": "Անձնավորության Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM հղկում",

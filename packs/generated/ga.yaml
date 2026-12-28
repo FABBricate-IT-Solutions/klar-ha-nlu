@@ -239,62 +239,63 @@ speech:
   calendar_which: Ce imeacht?
   calendar_no_uid: Gan id.
   timer_how_long: Cá fhad?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: solas
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'solas ann: {n}'
+  lights_off: 'solas as: {n}'
+  unit_c: céim
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Meabhrúchán: {task}.'
+  presence_yes: áitithe
+  presence_no: folamh
+  list_none_found: '{kind}: ceann ar bith.'
+  list_none_state: '{kind} {state}: ceann ar bith.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Fuinneoga
+  kind_door: Doirse
+  kind_motion: Braiteoirí gluaisne
+  kind_smoke: Brathadóirí deataigh
+  state_open: ar oscailt
+  state_closed: dúnta
+  media_volume_set: '{target}: fuaim {n} faoin gcéad.'
+  media_volume_up: '{target}: níos airde.'
+  media_volume_down: '{target}: níos ísle.'
+  media_volume_query: Fuaim {n} faoin gcéad.
+  media_playing: 'Ag seinm: {title}.'
+  media_playing_by: 'Ag seinm: {title}, {artist}.'
+  queue_empty: Tá an scuaine folamh.
   empty_place: Níl aon ghléas.
   states:
   - - 'on'
-    - 'on'
+    - ann
   - - 'off'
-    - 'off'
+    - as
   - - unavailable
-    - unavailable
+    - níl ar fáil
   - - unknown
-    - unknown
+    - anaithnid
   - - open
-    - open
+    - ar oscailt
   - - closed
-    - closed
+    - dúnta
   - - locked
-    - locked
+    - faoi ghlas
   - - unlocked
-    - unlocked
+    - gan ghlas
   - - playing
-    - playing
+    - ag seinm
   - - paused
-    - paused
+    - curtha ar sos
   - - idle
-    - idle
+    - réidh
   - - heat
-    - heating
+    - ag téamh
   - - cool
-    - cooling
+    - ag fuarú
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -305,6 +306,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - ag an stáisiún
+  - - cleaning
+    - ag súchán
+  - - returning
+    - ag filleadh
+  - - auto
+    - uathoibríoch
+  - - dry
+    - triomú
+  - - fan_only
+    - fean amháin
+  - - error
+    - earráid
+  - - opening
+    - ag oscailt
+  - - closing
+    - ag dúnadh
 numbers:
 - - naid
   - 0

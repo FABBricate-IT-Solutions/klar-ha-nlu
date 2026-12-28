@@ -69,9 +69,7 @@ def _load_stack() -> tuple[types.ModuleType, types.ModuleType, types.ModuleType]
         contracts = _load(f"{PACKAGE}.contracts", "contracts.py")
         sys.modules[f"{PACKAGE}.contracts"] = contracts
         _load(f"{PACKAGE}.clock_speech", "clock_speech.py")
-        _load(f"{PACKAGE}.speech_place", "speech_place.py")
         _load("clock_speech", "clock_speech.py")
-        _load("speech_place", "speech_place.py")
         speech = _load(f"{PACKAGE}.speech", "speech.py")
         sys.modules[f"{PACKAGE}.speech"] = speech
         _load(f"{PACKAGE}.speech_locale", "speech_locale.py")
@@ -87,8 +85,6 @@ def _load_stack() -> tuple[types.ModuleType, types.ModuleType, types.ModuleType]
         _load(f"{PACKAGE}.lang_select", "lang_select.py")
         intents = _load(f"{PACKAGE}.intents", "intents.py")
         sys.modules[f"{PACKAGE}.intents"] = intents
-        _load(f"{PACKAGE}.speech_status_device", "speech_status_device.py")
-        _load(f"{PACKAGE}.speech_status", "speech_status.py")
         _load(f"{PACKAGE}.floor_query", "floor_query.py")
         _load(f"{PACKAGE}.dispatch_result", "dispatch_result.py")
         _load(f"{PACKAGE}.dispatch_table", "dispatch_table.py")

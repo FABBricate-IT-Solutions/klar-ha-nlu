@@ -408,30 +408,31 @@ speech:
   calendar_no_uid: Pas d identifiant.
   timer_how_long: Combien de temps ?
   entity_state: '{target} est {state}.'
-  climate_at: '{target} est a {n} {unit}.'
+  climate_at: '{target} est à {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
-  light_noun: lumiere
-  lights_on: '{n} lumieres allumees'
-  lights_off: '{n} lumieres eteintes'
-  unit_c: degres
+  light_noun: lumière
+  lights_on: '{n} lumières allumées'
+  lights_off: '{n} lumières éteintes'
+  unit_c: degrés
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Rappel: {task}.'
-  presence_yes: occupe
+  presence_yes: occupé
   presence_no: vide
-  list_none_found: Aucun capteur {kind} trouve.
-  list_none_state: Aucune {kind} {state}.
+  list_none_found: '{kind} : aucun capteur trouvé.'
+  list_none_state: '{kind} {state} : aucune.'
   list_state: 'Ces {kind} sont {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: fenetres
+  kind_window: fenêtres
   kind_door: portes
-  kind_motion: detecteurs de mouvement
-  kind_smoke: detecteurs de fumee
+  kind_motion: détecteurs de mouvement
+  kind_smoke: détecteurs de fumée
   state_open: ouvertes
-  state_closed: fermees
-  media_volume_set: Le volume de {target} est a {n} pour cent.
-  media_volume_up: Le volume de {target} a ete augmente.
-  media_volume_down: Le volume de {target} a ete diminue.
-  media_volume_query: Le volume est a {n} pour cent.
+  state_closed: fermées
+  media_volume_set: Le volume de {target} est à {n} pour cent.
+  media_volume_up: Le volume de {target} a été augmenté.
+  media_volume_down: Le volume de {target} a été diminué.
+  media_volume_query: Le volume est à {n} pour cent.
   media_playing: Je joue {title}.
   media_playing_by: Je joue {title} de {artist}.
   queue_empty: La file est vide.
@@ -444,11 +445,11 @@ speech:
   - - open
     - ouvert
   - - closed
-    - ferme
+    - fermé
   - - locked
-    - verrouille
+    - verrouillé
   - - unlocked
-    - deverrouille
+    - déverrouillé
   - - playing
     - en lecture
   - - paused
@@ -459,6 +460,28 @@ speech:
     - chauffe
   - - cool
     - refroidit
+  - - docked
+    - à la base
+  - - cleaning
+    - aspire
+  - - returning
+    - rentre
+  - - auto
+    - auto
+  - - dry
+    - déshumidifie
+  - - fan_only
+    - ventilation
+  - - error
+    - erreur
+  - - opening
+    - s'ouvre
+  - - closing
+    - se ferme
+  - - unavailable
+    - indisponible
+  - - unknown
+    - inconnu
 numbers:
 - - zero
   - 0

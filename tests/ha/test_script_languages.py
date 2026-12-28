@@ -85,18 +85,15 @@ class ScriptLanguageTests(unittest.TestCase):
                 self.assertNotIn("jalao", raw)
                 self.assertNotIn("kyeo", raw)
 
-    def test_calendar_say_and_llm_are_native(self) -> None:
+    def test_calendar_say_is_native(self) -> None:
         for code in SURFACES:
             item, created, deleted, moved, empty, today, tomorrow, *_rest = self.say.SAY[code]
-            instruct, heading = self.say.LLM[code]
             with self.subTest(code=code):
                 for label, text in (
                     ("item", item),
                     ("created", created),
                     ("empty", empty),
                     ("today", today),
-                    ("llm", instruct),
-                    ("heading", heading),
                 ):
                     self.assertTrue(_has_letters(text), f"{code} {label} is romanized: {text}")
 

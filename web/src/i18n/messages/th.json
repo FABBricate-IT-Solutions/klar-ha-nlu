@@ -188,6 +188,8 @@
   "voiceHint": "บุคลิกและคำตอบที่พูด Assist อ่านจากเครื่องยนต์ ไม่ใช่จากตัวเลือก Home Assistant",
   "extraPrompt": "พรอมต์เพิ่ม",
   "extraPromptHint": "บรรทัดเสริมทับบุคลิกของแพ็ก ปล่อยว่างถ้าบ้านไม่ต้องการกฎเฉพาะ",
+  "systemPrompt": "พรอมต์ระบบของคุณเอง",
+  "systemPromptHint": "แทนที่เสียงของแพ็ก กฎ และการล็อกภาษาในคำตอบของ Assist โดย Klar ยังเติมงานให้ เช่น หัวข้อข่าวหรือเครื่องมือ ปล่อยว่างเพื่อใช้พรอมต์ของแพ็ก",
   "personalityPrompt": "พรอมต์บุคลิก",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "ขัดเกลาด้วย LLM",

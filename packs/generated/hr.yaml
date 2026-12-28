@@ -249,62 +249,63 @@ speech:
   calendar_which: Koji dogadaj?
   calendar_no_uid: Nema id.
   timer_how_long: Koliko dugo?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: svjetlo
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'svjetlo uključeno: {n}'
+  lights_off: 'svjetlo isključeno: {n}'
+  unit_c: stupnjeva
+  lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Podsjetnik: {task}.'
+  presence_yes: zauzeto
+  presence_no: prazno
+  list_none_found: '{kind}: nijedan.'
+  list_none_state: '{kind} {state}: nijedan.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Prozori
+  kind_door: Vrata
+  kind_motion: Senzori pokreta
+  kind_smoke: Detektori dima
+  state_open: otvoreni
+  state_closed: zatvoreni
+  media_volume_set: '{target}: glasnoća {n} posto.'
+  media_volume_up: '{target}: glasnije.'
+  media_volume_down: '{target}: tiše.'
+  media_volume_query: Glasnoća {n} posto.
+  media_playing: 'Svira: {title}.'
+  media_playing_by: 'Svira: {title}, {artist}.'
+  queue_empty: Red je prazan.
   empty_place: Nema uređaja.
   states:
   - - 'on'
-    - 'on'
+    - uključeno
   - - 'off'
-    - 'off'
+    - isključeno
   - - unavailable
-    - unavailable
+    - nedostupno
   - - unknown
-    - unknown
+    - nepoznato
   - - open
-    - open
+    - otvoreno
   - - closed
-    - closed
+    - zatvoreno
   - - locked
-    - locked
+    - zaključano
   - - unlocked
-    - unlocked
+    - otključano
   - - playing
-    - playing
+    - svira
   - - paused
-    - paused
+    - pauzirano
   - - idle
-    - idle
+    - spreman
   - - heat
-    - heating
+    - grije
   - - cool
-    - cooling
+    - hladi
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -315,6 +316,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - na stanici
+  - - cleaning
+    - usisava
+  - - returning
+    - vraća se
+  - - auto
+    - automatski
+  - - dry
+    - odvlažuje
+  - - fan_only
+    - samo ventilator
+  - - error
+    - greška
+  - - opening
+    - otvara
+  - - closing
+    - zatvara
 numbers:
 - - nula
   - 0

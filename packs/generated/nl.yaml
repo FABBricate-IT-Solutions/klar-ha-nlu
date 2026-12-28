@@ -375,6 +375,7 @@ speech:
   lights_on: '{n} lichten aan'
   lights_off: '{n} lichten uit'
   unit_c: graden
+  lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Herinnering: {task}.'
   presence_yes: bezet
@@ -412,6 +413,36 @@ speech:
     - gepauzeerd
   - - idle
     - inactief
+  - - docked
+    - aan het station
+  - - cleaning
+    - zuigt
+  - - returning
+    - gaat naar het station
+  - - heat
+    - verwarmt
+  - - cool
+    - koelt
+  - - auto
+    - automatisch
+  - - dry
+    - ontvochtigt
+  - - fan_only
+    - alleen ventilator
+  - - error
+    - fout
+  - - opening
+    - opent
+  - - closing
+    - sluit
+  - - unavailable
+    - niet beschikbaar
+  - - unknown
+    - onbekend
+  - - locked
+    - op slot
+  - - unlocked
+    - van het slot
 numbers:
 - - nul
   - 0

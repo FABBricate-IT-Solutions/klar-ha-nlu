@@ -1,16 +1,24 @@
 //! NFKC, lowercasing, then fold per script so pack tokens and speech meet.
 
+use crate::parse::memo::Memo;
 use unicode_normalization::UnicodeNormalization;
 
 /// Fold speech and lexicon forms the same way. Latin keeps German digraphs for
 /// äöüß; every other mark is stripped to its base letter (L-07, L-08, L-09).
 pub fn fold_latin(s: &str) -> String {
-    let nfkc: String = s.nfkc().collect();
-    let mut out = String::with_capacity(nfkc.len());
-    for c in nfkc.chars().flat_map(char::to_lowercase) {
-        fold_char(c, &mut out);
+    if s.is_ascii() {
+        // NFKC and the script folds leave ASCII alone, apart from case and the backtick.
+        return s.bytes().map(|byte| if byte == b'`' { '\'' } else { char::from(byte.to_ascii_lowercase()) }).collect();
     }
-    out
+    static FOLDED: Memo<String> = Memo::new();
+    FOLDED.get(s, || {
+        let nfkc: String = s.nfkc().collect();
+        let mut out = String::with_capacity(nfkc.len());
+        for c in nfkc.chars().flat_map(char::to_lowercase) {
+            fold_char(c, &mut out);
+        }
+        out
+    })
 }
 
 pub fn fold_umlaut(s: &str) -> String {
@@ -19,11 +27,18 @@ pub fn fold_umlaut(s: &str) -> String {
 
 /// A device or room name folded the way `tokenize` treats speech.
 pub fn fold_label(s: &str) -> String {
-    fold_latin(s).split(' ').map(strip_possessive).collect::<Vec<_>>().join(" ")
+    let folded = fold_latin(s);
+    if !folded.contains('\'') {
+        return folded;
+    }
+    folded.split(' ').map(strip_possessive).collect::<Vec<_>>().join(" ")
 }
 
 /// Home Assistant slugify strips marks (`ü`→`u`). Klar's pack fold uses digraphs (`ü`→`ue`).
 pub fn fold_marks(s: &str) -> String {
+    if s.is_ascii() {
+        return s.to_ascii_lowercase();
+    }
     let nfkc: String = s.nfkc().collect();
     let mut out = String::with_capacity(nfkc.len());
     for c in nfkc.chars().flat_map(char::to_lowercase) {
@@ -41,40 +56,36 @@ pub fn fold_marks(s: &str) -> String {
 /// Equal when one side used HA's `ü`→`u` slug and the other Klar's `ü`→`ue` fold.
 /// Does not treat a bare word as equal to itself plus a trailing „e“ (P-34).
 pub fn umlaut_eq(a: &str, b: &str) -> bool {
-    if a == b {
-        return true;
-    }
-    let a: Vec<char> = a.chars().collect();
-    let b: Vec<char> = b.chars().collect();
-    let (mut i, mut j) = (0usize, 0usize);
-    while i < a.len() && j < b.len() {
-        if a[i] != b[j] {
+    let (mut a, mut b) = (a.chars(), b.chars());
+    loop {
+        let (left, right) = match (a.next(), b.next()) {
+            (Some(left), Some(right)) => (left, right),
+            (left, right) => return left.is_none() && right.is_none(),
+        };
+        if left != right {
             return false;
         }
-        if matches!(a[i], 'a' | 'o' | 'u') {
-            let a_e = a.get(i + 1) == Some(&'e');
-            let b_e = b.get(j + 1) == Some(&'e');
+        if matches!(left, 'a' | 'o' | 'u') {
+            let a_e = a.as_str().starts_with('e');
+            let b_e = b.as_str().starts_with('e');
             if a_e != b_e {
                 // Only skip when the side without „e“ still has letters after the vowel,
                 // so "kueche"≈"kuche" works but "to"≉"toe" (P-34).
-                let single_has_more = if a_e { b.get(j + 1).is_some() } else { a.get(i + 1).is_some() };
-                if !single_has_more {
+                let (with_e, single) = if a_e { (&mut a, &b) } else { (&mut b, &a) };
+                if single.as_str().is_empty() {
                     return false;
                 }
-                if a_e {
-                    i += 1;
-                } else {
-                    j += 1;
-                }
+                with_e.next();
             }
         }
-        i += 1;
-        j += 1;
     }
-    i == a.len() && j == b.len()
 }
 
 fn fold_char(c: char, out: &mut String) {
+    if c.is_ascii() {
+        out.push(if c == '`' { '\'' } else { c });
+        return;
+    }
     // Unicode digits (Arabic-Indic, Devanagari, fullwidth, …) → ASCII (L-11).
     // `char::to_digit` is ASCII-only on this toolchain; map the Nd ranges we meet.
     if let Some(digit) = unicode_digit(c) {
@@ -135,6 +146,10 @@ pub(super) fn unicode_digit(c: char) -> Option<u32> {
 }
 
 fn fold_char_markless(c: char, out: &mut String) {
+    if c.is_ascii() {
+        out.push(c);
+        return;
+    }
     // Full-width Latin already becomes ASCII via NFKC; keep a fallback.
     let c = match c {
         '\u{FF01}'..='\u{FF5E}' => char::from_u32(u32::from(c) - 0xFEE0).unwrap_or(c),

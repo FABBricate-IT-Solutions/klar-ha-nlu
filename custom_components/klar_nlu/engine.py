@@ -89,6 +89,9 @@ def _engine_child_env(token: str, ui_dir: Path) -> dict[str, str]:
     env = {key: value for key, value in os.environ.items() if key in _ENGINE_ENV_KEEP and value}
     env["KLAR_TOKEN"] = token
     env["KLAR_UI_DIR"] = str(ui_dir)
+    # As in docker/Dockerfile: hand freed memory back at once.
+    env["MIMALLOC_PURGE_DELAY"] = "0"
+    env["MIMALLOC_ARENA_EAGER_COMMIT"] = "0"
     return env
 
 

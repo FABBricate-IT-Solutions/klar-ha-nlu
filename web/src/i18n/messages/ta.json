@@ -188,6 +188,8 @@
   "voiceHint": "ஆளுமை மற்றும் பேசும் பதில்கள். Assist இதை இயந்திரத்திலிருந்து படிக்கும், Home Assistant விருப்பங்களிலிருந்து அல்ல.",
   "extraPrompt": "கூடுதல் தூண்டல்",
   "extraPromptHint": "பொதி ஆளுமைக்கு மேல் விருப்ப வரி. வீட்டுக்கு சொந்த விதி தேவையில்லை என்றால் காலியாக விடு.",
+  "systemPrompt": "சொந்த அமைப்புத் தூண்டல்",
+  "systemPromptHint": "Assist பதில்களில் பொதியின் குரல், அதன் விதிகள், மொழிக் கட்டுப்பாடு ஆகியவற்றுக்குப் பதிலாக வரும். தலைப்புச் செய்திகள் அல்லது கருவிகள் போன்ற பணியை Klar தொடர்ந்து சேர்க்கும். பொதியின் தூண்டலை வைத்திருக்க காலியாக விடு.",
   "personalityPrompt": "ஆளுமை Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM மெருகேற்றம்",

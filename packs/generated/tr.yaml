@@ -246,62 +246,63 @@ speech:
   calendar_which: Hangi etkinlik?
   calendar_no_uid: Kimlik yok.
   timer_how_long: Ne kadar?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: ışık
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
-  unit_c: degrees
+  lights_on: 'ışık açık: {n}'
+  lights_off: 'ışık kapalı: {n}'
+  unit_c: derece
+  lux: '{n} lüks'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
-  presence_yes: occupied
-  presence_no: empty
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  reminder: 'Hatırlatma: {task}.'
+  presence_yes: dolu
+  presence_no: boş
+  list_none_found: '{kind}: yok.'
+  list_none_state: '{kind} {state}: yok.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Pencereler
+  kind_door: Kapılar
+  kind_motion: Hareket sensörleri
+  kind_smoke: Duman dedektörleri
+  state_open: açık
+  state_closed: kapalı
+  media_volume_set: '{target}: ses düzeyi yüzde {n}.'
+  media_volume_up: '{target}: ses yükseltildi.'
+  media_volume_down: '{target}: ses kısıldı.'
+  media_volume_query: Ses düzeyi yüzde {n}.
+  media_playing: 'Çalıyor: {title}.'
+  media_playing_by: 'Çalıyor: {title}, {artist}.'
+  queue_empty: Sıra boş.
   empty_place: Cihaz yok.
   states:
   - - 'on'
-    - 'on'
+    - açık
   - - 'off'
-    - 'off'
+    - kapalı
   - - unavailable
-    - unavailable
+    - ulaşılamıyor
   - - unknown
-    - unknown
+    - bilinmiyor
   - - open
-    - open
+    - açık
   - - closed
-    - closed
+    - kapalı
   - - locked
-    - locked
+    - kilitli
   - - unlocked
-    - unlocked
+    - kilidi açık
   - - playing
-    - playing
+    - çalıyor
   - - paused
-    - paused
+    - duraklatıldı
   - - idle
-    - idle
+    - hazır
   - - heat
-    - heating
+    - ısıtıyor
   - - cool
-    - cooling
+    - soğutuyor
   - - cloudy
     - cloudy
   - - partlycloudy
@@ -312,6 +313,24 @@ speech:
     - sunny
   - - clear
     - clear
+  - - docked
+    - istasyonda
+  - - cleaning
+    - süpürüyor
+  - - returning
+    - dönüyor
+  - - auto
+    - otomatik
+  - - dry
+    - nem alıyor
+  - - fan_only
+    - sadece fan
+  - - error
+    - hata
+  - - opening
+    - açılıyor
+  - - closing
+    - kapanıyor
 numbers:
 - - sifir
   - 0

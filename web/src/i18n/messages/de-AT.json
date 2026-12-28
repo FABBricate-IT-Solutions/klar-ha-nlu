@@ -188,6 +188,8 @@
   "voiceHint": "Persönlichkeit und gesprochene Antworten. Assist liest das aus der Engine, nicht aus den Home-Assistant-Optionen.",
   "extraPrompt": "Extra-Prompt",
   "extraPromptHint": "Optionale Zeile über der Pack-Persönlichkeit. Leer lassen, außer das Haus braucht eine eigene Regel.",
+  "systemPrompt": "Eigener Systemprompt",
+  "systemPromptHint": "Ersetzt in Assist-Antworten die Pack-Stimme, ihre Regeln und die Sprachvorgabe. Die Aufgabe, etwa Schlagzeilen oder Werkzeuge, ergänzt Klar weiter. Leer lassen, um den Pack-Prompt zu behalten.",
   "personalityPrompt": "Persönlichkeits-Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM-Verfeinerung",

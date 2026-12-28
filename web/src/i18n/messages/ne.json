@@ -188,6 +188,8 @@
   "voiceHint": "व्यक्तित्व र बोलिएका जवाफ। Assist यो इन्जिनबाट पढ्छ, Home Assistant विकल्पबाट होइन।",
   "extraPrompt": "थप प्रम्प्ट",
   "extraPromptHint": "प्याक व्यक्तित्वमाथि वैकल्पिक पङ्क्ति। घरलाई आफ्नै नियम नचाहिने भए खाली राख्नुहोस्।",
+  "systemPrompt": "आफ्नै सिस्टम प्रम्प्ट",
+  "systemPromptHint": "Assist का जवाफमा प्याकको आवाज, त्यसका नियम र भाषाको सीमाको ठाउँ लिन्छ। Klar ले काम अझै थप्छ, जस्तै शीर्षक वा औजार। प्याकको प्रम्प्ट राख्न खाली छोड्नुहोस्।",
   "personalityPrompt": "व्यक्तित्व Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM परिष्कार",

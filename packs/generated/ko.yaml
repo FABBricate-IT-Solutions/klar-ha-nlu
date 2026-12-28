@@ -300,10 +300,11 @@ speech:
   entity_state: '{target} {state}.'
   climate_at: '{target} {n}{unit}.'
   temp_reading: '{target} {n}{unit}.'
-  light_noun: 불
+  light_noun: 조명
   lights_on: 조명 {n}개 켜짐
   lights_off: 조명 {n}개 꺼짐
   unit_c: 도
+  lux: '{n}럭스'
   unit_f: 화씨
   reminder: '알림: {task}.'
   presence_yes: 있음
@@ -339,6 +340,38 @@ speech:
     - 재생 중
   - - paused
     - 일시정지
+  - - docked
+    - 충전대
+  - - cleaning
+    - 청소 중
+  - - returning
+    - 복귀 중
+  - - idle
+    - 대기
+  - - heat
+    - 난방
+  - - cool
+    - 냉방
+  - - auto
+    - 자동
+  - - dry
+    - 제습
+  - - fan_only
+    - 송풍
+  - - error
+    - 오류
+  - - opening
+    - 여는 중
+  - - closing
+    - 닫는 중
+  - - unavailable
+    - 사용할 수 없음
+  - - unknown
+    - 알 수 없음
+  - - locked
+    - 잠김
+  - - unlocked
+    - 잠금 해제
 numbers:
 - - 영
   - 0

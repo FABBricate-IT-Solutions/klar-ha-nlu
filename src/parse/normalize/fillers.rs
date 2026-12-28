@@ -1,6 +1,7 @@
 //! Filler stripping and area-name collapse after tokenization.
 
 use crate::lang::catalog;
+use crate::parse::memo::Memo;
 use crate::parse::normalize::token::tokenize;
 use crate::types::AreaRec;
 
@@ -9,10 +10,27 @@ use crate::types::AreaRec;
 /// matching already compares against. Otherwise "room" is stripped and the name is lost, and
 /// its other words ("tv", "play", "front") read as commands or devices.
 pub fn strip_fillers_for_areas(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
-    strip_fillers(&collapse_area_names(tokens, areas))
+    // Only names of two words and more are collapsed.
+    if tokens.len() < 2 {
+        return strip_fillers(tokens);
+    }
+    AreaNames::read(areas).strip_fillers(tokens)
 }
 
-fn collapse_area_names(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
+/// The room names [`strip_fillers_for_areas`] collapses, to clean many word lists for one home.
+pub(crate) struct AreaNames(Vec<(Vec<String>, String)>);
+
+impl AreaNames {
+    pub(crate) fn read(areas: &[AreaRec]) -> Self {
+        Self(collapsible_names(areas))
+    }
+
+    pub(crate) fn strip_fillers(&self, tokens: &[String]) -> Vec<String> {
+        strip_fillers(&collapse_area_names(tokens, &self.0))
+    }
+}
+
+fn collapsible_names(areas: &[AreaRec]) -> Vec<(Vec<String>, String)> {
     let cat = &catalog();
     let mut names: Vec<(Vec<String>, String)> = areas
         .iter()
@@ -25,6 +43,10 @@ fn collapse_area_names(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
         .collect();
     // Longest names first, so "guest bed room" wins over "bed room".
     names.sort_by_key(|(words, _)| std::cmp::Reverse(words.len()));
+    names
+}
+
+fn collapse_area_names(tokens: &[String], names: &[(Vec<String>, String)]) -> Vec<String> {
     let mut out = Vec::with_capacity(tokens.len());
     let mut i = 0;
     while i < tokens.len() {
@@ -77,12 +99,17 @@ pub fn join_tokens(tokens: &[String]) -> String {
 pub fn compact(s: &str) -> String {
     use crate::parse::normalize::fold::fold_latin;
     use crate::parse::normalize::token::is_word_char;
-    fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect()
+    if s.is_ascii() {
+        return s.bytes().filter(u8::is_ascii_alphanumeric).map(|byte| char::from(byte.to_ascii_lowercase())).collect();
+    }
+    static COMPACT: Memo<String> = Memo::new();
+    COMPACT.get(s, || fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect())
 }
 
 /// "Schlafzimmern" / "Wohnzimmers" / "bedrooms" match the room stem.
 pub fn inflected_eq(token: &str, label: &str) -> bool {
     label.len() >= 6
+        && token.starts_with(label)
         && catalog().morphology.effective_room_suffixes().iter().any(|suffix| token.strip_suffix(suffix).is_some_and(|stem| stem == label))
 }
 

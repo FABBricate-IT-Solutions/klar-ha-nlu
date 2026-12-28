@@ -91,6 +91,7 @@ pub struct Speech {
     pub empty_place: &'static str,
     pub unit_c: &'static str,
     pub unit_f: &'static str,
+    pub lux: &'static str,
     pub reminder: &'static str,
     pub presence_yes: &'static str,
     pub presence_no: &'static str,

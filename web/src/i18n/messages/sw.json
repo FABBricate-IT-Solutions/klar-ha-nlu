@@ -188,6 +188,8 @@
   "voiceHint": "Tabia na majibu yanayozungumzwa. Assist inasoma hii kutoka injini, si kutoka chaguo za Home Assistant.",
   "extraPrompt": "Prompt ya ziada",
   "extraPromptHint": "Mstari wa hiari juu ya tabia ya pakiti. Acha tupu isipokuwa nyumba inahitaji kanuni yake.",
+  "systemPrompt": "Prompt yako ya mfumo",
+  "systemPromptHint": "Hubadilisha sauti ya pakiti, kanuni zake na kizuizi cha lugha katika majibu ya Assist. Klar bado huongeza kazi yenyewe, kama vichwa vya habari au zana. Acha tupu ili kubaki na prompt ya pakiti.",
   "personalityPrompt": "Prompt ya tabia",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Kukamilisha LLM",

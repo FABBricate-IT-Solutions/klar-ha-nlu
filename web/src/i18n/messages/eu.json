@@ -188,6 +188,8 @@
   "voiceHint": "Nortasuna eta ahozko erantzunak. Assist-ek motorratik irakurtzen du, ez Home Assistant aukeretatik.",
   "extraPrompt": "Prompt gehigarria",
   "extraPromptHint": "Lerro aukerakoa pack-aren nortasunaren gainean. Utzi hutsik etxearen arau bat behar ez bada.",
+  "systemPrompt": "Sistema-prompt propioa",
+  "systemPromptHint": "Assist-en erantzunetan pack-aren ahotsa, arauak eta hizkuntza-muga ordezten ditu. Klar-ek zeregina gehitzen jarraitzen du, hala nola titularrak edo tresnak. Utzi hutsik pack-aren prompta gordetzeko.",
   "personalityPrompt": "Nortasun-prompta",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM fintzea",
