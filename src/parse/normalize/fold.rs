@@ -1,5 +1,6 @@
 //! NFKC, lowercasing, then fold per script so pack tokens and speech meet.
 
+use crate::parse::memo::Memo;
 use unicode_normalization::UnicodeNormalization;
 
 /// Fold speech and lexicon forms the same way. Latin keeps German digraphs for
@@ -9,12 +10,15 @@ pub fn fold_latin(s: &str) -> String {
         // NFKC and the script folds leave ASCII alone, apart from case and the backtick.
         return s.bytes().map(|byte| if byte == b'`' { '\'' } else { char::from(byte.to_ascii_lowercase()) }).collect();
     }
-    let nfkc: String = s.nfkc().collect();
-    let mut out = String::with_capacity(nfkc.len());
-    for c in nfkc.chars().flat_map(char::to_lowercase) {
-        fold_char(c, &mut out);
-    }
-    out
+    static FOLDED: Memo<String> = Memo::new();
+    FOLDED.get(s, || {
+        let nfkc: String = s.nfkc().collect();
+        let mut out = String::with_capacity(nfkc.len());
+        for c in nfkc.chars().flat_map(char::to_lowercase) {
+            fold_char(c, &mut out);
+        }
+        out
+    })
 }
 
 pub fn fold_umlaut(s: &str) -> String {

@@ -1,6 +1,7 @@
 //! Filler stripping and area-name collapse after tokenization.
 
 use crate::lang::catalog;
+use crate::parse::memo::Memo;
 use crate::parse::normalize::token::tokenize;
 use crate::types::AreaRec;
 
@@ -84,7 +85,8 @@ pub fn compact(s: &str) -> String {
     if s.is_ascii() {
         return s.bytes().filter(u8::is_ascii_alphanumeric).map(|byte| char::from(byte.to_ascii_lowercase())).collect();
     }
-    fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect()
+    static COMPACT: Memo<String> = Memo::new();
+    COMPACT.get(s, || fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect())
 }
 
 /// "Schlafzimmern" / "Wohnzimmers" / "bedrooms" match the room stem.

@@ -1,5 +1,5 @@
 use super::index_lookup::{content_candidates, fixture_alias_candidates};
-use super::score::{fuzzy_index_entities, fuzzy_tokens, score_entity};
+use super::score::{fuzzy_index_entities, fuzzy_tokens, score_entity, HomeNames};
 use super::spans::LinkedNames;
 use super::{entity_name_is_mentioned, resolve_from_candidates, token_hit, Resolved};
 use crate::home::expose::assist_visible;
@@ -10,6 +10,7 @@ use crate::types::{EntityRec, HomeGraph};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
+use std::rc::Rc;
 
 /// What one sentence was already read as. Routes and hypotheses ask the same questions about
 /// the same words again; home and catalog do not change while a sentence is read.
@@ -18,6 +19,7 @@ struct Seen {
     reports: HashMap<(String, String), ResolveReport>,
     links: HashMap<(String, String), LinkedNames>,
     scenes: HashMap<String, Option<String>>,
+    names: HashMap<(), Rc<HomeNames>>,
 }
 
 thread_local! {
@@ -66,6 +68,10 @@ pub(super) fn remembered_links(tokens: &[String], floors: &[String], read: impl 
 
 pub(crate) fn remembered_scene(tokens: &[String], read: impl FnOnce() -> Option<String>) -> Option<String> {
     remembered(|seen| &mut seen.scenes, || joined(tokens), read)
+}
+
+pub(super) fn remembered_names(read: impl FnOnce() -> HomeNames) -> Rc<HomeNames> {
+    remembered(|seen| &mut seen.names, || (), || Rc::new(read()))
 }
 
 fn joined(words: &[String]) -> String {
