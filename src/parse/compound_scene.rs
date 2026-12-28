@@ -3,7 +3,7 @@ use crate::lang::catalog;
 use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::mentions_fixture_noun;
 use crate::parse::media::is_media_move_or_play;
-use crate::parse::normalize::{compact, fold_umlaut, strip_fillers_for_areas, tokenize};
+use crate::parse::normalize::{compact, fold_umlaut, tokenize, AreaNames};
 use crate::parse::resolve::remembered_scene;
 use crate::types::HomeGraph;
 
@@ -20,6 +20,7 @@ fn read_scene_or_script(tokens: &[String], home: &HomeGraph) -> Option<String> {
     if !mentioned && (catalog().any(tokens, catalog().light_nouns()) || mentions_fixture_noun(tokens)) {
         return None;
     }
+    let rooms = AreaNames::read(&home.areas);
     let mut hits: Vec<String> = home
         .entities
         .iter()
@@ -29,16 +30,16 @@ fn read_scene_or_script(tokens: &[String], home: &HomeGraph) -> Option<String> {
             let tail = e.entity_id.rsplit('.').next().unwrap_or("");
             tokens.iter().any(|token| token == tail || scene_token(token) == tail)
                 || scene_label_whole(tokens, tail)
-                || scene_name_hit(tokens, &e.name, home)
-                || e.aliases.iter().any(|n| scene_label_whole(tokens, n) || scene_name_hit(tokens, n, home))
+                || scene_name_hit(tokens, &e.name, home, &rooms)
+                || e.aliases.iter().any(|n| scene_label_whole(tokens, n) || scene_name_hit(tokens, n, home, &rooms))
         })
         .map(|e| e.entity_id.clone())
         .collect();
     if hits.len() > 1 {
-        hits.retain(|id| scene_compact_hit(id, tokens, home));
+        hits.retain(|id| scene_compact_hit(id, tokens, home, &rooms));
     }
     let named = mentioned || catalog().any(tokens, catalog().scene_named());
-    let strong = hits.iter().any(|id| scene_compact_hit(id, tokens, home));
+    let strong = hits.iter().any(|id| scene_compact_hit(id, tokens, home, &rooms));
     (hits.len() == 1 && (named || strong || tokens.iter().any(|t| t.len() > 5))).then_some(hits.pop()).flatten()
 }
 
@@ -88,13 +89,13 @@ fn short_scene_alias_is_generic(label: &str) -> bool {
         || matches!(label, "all" | "alle" | "alles" | "aus" | "off" | "on" | "an")
 }
 
-fn scene_compact_hit(id: &str, tokens: &[String], home: &HomeGraph) -> bool {
+fn scene_compact_hit(id: &str, tokens: &[String], home: &HomeGraph, rooms: &AreaNames) -> bool {
     let tail = id.rsplit('.').next().unwrap_or("");
     scene_label_whole(tokens, tail)
         || home.entities.iter().any(|entity| {
             entity.entity_id == id
-                && (scene_name_hit(tokens, &entity.name, home)
-                    || entity.aliases.iter().any(|alias| scene_label_whole(tokens, alias) || scene_name_hit(tokens, alias, home)))
+                && (scene_name_hit(tokens, &entity.name, home, rooms)
+                    || entity.aliases.iter().any(|alias| scene_label_whole(tokens, alias) || scene_name_hit(tokens, alias, home, rooms)))
         })
 }
 
@@ -109,10 +110,11 @@ fn scene_token(token: &str) -> String {
 
 /// A scene or a script starts on its whole name: every word of it, side by side. One
 /// shared word ("open" in "Open Garage") is some other sentence.
-fn scene_name_hit(tokens: &[String], name: &str, home: &HomeGraph) -> bool {
+fn scene_name_hit(tokens: &[String], name: &str, home: &HomeGraph, rooms: &AreaNames) -> bool {
     let cat = &catalog();
     // The name goes through the same word cleaning as the sentence, so both lose the same words.
-    let parts: Vec<String> = strip_fillers_for_areas(&tokenize(name), &home.areas)
+    let parts: Vec<String> = rooms
+        .strip_fillers(&tokenize(name))
         .iter()
         .map(|part| scene_token(part))
         .filter(|part| !cat.scene_nouns().contains(part.as_str()) && !cat.script_words().contains(part.as_str()))

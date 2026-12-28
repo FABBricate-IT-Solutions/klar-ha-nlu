@@ -10,14 +10,27 @@ use crate::types::AreaRec;
 /// matching already compares against. Otherwise "room" is stripped and the name is lost, and
 /// its other words ("tv", "play", "front") read as commands or devices.
 pub fn strip_fillers_for_areas(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
-    strip_fillers(&collapse_area_names(tokens, areas))
-}
-
-fn collapse_area_names(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
     // Only names of two words and more are collapsed.
     if tokens.len() < 2 {
-        return tokens.to_vec();
+        return strip_fillers(tokens);
     }
+    AreaNames::read(areas).strip_fillers(tokens)
+}
+
+/// The room names [`strip_fillers_for_areas`] collapses, to clean many word lists for one home.
+pub(crate) struct AreaNames(Vec<(Vec<String>, String)>);
+
+impl AreaNames {
+    pub(crate) fn read(areas: &[AreaRec]) -> Self {
+        Self(collapsible_names(areas))
+    }
+
+    pub(crate) fn strip_fillers(&self, tokens: &[String]) -> Vec<String> {
+        strip_fillers(&collapse_area_names(tokens, &self.0))
+    }
+}
+
+fn collapsible_names(areas: &[AreaRec]) -> Vec<(Vec<String>, String)> {
     let cat = &catalog();
     let mut names: Vec<(Vec<String>, String)> = areas
         .iter()
@@ -30,6 +43,10 @@ fn collapse_area_names(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
         .collect();
     // Longest names first, so "guest bed room" wins over "bed room".
     names.sort_by_key(|(words, _)| std::cmp::Reverse(words.len()));
+    names
+}
+
+fn collapse_area_names(tokens: &[String], names: &[(Vec<String>, String)]) -> Vec<String> {
     let mut out = Vec::with_capacity(tokens.len());
     let mut i = 0;
     while i < tokens.len() {

@@ -316,7 +316,8 @@ fn hit(fold: &str, words: &[&str]) -> bool {
             return bounded_contains(fold, &needle);
         }
         if needle.is_ascii() {
-            tokens(fold).any(|token| token == needle)
+            // Splitting the sentence is the dear part, and most words are not in it at all.
+            fold.contains(needle.as_ref()) && tokens(fold).any(|token| token == needle)
         } else {
             fold.contains(needle.as_ref())
         }
