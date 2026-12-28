@@ -7,6 +7,7 @@ pub mod lang;
 pub mod llm;
 pub mod lookup;
 pub mod migrate;
+pub mod news;
 pub mod nlu;
 pub mod ops;
 pub mod parse;
