@@ -26,7 +26,9 @@ const BUDGET = {
   // off first paint — entry stays well under 500 kB gzip) and atmospheric hero/KPI/correlation surface styles.
   // 4420/1525 JS + 162/27 CSS: Milestone 2 visual Signal-Rail Studio & Pattern Builder + Milestone 4
   // Dual-Engine Lotse Conversational Onboarding split-pane styles (gzip CSS stays under 27 kB).
-  js: { raw: 4420 * KB, gzip: 1525 * KB },
+  // 4455/1540 JS: opt-in web_lookup and news_briefing switch labels/hints synced across all 65 lazy
+  // locale packs (~22 kB raw / ~14 kB gzip total; browsers load one pack, first-paint entry stays under 500 kB gzip).
+  js: { raw: 4455 * KB, gzip: 1540 * KB },
   css: { raw: 162 * KB, gzip: 27 * KB },
 };
 
