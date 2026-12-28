@@ -285,3 +285,13 @@ fn climate_get_names_the_bound_entity_room() {
     assert!(speech.contains("Salon"), "{speech}");
     assert!(!speech.contains("maison"), "{speech}");
 }
+
+#[test]
+fn media_and_stop_replies_name_the_device() {
+    for name in ["HassMediaPause", "HassMediaUnpause", "HassMediaNext", "HassMediaPrevious", "HassMediaPlayerMute", "HassMediaPlayerUnmute"] {
+        let speech = speak(&[Intent::new(name).with("entity_id", "media_player.sonos")], Personality::Default, false, None);
+        assert!(speech.contains("Sonos") && !speech.contains('{'), "{name}: {speech}");
+    }
+    let stop = speak(&[Intent::new("HassStopMoving").with("entity_id", "cover.markise")], Personality::Default, false, None);
+    assert_eq!(stop, "Erledigt: Markise.");
+}
