@@ -61,7 +61,7 @@ from .const import (
 from .engine import async_refresh_engine_settings, async_sync_time_zone, cached_engine_settings
 from .engine_http import SchemaError, post_parse
 from .lang_select import advertised_languages, default_pack, enabled_packs, resolve_pack, speak_tag
-from .lookup import grounded, lookup_facts, lookup_instruction, lookup_miss, source_speech
+from .lookup import ground_lookup_reply, lookup_answer_context, lookup_miss
 from .contracts import executable_intents
 from .executor import execute_plan
 from .undo_priors import stamp_then_execute
@@ -577,9 +577,11 @@ class KlarConversationEntity(ConversationEntity):
         pack: str,
         conversation_id: str | None,
     ) -> ConversationResult:
-        facts = await lookup_facts(self.hass, pack, user_input.text)
+        ctx = await lookup_answer_context(self.hass, pack, user_input.text, url=self._url, token=self._token())
+        facts = [str(item) for item in (ctx or {}).get("facts") or [] if isinstance(item, str) and item.strip()]
         if not facts:
-            return await self._spoken(user_input, chat_log, pack, lookup_miss(pack), conversation_id, False, "chat")
+            miss = str((ctx or {}).get("miss") or "") or lookup_miss(pack)
+            return await self._spoken(user_input, chat_log, pack, miss, conversation_id, False, "chat")
         # Do not stream the draft. _spoken emits the final sentence, and a second
         # stream makes the satellite say the fact twice.
         fallback = await self._fallback(
@@ -588,14 +590,16 @@ class KlarConversationEntity(ConversationEntity):
             pack,
             True,
             publish=False,
-            extra_system=lookup_instruction(pack, facts),
+            extra_system=str((ctx or {}).get("instruction") or ""),
             conversation_id=conversation_id,
         )
         llm = _speech_from_result(fallback) if fallback is not None else ""
-        if not grounded(user_input.text, llm, "\n".join(facts)):
-            llm = source_speech(facts)
-        self._note_llm_turn(user_input, llm)
-        return await self._spoken(user_input, chat_log, pack, llm, conversation_id, False, "chat")
+        checked = await ground_lookup_reply(
+            self.hass, user_input.text, llm, facts, url=self._url, token=self._token()
+        )
+        spoken = checked if checked else str((ctx or {}).get("source_speech") or "") or " ".join(facts)
+        self._note_llm_turn(user_input, spoken)
+        return await self._spoken(user_input, chat_log, pack, spoken, conversation_id, False, "chat")
 
     async def _briefing(
         self,
