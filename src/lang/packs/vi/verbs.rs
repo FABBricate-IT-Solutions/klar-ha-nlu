@@ -21,6 +21,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("hutbui", VerbKind::VacuumNoun),
     ("khoa", VerbKind::Lock),
     ("luc", VerbKind::Color),
+    ("mauden", VerbKind::Color),
+    ("maudo", VerbKind::Color),
     ("mo", VerbKind::Open),
     ("next", VerbKind::Next),
     ("orange", VerbKind::Color),

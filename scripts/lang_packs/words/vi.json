@@ -7,7 +7,9 @@
     ["trắng", "white"],
     ["tím", "purple"],
     ["dương", "blue"],
-    ["lục", "green"]
+    ["lục", "green"],
+    ["màu đỏ", "red"],
+    ["màu đen", "black"]
   ],
   "lexicon": {
     "native": "Tieng Viet",

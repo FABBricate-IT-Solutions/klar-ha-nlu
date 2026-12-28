@@ -199,6 +199,8 @@ pub const PACK: LanguagePack = LanguagePack {
             ("tim", "purple"),
             ("duong", "blue"),
             ("luc", "green"),
+            ("maudo", "red"),
+            ("mauden", "black"),
         ],
         numbers: NUMBERS,
         number_style: NumberStyle::ListedOnly,

@@ -282,8 +282,10 @@ mod tests {
                 let name = cat.color_spoken(canon);
                 assert!(id.code().starts_with("en") || name != canon, "{} says {canon} in English", id.code());
                 assert!(!name.is_empty() && cat.packs[0].speech.color_name("warmwhite").is_some(), "{}", id.code());
-                // Without its accents Vietnamese "đỏ" (red) is also "độ" (degrees), so it cannot be a command word.
+                // Without its accents Vietnamese "đỏ" (red) is also "độ" (degrees), so only "màu đỏ" is a command.
                 if (id.code(), canon) == ("vi", "red") {
+                    assert_eq!(cat.color("do"), None, "vi bare do must stay degrees, not red");
+                    assert_eq!(cat.color("maudo"), Some("red"), "vi understands màu đỏ");
                     continue;
                 }
                 // "xanh dương" and the like are found by one of their words.

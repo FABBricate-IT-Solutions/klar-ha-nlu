@@ -6,9 +6,11 @@ import re
 from copy import deepcopy
 
 from lang_packs.convo import with_warm_white
+from lang_packs.fold import fold_latin
 from lang_packs.household_lex import household_for
 from lang_packs.native_apply import apply_native, is_script_pack
 from lang_packs.native_colors import COLOR_FORMS, COLOR_NAMES, colors_for
+from lang_packs.words import table
 
 EN_CHAT_STUBS = frozenset({"mood", "tell", "idea", "why", "weather", "stop", "news"})
 
@@ -57,11 +59,53 @@ def _base_colors(core: dict) -> list[tuple[str, str]]:
     return with_warm_white(core["code"], native or existing or default_colors())
 
 
+def command_color_key(word: str) -> str:
+    """Fold a surface the way tokenize does, then drop spaces so a two-word color is one key."""
+    return fold_latin(word).replace(" ", "").replace("-", "")
+
+
+def _reserved_command_words(core: dict) -> set[str]:
+    """Folded words that already mean something else, so a color must not reuse them.
+
+    Vietnamese "đỏ" (red) and "độ" (degrees) both fold to "do"; "đen" (black) and
+    "đèn" (light) both fold to "den". Those bare forms stay speakable and unused
+    as command tokens.
+    """
+    reserved: set[str] = set()
+    speech = core.get("speech") or {}
+    status = table("status").get(core["code"], {})
+    for value in (
+        speech.get("degrees"),
+        speech.get("unit_c"),
+        speech.get("unit_f"),
+        speech.get("light"),
+        speech.get("light_suffix"),
+        status.get("light"),
+        status.get("degrees"),
+    ):
+        if isinstance(value, str) and value.strip():
+            reserved.add(command_color_key(value))
+    for word in list((core.get("w") or {}).get("light") or []):
+        reserved.add(command_color_key(word))
+    reserved.discard("")
+    return reserved
+
+
 def resolve_colors(core: dict) -> list[tuple[str, str]]:
     """The words a command may use for a color, the everyday inflected forms last."""
     base = _base_colors(core)
     known = {word for word, _canon in base}
-    return base + [(word, canon) for word, canon in COLOR_FORMS.get(core["code"], []) if word not in known]
+    rows = base + [(word, canon) for word, canon in COLOR_FORMS.get(core["code"], []) if word not in known]
+    reserved = _reserved_command_words(core)
+    kept: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for word, canon in rows:
+        key = command_color_key(word)
+        if not key or key in reserved or key in seen:
+            continue
+        seen.add(key)
+        kept.append((word, canon))
+    return kept
 
 
 def color_names(core: dict) -> list[tuple[str, str]]:
@@ -74,7 +118,10 @@ def spoken_color_map(core: dict) -> dict[str, str]:
     """Canon → spoken color for dataset generators (same resolution as expand)."""
     probe = deepcopy(core)
     apply_native(probe)
-    return {canon: native for native, canon in reversed(resolve_colors(probe))}
+    spoken = {canon: native for native, canon in reversed(resolve_colors(probe))}
+    for canon, name in color_names(probe):
+        spoken.setdefault(canon, name)
+    return spoken
 
 
 def merge_household_words(code: str, w: dict) -> list[str]:
