@@ -36,6 +36,8 @@ def _load_sync() -> types.ModuleType:
     helpers = _module("homeassistant.helpers")
     aiohttp_client = types.ModuleType("homeassistant.helpers.aiohttp_client")
     aiohttp_client.async_get_clientsession = lambda _hass: None
+    event_helper = types.ModuleType("homeassistant.helpers.event")
+    event_helper.async_track_state_change_event = lambda _hass, _entity_ids, _cb: (lambda: None)
     issue_registry = types.ModuleType("homeassistant.helpers.issue_registry")
     issue_registry.IssueSeverity = SimpleNamespace(WARNING="warning", ERROR="error")
     issue_registry.async_create_issue = lambda *args, **kwargs: None
@@ -58,6 +60,7 @@ def _load_sync() -> types.ModuleType:
         "homeassistant.core": core,
         "homeassistant.helpers": helpers,
         "homeassistant.helpers.aiohttp_client": aiohttp_client,
+        "homeassistant.helpers.event": event_helper,
         "homeassistant.helpers.issue_registry": issue_registry,
         "homeassistant.helpers.area_registry": area_registry,
         "homeassistant.helpers.device_registry": device_registry,
@@ -478,8 +481,29 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(len(posts), 2)
             self.assertEqual(len(boost_calls), 1)
 
-        # 4) state_changed callback ignores unrelated entities & unchanged signatures, debounces real changes
-        pusher._on_state_change(SimpleNamespace(data={"entity_id": "sensor.unrelated", "old_state": None, "new_state": SimpleNamespace(state="1", attributes={})}))
+        # 4) async_track_state_change_event subscribes ONLY to synced entity_ids and refreshes cleanly
+        tracked: list[list[str]] = []
+        unsubscribed: list[int] = []
+
+        def fake_track(_hass: Any, entity_ids: list[str], _cb: Any) -> Any:
+            tracked.append(list(entity_ids))
+            return lambda: unsubscribed.append(1)
+
+        with patch.object(sync, "async_track_state_change_event", side_effect=fake_track):
+            pusher._started = True
+            pusher._sync_state_tracker()
+            self.assertEqual(tracked, [["climate.wohnzimmer"]])
+            # Calling again with identical entity set is a no-op
+            pusher._sync_state_tracker()
+            self.assertEqual(len(tracked), 1)
+            self.assertEqual(len(unsubscribed), 0)
+            # Updating synced_ids unsubscribes old tracker and subscribes to new list
+            pusher._synced_ids = {"climate.wohnzimmer", "light.decke"}
+            pusher._sync_state_tracker()
+            self.assertEqual(len(unsubscribed), 1)
+            self.assertEqual(tracked[-1], ["climate.wohnzimmer", "light.decke"])
+
+        # 5) _on_state_change ignores unchanged compact signatures and debounces real changes
         pusher._on_state_change(SimpleNamespace(data={
             "entity_id": "climate.wohnzimmer",
             "old_state": SimpleNamespace(state="heat", attributes={"current_temperature": 22.0, "ignored_attr": 1}),

@@ -15,6 +15,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry, label_registry
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_state_change_event
 
 from .asr_boost import export_asr_boost
 from .addon_host import async_refresh_klar_hosts
@@ -81,6 +82,9 @@ class HomeGraphSync:
         self._url = url.rstrip("/")
         self._token = token
         self._unsubs: list[Any] = []
+        self._state_unsub: Any = None
+        self._tracked_ids: frozenset[str] = frozenset()
+        self._started = False
         self._debounce: asyncio.TimerHandle | None = None
         self._tick: asyncio.Task[None] | None = None
         self._push_lock = asyncio.Lock()
@@ -90,10 +94,11 @@ class HomeGraphSync:
         self._last_ok = True
 
     async def async_start(self) -> None:
+        self._started = True
         self._last_ok = await self.async_push(force=True)
         for event in _EVENTS:
             self._unsubs.append(self.hass.bus.async_listen(event, self._on_change))
-        self._unsubs.append(self.hass.bus.async_listen("state_changed", self._on_state_change))
+        self._sync_state_tracker()
         create_bg = getattr(self.hass, "async_create_background_task", None)
         if create_bg is not None:
             self._tick = create_bg(self._loop(), "klar_nlu_home_sync")
@@ -101,6 +106,7 @@ class HomeGraphSync:
             self._tick = self.hass.async_create_task(self._loop())
 
     async def async_stop(self) -> None:
+        self._started = False
         if self._debounce is not None:
             self._debounce.cancel()
             self._debounce = None
@@ -111,8 +117,25 @@ class HomeGraphSync:
             except asyncio.CancelledError:
                 pass
             self._tick = None
+        if self._state_unsub is not None:
+            self._state_unsub()
+            self._state_unsub = None
+        self._tracked_ids = frozenset()
         while self._unsubs:
             self._unsubs.pop()()
+
+    def _sync_state_tracker(self) -> None:
+        if not self._started:
+            return
+        want = frozenset(self._synced_ids)
+        if want == self._tracked_ids:
+            return
+        if self._state_unsub is not None:
+            self._state_unsub()
+            self._state_unsub = None
+        self._tracked_ids = want
+        if want:
+            self._state_unsub = async_track_state_change_event(self.hass, sorted(want), self._on_state_change)
 
     async def _loop(self) -> None:
         delay = _PUSH_EVERY_S if self._last_ok else _RETRY_S
@@ -131,9 +154,6 @@ class HomeGraphSync:
         data = getattr(event, "data", None)
         if not isinstance(data, dict):
             return
-        entity_id = data.get("entity_id")
-        if not isinstance(entity_id, str) or (self._synced_ids and entity_id not in self._synced_ids):
-            return
         if _state_signature(data.get("old_state")) == _state_signature(data.get("new_state")):
             return
         self._arm_debounce(_STATE_DEBOUNCE_S)
@@ -151,6 +171,7 @@ class HomeGraphSync:
         async with self._push_lock:
             snapshot = self.build_snapshot()
             self._synced_ids = {row["entity_id"] for row in snapshot["entities"]}
+            self._sync_state_tracker()
             digest = _snapshot_digest(snapshot)
             if not force and digest == self._last_digest:
                 return True
