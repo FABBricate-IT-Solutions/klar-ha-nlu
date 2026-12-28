@@ -33,11 +33,6 @@ updates:
       rust-minor:
         update-types:
           - minor
-    ignore:
-      # jiff 1.0 removes Timestamp::to_zoned; clock_time.rs still calls it.
-      - dependency-name: jiff
-        update-types:
-          - version-update:semver-major
     commit-message:
       prefix: cargo
 
