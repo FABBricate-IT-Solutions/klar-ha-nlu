@@ -60,7 +60,7 @@ def _load_calendar() -> types.ModuleType:
     with patch.dict(sys.modules, modules):
         _load("speech_locale", "speech_locale.py")
         _load("calendar_session", "calendar_session.py")
-        _load("calendar_say", "calendar_say.py")
+        _load("calendar_start", "calendar_start.py")
         _load("calendar_entity", "calendar_entity.py")
         return _load("klar_calendar_ha", "calendar_ha.py")
 
@@ -169,11 +169,6 @@ class _Hass:
         self.data = {"calendar": SimpleNamespace(get_entity=lambda entity_id: self.cal if entity_id == "calendar.home" else None)}
 
 
-def _when(say: types.ModuleType, event: dict, hass: object) -> str:
-    start = say._as_start(event)
-    return say.when_label(start, say.is_all_day(event, start), "en", hass)
-
-
 class CalendarDispatchTests(unittest.TestCase):
     def test_list_speech_is_natural_german(self) -> None:
         start = datetime(2026, 8, 27, 0, 0, tzinfo=timezone.utc)
@@ -196,7 +191,7 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIsNone(error)
         self.assertIn("dentist", speech or "")
-        self.assertIn("all day", (speech or "").lower())
+        self.assertIn(date.today().isoformat(), speech or "")
 
     def test_tomorrow_empty_is_honest(self) -> None:
         hass = _Hass(_Cal([]), language="de")
@@ -232,7 +227,7 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIsNone(error)
         self.assertIn("dentist", speech or "")
-        self.assertIn("tomorrow", (speech or "").lower())
+        self.assertIn(f"{_tomorrow_at(0):%Y-%m-%d}", speech or "")
         self.assertTrue(hass.cal.created)
         self.assertEqual(hass.cal.created[0]["summary"], "dentist")
 
@@ -323,7 +318,7 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIsNone(error)
         self.assertEqual(hass.cal.deleted, [])
-        self.assertTrue((speech or "").startswith("dentist tomorrow"), speech)
+        self.assertTrue((speech or "").startswith(f"dentist {_tomorrow_at(0):%Y-%m-%d}"), speech)
         self.assertTrue((speech or "").endswith(". Which event?"), speech)
 
     def test_delete_names_the_deleted_event(self) -> None:
@@ -337,7 +332,7 @@ class CalendarDispatchTests(unittest.TestCase):
             )
         )
         self.assertEqual(hass.cal.deleted, ["uid-1"])
-        self.assertTrue((speech or "").startswith("dentist tomorrow"), speech)
+        self.assertTrue((speech or "").startswith(f"dentist {_tomorrow_at(0):%Y-%m-%d}"), speech)
         self.assertTrue((speech or "").endswith(". Event deleted."), speech)
 
     def test_move_updates_instead_of_duplicating(self) -> None:
@@ -406,20 +401,7 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertIsNone(error)
         self.assertIn("cannot be changed", (speech or "").lower())
 
-    def test_every_pack_has_spoken_calendar_lines(self) -> None:
-        say = calendar_ha.calendar_say
-        languages = _load("languages", "languages.py")
-        self.assertEqual(set(say.SAY), set(languages.SUPPORTED_LANGUAGES))
-        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        for pack in say.SAY:
-            line = say.when_label(date.today(), True, pack, hass)
-            empty = say.fill(pack, "calendar_empty")
-            self.assertTrue(line, pack)
-            self.assertNotIn("00:00", line, pack)
-            self.assertTrue(empty, pack)
-            self.assertNotIn("I did not", empty, pack)
-
-    def test_german_create_sounds_spoken(self) -> None:
+    def test_german_create_sends_the_start(self) -> None:
         hass = _Hass(language="de")
         ok, speech, error = asyncio.run(
             calendar_ha.handle_calendar_intent(
@@ -439,55 +421,32 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIsNone(error)
         self.assertIn("zahnarzt", speech or "")
-        self.assertIn("morgen", speech or "")
-        self.assertIn("15 Uhr", speech or "")
-        self.assertNotIn("15:00", speech or "")
+        self.assertIn(f"{_tomorrow_at(15):%Y-%m-%d %H:%M}", speech or "")
 
-    def test_timed_event_is_not_all_day(self) -> None:
-        # H-07: entity path stores datetime starts; str() has a space, not T.
-        say = calendar_ha.calendar_say
-        start = datetime(2026, 9, 6, 10, 0, tzinfo=timezone.utc)
-        event = {"summary": "standup", "start": start}
-        self.assertFalse(say.is_all_day(event, start))
-        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        line = _when(say, event, hass)
-        self.assertIn("10", line)
-        self.assertNotIn("all day", line.lower())
+    def test_starts_go_to_the_engine_in_local_time(self) -> None:
+        # The engine turns them into words: src/speech/calendar_when.rs.
+        berlin = SimpleNamespace(config=SimpleNamespace(time_zone="Europe/Berlin"))
+        late = datetime(2026, 9, 6, 23, 30, tzinfo=timezone.utc)  # already Monday in Berlin (H-07)
+        for start, expected in (
+            (late, "2026-09-07 01:30"),
+            (late.isoformat(), "2026-09-07 01:30"),
+            ("2026-09-06T23:30:00Z", "2026-09-07 01:30"),
+            ({"dateTime": "2026-12-27T20:00:00+00:00"}, "2026-12-27 21:00"),
+            (datetime(2026, 9, 6, 10, 0), "2026-09-06 10:00"),
+            # #508: a date without a time is an all-day event, never midnight.
+            (date(2026, 12, 27), "2026-12-27"),
+            ("2026-12-27", "2026-12-27"),
+            ({"date": "2026-12-27"}, "2026-12-27"),
+            ("soon", ""),
+            (None, ""),
+        ):
+            with self.subTest(start=start):
+                self.assertEqual(calendar_ha.calendar_start.event_start({"start": start}, berlin), expected)
 
-    def test_date_only_start_is_all_day(self) -> None:
-        # #508: HA get_events and Google Calendar send date-only starts for all-day
-        # events. datetime.fromisoformat would otherwise turn those into midnight.
-        say = calendar_ha.calendar_say
-        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        for start in ("2026-12-27", {"date": "2026-12-27"}):
-            event = {"summary": "Holiday", "start": start}
-            parsed = say._as_start(event)
-            self.assertIsInstance(parsed, date, start)
-            self.assertTrue(say.is_all_day(event, parsed), start)
-            line = _when(say, event, hass)
-            self.assertIn("all day", line.lower(), line)
-            self.assertNotIn("12 AM", line, line)
-
-    def test_timed_iso_start_keeps_the_clock(self) -> None:
-        say = calendar_ha.calendar_say
-        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        event = {"summary": "Spurs @ Celtics", "start": "2026-12-27T20:00:00+00:00"}
-        line = _when(say, event, hass)
-        self.assertIn("8 PM", line)
-        self.assertNotIn("all day", line.lower())
-
-    def test_utc_across_midnight_uses_ha_timezone(self) -> None:
-        # H-07: UTC 23:30 is tomorrow morning in Europe/Berlin.
-        say = calendar_ha.calendar_say
+    def test_an_all_day_entry_is_sent_without_a_time(self) -> None:
         hass = SimpleNamespace(config=SimpleNamespace(time_zone="Europe/Berlin"))
-        # Pick a fixed "now" via a start that lands on tomorrow in Berlin.
-        start = datetime(2026, 9, 6, 23, 30, tzinfo=timezone.utc)
-        label = say.when_label(start, False, "en", hass)
-        # Local Berlin date is 2026-09-07 01:30 — weekday Monday.
-        self.assertIn("Monday", label)
-        self.assertIn("1", label)
-        self.assertNotIn("2026-09-06", label)
-        self.assertNotIn("2026-09-07", label)
+        midnight = datetime(2026, 9, 7, 0, 0, tzinfo=timezone.utc)
+        self.assertEqual(calendar_ha.calendar_start.spoken_value(midnight, True, hass), "2026-09-07")
 
     def test_unreadable_day_asks_while_engine_weekday_is_kept(self) -> None:
         """Full weekday names stay unclear; engine keys like fri resolve to a bound."""
