@@ -66,7 +66,7 @@ opt-level = 3
 strip = true
 
 # The speed limits in CI (tests/request_budget.rs). Builds in a fraction of the time of
-# `release` and runs a little slower, so it never passes code that `release` would fail.
+# `release`. The code it makes runs a little slower, so the check is not easier to pass.
 [profile.gate]
 inherits = "release"
 lto = false
