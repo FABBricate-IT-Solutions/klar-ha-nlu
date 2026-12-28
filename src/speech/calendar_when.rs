@@ -57,7 +57,10 @@ fn clock(time: &str, speech: Speech) -> Option<String> {
         return None;
     }
     let template = if minute == 0 { speech.calendar_at_hour } else { speech.calendar_at_minute };
-    let half_day = if hour % 12 == 0 { 12 } else { hour % 12 };
+    let half_day = match hour % 12 {
+        0 => 12,
+        hour => hour,
+    };
     Some(
         template
             .replace("{h12}", &half_day.to_string())
