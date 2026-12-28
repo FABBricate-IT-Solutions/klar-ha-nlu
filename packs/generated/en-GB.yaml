@@ -56,7 +56,7 @@ speech:
   unknown: I did not catch that. Tell me which light to turn on, for example.
   need_on: What should I turn on?
   need_off: What should I turn off?
-  need_which: What should I turn on?
+  need_which: Which device do you mean?
   correction: All right, I will drop the last sentence.
   clarify: '{names}?'
   clarify_or: ' or '
@@ -67,28 +67,28 @@ speech:
   turn_on_scene: '{target}.'
   turn_off: '{target} is off.'
   toggle: '{target} is switched.'
-  cover_open: open {target}.
-  cover_close: close {target}.
-  lock: lock {target}.
-  unlock: open {target}.
+  cover_open: Opened {target}.
+  cover_close: Closed {target}.
+  lock: Locked {target}.
+  unlock: Unlocked {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} is on.'
-  light_step_down: '{target} is on.'
+  light_step_up: '{target} is brighter.'
+  light_step_down: '{target} is dimmer.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} is {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: heating
-  cool_noun: air con
+  heat_noun: Heating
+  cool_noun: Air con
   get_temp: The temperature {loc}.
   get_state: I am checking {target}.
   media_pause: Playback is paused.
-  media_play: Playback is back on.
+  media_play: Playback resumed.
   media_next: Next track.
   media_previous: Previous track.
   media_mute: Muted.
   media_unmute: Unmuted.
   media_volume: Volume is set.
-  media_search: What should I play?
+  media_search: Playback started.
   media_transfer: Music moved.
   media_favorite: Added to favourites.
   fan_set: Fan is at {n} percent.
@@ -101,9 +101,9 @@ speech:
   list_add: Added {item} to the list.
   list_remove: Removed {item} from the list.
   list_complete: Ticked {item} off the list.
-  done: 'yes: {name}.'
+  done: 'Done: {name}.'
   light_suffix: ' light'
-  area_light: light {loc}
+  area_light: the light {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: at home
@@ -120,7 +120,7 @@ speech:
   calendar_deleted: Event deleted.
   calendar_moved: '{summary} {when}.'
   calendar_which: Which event?
-  calendar_no_uid: No identifier.
+  calendar_no_uid: That event has no identifier.
   timer_how_long: How long?
   entity_state: '{target} is {state}.'
   climate_at: '{target} is at {n} {unit}.'

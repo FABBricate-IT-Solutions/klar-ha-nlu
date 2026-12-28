@@ -181,86 +181,86 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Ma ei saanud aru. Utle naiteks, milline valgus sisse panna.
-  need_on: Mis sisse?
-  need_off: Mis valja?
-  need_which: Mis sisse?
-  correction: Selge, viimase lause jatan vahele.
+  unknown: Ma ei saanud aru. Ütle näiteks, milline valgus sisse lülitada.
+  need_on: Mida sisse lülitada?
+  need_off: Mida välja lülitada?
+  need_which: Ütle, millist seadet sa mõtled.
+  correction: Selge, viimase lause jätan välja.
   clarify: '{names}?'
-  clarify_or: ' voi '
+  clarify_or: ' või '
   and_join: ' ja '
   group_on: '{names}.'
   group_off: '{names}.'
   turn_on: '{target} on sees.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} on valjas.'
-  toggle: '{target} vahetub.'
-  cover_open: ava {target}.
-  cover_close: sulge {target}.
-  lock: lukk {target}.
-  unlock: ava {target}.
+  turn_off: '{target} on väljas.'
+  toggle: '{target} on ümber lülitatud.'
+  cover_open: '{target} on avatud.'
+  cover_close: '{target} on suletud.'
+  lock: '{target} on lukus.'
+  unlock: '{target} on lukust lahti.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} on sees.'
-  light_step_down: '{target} on sees.'
+  light_step_up: '{target} on heledamaks keeratud.'
+  light_step_down: '{target} on hämaramaks keeratud.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: küte
   cool_noun: jahutus
   get_temp: Temperatuur {loc}.
-  get_state: Vaatan {target}.
+  get_state: 'Kontrollin: {target}.'
   media_pause: Taasesitus on pausil.
   media_play: Taasesitus jatkuu.
-  media_next: Jargmine lugu.
-  media_previous: Eelmine lugu.
-  media_mute: Heli on maas.
-  media_unmute: Heli on peal.
+  media_next: Mängib järgmine lugu.
+  media_previous: Mängib eelmine lugu.
+  media_mute: Heli on vaigistatud.
+  media_unmute: Heli on sees.
   media_volume: Helitugevus on seatud.
-  media_search: Mida mängida?
+  media_search: Taasesitus algas.
   media_transfer: Muusika on teisaldatud.
   media_favorite: Lisatud lemmikutesse.
-  fan_set: Ventilaator {n} protsenti.
-  vacuum_start: '{target} tolmuimeb.'
-  vacuum_dock: '{target} sõidab dokki.'
+  fan_set: Ventilaator on {n} protsendi peal.
+  vacuum_start: '{target} koristab nüüd.'
+  vacuum_dock: '{target} sõidab laadimisjaama.'
   vacuum_default: Tolmuimeja
   timer_start: Taimer töötab.
   timer_cancel: Taimer on tühistatud.
   timer_pause: Taimer on pausil.
-  list_add: On nimekirjas.
+  list_add: 'Lisasin nimekirja: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'jah: {name}.'
-  light_suffix: ' vali'
-  area_light: vali {loc}
+  done: 'Tehtud: {name}.'
+  light_suffix: ' valgus'
+  area_light: valgus {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: kodus
-  or_home: uks
-  confirm: Kas toesti?
+  or_home: seade
+  confirm: Kas ma tõesti teen seda?
   calendar_list: '{items}'
-  calendar_empty: Ma ei saanud aru.
-  calendar_none: Ma ei saanud aru.
+  calendar_empty: Eesolevaid sündmusi pole.
+  calendar_none: Ühtegi kalendrit pole saadaval.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Ma ei saanud aru.
-  calendar_need_when: Ma ei saanud aru.
-  calendar_readonly: Ma ei saanud aru.
-  no_music_player: Ma ei saanud aru.
-  calendar_deleted: Kustutatud.
+  calendar_need_title: Mis on sündmuse nimi?
+  calendar_need_when: Millal sündmus toimub?
+  calendar_readonly: Seda kalendrit ei saa muuta.
+  no_music_player: Ühtegi muusikamängijat pole saadaval.
+  calendar_deleted: Sündmus on kustutatud.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Milline sundmus?
-  calendar_no_uid: Pole id.
+  calendar_which: Milline sündmus?
+  calendar_no_uid: Sellel sündmusel pole tunnust.
+  presence_yes: keegi on kohal
   timer_how_long: Kui kaua?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: valgus
-  lights_on: 'valgus sees: {n}'
-  lights_off: 'valgus väljas: {n}'
+  lights_on: 'tuled sees: {n}'
+  lights_off: 'tuled väljas: {n}'
   unit_c: kraadi
   lux: '{n} luks'
   unit_f: Fahrenheit
   reminder: 'Meeldetuletus: {task}.'
-  presence_yes: hõivatud
   presence_no: tühi
   list_none_found: '{kind}: pole ühtegi.'
   list_none_state: '{kind} {state}: pole ühtegi.'
@@ -275,7 +275,7 @@ speech:
   media_volume_set: '{target}: helitugevus {n} protsenti.'
   media_volume_up: '{target}: valjemaks.'
   media_volume_down: '{target}: vaiksemaks.'
-  media_volume_query: Helitugevus {n} protsenti.
+  media_volume_query: Helitugevus on {n} protsenti.
   media_playing: 'Mängib: {title}.'
   media_playing_by: 'Mängib: {title}, {artist}.'
   queue_empty: Järjekord on tühi.

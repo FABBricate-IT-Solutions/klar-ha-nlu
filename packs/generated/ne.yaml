@@ -212,89 +212,89 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: बुझिनऑ।
-  need_on: के बाल्ने?
-  need_off: के निभाउने?
-  need_which: के बाल्ने?
+  unknown: मैले बुझिनँ।
+  need_on: के अन गरूँ?
+  need_off: के अफ गरूँ?
+  need_which: कुन उपकरण भन्न खोज्नुभएको हो, भन्नुहोस्।
   correction: ठीक छ, अन्तिम वाक्य छोड्छु।
   clarify: '{names}?'
   clarify_or: ' वा '
   and_join: ' र '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} बल्यो।'
+  turn_on: '{target} अन छ।'
   turn_on_scene: '{target}.'
-  turn_off: '{target} निभ्यो।'
-  toggle: '{target} बदलिन्छ।'
-  cover_open: खोल {target}.
-  cover_close: बन्द {target}.
-  lock: ताला {target}.
-  unlock: खोल {target}.
+  turn_off: '{target} अफ छ।'
+  toggle: '{target}: अवस्था बदलियो।'
+  cover_open: '{target} अब खुला छ।'
+  cover_close: '{target} अब बन्द छ।'
+  lock: '{target} अब लक छ।'
+  unlock: '{target} अब अनलक छ।'
   light_set: '{target} {n}%'
-  light_step_up: '{target} बल्यो।'
-  light_step_down: '{target} बल्यो।'
+  light_step_up: '{target}: उज्यालो बढाइयो।'
+  light_step_down: '{target}: उज्यालो घटाइयो।'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: रङ अब {color} छ।'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: तातो
+  heat_noun: हिटर
   cool_noun: एसी
-  get_temp: तापक्रम {loc}।
-  get_state: म {target} हेर्छु।
-  media_pause: Playback rokio.
-  media_play: Playback chaliraheko cha.
-  media_next: Arko geet.
-  media_previous: Agillo geet.
-  media_mute: Awaj band.
-  media_unmute: Awaj chalu.
-  media_volume: Awaj set cha.
-  media_search: के चलाउने?
-  media_transfer: संगीत सारियो।
-  media_favorite: मनपर्नेमा थपियो।
-  fan_set: पंखा {n} प्रतिशत।
-  vacuum_start: '{target} सफा गर्दैछ।'
-  vacuum_dock: '{target} आधारमा जाँदैछ।'
-  vacuum_default: कुचो
+  get_temp: '{loc} तापक्रम।'
+  get_state: म {target} हेर्दै छु।
+  media_pause: प्लेब्याक रोकियो।
+  media_play: प्लेब्याक फेरि चल्दै छ।
+  media_next: अर्को गीत बज्दै छ।
+  media_previous: अघिल्लो गीत बज्दै छ।
+  media_mute: आवाज बन्द छ।
+  media_unmute: आवाज खुला छ।
+  media_volume: आवाज मिलाइयो।
+  media_search: प्लेब्याक सुरु भयो।
+  media_transfer: संगीत अर्को प्लेयरमा सारिँदै छ।
+  media_favorite: गीत मनपर्नेमा थपियो।
+  fan_set: पंखा {n} प्रतिशतमा छ।
+  vacuum_start: '{target}: सफाइ सुरु भयो।'
+  vacuum_dock: '{target} चार्जिङ स्टेसनतिर जाँदै छ।'
+  vacuum_default: भ्याकुम क्लिनर
   timer_start: टाइमर चलिरहेको छ।
   timer_cancel: टाइमर बन्द भयो।
-  timer_pause: टाइमर रोकियो।
-  list_add: सूचीमा छ।
+  timer_pause: टाइमर पज गरियो।
+  list_add: '{item} अब सूचीमा छ।'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'हो: {name}.'
+  done: 'भयो: {name}।'
   light_suffix: ' बत्ती'
-  area_light: बत्ती {loc}
+  area_light: '{loc} बत्ती'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: घरमा
   or_home: उपकरण
-  confirm: साँचै?
+  confirm: के म साँच्चै यो गरूँ?
   calendar_list: '{items}'
-  calendar_empty: भेट छैन।
-  calendar_none: पात्रो छैन।
+  calendar_empty: आगामी कुनै कार्यक्रम छैन।
+  calendar_none: कुनै क्यालेन्डर उपलब्ध छैन।
   calendar_created: '{summary} {when}.'
-  calendar_need_title: के शीर्षक?
-  calendar_need_when: कहिले?
-  calendar_readonly: पढ्न मात्र।
-  no_music_player: प्लेयर छैन।
-  calendar_deleted: मेटियो।
+  calendar_need_title: कार्यक्रमको नाम के राखूँ?
+  calendar_need_when: कार्यक्रम कहिले हो?
+  calendar_readonly: यो क्यालेन्डर परिवर्तन गर्न मिल्दैन।
+  no_music_player: कुनै म्युजिक प्लेयर उपलब्ध छैन।
+  calendar_deleted: कार्यक्रम मेटियो।
   calendar_moved: '{summary} {when}.'
-  calendar_which: कुन घटना?
-  calendar_no_uid: पहिचान छैन।
+  calendar_which: कुन कार्यक्रम?
+  calendar_no_uid: यो कार्यक्रमको पहिचान नम्बर छैन।
   timer_how_long: कति बेर?
   entity_state: '{target}: {state}।'
   climate_at: '{target}: {n} {unit}।'
   temp_reading: '{target}: {n} {unit}।'
   light_noun: बत्ती
-  lights_on: 'बत्ती अन: {n}'
-  lights_off: 'बत्ती अफ: {n}'
+  lights_on: 'अन भएका बत्ती: {n}'
+  lights_off: 'अफ भएका बत्ती: {n}'
   unit_c: डिग्री
   lux: '{n} लक्स'
   unit_f: फरेनहाइट
-  reminder: 'सम्झना: {task}।'
+  reminder: 'रिमाइन्डर: {task}।'
   presence_yes: कोही छ
   presence_no: खाली
-  list_none_found: '{kind}: कुनै छैन।'
-  list_none_state: '{kind} {state}: कुनै छैन।'
+  list_none_found: '{kind}: केही भेटिएन।'
+  list_none_state: '{kind}: कुनै पनि {state} छैन।'
   list_state: '{kind} {state}: {names}।'
   list_all: '{kind}: {names}।'
   kind_window: झ्यालहरू
@@ -303,14 +303,14 @@ speech:
   kind_smoke: धुवाँ सेन्सरहरू
   state_open: खुला
   state_closed: बन्द
-  media_volume_set: '{target}: आवाज {n} प्रतिशत।'
+  media_volume_set: '{target}: आवाज {n} प्रतिशत छ।'
   media_volume_up: '{target}: आवाज बढाइयो।'
   media_volume_down: '{target}: आवाज घटाइयो।'
-  media_volume_query: आवाज {n} प्रतिशत।
+  media_volume_query: आवाज {n} प्रतिशत छ।
   media_playing: 'बज्दैछ: {title}।'
   media_playing_by: 'बज्दैछ: {title}, {artist}।'
-  queue_empty: लाइन खाली छ।
-  empty_place: कुनै उपकरण छैन.
+  queue_empty: गीतको सूची खाली छ।
+  empty_place: कुनै उपकरण छैन।
   states:
   - - 'on'
     - अन

@@ -217,97 +217,99 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: అర్థం కాలేదు.
-  need_on: ఏమి వెలిగించాలి?
-  need_off: ఏమి ఆర్పాలి?
-  need_which: ఏమి వెలిగించాలి?
+  unknown: నాకు అర్థం కాలేదు.
+  need_on: ఏది ఆన్ చేయాలి?
+  need_off: ఏది ఆఫ్ చేయాలి?
+  need_which: ఏ పరికరమో చెప్పండి.
   correction: సరే, చివరి వాక్యం వదిలేస్తున్నాను.
   clarify: '{names}?'
   clarify_or: ' లేదా '
   and_join: ' మరియు '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} వెలిగింది.'
+  turn_on: '{target} ఆన్‌లో ఉంది.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} ఆరిపోయింది.'
-  toggle: '{target} మారుతుంది.'
-  cover_open: తెరువు {target}.
-  cover_close: మూయి {target}.
-  lock: తాళం {target}.
-  unlock: తెరువు {target}.
+  turn_off: '{target} ఆఫ్‌లో ఉంది.'
+  toggle: '{target} స్థితి మారింది.'
+  cover_open: '{target} తెరిచాను.'
+  cover_close: '{target} మూసేశాను.'
+  lock: '{target} లాక్ చేశాను.'
+  unlock: '{target} అన్‌లాక్ చేశాను.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} వెలిగింది.'
-  light_step_down: '{target} వెలిగింది.'
+  light_step_up: '{target} వెలుతురు పెంచాను.'
+  light_step_down: '{target} వెలుతురు తగ్గించాను.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: రంగు ఇప్పుడు {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: వేడి
+  heat_noun: హీటర్
   cool_noun: ఏసీ
-  get_temp: ఉష్ణోగ్రత {loc}.
+  get_temp: '{loc} ఉష్ణోగ్రత.'
   get_state: నేను {target} చూస్తున్నాను.
-  media_pause: Playback aagindi.
-  media_play: Playback nadustundi.
-  media_next: Tarvata paata.
-  media_previous: Mundu paata.
-  media_mute: Dhvani aripoyindi.
-  media_unmute: Dhvani veligindi.
-  media_volume: Dhvani set ayindi.
-  media_search: ఏమి ప్లే చేయాలి?
-  media_transfer: సంగీతం తరలించబడింది.
-  media_favorite: ఇష్టాలకు జోడించబడింది.
-  fan_set: ఫ్యాన్ {n} శాతం.
-  vacuum_start: '{target} శుభ్రం చేస్తోంది.'
-  vacuum_dock: '{target} స్టేషన్‌కు వెళ్తోంది.'
-  vacuum_default: ఊడ్చు
+  media_pause: ప్లేబ్యాక్ పాజ్ అయింది.
+  media_play: ప్లేబ్యాక్ మళ్లీ కొనసాగుతోంది.
+  media_next: తర్వాతి పాట ప్లే అవుతోంది.
+  media_previous: మునుపటి పాట ప్లే అవుతోంది.
+  media_mute: శబ్దం మ్యూట్‌లో ఉంది.
+  media_unmute: శబ్దం ఆన్‌లో ఉంది.
+  media_volume: వాల్యూమ్ సెట్ అయింది.
+  media_search: ప్లేబ్యాక్ మొదలైంది.
+  media_transfer: సంగీతాన్ని మరో ప్లేయర్‌కు మారుస్తున్నాను.
+  media_favorite: పాటను ఇష్టమైనవాటికి జోడించాను.
+  fan_set: ఫ్యాన్ {n} శాతం వద్ద ఉంది.
+  vacuum_start: '{target} శుభ్రం చేయడం మొదలుపెట్టింది.'
+  vacuum_dock: '{target} ఛార్జింగ్ స్టేషన్‌కు వెళ్తోంది.'
+  vacuum_default: వాక్యూమ్ క్లీనర్
   timer_start: టైమర్ నడుస్తోంది.
   timer_cancel: టైమర్ ఆగింది.
   timer_pause: టైమర్ పాజ్ అయింది.
-  list_add: జాబితాలో ఉంది.
+  list_add: '{item} జాబితాలో చేర్చాను.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'అవును: {name}.'
-  light_suffix: ' వెలుగు'
-  area_light: వెలుగు {loc}
+  done: 'పూర్తయింది: {name}.'
+  light_suffix: ' లైట్'
+  area_light: '{loc} లైట్'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: ఇంట్లో
   or_home: పరికరం
-  confirm: నిజంగా?
+  confirm: నిజంగా ఇది చేయమంటారా?
   calendar_list: '{items}'
-  calendar_empty: అపాయింట్‌మెంట్ లేదు.
-  calendar_none: క్యాలెండర్ లేదు.
+  calendar_empty: రాబోయే ఈవెంట్‌లు ఏవీ లేవు.
+  calendar_none: క్యాలెండర్ ఏదీ అందుబాటులో లేదు.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: ఏ పేరు?
-  calendar_need_when: ఎప్పుడు?
-  calendar_readonly: చదవడానికి మాత్రమే.
-  no_music_player: ప్లేయర్ లేదు.
-  calendar_deleted: తొలగించబడింది.
+  calendar_need_title: ఈవెంట్‌కు ఏ పేరు పెట్టాలి?
+  calendar_need_when: ఈవెంట్ ఎప్పుడు?
+  calendar_readonly: ఆ క్యాలెండర్‌ను మార్చడం కుదరదు.
+  no_music_player: మ్యూజిక్ ప్లేయర్ ఏదీ అందుబాటులో లేదు.
+  calendar_deleted: ఈవెంట్‌ను తొలగించాను.
   calendar_moved: '{summary} {when}.'
   calendar_which: ఏ ఈవెంట్?
-  calendar_no_uid: గుర్తు లేదు.
+  calendar_no_uid: ఆ ఈవెంట్‌కు గుర్తింపు సంఖ్య లేదు.
+  light_noun: లైట్
+  calendar_at_hour: '{h}:{mm} గంటలకు'
+  calendar_at_minute: '{h}:{mm} గంటలకు'
   timer_how_long: ఎంతసేపు?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
-  light_noun: వెలుగు
-  lights_on: 'వెలుగు ఆన్: {n}'
-  lights_off: 'వెలుగు ఆఫ్: {n}'
+  lights_on: 'లైట్లు ఆన్: {n}'
+  lights_off: 'లైట్లు ఆఫ్: {n}'
   unit_c: డిగ్రీలు
   lux: '{n} లక్స్'
   unit_f: ఫారెన్‌హీట్
-  reminder: 'గుర్తు: {task}.'
+  reminder: 'రిమైండర్: {task}.'
   presence_yes: ఎవరో ఉన్నారు
   presence_no: ఖాళీ
-  list_none_found: '{kind}: ఏదీ లేదు.'
-  list_none_state: '{kind} {state}: ఏదీ లేదు.'
+  list_none_found: '{kind}: ఏవీ కనిపించలేదు.'
+  list_none_state: '{kind}: ఏవీ {state} లేవు.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: కిటికీలు
   kind_door: తలుపులు
   kind_motion: కదలిక సెన్సార్లు
   kind_smoke: పొగ సెన్సార్లు
-  state_open: తెరిచి ఉన్నాయి
-  state_closed: మూసి ఉన్నాయి
+  state_open: తెరిచిన స్థితిలో
+  state_closed: మూసిన స్థితిలో
   media_volume_set: '{target}: వాల్యూమ్ {n} శాతం.'
   media_volume_up: '{target}: శబ్దం పెంచాను.'
   media_volume_down: '{target}: శబ్దం తగ్గించాను.'
@@ -396,8 +398,6 @@ speech:
   calendar_today: ఈరోజు
   calendar_tomorrow: రేపు
   calendar_all_day: రోజంతా
-  calendar_at_hour: '{h}:{mm}కి'
-  calendar_at_minute: '{h}:{mm}కి'
 numbers:
 - - sunna
   - 0

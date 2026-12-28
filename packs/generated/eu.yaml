@@ -166,10 +166,10 @@ nouns:
   - tb
   - pc
 speech:
-  unknown: Ez dut ulertu. Esan adibidez zein argi piztu.
-  need_on: Zer piztu?
-  need_off: Zer itzali?
-  need_which: Zer piztu?
+  unknown: Ez dut ulertu. Esan, adibidez, zein argi piztu.
+  need_on: Zer piztea nahi duzu?
+  need_off: Zer itzaltzea nahi duzu?
+  need_which: Esan zein gailuri buruz ari zaren.
   correction: Ados, azken esaldia alde batera uzten dut.
   clarify: '{names}?'
   clarify_or: ' edo '
@@ -179,16 +179,16 @@ speech:
   turn_on: '{target} piztuta dago.'
   turn_on_scene: '{target}.'
   turn_off: '{target} itzalita dago.'
-  toggle: '{target} aldatzen da.'
-  cover_open: ireki {target}.
-  cover_close: itxi {target}.
-  lock: sarraila {target}.
-  unlock: ireki {target}.
+  toggle: '{target} aldatu da.'
+  cover_open: '{target} irekita dago.'
+  cover_close: '{target} itxita dago.'
+  lock: '{target} giltzatuta dago.'
+  unlock: '{target} desblokeatuta dago.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} piztuta dago.'
-  light_step_down: '{target} piztuta dago.'
+  light_step_up: '{target} argiago dago.'
+  light_step_down: '{target} ilunago dago.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: berogailua
   cool_noun: aire girotua
@@ -196,56 +196,56 @@ speech:
   get_state: '{target} begiratzen ari naiz.'
   media_pause: Erreprodukzioa pausatuta dago.
   media_play: Erreprodukzioak jarraitzen du.
-  media_next: Hurrengo pista.
-  media_previous: Aurreko pista.
-  media_mute: Soinua isilduta.
-  media_unmute: Soinua piztuta.
+  media_next: Hurrengo abestia jartzen ari naiz.
+  media_previous: Aurreko abestia jartzen ari naiz.
+  media_mute: Soinua isilduta dago.
+  media_unmute: Soinua piztuta dago.
   media_volume: Bolumena ezarrita dago.
-  media_search: Zer jo dezat?
+  media_search: Erreprodukzioa hasi da.
   media_transfer: Musika mugitu da.
   media_favorite: Gogokoetara gehituta.
-  fan_set: Haizagailua {n} ehunekoan.
+  fan_set: 'Haizagailua: ehuneko {n}.'
   vacuum_start: '{target} xurgatzen ari da.'
   vacuum_dock: '{target} oinarrira doa.'
   vacuum_default: Xurgagailua
-  timer_start: Tenporizadorea martxan.
-  timer_cancel: Tenporizadorea bertan behera.
-  timer_pause: Tenporizadorea pausatuta.
-  list_add: Zerrendan dago.
+  timer_start: Tenporizadorea martxan dago.
+  timer_cancel: Tenporizadorea bertan behera geratu da.
+  timer_pause: Tenporizadorea pausatuta dago.
+  list_add: 'Zerrendara gehitu dut: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'bai: {name}.'
+  done: 'Eginda: {name}.'
   light_suffix: ' argia'
   area_light: argia {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: etxean
-  or_home: atea
-  confirm: Benetan?
+  or_home: gailua
+  confirm: Benetan egitea nahi duzu?
   calendar_list: '{items}'
-  calendar_empty: Ez dut ulertu.
-  calendar_none: Ez dut ulertu.
+  calendar_empty: Ez dago hitzordurik aurreikusita.
+  calendar_none: Ez dago egutegirik erabilgarri.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Ez dut ulertu.
-  calendar_need_when: Ez dut ulertu.
-  calendar_readonly: Ez dut ulertu.
-  no_music_player: Ez dut ulertu.
-  calendar_deleted: Ezabatuta.
+  calendar_need_title: Zer izen jarriko diot hitzorduari?
+  calendar_need_when: Noiz da hitzordua?
+  calendar_readonly: Egutegi hori ezin da aldatu.
+  no_music_player: Ez dago musika-erreproduzigailurik erabilgarri.
+  calendar_deleted: Hitzordua ezabatu da.
   calendar_moved: '{summary} {when}.'
   calendar_which: Zein hitzordu?
-  calendar_no_uid: Id ez.
+  calendar_no_uid: Hitzordu horrek ez du identifikatzailerik.
+  presence_yes: norbait dago
   timer_how_long: Zenbat denbora?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: argia
-  lights_on: 'argia piztuta: {n}'
-  lights_off: 'argia itzalita: {n}'
+  lights_on: 'argiak piztuta: {n}'
+  lights_off: 'argiak itzalita: {n}'
   unit_c: gradu
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Gogorarazpena: {task}.'
-  presence_yes: okupatuta
   presence_no: hutsik
   list_none_found: '{kind}: bat ere ez.'
   list_none_state: '{kind} {state}: bat ere ez.'
@@ -261,8 +261,8 @@ speech:
   media_volume_up: '{target}: ozenago.'
   media_volume_down: '{target}: baxuago.'
   media_volume_query: Bolumena ehuneko {n}.
-  media_playing: 'Jotzen: {title}.'
-  media_playing_by: 'Jotzen: {title}, {artist}.'
+  media_playing: 'Entzungai: {title}.'
+  media_playing_by: 'Entzungai: {title}, {artist}.'
   queue_empty: Ilara hutsik dago.
   empty_place: Ez dago gailurik.
   states:

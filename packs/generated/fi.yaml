@@ -188,10 +188,10 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: En saanut tuosta kiinni. Sano vaikka mikä valo pitää sytyttää.
-  need_on: Mikä sytytetään?
+  unknown: En saanut tuosta kiinni. Sano vaikka, mikä valo pitää sytyttää.
+  need_on: Mikä laitetaan päälle?
   need_off: Mikä sammutetaan?
-  need_which: Mikä sytytetään?
+  need_which: Kerro, mitä laitetta tarkoitat.
   correction: Selvä, jätän viimeisen lauseen pois.
   clarify: '{names}?'
   clarify_or: ' tai '
@@ -200,74 +200,76 @@ speech:
   group_off: '{names}.'
   turn_on: '{target} on päällä.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} on pois.'
-  toggle: '{target} vaihtuu.'
-  cover_open: avaa {target}.
-  cover_close: sulje {target}.
-  lock: lukko {target}.
-  unlock: avaa {target}.
+  turn_off: '{target} on pois päältä.'
+  toggle: '{target}: tila vaihdettu.'
+  cover_open: '{target} on auki.'
+  cover_close: '{target} on kiinni.'
+  lock: '{target} on lukossa.'
+  unlock: '{target}: lukitus avattu.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} on päällä.'
-  light_step_down: '{target} on päällä.'
+  light_step_up: '{target} on nyt kirkkaammalla.'
+  light_step_down: '{target} on nyt himmeämmällä.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: lämmitys
   cool_noun: ilmastointi
   get_temp: Lämpötila {loc}.
-  get_state: Katson kohdetta {target}.
+  get_state: 'Tarkistan: {target}.'
   media_pause: Toisto on tauolla.
   media_play: Toisto jatkuu.
-  media_next: Seuraava kappale.
-  media_previous: Edellinen kappale.
-  media_mute: Ääni on pois.
+  media_next: Seuraava kappale soi.
+  media_previous: Edellinen kappale soi.
+  media_mute: Ääni on mykistetty.
   media_unmute: Ääni on päällä.
-  media_volume: Voimakkuus on asetettu.
-  media_search: Mitä soitetaan?
+  media_volume: Äänenvoimakkuus on asetettu.
+  media_search: Toisto alkoi.
   media_transfer: Musiikki siirretty.
   media_favorite: Lisätty suosikkeihin.
-  fan_set: Tuuletin {n} prosentissa.
+  fan_set: Tuuletin on {n} prosentin teholla.
   vacuum_start: '{target} imuroi.'
   vacuum_dock: '{target} palaa telakalle.'
   vacuum_default: Imuri
-  timer_start: Ajastin käynnissä.
-  timer_cancel: Ajastin pois.
-  timer_pause: Ajastin tauolla.
-  list_add: On listalla.
+  timer_start: Ajastin on käynnissä.
+  timer_cancel: Ajastin on peruttu.
+  timer_pause: Ajastin on tauolla.
+  list_add: 'Lisäsin listalle: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'kyllä: {name}.'
+  done: 'Tehty: {name}.'
   light_suffix: ' valo'
   area_light: valo {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: kotona
-  or_home: ovi
-  confirm: Teenkö tämä oikeasti?
+  or_home: laite
+  confirm: Teenkö tämän varmasti?
   calendar_list: '{items}'
-  calendar_empty: Ei tapahtumia.
-  calendar_none: Ei kalenteria.
+  calendar_empty: Ei tulevia tapahtumia.
+  calendar_none: Kalenteria ei ole käytettävissä.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Mika otsikko?
-  calendar_need_when: Milloin?
-  calendar_readonly: Vain luku.
-  no_music_player: Ei soitinta.
+  calendar_need_title: Mikä tapahtuman nimi on?
+  calendar_need_when: Milloin tapahtuma on?
+  calendar_readonly: Tätä kalenteria ei voi muuttaa.
+  no_music_player: Musiikkisoitinta ei ole käytettävissä.
   calendar_deleted: Tapahtuma poistettu.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Mika tapahtuma?
-  calendar_no_uid: Ei tunnisteita.
+  calendar_which: Mikä tapahtuma?
+  calendar_no_uid: Tällä tapahtumalla ei ole tunnistetta.
+  presence_yes: joku paikalla
+  calendar_at_hour: kello {h}:{mm}
+  calendar_at_minute: kello {h}:{mm}
   timer_how_long: Kuinka kauan?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: valo
-  lights_on: 'valo päällä: {n}'
-  lights_off: 'valo pois: {n}'
+  lights_on: 'valoja päällä: {n}'
+  lights_off: 'valoja pois päältä: {n}'
   unit_c: astetta
   lux: '{n} luksia'
   unit_f: Fahrenheit
   reminder: 'Muistutus: {task}.'
-  presence_yes: varattu
   presence_no: tyhjä
   list_none_found: '{kind}: ei yhtään.'
   list_none_state: '{kind} {state}: ei yhtään.'
@@ -367,8 +369,6 @@ speech:
   calendar_today: tänään
   calendar_tomorrow: huomenna
   calendar_all_day: koko päivän
-  calendar_at_hour: klo {h}:{mm}
-  calendar_at_minute: klo {h}:{mm}
 numbers:
 - - nolla
   - 0

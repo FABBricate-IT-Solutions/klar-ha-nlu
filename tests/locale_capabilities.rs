@@ -63,7 +63,7 @@ fn every_locale_asks_how_long_without_a_duration() {
         ("en", "Start the timer", "How long?"),
         ("fr", "allume minuteur", "Combien de temps ?"),
         ("de", "timer starten", "Wie lange?"),
-        ("ja", "つけて タイマー", "どのくらい？"),
+        ("ja", "つけて タイマー", "どのくらいの長さにしますか？"),
         ("zh-CN", "打开 定时", "多长时间？"),
     ] {
         let outcome = parse(text, &home, &mut Session::new(), &[], &Settings::pinned(lang));

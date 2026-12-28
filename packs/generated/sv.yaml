@@ -195,9 +195,9 @@ nouns:
   - pc
 speech:
   unknown: Jag hängde inte med. Säg till exempel vilket ljus som ska tändas.
-  need_on: Vad ska tändas?
-  need_off: Vad ska släckas?
-  need_which: Vad ska tändas?
+  need_on: Vad ska jag slå på?
+  need_off: Vad ska jag stänga av?
+  need_which: Vilken enhet menar du?
   correction: Okej, jag släpper den sista meningen.
   clarify: '{names}?'
   clarify_or: ' eller '
@@ -207,76 +207,76 @@ speech:
   turn_on: '{target} är på.'
   turn_on_scene: '{target}.'
   turn_off: '{target} är av.'
-  toggle: '{target} växlar.'
-  cover_open: öppna {target}.
-  cover_close: stäng {target}.
-  lock: lås {target}.
-  unlock: öppna {target}.
+  toggle: '{target} har kopplats om.'
+  cover_open: Jag har öppnat {target}.
+  cover_close: Jag har stängt {target}.
+  lock: Jag har låst {target}.
+  unlock: Jag har låst upp {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} är på.'
-  light_step_down: '{target} är på.'
+  light_step_up: '{target} lyser starkare.'
+  light_step_down: '{target} lyser svagare.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} har färgen {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: värme
-  cool_noun: luftkonditionering
+  heat_noun: Värme
+  cool_noun: Luftkonditionering
   get_temp: Temperaturen {loc}.
-  get_state: Jag tittar på {target}.
+  get_state: Jag kollar {target}.
   media_pause: Uppspelningen är pausad.
   media_play: Uppspelningen fortsätter.
   media_next: Nästa spår.
   media_previous: Föregående spår.
   media_mute: Ljudet är av.
   media_unmute: Ljudet är på.
-  media_volume: Volymen är satt.
-  media_search: Vad ska jag spela?
+  media_volume: Volymen är inställd.
+  media_search: Uppspelningen har startat.
   media_transfer: Musiken är flyttad.
   media_favorite: Tillagd i favoriter.
-  fan_set: Fläkt på {n} procent.
+  fan_set: Fläkten går på {n} procent.
   vacuum_start: '{target} dammsuger.'
-  vacuum_dock: '{target} åker till stationen.'
+  vacuum_dock: '{target} åker till laddstationen.'
   vacuum_default: Dammsugaren
   timer_start: Timern är igång.
   timer_cancel: Timern är av.
   timer_pause: Timern är pausad.
-  list_add: Står på listan.
+  list_add: '{item} står på listan.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ja: {name}.'
+  done: 'Klart: {name}.'
   light_suffix: ' ljus'
-  area_light: ljus {loc}
+  area_light: ljuset {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: hemma
-  or_home: dörr
-  confirm: Ska jag verkligen?
+  or_home: enheten
+  confirm: Ska jag verkligen göra det?
   calendar_list: '{items}'
-  calendar_empty: Inga moten.
-  calendar_none: Ingen kalender.
+  calendar_empty: Inga kommande händelser.
+  calendar_none: Ingen kalender är tillgänglig.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Vilken titel?
-  calendar_need_when: Nar?
-  calendar_readonly: Skrivskyddad.
-  no_music_player: Ingen spelare.
-  calendar_deleted: Mote raderat.
+  calendar_need_title: Vad ska händelsen heta?
+  calendar_need_when: När är händelsen?
+  calendar_readonly: Den kalendern kan inte ändras.
+  no_music_player: Ingen musikspelare är tillgänglig.
+  calendar_deleted: Händelsen är raderad.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Vilket mote?
-  calendar_no_uid: Inget id.
+  calendar_which: Vilken händelse?
+  calendar_no_uid: Den händelsen har inget ID.
   timer_how_long: Hur länge?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: ljus
-  lights_on: 'ljus på: {n}'
-  lights_off: 'ljus av: {n}'
+  lights_on: '{n} lampor på'
+  lights_off: '{n} lampor av'
   unit_c: grader
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Påminnelse: {task}.'
   presence_yes: upptaget
   presence_no: tomt
-  list_none_found: '{kind}: inga.'
-  list_none_state: '{kind} {state}: inga.'
+  list_none_found: Inga {kind} hittades.
+  list_none_state: Inga {kind} är {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Fönster
@@ -286,8 +286,8 @@ speech:
   state_open: öppna
   state_closed: stängda
   media_volume_set: '{target}: volym {n} procent.'
-  media_volume_up: '{target}: högre.'
-  media_volume_down: '{target}: lägre.'
+  media_volume_up: '{target} spelar högre.'
+  media_volume_down: '{target} spelar lägre.'
   media_volume_query: Volym {n} procent.
   media_playing: 'Spelar: {title}.'
   media_playing_by: 'Spelar: {title}, {artist}.'

@@ -157,7 +157,7 @@ fn generated_locales_name_the_cover_action() {
 #[test]
 fn french_covers_are_worded() {
     let out = say("fr", "HassTurnOn", "cover.volet", "Volet", "cover");
-    assert_eq!(out, "J'ouvre Volet.");
+    assert_eq!(out, "J'ai ouvert Volet.");
 }
 
 #[test]
