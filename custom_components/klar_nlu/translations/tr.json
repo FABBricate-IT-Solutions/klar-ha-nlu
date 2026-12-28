@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) olmalı, kullanıcı adı olmamalı.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar bu URL'de yanıt vermedi. Uygulamayı veya URL'yi kontrol et."
     },
     "abort": {
       "already_configured": "Klar NLU zaten kurulu",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar bağlantısı güncellendi"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Yayın kanalı"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Uygulama veya yerleşik motor. İstediğin zaman değiştirebilirsin. Yerleşik motor kenar çubuğunda Klar engine adıyla görünür ve Uygulamalar altında listelenmez.",
           "token": "Klar uygulamasındakiyle aynı jeton.",
           "assist_filter": "Açık: yalnızca Assist’in gördüğü. Kapalı: gizli varlıklar da.",
           "channel": "İstediğiniz zaman. Staging, Klar NLU (Staging)’i gösterir."
@@ -130,12 +130,12 @@
       "description": "Paket Klar süreci çalışmıyor. Ayarlar → Cihazlar ve hizmetler’den Klar NLU’yu yeniden yükleyin."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar sürümleri uyuşmuyor",
+      "description": "Entegrasyon {integration}, motor {engine} ile konuşuyor. İkisini de aynı CalVer sürümüne güncelle; Assist yanıt vermeye devam eder, ancak özellikler uyuşmayabilir."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar ev eşitlemesi reddedildi",
+      "description": "Home Assistant ev grafiğini gönderemedi (HTTP {status}). Klar yazma jetonunu ve motor günlüklerini kontrol et."
     }
   }
 }

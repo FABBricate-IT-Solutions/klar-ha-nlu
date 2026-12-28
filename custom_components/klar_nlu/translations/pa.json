@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਵਰਤੋਂਕਾਰ ਨਾਂ ਤੋਂ ਬਿਨਾਂ।",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "ਉਸ URL ’ਤੇ Klar ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਐਪ ਜਾਂ URL ਜਾਂਚੋ।"
     },
     "abort": {
       "already_configured": "Klar NLU ਪਹਿਲਾਂ ਹੀ ਸੈੱਟ ਹੈ",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar ਕਨੈਕਸ਼ਨ ਅੱਪਡੇਟ ਹੋ ਗਿਆ"
     }
   },
   "options": {
@@ -30,11 +30,11 @@
           "mode": "ਇੰਜਣ",
           "url": "Klar API URL",
           "token": "ਲਿਖਣ ਟੋਕਨ",
-          "assist_filter": "Only control entities exposed to Assist",
+          "assist_filter": "ਸਿਰਫ਼ Assist ਲਈ ਉਪਲਬਧ ਕੀਤੀਆਂ ਐਂਟਿਟੀਆਂ ਨੂੰ ਕੰਟਰੋਲ ਕਰੋ",
           "channel": "ਰਿਲੀਜ਼ ਚੈਨਲ"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "ਐਪ ਜਾਂ ਨਾਲ ਆਇਆ ਇੰਜਣ। ਕਦੇ ਵੀ ਬਦਲੋ। ਨਾਲ ਆਇਆ ਇੰਜਣ ਸਾਈਡਬਾਰ ਵਿੱਚ Klar engine ਨਾਮ ਨਾਲ ਦਿਸਦਾ ਹੈ ਅਤੇ ਐਪਾਂ ਦੀ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦਾ।",
           "token": "Klar ਐਪ ਵਾਲਾ ਹੀ ਟੋਕਨ।",
           "assist_filter": "On: only what Assist may see. Off: hidden entities too.",
           "channel": "ਕਿਸੇ ਵੀ ਵੇਲੇ। Staging Klar NLU (Staging) ਵੱਲ ਹੈ।"
@@ -130,12 +130,12 @@
       "description": "ਬੰਡਲ Klar ਪ੍ਰਕਿਰਿਆ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਸੈਟਿੰਗਾਂ → ਡਿਵਾਈਸਾਂ ਅਤੇ ਸੇਵਾਵਾਂ ਤੋਂ Klar NLU ਮੁੜ ਲੋਡ ਕਰੋ।"
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar ਦੇ ਸੰਸਕਰਣ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ",
+      "description": "ਇੰਟੀਗ੍ਰੇਸ਼ਨ {integration} ਇੰਜਣ {engine} ਨਾਲ ਜੁੜਿਆ ਹੈ। ਦੋਵਾਂ ਨੂੰ ਇੱਕੋ CalVer ’ਤੇ ਅੱਪਡੇਟ ਕਰੋ; Assist ਜਵਾਬ ਦਿੰਦਾ ਰਹੇਗਾ, ਪਰ ਸਹੂਲਤਾਂ ਵਿੱਚ ਫ਼ਰਕ ਹੋ ਸਕਦਾ ਹੈ।"
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar ਨੇ ਘਰ ਦਾ ਸਿੰਕ ਰੱਦ ਕੀਤਾ",
+      "description": "Home Assistant ਘਰ ਦਾ ਚਿੱਤਰ ਨਹੀਂ ਭੇਜ ਸਕਿਆ (HTTP {status})। Klar ਦਾ ਲਿਖਣ ਟੋਕਨ ਅਤੇ ਇੰਜਣ ਦੇ ਲੌਗ ਜਾਂਚੋ।"
     }
   }
 }

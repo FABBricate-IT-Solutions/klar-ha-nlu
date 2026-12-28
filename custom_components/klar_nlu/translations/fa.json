@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "نشانی باید http(s) باشد و نام کاربری نداشته باشد.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar در این URL پاسخ نداد. برنامه یا URL را بررسی کنید."
     },
     "abort": {
       "already_configured": "Klar NLU از قبل پیکربندی شده",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "اتصال Klar به‌روز شد"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "کانال انتشار"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "برنامه یا موتور داخلی. هر زمان می‌توانید عوض کنید. موتور داخلی در نوار کناری با نام Klar engine دیده می‌شود و در فهرست برنامه‌ها نیست.",
           "token": "همان توکن برنامه Klar.",
           "assist_filter": "روشن: فقط آنچه Assist می‌بیند. خاموش: شامل نهادهای پنهان.",
           "channel": "هر زمان. Staging به Klar NLU (Staging) اشاره می‌کند."
@@ -130,12 +130,12 @@
       "description": "فرایند همراه Klar در حال اجرا نیست. Klar NLU را در تنظیمات ← دستگاه‌ها و خدمات دوباره بارگذاری کنید."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "ناهماهنگی نسخه‌های Klar",
+      "description": "یکپارچه‌سازی {integration} با موتور {engine} کار می‌کند. هر دو را به یک CalVer به‌روز کنید؛ Assist همچنان پاسخ می‌دهد، اما ممکن است قابلیت‌ها ناهماهنگ باشند."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "همگام‌سازی خانه با Klar رد شد",
+      "description": "Home Assistant نتوانست گراف خانه را بفرستد (HTTP {status}). توکن نوشتن Klar و لاگ‌های موتور را بررسی کنید."
     }
   }
 }

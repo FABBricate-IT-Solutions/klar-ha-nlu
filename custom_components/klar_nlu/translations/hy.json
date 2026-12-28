@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "Հասցեն պետք է լինի http(s)՝ առանց օգտանվան։",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar-ը չպատասխանեց այդ URL-ով։ Ստուգիր հավելվածը կամ URL-ը։"
     },
     "abort": {
       "already_configured": "Klar NLU արդեն կարգավորված է",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar-ի կապը թարմացվեց"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Թողարկման ալիք"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Հավելված կամ ներկառուցված շարժիչ։ Կարող ես փոխել ցանկացած պահի։ Ներկառուցված շարժիչը կողագոտում կոչվում է Klar engine և հավելվածների ցանկում չէ։",
           "token": "Նույն նշանը, ինչ Klar հավելվածում։",
           "assist_filter": "Միացված՝ միայն այն, ինչ տեսնում է Assist-ը։ Անջատված՝ նաև թաքնված միավորներ։",
           "channel": "Ցանկացած պահի։ Staging-ը մատնանշում է Klar NLU (Staging)։"
@@ -130,12 +130,12 @@
       "description": "Կցված Klar գործընթացը չի աշխատում։ Վերաբեռնեք Klar NLU-ն Կարգավորումներ → Սարքեր և ծառայություններ։"
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-ի տարբերակները չեն համընկնում",
+      "description": "Ինտեգրացիա {integration}-ը կապվում է շարժիչ {engine}-ի հետ։ Երկուսն էլ թարմացրու նույն CalVer-ին. Assist-ը շարունակում է պատասխանել, բայց գործառույթները կարող են տարբերվել։"
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-ի տան համաժամեցումը մերժվեց",
+      "description": "Home Assistant-ը չկարողացավ ուղարկել տան գրաֆը (HTTP {status})։ Ստուգիր Klar-ի գրման նշանը և շարժիչի մատյանները։"
     }
   }
 }

@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URLak http(s) izan behar du, erabiltzaile-izenik gabe.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar-ek ez du erantzun URL horretan. Egiaztatu aplikazioa edo URLa."
     },
     "abort": {
       "already_configured": "Klar NLU dagoeneko konfiguratuta dago",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar konexioa eguneratu da"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Argitalpen kanala"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Aplikazioa edo motor integratua. Edozein unetan alda dezakezu. Motor integratuak Klar engine izena du alboko barran, eta ez dago aplikazioen zerrendan.",
           "token": "Klar aplikazioko token bera.",
           "assist_filter": "Piztuta: Assist-ek ikusten duena soilik. Itzalita: ezkutuko entitateak ere.",
           "channel": "Edozein unetan. Staging-ek Klar NLU (Staging) seinalatzen du."
@@ -130,12 +130,12 @@
       "description": "Klar prozesu bildua ez dago martxan. Kargatu berriro Klar NLU Ezarpenak → Gailuak eta zerbitzuak atalean."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar bertsioak ez datoz bat",
+      "description": "{integration} integrazioa {engine} motorrarekin ari da. Eguneratu biak CalVer berera; Assist-ek erantzuten jarraitzen du, baina eginbideak desberdinak izan daitezke."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-en etxe-sinkronizazioa baztertu da",
+      "description": "Home Assistant-ek ezin izan du etxeko grafoa bidali (HTTP {status}). Egiaztatu Klar-en idazteko tokena eta motorraren erregistroak."
     }
   }
 }

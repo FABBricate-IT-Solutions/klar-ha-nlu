@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL phải là http(s), không có tên người dùng.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar không trả lời tại URL đó. Hãy kiểm tra App hoặc URL."
     },
     "abort": {
       "already_configured": "Klar NLU đã được thiết lập",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Đã cập nhật kết nối Klar"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Kênh phát hành"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App hoặc động cơ tích hợp sẵn. Chuyển đổi bất cứ lúc nào. Trên thanh bên, động cơ tích hợp sẵn có tên Klar engine và không nằm trong mục Apps.",
           "token": "Cùng token với ứng dụng Klar.",
           "assist_filter": "Bật: chỉ những gì Assist thấy. Tắt: cả thực thể ẩn.",
           "channel": "Đổi bất cứ lúc nào. Staging trỏ tới Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Tiến trình Klar kèm theo không chạy. Tải lại Klar NLU trong Cài đặt → Thiết bị và dịch vụ."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Phiên bản Klar không khớp",
+      "description": "Bộ tích hợp {integration} đang kết nối với động cơ {engine}. Hãy cập nhật cả hai lên cùng một CalVer; Assist vẫn trả lời, nhưng một số tính năng có thể không khớp nhau."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Đồng bộ nhà của Klar bị từ chối",
+      "description": "Home Assistant không gửi được đồ thị nhà (HTTP {status}). Hãy kiểm tra token ghi của Klar và nhật ký động cơ."
     }
   }
 }

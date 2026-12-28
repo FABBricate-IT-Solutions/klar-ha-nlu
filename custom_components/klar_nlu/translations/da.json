@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL skal være http(s) uden brugernavn.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar svarede ikke på den URL. Tjek appen eller URL’en."
     },
     "abort": {
       "already_configured": "Klar NLU er allerede konfigureret",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar-forbindelse opdateret"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Udgivelseskanal"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App eller medfølgende motor. Skift når som helst. Den medfølgende motor hedder Klar engine i sidepanelet og vises ikke under Apps.",
           "token": "Samme token som i Klar-appen.",
           "assist_filter": "Til: kun det Assist må se. Fra: også skjulte enheder.",
           "channel": "Når som helst. Staging peger på Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Den medfølgende Klar-proces kører ikke. Genindlæs Klar NLU under Indstillinger → Enheder og tjenester."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-versioner passer ikke sammen",
+      "description": "Integration {integration} taler med motor {engine}. Opdater begge til samme CalVer; Assist svarer stadig, men funktioner kan afvige."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-hjemmesynkronisering afvist",
+      "description": "Home Assistant kunne ikke sende hjemmegrafen (HTTP {status}). Tjek Klar-skrivetokenet og motorens logfiler."
     }
   }
 }
