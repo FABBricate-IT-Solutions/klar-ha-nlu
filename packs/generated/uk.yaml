@@ -168,97 +168,97 @@ nouns:
   - тв
   - pc
 speech:
-  unknown: Я не зрозумів. Скажи наприклад, яке світло увімкнути.
+  unknown: Я не зрозумів. Скажи, наприклад, яке світло увімкнути.
   need_on: Що увімкнути?
   need_off: Що вимкнути?
-  need_which: Що увімкнути?
+  need_which: Скажи, який пристрій ти маєш на увазі.
   correction: Гаразд, останнє речення пропускаю.
   clarify: '{names}?'
-  clarify_or: ' або '
+  clarify_or: ' чи '
   and_join: ' і '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} увімкнено.'
+  turn_on: '{target}: увімкнено.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} вимкнено.'
-  toggle: '{target} перемикається.'
-  cover_open: відкрий {target}.
-  cover_close: закрий {target}.
-  lock: замок {target}.
-  unlock: відкрий {target}.
+  turn_off: '{target}: вимкнено.'
+  toggle: '{target}: перемкнено.'
+  cover_open: '{target}: відкрито.'
+  cover_close: '{target}: закрито.'
+  lock: '{target}: замкнено.'
+  unlock: '{target}: відімкнено.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} увімкнено.'
-  light_step_down: '{target} увімкнено.'
+  light_step_up: '{target}: яскравіше.'
+  light_step_down: '{target}: тьмяніше.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: опалення
   cool_noun: кондиціонер
   get_temp: Температура {loc}.
-  get_state: Дивлюсь на {target}.
+  get_state: 'Перевіряю: {target}.'
   media_pause: Відтворення на паузі.
-  media_play: Відтворення триває.
+  media_play: Відтворення продовжено.
   media_next: Наступний трек.
   media_previous: Попередній трек.
   media_mute: Звук вимкнено.
   media_unmute: Звук увімкнено.
   media_volume: Гучність встановлено.
-  media_search: Що відтворити?
+  media_search: Відтворення розпочато.
   media_transfer: Музику переміщено.
   media_favorite: Додано в улюблене.
-  fan_set: Вентилятор на {n} відсотків.
+  fan_set: Вентилятор працює на {n} відсотків.
   vacuum_start: '{target} прибирає.'
-  vacuum_dock: '{target} їде на станцію.'
+  vacuum_dock: '{target} повертається на базу.'
   vacuum_default: Пилосос
-  timer_start: Таймер працює.
+  timer_start: Таймер запущено.
   timer_cancel: Таймер вимкнено.
   timer_pause: Таймер на паузі.
-  list_add: У списку.
+  list_add: 'Додано до списку: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'так: {name}.'
+  done: 'Готово: {name}.'
   light_suffix: ' світло'
   area_light: світло {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: вдома
-  or_home: двері
+  or_home: пристрій
   confirm: Справді це зробити?
   calendar_list: '{items}'
-  calendar_empty: Немає подій.
-  calendar_none: Немає календаря.
+  calendar_empty: Майбутніх подій немає.
+  calendar_none: Немає доступного календаря.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Яка назва?
-  calendar_need_when: Коли?
-  calendar_readonly: Лише читання.
-  no_music_player: Немає плеєра.
-  calendar_deleted: Видалено.
+  calendar_need_title: Як назвати подію?
+  calendar_need_when: Коли відбудеться подія?
+  calendar_readonly: Цей календар не можна змінювати.
+  no_music_player: Немає доступного музичного плеєра.
+  calendar_deleted: Подію видалено.
   calendar_moved: '{summary} {when}.'
   calendar_which: Яка подія?
-  calendar_no_uid: Немає id.
-  timer_how_long: Як довго?
+  calendar_no_uid: Ця подія не має ідентифікатора.
+  timer_how_long: На скільки часу?
+  lux: '{n} люксів'
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: світло
-  lights_on: 'світло увімкнено: {n}'
-  lights_off: 'світло вимкнено: {n}'
+  lights_on: 'увімкнено світильників: {n}'
+  lights_off: 'вимкнено світильників: {n}'
   unit_c: градусів
-  lux: '{n} люкс'
-  unit_f: Фаренгейта
+  unit_f: градусів за Фаренгейтом
   reminder: 'Нагадування: {task}.'
   presence_yes: зайнято
   presence_no: порожньо
-  list_none_found: '{kind}: немає.'
-  list_none_state: '{kind} {state}: немає.'
+  list_none_found: '{kind}: нічого не знайдено.'
+  list_none_state: '{kind}: нічого не {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Вікна
   kind_door: Двері
   kind_motion: Датчики руху
   kind_smoke: Датчики диму
-  state_open: відчинені
-  state_closed: зачинені
+  state_open: відчинено
+  state_closed: зачинено
   media_volume_set: '{target}: гучність {n} відсотків.'
   media_volume_up: '{target}: гучніше.'
   media_volume_down: '{target}: тихіше.'

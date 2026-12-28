@@ -202,43 +202,43 @@ nouns:
   - tele
   - pc
 speech:
-  unknown: No lo he entendido. Dime por ejemplo que luz encender.
-  need_on: Que enciendo?
-  need_off: Que apago?
-  need_which: Que enciendo?
-  correction: Vale, dejo la ultima frase.
+  unknown: No lo he entendido. Dime, por ejemplo, qué luz quieres encender.
+  need_on: ¿Qué enciendo?
+  need_off: ¿Qué apago?
+  need_which: Dime a qué aparato te refieres.
+  correction: Vale, descarto la última frase.
   clarify: '{names}?'
   clarify_or: ' o '
   and_join: ' y '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} esta encendido.'
+  turn_on: He encendido {target}.
   turn_on_scene: '{target}.'
-  turn_off: '{target} esta apagado.'
-  toggle: '{target} cambia.'
-  cover_open: abre {target}.
-  cover_close: cierra {target}.
-  lock: bloquea {target}.
-  unlock: abre {target}.
+  turn_off: He apagado {target}.
+  toggle: '{target}: estado cambiado.'
+  cover_open: He abierto {target}.
+  cover_close: He cerrado {target}.
+  lock: He bloqueado {target}.
+  unlock: He desbloqueado {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} esta encendido.'
-  light_step_down: '{target} esta encendido.'
+  light_step_up: '{target}: he subido el brillo.'
+  light_step_down: '{target}: he bajado el brillo.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} en {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: calefacción
-  cool_noun: aire acondicionado
+  heat_noun: Calefacción
+  cool_noun: Aire acondicionado
   get_temp: La temperatura {loc}.
-  get_state: Miro {target}.
-  media_pause: Reproduccion en pausa.
-  media_play: Reproduccion sigue.
+  get_state: Estoy comprobando {target}.
+  media_pause: Reproducción en pausa.
+  media_play: Reproducción reanudada.
   media_next: Siguiente pista.
   media_previous: Pista anterior.
   media_mute: Sin sonido.
   media_unmute: Sonido activado.
-  media_volume: El volumen esta puesto.
-  media_search: Qué reproduzco?
-  media_transfer: Música movida.
+  media_volume: Volumen ajustado.
+  media_search: Reproducción iniciada.
+  media_transfer: Música transferida.
   media_favorite: Añadido a favoritos.
   fan_set: Ventilador al {n} por ciento.
   vacuum_start: '{target} está aspirando.'
@@ -247,43 +247,43 @@ speech:
   timer_start: Temporizador en marcha.
   timer_cancel: Temporizador cancelado.
   timer_pause: Temporizador en pausa.
-  list_add: Esta en la lista.
+  list_add: He añadido {item} a la lista.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'si: {name}.'
+  done: 'Hecho: {name}.'
   light_suffix: ' luz'
-  area_light: luz {loc}
+  area_light: la luz {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: en casa
   or_home: el aparato
-  confirm: Debo hacerlo de verdad?
+  confirm: ¿De verdad quieres que lo haga?
   calendar_list: '{items}'
-  calendar_empty: No hay citas.
-  calendar_none: No hay calendario.
+  calendar_empty: No hay citas próximas.
+  calendar_none: No hay ningún calendario disponible.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Que titulo?
-  calendar_need_when: Cuando?
-  calendar_readonly: Calendario solo lectura.
-  no_music_player: No hay reproductor.
+  calendar_need_title: ¿Qué título le pongo a la cita?
+  calendar_need_when: ¿Cuándo es la cita?
+  calendar_readonly: Ese calendario no se puede modificar.
+  no_music_player: No hay ningún reproductor de música disponible.
   calendar_deleted: Cita borrada.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Que cita?
-  calendar_no_uid: Sin identificador.
+  calendar_which: ¿Qué cita?
+  calendar_no_uid: Esa cita no tiene identificador.
   timer_how_long: ¿Cuánto tiempo?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luz
-  lights_on: 'luz encendida: {n}'
-  lights_off: 'luz apagada: {n}'
+  lights_on: 'luces encendidas: {n}'
+  lights_off: 'luces apagadas: {n}'
   unit_c: grados
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatorio: {task}.'
   presence_yes: ocupado
   presence_no: vacío
-  list_none_found: '{kind}: ninguna.'
+  list_none_found: '{kind}: no he encontrado nada.'
   list_none_state: '{kind} {state}: ninguna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
@@ -293,14 +293,14 @@ speech:
   kind_smoke: Detectores de humo
   state_open: abiertas
   state_closed: cerradas
-  media_volume_set: '{target}: volumen {n} por ciento.'
-  media_volume_up: '{target}: más alto.'
-  media_volume_down: '{target}: más bajo.'
-  media_volume_query: Volumen {n} por ciento.
+  media_volume_set: '{target}: volumen al {n} por ciento.'
+  media_volume_up: '{target}: he subido el volumen.'
+  media_volume_down: '{target}: he bajado el volumen.'
+  media_volume_query: El volumen está al {n} por ciento.
   media_playing: 'Suena: {title}.'
-  media_playing_by: 'Suena: {title}, {artist}.'
+  media_playing_by: 'Suena: {title}, de {artist}.'
   queue_empty: La cola está vacía.
-  empty_place: Ningún aparato.
+  empty_place: No hay ningún aparato.
   states:
   - - 'on'
     - encendido

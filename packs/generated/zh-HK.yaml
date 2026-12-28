@@ -239,10 +239,10 @@ nouns:
   - dianshi
   - pc
 speech:
-  unknown: 我聽唔明。例如話我知開邊盞燈。
-  need_on: 開咩？
-  need_off: 關咩？
-  need_which: 開咩？
+  unknown: 唔好意思，我聽唔清楚。
+  need_on: 要開咩？
+  need_off: 要關咩？
+  need_which: 話我知係邊個裝置。
   correction: 得，上一句當冇講過。
   clarify: '{names}?'
   clarify_or: 定
@@ -252,91 +252,91 @@ speech:
   turn_on: '{target}開咗。'
   turn_on_scene: '{target}.'
   turn_off: '{target}關咗。'
-  toggle: '{target}轉咗。'
-  cover_open: 開啟 {target}.
-  cover_close: 合上 {target}.
-  lock: 鎖 {target}.
-  unlock: 開啟 {target}.
+  toggle: '{target}已經切換咗。'
+  cover_open: '{target}打開咗。'
+  cover_close: '{target}閂咗。'
+  lock: '{target}鎖咗。'
+  unlock: '{target}開咗鎖。'
   light_set: '{target} {n}%'
-  light_step_up: '{target}開咗。'
-  light_step_down: '{target}開咗。'
+  light_step_up: '{target}較光咗。'
+  light_step_down: '{target}較暗咗。'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}轉咗做{color}色。'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: 暖氣
   cool_noun: 冷氣
-  get_temp: 溫度{loc}。
-  get_state: 我睇緊{target}。
+  get_temp: '{loc}嘅溫度。'
+  get_state: 我睇下{target}。
   media_pause: 暫停咗。
   media_play: 繼續播。
-  media_next: 下一首。
-  media_previous: 上一首。
+  media_next: 播緊下一首。
+  media_previous: 播緊上一首。
   media_mute: 靜音咗。
-  media_unmute: 取消靜音。
-  media_volume: 音量調好。
-  media_search: 播咩？
-  media_transfer: 音樂搬咗。
+  media_unmute: 取消咗靜音。
+  media_volume: 音量調好咗。
+  media_search: 開始播喇。
+  media_transfer: 音樂已經轉咗過去。
   media_favorite: 加咗入收藏。
-  fan_set: 風扇{n}%。
-  vacuum_start: '{target}開始掃地。'
-  vacuum_dock: '{target}返去充電。'
+  fan_set: 風扇較到{n}%。
+  vacuum_start: '{target}開始吸塵喇。'
+  vacuum_dock: '{target}返緊去充電。'
   vacuum_default: 吸塵機
   timer_start: 計時器開始咗。
   timer_cancel: 計時器取消咗。
   timer_pause: 計時器暫停咗。
-  list_add: 加咗入清單。
+  list_add: '{item}加咗入清單。'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: '好: {name}.'
+  done: 搞掂：{name}。
   light_suffix: 燈
   area_light: '{loc}嘅燈'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: 屋企
   or_home: 裝置
-  confirm: 真係要做？
+  confirm: 真係要咁做？
   calendar_list: '{items}'
-  calendar_empty: 冇行程。
-  calendar_none: 冇日曆。
+  calendar_empty: 之後冇行程。
+  calendar_none: 冇日曆可以用。
   calendar_created: '{summary} {when}。'
-  calendar_need_title: 叫咩名？
-  calendar_need_when: 幾時？
-  calendar_readonly: 日曆唯讀。
-  no_music_player: 冇播放器。
-  calendar_deleted: 刪咗。
+  calendar_need_title: 個行程叫咩名？
+  calendar_need_when: 個行程係幾時？
+  calendar_readonly: 呢個日曆改唔到。
+  no_music_player: 冇音樂播放器可以用。
+  calendar_deleted: 行程刪咗。
   calendar_moved: '{summary} {when}。'
   calendar_which: 邊個行程？
-  calendar_no_uid: 冇識別。
+  calendar_no_uid: 呢個行程冇識別碼。
+  entity_state: '{target}嘅狀態係{state}。'
+  climate_at: '{target}較到{n}{unit}。'
+  lights_on: '{n}盞燈開咗'
+  lights_off: '{n}盞燈關咗'
+  presence_no: 冇人
+  list_none_found: 搵唔到{kind}感應器。
+  list_none_state: 冇{kind}係{state}嘅。
+  list_state: '{state}嘅{kind}：{names}。'
+  kind_window: 窗
+  kind_motion: 動作
+  kind_smoke: 煙霧
+  media_volume_set: '{target}音量較到{n}%。'
+  media_volume_up: '{target}音量調高咗。'
+  media_volume_down: '{target}音量調低咗。'
+  media_volume_query: 而家音量係{n}%。
+  media_playing: 播緊{title}。
+  media_playing_by: 播緊{artist}嘅{title}。
+  queue_empty: 播放清單係空嘅。
   timer_how_long: 幾耐？
-  entity_state: '{target}是{state}。'
-  climate_at: '{target}設為{n}{unit}。'
   temp_reading: '{target} {n}{unit}。'
   light_noun: 燈
-  lights_on: '{n}盞燈開着'
-  lights_off: '{n}盞燈關着'
   unit_c: 度
   lux: '{n}勒克斯'
   unit_f: 華氏度
   reminder: 提醒：{task}。
   presence_yes: 有人
-  presence_no: 沒人
-  list_none_found: 沒有找到{kind}傳感器。
-  list_none_state: 沒有{kind}處于{state}。
-  list_state: 這些{kind}是{state}：{names}。
   list_all: '{kind}: {names}.'
-  kind_window: 窗戶
   kind_door: 門
-  kind_motion: 移動傳感器
-  kind_smoke: 煙霧報警器
   state_open: 打開
   state_closed: 關閉
-  media_volume_set: '{target}音量設為{n}%。'
-  media_volume_up: '{target}音量已調高。'
-  media_volume_down: '{target}音量已調低。'
-  media_volume_query: 音量是{n}%。
-  media_playing: 正在播放{title}。
-  media_playing_by: 正在播放{artist}的{title}。
-  queue_empty: 隊列為空。
   empty_place: 冇裝置。
   states:
   - - 'on'

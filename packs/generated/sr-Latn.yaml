@@ -179,104 +179,104 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Nisam razumeo. Reci na primer koje svetlo da upalim.
-  need_on: Sta da ukljucim?
-  need_off: Sta da iskljucim?
-  need_which: Sta da ukljucim?
-  correction: U redu, poslednju recenicu preskacem.
+  unknown: Nisam razumeo. Reci, na primer, koje svetlo da upalim.
+  need_on: Šta da uključim?
+  need_off: Šta da isključim?
+  need_which: Reci mi na koji uređaj misliš.
+  correction: U redu, poslednju rečenicu preskačem.
   clarify: '{names}?'
   clarify_or: ' ili '
   and_join: ' i '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} je upaljen.'
+  turn_on: '{target}: uključeno.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} je ugasen.'
-  toggle: '{target} se prebacuje.'
-  cover_open: otvori {target}.
-  cover_close: zatvori {target}.
-  lock: brava {target}.
-  unlock: otvori {target}.
+  turn_off: '{target}: isključeno.'
+  toggle: '{target}: prebačeno.'
+  cover_open: '{target}: otvoreno.'
+  cover_close: '{target}: zatvoreno.'
+  lock: '{target}: zaključano.'
+  unlock: '{target}: otključano.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} je upaljen.'
-  light_step_down: '{target} je upaljen.'
+  light_step_up: '{target}: svetlije.'
+  light_step_down: '{target}: tamnije.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: grejanje
   cool_noun: klima
   get_temp: Temperatura {loc}.
-  get_state: Gledam {target}.
+  get_state: 'Proveravam: {target}.'
   media_pause: Reprodukcija je pauzirana.
-  media_play: Reprodukcija nastavlja.
-  media_next: Sledeca pesma.
+  media_play: Reprodukcija se nastavlja.
+  media_next: Sledeća pesma.
   media_previous: Prethodna pesma.
-  media_mute: Zvuk je ugasen.
-  media_unmute: Zvuk je upaljen.
-  media_volume: Jacina je podesena.
-  media_search: Šta da pustim?
+  media_mute: Zvuk je isključen.
+  media_unmute: Zvuk je uključen.
+  media_volume: Jačina zvuka je podešena.
+  media_search: Reprodukcija je pokrenuta.
   media_transfer: Muzika je premeštena.
   media_favorite: Dodato u omiljene.
-  fan_set: Ventilator na {n} posto.
+  fan_set: Ventilator je na {n} posto.
   vacuum_start: '{target} usisava.'
-  vacuum_dock: '{target} ide na stanicu.'
+  vacuum_dock: '{target} se vraća na stanicu za punjenje.'
   vacuum_default: Usisivač
-  timer_start: Tajmer radi.
+  timer_start: Tajmer je pokrenut.
   timer_cancel: Tajmer je isključen.
   timer_pause: Tajmer je pauziran.
-  list_add: Na je spisku.
+  list_add: 'Dodato na spisak: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'da: {name}.'
+  done: 'Gotovo: {name}.'
   light_suffix: ' svetlo'
   area_light: svetlo {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: kod kuće
-  or_home: vrata
-  confirm: Da li zaista?
+  or_home: uređaj
+  confirm: Da li zaista da to uradim?
   calendar_list: '{items}'
-  calendar_empty: Nema dogadjaja.
-  calendar_none: Nema kalendara.
+  calendar_empty: Nema predstojećih događaja.
+  calendar_none: Nema dostupnog kalendara.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Koji naslov?
-  calendar_need_when: Kada?
-  calendar_readonly: Samo citanje.
-  no_music_player: Nema plejera.
-  calendar_deleted: Obrisano.
+  calendar_need_title: Kako da nazovem događaj?
+  calendar_need_when: Kada je događaj?
+  calendar_readonly: Taj kalendar ne može da se menja.
+  no_music_player: Nema dostupnog muzičkog plejera.
+  calendar_deleted: Događaj je obrisan.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Koji dogadjaj?
-  calendar_no_uid: Nema id.
+  calendar_which: Koji događaj?
+  calendar_no_uid: Taj događaj nema identifikator.
   timer_how_long: Koliko dugo?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: svetlo
-  lights_on: 'svetlo uključeno: {n}'
-  lights_off: 'svetlo isključeno: {n}'
+  lights_on: 'uključena svetla: {n}'
+  lights_off: 'isključena svetla: {n}'
   unit_c: stepeni
   lux: '{n} luksa'
-  unit_f: Fahrenheit
+  unit_f: stepeni Farenhajta
   reminder: 'Podsetnik: {task}.'
   presence_yes: zauzeto
   presence_no: prazno
-  list_none_found: '{kind}: nijedan.'
-  list_none_state: '{kind} {state}: nijedan.'
+  list_none_found: '{kind}: ništa nije pronađeno.'
+  list_none_state: '{kind}: ništa nije {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Prozori
   kind_door: Vrata
   kind_motion: Senzori pokreta
   kind_smoke: Detektori dima
-  state_open: otvoreni
-  state_closed: zatvoreni
+  state_open: otvoreno
+  state_closed: zatvoreno
   media_volume_set: '{target}: jačina zvuka {n} posto.'
   media_volume_up: '{target}: glasnije.'
   media_volume_down: '{target}: tiše.'
   media_volume_query: Jačina zvuka {n} posto.
   media_playing: 'Svira: {title}.'
   media_playing_by: 'Svira: {title}, {artist}.'
-  queue_empty: Red je prazan.
+  queue_empty: Red za reprodukciju je prazan.
   empty_place: Nema uređaja.
   states:
   - - 'on'

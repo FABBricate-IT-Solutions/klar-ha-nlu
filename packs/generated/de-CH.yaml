@@ -98,11 +98,11 @@ nouns:
   - fernseh
   named_device: []
 speech:
-  unknown: Das han i nöd verstande. Sägs mer zum Biispil, weles Liecht aa söll.
+  unknown: Das han i nöd verstande. Säg mer zum Biispil, weles Liecht aagah söll.
   need_on: Was söll i aamache?
   need_off: Was söll i usmache?
-  need_which: Was söll i aamache?
-  correction: Guet, de letscht Satz loh i weg.
+  need_which: Weles Grät meinsch?
+  correction: Guet, de letscht Satz laan i weg.
   clarify: '{names}?'
   clarify_or: ' oder '
   and_join: ' und '
@@ -111,16 +111,16 @@ speech:
   turn_on: '{target} isch aa.'
   turn_on_scene: '{target}.'
   turn_off: '{target} isch uus.'
-  toggle: '{target} wechselt.'
-  cover_open: ufmache {target}.
-  cover_close: zue {target}.
-  lock: schloss {target}.
-  unlock: ufmache {target}.
+  toggle: '{target} wächslet.'
+  cover_open: '{target} isch offe.'
+  cover_close: '{target} isch zue.'
+  lock: '{target} isch abgschlosse.'
+  unlock: '{target} isch ufgschlosse.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} isch aa.'
-  light_step_down: '{target} isch aa.'
+  light_step_up: '{target} isch heller.'
+  light_step_down: '{target} isch dunkler.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} isch {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: Heizig
   cool_noun: Klimaanlage
@@ -133,9 +133,9 @@ speech:
   media_mute: Ton isch uus.
   media_unmute: Ton isch aa.
   media_volume: Luutsterki steht.
-  media_search: Was söll i abspile?
+  media_search: Wiedergab isch gstartet.
   media_transfer: Musig isch verschobe.
-  media_favorite: Zu de Favoritä derzue.
+  media_favorite: Zu de Favorite hinzuegfüegt.
   fan_set: Ventilator uf {n} Prozent.
   vacuum_start: '{target} saugt jetz.'
   vacuum_dock: '{target} gaat zrugg a d Station.'
@@ -143,11 +143,11 @@ speech:
   timer_start: Timer lauft.
   timer_cancel: Timer isch uus.
   timer_pause: Timer isch pausiert.
-  list_add: Stat uf de Liste.
+  list_add: '{item} staat uf de Liste.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ja: {name}.'
-  light_suffix: ' liecht'
+  done: 'Erledigt: {name}.'
+  light_suffix: ' Liecht'
   area_light: Liecht {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -155,47 +155,47 @@ speech:
   or_home: s Grät
   confirm: Soll i das würklich mache?
   calendar_list: '{items}'
-  calendar_empty: Kei Terminä.
-  calendar_none: Kei Kalender.
+  calendar_empty: Kei Termin.
+  calendar_none: Kei Kalender verfüegbar.
   calendar_created: '{summary} {when}.'
   calendar_need_title: Wie heisst de Termin?
-  calendar_need_when: Wänn?
-  calendar_readonly: Nur läse.
-  no_music_player: Kei Musigspieler.
+  calendar_need_when: Wänn isch de Termin?
+  calendar_readonly: De Kalender cha me nöd ändere.
+  no_music_player: Kei Musigspieler verfüegbar.
   calendar_deleted: Termin glöscht.
   calendar_moved: '{summary} {when}.'
   calendar_which: Wele Termin?
-  calendar_no_uid: Kei Kennig.
+  calendar_no_uid: De Termin hät kei Kennig.
+  lights_on: '{n} Liechter aa'
+  lights_off: '{n} Liechter uus'
+  reminder: 'Erinnerig: {task}.'
+  presence_yes: öpper da
+  presence_no: niemer da
+  entity_state: '{target} isch {state}.'
+  climate_at: '{target} uf {n} {unit}.'
+  list_state: 'Die Fenster sind {state}: {names}.'
+  list_all: 'Fenstersensore: {names}.'
+  list_none_found: Kei {kind} gfunde.
+  list_none_state: Es sind kei Fenster {state}.
+  kind_window: Fenstersensore
+  kind_door: Türsensore
+  kind_motion: Bewegigsmelder
+  state_open: offe
+  state_closed: zue
+  media_volume_set: D Luutsterki vo {target} isch uf {n} Prozent.
+  media_volume_up: '{target} isch jetz luuter.'
+  media_volume_down: '{target} isch jetz liisliger.'
+  media_volume_query: D Luutsterki isch {n} Prozent.
+  media_playing: I spile {title}.
+  media_playing_by: I spile {title} vo {artist}.
+  queue_empty: D Warteschlange isch leer.
   timer_how_long: Wie lang?
-  entity_state: '{target} ist {state}.'
-  climate_at: '{target} auf {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: Liecht
-  lights_on: '{n} Lichter an'
-  lights_off: '{n} Lichter aus'
   unit_c: Grad
   lux: '{n} Lux'
   unit_f: Fahrenheit
-  reminder: 'Erinnerung: {task}.'
-  presence_yes: jemand da
-  presence_no: niemand da
-  list_none_found: Es wurden keine {kind} gefunden.
-  list_none_state: Es sind keine Fenster {state}.
-  list_state: 'Diese Fenster sind {state}: {names}.'
-  list_all: 'Fenstersensoren: {names}.'
-  kind_window: Fenstersensoren
-  kind_door: Türsensoren
-  kind_motion: Bewegungsmelder
   kind_smoke: Rauchmelder
-  state_open: offen
-  state_closed: geschlossen
-  media_volume_set: Die Lautstärke von {target} ist auf {n} Prozent.
-  media_volume_up: Die Lautstärke von {target} wurde erhöht.
-  media_volume_down: Die Lautstärke von {target} wurde verringert.
-  media_volume_query: Lautstärke ist {n} Prozent.
-  media_playing: Ich spiele {title}.
-  media_playing_by: Ich spiele {title} von {artist}.
-  queue_empty: Die Warteschlange ist leer.
   empty_place: Kei Grät.
   states:
   - - 'on'

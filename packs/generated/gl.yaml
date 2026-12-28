@@ -165,43 +165,43 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Non o entendin. Di por exemplo que luz acender.
+  unknown: Non o entendín. Dime, por exemplo, que luz queres acender.
   need_on: Que acendo?
   need_off: Que apago?
-  need_which: Que acendo?
-  correction: Vale, deixo a ultima frase.
+  need_which: Dime a que aparello te refires.
+  correction: De acordo, descarto a última frase.
   clarify: '{names}?'
   clarify_or: ' ou '
   and_join: ' e '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} esta aceso.'
+  turn_on: Acendín {target}.
   turn_on_scene: '{target}.'
-  turn_off: '{target} esta apagado.'
-  toggle: '{target} cambia.'
-  cover_open: abre {target}.
-  cover_close: pecha {target}.
-  lock: pechadura {target}.
-  unlock: abre {target}.
+  turn_off: Apaguei {target}.
+  toggle: '{target}: estado cambiado.'
+  cover_open: Abrín {target}.
+  cover_close: Pechei {target}.
+  lock: Bloqueei {target}.
+  unlock: Desbloqueei {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} esta aceso.'
-  light_step_down: '{target} esta aceso.'
+  light_step_up: '{target}: subín o brillo.'
+  light_step_down: '{target}: baixei o brillo.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} en {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: calefacción
-  cool_noun: aire acondicionado
+  heat_noun: Calefacción
+  cool_noun: Aire acondicionado
   get_temp: A temperatura {loc}.
-  get_state: Miro {target}.
-  media_pause: Reproducion en pausa.
-  media_play: Reproducion segue.
+  get_state: Estou comprobando {target}.
+  media_pause: Reprodución en pausa.
+  media_play: Reprodución retomada.
   media_next: Pista seguinte.
   media_previous: Pista anterior.
-  media_mute: Son apagado.
-  media_unmute: Son aceso.
-  media_volume: O volume esta posto.
-  media_search: Que reproduzo?
-  media_transfer: Música movida.
+  media_mute: Son desactivado.
+  media_unmute: Son activado.
+  media_volume: Volume axustado.
+  media_search: Reprodución iniciada.
+  media_transfer: Música transferida.
   media_favorite: Engadido aos favoritos.
   fan_set: Ventilador ao {n} por cento.
   vacuum_start: '{target} está aspirando.'
@@ -210,43 +210,43 @@ speech:
   timer_start: O temporizador está en marcha.
   timer_cancel: Temporizador cancelado.
   timer_pause: Temporizador en pausa.
-  list_add: Esta na lista.
+  list_add: Engadín {item} á lista.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'si: {name}.'
+  done: 'Feito: {name}.'
   light_suffix: ' luz'
-  area_light: luz {loc}
+  area_light: a luz {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: na casa
-  or_home: porta
-  confirm: De verdade?
+  or_home: o aparello
+  confirm: De verdade queres que o faga?
   calendar_list: '{items}'
-  calendar_empty: Non o entendin.
-  calendar_none: Non o entendin.
+  calendar_empty: Non hai citas próximas.
+  calendar_none: Non hai ningún calendario dispoñible.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Non o entendin.
-  calendar_need_when: Non o entendin.
-  calendar_readonly: Non o entendin.
-  no_music_player: Non o entendin.
-  calendar_deleted: Borrado.
+  calendar_need_title: Que título lle poño á cita?
+  calendar_need_when: Cando é a cita?
+  calendar_readonly: Ese calendario non se pode modificar.
+  no_music_player: Non hai ningún reprodutor de música dispoñible.
+  calendar_deleted: Cita borrada.
   calendar_moved: '{summary} {when}.'
   calendar_which: Que cita?
-  calendar_no_uid: Sen id.
+  calendar_no_uid: Esa cita non ten identificador.
   timer_how_long: Canto tempo?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luz
-  lights_on: 'luz acesa: {n}'
-  lights_off: 'luz apagada: {n}'
+  lights_on: 'luces acesas: {n}'
+  lights_off: 'luces apagadas: {n}'
   unit_c: graos
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatorio: {task}.'
   presence_yes: ocupado
   presence_no: baleiro
-  list_none_found: '{kind}: ningunha.'
+  list_none_found: '{kind}: non atopei nada.'
   list_none_state: '{kind} {state}: ningunha.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
@@ -256,14 +256,14 @@ speech:
   kind_smoke: Detectores de fume
   state_open: abertas
   state_closed: pechadas
-  media_volume_set: '{target}: volume {n} por cento.'
-  media_volume_up: '{target}: máis alto.'
-  media_volume_down: '{target}: máis baixo.'
-  media_volume_query: Volume {n} por cento.
+  media_volume_set: '{target}: volume ao {n} por cento.'
+  media_volume_up: '{target}: subín o volume.'
+  media_volume_down: '{target}: baixei o volume.'
+  media_volume_query: O volume está ao {n} por cento.
   media_playing: 'Soa: {title}.'
-  media_playing_by: 'Soa: {title}, {artist}.'
+  media_playing_by: 'Soa: {title}, de {artist}.'
   queue_empty: A cola está baleira.
-  empty_place: Ningún aparello.
+  empty_place: Non hai ningún aparello.
   states:
   - - 'on'
     - acesa

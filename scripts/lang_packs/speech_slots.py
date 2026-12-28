@@ -66,9 +66,6 @@ def apply_speech_slots(code: str, speech: dict, core: dict, personality: list) -
     for key, value in row.items():
         if value:
             speech[key] = value
-    which, on = speech.get("need_which") or "", speech.get("need_on") or ""
-    if which and on and _ascii_letters(which) and not _ascii_letters(on):
-        speech["need_which"] = on
     if not row.get("loc_home"):
         living = native_room(core, "wohnzimmer")
         if living and not _ascii_letters(living):

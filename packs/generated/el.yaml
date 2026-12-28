@@ -168,89 +168,89 @@ nouns:
   - τηλεοραση
   - pc
 speech:
-  unknown: Δεν το καταλαβα. Πες για παραδειγμα ποιο φως να ανοίξω.
-  need_on: Τι να ανοιξω;
-  need_off: Τι να κλεισω;
-  need_which: Τι να ανοιξω;
-  correction: Ενταξει, αφηνω την τελευταια προταση.
+  unknown: Δεν το κατάλαβα. Πες μου, για παράδειγμα, ποιο φως να ανάψω.
+  need_on: Τι να ανοίξω;
+  need_off: Τι να κλείσω;
+  need_which: Πες μου ποια συσκευή εννοείς.
+  correction: Εντάξει, αγνοώ την τελευταία πρόταση.
   clarify: '{names}?'
-  clarify_or: ' η '
+  clarify_or: ' ή '
   and_join: ' και '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} ειναι ανοιχτο.'
+  turn_on: 'Άνοιξα: {target}.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} ειναι κλειστο.'
-  toggle: '{target} αλλαζει.'
-  cover_open: ανοιξε {target}.
-  cover_close: κλεισε {target}.
-  lock: κλειδωσε {target}.
-  unlock: ξεκλειδωσε {target}.
+  turn_off: 'Έκλεισα: {target}.'
+  toggle: '{target}: η κατάσταση άλλαξε.'
+  cover_open: 'Άνοιξα: {target}.'
+  cover_close: 'Έκλεισα: {target}.'
+  lock: 'Κλείδωσα: {target}.'
+  unlock: 'Ξεκλείδωσα: {target}.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} ειναι ανοιχτο.'
-  light_step_down: '{target} ειναι ανοιχτο.'
+  light_step_up: '{target}: πιο φωτεινά.'
+  light_step_down: '{target}: πιο αμυδρά.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: θέρμανση
   cool_noun: κλιματισμός
-  get_temp: Η θερμοκρασια {loc}.
-  get_state: Κοιταζω το {target}.
-  media_pause: Η αναπαραγωγη ειναι σε παυση.
-  media_play: Η αναπαραγωγη συνεχιζει.
-  media_next: Επομενο κομματι.
-  media_previous: Προηγουμενο κομματι.
-  media_mute: Ο ηχος ειναι κλειστος.
-  media_unmute: Ο ηχος ειναι ανοιχτος.
-  media_volume: Η ενταση ειναι ρυθμισμενη.
-  media_search: Τι να παίξω;
+  get_temp: Η θερμοκρασία {loc}.
+  get_state: 'Κοιτάζω: {target}.'
+  media_pause: Η αναπαραγωγή είναι σε παύση.
+  media_play: Η αναπαραγωγή συνεχίζεται.
+  media_next: Παίζει το επόμενο κομμάτι.
+  media_previous: Παίζει το προηγούμενο κομμάτι.
+  media_mute: Ο ήχος είναι κλειστός.
+  media_unmute: Ο ήχος είναι ανοιχτός.
+  media_volume: Η ένταση ρυθμίστηκε.
+  media_search: Η αναπαραγωγή ξεκίνησε.
   media_transfer: Η μουσική μεταφέρθηκε.
   media_favorite: Προστέθηκε στα αγαπημένα.
-  fan_set: Ανεμιστήρας στο {n} τοις εκατό.
+  fan_set: Ο ανεμιστήρας είναι στο {n} τοις εκατό.
   vacuum_start: '{target} σκουπίζει.'
   vacuum_dock: '{target} πάει στη βάση.'
   vacuum_default: Η σκούπα
   timer_start: Το χρονόμετρο τρέχει.
   timer_cancel: Το χρονόμετρο σταμάτησε.
   timer_pause: Το χρονόμετρο είναι σε παύση.
-  list_add: Ειναι στη λιστα.
+  list_add: 'Πρόσθεσα στη λίστα: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ναι: {name}.'
+  done: 'Έγινε: {name}.'
   light_suffix: ' φως'
   area_light: φως {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: στο σπίτι
-  or_home: πορτα
-  confirm: Να το κανω οντως;
+  or_home: συσκευή
+  confirm: Σίγουρα να το κάνω;
   calendar_list: '{items}'
-  calendar_empty: Δεν υπαρχουν γεγονοτα.
-  calendar_none: Δεν υπαρχει ημερολογιο.
+  calendar_empty: Δεν υπάρχουν προσεχή γεγονότα.
+  calendar_none: Δεν υπάρχει διαθέσιμο ημερολόγιο.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Τι τιτλος?
-  calendar_need_when: Πότε?
-  calendar_readonly: Μονο αναγνωση.
-  no_music_player: Δεν υπαρχει παικτης.
-  calendar_deleted: Διαγραφηκε.
+  calendar_need_title: Τι τίτλο να βάλω;
+  calendar_need_when: Πότε είναι το γεγονός;
+  calendar_readonly: Αυτό το ημερολόγιο δεν μπορεί να τροποποιηθεί.
+  no_music_player: Δεν υπάρχει διαθέσιμη συσκευή αναπαραγωγής μουσικής.
+  calendar_deleted: Το γεγονός διαγράφηκε.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Ποιο γεγονος?
-  calendar_no_uid: Χωρις id.
-  timer_how_long: Πόσο ώρα;
+  calendar_which: Ποιο γεγονός;
+  calendar_no_uid: Αυτό το γεγονός δεν έχει αναγνωριστικό.
+  timer_how_long: Για πόση ώρα;
+  presence_yes: υπάρχει κάποιος
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: φως
-  lights_on: 'φως αναμμένο: {n}'
-  lights_off: 'φως σβηστό: {n}'
+  lights_on: 'αναμμένα φώτα: {n}'
+  lights_off: 'σβηστά φώτα: {n}'
   unit_c: βαθμοί
   lux: '{n} lux'
   unit_f: Φαρενάιτ
   reminder: 'Υπενθύμιση: {task}.'
-  presence_yes: κατειλημμένο
   presence_no: άδειο
-  list_none_found: '{kind}: κανένα.'
-  list_none_state: '{kind} {state}: κανένα.'
+  list_none_found: '{kind}: δεν βρέθηκαν.'
+  list_none_state: '{kind} {state}: δεν υπάρχουν.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Παράθυρα
@@ -262,11 +262,11 @@ speech:
   media_volume_set: '{target}: ένταση {n} τοις εκατό.'
   media_volume_up: '{target}: πιο δυνατά.'
   media_volume_down: '{target}: πιο χαμηλά.'
-  media_volume_query: Ένταση {n} τοις εκατό.
+  media_volume_query: Η ένταση είναι στο {n} τοις εκατό.
   media_playing: 'Παίζει: {title}.'
   media_playing_by: 'Παίζει: {title}, {artist}.'
   queue_empty: Η ουρά είναι άδεια.
-  empty_place: Κανένα συσκευή.
+  empty_place: Δεν υπάρχουν συσκευές.
   states:
   - - 'on'
     - αναμμένο

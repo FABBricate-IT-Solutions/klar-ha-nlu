@@ -199,88 +199,88 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Non ho capito. Dimmi per esempio quale luce accendere.
+  unknown: Non ho capito. Dimmi, per esempio, quale luce accendere.
   need_on: Cosa accendo?
   need_off: Cosa spengo?
-  need_which: Cosa accendo?
-  correction: Va bene, lascio cadere l'ultima frase.
+  need_which: Dimmi quale dispositivo intendi.
+  correction: Va bene, ignoro l'ultima frase.
   clarify: '{names}?'
   clarify_or: ' o '
   and_join: ' e '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} e acceso.'
+  turn_on: Ho acceso {target}.
   turn_on_scene: '{target}.'
-  turn_off: '{target} e spento.'
-  toggle: '{target} cambia.'
-  cover_open: apri {target}.
-  cover_close: chiudi {target}.
-  lock: blocca {target}.
-  unlock: apri {target}.
+  turn_off: Ho spento {target}.
+  toggle: '{target}: stato cambiato.'
+  cover_open: Ho aperto {target}.
+  cover_close: Ho chiuso {target}.
+  lock: Ho bloccato {target}.
+  unlock: Ho sbloccato {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} e acceso.'
-  light_step_down: '{target} e acceso.'
+  light_step_up: '{target}: luminosità aumentata.'
+  light_step_down: '{target}: luminosità ridotta.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} in {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: riscaldamento
-  cool_noun: aria condizionata
+  heat_noun: Riscaldamento
+  cool_noun: Aria condizionata
   get_temp: La temperatura {loc}.
   get_state: Controllo {target}.
   media_pause: Riproduzione in pausa.
   media_play: Riproduzione ripresa.
   media_next: Brano successivo.
   media_previous: Brano precedente.
-  media_mute: Audio spento.
-  media_unmute: Audio acceso.
-  media_volume: Il volume e impostato.
-  media_search: Cosa riproduco?
+  media_mute: Audio disattivato.
+  media_unmute: Audio riattivato.
+  media_volume: Volume impostato.
+  media_search: Riproduzione avviata.
   media_transfer: Musica spostata.
   media_favorite: Aggiunto ai preferiti.
-  fan_set: Ventola al {n} per cento.
+  fan_set: 'Velocità del ventilatore: {n} per cento.'
   vacuum_start: '{target} sta aspirando.'
   vacuum_dock: '{target} torna alla base.'
   vacuum_default: L'aspirapolvere
   timer_start: Timer avviato.
   timer_cancel: Timer annullato.
   timer_pause: Timer in pausa.
-  list_add: In lista.
+  list_add: Ho aggiunto {item} alla lista.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'si: {name}.'
+  done: 'Fatto: {name}.'
   light_suffix: ' luce'
-  area_light: luce {loc}
+  area_light: la luce {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: in casa
   or_home: il dispositivo
   confirm: Devo farlo davvero?
   calendar_list: '{items}'
-  calendar_empty: Nessun appuntamento.
-  calendar_none: Nessun calendario.
+  calendar_empty: Nessun appuntamento in programma.
+  calendar_none: Nessun calendario disponibile.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Che titolo?
-  calendar_need_when: Quando?
-  calendar_readonly: Calendario in sola lettura.
-  no_music_player: Nessun lettore.
+  calendar_need_title: Che titolo do all'appuntamento?
+  calendar_need_when: Quando è l'appuntamento?
+  calendar_readonly: Questo calendario non si può modificare.
+  no_music_player: Nessun lettore musicale disponibile.
   calendar_deleted: Appuntamento cancellato.
   calendar_moved: '{summary} {when}.'
   calendar_which: Quale appuntamento?
-  calendar_no_uid: Nessun identificativo.
+  calendar_no_uid: Questo appuntamento non ha un identificativo.
   timer_how_long: Quanto tempo?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luce
-  lights_on: 'luce accesa: {n}'
-  lights_off: 'luce spenta: {n}'
+  lights_on: 'luci accese: {n}'
+  lights_off: 'luci spente: {n}'
   unit_c: gradi
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Promemoria: {task}.'
   presence_yes: occupato
   presence_no: vuoto
-  list_none_found: '{kind}: nessuna.'
+  list_none_found: '{kind}: non ho trovato nulla.'
   list_none_state: '{kind} {state}: nessuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
@@ -293,9 +293,9 @@ speech:
   media_volume_set: '{target}: volume {n} per cento.'
   media_volume_up: '{target}: volume alzato.'
   media_volume_down: '{target}: volume abbassato.'
-  media_volume_query: Volume {n} per cento.
+  media_volume_query: Il volume è impostato su {n} per cento.
   media_playing: 'In riproduzione: {title}.'
-  media_playing_by: 'In riproduzione: {title}, {artist}.'
+  media_playing_by: 'In riproduzione: {title}, di {artist}.'
   queue_empty: La coda è vuota.
   empty_place: Nessun dispositivo.
   states:

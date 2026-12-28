@@ -151,7 +151,7 @@ fn clarify_and_confirm_follow_pinned_locale() {
     let cases = [
         ("de", "Meinst du", " oder ", "Soll ich das wirklich ausführen?"),
         ("en", "Do you mean", " or ", "Should I really do that?"),
-        ("fr", "Tu veux dire", " ou ", "Je dois vraiment le faire ?"),
+        ("fr", "Tu veux dire", " ou ", "Tu veux vraiment que je le fasse ?"),
         ("ja", "Kitchen Light", "か", "本当に実行しますか？"),
     ];
     for (code, clarify, join, confirm) in cases {
@@ -284,4 +284,15 @@ fn climate_get_names_the_bound_entity_room() {
     let speech = speak(&[intent], Personality::Default, false, Some(&home));
     assert!(speech.contains("Salon"), "{speech}");
     assert!(!speech.contains("maison"), "{speech}");
+}
+
+#[test]
+fn media_and_stop_replies_name_the_device() {
+    for name in ["HassMediaPause", "HassMediaUnpause", "HassMediaNext", "HassMediaPrevious", "HassMediaPlayerMute", "HassMediaPlayerUnmute"]
+    {
+        let speech = speak(&[Intent::new(name).with("entity_id", "media_player.sonos")], Personality::Default, false, None);
+        assert!(speech.contains("Sonos") && !speech.contains('{'), "{name}: {speech}");
+    }
+    let stop = speak(&[Intent::new("HassStopMoving").with("entity_id", "cover.markise")], Personality::Default, false, None);
+    assert_eq!(stop, "Erledigt: Markise.");
 }

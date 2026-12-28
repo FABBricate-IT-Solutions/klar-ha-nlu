@@ -80,77 +80,77 @@ De temperatuur Y. → Natuurlijk. De temperatuur Y.",
     (
         "da",
         "default",
-        "X er taendt. → X er taendt.
+        "X er tændt. → X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Temperaturen Y.",
     ),
     (
         "da",
         "butler",
-        "X er taendt. → Godt. X er taendt.
+        "X er tændt. → Godt. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Godt. Temperaturen Y.",
     ),
     (
         "da",
         "locker",
-        "X er taendt. → Okay. X er taendt.
+        "X er tændt. → Okay. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Okay. Temperaturen Y.",
     ),
     (
         "da",
         "fuersorglich",
-        "X er taendt. → Det gor jeg med det samme. X er taendt.
+        "X er tændt. → Det gor jeg med det samme. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Det gor jeg med det samme. Temperaturen Y.",
     ),
     (
         "da",
         "party",
-        "X er taendt. → Sa korer vi. X er taendt.
+        "X er tændt. → Sa korer vi. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Sa korer vi. Temperaturen Y.",
     ),
     (
         "da",
         "grantig",
-        "X er taendt. → Na godt. X er taendt.
+        "X er tændt. → Na godt. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Na godt. Temperaturen Y.",
     ),
     (
         "da",
         "sarkastisch",
-        "X er taendt. → Selvfolgelig. X er taendt.
+        "X er tændt. → Selvfolgelig. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Selvfolgelig. Temperaturen Y.",
     ),
     (
         "da",
         "pirat",
-        "X er taendt. → Aye. X er taendt.
+        "X er tændt. → Aye. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Aye. Temperaturen Y.",
     ),
     (
         "da",
         "hippie",
-        "X er taendt. → Afslappet. X er taendt.
+        "X er tændt. → Afslappet. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Afslappet. Temperaturen Y.",
     ),
     (
         "da",
         "gollum",
-        "X er taendt. → Ja. X er taendt.
+        "X er tændt. → Ja. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Ja. Temperaturen Y.",
     ),
     (
         "da",
         "jarvis",
-        "X er taendt. → Selvfølgelig, sir. X er taendt.
+        "X er tændt. → Selvfølgelig, sir. X er tændt.
 X er slukket. → X er slukket.
 Temperaturen Y. → Selvfølgelig, sir. Temperaturen Y.",
     ),
@@ -311,155 +311,155 @@ A hőmérséklet Y. → Persze, uram. A hőmérséklet Y.",
     (
         "sr-Latn",
         "default",
-        "X je upaljen. → X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Temperatura Y.",
     ),
     (
         "sr-Latn",
         "butler",
-        "X je upaljen. → Vrlo dobro. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Vrlo dobro. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Vrlo dobro. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "locker",
-        "X je upaljen. → U redu. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → U redu. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → U redu. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "fuersorglich",
-        "X je upaljen. → Odmah to radim. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Odmah to radim. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Odmah to radim. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "party",
-        "X je upaljen. → Idemo. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Idemo. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Idemo. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "grantig",
-        "X je upaljen. → Dobro. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Dobro. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Dobro. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "sarkastisch",
-        "X je upaljen. → Naravno. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Naravno. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Naravno. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "pirat",
-        "X je upaljen. → Aye. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Aye. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Aye. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "hippie",
-        "X je upaljen. → Opusteno. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Opusteno. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Opusteno. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "gollum",
-        "X je upaljen. → Da. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Da. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Da. Temperatura Y.",
     ),
     (
         "sr-Latn",
         "jarvis",
-        "X je upaljen. → Naravno, gospodine. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Naravno, gospodine. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Naravno, gospodine. Temperatura Y.",
     ),
     (
         "he",
         "default",
-        "X דולק. → X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → הטמפרטורה Y.",
     ),
     (
         "he",
         "butler",
-        "X דולק. → בסדר. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → בסדר. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → בסדר. הטמפרטורה Y.",
     ),
     (
         "he",
         "locker",
-        "X דולק. → הבנתי. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → הבנתי. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → הבנתי. הטמפרטורה Y.",
     ),
     (
         "he",
         "fuersorglich",
-        "X דולק. → אני עושה את זה עכשיו. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → אני עושה את זה עכשיו. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → אני עושה את זה עכשיו. הטמפרטורה Y.",
     ),
     (
         "he",
         "party",
-        "X דולק. → יאללה. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → יאללה. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → יאללה. הטמפרטורה Y.",
     ),
     (
         "he",
         "grantig",
-        "X דולק. → טוב. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → טוב. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → טוב. הטמפרטורה Y.",
     ),
     (
         "he",
         "sarkastisch",
-        "X דולק. → ברור. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → ברור. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → ברור. הטמפרטורה Y.",
     ),
     (
         "he",
         "pirat",
-        "X דולק. → Aye. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → Aye. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → Aye. הטמפרטורה Y.",
     ),
     (
         "he",
         "hippie",
-        "X דולק. → בקלות. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → בקלות. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → בקלות. הטמפרטורה Y.",
     ),
     (
         "he",
         "gollum",
-        "X דולק. → כן. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → כן. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → כן. הטמפרטורה Y.",
     ),
     (
         "he",
         "jarvis",
-        "X דולק. → כמובן, אדוני. X דולק.
-X כבוי. → X כבוי.
+        "הפעלתי את X. → כמובן, אדוני. הפעלתי את X.
+כיביתי את X. → כיביתי את X.
 הטמפרטורה Y. → כמובן, אדוני. הטמפרטורה Y.",
     ),
     (
@@ -467,384 +467,384 @@ X כבוי. → X כבוי.
         "default",
         "Xはついています。 → Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → 温度Y。",
+Yの温度です。 → Yの温度です。",
     ),
     (
         "ja",
         "butler",
         "Xはついています。 → わかりました。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → わかりました。 温度Y。",
+Yの温度です。 → わかりました。 Yの温度です。",
     ),
     (
         "ja",
         "locker",
         "Xはついています。 → 了解。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → 了解。 温度Y。",
+Yの温度です。 → 了解。 Yの温度です。",
     ),
     (
         "ja",
         "fuersorglich",
         "Xはついています。 → 今やります。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → 今やります。 温度Y。",
+Yの温度です。 → 今やります。 Yの温度です。",
     ),
     (
         "ja",
         "party",
         "Xはついています。 → いこう。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → いこう。 温度Y。",
+Yの温度です。 → いこう。 Yの温度です。",
     ),
     (
         "ja",
         "grantig",
         "Xはついています。 → わかった。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → わかった。 温度Y。",
+Yの温度です。 → わかった。 Yの温度です。",
     ),
     (
         "ja",
         "sarkastisch",
         "Xはついています。 → もちろん。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → もちろん。 温度Y。",
+Yの温度です。 → もちろん。 Yの温度です。",
     ),
     (
         "ja",
         "pirat",
         "Xはついています。 → Aye. Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → Aye. 温度Y。",
+Yの温度です。 → Aye. Yの温度です。",
     ),
     (
         "ja",
         "hippie",
         "Xはついています。 → のんびり。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → のんびり。 温度Y。",
+Yの温度です。 → のんびり。 Yの温度です。",
     ),
     (
         "ja",
         "gollum",
         "Xはついています。 → はい。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → はい。 温度Y。",
+Yの温度です。 → はい。 Yの温度です。",
     ),
     (
         "ja",
         "jarvis",
         "Xはついています。 → 承知しました。 Xはついています。
 Xは消えています。 → Xは消えています。
-温度Y。 → 承知しました。 温度Y。",
+Yの温度です。 → 承知しました。 Yの温度です。",
     ),
     (
         "is",
         "default",
-        "X er kveikt. → X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Hitinn Y.",
+        "X: kveikt. → X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Hitastigið Y.",
     ),
     (
         "is",
         "butler",
-        "X er kveikt. → Gott. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Gott. Hitinn Y.",
+        "X: kveikt. → Gott. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Gott. Hitastigið Y.",
     ),
     (
         "is",
         "locker",
-        "X er kveikt. → Skil. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Skil. Hitinn Y.",
+        "X: kveikt. → Skil. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Skil. Hitastigið Y.",
     ),
     (
         "is",
         "fuersorglich",
-        "X er kveikt. → Geri thad strax. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Geri thad strax. Hitinn Y.",
+        "X: kveikt. → Geri thad strax. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Geri thad strax. Hitastigið Y.",
     ),
     (
         "is",
         "party",
-        "X er kveikt. → Forum. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Forum. Hitinn Y.",
+        "X: kveikt. → Forum. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Forum. Hitastigið Y.",
     ),
     (
         "is",
         "grantig",
-        "X er kveikt. → Allt i lagi. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Allt i lagi. Hitinn Y.",
+        "X: kveikt. → Allt i lagi. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Allt i lagi. Hitastigið Y.",
     ),
     (
         "is",
         "sarkastisch",
-        "X er kveikt. → Audvitad. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Audvitad. Hitinn Y.",
+        "X: kveikt. → Audvitad. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Audvitad. Hitastigið Y.",
     ),
     (
         "is",
         "pirat",
-        "X er kveikt. → Aye. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Aye. Hitinn Y.",
+        "X: kveikt. → Aye. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Aye. Hitastigið Y.",
     ),
     (
         "is",
         "hippie",
-        "X er kveikt. → Rolegt. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Rolegt. Hitinn Y.",
+        "X: kveikt. → Rolegt. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Rolegt. Hitastigið Y.",
     ),
     (
         "is",
         "gollum",
-        "X er kveikt. → Ja. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Ja. Hitinn Y.",
+        "X: kveikt. → Ja. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Ja. Hitastigið Y.",
     ),
     (
         "is",
         "jarvis",
-        "X er kveikt. → Að sjálfsögðu, herra. X er kveikt.
-X er slokkt. → X er slokkt.
-Hitinn Y. → Að sjálfsögðu, herra. Hitinn Y.",
+        "X: kveikt. → Að sjálfsögðu, herra. X: kveikt.
+X: slökkt. → X: slökkt.
+Hitastigið Y. → Að sjálfsögðu, herra. Hitastigið Y.",
     ),
     (
         "ms",
         "default",
-        "X hidup. → X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Suhu Y.",
     ),
     (
         "ms",
         "butler",
-        "X hidup. → Baik. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Baik. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Baik. Suhu Y.",
     ),
     (
         "ms",
         "locker",
-        "X hidup. → Faham. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Faham. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Faham. Suhu Y.",
     ),
     (
         "ms",
         "fuersorglich",
-        "X hidup. → Saya buat sekarang. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Saya buat sekarang. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Saya buat sekarang. Suhu Y.",
     ),
     (
         "ms",
         "party",
-        "X hidup. → Jom. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Jom. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Jom. Suhu Y.",
     ),
     (
         "ms",
         "grantig",
-        "X hidup. → Baiklah. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Baiklah. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Baiklah. Suhu Y.",
     ),
     (
         "ms",
         "sarkastisch",
-        "X hidup. → Sudah tentu. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Sudah tentu. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Sudah tentu. Suhu Y.",
     ),
     (
         "ms",
         "pirat",
-        "X hidup. → Aye. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Aye. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Aye. Suhu Y.",
     ),
     (
         "ms",
         "hippie",
-        "X hidup. → Santai. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Santai. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Santai. Suhu Y.",
     ),
     (
         "ms",
         "gollum",
-        "X hidup. → Ya. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Ya. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Ya. Suhu Y.",
     ),
     (
         "ms",
         "jarvis",
-        "X hidup. → Sudah tentu, tuan. X hidup.
-X mati. → X mati.
+        "X sudah dihidupkan. → Sudah tentu, tuan. X sudah dihidupkan.
+X sudah dimatikan. → X sudah dimatikan.
 Suhu Y. → Sudah tentu, tuan. Suhu Y.",
     ),
     (
         "kn",
         "default",
-        "X ಹಚ್ಚಿದೆ. → X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "butler",
-        "X ಹಚ್ಚಿದೆ. → ಚೆನ್ನಾಗಿದೆ. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಚೆನ್ನಾಗಿದೆ. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಚೆನ್ನಾಗಿದೆ. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಚೆನ್ನಾಗಿದೆ. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "locker",
-        "X ಹಚ್ಚಿದೆ. → ತಿಳಿಯಿತು. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ತಿಳಿಯಿತು. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ತಿಳಿಯಿತು. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ತಿಳಿಯಿತು. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "fuersorglich",
-        "X ಹಚ್ಚಿದೆ. → ಈಗ ಮಾಡುತ್ತೇನೆ. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಈಗ ಮಾಡುತ್ತೇನೆ. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಈಗ ಮಾಡುತ್ತೇನೆ. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಈಗ ಮಾಡುತ್ತೇನೆ. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "party",
-        "X ಹಚ್ಚಿದೆ. → ಹೋಗೋಣ. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಹೋಗೋಣ. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಹೋಗೋಣ. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಹೋಗೋಣ. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "grantig",
-        "X ಹಚ್ಚಿದೆ. → ಸರಿ. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಸರಿ. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಸರಿ. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಸರಿ. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "sarkastisch",
-        "X ಹಚ್ಚಿದೆ. → ಖಂಡಿತ. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಖಂಡಿತ. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಖಂಡಿತ. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಖಂಡಿತ. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "pirat",
-        "X ಹಚ್ಚಿದೆ. → Aye. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → Aye. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → Aye. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → Aye. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "hippie",
-        "X ಹಚ್ಚಿದೆ. → ನಿಧಾನ. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ನಿಧಾನ. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ನಿಧಾನ. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ನಿಧಾನ. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "gollum",
-        "X ಹಚ್ಚಿದೆ. → ಹೌದು. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಹೌದು. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಹೌದು. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಹೌದು. Y ತಾಪಮಾನ.",
     ),
     (
         "kn",
         "jarvis",
-        "X ಹಚ್ಚಿದೆ. → ಹೌದು, ಸರ್. X ಹಚ್ಚಿದೆ.
-X ಆರಿಸಿದೆ. → X ಆರಿಸಿದೆ.
-ಉಷ್ಣತೆ Y. → ಹೌದು, ಸರ್. ಉಷ್ಣತೆ Y.",
+        "X ಆನ್ ಆಗಿದೆ. → ಹೌದು, ಸರ್. X ಆನ್ ಆಗಿದೆ.
+X ಆಫ್ ಆಗಿದೆ. → X ಆಫ್ ಆಗಿದೆ.
+Y ತಾಪಮಾನ. → ಹೌದು, ಸರ್. Y ತಾಪಮಾನ.",
     ),
     (
         "ne",
         "default",
-        "X बल्यो। → X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → तापक्रम Y।",
+        "X अन छ। → X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → Y तापक्रम।",
     ),
     (
         "ne",
         "butler",
-        "X बल्यो। → ठीक। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → ठीक। तापक्रम Y।",
+        "X अन छ। → ठीक। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → ठीक। Y तापक्रम।",
     ),
     (
         "ne",
         "locker",
-        "X बल्यो। → बुझेँ। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → बुझेँ। तापक्रम Y।",
+        "X अन छ। → बुझेँ। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → बुझेँ। Y तापक्रम।",
     ),
     (
         "ne",
         "fuersorglich",
-        "X बल्यो। → अहिले गर्छु। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → अहिले गर्छु। तापक्रम Y।",
+        "X अन छ। → अहिले गर्छु। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → अहिले गर्छु। Y तापक्रम।",
     ),
     (
         "ne",
         "party",
-        "X बल्यो। → चलाऔँ। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → चलाऔँ। तापक्रम Y।",
+        "X अन छ। → चलाऔँ। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → चलाऔँ। Y तापक्रम।",
     ),
     (
         "ne",
         "grantig",
-        "X बल्यो। → ठीक छ। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → ठीक छ। तापक्रम Y।",
+        "X अन छ। → ठीक छ। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → ठीक छ। Y तापक्रम।",
     ),
     (
         "ne",
         "sarkastisch",
-        "X बल्यो। → अवश्य। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → अवश्य। तापक्रम Y।",
+        "X अन छ। → अवश्य। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → अवश्य। Y तापक्रम।",
     ),
     (
         "ne",
         "pirat",
-        "X बल्यो। → Aye. X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → Aye. तापक्रम Y।",
+        "X अन छ। → Aye. X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → Aye. Y तापक्रम।",
     ),
     (
         "ne",
         "hippie",
-        "X बल्यो। → शान्त। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → शान्त। तापक्रम Y।",
+        "X अन छ। → शान्त। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → शान्त। Y तापक्रम।",
     ),
     (
         "ne",
         "gollum",
-        "X बल्यो। → हो। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → हो। तापक्रम Y।",
+        "X अन छ। → हो। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → हो। Y तापक्रम।",
     ),
     (
         "ne",
         "jarvis",
-        "X बल्यो। → हो, सर। X बल्यो।
-X निभ्यो। → X निभ्यो।
-तापक्रम Y। → हो, सर। तापक्रम Y।",
+        "X अन छ। → हो, सर। X अन छ।
+X अफ छ। → X अफ छ।
+Y तापक्रम। → हो, सर। Y तापक्रम।",
     ),
 ];

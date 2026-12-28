@@ -191,11 +191,11 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Nem értettem. Mondd például, melyik villanyt kapcsoljam fel.
-  need_on: Mit kapcsoljak?
-  need_off: Mit oltsak?
-  need_which: Mit kapcsoljak?
-  correction: Rendben, az utolsó mondatot elhagyom.
+  unknown: Nem értettem. Mondd meg például, melyik villanyt kapcsoljam fel.
+  need_on: Mit kapcsoljak be?
+  need_off: Mit kapcsoljak ki?
+  need_which: Mondd meg, melyik eszközre gondolsz.
+  correction: Rendben, az utolsó mondatot kihagyom.
   clarify: '{names}?'
   clarify_or: ' vagy '
   and_join: ' és '
@@ -204,73 +204,73 @@ speech:
   turn_on: '{target} be van kapcsolva.'
   turn_on_scene: '{target}.'
   turn_off: '{target} ki van kapcsolva.'
-  toggle: '{target} vált.'
-  cover_open: nyisd {target}.
-  cover_close: csukd {target}.
-  lock: zár {target}.
-  unlock: nyisd {target}.
+  toggle: '{target} átkapcsolva.'
+  cover_open: '{target} kinyitva.'
+  cover_close: '{target} becsukva.'
+  lock: '{target} kulcsra zárva.'
+  unlock: '{target}: a zár nyitva.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} be van kapcsolva.'
-  light_step_down: '{target} be van kapcsolva.'
+  light_step_up: '{target}: fényesebb.'
+  light_step_down: '{target}: halványabb.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: fűtés
   cool_noun: klíma
   get_temp: A hőmérséklet {loc}.
   get_state: 'Megnézem: {target}.'
   media_pause: A lejátszás szünetel.
-  media_play: A lejátszás megy tovább.
-  media_next: Következő szám.
-  media_previous: Előző szám.
+  media_play: A lejátszás folytatódik.
+  media_next: Jön a következő szám.
+  media_previous: Jön az előző szám.
   media_mute: A hang ki van kapcsolva.
   media_unmute: A hang be van kapcsolva.
   media_volume: A hangerő be van állítva.
-  media_search: Mit játsszak?
+  media_search: Elindult a lejátszás.
   media_transfer: Zene áthelyezve.
   media_favorite: Hozzáadva a kedvencekhez.
-  fan_set: Ventilátor {n} százalékon.
+  fan_set: A ventilátor {n} százalékon megy.
   vacuum_start: '{target} porszívózik.'
-  vacuum_dock: '{target} megy a dokkolóra.'
+  vacuum_dock: '{target} visszatér a dokkolóhoz.'
   vacuum_default: A porszívó
   timer_start: Az időzítő fut.
   timer_cancel: Az időzítő leállt.
   timer_pause: Az időzítő szünetel.
-  list_add: Felkerült a listára.
+  list_add: 'Felkerült a listára: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'igen: {name}.'
+  done: 'Kész: {name}.'
   light_suffix: ' villany'
   area_light: villany {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: otthon
-  or_home: ajtó
+  or_home: eszköz
   confirm: Tényleg megcsináljam?
   calendar_list: '{items}'
-  calendar_empty: Nincs esemeny.
-  calendar_none: Nincs naptar.
+  calendar_empty: Nincs közelgő esemény.
+  calendar_none: Nincs elérhető naptár.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Milyen cim?
-  calendar_need_when: Mikor?
-  calendar_readonly: Csak olvashato.
-  no_music_player: Nincs lejatszo.
-  calendar_deleted: Torolve.
+  calendar_need_title: Mi legyen az esemény neve?
+  calendar_need_when: Mikor lesz az esemény?
+  calendar_readonly: Ez a naptár nem módosítható.
+  no_music_player: Nincs elérhető zenelejátszó.
+  calendar_deleted: Az esemény törölve.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Melyik esemeny?
-  calendar_no_uid: Nincs id.
-  timer_how_long: Mennyi ideig?
+  calendar_which: Melyik esemény?
+  calendar_no_uid: Ennek az eseménynek nincs azonosítója.
+  timer_how_long: Mennyi időre?
+  presence_yes: van ott valaki
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lámpa
-  lights_on: 'lámpa be: {n}'
-  lights_off: 'lámpa ki: {n}'
+  lights_on: 'bekapcsolt lámpák: {n}'
+  lights_off: 'kikapcsolt lámpák: {n}'
   unit_c: fok
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Emlékeztető: {task}.'
-  presence_yes: foglalt
   presence_no: üres
   list_none_found: '{kind}: nincs.'
   list_none_state: '{kind} {state}: nincs.'
@@ -285,7 +285,7 @@ speech:
   media_volume_set: '{target}: hangerő {n} százalék.'
   media_volume_up: '{target}: hangosabb.'
   media_volume_down: '{target}: halkabb.'
-  media_volume_query: Hangerő {n} százalék.
+  media_volume_query: A hangerő {n} százalék.
   media_playing: 'Most szól: {title}.'
   media_playing_by: 'Most szól: {title}, {artist}.'
   queue_empty: A lejátszási sor üres.
