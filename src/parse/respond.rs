@@ -252,7 +252,7 @@ fn device_label(name: &str, domain: &str) -> String {
         || catalog().named_device().iter().any(|n| folded.contains(n))
         || catalog().light_singular().iter().any(|n| folded.contains(n));
     if domain == "light" && !named {
-        format!("{pretty}{}", pack.light_suffix)
+        pack.light_name(&pretty)
     } else {
         pretty
     }

@@ -212,7 +212,7 @@ speech:
   list_remove: '{item} yw removys dhyworth an rol.'
   list_complete: '{item} yw gwrys war an rol.'
   done: 'Gwrys: {name}.'
-  light_suffix: ' golow'
+  light_suffix: 'golow '
   area_light: golow {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

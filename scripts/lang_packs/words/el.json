@@ -85,6 +85,7 @@
     ["μοβ", "purple"]
   ],
   "speech": {
+    "light_suffix": "φως ",
     "list_remove": "Αφαίρεσα από τη λίστα: {item}.",
     "list_complete": "Σημείωσα ως ολοκληρωμένο: {item}.",
     "turn_on_scene": "Ενεργοποίησα: {target}.",

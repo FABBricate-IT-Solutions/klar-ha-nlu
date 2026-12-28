@@ -107,7 +107,7 @@
     "cool_noun": "سرمایش",
     "loc_home": "در خانه",
     "fan_set": "پنکه روی {n} درصد است.",
-    "light_suffix": " چراغ",
+    "light_suffix": "چراغ ",
     "area_light": "چراغ {loc}",
     "or_home": "دستگاه",
     "jarvis": ["البته، قربان. ", "فورا. ", ""],

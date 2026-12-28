@@ -236,7 +236,7 @@ speech:
   list_remove: 'הסרתי מהרשימה: {item}.'
   list_complete: 'סימנתי כבוצע: {item}.'
   done: 'בוצע: {name}.'
-  light_suffix: ' אור'
+  light_suffix: 'אור '
   area_light: האור {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -275,15 +275,15 @@ speech:
   lux: '{n} לוקס'
   unit_f: פרנהייט
   reminder: 'תזכורת: {task}.'
-  list_none_state: אין {kind} {state}.
-  list_state: '{kind} {state}: {names}.'
+  list_none_state: אין {kind} במצב {state}.
+  list_state: '{kind} במצב {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: חלונות
   kind_door: דלתות
   kind_motion: חיישני תנועה
   kind_smoke: גלאי עשן
-  state_open: פתוחים
-  state_closed: סגורים
+  state_open: פתוח
+  state_closed: סגור
   media_playing: מנגן {title}.
   media_playing_by: מנגן {title} של {artist}.
   queue_empty: התור ריק.

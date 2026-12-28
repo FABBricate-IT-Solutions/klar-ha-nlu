@@ -81,7 +81,7 @@ pub(super) const SPEECH: Speech = Speech {
     calendar_at_minute: "pukul {h}:{mm}",
     no_music_player: "Tidak ada pemutar musik yang tersedia.",
     done: "Selesai: {name}.",
-    light_suffix: " lampu",
+    light_suffix: "lampu ",
     light_noun: "lampu",
     lights_on: "{n} lampu menyala",
     lights_off: "{n} lampu mati",

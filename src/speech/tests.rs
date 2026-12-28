@@ -636,6 +636,16 @@ fn area_temperature_stays_one_room_without_floor_slot() {
 }
 
 #[test]
+fn the_word_for_light_stands_where_the_language_puts_it() {
+    for (language, expected) in
+        [("de", "Bürolicht"), ("en", "Büro light"), ("es", "la luz Büro"), ("ar", "ضوء Büro"), ("pl", "światło Büro")]
+    {
+        let id = crate::lang::LangId::all().iter().find(|id| id.code() == language).copied().unwrap();
+        assert_eq!(id.pack().speech.light_name("Büro"), expected);
+    }
+}
+
+#[test]
 fn no_pack_answers_with_a_bare_name() {
     for lang in crate::lang::LangId::all() {
         let speech = lang.pack().speech;

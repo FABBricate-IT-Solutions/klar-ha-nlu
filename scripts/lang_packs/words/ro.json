@@ -113,7 +113,7 @@
     "cool_noun": "Aer condiționat",
     "loc_home": "în casă",
     "fan_set": "Ventilatorul e la {n} la sută.",
-    "light_suffix": " lumină",
+    "light_suffix": "lumina ",
     "area_light": "lumina {loc}",
     "or_home": "aparatul",
     "jarvis": ["Sigur, domnule. ", "Imediat. ", ""],

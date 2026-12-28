@@ -221,7 +221,7 @@ speech:
   list_remove: 'Αφαίρεσα από τη λίστα: {item}.'
   list_complete: 'Σημείωσα ως ολοκληρωμένο: {item}.'
   done: 'Έγινε: {name}.'
-  light_suffix: ' φως'
+  light_suffix: 'φως '
   area_light: φως {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

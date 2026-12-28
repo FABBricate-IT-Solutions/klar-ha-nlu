@@ -56,6 +56,7 @@
         "scenes": ["film", "cinema"]
       },
       "speech": {
+        "light_suffix": "la lumière ",
         "unknown": "Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.",
         "need_on": "Que dois-je allumer ?",
         "need_off": "Que dois-je éteindre ?",

@@ -72,6 +72,7 @@
     "off": ["diffodd"]
   },
   "speech": {
+    "light_suffix": "golau ",
     "list_remove": "Mae {item} wedi'i dynnu o'r rhestr.",
     "list_complete": "Mae {item} wedi'i dicio ar y rhestr.",
     "turn_on_scene": "Mae {target} wedi dechrau.",

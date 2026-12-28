@@ -112,7 +112,7 @@
     "cool_noun": "Aire condicionat",
     "loc_home": "a casa",
     "fan_set": "Ventilador al {n} per cent.",
-    "light_suffix": " llum",
+    "light_suffix": "la llum ",
     "area_light": "la llum {loc}",
     "or_home": "l'aparell",
     "jarvis": ["És clar, senyor. ", "Ara mateix. ", ""],

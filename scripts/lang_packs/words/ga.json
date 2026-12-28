@@ -70,6 +70,7 @@
     "on": ["las", "siúl"]
   },
   "speech": {
+    "light_suffix": "solas ",
     "list_remove": "Baineadh {item} den liosta.",
     "list_complete": "Marcáladh {item} mar déanta ar an liosta.",
     "turn_on_scene": "Tá {target} tosaithe.",

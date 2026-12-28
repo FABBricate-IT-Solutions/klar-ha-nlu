@@ -209,7 +209,7 @@ speech:
   list_remove: Nimeondoa {item} kwenye orodha.
   list_complete: Nimekamilisha {item} kwenye orodha.
   done: 'Imekamilika: {name}.'
-  light_suffix: ' taa'
+  light_suffix: 'taa '
   area_light: taa {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

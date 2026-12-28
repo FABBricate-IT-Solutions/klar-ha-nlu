@@ -259,7 +259,7 @@ speech:
   list_remove: Am scos {item} de pe listă.
   list_complete: Am bifat {item} pe listă.
   done: 'Gata: {name}.'
-  light_suffix: ' lumină'
+  light_suffix: 'lumina '
   area_light: lumina {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

@@ -242,7 +242,7 @@ speech:
   list_remove: 'Odebráno ze seznamu: {item}.'
   list_complete: 'Odškrtnuto na seznamu: {item}.'
   done: 'Hotovo: {name}.'
-  light_suffix: ' světlo'
+  light_suffix: 'světlo '
   area_light: světlo {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

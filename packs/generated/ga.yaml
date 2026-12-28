@@ -219,7 +219,7 @@ speech:
   list_remove: Baineadh {item} den liosta.
   list_complete: Marcáladh {item} mar déanta ar an liosta.
   done: 'Déanta: {name}.'
-  light_suffix: ' solas'
+  light_suffix: 'solas '
   area_light: solas {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

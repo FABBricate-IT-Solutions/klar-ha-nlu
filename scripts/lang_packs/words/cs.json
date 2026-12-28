@@ -135,7 +135,7 @@
     "media_unmute": "Zvuk je zapnutý.",
     "list_add": "Přidáno na seznam: {item}.",
     "done": "Hotovo: {name}.",
-    "light_suffix": " světlo",
+    "light_suffix": "světlo ",
     "area_light": "světlo {loc}",
     "or_home": "zařízení",
     "timer_how_long": "Na jak dlouho?",

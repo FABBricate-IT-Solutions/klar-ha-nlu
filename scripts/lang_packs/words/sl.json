@@ -110,7 +110,7 @@
     "media_previous": "Prejšnja skladba.",
     "list_add": "Dodano na seznam: {item}.",
     "done": "Opravljeno: {name}.",
-    "light_suffix": " luč",
+    "light_suffix": "luč ",
     "area_light": "luč {loc}",
     "or_home": "naprava",
     "timer_how_long": "Za koliko časa?",

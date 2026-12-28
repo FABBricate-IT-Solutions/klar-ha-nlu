@@ -235,7 +235,7 @@ speech:
   list_remove: 'Usunięto z listy: {item}.'
   list_complete: 'Odhaczono na liście: {item}.'
   done: 'Gotowe: {name}.'
-  light_suffix: ' światło'
+  light_suffix: 'światło '
   area_light: światło {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

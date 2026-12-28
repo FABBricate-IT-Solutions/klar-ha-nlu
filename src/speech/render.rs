@@ -403,7 +403,7 @@ fn spoken_device(name: &str, entity_id: &str, speech: Speech) -> String {
     }
     // Keep HA / pack casing; do not Title-Case every word (L-20).
     if domain == "light" && !light_word(&pretty, speech) {
-        pretty.push_str(speech.light_suffix);
+        return speech.light_name(&pretty);
     }
     pretty
 }

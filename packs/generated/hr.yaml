@@ -238,7 +238,7 @@ speech:
   list_remove: 'Uklonjeno s popisa: {item}.'
   list_complete: 'Označeno kao gotovo: {item}.'
   done: 'Gotovo: {name}.'
-  light_suffix: ' svjetlo'
+  light_suffix: 'svjetlo '
   area_light: svjetlo {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

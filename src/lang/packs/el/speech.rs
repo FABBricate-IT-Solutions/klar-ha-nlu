@@ -81,7 +81,7 @@ pub(super) const SPEECH: Speech = Speech {
     calendar_at_minute: "στις {h}:{mm}",
     no_music_player: "Δεν υπάρχει διαθέσιμη συσκευή αναπαραγωγής μουσικής.",
     done: "Έγινε: {name}.",
-    light_suffix: " φως",
+    light_suffix: "φως ",
     light_noun: "φως",
     lights_on: "αναμμένα φώτα: {n}",
     lights_off: "σβηστά φώτα: {n}",

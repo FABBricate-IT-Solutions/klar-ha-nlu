@@ -69,6 +69,7 @@
     "pause": ["sitisha"]
   },
   "speech": {
+    "light_suffix": "taa ",
     "list_remove": "Nimeondoa {item} kwenye orodha.",
     "list_complete": "Nimekamilisha {item} kwenye orodha.",
     "turn_on_scene": "Nimeanzisha {target}.",

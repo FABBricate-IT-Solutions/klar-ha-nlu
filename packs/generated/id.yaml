@@ -215,7 +215,7 @@ speech:
   list_remove: '{item} sudah dihapus dari daftar.'
   list_complete: '{item} sudah dicentang di daftar.'
   done: 'Selesai: {name}.'
-  light_suffix: ' lampu'
+  light_suffix: 'lampu '
   area_light: lampu {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

@@ -81,7 +81,7 @@ pub(super) const SPEECH: Speech = Speech {
     calendar_at_minute: "saa {h}:{mm}",
     no_music_player: "Hakuna kicheza muziki kinachopatikana.",
     done: "Imekamilika: {name}.",
-    light_suffix: " taa",
+    light_suffix: "taa ",
     light_noun: "taa",
     lights_on: "taa zilizowashwa: {n}",
     lights_off: "taa zilizozimwa: {n}",
