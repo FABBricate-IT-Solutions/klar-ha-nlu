@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.5...2026.12.6) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **ui:** restore the meaning of leftover English and broken settings texts([6775eb8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6775eb81c79075f668af4df0345b2270729d0aff))
+
+- **lang:** understand Vietnamese red without treating degrees as a color([ac4a22b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ac4a22bf67347de412d40295c726a6324fba4c6f))
+
+- **speech:** name the player when asked whether it is muted([462d093](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/462d0936539d29df15d5e063841366f75d264186))
+
+- **lang:** understand and speak colors in every language([44c3a8a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/44c3a8a4caddb6071d4be43cd8ddc5fefe342c03))
+
+- **lang:** Greek and Lithuanian sensor lists fit windows and doors([f4497c6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f4497c66651f487ff2077ab8add4f1ec5e7dbcf5))
+
+- **lang:** the word for light stands before the room where the language puts it there([a4a58ea](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a4a58ea4105d5e6c0370ad3a25c48bbf8089e664))
+
+- **lang:** say that someone is there instead of "busy", and lower-case sensor names inside a sentence([2fc73cf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2fc73cf0c1029b69bc2f3b1525ff389b95caec89))
+
+- **ui:** use Home Assistant's own name for its Configure button([73314ec](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/73314ecfd5c7d555d21f4e021205f89341c40ace))
+
+- **ui:** quote the integration option exactly as it is shown([331b415](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/331b415c066e6b01fa7121e0369006a1e84e3760))
+
+- **lang:** replies say what happened, and door lists no longer talk about windows([19e866d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/19e866d28efa30bdf7a8b75f99c5822ba6a77c17))
+
+- **lang:** a state question no longer answers "I turned it on"([4bca344](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4bca34423d8218c13d8f024e7009ed36b0b170b2))
+
+- **lang:** list replies without an item and Slavic device lists read cleanly([52dce1e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/52dce1e895b43c10a7eab728dfbe12d46350c776))
+
+
+### Miscellaneous
+
+- promote staging into main([169754c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/169754c773b2159eb9274f8a767f99f385bb978b))
+
+- **lang:** regenerate packs([784c4be](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/784c4bee97ee390b174821b8052f59ce46c4df1a))
+
 ## [2026.12.5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.4...2026.12.5) - 2026-12-28
 
 
