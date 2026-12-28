@@ -61,7 +61,7 @@
   "unitsTitle": "Enheter",
   "unitsLead": "Talade och analyserade temperaturer. Lampor och timers förblir som de är.",
   "restTitle": "Husinställningar",
-  "restLead": "De stannar på motorn. Home Assistant Configure behöver dem inte.",
+  "restLead": "De stannar på motorn. Home Assistant ”Konfigurera” behöver dem inte.",
   "tutorialTitle": "Använda Klar",
   "llmSkip": "Lämna tomt för att avsluta utan LLM."
 }

@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Umefika kwenye Programu kupitia ingress. Muunganisho husawazisha nyumba. URL ya muunganisho: http://klar-nlu:10520.",
   "pathDockerTitle": "Programu au Docker",
-  "pathDockerBody": "Grafu ilitumwa kutoka Home Assistant. Kwenye muunganisho chagua “Tumia Programu ya Klar NLU au Docker”. Konsoli hii inaendeshwa hapa.",
+  "pathDockerBody": "Grafu ilitumwa kutoka Home Assistant. Kwenye muunganisho chagua “Tumia programu ya Klar NLU au Docker”. Konsoli hii inaendeshwa hapa.",
   "pathBinaryTitle": "Injini iliyojumuishwa",
   "pathBinaryBody": "Injini iliyojumuishwa (bila Programu), au faili tekelezi kwenye loopback (127.0.0.1:10520). Assist inafanya kazi. Simu haiwezi kufikia Mipangilio wala Maabara.",
   "pathSampleTitle": "Sample house",

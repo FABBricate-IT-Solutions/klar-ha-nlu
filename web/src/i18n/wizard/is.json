@@ -61,7 +61,7 @@
   "unitsTitle": "Einingar",
   "unitsLead": "Töluð og greind hitastig. Ljós og tímamælar haldast óbreytt.",
   "restTitle": "Heimilisstillingar",
-  "restLead": "Þær vera á vélinni. Home Assistant Configure þarf þær ekki.",
+  "restLead": "Þær vera á vélinni. Home Assistant „Stilla“ þarf þær ekki.",
   "tutorialTitle": "Nota Klar",
   "llmSkip": "Skildu autt eftir til að ljúka án LLM."
 }

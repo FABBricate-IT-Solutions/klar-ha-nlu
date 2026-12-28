@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "మీరు ingress ద్వారా Appకు వచ్చారు. ఇంటిగ్రేషన్ ఇంటిని సింక్ చేస్తుంది. ఇంటిగ్రేషన్ URL: http://klar-nlu:10520.",
   "pathDockerTitle": "App లేదా Docker",
-  "pathDockerBody": "రేఖాచిత్రం Home Assistant నుండి వచ్చింది. ఇంటిగ్రేషన్‌లో “Klar NLU App లేదా Docker ఉపయోగించు” ఎంచుకోండి. ఈ కన్సోల్ ఇక్కడే నడుస్తుంది.",
+  "pathDockerBody": "రేఖాచిత్రం Home Assistant నుండి వచ్చింది. ఇంటిగ్రేషన్‌లో “Klar NLU యాప్ లేదా Docker ఉపయోగించు” ఎంచుకోండి. ఈ కన్సోల్ ఇక్కడే నడుస్తుంది.",
   "pathBinaryTitle": "అంతర్నిర్మిత ఇంజిన్",
   "pathBinaryBody": "అంతర్నిర్మిత ఇంజిన్ (App లేకుండా), లేదా loopbackలో నడిచే బైనరీ (127.0.0.1:10520). Assist పని చేస్తుంది. ఫోన్ నుండి అమరికలు, ప్రయోగశాల తెరవలేరు.",
   "pathSampleTitle": "Sample house",

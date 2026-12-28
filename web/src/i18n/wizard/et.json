@@ -61,7 +61,7 @@
   "unitsTitle": "Ühikud",
   "unitsLead": "Öeldud ja parsitud temperatuurid. Tuled ja taimerid jäävad samaks.",
   "restTitle": "Kodu seaded",
-  "restLead": "Need jäävad mootorile. Home Assistant Configure ei vaja neid.",
+  "restLead": "Need jäävad mootorile. Home Assistant „Seadista“ ei vaja neid.",
   "tutorialTitle": "Klari kasutamine",
   "llmSkip": "Jäta tühjaks, et lõpetada ilma LLM-ita."
 }
