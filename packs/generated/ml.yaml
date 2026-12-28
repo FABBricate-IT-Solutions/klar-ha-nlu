@@ -366,6 +366,38 @@ speech:
     - ലഭ്യമല്ല
   - - unknown
     - അറിയില്ല
+  - - cloudy
+    - മേഘാവൃതം
+  - - partlycloudy
+    - ഭാഗികമായി മേഘാവൃതം
+  - - fog
+    - മൂടൽമഞ്ഞ്
+  - - hail
+    - ആലിപ്പഴം
+  - - lightning
+    - ഇടിമിന്നൽ
+  - - pouring
+    - കനത്ത മഴ
+  - - rainy
+    - മഴ
+  - - snowy
+    - മഞ്ഞുവീഴ്ച
+  - - snowy-rainy
+    - മഴയും മഞ്ഞും
+  - - sunny
+    - വെയിൽ
+  - - windy
+    - കാറ്റ്
+  - - clear
+    - തെളിഞ്ഞ ആകാശം
+  - - exceptional
+    - അസാധാരണ കാലാവസ്ഥ
+  - - clear-night
+    - തെളിഞ്ഞ ആകാശം
+  - - lightning-rainy
+    - ഇടിമിന്നൽ
+  - - windy-variant
+    - കാറ്റ്
 numbers:
 - - poojyam
   - 0

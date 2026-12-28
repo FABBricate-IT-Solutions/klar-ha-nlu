@@ -301,15 +301,15 @@ speech:
   - - cool
     - хлади
   - - cloudy
-    - cloudy
+    - облачно
   - - partlycloudy
-    - partly cloudy
+    - делимично облачно
   - - rainy
-    - rainy
+    - кишовито
   - - sunny
-    - sunny
+    - сунчано
   - - clear
-    - clear
+    - ведро
   - - docked
     - на станици
   - - cleaning
@@ -328,6 +328,28 @@ speech:
     - отвара
   - - closing
     - затвара
+  - - fog
+    - магла
+  - - hail
+    - град
+  - - lightning
+    - грмљавина
+  - - pouring
+    - јака киша
+  - - snowy
+    - снег
+  - - snowy-rainy
+    - суснежица
+  - - windy
+    - ветровито
+  - - exceptional
+    - необично време
+  - - clear-night
+    - ведро
+  - - lightning-rainy
+    - грмљавина
+  - - windy-variant
+    - ветровито
 numbers:
 - - нула
   - 0

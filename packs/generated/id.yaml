@@ -293,15 +293,15 @@ speech:
   - - cool
     - mendinginkan
   - - cloudy
-    - cloudy
+    - berawan
   - - partlycloudy
-    - partly cloudy
+    - cerah berawan
   - - rainy
-    - rainy
+    - hujan
   - - sunny
-    - sunny
+    - cerah
   - - clear
-    - clear
+    - langit cerah
   - - docked
     - di stasiun
   - - cleaning
@@ -320,6 +320,28 @@ speech:
     - membuka
   - - closing
     - menutup
+  - - fog
+    - berkabut
+  - - hail
+    - hujan es
+  - - lightning
+    - badai petir
+  - - pouring
+    - hujan deras
+  - - snowy
+    - bersalju
+  - - snowy-rainy
+    - hujan salju
+  - - windy
+    - berangin
+  - - exceptional
+    - cuaca tidak biasa
+  - - clear-night
+    - langit cerah
+  - - lightning-rainy
+    - badai petir
+  - - windy-variant
+    - berangin
 numbers:
 - - nol
   - 0

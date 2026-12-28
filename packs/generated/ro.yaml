@@ -328,15 +328,15 @@ speech:
   - - cool
     - răcește
   - - cloudy
-    - cloudy
+    - înnorat
   - - partlycloudy
-    - partly cloudy
+    - parțial înnorat
   - - rainy
-    - rainy
+    - ploios
   - - sunny
-    - sunny
+    - însorit
   - - clear
-    - clear
+    - senin
   - - docked
     - la bază
   - - cleaning
@@ -355,6 +355,28 @@ speech:
     - se deschide
   - - closing
     - se închide
+  - - fog
+    - ceață
+  - - hail
+    - grindină
+  - - lightning
+    - furtună
+  - - pouring
+    - ploaie torențială
+  - - snowy
+    - ninsoare
+  - - snowy-rainy
+    - lapoviță
+  - - windy
+    - vântos
+  - - exceptional
+    - vreme neobișnuită
+  - - clear-night
+    - senin
+  - - lightning-rainy
+    - furtună
+  - - windy-variant
+    - vântos
 numbers:
 - - zero
   - 0

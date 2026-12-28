@@ -293,15 +293,15 @@ speech:
   - - cool
     - hozten
   - - cloudy
-    - cloudy
+    - hodeitsu
   - - partlycloudy
-    - partly cloudy
+    - hodei tarteak
   - - rainy
-    - rainy
+    - euritsu
   - - sunny
-    - sunny
+    - eguzkitsu
   - - clear
-    - clear
+    - oskarbi
   - - docked
     - oinarrian
   - - cleaning
@@ -320,6 +320,28 @@ speech:
     - irekitzen
   - - closing
     - ixten
+  - - fog
+    - lainoa
+  - - hail
+    - txingorra
+  - - lightning
+    - ekaitza
+  - - pouring
+    - euri-jasa
+  - - snowy
+    - elurra
+  - - snowy-rainy
+    - elur-bustia
+  - - windy
+    - haizetsu
+  - - exceptional
+    - ezohiko eguraldia
+  - - clear-night
+    - oskarbi
+  - - lightning-rainy
+    - ekaitza
+  - - windy-variant
+    - haizetsu
 numbers:
 - - zero
   - 0

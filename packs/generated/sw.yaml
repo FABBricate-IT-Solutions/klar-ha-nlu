@@ -287,15 +287,15 @@ speech:
   - - cool
     - inapoa
   - - cloudy
-    - cloudy
+    - mawingu
   - - partlycloudy
-    - partly cloudy
+    - mawingu kiasi
   - - rainy
-    - rainy
+    - mvua
   - - sunny
-    - sunny
+    - jua
   - - clear
-    - clear
+    - anga safi
   - - docked
     - kwenye kituo
   - - cleaning
@@ -314,6 +314,28 @@ speech:
     - inafungua
   - - closing
     - inafunga
+  - - fog
+    - ukungu
+  - - hail
+    - mvua ya mawe
+  - - lightning
+    - radi
+  - - pouring
+    - mvua kubwa
+  - - snowy
+    - theluji
+  - - snowy-rainy
+    - mvua na theluji
+  - - windy
+    - upepo
+  - - exceptional
+    - hali ya hewa isiyo ya kawaida
+  - - clear-night
+    - anga safi
+  - - lightning-rainy
+    - radi
+  - - windy-variant
+    - upepo
 numbers:
 - - sifuri
   - 0

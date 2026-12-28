@@ -304,15 +304,15 @@ speech:
   - - cool
     - chladí
   - - cloudy
-    - cloudy
+    - oblačno
   - - partlycloudy
-    - partly cloudy
+    - polooblačno
   - - rainy
-    - rainy
+    - daždivo
   - - sunny
-    - sunny
+    - slnečno
   - - clear
-    - clear
+    - jasno
   - - docked
     - v doku
   - - cleaning
@@ -331,6 +331,28 @@ speech:
     - otvára
   - - closing
     - zatvára
+  - - fog
+    - hmla
+  - - hail
+    - krupobitie
+  - - lightning
+    - búrky
+  - - pouring
+    - výdatný dážď
+  - - snowy
+    - sneženie
+  - - snowy-rainy
+    - dážď so snehom
+  - - windy
+    - veterno
+  - - exceptional
+    - nezvyčajné počasie
+  - - clear-night
+    - jasno
+  - - lightning-rainy
+    - búrky
+  - - windy-variant
+    - veterno
 numbers:
 - - nula
   - 0

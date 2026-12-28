@@ -329,15 +329,15 @@ speech:
   - - cool
     - enfría
   - - cloudy
-    - cloudy
+    - nublado
   - - partlycloudy
-    - partly cloudy
+    - parcialmente nublado
   - - rainy
-    - rainy
+    - lluvioso
   - - sunny
-    - sunny
+    - soleado
   - - clear
-    - clear
+    - despejado
   - - docked
     - en la base
   - - cleaning
@@ -356,6 +356,28 @@ speech:
     - abriendo
   - - closing
     - cerrando
+  - - fog
+    - niebla
+  - - hail
+    - granizo
+  - - lightning
+    - tormenta
+  - - pouring
+    - lluvia intensa
+  - - snowy
+    - nieve
+  - - snowy-rainy
+    - aguanieve
+  - - windy
+    - ventoso
+  - - exceptional
+    - tiempo excepcional
+  - - clear-night
+    - despejado
+  - - lightning-rainy
+    - tormenta
+  - - windy-variant
+    - ventoso
 numbers:
 - - cero
   - 0

@@ -321,15 +321,15 @@ speech:
   - - cool
     - kyler
   - - cloudy
-    - cloudy
+    - molnigt
   - - partlycloudy
-    - partly cloudy
+    - delvis molnigt
   - - rainy
-    - rainy
+    - regnigt
   - - sunny
-    - sunny
+    - soligt
   - - clear
-    - clear
+    - klart
   - - docked
     - vid stationen
   - - cleaning
@@ -348,6 +348,28 @@ speech:
     - öppnar
   - - closing
     - stänger
+  - - fog
+    - dimma
+  - - hail
+    - hagel
+  - - lightning
+    - åska
+  - - pouring
+    - skyfall
+  - - snowy
+    - snö
+  - - snowy-rainy
+    - snöblandat regn
+  - - windy
+    - blåsigt
+  - - exceptional
+    - ovanligt väder
+  - - clear-night
+    - klart
+  - - lightning-rainy
+    - åska
+  - - windy-variant
+    - blåsigt
 numbers:
 - - noll
   - 0

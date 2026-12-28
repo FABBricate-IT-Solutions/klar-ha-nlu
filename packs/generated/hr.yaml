@@ -307,15 +307,15 @@ speech:
   - - cool
     - hladi
   - - cloudy
-    - cloudy
+    - oblačno
   - - partlycloudy
-    - partly cloudy
+    - djelomično oblačno
   - - rainy
-    - rainy
+    - kišovito
   - - sunny
-    - sunny
+    - sunčano
   - - clear
-    - clear
+    - vedro
   - - docked
     - na stanici
   - - cleaning
@@ -334,6 +334,28 @@ speech:
     - otvara
   - - closing
     - zatvara
+  - - fog
+    - magla
+  - - hail
+    - tuča
+  - - lightning
+    - grmljavina
+  - - pouring
+    - jaka kiša
+  - - snowy
+    - snijeg
+  - - snowy-rainy
+    - susnježica
+  - - windy
+    - vjetrovito
+  - - exceptional
+    - neobično vrijeme
+  - - clear-night
+    - vedro
+  - - lightning-rainy
+    - grmljavina
+  - - windy-variant
+    - vjetrovito
 numbers:
 - - nula
   - 0

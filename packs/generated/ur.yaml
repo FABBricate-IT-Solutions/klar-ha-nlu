@@ -312,6 +312,38 @@ speech:
     - دستیاب نہیں
   - - unknown
     - نامعلوم
+  - - cloudy
+    - ابر آلود
+  - - partlycloudy
+    - جزوی ابر آلود
+  - - fog
+    - دھند
+  - - hail
+    - ژالہ باری
+  - - lightning
+    - گرج چمک
+  - - pouring
+    - موسلا دھار بارش
+  - - rainy
+    - بارش
+  - - snowy
+    - برف باری
+  - - snowy-rainy
+    - بارش اور برف
+  - - sunny
+    - دھوپ
+  - - windy
+    - تیز ہوا
+  - - clear
+    - صاف
+  - - exceptional
+    - غیر معمولی موسم
+  - - clear-night
+    - صاف
+  - - lightning-rainy
+    - گرج چمک
+  - - windy-variant
+    - تیز ہوا
 numbers:
 - - صفر
   - 0

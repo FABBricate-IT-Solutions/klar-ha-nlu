@@ -3,8 +3,8 @@
 use crate::types::{SpeechEntity, SpeechForecast, SpeechSnapshot};
 use crate::units::{entity_temp_scale, entity_temperature, speak_converted};
 
-use super::render_place::slot;
-use super::weather_i18n::{frames_for, locale_temp, speak_condition, unit_word, weekday_label};
+use super::render_place::{slot, speech_for};
+use super::weather_i18n::{frames_for, locale_temp, speak_condition, weekday_label};
 
 const RAINY: &[&str] = &["rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail"];
 
@@ -20,7 +20,7 @@ pub(super) fn weather_query(snap: &SpeechSnapshot) -> Option<String> {
         "umbrella" => frames[if wet { 5 } else { 6 }].to_string(),
         _ => {
             let (condition, temp, used_forecast) = facts(snap)?;
-            let unit = unit_word(&snap.language, snap.unit_system);
+            let unit = speech_for(&snap.language).unit_word(snap.unit_system);
             let template = if used_forecast { day_template(snap, frames) } else { frames[0] };
             let mut spoken = fill(template, &condition, &temp, unit);
             if used_forecast {
@@ -43,7 +43,7 @@ fn is_weather(snap: &SpeechSnapshot) -> bool {
 
 fn facts(snap: &SpeechSnapshot) -> Option<(String, String, bool)> {
     if let Some(day) = pick_day(snap) {
-        let condition = speak_condition(&day.condition, &snap.language);
+        let condition = speak_condition(&day.condition, speech_for(&snap.language));
         let scale = entity_temp_scale(weather_entity(snap), snap.unit_system);
         let temp =
             day.temperature.map(|raw| locale_temp(speak_converted(raw, scale, snap.unit_system), &snap.language)).unwrap_or_default();
@@ -56,7 +56,7 @@ fn facts(snap: &SpeechSnapshot) -> Option<(String, String, bool)> {
 
 fn current_facts(snap: &SpeechSnapshot) -> Option<(String, String)> {
     let entity = weather_entity(snap)?;
-    let condition = speak_condition(&entity.state, &snap.language);
+    let condition = speak_condition(&entity.state, speech_for(&snap.language));
     let temp = entity_temperature(entity, snap.unit_system)
         .map(|(raw, ha)| locale_temp(speak_converted(raw, ha, snap.unit_system), &snap.language))
         .unwrap_or_default();

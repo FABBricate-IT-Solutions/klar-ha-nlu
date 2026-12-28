@@ -386,6 +386,38 @@ speech:
     - 不可用
   - - unknown
     - 未知
+  - - cloudy
+    - 多云
+  - - partlycloudy
+    - 局部多云
+  - - fog
+    - 雾
+  - - hail
+    - 冰雹
+  - - lightning
+    - 雷阵雨
+  - - pouring
+    - 大雨
+  - - rainy
+    - 有雨
+  - - snowy
+    - 雪
+  - - snowy-rainy
+    - 雨夹雪
+  - - sunny
+    - 晴
+  - - windy
+    - 有风
+  - - clear
+    - 晴朗
+  - - exceptional
+    - 异常天气
+  - - clear-night
+    - 晴朗
+  - - lightning-rainy
+    - 雷阵雨
+  - - windy-variant
+    - 有风
 numbers:
 - - 零
   - 0
