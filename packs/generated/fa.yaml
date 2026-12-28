@@ -344,6 +344,11 @@ speech:
     - رعد و برق
   - - windy-variant
     - بادی
+  calendar_today: امروز
+  calendar_tomorrow: فردا
+  calendar_all_day: تمام روز
+  calendar_at_hour: ساعت {h}:{mm}
+  calendar_at_minute: ساعت {h}:{mm}
 numbers:
 - - صفر
   - 0

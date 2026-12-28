@@ -341,6 +341,11 @@ speech:
     - giông bão
   - - windy-variant
     - có gió
+  calendar_today: hôm nay
+  calendar_tomorrow: ngày mai
+  calendar_all_day: cả ngày
+  calendar_at_hour: lúc {h}:{mm}
+  calendar_at_minute: lúc {h}:{mm}
 numbers:
 - - khong
   - 0

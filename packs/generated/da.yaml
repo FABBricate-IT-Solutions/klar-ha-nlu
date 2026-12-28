@@ -350,6 +350,11 @@ speech:
     - tordenvejr
   - - windy-variant
     - blæsende
+  calendar_today: i dag
+  calendar_tomorrow: i morgen
+  calendar_all_day: hele dagen
+  calendar_at_hour: kl. {h}
+  calendar_at_minute: kl. {h}:{mm}
 numbers:
 - - nul
   - 0

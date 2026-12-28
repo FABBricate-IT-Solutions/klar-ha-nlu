@@ -514,6 +514,11 @@ speech:
     - orage
   - - windy-variant
     - venteux
+  calendar_today: aujourd'hui
+  calendar_tomorrow: demain
+  calendar_all_day: toute la journée
+  calendar_at_hour: à {h} heures
+  calendar_at_minute: à {h} h {mm}
 numbers:
 - - zero
   - 0

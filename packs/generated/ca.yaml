@@ -375,6 +375,11 @@ speech:
     - tempesta
   - - windy-variant
     - ventós
+  calendar_today: avui
+  calendar_tomorrow: demà
+  calendar_all_day: tot el dia
+  calendar_at_hour: a les {h}
+  calendar_at_minute: a les {h}:{mm}
 numbers:
 - - zero
   - 0

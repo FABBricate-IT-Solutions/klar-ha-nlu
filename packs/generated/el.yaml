@@ -344,6 +344,11 @@ speech:
     - καταιγίδα
   - - windy-variant
     - άνεμος
+  calendar_today: σήμερα
+  calendar_tomorrow: αύριο
+  calendar_all_day: όλη μέρα
+  calendar_at_hour: στις {h}:{mm}
+  calendar_at_minute: στις {h}:{mm}
 numbers:
 - - μηδεν
   - 0

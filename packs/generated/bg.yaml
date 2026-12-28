@@ -347,6 +347,11 @@ speech:
     - гръмотевична буря
   - - windy-variant
     - ветровито
+  calendar_today: днес
+  calendar_tomorrow: утре
+  calendar_all_day: целия ден
+  calendar_at_hour: в {h}:{mm}
+  calendar_at_minute: в {h}:{mm}
 numbers:
 - - нула
   - 0

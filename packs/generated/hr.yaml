@@ -356,6 +356,11 @@ speech:
     - grmljavina
   - - windy-variant
     - vjetrovito
+  calendar_today: danas
+  calendar_tomorrow: sutra
+  calendar_all_day: cijeli dan
+  calendar_at_hour: u {h}:{mm}
+  calendar_at_minute: u {h}:{mm}
 numbers:
 - - nula
   - 0

@@ -229,6 +229,11 @@ speech:
     - windy
   - - windy-variant
     - windy
+  calendar_today: today
+  calendar_tomorrow: tomorrow
+  calendar_all_day: all day
+  calendar_at_hour: at {h12} {ampm}
+  calendar_at_minute: at {h12}:{mm} {ampm}
 numbers:
 - - twenty and one
   - 21

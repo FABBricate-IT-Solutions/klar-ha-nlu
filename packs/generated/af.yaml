@@ -359,6 +359,11 @@ speech:
     - donderweer
   - - windy-variant
     - winderig
+  calendar_today: vandag
+  calendar_tomorrow: môre
+  calendar_all_day: die hele dag
+  calendar_at_hour: om {h} uur
+  calendar_at_minute: om {h}:{mm}
 numbers:
 - - nul
   - 0

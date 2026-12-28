@@ -377,6 +377,11 @@ speech:
     - furtună
   - - windy-variant
     - vântos
+  calendar_today: astăzi
+  calendar_tomorrow: mâine
+  calendar_all_day: toată ziua
+  calendar_at_hour: la {h}:{mm}
+  calendar_at_minute: la {h}:{mm}
 numbers:
 - - zero
   - 0

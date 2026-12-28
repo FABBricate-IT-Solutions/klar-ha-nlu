@@ -392,6 +392,11 @@ speech:
     - ਗਰਜ ਚਮਕ
   - - windy-variant
     - ਤੇਜ਼ ਹਵਾ
+  calendar_today: ਅੱਜ
+  calendar_tomorrow: ਕੱਲ੍ਹ
+  calendar_all_day: ਸਾਰਾ ਦਿਨ
+  calendar_at_hour: '{h}:{mm} ਵਜੇ'
+  calendar_at_minute: '{h}:{mm} ਵਜੇ'
 numbers:
 - - sifar
   - 0

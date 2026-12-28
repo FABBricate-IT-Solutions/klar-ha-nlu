@@ -404,6 +404,11 @@ speech:
     - 뇌우
   - - windy-variant
     - 바람
+  calendar_today: 오늘
+  calendar_tomorrow: 내일
+  calendar_all_day: 하루 종일
+  calendar_at_hour: '{h}시'
+  calendar_at_minute: '{h}시 {m}분'
 numbers:
 - - 영
   - 0

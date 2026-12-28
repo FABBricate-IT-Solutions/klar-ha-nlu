@@ -366,6 +366,11 @@ speech:
     - bouřky
   - - windy-variant
     - větrno
+  calendar_today: dnes
+  calendar_tomorrow: zítra
+  calendar_all_day: celý den
+  calendar_at_hour: v {h}:{mm}
+  calendar_at_minute: v {h}:{mm}
 numbers:
 - - nula
   - 0
