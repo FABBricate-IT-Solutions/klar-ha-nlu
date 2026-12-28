@@ -139,6 +139,34 @@ export function serializePatternTokens(tokens: ParsedPatternToken[]): string {
   return tokens.map((token) => token.raw).join(" ");
 }
 
+export interface LexiconPathMeta {
+  path: string;
+  labelEn: string;
+  labelDe: string;
+}
+
+export const LEXICON_PATH_META: LexiconPathMeta[] = [
+  { path: "nouns.light_nouns", labelEn: "Light nouns", labelDe: "Licht-Nomen" },
+  { path: "nouns.curtain_nouns", labelEn: "Blind & curtain nouns", labelDe: "Rollladen- & Vorhang-Nomen" },
+  { path: "nouns.fan_nouns", labelEn: "Fan nouns", labelDe: "Ventilator-Nomen" },
+  { path: "nouns.media_nouns", labelEn: "Media & TV nouns", labelDe: "Medien- & TV-Nomen" },
+  { path: "nouns.door_nouns", labelEn: "Door & lock nouns", labelDe: "Tür- & Schloss-Nomen" },
+  { path: "nouns.timer_nouns", labelEn: "Timer & alarm nouns", labelDe: "Timer- & Wecker-Nomen" },
+  { path: "nouns.list_nouns", labelEn: "List nouns", labelDe: "Listen-Nomen" },
+  { path: "nouns.calendar_nouns", labelEn: "Calendar nouns", labelDe: "Kalender-Nomen" },
+  { path: "cues.on_words", labelEn: "Turn-on words", labelDe: "Einschalt-Wörter" },
+  { path: "cues.off_words", labelEn: "Turn-off words", labelDe: "Ausschalt-Wörter" },
+  { path: "cues.open_words", labelEn: "Open words", labelDe: "Öffnen-Wörter" },
+  { path: "cues.close_words", labelEn: "Close words", labelDe: "Schließen-Wörter" },
+  { path: "cues.extra_device_nouns", labelEn: "Extra device nouns", labelDe: "Zusätzliche Geräte-Nomen" },
+];
+
+export function lexiconPathLabel(path: string, locale: Locale): string {
+  const entry = LEXICON_PATH_META.find((item) => item.path === path);
+  if (!entry) return path;
+  return locale === "de" ? entry.labelDe : entry.labelEn;
+}
+
 export function signalRailCopy(locale: Locale) {
   const de = locale === "de";
   return {
@@ -156,6 +184,8 @@ export function signalRailCopy(locale: Locale) {
     stageMatchers: de ? "3. Core-Matcher (24)" : "3. Core Matchers (24)",
     stageLexicon: de ? "4. Lexikon & Seeds" : "4. Lexicon & Seeds",
     stageBand: de ? "5. Haus-Policy & Band" : "5. House Policy & Band",
+    packsBadge: de ? "67 Sprachpakete" : "67 packs",
+    houseRulesCount: (n: number) => (de ? (n === 1 ? "1 Regel" : `${n} Regeln`) : (n === 1 ? "1 rule" : `${n} rules`)),
     phaseAll: de ? "Alle (24)" : "All (24)",
     phaseSpecialists: de ? "Spezialisten" : "Specialists",
     phaseScenes: de ? "Szenen & Alle" : "Scenes & All",
@@ -165,6 +195,14 @@ export function signalRailCopy(locale: Locale) {
     winnerBadge: de ? "Treffer" : "Winner",
     discardedTitle: de ? "Verworfene Kandidaten" : "Discarded candidates",
     disabledBadge: de ? "Aus" : "Off",
+    modifiedBadge: de ? "Angepasst" : "Edited",
+    overrideCount: de ? "{n} angepasst" : "{n} modified",
+    resetMatcher: de ? "Auf Standard zurücksetzen" : "Reset to default",
+    resetAllMatchers: de ? "Matcher zurücksetzen" : "Reset matchers",
+    unsavedHint: de
+      ? "Matcher- oder Hausregel-Änderungen sind lokal vorgemerkt und erst nach dem Speichern aktiv."
+      : "Matcher or house-rule edits stay local until you save them to the engine.",
+    saveNow: de ? "Jetzt speichern" : "Save changes",
     priorityUp: de ? "Höhere Priorität" : "Higher priority",
     priorityDown: de ? "Niedrigere Priorität" : "Lower priority",
     toggleMatcher: de ? "Matcher umschalten" : "Toggle matcher",

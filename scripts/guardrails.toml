@@ -151,6 +151,12 @@ owner = "operator-ui"
 kind = "logic"
 job = "Shared operator UI API and domain TypeScript types."
 
+[[responsibility.module]]
+path = "web/src/pages/RulesPage.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Rules workbench orchestrating routines, custom phrases, and the signal-rail policy studio."
+
 [focus]
 # Non-core areas are frozen: their defaults stay off and a fix or feature that mostly touches
 # frozen paths needs a `Frozen-area: <reason>` trailer. `commits` enforces it on a

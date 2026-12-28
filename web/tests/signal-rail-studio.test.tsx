@@ -51,12 +51,43 @@ describe("visual signal-rail studio & no-code pattern builder", () => {
     await user.click(toggleBtn);
     expect(toggleBtn).toHaveAttribute("aria-pressed", "false");
 
+    // Dirty banner appears with discard + save actions and no duplicate legacy MatchLane
+    expect(screen.getByText(en.unsavedChanges)).toBeInTheDocument();
+    expect(screen.queryByText(en.laneMatchEngine)).not.toBeInTheDocument();
+    expect(screen.queryByText(en.evaluator)).not.toBeInTheDocument();
+
+    // Discard restores clean state
+    await user.click(screen.getByRole("button", { name: en.discardChanges }));
+    expect(screen.queryByText(en.unsavedChanges)).not.toBeInTheDocument();
+    expect(toggleBtn).toHaveAttribute("aria-pressed", "true");
+
     // Run live X-Ray trace
     const xray = screen.getByLabelText(/send a sentence through the signal-rail/i);
     await user.type(xray, "turn on kitchen light");
     await user.click(screen.getByRole("button", { name: /trace live/i }));
 
     await waitFor(() => expect(engine.to("POST /api/v2/policies/evaluate").length).toBeGreaterThanOrEqual(1));
+  });
+
+  it("localizes German rail badges cleanly with zero hardcoded English strings", async () => {
+    fakeEngine({
+      routes: {
+        "GET /api/v2/policies/catalog": {
+          body: { matches: [{ id: "media", precedence: 3, summary_key: "match.media" }], seeds: [] },
+        },
+        "GET /api/v2/policies": {
+          body: { policies: [], speech_bank: { entries: [] }, match_controls: [] },
+        },
+      },
+    });
+    renderUi(
+      <RulesPage t={en} locale="de" personality="default" languages={["de"]} rulesView="policies" />,
+    );
+
+    expect(await screen.findByText("67 Sprachpakete")).toBeInTheDocument();
+    expect(screen.getByText("0 Regeln")).toBeInTheDocument();
+    expect(screen.queryByText("67 packs")).not.toBeInTheDocument();
+    expect(screen.queryByText("0 rules")).not.toBeInTheDocument();
   });
 
   it("builds a multi-language no-code pattern visually and simulates an unsaved draft", async () => {

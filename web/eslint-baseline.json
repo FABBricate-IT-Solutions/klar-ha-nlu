@@ -47,10 +47,6 @@
   "src/pages/ParsePage.tsx": {
     "react-hooks/set-state-in-effect": 2
   },
-  "src/pages/RulesPage.tsx": {
-    "jsx-a11y/click-events-have-key-events": 3,
-    "jsx-a11y/no-static-element-interactions": 3
-  },
   "src/pages/SettingsPage.tsx": {
     "react-hooks/set-state-in-effect": 1
   },

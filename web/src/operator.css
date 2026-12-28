@@ -1887,3 +1887,169 @@ button.klar-rail-node:hover {
   background: color-mix(in srgb, var(--danger) 10%, var(--surface));
 }
 
+/* ── Policies Workbench Polish (Dirty Bar & 2-Column Next-Gen Grid) ── */
+.klar-dirty-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--medium) 58%, var(--line));
+  background: color-mix(in srgb, var(--medium) 12%, var(--surface));
+  box-shadow: 0 10px 26px color-mix(in srgb, #000 18%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.klar-matcher-card.is-modified {
+  border-color: color-mix(in srgb, var(--medium) 56%, var(--line));
+}
+
+.klar-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+  align-items: start;
+}
+
+.klar-policy-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.klar-policy-panel.is-active {
+  border-color: color-mix(in srgb, var(--brand) 52%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.klar-policy-panel .policy-lane-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+}
+
+.klar-policy-panel .lane-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.klar-subblock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-lexicon-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.klar-lexicon-chip.is-add {
+  border-color: color-mix(in srgb, var(--high) 45%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface));
+}
+
+.klar-lexicon-chip.is-remove {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.klar-lexicon-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.klar-seed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.klar-seed-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.klar-seed-card .match-toggle {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.klar-seed-card.active {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+}
+
+.klar-house-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
+}
+
+.klar-house-section-label {
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.klar-house-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .klar-policy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .klar-policy-panel {
+    display: none;
+  }
+
+  .klar-policy-panel.is-mobile-open {
+    display: flex;
+  }
+
+  .klar-lexicon-form,
+  .klar-house-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
