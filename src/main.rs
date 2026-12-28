@@ -2,9 +2,13 @@
 
 use clap::{Parser, Subcommand};
 use klar_nlu::io::{run, RuntimeArgs};
+use mimalloc::MiMalloc;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
+
+#[global_allocator]
+static ALLOCATOR: MiMalloc = MiMalloc;
 
 #[derive(Parser, Debug)]
 #[command(name = "klar", about = "Deutsche NLU für Home Assistant")]

@@ -13,6 +13,9 @@ COPY ui /usr/share/klar/ui
 COPY --chown=65532:65532 --from=dirs /out/data /data
 COPY --chown=65532:65532 --from=dirs /out/config /config
 
+# Hand freed memory back at once: a burst of sentences must not keep a small host's RAM.
+ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
+
 # Distroless/nonroot uid; volume mounts supply /config and /data at runtime.
 USER 65532:65532
 

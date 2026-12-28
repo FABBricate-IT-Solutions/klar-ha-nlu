@@ -3,6 +3,7 @@
 mod common;
 
 use common::home::{area, ent, home};
+use klar_nlu::eval::{family_home, heldout_dir, load_corpus};
 use klar_nlu::home::rebuild_label_index;
 use klar_nlu::home::snapshot::{ingest, HomeSnapshot, SnapshotEntity, HOME_SCHEMA_VERSION, MAX_ALIAS_CHARS, MAX_SNAPSHOT_ENTITIES};
 use klar_nlu::nlu::parse;
@@ -160,4 +161,34 @@ fn q12_leak_gate_repeated_cjk_tokenize_stays_flat() {
         first,
         last
     );
+}
+
+/// Held-out sentences of a furnished home, where names, scenes and rooms repeat. Names like
+/// "fixture 7" in the large home above never reach most of that code.
+fn heldout_p95(language: &str) -> Duration {
+    let home = family_home(language).expect("home");
+    let settings = Settings::pinned(language);
+    let items = load_corpus(&heldout_dir(language), language).expect("corpus");
+    let mut samples = Vec::with_capacity(items.len());
+    for item in &items {
+        let mut session = Session::new();
+        for turn in &item.turns {
+            let started = Instant::now();
+            let _ = parse(turn, &home, &mut session, &[], &settings);
+            samples.push(started.elapsed());
+        }
+    }
+    samples.sort();
+    percentile(&samples, 0.95)
+}
+
+#[test]
+fn furnished_home_parse_p95_under_budget() {
+    // About 1 ms on a desktop in Release. Before the per-sentence cache it was over 20 ms.
+    let limit_ms = if cfg!(debug_assertions) { 100 } else { 8 };
+    for language in ["de", "en"] {
+        // Best of two, as in R-09: a busy runner must not fail a fast binary.
+        let p95 = heldout_p95(language).min(heldout_p95(language));
+        assert!(p95.as_millis() <= limit_ms, "{language}: p95 {p95:?} over {limit_ms} ms (debug={})", cfg!(debug_assertions));
+    }
 }
