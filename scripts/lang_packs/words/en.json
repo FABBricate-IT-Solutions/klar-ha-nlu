@@ -1,0 +1,88 @@
+{
+  "empty_place": "No devices.",
+  "frames": {
+    "sentences": {
+      "entity_state": "{target} is {state}.",
+      "climate_at": "{target} is at {n} {unit}.",
+      "temp_reading": "{target} is {n} {unit}.",
+      "light_noun": "light",
+      "lights_on": "{n} lights on",
+      "lights_off": "{n} lights off",
+      "unit_c": "degrees",
+      "unit_f": "Fahrenheit",
+      "reminder": "Reminder: {task}.",
+      "presence_yes": "occupied",
+      "presence_no": "empty",
+      "list_none_found": "No {kind} sensors were found.",
+      "list_none_state": "No windows are {state}.",
+      "list_state": "These windows are {state}: {names}.",
+      "list_all": "Window sensors: {names}.",
+      "state_open": "open",
+      "state_closed": "closed",
+      "media_volume_set": "{target} volume is set to {n} percent.",
+      "media_volume_up": "{target} volume was raised.",
+      "media_volume_down": "{target} volume was lowered.",
+      "media_volume_query": "Volume is {n} percent.",
+      "media_playing": "Playing {title}.",
+      "media_playing_by": "Playing {title} by {artist}.",
+      "queue_empty": "The queue is empty."
+    },
+    "states": {
+      "on": "on",
+      "off": "off",
+      "unavailable": "unavailable",
+      "unknown": "unknown",
+      "open": "open",
+      "closed": "closed",
+      "locked": "locked",
+      "unlocked": "unlocked",
+      "playing": "playing",
+      "paused": "paused",
+      "idle": "idle",
+      "heat": "heating",
+      "cool": "cooling",
+      "cloudy": "cloudy",
+      "partlycloudy": "partly cloudy",
+      "rainy": "rainy",
+      "sunny": "sunny",
+      "clear": "clear"
+    },
+    "sensors": ["window", "door", "motion", "smoke"]
+  },
+  "calendar": {
+    "nouns": ["calendar", "calendars", "event", "events", "agenda", "appointment", "appointments"],
+    "query": ["upcoming", "schedule", "agenda"],
+    "create": ["schedule", "book", "add"],
+    "today": ["today"],
+    "tomorrow": ["tomorrow"],
+    "when": ["at", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+    "resume": ["resume", "unpause", "continue"],
+    "list_smoke": "whats on my calendar",
+    "create_smoke": "add dentist tomorrow at 3 to my calendar",
+    "speech": {
+      "calendar_list": "{items}",
+      "calendar_empty": "No upcoming events.",
+      "calendar_none": "No calendar is available.",
+      "calendar_created": "{summary} {when}.",
+      "calendar_need_title": "What should I call the event?",
+      "calendar_need_when": "When is the event?",
+      "calendar_readonly": "That calendar cannot be changed.",
+      "no_music_player": "No music player is available.",
+      "calendar_deleted": "Event deleted.",
+      "calendar_moved": "{summary} {when}.",
+      "calendar_which": "Which event?",
+      "calendar_no_uid": "That event has no identifier."
+    },
+    "delete": ["delete", "cancel", "remove"],
+    "move": ["move", "reschedule"],
+    "delete_smoke": "delete dentist calendar",
+    "move_smoke": "move dentist tomorrow at 4 calendar"
+  },
+  "news_follow": {
+    "say": [
+      "What's in the news today?", "Tell me more about the schools", "What happened at the schools?",
+      "Give me all the current news about that", "sports news", "news about Tesla"
+    ],
+    "want": ["sports", "tesla"]
+  }
+}
