@@ -30,7 +30,7 @@ pub(super) fn hhmm_at(unix_secs: i64, zone_name: &str) -> Option<String> {
 
 pub(super) fn stamp_at(unix_secs: i64, zone_name: &str, pack: &str) -> Option<LocalStamp> {
     let stamp = Timestamp::from_second(unix_secs).ok()?;
-    let zoned = stamp.to_zoned(resolve_zone(zone_name));
+    let zoned = stamp.to_zoned_datetime(resolve_zone(zone_name));
     let time = zoned.time();
     let date = zoned.date();
     Some(LocalStamp {
