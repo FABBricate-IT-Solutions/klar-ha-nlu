@@ -143,7 +143,7 @@
     "reminder": "Připomínka: {task}.",
     "list_none_found": "{kind}: nic nenalezeno.",
     "list_none_state": "{kind}: nic není {state}.",
-    "list_state": "{kind} {state}: {names}.",
+    "list_state": "{kind}, {state}: {names}.",
     "list_all": "{kind}: {names}.",
     "state_open": "otevřeno",
     "state_closed": "zavřeno",

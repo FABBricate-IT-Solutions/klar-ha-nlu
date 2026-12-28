@@ -118,7 +118,7 @@
     "reminder": "Opomnik: {task}.",
     "list_none_found": "{kind}: ni zadetkov.",
     "list_none_state": "{kind}: nič ni {state}.",
-    "list_state": "{kind} {state}: {names}.",
+    "list_state": "{kind}, {state}: {names}.",
     "list_all": "{kind}: {names}.",
     "state_open": "odprto",
     "state_closed": "zaprto",

@@ -98,7 +98,7 @@ pub(super) const SPEECH: Speech = Speech {
     presence_no: "prázdno",
     list_none_found: "{kind}: nic nenalezeno.",
     list_none_state: "{kind}: nic není {state}.",
-    list_state: "{kind} {state}: {names}.",
+    list_state: "{kind}, {state}: {names}.",
     list_all: "{kind}: {names}.",
     kind_window: "Okna",
     kind_door: "Dveře",

@@ -82,6 +82,17 @@ fn list_replies_do_not_fall_back_to_done_with_list_name() {
 }
 
 #[test]
+fn a_list_reply_without_an_item_leaves_no_loose_punctuation() {
+    for lang in crate::lang::LangId::all() {
+        let (speech, language) = (lang.pack().speech, lang.code());
+        for intent in ["HassListAddItem", "HassListCompleteItem", "HassListRemoveItem"] {
+            let line = speech.list_reply(intent, None).unwrap_or_default();
+            assert!(!line.contains(": .") && !line.contains(" .") && !line.contains("{"), "{language} {intent}: {line}");
+        }
+    }
+}
+
+#[test]
 fn every_pack_has_a_list_reply_that_mentions_the_item() {
     for lang in crate::lang::LangId::all() {
         let speech = lang.pack().speech;
