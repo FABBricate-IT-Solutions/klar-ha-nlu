@@ -85,7 +85,10 @@
   },
   "everyday": {
     "pause": ["pausa"],
-    "on": ["prende"]
+    "on": ["prende", "acender"],
+    "lock_v": ["bloquea", "bloquear"],
+    "unlock": ["desbloquea", "desbloquear"],
+    "off": ["apagar"]
   },
   "speech": {
     "light_suffix": "a luz ",

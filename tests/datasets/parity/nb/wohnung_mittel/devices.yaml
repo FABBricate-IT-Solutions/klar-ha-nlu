@@ -1,23 +1,23 @@
 devices/geraete::deckenlampe_aus:
 - slaa tak soverom
 devices/geraete::device_arbeitszimmer_an:
-- skru lys office
+- tenn lys office
 devices/geraete::device_esszimmer_an:
-- skru lys stuefamess
+- tenn lys stuefamess
 devices/geraete::device_kuche_kuche_an:
-- skru lys kjokken
+- tenn lys kjokken
 devices/geraete::device_wohnzimmer_an:
-- skru lys stue
+- tenn lys stue
 devices/geraete::filmabend:
-- skru scene filmabend
+- tenn scene filmabend
 devices/geraete::kugel_an:
-- skru kule
+- tenn kule
 devices/geraete::luefter_50:
 - sett vifte office 50
 devices/geraete::pc_an:
-- skru pc
+- tenn pc
 devices/geraete::r2d2_saugen:
-- skru stovsuger stue
+- tenn stovsuger stue
 devices/geraete::rollo_zu:
 - lukk gardin stue
 devices/geraete::spuelmaschine_aus:
@@ -25,11 +25,11 @@ devices/geraete::spuelmaschine_aus:
 devices/geraete::tuer_abschliessen:
 - laas laas entree
 devices/geraete::waschmaschine_an:
-- skru vaskemaskin
+- tenn vaskemaskin
 devices/klima::klima_schlaf_21:
 - sett ac soverom 21
 devices/spoken::deckenlampe_an:
-- skru tak soverom
+- tenn tak soverom
 devices/spoken::kugel_aus:
 - slaa kule
 devices/spoken::luefter_aus:
@@ -37,16 +37,16 @@ devices/spoken::luefter_aus:
 devices/spoken::rollo_auf:
 - apne gardin stue
 devices/spoken::trockner_an:
-- skru dryer
+- tenn dryer
 devices/spoken::tv_aus:
 - slaa tv
 devices/spoken_more::decke_aus_casual:
 - slaa tak soverom
 devices/spoken_more::kugel_casual:
-- skru kule
+- tenn kule
 devices/spoken_more::pc_aus:
 - slaa pc
 devices/spoken_more::spuelmaschine_an:
-- skru oppvask
+- tenn oppvask
 devices/spoken_more::waschmaschine_aus:
 - slaa vaskemaskin

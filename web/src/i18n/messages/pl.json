@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Brak intent",
   "loading": "Wczytywanie Klar...",
-  "nluRag": "Kontekst domu przy miss",
+  "nluRag": "Kontekst domu przy braku zrozumienia",
   "nluRagHint": "Domyślnie wyłączone. Tylko dopasowany fragment, nigdy narzędzia Assist.",
   "confirmRisky": "Potwierdzaj ryzykowne działania",
   "confirmRiskyHint": "Wł.: zamki, zamykanie rolet i duże albo całopokojowe ryzykowne polecenia pytają najpierw. Wył.: wykonują się od razu.",
@@ -533,6 +533,6 @@
   "houseDevices": "Urządzenia",
   "houseMap": "Mapowanie",
   "matchedRule": "Reguła",
-  "ragMode": "Kontekst domu przy miss",
+  "ragMode": "Kontekst domu przy braku zrozumienia",
   "sentences": "Frazy"
 }

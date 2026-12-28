@@ -96,7 +96,7 @@ state_persistance/device_fan_family_fan::fan_family_fan_turn_off:
   - slaa vifte stuefam
 state_persistance/device_fan_family_fan::fan_family_fan_turn_on:
 - - hva vifte stuefam
-  - skru vifte stuefam
+  - tenn vifte stuefam
 state_persistance/device_light_entryway_light::light_entryway_light_persistance_brightness:
 - - hva lys entree
   - '12'
@@ -105,7 +105,7 @@ state_persistance/device_light_entryway_light::light_entryway_light_turn_off:
   - slaa lys entree
 state_persistance/device_light_entryway_light::light_entryway_light_turn_on:
 - - hva lys entree
-  - skru lys entree
+  - tenn lys entree
 state_persistance/device_lock_front_door::lock_front_door_lock:
 - - hva laas entree
   - laas laas entree
@@ -126,7 +126,7 @@ state_persistance/device_media_player_family_tv::media_player_family_tv_turn_off
   - slaa tv stuefam
 state_persistance/device_media_player_family_tv::media_player_family_tv_turn_on:
 - - hva tv stuefam
-  - skru tv stuefam
+  - tenn tv stuefam
 state_persistance/device_media_player_living_tv::media_player_living_tv_persistance_volume_level:
 - - hva tv stue
   - ' 21'
@@ -135,4 +135,4 @@ state_persistance/device_media_player_living_tv::media_player_living_tv_turn_off
   - slaa tv stue
 state_persistance/device_media_player_living_tv::media_player_living_tv_turn_on:
 - - hva tv stue
-  - skru tv stue
+  - tenn tv stue

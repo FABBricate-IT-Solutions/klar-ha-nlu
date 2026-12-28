@@ -31,6 +31,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("oranssiksi", VerbKind::Color),
     ("paeaelle", VerbKind::On),
     ("play", VerbKind::Play),
+    ("pois", VerbKind::Off),
     ("prosenttia", VerbKind::Percent),
     ("punainen", VerbKind::Color),
     ("punaiseksi", VerbKind::Color),

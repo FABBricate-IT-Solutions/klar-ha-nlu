@@ -36,7 +36,7 @@
   "missLead": "Assist-Chat, Refine an Trainer notzen dee selwechten OpenAI-kompatibelen Endpunkt. Keng HA-LLM-Integratioun.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Ausféieren, nofroen oder oflehnen. De Labo weist d'Pipeline.",
-  "missSliceTitle": "Hauskontext bei engem Miss",
+  "missSliceTitle": "Hauskontext, wann net verstanen",
   "missSliceBody": "Optional. Schonn erkannt Nimm, Zëmmer, leschten Turn. Keng Embeddings, keen Dokumentindex, keen Assist-Geschir. Standardméisseg aus.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-Chat, Refine an Trainer leien a Settings, net an enger Home-Assistant-Conversation-Integratioun.",

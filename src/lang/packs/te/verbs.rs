@@ -22,6 +22,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("udchu", VerbKind::VacuumNoun),
     ("veditelupu", VerbKind::Color),
     ("veliginchu", VerbKind::On),
+    ("అన్లాక్", VerbKind::Unlock),
     ("అయింది", VerbKind::ListComplete),
     ("ఆకుపచ్చ", VerbKind::Color),
     ("ఆన్", VerbKind::On),

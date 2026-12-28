@@ -3,6 +3,7 @@ use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("اسٹیشن", VerbKind::Dock),
+    ("انلاک", VerbKind::Unlock),
     ("بند", VerbKind::Off),
     ("بندکرو", VerbKind::Close),
     ("بیس", VerbKind::Dock),

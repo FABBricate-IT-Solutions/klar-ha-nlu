@@ -241,7 +241,7 @@
     "weather": ["cuaca bagaimana", "cuaca"],
     "explain": ["apa yang kau dengar", "kenapa berhenti"],
     "greet": ["halo", "hai"],
-    "thanks": ["makasih", "terimakasih", "trims"],
+    "thanks": ["terima kasih", "makasih", "terimakasih", "trims"],
     "date": ["tanggal berapa", "tanggal berapa sekarang", "tanggal berapa hari ini", "hari ini tanggal berapa", "sekarang tanggal berapa"],
     "undo": ["urungkan itu", "batalkan yang tadi", "batalkan yang barusan", "kembalikan seperti semula"],
     "teach": ["sebut ini ", "namai ini ", "namakan ini ", "panggil ini "],

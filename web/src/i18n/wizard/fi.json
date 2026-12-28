@@ -36,7 +36,7 @@
   "missLead": "Assist-chat, hienosäätö ja kouluttaja jakavat tämän OpenAI-yhteensopivan päätepisteen. Ei Home Assistant -LLM-integraatiota.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Suorita, pyydä tarkennusta tai hylkää. Labra näyttää käsittelyputken.",
-  "missSliceTitle": "Talon konteksti ohiheidossa",
+  "missSliceTitle": "Talon konteksti, kun ei ymmärretty",
   "missSliceBody": "Valinnainen. Jo täsmänneet nimet, huoneet ja viimeisin vuoro. Ei upotuksia, ei asiakirjahakemistoa, ei Assist-työkaluja. Oletuksena pois.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-chat, hienosäätö ja kouluttaja asuvat Settingsissä, ei Home Assistant -keskusteluintograatiossa.",

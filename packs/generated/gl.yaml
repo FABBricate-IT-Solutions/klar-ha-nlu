@@ -13,6 +13,8 @@ verbs:
   - Open
 - - acende
   - 'On'
+- - acender
+  - 'On'
 - - active
   - 'On'
 - - amarela
@@ -20,6 +22,8 @@ verbs:
 - - amarelo
   - Color
 - - apaga
+  - 'Off'
+- - apagar
   - 'Off'
 - - aspiradora
   - VacuumNoun
@@ -31,6 +35,10 @@ verbs:
   - Dock
 - - black
   - Color
+- - bloquea
+  - Lock
+- - bloquear
+  - Lock
 - - blue
   - Color
 - - branca
@@ -39,6 +47,10 @@ verbs:
   - Color
 - - brancocalido
   - Color
+- - desbloquea
+  - Unlock
+- - desbloquear
+  - Unlock
 - - escena
   - Scene
 - - estacion
@@ -118,6 +130,7 @@ talk:
   - acende
   - prende
   - apaga
+  - apagar
   - abre
   - pecha
   conjunctions:
@@ -783,7 +796,12 @@ answers:
   - si
   'no':
   - non
-  cancel: []
+  cancel:
+  - cancela
+  - cancelar
+  - deten
+  - borra
+  - elimina
 household:
   teach:
   - 'chamalle a isto '

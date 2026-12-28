@@ -95,7 +95,10 @@
   },
   "everyday": {
     "cover": ["jaluzele", "jaluzelele", "perdele", "perdelele"],
-    "lock_v": ["încuie"]
+    "lock_v": ["încuie"],
+    "unlock": ["descuie", "deblochează"],
+    "on": ["aprindeți", "porniți"],
+    "off": ["stingeți", "opriți"]
   },
   "speech": {
     "list_remove": "Am scos {item} de pe listă.",

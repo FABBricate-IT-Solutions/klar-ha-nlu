@@ -673,7 +673,12 @@ answers:
   - ok
   'no':
   - nem
-  cancel: []
+  cancel:
+  - töröld
+  - szakítsd
+  - törlés
+  - leállítás
+  - mégse
 household:
   teach:
   - 'legyen a neve '

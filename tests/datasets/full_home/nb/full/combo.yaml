@@ -7,8 +7,8 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - skru stue tak og stue lamp
-  - stue tak og stue lamp skru
+  - tenn stue tak og stue lamp
+  - stue tak og stue lamp tenn
 - name: and_light.living_ceiling_light.living_lamp_off
   conditions:
   - type: action
@@ -29,8 +29,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skru kjokken tak og kjokken oy
-  - kjokken tak og kjokken oy skru
+  - tenn kjokken tak og kjokken oy
+  - kjokken tak og kjokken oy tenn
 - name: and_light.kitchen_ceiling_light.kitchen_island_off
   conditions:
   - type: action
@@ -51,8 +51,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skru stue tak og kjokken oy
-  - stue tak og kjokken oy skru
+  - tenn stue tak og kjokken oy
+  - stue tak og kjokken oy tenn
 - name: and_light.living_ceiling_light.kitchen_island_off
   conditions:
   - type: action
@@ -73,8 +73,8 @@
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - skru office tak og hallway lys
-  - office tak og hallway lys skru
+  - tenn office tak og hallway lys
+  - office tak og hallway lys tenn
 - name: and_light.office_ceiling_light.hallway_light_off
   conditions:
   - type: action
@@ -95,8 +95,8 @@
     entity_id: light.garage_light
     state: 'on'
   sentences:
-  - skru garden lys og garage lys
-  - garden lys og garage lys skru
+  - tenn garden lys og garage lys
+  - garden lys og garage lys tenn
 - name: and_light.garden_light.garage_light_off
   conditions:
   - type: action
@@ -117,8 +117,8 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - skru soverommaster tak og soverommaster nattbord
-  - soverommaster tak og soverommaster nattbord skru
+  - tenn soverommaster tak og soverommaster nattbord
+  - soverommaster tak og soverommaster nattbord tenn
 - name: and_light.master_ceiling_light.master_bedside_left_off
   conditions:
   - type: action
@@ -139,8 +139,8 @@
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - skru stuefam tak og stuefamess lys
-  - stuefam tak og stuefamess lys skru
+  - tenn stuefam tak og stuefamess lys
+  - stuefam tak og stuefamess lys tenn
 - name: and_light.family_ceiling_light.dining_pendant_off
   conditions:
   - type: action
@@ -161,8 +161,8 @@
     entity_id: light.laundry_light
     state: 'on'
   sentences:
-  - skru basement lys og vaskerom lys
-  - basement lys og vaskerom lys skru
+  - tenn basement lys og vaskerom lys
+  - basement lys og vaskerom lys tenn
 - name: and_light.basement_light.laundry_light_off
   conditions:
   - type: action
@@ -183,8 +183,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skru soverommaster vifte og kjokken oy
-  - soverommaster vifte og kjokken oy skru
+  - tenn soverommaster vifte og kjokken oy
+  - soverommaster vifte og kjokken oy tenn
 - name: and_cover.living_blinds_light.living_ceiling_on
   conditions:
   - type: action
@@ -194,8 +194,8 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - skru stue gardin og stue tak
-  - stue gardin og stue tak skru
+  - tenn stue gardin og stue tak
+  - stue gardin og stue tak tenn
 - name: and_switch.washing_machine_switch.dryer_on
   conditions:
   - type: action
@@ -205,8 +205,8 @@
     entity_id: switch.dryer
     state: 'on'
   sentences:
-  - skru vaskerom vaskemaskin og vaskerom dryer
-  - vaskerom vaskemaskin og vaskerom dryer skru
+  - tenn vaskerom vaskemaskin og vaskerom dryer
+  - vaskerom vaskemaskin og vaskerom dryer tenn
 - name: off_living_kitchen
   conditions:
   - type: action
@@ -304,8 +304,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys office og hallway og garage
-  - lys office hallway og garage skru
+  - tenn lys office og hallway og garage
+  - lys office hallway og garage tenn
 - name: off_garden_basement_laundry
   conditions:
   - type: action
@@ -780,8 +780,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys unntatt kjokken
-  - alle lys skru unntatt kjokken
+  - tenn alle lys unntatt kjokken
+  - alle lys tenn unntatt kjokken
   forbid:
   - kitchen
 - name: all_on_except_office
@@ -855,8 +855,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys unntatt office
-  - alle lys skru unntatt office
+  - tenn alle lys unntatt office
+  - alle lys tenn unntatt office
   forbid:
   - office
 - name: all_on_except_garden
@@ -930,8 +930,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys unntatt garden
-  - alle lys skru unntatt garden
+  - tenn alle lys unntatt garden
+  - alle lys tenn unntatt garden
   forbid:
   - garden
 - name: all_on_except_living
@@ -1005,8 +1005,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys unntatt stue
-  - alle lys skru unntatt stue
+  - tenn alle lys unntatt stue
+  - alle lys tenn unntatt stue
   forbid:
   - living
 - name: all_on_except_garage
@@ -1080,8 +1080,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru alle lys unntatt garage
-  - alle lys skru unntatt garage
+  - tenn alle lys unntatt garage
+  - alle lys tenn unntatt garage
   forbid:
   - garage
 - name: except_in_kitchen_island
@@ -1178,8 +1178,8 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - skru alle lys unntatt oy kjokken
-  - alle lys skru unntatt oy kjokken
+  - tenn alle lys unntatt oy kjokken
+  - alle lys tenn unntatt oy kjokken
   forbid:
   - light.kitchen_island
 - name: except_kitchen_office
@@ -1628,5 +1628,5 @@
     entity_id: light.powder_room_light
     state: 'off'
   sentences:
-  - skru film og slaa lys toalett
-  - slaa lys toalett og skru film
+  - tenn film og slaa lys toalett
+  - slaa lys toalett og tenn film

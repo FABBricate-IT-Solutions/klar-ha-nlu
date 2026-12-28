@@ -86,7 +86,13 @@
   },
   "everyday": {
     "add": ["tilføj"],
-    "lock_v": ["lås"]
+    "lock_v": ["lås"],
+    "switch_verbs": ["slå"],
+    "off_particles": ["fra"],
+    "unlock_particles": ["op"],
+    "unlock": ["oplås"],
+    "on": ["tænde"],
+    "off": ["slukke"]
   },
   "speech": {
     "list_remove": "{item} er fjernet fra listen.",

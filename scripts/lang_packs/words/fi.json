@@ -92,7 +92,9 @@
     "pause": ["keskeytä"],
     "add": ["lisää"],
     "lock_v": ["lukitse"],
-    "on": ["päälle"]
+    "on": ["päälle"],
+    "off": ["pois"],
+    "unlock_particles": ["auki"]
   },
   "speech": {
     "list_remove": "Poistin listalta: {item}.",

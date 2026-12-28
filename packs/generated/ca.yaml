@@ -17,6 +17,8 @@ verbs:
   - Add
 - - apaga
   - 'Off'
+- - apagar
+  - 'Off'
 - - aspiradora
   - VacuumNoun
 - - atenuar
@@ -35,11 +37,19 @@ verbs:
   - Color
 - - bloqueja
   - Lock
+- - bloquejar
+  - Lock
 - - com
   - Query
 - - desactiva
   - 'Off'
+- - desbloqueja
+  - Unlock
+- - desbloquejar
+  - Unlock
 - - encen
+  - 'On'
+- - encendre
   - 'On'
 - - engega
   - 'On'
@@ -798,7 +808,12 @@ answers:
   - ok
   'no':
   - 'no'
-  cancel: []
+  cancel:
+  - cancel
+  - cancela
+  - cancella
+  - atura
+  - esborra
 household:
   teach:
   - 'anomena aixo '

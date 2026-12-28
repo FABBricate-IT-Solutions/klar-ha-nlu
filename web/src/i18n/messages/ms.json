@@ -152,7 +152,7 @@
   "score": "Nilai",
   "noIntent": "Tiada niat",
   "loading": "Memuatkan Klar...",
-  "nluRag": "Konteks rumah semasa miss",
+  "nluRag": "Konteks rumah apabila tidak difahami",
   "nluRagHint": "Mati secara lalai. Hanya potongan yang sepadan, tidak pernah alat Assist.",
   "confirmRisky": "Sahkan tindakan berisiko",
   "confirmRiskyHint": "Hidup: kunci, menutup langsir, dan arahan berisiko besar atau seluruh bilik bertanya dahulu sekali. Mati: dijalankan segera.",
@@ -533,6 +533,6 @@
   "houseDevices": "Peranti",
   "houseMap": "Pemetaan",
   "matchedRule": "Peraturan",
-  "ragMode": "Konteks rumah semasa miss",
+  "ragMode": "Konteks rumah apabila tidak difahami",
   "sentences": "Frasa"
 }

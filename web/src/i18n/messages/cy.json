@@ -152,7 +152,7 @@
   "score": "Sgôr",
   "noIntent": "Dim intent",
   "loading": "Yn llwytho Klar...",
-  "nluRag": "Cyd-destun y tŷ ar fethiant",
+  "nluRag": "Cyd-destun y tŷ pan na ddeellir",
   "nluRagHint": "I ffwrdd yn ddiofyn. Dim ond y darn sy'n cyfateb, byth offer Assist.",
   "confirmRisky": "Cadarnhau gweithredoedd peryglus",
   "confirmRiskyHint": "Ymlaen: cloion, cau llenni a gorchmynion peryglus mawr neu ar draws yr ystafell yn gofyn unwaith yn gyntaf. I ffwrdd: maen nhw’n rhedeg ar unwaith.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dyfeisiau",
   "houseMap": "Mapio",
   "matchedRule": "Rheol",
-  "ragMode": "Cyd-destun y tŷ ar fethiant",
+  "ragMode": "Cyd-destun y tŷ pan na ddeellir",
   "sentences": "Ymadroddion"
 }

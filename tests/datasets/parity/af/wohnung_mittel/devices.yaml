@@ -1,23 +1,23 @@
 devices/geraete::deckenlampe_aus:
 - doof plafon slaapkamer
 devices/geraete::device_arbeitszimmer_an:
-- skakel lig office
+- aan lig office
 devices/geraete::device_esszimmer_an:
-- skakel lig sitkamerfamess
+- aan lig sitkamerfamess
 devices/geraete::device_kuche_kuche_an:
-- skakel lig kombuis
+- aan lig kombuis
 devices/geraete::device_wohnzimmer_an:
-- skakel lig sitkamer
+- aan lig sitkamer
 devices/geraete::filmabend:
-- skakel toneel filmabend
+- aan toneel filmabend
 devices/geraete::kugel_an:
-- skakel bol
+- aan bol
 devices/geraete::luefter_50:
 - stel waaier office 50
 devices/geraete::pc_an:
-- skakel pc
+- aan pc
 devices/geraete::r2d2_saugen:
-- skakel stofsuier sitkamer
+- aan stofsuier sitkamer
 devices/geraete::rollo_zu:
 - toe gordyn sitkamer
 devices/geraete::spuelmaschine_aus:
@@ -25,11 +25,11 @@ devices/geraete::spuelmaschine_aus:
 devices/geraete::tuer_abschliessen:
 - slot slot ingang
 devices/geraete::waschmaschine_an:
-- skakel wasmasjien
+- aan wasmasjien
 devices/klima::klima_schlaf_21:
 - stel ac slaapkamer 21
 devices/spoken::deckenlampe_an:
-- skakel plafon slaapkamer
+- aan plafon slaapkamer
 devices/spoken::kugel_aus:
 - doof bol
 devices/spoken::luefter_aus:
@@ -37,16 +37,16 @@ devices/spoken::luefter_aus:
 devices/spoken::rollo_auf:
 - oop gordyn sitkamer
 devices/spoken::trockner_an:
-- skakel dryer
+- aan dryer
 devices/spoken::tv_aus:
 - doof tv
 devices/spoken_more::decke_aus_casual:
 - doof plafon slaapkamer
 devices/spoken_more::kugel_casual:
-- skakel bol
+- aan bol
 devices/spoken_more::pc_aus:
 - doof pc
 devices/spoken_more::spuelmaschine_an:
-- skakel skottelgoed
+- aan skottelgoed
 devices/spoken_more::waschmaschine_aus:
 - doof wasmasjien

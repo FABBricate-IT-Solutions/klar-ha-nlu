@@ -87,7 +87,8 @@
   "everyday": {
     "pause": ["pausan"],
     "add": ["gehitu"],
-    "lock_v": ["giltzapetu"]
+    "lock_v": ["giltzapetu", "giltzatu", "blokeatu"],
+    "unlock": ["desblokeatu"]
   },
   "speech": {
     "list_remove": "Zerrendatik kendu dut: {item}.",

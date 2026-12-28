@@ -80,7 +80,9 @@
   },
   "everyday": {
     "pause": ["sos"],
-    "on": ["las", "siúl"]
+    "on": ["las", "siúl"],
+    "lock_v": ["glasáil"],
+    "unlock": ["díghlasáil"]
   },
   "speech": {
     "light_suffix": "solas ",
@@ -248,7 +250,7 @@
     "weather": ["cen chuma ata ar an aimsir", "aimsir"],
     "explain": ["cad a chuala tu", "cen fath ar stop tu"],
     "greet": ["dia duit", "haigh"],
-    "thanks": ["buiochas", "grma"],
+    "thanks": ["go raibh maith agat", "go raibh maith agaibh", "buiochas", "grma"],
     "date": ["cen data e", "cad e an data", "cen data ata ann", "cen data ata ann inniu", "cad e data an lae inniu"],
     "undo": ["cealaigh e sin", "tarraing siar e sin", "cuir ar ais mar a bhi se"],
     "heard_nothing": "Níor chuala mé aon rud fós.",

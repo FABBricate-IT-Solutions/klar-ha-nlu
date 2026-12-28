@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Kein Intent",
   "loading": "Klar lädt...",
-  "nluRag": "Hauskontext bei einem Miss",
+  "nluRag": "Hauskontext, wenn nicht verstanden",
   "nluRagHint": "Standard aus. Nur der bereits gematchte Ausschnitt, keine Assist-Werkzeuge.",
   "confirmRisky": "Riskante Aktionen bestätigen",
   "confirmRiskyHint": "An: Schlösser, schließende Rollläden und große oder raumweite riskante Befehle fragen zuerst einmal nach. Aus: sie laufen sofort.",
@@ -533,6 +533,6 @@
   "houseDevices": "Geräte",
   "houseMap": "Zuordnung",
   "matchedRule": "Regel",
-  "ragMode": "Hauskontext bei einem Miss",
+  "ragMode": "Hauskontext, wenn nicht verstanden",
   "sentences": "Sätze"
 }

@@ -33,11 +33,9 @@ cases:
   - text: "slå på lys stue"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: resolves as HassGetState (read only)"
   - text: "skru av lys kjøkken"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: resolves as HassGetState (read only)"
   - text: "Sett lyset i stua til 50 prosent"
     expect: "LightSet@living:brightness=50"
     kind: execute

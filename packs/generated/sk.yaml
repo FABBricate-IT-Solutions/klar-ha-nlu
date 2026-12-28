@@ -59,6 +59,12 @@ verbs:
   - Set
 - - next
   - Next
+- - odomkni
+  - Unlock
+- - odomknite
+  - Unlock
+- - odomknut
+  - Unlock
 - - orange
   - Color
 - - oranzova
@@ -109,6 +115,10 @@ verbs:
   - FanNoun
 - - vypni
   - 'Off'
+- - vypnite
+  - 'Off'
+- - vypnut
+  - 'Off'
 - - vysavac
   - VacuumNoun
 - - white
@@ -117,9 +127,17 @@ verbs:
   - Color
 - - zamkni
   - Lock
+- - zamknite
+  - Lock
+- - zamknut
+  - Lock
 - - zamok
   - Lock
 - - zapni
+  - 'On'
+- - zapnite
+  - 'On'
+- - zapnut
   - 'On'
 - - zatvor
   - Close
@@ -148,6 +166,7 @@ talk:
   - zapni
   - rozsviet
   - vypni
+  - vypnite
   - otvor
   - zatvor
   conjunctions:
@@ -661,7 +680,12 @@ answers:
   - ok
   'no':
   - nie
-  cancel: []
+  cancel:
+  - zrus
+  - zrusit
+  - zastav
+  - ukonci
+  - vymaz
 household:
   teach:
   - 'nazvi to '

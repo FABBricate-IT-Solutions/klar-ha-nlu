@@ -36,8 +36,16 @@ verbs:
   - Lock
 - - cloi
   - Lock
+- - clowch
+  - Lock
 - - coch
   - Color
+- - datgloa
+  - Unlock
+- - datgloi
+  - Unlock
+- - datglowch
+  - Unlock
 - - ddu
   - Color
 - - diffodd
@@ -629,7 +637,13 @@ answers:
   - ie
   'no':
   - na
-  cancel: []
+  cancel:
+  - canslo
+  - canslor
+  - canslwch
+  - stopio
+  - stopiwch
+  - dileu
 household:
   teach:
   - 'galwa hwn yn '
@@ -647,11 +661,17 @@ household:
   - faint o'r gloch
   - pa amser
   date:
+  - pa ddyddiad ydy hi
+  - beth ydy r dyddiad
+  - beth ydyr dyddiad
   - beth yw dyddiad heddiw
   - beth ywr dyddiad
   - pa ddyddiad yw hi
   - pa ddyddiad yw heddiw
   weekday:
+  - pa ddydd ydy hi
+  - pa ddydd yw hi
+  - pa ddiwrnod ydy hi
   - pa ddiwrnod
   - pa ddydd
   today: []

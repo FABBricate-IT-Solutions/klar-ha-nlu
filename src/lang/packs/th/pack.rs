@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["poet", "เปิด"],
         close_words: &["pit", "ปิด"],
         roll_close: &["ปิด"],
-        unlock_follow: &["ปิด", "เปิด"],
+        unlock_follow: &["เปิด"],
         cover_open_follow: &["เปิด"],
         garage_lock_block: &["kunjae", "กุญแจ"],
         on_words: &["poetfai", "เปิด"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["ปิด", "เปิด"],
         replay_off: &["ปิด"],
         sensor_words: &["sensor"],
-        lock_verbs: &["kunjae", "กุญแจ", "ล็อก"],
+        lock_verbs: &["kunjae", "กุญแจ", "ปลด", "ปลดล็อก", "ปลดล็อค", "ล็อก", "ล็อค"],
         entry_words: &["thangkhau"],
         oven: &["oven"],
         laundry_timer: &["hongsakpha"],
@@ -286,7 +286,7 @@ pub const PACK: LanguagePack = LanguagePack {
         no_weather: "ฉันไม่พบข้อมูลสภาพอากาศ",
     },
     answers: Answers {
-        yes: &["chai", "ok", "โอเค", "ใช่"], no: &["ไม่"], cancel: &[], ask: "", actions: &[], many: ""
+        yes: &["chai", "ok", "โอเค", "ใช่"], no: &["ไม่"], cancel: &["ยกเลิก", "ลบ"], ask: "", actions: &[], many: ""
     },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,

@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["kholo", "खोलो"],
         close_words: &["band", "बंद"],
         roll_close: &["बंद"],
-        unlock_follow: &["खोलो", "बुझाओ"],
+        unlock_follow: &["अन", "खोलो"],
         cover_open_follow: &["खोलो"],
         garage_lock_block: &["tala", "ताला"],
         on_words: &["चालू", "जलाओ"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["जलाओ", "बुझाओ"],
         replay_off: &["बुझाओ"],
         sensor_words: &["sensor"],
-        lock_verbs: &["tala", "ताला", "लॉक"],
+        lock_verbs: &["tala", "अनलॉक", "ताला", "लॉक"],
         entry_words: &["pravesh"],
         oven: &["oven"],
         laundry_timer: &["dhobi"],
@@ -281,7 +281,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "आज {weekday}, {date} है।",
         no_weather: "मुझे मौसम की कोई जानकारी नहीं मिल रही।",
     },
-    answers: Answers { yes: &["haan", "हाँ"], no: &["नहीं"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["haan", "हाँ"], no: &["नहीं"], cancel: &["रद्द", "रोकें", "हटाओ"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

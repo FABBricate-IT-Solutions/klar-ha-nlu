@@ -872,7 +872,12 @@ answers:
   - ok
   'no':
   - nee
-  cancel: []
+  cancel:
+  - annuleer
+  - annuleren
+  - stoppen
+  - verwijder
+  - beeindig
 household:
   teach:
   - 'noem dit '

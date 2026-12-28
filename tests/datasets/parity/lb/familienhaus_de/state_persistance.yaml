@@ -96,7 +96,7 @@ state_persistance/device_fan_family_fan::fan_family_fan_turn_off:
   - maachaus ventilator wunnsall
 state_persistance/device_fan_family_fan::fan_family_fan_turn_on:
 - - wat ventilator wunnsall
-  - maach ventilator wunnsall
+  - un ventilator wunnsall
 state_persistance/device_light_entryway_light::light_entryway_light_persistance_brightness:
 - - wat luucht entrada
   - '12'
@@ -105,7 +105,7 @@ state_persistance/device_light_entryway_light::light_entryway_light_turn_off:
   - maachaus luucht entrada
 state_persistance/device_light_entryway_light::light_entryway_light_turn_on:
 - - wat luucht entrada
-  - maach luucht entrada
+  - un luucht entrada
 state_persistance/device_lock_front_door::lock_front_door_lock:
 - - wat schlass entrada
   - schlass schlass entrada
@@ -126,7 +126,7 @@ state_persistance/device_media_player_family_tv::media_player_family_tv_turn_off
   - maachaus tv wunnsall
 state_persistance/device_media_player_family_tv::media_player_family_tv_turn_on:
 - - wat tv wunnsall
-  - maach tv wunnsall
+  - un tv wunnsall
 state_persistance/device_media_player_living_tv::media_player_living_tv_persistance_volume_level:
 - - wat tv wunnen
   - ' 21'
@@ -135,4 +135,4 @@ state_persistance/device_media_player_living_tv::media_player_living_tv_turn_off
   - maachaus tv wunnen
 state_persistance/device_media_player_living_tv::media_player_living_tv_turn_on:
 - - wat tv wunnen
-  - maach tv wunnen
+  - un tv wunnen

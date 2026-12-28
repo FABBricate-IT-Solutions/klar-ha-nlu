@@ -116,7 +116,10 @@
   "everyday": {
     "lock_v": ["ਲਾਕ"],
     "on": ["ਜਗਾਓ"],
-    "open": ["ਖੋਲ੍ਹੋ"]
+    "open": ["ਖੋਲ੍ਹੋ"],
+    "unlock": ["ਅਨਲਾਕ"],
+    "unlock_particles": ["ਅਨ"],
+    "close_also": ["ਬੰਦ"]
   },
   "colors": [
     ["ਲਾਲ", "red"],

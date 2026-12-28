@@ -1,33 +1,33 @@
 multiple_intents/multiple_intents::multi_0:
-- slaa lys toalett then skru scene good_morning
+- slaa lys toalett then tenn scene good_morning
 multiple_intents/multiple_intents::multi_1:
-- hva oppvask then skru scene leaving_home
+- hva oppvask then tenn scene leaving_home
 multiple_intents/multiple_intents::multi_10:
 - sett vifte soverom2 50 then hva gardin soverom2 then hva gardin soverommaster
 multiple_intents/multiple_intents::multi_12:
-- slaa nattbord left soverommaster then skru alle lys vaskerom
+- slaa nattbord left soverommaster then tenn alle lys vaskerom
 multiple_intents/multiple_intents::multi_14:
 - slaa alle lys kjokken then hva lys entreegang
 multiple_intents/multiple_intents::multi_15:
 - hva gardin soverom2 then slaa alle lys kjokken
 multiple_intents/multiple_intents::multi_16:
-- skru tak kjokken then hva lys entreegang
+- tenn tak kjokken then hva lys entreegang
 multiple_intents/multiple_intents::multi_18:
 - slaa vifte stuefam then sett oy kjokken 20
 multiple_intents/multiple_intents::multi_19:
-- hva vifte soverom2 then skru lys vaskerom
+- hva vifte soverom2 then tenn lys vaskerom
 multiple_intents/multiple_intents::multi_2:
 - hva lys garage then lukk gardin stue
 multiple_intents/multiple_intents::multi_3:
 - hva varme stue then slaa tak stue
 multiple_intents/multiple_intents::multi_4:
-- lukk gardin soverom3 then lukk gardin garage then skru tak soverom2
+- lukk gardin soverom3 then lukk gardin garage then tenn tak soverom2
 multiple_intents/multiple_intents::multi_5:
 - slaa lys stuefamess then sett vifte soverom2 50
 multiple_intents/multiple_intents::multi_6:
-- skru tak soverom3 then slaa lys entree
+- tenn tak soverom3 then slaa lys entree
 multiple_intents/multiple_intents::multi_7:
-- skru scene movie_night then slaa oppvask
+- tenn scene movie_night then slaa oppvask
 multiple_intents/multiple_intents::multi_8:
 - apne laas garage then hva lys garage
 multiple_intents/multiple_intents::multi_9:

@@ -9,7 +9,7 @@ area/bedroom_2_fans::bedroom_2_fans_set_fan_speed:
 area/bedroom_2_fans::bedroom_2_fans_turn_off:
 - doof waaier slaapkamer2
 area/bedroom_2_fans::bedroom_2_fans_turn_on:
-- skakel waaier slaapkamer2
+- aan waaier slaapkamer2
 area/bedroom_2_lights::bedroom_2_lights_change_brightness:
 - stel almal lig slaapkamer2 65
 area/bedroom_2_lights::bedroom_2_lights_change_color:
@@ -17,7 +17,7 @@ area/bedroom_2_lights::bedroom_2_lights_change_color:
 area/bedroom_2_lights::bedroom_2_lights_turn_off:
 - doof almal lig slaapkamer2
 area/bedroom_2_lights::bedroom_2_lights_turn_on:
-- skakel almal lig slaapkamer2
+- aan almal lig slaapkamer2
 area/bedroom_3_covers::bedroom_3_covers_close:
 - toe gordyn slaapkamer3
 area/bedroom_3_covers::bedroom_3_covers_open:
@@ -31,7 +31,7 @@ area/bedroom_3_lights::bedroom_3_lights_change_color:
 area/bedroom_3_lights::bedroom_3_lights_turn_off:
 - doof almal lig slaapkamer3
 area/bedroom_3_lights::bedroom_3_lights_turn_on:
-- skakel almal lig slaapkamer3
+- aan almal lig slaapkamer3
 area/bedroom_4_lights::bedroom_4_lights_change_brightness:
 - stel almal lig slaapkamer4 69
 area/bedroom_4_lights::bedroom_4_lights_change_color:
@@ -39,7 +39,7 @@ area/bedroom_4_lights::bedroom_4_lights_change_color:
 area/bedroom_4_lights::bedroom_4_lights_turn_off:
 - doof almal lig slaapkamer4
 area/bedroom_4_lights::bedroom_4_lights_turn_on:
-- skakel almal lig slaapkamer4
+- aan almal lig slaapkamer4
 area/dining_lights::dining_lights_change_brightness:
 - stel almal lig sitkamerfamess 54
 area/dining_lights::dining_lights_change_color:
@@ -47,7 +47,7 @@ area/dining_lights::dining_lights_change_color:
 area/dining_lights::dining_lights_turn_off:
 - doof almal lig sitkamerfamess
 area/dining_lights::dining_lights_turn_on:
-- skakel almal lig sitkamerfamess
+- aan almal lig sitkamerfamess
 area/entryway_lights::entryway_lights_change_brightness:
 - stel almal lig ingang 72
 area/entryway_lights::entryway_lights_change_color:
@@ -55,7 +55,7 @@ area/entryway_lights::entryway_lights_change_color:
 area/entryway_lights::entryway_lights_turn_off:
 - doof almal lig ingang
 area/entryway_lights::entryway_lights_turn_on:
-- skakel almal lig ingang
+- aan almal lig ingang
 area/entryway_locks::entryway_locks_lock:
 - slot slot ingang
 area/entryway_locks::entryway_locks_unlock:
@@ -67,13 +67,13 @@ area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_change_color
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_off:
 - doof almal lig sitkamerfam then doof almal lig kombuis
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_on:
-- skakel almal lig sitkamerfam then skakel almal lig kombuis
+- aan almal lig sitkamerfam then aan almal lig kombuis
 area/family_room_fans::family_room_fans_set_fan_speed:
 - stel waaier sitkamerfam 32
 area/family_room_fans::family_room_fans_turn_off:
 - doof waaier sitkamerfam
 area/family_room_fans::family_room_fans_turn_on:
-- skakel waaier sitkamerfam
+- aan waaier sitkamerfam
 area/family_room_lights::family_room_lights_change_brightness:
 - stel almal lig sitkamerfam 44
 area/family_room_lights::family_room_lights_change_color:
@@ -81,7 +81,7 @@ area/family_room_lights::family_room_lights_change_color:
 area/family_room_lights::family_room_lights_turn_off:
 - doof almal lig sitkamerfam
 area/family_room_lights::family_room_lights_turn_on:
-- skakel almal lig sitkamerfam
+- aan almal lig sitkamerfam
 area/garage_covers::garage_covers_close:
 - toe gordyn garage
 area/garage_covers::garage_covers_open:
@@ -95,7 +95,7 @@ area/garage_lights::garage_lights_change_color:
 area/garage_lights::garage_lights_turn_off:
 - doof almal lig garage
 area/garage_lights::garage_lights_turn_on:
-- skakel almal lig garage
+- aan almal lig garage
 area/garage_locks::garage_locks_lock:
 - slot slot garage
 area/garage_locks::garage_locks_unlock:
@@ -107,7 +107,7 @@ area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_change_color
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_off:
 - doof almal lig inganggang then doof almal lig toilet
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_on:
-- skakel almal lig inganggang then skakel almal lig toilet
+- aan almal lig inganggang then aan almal lig toilet
 area/hallway_lights::hallway_lights_change_brightness:
 - stel almal lig inganggang 61
 area/hallway_lights::hallway_lights_change_color:
@@ -115,7 +115,7 @@ area/hallway_lights::hallway_lights_change_color:
 area/hallway_lights::hallway_lights_turn_off:
 - doof almal lig inganggang
 area/hallway_lights::hallway_lights_turn_on:
-- skakel almal lig inganggang
+- aan almal lig inganggang
 area/kitchen_lights::kitchen_lights_change_brightness:
 - stel almal lig kombuis 45
 area/kitchen_lights::kitchen_lights_change_color:
@@ -123,11 +123,11 @@ area/kitchen_lights::kitchen_lights_change_color:
 area/kitchen_lights::kitchen_lights_turn_off:
 - doof almal lig kombuis
 area/kitchen_lights::kitchen_lights_turn_on:
-- skakel almal lig kombuis
+- aan almal lig kombuis
 area/kitchen_switchs::kitchen_switchs_turn_off:
 - doof almal toestel kombuis
 area/kitchen_switchs::kitchen_switchs_turn_on:
-- skakel almal toestel kombuis
+- aan almal toestel kombuis
 area/laundry_lights::laundry_lights_change_brightness:
 - stel almal lig waskamer 62
 area/laundry_lights::laundry_lights_change_color:
@@ -135,11 +135,11 @@ area/laundry_lights::laundry_lights_change_color:
 area/laundry_lights::laundry_lights_turn_off:
 - doof almal lig waskamer
 area/laundry_lights::laundry_lights_turn_on:
-- skakel almal lig waskamer
+- aan almal lig waskamer
 area/laundry_switchs::laundry_switchs_turn_off:
 - doof almal toestel waskamer
 area/laundry_switchs::laundry_switchs_turn_on:
-- skakel almal toestel waskamer
+- aan almal toestel waskamer
 area/living_climates::living_climates_set_temperature:
 - stel verwarming sitkamer 20
 area/living_covers::living_covers_close:
@@ -155,7 +155,7 @@ area/living_lights::living_lights_change_color:
 area/living_lights::living_lights_turn_off:
 - doof almal lig sitkamer
 area/living_lights::living_lights_turn_on:
-- skakel almal lig sitkamer
+- aan almal lig sitkamer
 area/main_bath_lights::main_bath_lights_change_brightness:
 - stel almal lig main bath 73
 area/main_bath_lights::main_bath_lights_change_color:
@@ -163,11 +163,11 @@ area/main_bath_lights::main_bath_lights_change_color:
 area/main_bath_lights::main_bath_lights_turn_off:
 - doof almal lig main bath
 area/main_bath_lights::main_bath_lights_turn_on:
-- skakel almal lig main bath
+- aan almal lig main bath
 area/main_bath_switchs::main_bath_switchs_turn_off:
 - doof almal toestel main bath
 area/main_bath_switchs::main_bath_switchs_turn_on:
-- skakel almal toestel main bath
+- aan almal toestel main bath
 area/master_bath_lights::master_bath_lights_change_brightness:
 - stel almal lig badmaster 60
 area/master_bath_lights::master_bath_lights_change_color:
@@ -175,11 +175,11 @@ area/master_bath_lights::master_bath_lights_change_color:
 area/master_bath_lights::master_bath_lights_turn_off:
 - doof almal lig badmaster
 area/master_bath_lights::master_bath_lights_turn_on:
-- skakel almal lig badmaster
+- aan almal lig badmaster
 area/master_bath_switchs::master_bath_switchs_turn_off:
 - doof almal toestel badmaster
 area/master_bath_switchs::master_bath_switchs_turn_on:
-- skakel almal toestel badmaster
+- aan almal toestel badmaster
 area/master_bedroom_and_living_climates::master_bedroom_and_living_climates_set_temperature:
 - stel verwarming slaapkamermaster 20 then stel verwarming sitkamer 20
 area/master_bedroom_and_living_covers::master_bedroom_and_living_covers_close:
@@ -195,7 +195,7 @@ area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_change_c
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_off:
 - doof almal lig slaapkamermaster then doof almal lig sitkamer
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_on:
-- skakel almal lig slaapkamermaster then skakel almal lig sitkamer
+- aan almal lig slaapkamermaster then aan almal lig sitkamer
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_brightness:
 - stel almal lig slaapkamermaster 57 then stel almal lig main bath 57
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_color:
@@ -203,7 +203,7 @@ area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_ch
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_off:
 - doof almal lig slaapkamermaster then doof almal lig main bath
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_on:
-- skakel almal lig slaapkamermaster then skakel almal lig main bath
+- aan almal lig slaapkamermaster then aan almal lig main bath
 area/master_bedroom_climates::master_bedroom_climates_set_temperature:
 - stel verwarming slaapkamermaster 20
 area/master_bedroom_covers::master_bedroom_covers_close:
@@ -217,7 +217,7 @@ area/master_bedroom_fans::master_bedroom_fans_set_fan_speed:
 area/master_bedroom_fans::master_bedroom_fans_turn_off:
 - doof waaier slaapkamermaster
 area/master_bedroom_fans::master_bedroom_fans_turn_on:
-- skakel waaier slaapkamermaster
+- aan waaier slaapkamermaster
 area/master_bedroom_lights::master_bedroom_lights_change_brightness:
 - stel almal lig slaapkamermaster 73
 area/master_bedroom_lights::master_bedroom_lights_change_color:
@@ -225,7 +225,7 @@ area/master_bedroom_lights::master_bedroom_lights_change_color:
 area/master_bedroom_lights::master_bedroom_lights_turn_off:
 - doof almal lig slaapkamermaster
 area/master_bedroom_lights::master_bedroom_lights_turn_on:
-- skakel almal lig slaapkamermaster
+- aan almal lig slaapkamermaster
 area/powder_room_lights::powder_room_lights_change_brightness:
 - stel almal lig toilet 52
 area/powder_room_lights::powder_room_lights_change_color:
@@ -233,7 +233,7 @@ area/powder_room_lights::powder_room_lights_change_color:
 area/powder_room_lights::powder_room_lights_turn_off:
 - doof almal lig toilet
 area/powder_room_lights::powder_room_lights_turn_on:
-- skakel almal lig toilet
+- aan almal lig toilet
 area/spoken_lights::spoken_bedroom_inflection:
 - stel almal lig slaapkamermaster rooi
 area/spoken_lights::spoken_except_island:

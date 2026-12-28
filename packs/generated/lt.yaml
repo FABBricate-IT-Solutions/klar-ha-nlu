@@ -13,6 +13,10 @@ verbs:
   - 'On'
 - - atidaryk
   - Open
+- - atrakink
+  - Unlock
+- - atrakinti
+  - Unlock
 - - balta
   - Color
 - - baltai
@@ -29,8 +33,12 @@ verbs:
   - Color
 - - grotu
   - Play
+- - ijungti
+  - 'On'
 - - ijunk
   - 'On'
+- - isjungti
+  - 'Off'
 - - isjunk
   - 'Off'
 - - juoda
@@ -101,6 +109,8 @@ verbs:
   - Close
 - - uzrakink
   - Lock
+- - uzrakinti
+  - Lock
 - - ventiliatorius
   - FanNoun
 - - vidutinis
@@ -121,7 +131,9 @@ talk:
   - ir
   action_keep:
   - ijunk
+  - įjungti
   - isjunk
+  - išjungti
   - atidaryk
   - uzdaryk
   conjunctions:
@@ -630,7 +642,11 @@ answers:
   - taip
   'no':
   - ne
-  cancel: []
+  cancel:
+  - atsauk
+  - atsaukti
+  - nutrauk
+  - istrink
 household:
   teach:
   - 'tegul tai vadinasi '

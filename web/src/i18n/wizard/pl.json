@@ -36,7 +36,7 @@
   "missLead": "Czat Assist, dopracowanie i trener dzielą ten endpoint zgodny z OpenAI. Bez integracji LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Wykonuje, dopytuje albo odrzuca. Lab pokazuje pipeline.",
-  "missSliceTitle": "Kontekst domu przy miss",
+  "missSliceTitle": "Kontekst domu przy braku zrozumienia",
   "missSliceBody": "Opcjonalne. Już dopasowane nazwy, pomieszczenia i ostatnia wypowiedź. Bez embeddingów, indeksu dokumentów i narzędzi Assist. Domyślnie wyłączone.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Czat Assist, dopracowanie i trener żyją w Settings, nie w integracji rozmowy Home Assistant.",

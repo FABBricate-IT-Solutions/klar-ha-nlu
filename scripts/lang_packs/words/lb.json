@@ -17,7 +17,7 @@
   "lexicon": {
     "native": "Letzebuergesch",
     "variants": ["lb", "lb-LU"],
-    "on": ["maach"],
+    "on": ["un"],
     "off": ["maachaus"],
     "open": ["opmaachen"],
     "close": ["zoumaachen"],
@@ -90,7 +90,9 @@
     "close": ["zou"],
     "add": ["setz"],
     "lock_v": ["spär"],
-    "on": ["schalt"]
+    "off": ["aus"],
+    "switch_verbs": ["maach", "schalt"],
+    "unlock_particles": ["op"]
   },
   "speech": {
     "list_remove": "{item} ass vun der Lëscht geholl.",

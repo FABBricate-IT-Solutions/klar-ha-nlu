@@ -36,7 +36,7 @@
   "missLead": "دردشة Assist والصقل والمدرب يشاركون نقطة النهاية المتوافقة مع OpenAI. لا تكامل LLM في Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "تنفيذ أو استيضاح أو رفض. يعرض المختبر مسار المعالجة.",
-  "missSliceTitle": "سياق المنزل عند الخطأ",
+  "missSliceTitle": "سياق المنزل عند عدم الفهم",
   "missSliceBody": "اختياري. الأسماء والغرف المطابقة سابقاً وآخر دورة. دون تضمينات ولا فهرس مستندات ولا أدوات Assist. متوقف افتراضياً.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "دردشة Assist والصقل والمدرب في Settings، لا في تكامل محادثة Home Assistant.",

@@ -37,23 +37,23 @@ devices/fan_bedroom2_fan::fan_bedroom2_fan_set_fan_speed:
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_off:
 - slaa vifte soverom2
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_on:
-- skru vifte soverom2
+- tenn vifte soverom2
 devices/fan_family_fan::fan_family_fan_set_fan_speed:
 - sett vifte stuefam 63
 devices/fan_family_fan::fan_family_fan_turn_off:
 - slaa vifte stuefam
 devices/fan_family_fan::fan_family_fan_turn_on:
-- skru vifte stuefam
+- tenn vifte stuefam
 devices/fan_master_fan::fan_master_fan_set_fan_speed:
 - sett vifte soverommaster 28
 devices/fan_master_fan::fan_master_fan_turn_off:
 - slaa vifte soverommaster
 devices/fan_master_fan::fan_master_fan_turn_on:
-- skru vifte soverommaster
+- tenn vifte soverommaster
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_off:
 - slaa vifte soverommaster then slaa oy kjokken
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_on:
-- skru vifte soverommaster then skru oy kjokken
+- tenn vifte soverommaster then tenn oy kjokken
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_brightness:
 - sett tak soverom2 94
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
@@ -61,7 +61,7 @@ devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_off:
 - slaa tak soverom2
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_on:
-- skru tak soverom2
+- tenn tak soverom2
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_brightness:
 - sett tak soverom3 36
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
@@ -69,7 +69,7 @@ devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_off:
 - slaa tak soverom3
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_on:
-- skru tak soverom3
+- tenn tak soverom3
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_brightness:
 - sett tak soverom4 60
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
@@ -77,7 +77,7 @@ devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_off:
 - slaa tak soverom4
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_on:
-- skru tak soverom4
+- tenn tak soverom4
 devices/light_dining_pendant::light_dining_pendant_change_brightness:
 - sett lys stuefamess 21
 devices/light_dining_pendant::light_dining_pendant_change_color:
@@ -85,7 +85,7 @@ devices/light_dining_pendant::light_dining_pendant_change_color:
 devices/light_dining_pendant::light_dining_pendant_turn_off:
 - slaa lys stuefamess
 devices/light_dining_pendant::light_dining_pendant_turn_on:
-- skru lys stuefamess
+- tenn lys stuefamess
 devices/light_entryway_light::light_entryway_light_change_brightness:
 - sett lys entree 88
 devices/light_entryway_light::light_entryway_light_change_color:
@@ -93,7 +93,7 @@ devices/light_entryway_light::light_entryway_light_change_color:
 devices/light_entryway_light::light_entryway_light_turn_off:
 - slaa lys entree
 devices/light_entryway_light::light_entryway_light_turn_on:
-- skru lys entree
+- tenn lys entree
 devices/light_family_ceiling::light_family_ceiling_change_brightness:
 - sett tak stuefam 98
 devices/light_family_ceiling::light_family_ceiling_change_color:
@@ -101,7 +101,7 @@ devices/light_family_ceiling::light_family_ceiling_change_color:
 devices/light_family_ceiling::light_family_ceiling_turn_off:
 - slaa tak stuefam
 devices/light_family_ceiling::light_family_ceiling_turn_on:
-- skru tak stuefam
+- tenn tak stuefam
 devices/light_garage_light::light_garage_light_change_brightness:
 - sett lys garage 76
 devices/light_garage_light::light_garage_light_change_color:
@@ -109,7 +109,7 @@ devices/light_garage_light::light_garage_light_change_color:
 devices/light_garage_light::light_garage_light_turn_off:
 - slaa lys garage
 devices/light_garage_light::light_garage_light_turn_on:
-- skru lys garage
+- tenn lys garage
 devices/light_hallway_light::light_hallway_light_change_brightness:
 - sett lys entreegang 11
 devices/light_hallway_light::light_hallway_light_change_color:
@@ -117,7 +117,7 @@ devices/light_hallway_light::light_hallway_light_change_color:
 devices/light_hallway_light::light_hallway_light_turn_off:
 - slaa lys entreegang
 devices/light_hallway_light::light_hallway_light_turn_on:
-- skru lys entreegang
+- tenn lys entreegang
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_brightness:
 - sett tak kjokken 25
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
@@ -125,7 +125,7 @@ devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_off:
 - slaa tak kjokken
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_on:
-- skru tak kjokken
+- tenn tak kjokken
 devices/light_kitchen_island::light_kitchen_island_change_brightness:
 - sett oy kjokken 99
 devices/light_kitchen_island::light_kitchen_island_change_color:
@@ -133,7 +133,7 @@ devices/light_kitchen_island::light_kitchen_island_change_color:
 devices/light_kitchen_island::light_kitchen_island_turn_off:
 - slaa oy kjokken
 devices/light_kitchen_island::light_kitchen_island_turn_on:
-- skru oy kjokken
+- tenn oy kjokken
 devices/light_laundry_light::light_laundry_light_change_brightness:
 - sett lys vaskerom 18
 devices/light_laundry_light::light_laundry_light_change_color:
@@ -141,7 +141,7 @@ devices/light_laundry_light::light_laundry_light_change_color:
 devices/light_laundry_light::light_laundry_light_turn_off:
 - slaa lys vaskerom
 devices/light_laundry_light::light_laundry_light_turn_on:
-- skru lys vaskerom
+- tenn lys vaskerom
 devices/light_living_ceiling::light_living_ceiling_change_brightness:
 - sett tak stue 72
 devices/light_living_ceiling::light_living_ceiling_change_color:
@@ -149,7 +149,7 @@ devices/light_living_ceiling::light_living_ceiling_change_color:
 devices/light_living_ceiling::light_living_ceiling_turn_off:
 - slaa tak stue
 devices/light_living_ceiling::light_living_ceiling_turn_on:
-- skru tak stue
+- tenn tak stue
 devices/light_living_lamp::light_living_lamp_change_brightness:
 - sett lamp stue 72
 devices/light_living_lamp::light_living_lamp_change_color:
@@ -157,7 +157,7 @@ devices/light_living_lamp::light_living_lamp_change_color:
 devices/light_living_lamp::light_living_lamp_turn_off:
 - slaa lamp stue
 devices/light_living_lamp::light_living_lamp_turn_on:
-- skru lamp stue
+- tenn lamp stue
 devices/light_main_bath_light::light_main_bath_light_change_brightness:
 - sett lys main bath 85
 devices/light_main_bath_light::light_main_bath_light_change_color:
@@ -165,7 +165,7 @@ devices/light_main_bath_light::light_main_bath_light_change_color:
 devices/light_main_bath_light::light_main_bath_light_turn_off:
 - slaa lys main bath
 devices/light_main_bath_light::light_main_bath_light_turn_on:
-- skru lys main bath
+- tenn lys main bath
 devices/light_master_bath_light::light_master_bath_light_change_brightness:
 - sett lys badmaster 18
 devices/light_master_bath_light::light_master_bath_light_change_color:
@@ -173,7 +173,7 @@ devices/light_master_bath_light::light_master_bath_light_change_color:
 devices/light_master_bath_light::light_master_bath_light_turn_off:
 - slaa lys badmaster
 devices/light_master_bath_light::light_master_bath_light_turn_on:
-- skru lys badmaster
+- tenn lys badmaster
 devices/light_master_bedside_right::light_master_bedside_right_change_brightness:
 - sett nattbord right soverommaster 25
 devices/light_master_bedside_right::light_master_bedside_right_change_color:
@@ -181,7 +181,7 @@ devices/light_master_bedside_right::light_master_bedside_right_change_color:
 devices/light_master_bedside_right::light_master_bedside_right_turn_off:
 - slaa nattbord right soverommaster
 devices/light_master_bedside_right::light_master_bedside_right_turn_on:
-- skru nattbord right soverommaster
+- tenn nattbord right soverommaster
 devices/light_master_ceiling::light_master_ceiling_change_brightness:
 - sett tak soverommaster 77
 devices/light_master_ceiling::light_master_ceiling_change_color:
@@ -189,7 +189,7 @@ devices/light_master_ceiling::light_master_ceiling_change_color:
 devices/light_master_ceiling::light_master_ceiling_turn_off:
 - slaa tak soverommaster
 devices/light_master_ceiling::light_master_ceiling_turn_on:
-- skru tak soverommaster
+- tenn tak soverommaster
 devices/light_master_ensuite::light_master_ensuite_change_brightness:
 - sett ankleide soverommaster 55
 devices/light_master_ensuite::light_master_ensuite_change_color:
@@ -197,7 +197,7 @@ devices/light_master_ensuite::light_master_ensuite_change_color:
 devices/light_master_ensuite::light_master_ensuite_turn_off:
 - slaa ankleide soverommaster
 devices/light_master_ensuite::light_master_ensuite_turn_on:
-- skru ankleide soverommaster
+- tenn ankleide soverommaster
 devices/light_powder_room_light::light_powder_room_light_change_brightness:
 - sett lys toalett 22
 devices/light_powder_room_light::light_powder_room_light_change_color:
@@ -205,7 +205,7 @@ devices/light_powder_room_light::light_powder_room_light_change_color:
 devices/light_powder_room_light::light_powder_room_light_turn_off:
 - slaa lys toalett
 devices/light_powder_room_light::light_powder_room_light_turn_on:
-- skru lys toalett
+- tenn lys toalett
 devices/lock_front_door::lock_front_door_lock:
 - laas laas entree
 devices/lock_front_door::lock_front_door_unlock:
@@ -215,39 +215,39 @@ devices/lock_garage_entry::lock_garage_entry_lock:
 devices/lock_garage_entry::lock_garage_entry_unlock:
 - apne laas garage
 devices/media_player_family_tv::media_player_family_tv_mute:
-- skru tv stuefam
+- tenn tv stuefam
 devices/media_player_family_tv::media_player_family_tv_pause:
 - pause tv stuefam
 devices/media_player_family_tv::media_player_family_tv_turn_off:
 - slaa tv stuefam
 devices/media_player_family_tv::media_player_family_tv_turn_on:
-- skru tv stuefam
+- tenn tv stuefam
 devices/media_player_family_tv::media_player_family_tv_unmute:
-- skru tv stuefam
+- tenn tv stuefam
 devices/media_player_family_tv::media_player_family_tv_unpause:
-- skru tv stuefam
+- tenn tv stuefam
 devices/media_player_living_tv::media_player_living_tv_mute:
-- skru tv stue
+- tenn tv stue
 devices/media_player_living_tv::media_player_living_tv_pause:
 - pause tv stue
 devices/media_player_living_tv::media_player_living_tv_turn_off:
 - slaa tv stue
 devices/media_player_living_tv::media_player_living_tv_turn_on:
-- skru tv stue
+- tenn tv stue
 devices/media_player_living_tv::media_player_living_tv_unmute:
-- skru tv stue
+- tenn tv stue
 devices/media_player_living_tv::media_player_living_tv_unpause:
-- skru tv stue
+- tenn tv stue
 devices/scenes::dinner_time:
-- sett lys stuefamess 90 then skru tak kjokken then sett oy kjokken 80
+- sett lys stuefamess 90 then tenn tak kjokken then sett oy kjokken 80
 devices/scenes::good_morning:
-- skru tak kjokken then sett lys stuefamess 100 then apne gardin stue then apne gardin
+- tenn tak kjokken then sett lys stuefamess 100 then apne gardin stue then apne gardin
   soverommaster
 devices/scenes::kids_bedtime:
 - slaa tak soverom2 then slaa tak soverom3 then slaa tak soverom4 then sett lys entreegang
   15
 devices/scenes::movie_night:
-- slaa tak stue then sett lamp stue 20 then skru tv stue then lukk gardin stue
+- slaa tak stue then sett lamp stue 20 then tenn tv stue then lukk gardin stue
 devices/scripts::good_night:
 - slaa tak stue then slaa lamp stue then slaa lys stuefamess then slaa tak kjokken
   then slaa oy kjokken then slaa tak stuefam then slaa lys entree then slaa lys entreegang
@@ -258,12 +258,12 @@ devices/scripts::leaving_home:
 devices/switch_dishwasher::switch_dishwasher_turn_off:
 - slaa oppvask
 devices/switch_dishwasher::switch_dishwasher_turn_on:
-- skru oppvask
+- tenn oppvask
 devices/switch_dryer::switch_dryer_turn_off:
 - slaa dryer
 devices/switch_dryer::switch_dryer_turn_on:
-- skru dryer
+- tenn dryer
 devices/switch_washing_machine::switch_washing_machine_turn_off:
 - slaa vaskemaskin
 devices/switch_washing_machine::switch_washing_machine_turn_on:
-- skru vaskemaskin
+- tenn vaskemaskin

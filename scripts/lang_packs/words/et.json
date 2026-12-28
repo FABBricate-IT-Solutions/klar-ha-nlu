@@ -95,7 +95,8 @@
     "light": ["lamp", "valgus"],
     "on_particles": ["sisse"],
     "off_particles": ["välja"],
-    "switch_verbs": ["lülita"]
+    "switch_verbs": ["lülita"],
+    "unlock": ["lukust"]
   },
   "speech": {
     "list_remove": "Eemaldasin nimekirjast: {item}.",

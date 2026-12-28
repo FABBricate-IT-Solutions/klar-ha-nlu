@@ -49,6 +49,8 @@ verbs:
   - Open
 - - timer
   - Timer
+- - ಅನ್ಲಾಕ್
+  - Unlock
 - - ಆನ್
   - 'On'
 - - ಆಫ್
@@ -649,7 +651,9 @@ answers:
   - haudu
   'no':
   - ಇಲ್ಲ
-  cancel: []
+  cancel:
+  - ರದ್ದು
+  - ನಿಲ್ಲಿಸಿ
 household:
   teach: []
   explain:

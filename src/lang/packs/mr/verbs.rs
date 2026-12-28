@@ -22,6 +22,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("timer", VerbKind::Timer),
     ("ughad", VerbKind::Open),
     ("yadi", VerbKind::List),
+    ("अनलॉक", VerbKind::Unlock),
     ("उघड", VerbKind::Open),
     ("उघडा", VerbKind::Open),
     ("काय", VerbKind::Query),

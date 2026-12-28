@@ -19,6 +19,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("lisa", VerbKind::Add),
     ("luelita", VerbKind::Switch),
     ("lukk", VerbKind::Lock),
+    ("lukust", VerbKind::Unlock),
     ("lukusta", VerbKind::Lock),
     ("lulita", VerbKind::On),
     ("mangi", VerbKind::Play),

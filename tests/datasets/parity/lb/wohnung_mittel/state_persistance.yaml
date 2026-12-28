@@ -1,15 +1,15 @@
 state_persistance/followup::heizung_dann_grad:
-- - maach heizung wunnen
+- - un heizung wunnen
   - ' 21'
 state_persistance/followup::wohnzimmer_dann_aus:
-- - maach luucht wunnen
+- - un luucht wunnen
   - maachaus luucht wunnen
 state_persistance/spoken::kugel_dann_aus:
-- - maach kugel
+- - un kugel
   - maachaus kugel
 state_persistance/spoken::wohnzimmer_dann_kueche:
-- - maach luucht wunnen
-  - maach luucht kichen
+- - un luucht wunnen
+  - un luucht kichen
 state_persistance/spoken::wohnzimmer_dann_rot:
-- - maach all luucht wunnen
+- - un all luucht wunnen
   - red

@@ -50,8 +50,12 @@ verbs:
   - FanNoun
 - - அணை
   - 'Off'
+- - அன்லாக்
+  - Unlock
 - - அமை
   - Set
+- - ஆஃப்
+  - 'Off'
 - - ஆச்சு
   - ListComplete
 - - ஆன்
@@ -102,6 +106,8 @@ verbs:
   - Color
 - - மூடு
   - Close
+- - லாக்
+  - Lock
 - - விசிறி
   - FanNoun
 - - வெள்ளை
@@ -648,7 +654,9 @@ answers:
   - aam
   'no':
   - இல்லை
-  cancel: []
+  cancel:
+  - ரத்து
+  - நிறுத்தவும்
 household:
   teach: []
   explain:

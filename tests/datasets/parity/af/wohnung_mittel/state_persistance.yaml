@@ -1,15 +1,15 @@
 state_persistance/followup::heizung_dann_grad:
-- - skakel verwarming sitkamer
+- - aan verwarming sitkamer
   - ' 21'
 state_persistance/followup::wohnzimmer_dann_aus:
-- - skakel lig sitkamer
+- - aan lig sitkamer
   - doof lig sitkamer
 state_persistance/spoken::kugel_dann_aus:
-- - skakel bol
+- - aan bol
   - doof bol
 state_persistance/spoken::wohnzimmer_dann_kueche:
-- - skakel lig sitkamer
-  - skakel lig kombuis
+- - aan lig sitkamer
+  - aan lig kombuis
 state_persistance/spoken::wohnzimmer_dann_rot:
-- - skakel almal lig sitkamer
+- - aan almal lig sitkamer
   - rooi

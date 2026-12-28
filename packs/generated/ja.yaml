@@ -57,6 +57,8 @@ verbs:
   - 'On'
 - - どう
   - Query
+- - アンロック
+  - Unlock
 - - オフ
   - 'Off'
 - - オレンジ
@@ -79,6 +81,8 @@ verbs:
   - Play
 - - リスト
   - List
+- - ロック
+  - Lock
 - - 一時停止
   - Pause
 - - 中くらい
@@ -91,6 +95,8 @@ verbs:
   - ListComplete
 - - 掃除機
   - VacuumNoun
+- - 施錠
+  - Lock
 - - 暖色
   - Color
 - - 暗く
@@ -113,6 +119,10 @@ verbs:
   - Dim
 - - 緑
   - Color
+- - 解錠
+  - Unlock
+- - 解除
+  - Unlock
 - - 設定
   - Set
 - - 赤
@@ -691,7 +701,13 @@ answers:
   - hai
   'no':
   - いいえ
-  cancel: []
+  cancel:
+  - キャンセル
+  - 取り消し
+  - 取り消して
+  - 止めて
+  - 停止
+  - 中止
 household:
   teach: []
   explain:

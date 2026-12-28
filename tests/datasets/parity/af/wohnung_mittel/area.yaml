@@ -7,9 +7,9 @@ area/heizung::heizung_schlafzimmer_23:
 area/heizung::heizung_wohnzimmer_23:
 - stel verwarming sitkamer 23
 area/lichter::alle_an_ausser_kugel:
-- skakel almal lig behalwe bol
+- aan almal lig behalwe bol
 area/lichter::alle_an_ausser_schlafzimmer:
-- skakel almal lig behalwe slaapkamer
+- aan almal lig behalwe slaapkamer
 area/lichter::alle_auf_20_ausser_schlafzimmer:
 - stel almal lig behalwe slaapkamer 20
 area/lichter::alle_auf_rot_ausser_kugel:
@@ -19,19 +19,19 @@ area/lichter::alle_ausser_kugel:
 area/lichter::alle_ausser_schlafzimmer:
 - doof almal lig behalwe slaapkamer
 area/lichter::alle_lichter_an:
-- skakel almal lig
+- aan almal lig
 area/lichter::alle_lichter_aus:
 - doof almal lig
 area/lichter::arbeitszimmer_lichter_an:
-- skakel almal lig office
+- aan almal lig office
 area/lichter::arbeitszimmer_lichter_aus:
 - doof almal lig office
 area/lichter::esszimmer_lichter_an:
-- skakel almal lig sitkamerfamess
+- aan almal lig sitkamerfamess
 area/lichter::esszimmer_lichter_aus:
 - doof almal lig sitkamerfamess
 area/lichter::kuche_lichter_an:
-- skakel almal lig kombuis
+- aan almal lig kombuis
 area/lichter::kuche_lichter_aus:
 - doof almal lig kombuis
 area/lichter::schlafzimmer_auf_blau:
@@ -41,7 +41,7 @@ area/lichter::schlafzimmer_auf_rot:
 area/lichter::wohnzimmer_helligkeit:
 - stel almal lig sitkamer 45
 area/lichter::wohnzimmer_lichter_an:
-- skakel almal lig sitkamer
+- aan almal lig sitkamer
 area/lichter::wohnzimmer_lichter_aus:
 - doof almal lig sitkamer
 area/spoken::alle_ausser_kugel_stt:
@@ -49,7 +49,7 @@ area/spoken::alle_ausser_kugel_stt:
 area/spoken::alle_ausser_schlaf_stt:
 - doof almal lig behalwe slaapkamer
 area/spoken::alle_ganzen_an:
-- skakel almal lig
+- aan almal lig
 area/spoken::alle_lampen_aus:
 - doof almal lig
 area/spoken::esszimmer_weiss:
@@ -57,7 +57,7 @@ area/spoken::esszimmer_weiss:
 area/spoken::stt_kuche_lichte:
 - doof almal lig kombuis
 area/spoken::stt_licht_wohnzimmer_an:
-- skakel almal lig sitkamer
+- aan almal lig sitkamer
 area/spoken::stt_licht_wohnzimmer_aus:
 - doof almal lig sitkamer
 area/spoken::stt_schlafzimmer_dativ:
@@ -71,7 +71,7 @@ area/spoken_more::arbeitszimmer_lampen_aus:
 area/spoken_more::esszimmer_30:
 - stel almal lig sitkamerfamess 30
 area/spoken_more::esszimmer_lichte_an:
-- skakel almal lig sitkamerfamess
+- aan almal lig sitkamerfamess
 area/spoken_more::kuche_80:
 - stel almal lig kombuis 80
 area/spoken_more::kuche_blau:

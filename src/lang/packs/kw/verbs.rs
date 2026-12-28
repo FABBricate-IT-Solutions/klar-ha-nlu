@@ -4,10 +4,12 @@ use crate::lang::verbs::VerbKind;
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("active", VerbKind::On),
     ("alhwedh", VerbKind::Lock),
+    ("alhwedha", VerbKind::Lock),
     ("black", VerbKind::Color),
     ("blou", VerbKind::Color),
     ("blue", VerbKind::Color),
     ("degea", VerbKind::Close),
+    ("dialhwedha", VerbKind::Unlock),
     ("diffyg", VerbKind::Off),
     ("du", VerbKind::Color),
     ("enow", VerbKind::On),

@@ -4,8 +4,8 @@
     entity_id: fan.family_fan
     state: 'on'
   sentences:
-  - ventilator wunnsall maach
-  - maach ventilator wunnsall
+  - ventilator wunnsall un
+  - un ventilator wunnsall
 - name: fan.family_fan_off
   conditions:
   - type: action
@@ -29,8 +29,8 @@
     entity_id: fan.master_fan
     state: 'on'
   sentences:
-  - ventilator schlofzëmmermaster maach
-  - maach ventilator schlofzëmmermaster
+  - ventilator schlofzëmmermaster un
+  - un ventilator schlofzëmmermaster
 - name: fan.master_fan_off
   conditions:
   - type: action
@@ -54,8 +54,8 @@
     entity_id: fan.bedroom2_fan
     state: 'on'
   sentences:
-  - ventilator schlofzëmmer2 maach
-  - maach ventilator schlofzëmmer2
+  - ventilator schlofzëmmer2 un
+  - un ventilator schlofzëmmer2
 - name: fan.bedroom2_fan_off
   conditions:
   - type: action

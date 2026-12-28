@@ -152,7 +152,7 @@
   "score": "Pontuação",
   "noIntent": "Sem intenção",
   "loading": "A carregar o Klar...",
-  "nluRag": "Contexto da casa em caso de falha",
+  "nluRag": "Contexto da casa quando não é entendido",
   "nluRagHint": "Desligado por predefinição. Só o excerto correspondente, nunca as ferramentas Assist.",
   "confirmRisky": "Confirmar ações arriscadas",
   "confirmRiskyHint": "Ligado: fechaduras, fecho de estores e comandos arriscados grandes ou de toda a divisão perguntam primeiro. Desligado: executam de imediato.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispositivos",
   "houseMap": "Mapeamento",
   "matchedRule": "Regra",
-  "ragMode": "Contexto da casa em caso de falha",
+  "ragMode": "Contexto da casa quando não é entendido",
   "sentences": "Frases"
 }

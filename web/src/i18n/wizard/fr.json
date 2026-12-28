@@ -36,7 +36,7 @@
   "missLead": "Le chat Assist, le raffinage et le trainer partagent cet endpoint compatible OpenAI. Pas d’intégration LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Exécute, demande une précision ou rejette. Labo affiche le pipeline.",
-  "missSliceTitle": "Contexte maison en cas d’échec",
+  "missSliceTitle": "Contexte maison en cas d’incompréhension",
   "missSliceBody": "Facultatif. Noms et pièces déjà reconnus, dernier tour. Pas d’embeddings, d’index de documents ni d’outils Assist. Désactivé par défaut.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Le chat Assist, le raffinage et le trainer sont dans Settings, pas dans une intégration conversation Home Assistant.",

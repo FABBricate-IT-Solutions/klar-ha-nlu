@@ -9,7 +9,7 @@ area/bedroom_2_fans::bedroom_2_fans_set_fan_speed:
 area/bedroom_2_fans::bedroom_2_fans_turn_off:
 - slaa vifte soverom2
 area/bedroom_2_fans::bedroom_2_fans_turn_on:
-- skru vifte soverom2
+- tenn vifte soverom2
 area/bedroom_2_lights::bedroom_2_lights_change_brightness:
 - sett alle lys soverom2 65
 area/bedroom_2_lights::bedroom_2_lights_change_color:
@@ -17,7 +17,7 @@ area/bedroom_2_lights::bedroom_2_lights_change_color:
 area/bedroom_2_lights::bedroom_2_lights_turn_off:
 - slaa alle lys soverom2
 area/bedroom_2_lights::bedroom_2_lights_turn_on:
-- skru alle lys soverom2
+- tenn alle lys soverom2
 area/bedroom_3_covers::bedroom_3_covers_close:
 - lukk gardin soverom3
 area/bedroom_3_covers::bedroom_3_covers_open:
@@ -31,7 +31,7 @@ area/bedroom_3_lights::bedroom_3_lights_change_color:
 area/bedroom_3_lights::bedroom_3_lights_turn_off:
 - slaa alle lys soverom3
 area/bedroom_3_lights::bedroom_3_lights_turn_on:
-- skru alle lys soverom3
+- tenn alle lys soverom3
 area/bedroom_4_lights::bedroom_4_lights_change_brightness:
 - sett alle lys soverom4 69
 area/bedroom_4_lights::bedroom_4_lights_change_color:
@@ -39,7 +39,7 @@ area/bedroom_4_lights::bedroom_4_lights_change_color:
 area/bedroom_4_lights::bedroom_4_lights_turn_off:
 - slaa alle lys soverom4
 area/bedroom_4_lights::bedroom_4_lights_turn_on:
-- skru alle lys soverom4
+- tenn alle lys soverom4
 area/dining_lights::dining_lights_change_brightness:
 - sett alle lys stuefamess 54
 area/dining_lights::dining_lights_change_color:
@@ -47,7 +47,7 @@ area/dining_lights::dining_lights_change_color:
 area/dining_lights::dining_lights_turn_off:
 - slaa alle lys stuefamess
 area/dining_lights::dining_lights_turn_on:
-- skru alle lys stuefamess
+- tenn alle lys stuefamess
 area/entryway_lights::entryway_lights_change_brightness:
 - sett alle lys entree 72
 area/entryway_lights::entryway_lights_change_color:
@@ -55,7 +55,7 @@ area/entryway_lights::entryway_lights_change_color:
 area/entryway_lights::entryway_lights_turn_off:
 - slaa alle lys entree
 area/entryway_lights::entryway_lights_turn_on:
-- skru alle lys entree
+- tenn alle lys entree
 area/entryway_locks::entryway_locks_lock:
 - laas laas entree
 area/entryway_locks::entryway_locks_unlock:
@@ -67,13 +67,13 @@ area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_change_color
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_off:
 - slaa alle lys stuefam then slaa alle lys kjokken
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_on:
-- skru alle lys stuefam then skru alle lys kjokken
+- tenn alle lys stuefam then tenn alle lys kjokken
 area/family_room_fans::family_room_fans_set_fan_speed:
 - sett vifte stuefam 32
 area/family_room_fans::family_room_fans_turn_off:
 - slaa vifte stuefam
 area/family_room_fans::family_room_fans_turn_on:
-- skru vifte stuefam
+- tenn vifte stuefam
 area/family_room_lights::family_room_lights_change_brightness:
 - sett alle lys stuefam 44
 area/family_room_lights::family_room_lights_change_color:
@@ -81,7 +81,7 @@ area/family_room_lights::family_room_lights_change_color:
 area/family_room_lights::family_room_lights_turn_off:
 - slaa alle lys stuefam
 area/family_room_lights::family_room_lights_turn_on:
-- skru alle lys stuefam
+- tenn alle lys stuefam
 area/garage_covers::garage_covers_close:
 - lukk gardin garage
 area/garage_covers::garage_covers_open:
@@ -95,7 +95,7 @@ area/garage_lights::garage_lights_change_color:
 area/garage_lights::garage_lights_turn_off:
 - slaa alle lys garage
 area/garage_lights::garage_lights_turn_on:
-- skru alle lys garage
+- tenn alle lys garage
 area/garage_locks::garage_locks_lock:
 - laas laas garage
 area/garage_locks::garage_locks_unlock:
@@ -107,7 +107,7 @@ area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_change_color
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_off:
 - slaa alle lys entreegang then slaa alle lys toalett
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_on:
-- skru alle lys entreegang then skru alle lys toalett
+- tenn alle lys entreegang then tenn alle lys toalett
 area/hallway_lights::hallway_lights_change_brightness:
 - sett alle lys entreegang 61
 area/hallway_lights::hallway_lights_change_color:
@@ -115,7 +115,7 @@ area/hallway_lights::hallway_lights_change_color:
 area/hallway_lights::hallway_lights_turn_off:
 - slaa alle lys entreegang
 area/hallway_lights::hallway_lights_turn_on:
-- skru alle lys entreegang
+- tenn alle lys entreegang
 area/kitchen_lights::kitchen_lights_change_brightness:
 - sett alle lys kjokken 45
 area/kitchen_lights::kitchen_lights_change_color:
@@ -123,11 +123,11 @@ area/kitchen_lights::kitchen_lights_change_color:
 area/kitchen_lights::kitchen_lights_turn_off:
 - slaa alle lys kjokken
 area/kitchen_lights::kitchen_lights_turn_on:
-- skru alle lys kjokken
+- tenn alle lys kjokken
 area/kitchen_switchs::kitchen_switchs_turn_off:
 - slaa alle apparat kjokken
 area/kitchen_switchs::kitchen_switchs_turn_on:
-- skru alle apparat kjokken
+- tenn alle apparat kjokken
 area/laundry_lights::laundry_lights_change_brightness:
 - sett alle lys vaskerom 62
 area/laundry_lights::laundry_lights_change_color:
@@ -135,11 +135,11 @@ area/laundry_lights::laundry_lights_change_color:
 area/laundry_lights::laundry_lights_turn_off:
 - slaa alle lys vaskerom
 area/laundry_lights::laundry_lights_turn_on:
-- skru alle lys vaskerom
+- tenn alle lys vaskerom
 area/laundry_switchs::laundry_switchs_turn_off:
 - slaa alle apparat vaskerom
 area/laundry_switchs::laundry_switchs_turn_on:
-- skru alle apparat vaskerom
+- tenn alle apparat vaskerom
 area/living_climates::living_climates_set_temperature:
 - sett varme stue 20
 area/living_covers::living_covers_close:
@@ -155,7 +155,7 @@ area/living_lights::living_lights_change_color:
 area/living_lights::living_lights_turn_off:
 - slaa alle lys stue
 area/living_lights::living_lights_turn_on:
-- skru alle lys stue
+- tenn alle lys stue
 area/main_bath_lights::main_bath_lights_change_brightness:
 - sett alle lys main bath 73
 area/main_bath_lights::main_bath_lights_change_color:
@@ -163,11 +163,11 @@ area/main_bath_lights::main_bath_lights_change_color:
 area/main_bath_lights::main_bath_lights_turn_off:
 - slaa alle lys main bath
 area/main_bath_lights::main_bath_lights_turn_on:
-- skru alle lys main bath
+- tenn alle lys main bath
 area/main_bath_switchs::main_bath_switchs_turn_off:
 - slaa alle apparat main bath
 area/main_bath_switchs::main_bath_switchs_turn_on:
-- skru alle apparat main bath
+- tenn alle apparat main bath
 area/master_bath_lights::master_bath_lights_change_brightness:
 - sett alle lys badmaster 60
 area/master_bath_lights::master_bath_lights_change_color:
@@ -175,11 +175,11 @@ area/master_bath_lights::master_bath_lights_change_color:
 area/master_bath_lights::master_bath_lights_turn_off:
 - slaa alle lys badmaster
 area/master_bath_lights::master_bath_lights_turn_on:
-- skru alle lys badmaster
+- tenn alle lys badmaster
 area/master_bath_switchs::master_bath_switchs_turn_off:
 - slaa alle apparat badmaster
 area/master_bath_switchs::master_bath_switchs_turn_on:
-- skru alle apparat badmaster
+- tenn alle apparat badmaster
 area/master_bedroom_and_living_climates::master_bedroom_and_living_climates_set_temperature:
 - sett varme soverommaster 20 then sett varme stue 20
 area/master_bedroom_and_living_covers::master_bedroom_and_living_covers_close:
@@ -195,7 +195,7 @@ area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_change_c
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_off:
 - slaa alle lys soverommaster then slaa alle lys stue
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_on:
-- skru alle lys soverommaster then skru alle lys stue
+- tenn alle lys soverommaster then tenn alle lys stue
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_brightness:
 - sett alle lys soverommaster 57 then sett alle lys main bath 57
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_color:
@@ -203,7 +203,7 @@ area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_ch
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_off:
 - slaa alle lys soverommaster then slaa alle lys main bath
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_on:
-- skru alle lys soverommaster then skru alle lys main bath
+- tenn alle lys soverommaster then tenn alle lys main bath
 area/master_bedroom_climates::master_bedroom_climates_set_temperature:
 - sett varme soverommaster 20
 area/master_bedroom_covers::master_bedroom_covers_close:
@@ -217,7 +217,7 @@ area/master_bedroom_fans::master_bedroom_fans_set_fan_speed:
 area/master_bedroom_fans::master_bedroom_fans_turn_off:
 - slaa vifte soverommaster
 area/master_bedroom_fans::master_bedroom_fans_turn_on:
-- skru vifte soverommaster
+- tenn vifte soverommaster
 area/master_bedroom_lights::master_bedroom_lights_change_brightness:
 - sett alle lys soverommaster 73
 area/master_bedroom_lights::master_bedroom_lights_change_color:
@@ -225,7 +225,7 @@ area/master_bedroom_lights::master_bedroom_lights_change_color:
 area/master_bedroom_lights::master_bedroom_lights_turn_off:
 - slaa alle lys soverommaster
 area/master_bedroom_lights::master_bedroom_lights_turn_on:
-- skru alle lys soverommaster
+- tenn alle lys soverommaster
 area/powder_room_lights::powder_room_lights_change_brightness:
 - sett alle lys toalett 52
 area/powder_room_lights::powder_room_lights_change_color:
@@ -233,7 +233,7 @@ area/powder_room_lights::powder_room_lights_change_color:
 area/powder_room_lights::powder_room_lights_turn_off:
 - slaa alle lys toalett
 area/powder_room_lights::powder_room_lights_turn_on:
-- skru alle lys toalett
+- tenn alle lys toalett
 area/spoken_lights::spoken_bedroom_inflection:
 - sett alle lys soverommaster rod
 area/spoken_lights::spoken_except_island:

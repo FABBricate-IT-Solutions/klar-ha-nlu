@@ -24,6 +24,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("ventilatori", VerbKind::FanNoun),
     ("გააღე", VerbKind::Open),
     ("გამორთე", VerbKind::Off),
+    ("განბლოკე", VerbKind::Unlock),
     ("გახსენი", VerbKind::Open),
     ("დაამატე", VerbKind::Add),
     ("დააპაუზე", VerbKind::Pause),

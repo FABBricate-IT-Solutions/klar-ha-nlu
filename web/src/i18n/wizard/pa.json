@@ -36,7 +36,7 @@
   "missLead": "Assist ਚੈਟ, ਸੁਧਾਰ ਤੇ ਟਰੇਨਰ ਇਹ OpenAI-ਅਨੁਕੂਲ ਐਂਡਪੌਇੰਟ ਵੰਡਦੇ ਹਨ. Home Assistant LLM ਏਕੀਕਰਨ ਨਹੀਂ.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "ਚਲਾਉਣਾ, ਪੁੱਛਣਾ ਜਾਂ ਇਨਕਾਰ ਕਰਨਾ। ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਵਿੱਚ ਪਾਈਪਲਾਈਨ ਦਿਸਦੀ ਹੈ।",
-  "missSliceTitle": "ਚੂਕ ਤੇ ਘਰ ਦਾ ਸੰਦਰਭ",
+  "missSliceTitle": "ਸਮਝ ਨਾ ਆਉਣ ਤੇ ਘਰ ਦਾ ਸੰਦਰਭ",
   "missSliceBody": "ਵਿਕਲਪਿਕ। ਪਹਿਲਾਂ ਹੀ ਮੇਲ ਖਾਧੇ ਨਾਮ, ਕਮਰੇ ਅਤੇ ਪਿਛਲੀ ਗੱਲ। ਕੋਈ ਐਮਬੈਡਿੰਗ, ਦਸਤਾਵੇਜ਼ ਸੂਚੀ ਜਾਂ Assist ਸੰਦ ਨਹੀਂ। ਸ਼ੁਰੂ ਵਿੱਚ ਬੰਦ।",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist ਚੈਟ, ਸੁਧਾਰ ਤੇ ਟਰੇਨਰ Settings ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ, Home Assistant ਗੱਲਬਾਤ ਏਕੀਕਰਨ ਵਿੱਚ ਨਹੀਂ.",

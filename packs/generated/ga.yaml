@@ -35,6 +35,8 @@ verbs:
   - Color
 - - dearg
   - Color
+- - dighlasail
+  - Unlock
 - - dorcha
   - Dim
 - - dubh
@@ -48,6 +50,8 @@ verbs:
 - - folusaire
   - VacuumNoun
 - - glas
+  - Lock
+- - glasail
   - Lock
 - - gorm
   - Color
@@ -616,7 +620,10 @@ answers:
   - ta
   'no':
   - nil
-  cancel: []
+  cancel:
+  - cealaigh
+  - stad
+  - scrios
 household:
   teach: []
   explain:
