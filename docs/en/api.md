@@ -57,6 +57,8 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
 | `GET` | `/api/v2/llm/voice` | Read | Personality preview (flavor + refine prompt). |
+| `POST` | `/api/v2/lookup` | Read | Opt-in Wikidata/Wikipedia factual lookup (`web_lookup`). |
+| `POST` | `/api/v2/lookup/ground` | Read | Check whether an LLM reply stays grounded in lookup facts. |
 | `POST` | `/api/v2/parse` | Read | V2 parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Rules tab policy bundle. |
 | `POST` | `/api/v2/policies` | Write | Rules tab policy bundle. |
