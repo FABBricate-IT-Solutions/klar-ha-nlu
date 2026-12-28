@@ -73,6 +73,8 @@ verbs:
   - ListComplete
 - - 定时
   - Timer
+- - 定时器
+  - Timer
 - - 开
   - 'On'
 - - 开启
@@ -109,6 +111,8 @@ verbs:
   - Color
 - - 蓝
   - Color
+- - 计时器
+  - Timer
 - - 设置
   - Set
 - - 调暗
@@ -207,6 +211,8 @@ nouns:
   timer_nouns:
   - 定时
   - dingshi
+  - 计时器
+  - 定时器
   list_nouns:
   - 清单
   - qingdan
@@ -242,55 +248,55 @@ nouns:
   - dianshi
   - pc
 speech:
-  unknown: 我没听清。比如说，告诉我要开哪盏灯。
-  need_on: 打开什么？
-  need_off: 关闭什么？
-  need_which: 打开什么？
+  unknown: 抱歉，我没听清。
+  need_on: 要打开什么？
+  need_off: 要关掉什么？
+  need_which: 请告诉我是哪个设备。
   correction: 好的，上一句我就不算了。
   clarify: '{names}?'
-  clarify_or: 或
+  clarify_or: 还是
   and_join: 和
   group_on: '{names}.'
   group_off: '{names}.'
   turn_on: '{target}开了。'
   turn_on_scene: '{target}.'
   turn_off: '{target}关了。'
-  toggle: '{target}切换了。'
-  cover_open: 开启 {target}.
-  cover_close: 合上 {target}.
-  lock: 锁 {target}.
-  unlock: 开启 {target}.
+  toggle: '{target}已切换。'
+  cover_open: '{target}已打开。'
+  cover_close: '{target}已关上。'
+  lock: '{target}已锁上。'
+  unlock: '{target}已解锁。'
   light_set: '{target} {n}%'
-  light_step_up: '{target}开了。'
-  light_step_down: '{target}开了。'
+  light_step_up: '{target}调亮了。'
+  light_step_down: '{target}调暗了。'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}已调成{color}色。'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: 暖气
   cool_noun: 空调
-  get_temp: 温度{loc}。
-  get_state: 我在看{target}。
+  get_temp: '{loc}的温度。'
+  get_state: 我来看一下{target}。
   media_pause: 暂停了。
   media_play: 继续播放。
-  media_next: 下一首。
-  media_previous: 上一首。
+  media_next: 正在播放下一首。
+  media_previous: 正在播放上一首。
   media_mute: 静音了。
-  media_unmute: 取消静音。
+  media_unmute: 已取消静音。
   media_volume: 音量设好了。
-  media_search: 播放什么？
+  media_search: 开始播放了。
   media_transfer: 音乐已转移。
   media_favorite: 已加入收藏。
-  fan_set: 风扇{n}%。
-  vacuum_start: '{target}开始清扫。'
-  vacuum_dock: '{target}正在回充。'
+  fan_set: 风扇已调到{n}%。
+  vacuum_start: '{target}开始清扫了。'
+  vacuum_dock: '{target}正在返回充电座。'
   vacuum_default: 扫地机
   timer_start: 定时器已开始。
   timer_cancel: 定时器已取消。
   timer_pause: 定时器已暂停。
-  list_add: 已加入清单。
+  list_add: '{item}已加入清单。'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: '好: {name}.'
+  done: 已完成：{name}。
   light_suffix: 灯
   area_light: '{loc}的灯'
   loc_in: '{room}'
@@ -299,19 +305,24 @@ speech:
   or_home: 设备
   confirm: 真的要执行吗？
   calendar_list: '{items}'
-  calendar_empty: 没有日程。
-  calendar_none: 没有日历。
+  calendar_empty: 接下来没有日程。
+  calendar_none: 没有可用的日历。
   calendar_created: '{summary} {when}。'
-  calendar_need_title: 叫什么名字？
-  calendar_need_when: 什么时候？
-  calendar_readonly: 日历只读。
-  no_music_player: 没有播放器。
-  calendar_deleted: 已删除。
+  calendar_need_title: 这个日程叫什么名字？
+  calendar_need_when: 这个日程是什么时候？
+  calendar_readonly: 这个日历不能修改。
+  no_music_player: 没有可用的音乐播放器。
+  calendar_deleted: 日程已删除。
   calendar_moved: '{summary} {when}。'
   calendar_which: 哪个日程？
-  calendar_no_uid: 没有标识。
+  calendar_no_uid: 这个日程没有标识符。
+  entity_state: '{target}的状态是{state}。'
+  list_none_state: 没有{state}的{kind}。
+  list_state: '{state}的{kind}：{names}。'
+  kind_motion: 移动
+  kind_smoke: 烟雾
+  queue_empty: 播放队列是空的。
   timer_how_long: 多长时间？
-  entity_state: '{target}是{state}。'
   climate_at: '{target}设为{n}{unit}。'
   temp_reading: '{target} {n}{unit}。'
   light_noun: 灯
@@ -324,13 +335,9 @@ speech:
   presence_yes: 有人
   presence_no: 没人
   list_none_found: 没有找到{kind}传感器。
-  list_none_state: 没有{kind}处于{state}。
-  list_state: 这些{kind}是{state}：{names}。
   list_all: '{kind}: {names}.'
   kind_window: 窗户
   kind_door: 门
-  kind_motion: 移动传感器
-  kind_smoke: 烟雾报警器
   state_open: 打开
   state_closed: 关闭
   media_volume_set: '{target}音量设为{n}%。'
@@ -339,7 +346,6 @@ speech:
   media_volume_query: 音量是{n}%。
   media_playing: 正在播放{title}。
   media_playing_by: 正在播放{artist}的{title}。
-  queue_empty: 队列为空。
   empty_place: 没有设备。
   states:
   - - 'on'
@@ -650,15 +656,26 @@ answers:
   - 否
   cancel: []
 household:
-  teach: []
+  teach:
+  - '把这个叫做 '
+  - '把它叫做 '
+  - '把这个叫作 '
   explain:
   - 你听到了什么
   - 为什么停下
-  undo: []
+  undo:
+  - 撤销刚才的操作
+  - 撤销上一步
+  - 还原刚才的操作
   clock:
   - 几点了
   - 现在几点
-  date: []
+  date:
+  - 今天几号
+  - 今天是几号
+  - 今天几月几号
+  - 今天的日期
+  - 今天日期是多少
   weekday:
   - 星期几
   - 今天星期几

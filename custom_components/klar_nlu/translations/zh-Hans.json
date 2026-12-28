@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "网址必须是 http(s)，且不含用户名。",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar 在该 URL 没有响应。请检查应用或 URL。"
     },
     "abort": {
       "already_configured": "Klar NLU 已经配置",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar 连接已更新"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "发布通道"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "应用或捆绑引擎，随时可切换。捆绑引擎在侧边栏中名为 Klar engine，不会出现在应用列表中。",
           "token": "与 Klar 应用相同的令牌。",
           "assist_filter": "开：仅 Assist 可见实体。关：也包括隐藏实体。",
           "channel": "随时可改。预发布指向 Klar NLU（Staging）。"
@@ -130,12 +130,12 @@
       "description": "捆绑的 Klar 进程未运行。请在设置 → 设备与服务中重新加载 Klar NLU。"
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar 版本不一致",
+      "description": "集成 {integration} 正在连接引擎 {engine}。请将两者更新到同一 CalVer；Assist 仍会响应，但功能可能不一致。"
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar 住宅同步被拒绝",
+      "description": "Home Assistant 无法推送住宅图谱（HTTP {status}）。请检查 Klar 写入令牌和引擎日志。"
     }
   }
 }

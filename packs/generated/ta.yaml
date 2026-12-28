@@ -80,6 +80,8 @@ verbs:
   - Color
 - - சேர்
   - Add
+- - டைமரை
+  - Timer
 - - டைமர்
   - Timer
 - - திற
@@ -182,6 +184,7 @@ nouns:
   timer_nouns:
   - டைமர்
   - timer
+  - டைமரை
   list_nouns:
   - பட்டியல்
   - pattiyal
@@ -216,74 +219,77 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: புரியவில்லை.
-  need_on: என்ன ஏற்ற?
-  need_off: என்ன அணைக்க?
-  need_which: என்ன ஏற்ற?
+  unknown: எனக்குப் புரியவில்லை.
+  need_on: எதை ஆன் செய்ய வேண்டும்?
+  need_off: எதை ஆஃப் செய்ய வேண்டும்?
+  need_which: எந்தச் சாதனம் என்று சொல்லுங்கள்.
   correction: சரி, கடைசி வாக்கியத்தை விடுகிறேன்.
   clarify: '{names}?'
   clarify_or: ' அல்லது '
   and_join: ' மற்றும் '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} எரிகிறது.'
+  turn_on: '{target} ஆனில் உள்ளது.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} அணைந்தது.'
-  toggle: '{target} மாறுகிறது.'
-  cover_open: திற {target}.
-  cover_close: மூடு {target}.
-  lock: பூட்டு {target}.
-  unlock: திற {target}.
+  turn_off: '{target} ஆஃபில் உள்ளது.'
+  toggle: '{target} நிலை மாற்றப்பட்டது.'
+  cover_open: '{target} திறக்கப்பட்டது.'
+  cover_close: '{target} மூடப்பட்டது.'
+  lock: '{target} பூட்டப்பட்டது.'
+  unlock: '{target} பூட்டு திறக்கப்பட்டது.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} எரிகிறது.'
-  light_step_down: '{target} எரிகிறது.'
+  light_step_up: '{target} வெளிச்சம் கூட்டப்பட்டது.'
+  light_step_down: '{target} வெளிச்சம் குறைக்கப்பட்டது.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: நிறம் இப்போது {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: வெப்பம்
+  heat_noun: ஹீட்டர்
   cool_noun: ஏசி
-  get_temp: வெப்பம் {loc}.
-  get_state: நான் {target} பார்க்கிறேன்.
-  media_pause: Playback nindrathu.
-  media_play: Playback thodarugirathu.
-  media_next: Adutha paattu.
-  media_previous: Munthaia paattu.
-  media_mute: Oli anaithu.
-  media_unmute: Oli eriyuthu.
-  media_volume: Oli amaikkappattathu.
-  media_search: என்ன இயக்கட்டும்?
-  media_transfer: இசை நகர்த்தப்பட்டது.
-  media_favorite: விருப்பத்தில் சேர்க்கப்பட்டது.
-  fan_set: விசிறி {n} சதவீதம்.
-  vacuum_start: '{target} சுத்தம் செய்கிறது.'
-  vacuum_dock: '{target} தளத்திற்குச் செல்கிறது.'
-  vacuum_default: துடைப்பான்
+  get_temp: '{loc} வெப்பநிலை.'
+  get_state: '{target} நிலையைப் பார்க்கிறேன்.'
+  media_pause: பிளேபேக் இடைநிறுத்தப்பட்டது.
+  media_play: பிளேபேக் தொடர்கிறது.
+  media_next: அடுத்த பாட்டு ஒலிக்கிறது.
+  media_previous: முந்தைய பாட்டு ஒலிக்கிறது.
+  media_mute: ஒலி நிறுத்தப்பட்டுள்ளது.
+  media_unmute: ஒலி ஆனில் உள்ளது.
+  media_volume: ஒலி அளவு அமைக்கப்பட்டது.
+  media_search: பிளேபேக் தொடங்கியது.
+  media_transfer: இசை வேறு பிளேயருக்கு மாற்றப்படுகிறது.
+  media_favorite: பாட்டு விருப்பப் பட்டியலில் சேர்க்கப்பட்டது.
+  fan_set: மின்விசிறி {n} சதவீதத்தில் உள்ளது.
+  vacuum_start: '{target} சுத்தம் செய்யத் தொடங்கியது.'
+  vacuum_dock: '{target} சார்ஜிங் நிலையத்திற்குச் செல்கிறது.'
+  vacuum_default: வாக்யூம் கிளீனர்
   timer_start: டைமர் ஓடுகிறது.
-  timer_cancel: டைமர் நின்றது.
-  timer_pause: டைமர் இடைநிறுத்தம்.
-  list_add: பட்டியலில் உள்ளது.
+  timer_cancel: டைமர் நிறுத்தப்பட்டது.
+  timer_pause: டைமர் இடைநிறுத்தப்பட்டது.
+  list_add: '{item} பட்டியலில் சேர்க்கப்பட்டது.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ஆம்: {name}.'
+  done: 'முடிந்தது: {name}.'
   light_suffix: ' விளக்கு'
-  area_light: விளக்கு {loc}
+  area_light: '{loc} விளக்கு'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: வீட்டில்
   or_home: சாதனம்
-  confirm: உண்மையில்?
+  confirm: இதை உண்மையிலேயே செய்யட்டுமா?
   calendar_list: '{items}'
-  calendar_empty: சந்திப்பு இல்லை.
-  calendar_none: நாட்காட்டி இல்லை.
+  calendar_empty: வரவிருக்கும் நிகழ்வுகள் இல்லை.
+  calendar_none: நாட்காட்டி எதுவும் கிடைக்கவில்லை.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: என்ன தலைப்பு?
-  calendar_need_when: எப்போது?
-  calendar_readonly: படிக்க மட்டும்.
-  no_music_player: இயக்கி இல்லை.
-  calendar_deleted: நீக்கப்பட்டது.
+  calendar_need_title: நிகழ்வுக்கு என்ன பெயர் வைக்கட்டும்?
+  calendar_need_when: நிகழ்வு எப்போது?
+  calendar_readonly: அந்த நாட்காட்டியை மாற்ற முடியாது.
+  no_music_player: மியூசிக் பிளேயர் எதுவும் கிடைக்கவில்லை.
+  calendar_deleted: நிகழ்வு நீக்கப்பட்டது.
   calendar_moved: '{summary} {when}.'
   calendar_which: எந்த நிகழ்வு?
-  calendar_no_uid: அடையாளம் இல்லை.
+  calendar_no_uid: அந்த நிகழ்வுக்கு அடையாளக் குறியீடு இல்லை.
+  presence_yes: யாரோ இருக்கிறார்கள்
+  calendar_at_hour: '{h}:{mm} மணிக்கு'
+  calendar_at_minute: '{h}:{mm} மணிக்கு'
   timer_how_long: எவ்வளவு நேரம்?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
@@ -295,24 +301,23 @@ speech:
   lux: '{n} லக்ஸ்'
   unit_f: ஃபாரன்ஹீட்
   reminder: 'நினைவூட்டல்: {task}.'
-  presence_yes: யாரோ உள்ளனர்
   presence_no: காலி
-  list_none_found: '{kind}: எதுவும் இல்லை.'
-  list_none_state: '{kind} {state}: எதுவும் இல்லை.'
+  list_none_found: '{kind}: எதுவும் கிடைக்கவில்லை.'
+  list_none_state: '{kind}: எதுவும் {state} இல்லை.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: ஜன்னல்கள்
   kind_door: கதவுகள்
   kind_motion: அசைவு சென்சார்கள்
   kind_smoke: புகை சென்சார்கள்
-  state_open: திறந்துள்ளன
-  state_closed: மூடியுள்ளன
+  state_open: திறந்த நிலையில்
+  state_closed: மூடிய நிலையில்
   media_volume_set: '{target}: ஒலி அளவு {n} சதவீதம்.'
   media_volume_up: '{target}: ஒலி கூட்டப்பட்டது.'
   media_volume_down: '{target}: ஒலி குறைக்கப்பட்டது.'
   media_volume_query: ஒலி அளவு {n} சதவீதம்.
-  media_playing: 'இயங்குகிறது: {title}.'
-  media_playing_by: 'இயங்குகிறது: {title}, {artist}.'
+  media_playing: 'ஒலிக்கிறது: {title}.'
+  media_playing_by: 'ஒலிக்கிறது: {title}, {artist}.'
   queue_empty: வரிசை காலியாக உள்ளது.
   empty_place: சாதனங்கள் இல்லை.
   states:
@@ -395,8 +400,6 @@ speech:
   calendar_today: இன்று
   calendar_tomorrow: நாளை
   calendar_all_day: நாள் முழுவதும்
-  calendar_at_hour: '{h}:{mm}க்கு'
-  calendar_at_minute: '{h}:{mm}க்கு'
 numbers:
 - - poojyam
   - 0
@@ -628,11 +631,20 @@ household:
   explain:
   - என்ன கேட்டாய்
   - ஏன் நின்றாய்
-  undo: []
+  undo:
+  - அதைத் திரும்பப் பெறு
+  - அதை முன்பு போல மாற்று
+  - அதைப் பழையபடி மாற்று
+  - அன்டூ செய்
   clock:
   - என்ன நேரம்
   - இப்போது எத்தனை மணி
-  date: []
+  date:
+  - இன்று என்ன தேதி
+  - இன்னைக்கு என்ன தேதி
+  - இன்றைய தேதி என்ன
+  - என்ன தேதி
+  - தேதி என்ன
   weekday:
   - என்ன நாள்
   - இன்று என்ன நாள்

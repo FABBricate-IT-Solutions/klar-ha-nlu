@@ -70,4 +70,3 @@ cases:
   - text: "Vad är klockan?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

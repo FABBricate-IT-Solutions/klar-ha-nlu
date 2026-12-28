@@ -33,6 +33,8 @@ verbs:
   - Query
 - - cronometru
   - Timer
+- - cronometrul
+  - Timer
 - - cum
   - Query
 - - deschide
@@ -87,6 +89,10 @@ verbs:
   - Dock
 - - stinge
   - 'Off'
+- - temporizator
+  - Timer
+- - temporizatorul
+  - Timer
 - - ventilator
   - FanNoun
 - - verde
@@ -171,6 +177,9 @@ nouns:
   - usa
   timer_nouns:
   - cronometru
+  - cronometrul
+  - temporizator
+  - temporizatorul
   list_nouns:
   - lista
   calendar_nouns:
@@ -201,88 +210,88 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Nu am inteles. Spune-mi de exemplu ce lumina sa aprind.
-  need_on: Ce aprind?
-  need_off: Ce sting?
-  need_which: Ce aprind?
-  correction: Bine, las ultima fraza.
+  unknown: Nu am înțeles. Spune-mi, de exemplu, ce lumină să aprind.
+  need_on: Ce să pornesc?
+  need_off: Ce să opresc?
+  need_which: Spune-mi la ce aparat te referi.
+  correction: Bine, ignor ultima frază.
   clarify: '{names}?'
   clarify_or: ' sau '
-  and_join: ' si '
+  and_join: ' și '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} este aprins.'
+  turn_on: Am pornit {target}.
   turn_on_scene: '{target}.'
-  turn_off: '{target} este stins.'
-  toggle: '{target} se schimba.'
-  cover_open: deschide {target}.
-  cover_close: inchide {target}.
-  lock: blocheaza {target}.
-  unlock: deschide {target}.
+  turn_off: Am oprit {target}.
+  toggle: Am comutat {target}.
+  cover_open: Am deschis {target}.
+  cover_close: Am închis {target}.
+  lock: Am încuiat {target}.
+  unlock: Am descuiat {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} este aprins.'
-  light_step_down: '{target} este aprins.'
+  light_step_up: '{target}: am mărit luminozitatea.'
+  light_step_down: '{target}: am redus luminozitatea.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: Am setat {target} pe {color}.
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: încălzire
-  cool_noun: aer condiționat
+  heat_noun: Încălzire
+  cool_noun: Aer condiționat
   get_temp: Temperatura {loc}.
-  get_state: Ma uit la {target}.
-  media_pause: Redarea e in pauza.
-  media_play: Redarea continua.
-  media_next: Piesa urmatoare.
-  media_previous: Piesa anterioara.
+  get_state: Verific {target}.
+  media_pause: Redarea e în pauză.
+  media_play: Redarea continuă.
+  media_next: Piesa următoare.
+  media_previous: Piesa anterioară.
   media_mute: Sunet oprit.
   media_unmute: Sunet pornit.
   media_volume: Volumul e setat.
-  media_search: Ce redau?
+  media_search: Redarea a început.
   media_transfer: Muzica a fost mutată.
   media_favorite: Adăugat la favorite.
-  fan_set: Ventilator la {n} la sută.
+  fan_set: Ventilatorul e la {n} la sută.
   vacuum_start: '{target} aspiră acum.'
   vacuum_dock: '{target} se întoarce la bază.'
   vacuum_default: Aspiratorul
-  timer_start: Cronometrul rulează.
-  timer_cancel: Cronometru anulat.
-  timer_pause: Cronometru în pauză.
-  list_add: E pe lista.
+  timer_start: Temporizatorul rulează.
+  timer_cancel: Temporizator anulat.
+  timer_pause: Temporizator în pauză.
+  list_add: Am adăugat {item} pe listă.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'da: {name}.'
+  done: 'Gata: {name}.'
   light_suffix: ' lumină'
   area_light: lumina {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
-  loc_home: acasă
+  loc_home: în casă
   or_home: aparatul
-  confirm: Chiar sa fac asta?
+  confirm: Chiar vrei să fac asta?
   calendar_list: '{items}'
-  calendar_empty: Niciun eveniment.
-  calendar_none: Niciun calendar.
+  calendar_empty: Nu urmează niciun eveniment.
+  calendar_none: Nu este disponibil niciun calendar.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Ce titlu?
-  calendar_need_when: Cand?
-  calendar_readonly: Doar citire.
-  no_music_player: Niciun player.
-  calendar_deleted: Eveniment sters.
+  calendar_need_title: Ce titlu să aibă evenimentul?
+  calendar_need_when: Când este evenimentul?
+  calendar_readonly: Acest calendar nu poate fi modificat.
+  no_music_player: Nu este disponibil niciun player muzical.
+  calendar_deleted: Evenimentul a fost șters.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Care eveniment?
-  calendar_no_uid: Fara identificator.
+  calendar_which: Ce eveniment?
+  calendar_no_uid: Acest eveniment nu are identificator.
   timer_how_long: Cât timp?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lumină
-  lights_on: 'lumină aprinsă: {n}'
-  lights_off: 'lumină stinsă: {n}'
+  lights_on: 'lumini aprinse: {n}'
+  lights_off: 'lumini stinse: {n}'
   unit_c: grade
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Memento: {task}.'
   presence_yes: ocupat
   presence_no: gol
-  list_none_found: '{kind}: niciuna.'
+  list_none_found: '{kind}: nu am găsit nimic.'
   list_none_state: '{kind} {state}: niciuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
@@ -293,13 +302,13 @@ speech:
   state_open: deschise
   state_closed: închise
   media_volume_set: '{target}: volum {n} la sută.'
-  media_volume_up: '{target}: mai tare.'
-  media_volume_down: '{target}: mai încet.'
-  media_volume_query: Volum {n} la sută.
+  media_volume_up: '{target}: am dat volumul mai tare.'
+  media_volume_down: '{target}: am dat volumul mai încet.'
+  media_volume_query: Volumul este {n} la sută.
   media_playing: 'Se redă: {title}.'
-  media_playing_by: 'Se redă: {title}, {artist}.'
-  queue_empty: Coada este goală.
-  empty_place: Niciun aparat.
+  media_playing_by: 'Se redă: {title}, de {artist}.'
+  queue_empty: Coada de redare este goală.
+  empty_place: Nu există niciun aparat.
   states:
   - - 'on'
     - aprinsă
@@ -769,15 +778,26 @@ answers:
   - nu
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'numeste asta '
+  - 'numeste-l '
+  - 'asta se numeste '
   explain:
   - ce ai auzit
   - de ce te-ai oprit
-  undo: []
+  undo:
+  - anuleaza asta
+  - anuleaza ultima actiune
+  - anuleaza ce ai facut
   clock:
   - ce ora
   - cat este ceasul
-  date: []
+  date:
+  - ce data este
+  - ce data este azi
+  - ce data e azi
+  - care este data
+  - in ce data suntem
   weekday:
   - ce zi
   - ce zi este

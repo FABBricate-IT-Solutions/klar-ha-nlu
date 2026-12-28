@@ -170,89 +170,89 @@ nouns:
   - teilifis
   - pc
 speech:
-  unknown: Nior thuig me. Abair mar shampla cen solas le casadh.
-  need_on: Cad a chasfaidh me?
-  need_off: Cad a mhuchfaidh me?
-  need_which: Cad a chasfaidh me?
-  correction: Ceart go leor, fagaim an abairt dheireanach ar lar.
+  unknown: Níor thuig mé é sin.
+  need_on: Cad ba cheart dom a chur ar siúl?
+  need_off: Cad ba cheart dom a mhúchadh?
+  need_which: Abair liom cén gléas atá i gceist agat.
+  correction: Ceart go leor, fágfaidh mé an abairt dheireanach ar lár.
   clarify: '{names}?'
-  clarify_or: ' no '
+  clarify_or: ' nó '
   and_join: ' agus '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: Ta {target} ar siul.
+  turn_on: Tá {target} ar siúl.
   turn_on_scene: '{target}.'
-  turn_off: Ta {target} muchta.
-  toggle: Ta {target} ag athru.
-  cover_open: oscail {target}.
-  cover_close: dun {target}.
-  lock: glas {target}.
-  unlock: oscail {target}.
+  turn_off: Tá {target} múchta.
+  toggle: Tá {target} athraithe.
+  cover_open: Tá {target} ar oscailt.
+  cover_close: Tá {target} dúnta.
+  lock: Tá {target} faoi ghlas.
+  unlock: Tá {target} díghlasáilte.
   light_set: '{target} {n}%'
-  light_step_up: Ta {target} ar siul.
-  light_step_down: Ta {target} ar siul.
+  light_step_up: Tá {target} níos gile.
+  light_step_down: Tá {target} níos dorcha.
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: Tá {target} {color} anois.
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: téamh
   cool_noun: aerchóiriú
   get_temp: An teocht {loc}.
-  get_state: Taim ag seiceail {target}.
-  media_pause: Ta an seinm ar sos.
-  media_play: Ta an seinm ar siul aris.
-  media_next: An chead rian eile.
-  media_previous: An rian roimhe.
-  media_mute: Fuaim muchta.
-  media_unmute: Fuaim ar siul.
-  media_volume: Ta an airde socraithe.
-  media_search: Cad ba chóir dom a sheinm?
-  media_transfer: Bogadh an ceol.
-  media_favorite: Curtha le ceanáin.
-  fan_set: Gaothrán ag {n} faoin gcéad.
-  vacuum_start: '{target} ag súchán.'
-  vacuum_dock: '{target} ag dul go dtí an duga.'
-  vacuum_default: An súchán
+  get_state: Táim ag seiceáil {target}.
+  media_pause: Tá {target} ar sos.
+  media_play: Tá {target} ag seinm arís.
+  media_next: Tá an chéad rian eile ag seinm.
+  media_previous: Tá an rian roimhe seo ag seinm.
+  media_mute: Tá an fhuaim múchta.
+  media_unmute: Tá an fhuaim ar siúl arís.
+  media_volume: Tá an airde fuaime socraithe.
+  media_search: Tá an ceol tosaithe.
+  media_transfer: Tá an ceol á bhogadh.
+  media_favorite: Tá an rian curtha le do cheanáin.
+  fan_set: Tá an gaothrán ag {n} faoin gcéad.
+  vacuum_start: Tá {target} tosaithe ag glanadh.
+  vacuum_dock: Tá {target} ag dul ar ais chuig an stáisiún luchtaithe.
+  vacuum_default: An folúsghlantóir
   timer_start: Tá an t-amadóir ar siúl.
   timer_cancel: Tá an t-amadóir curtha ar ceal.
   timer_pause: Tá an t-amadóir ar sos.
-  list_add: Ar an liosta.
+  list_add: Tá {item} ar an liosta.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ta: {name}.'
+  done: 'Déanta: {name}.'
   light_suffix: ' solas'
   area_light: solas {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: sa bhaile
-  or_home: doras
-  confirm: I ndairire?
+  or_home: an gléas
+  confirm: An ndéanfaidh mé é sin i ndáiríre?
   calendar_list: '{items}'
-  calendar_empty: Nior thuig me.
-  calendar_none: Nior thuig me.
+  calendar_empty: Níl aon imeacht le teacht.
+  calendar_none: Níl aon fhéilire ar fáil.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Nior thuig me.
-  calendar_need_when: Nior thuig me.
-  calendar_readonly: Nior thuig me.
-  no_music_player: Nior thuig me.
-  calendar_deleted: Scriosta.
+  calendar_need_title: Cad is ainm don imeacht?
+  calendar_need_when: Cathain a bheidh an t-imeacht ann?
+  calendar_readonly: Ní féidir an féilire sin a athrú.
+  no_music_player: Níl aon seinnteoir ceoil ar fáil.
+  calendar_deleted: Tá an t-imeacht scriosta.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Ce imeacht?
-  calendar_no_uid: Gan id.
+  calendar_which: Cén t-imeacht?
+  calendar_no_uid: Níl aon aitheantóir ag an imeacht sin.
+  presence_yes: duine éigin ann
   timer_how_long: Cá fhad?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: solas
-  lights_on: 'solas ann: {n}'
-  lights_off: 'solas as: {n}'
+  lights_on: '{n} solas ar siúl'
+  lights_off: '{n} solas múchta'
   unit_c: céim
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Meabhrúchán: {task}.'
-  presence_yes: áitithe
   presence_no: folamh
-  list_none_found: '{kind}: ceann ar bith.'
-  list_none_state: '{kind} {state}: ceann ar bith.'
+  list_none_found: '{kind}: níor aimsíodh aon cheann.'
+  list_none_state: '{kind} {state}: níl aon cheann ann.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Fuinneoga
@@ -261,14 +261,14 @@ speech:
   kind_smoke: Brathadóirí deataigh
   state_open: ar oscailt
   state_closed: dúnta
-  media_volume_set: '{target}: fuaim {n} faoin gcéad.'
-  media_volume_up: '{target}: níos airde.'
-  media_volume_down: '{target}: níos ísle.'
-  media_volume_query: Fuaim {n} faoin gcéad.
+  media_volume_set: '{target}: fuaim ag {n} faoin gcéad.'
+  media_volume_up: '{target}: fuaim níos airde.'
+  media_volume_down: '{target}: fuaim níos ísle.'
+  media_volume_query: Tá an fhuaim ag {n} faoin gcéad.
   media_playing: 'Ag seinm: {title}.'
-  media_playing_by: 'Ag seinm: {title}, {artist}.'
+  media_playing_by: 'Ag seinm: {title} le {artist}.'
   queue_empty: Tá an scuaine folamh.
-  empty_place: Níl aon ghléas.
+  empty_place: Níl aon ghléas ann.
   states:
   - - 'on'
     - ann
@@ -581,11 +581,19 @@ household:
   explain:
   - cad a chuala tu
   - cen fath ar stop tu
-  undo: []
+  undo:
+  - cealaigh e sin
+  - tarraing siar e sin
+  - cuir ar ais mar a bhi se
   clock:
   - cen t-am e
   - cad e an t-am
-  date: []
+  date:
+  - cen data e
+  - cad e an data
+  - cen data ata ann
+  - cen data ata ann inniu
+  - cad e data an lae inniu
   weekday:
   - cen la e
   - cad e an la

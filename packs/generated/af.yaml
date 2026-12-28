@@ -75,6 +75,8 @@ verbs:
   - Close
 - - toneel
   - Scene
+- - tydhouer
+  - Timer
 - - verminder
   - Lower
 - - voeg
@@ -155,6 +157,7 @@ nouns:
   - deur
   timer_nouns:
   - timer
+  - tydhouer
   list_nouns:
   - lys
   calendar_nouns:
@@ -183,10 +186,10 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Ek het dit nie verstaan nie. Se byvoorbeeld watter lig moet aan.
+  unknown: Ek het dit nie verstaan nie. Sê byvoorbeeld watter lig moet aan.
   need_on: Wat moet ek aanskakel?
   need_off: Wat moet ek afskakel?
-  need_which: Wat moet ek aanskakel?
+  need_which: Watter toestel bedoel jy?
   correction: Reg, ek laat die laaste sin weg.
   clarify: '{names}?'
   clarify_or: ' of '
@@ -196,19 +199,19 @@ speech:
   turn_on: '{target} is aan.'
   turn_on_scene: '{target}.'
   turn_off: '{target} is af.'
-  toggle: '{target} wissel.'
-  cover_open: oop {target}.
-  cover_close: toe {target}.
-  lock: slot {target}.
-  unlock: oop {target}.
+  toggle: '{target} is omgeskakel.'
+  cover_open: '{target} is oopgemaak.'
+  cover_close: '{target} is toegemaak.'
+  lock: '{target} is gesluit.'
+  unlock: '{target} is oopgesluit.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} is aan.'
-  light_step_down: '{target} is aan.'
+  light_step_up: '{target} is helderder.'
+  light_step_down: '{target} is dowwer.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} is {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: verhitting
-  cool_noun: lugversorging
+  heat_noun: Verhitting
+  cool_noun: Lugversorging
   get_temp: Die temperatuur {loc}.
   get_state: Ek kyk na {target}.
   media_pause: Afspeel is onderbreek.
@@ -218,54 +221,54 @@ speech:
   media_mute: Klank is af.
   media_unmute: Klank is aan.
   media_volume: Volume is gestel.
-  media_search: Wat moet ek speel?
+  media_search: Dit speel nou.
   media_transfer: Musiek is verskuif.
   media_favorite: By gunstelinge gevoeg.
-  fan_set: Waaier op {n} persent.
+  fan_set: Die waaier is op {n} persent.
   vacuum_start: '{target} stofsuig nou.'
-  vacuum_dock: '{target} gaan na die stasie.'
+  vacuum_dock: '{target} gaan terug na die laaistasie.'
   vacuum_default: Die stofsuier
-  timer_start: Afteller loop.
-  timer_cancel: Afteller is af.
-  timer_pause: Afteller is onderbreek.
-  list_add: Op die lys.
+  timer_start: Die tydhouer loop.
+  timer_cancel: Die tydhouer is af.
+  timer_pause: Die tydhouer is onderbreek.
+  list_add: '{item} is op die lys.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ja: {name}.'
+  done: 'Klaar: {name}.'
   light_suffix: ' lig'
-  area_light: lig {loc}
+  area_light: die lig {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: by die huis
-  or_home: deur
+  or_home: die toestel
   confirm: Moet ek dit regtig doen?
   calendar_list: '{items}'
   calendar_empty: Geen afsprake.
-  calendar_none: Geen kalender.
+  calendar_none: Geen kalender is beskikbaar nie.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Watter titel?
-  calendar_need_when: Wanneer?
-  calendar_readonly: Leesalleen.
-  no_music_player: Geen speler.
+  calendar_need_title: Wat moet ek die afspraak noem?
+  calendar_need_when: Wanneer is die afspraak?
+  calendar_readonly: Hierdie kalender kan nie verander word nie.
+  no_music_player: Geen musiekspeler is beskikbaar nie.
   calendar_deleted: Afspraak verwyder.
   calendar_moved: '{summary} {when}.'
   calendar_which: Watter afspraak?
-  calendar_no_uid: Geen id.
+  calendar_no_uid: Hierdie afspraak het geen ID nie.
   timer_how_long: Hoe lank?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lig
-  lights_on: 'lig aan: {n}'
-  lights_off: 'lig af: {n}'
+  lights_on: '{n} ligte aan'
+  lights_off: '{n} ligte af'
   unit_c: grade
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Herinnering: {task}.'
   presence_yes: beset
   presence_no: leeg
-  list_none_found: '{kind}: geen.'
-  list_none_state: '{kind} {state}: geen.'
+  list_none_found: Geen {kind} is gevind nie.
+  list_none_state: Geen {kind} is {state} nie.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Vensters
@@ -275,8 +278,8 @@ speech:
   state_open: oop
   state_closed: toe
   media_volume_set: '{target}: volume {n} persent.'
-  media_volume_up: '{target}: harder.'
-  media_volume_down: '{target}: sagter.'
+  media_volume_up: '{target} speel harder.'
+  media_volume_down: '{target} speel sagter.'
   media_volume_query: Volume {n} persent.
   media_playing: 'Speel nou: {title}.'
   media_playing_by: 'Speel nou: {title}, {artist}.'
@@ -735,18 +738,28 @@ answers:
   - nee
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'noem dit '
+  - 'dit heet '
   explain:
   - wat het jy gehoor
   - hoekom gestop
-  undo: []
+  undo:
+  - maak dit ongedaan
+  - maak dit weer ongedaan
+  - neem dit terug
   clock:
   - hoe laat
   - watter tyd
-  date: []
+  date:
+  - watter datum is dit
+  - wat is die datum
+  - wat is vandag se datum
+  - watter datum is dit vandag
   weekday:
   - watter dag
   - watter weekdag
+  - watter dag is dit
   today: []
   weather:
   - hoe is die weer

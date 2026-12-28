@@ -222,97 +222,99 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: മനസിലായില്ല.
-  need_on: എന്ത് തെളിക്കണം?
-  need_off: എന്ത് അണയ്ക്കണം?
-  need_which: എന്ത് തെളിക്കണം?
+  unknown: എനിക്ക് മനസ്സിലായില്ല.
+  need_on: എന്ത് ഓണാക്കണം?
+  need_off: എന്ത് ഓഫാക്കണം?
+  need_which: ഏത് ഉപകരണമാണെന്ന് പറയൂ.
   correction: ശരി, അവസാന വാക്യം ഒഴിവാക്കുന്നു.
   clarify: '{names}?'
   clarify_or: ' അല്ലെങ്കിൽ '
-  and_join: ' ഉം '
+  and_join: ' പിന്നെ '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} തെളിഞ്ഞു.'
+  turn_on: '{target} ഓണാണ്.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} അണഞ്ഞു.'
-  toggle: '{target} മാറുന്നു.'
-  cover_open: തുറക്ക് {target}.
-  cover_close: അടയ്ക്ക് {target}.
-  lock: പൂട്ട് {target}.
-  unlock: തുറക്ക് {target}.
+  turn_off: '{target} ഓഫാണ്.'
+  toggle: '{target} നില മാറ്റി.'
+  cover_open: '{target} തുറന്നു.'
+  cover_close: '{target} അടച്ചു.'
+  lock: '{target} ലോക്ക് ചെയ്തു.'
+  unlock: '{target} അൺലോക്ക് ചെയ്തു.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} തെളിഞ്ഞു.'
-  light_step_down: '{target} തെളിഞ്ഞു.'
+  light_step_up: '{target} വെളിച്ചം കൂട്ടി.'
+  light_step_down: '{target} വെളിച്ചം കുറച്ചു.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: നിറം ഇപ്പോൾ {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: ചൂട്
+  heat_noun: ഹീറ്റർ
   cool_noun: എസി
-  get_temp: താപനില {loc}.
-  get_state: ഞാൻ {target} നോക്കുന്നു.
-  media_pause: Playback ninnirikkunnu.
-  media_play: Playback thudarunnu.
-  media_next: Adutha paattu.
-  media_previous: Munpathe paattu.
-  media_mute: Shabdam ananju.
-  media_unmute: Shabdam thelinju.
-  media_volume: Shabdam set aayi.
-  media_search: എന്ത് പ്ലേ ചെയ്യണം?
-  media_transfer: സംഗീതം മാറ്റി.
-  media_favorite: പ്രിയങ്കരങ്ങളിൽ ചേർത്തു.
-  fan_set: ഫാൻ {n} ശതമാനം.
-  vacuum_start: '{target} വൃത്തിയാക്കുന്നു.'
-  vacuum_dock: '{target} അടിത്തറയിലേക്ക് പോകുന്നു.'
-  vacuum_default: വരൽ
+  get_temp: '{loc} താപനില.'
+  get_state: ഞാൻ {target} പരിശോധിക്കുകയാണ്.
+  media_pause: പ്ലേബാക്ക് താൽക്കാലികമായി നിർത്തി.
+  media_play: പ്ലേബാക്ക് തുടരുന്നു.
+  media_next: അടുത്ത പാട്ട് പ്ലേ ചെയ്യുന്നു.
+  media_previous: മുമ്പത്തെ പാട്ട് പ്ലേ ചെയ്യുന്നു.
+  media_mute: ശബ്ദം മ്യൂട്ടാണ്.
+  media_unmute: ശബ്ദം ഓണാണ്.
+  media_volume: ശബ്ദം ക്രമീകരിച്ചു.
+  media_search: പ്ലേബാക്ക് തുടങ്ങി.
+  media_transfer: സംഗീതം മറ്റൊരു പ്ലേയറിലേക്ക് മാറ്റുന്നു.
+  media_favorite: പാട്ട് പ്രിയപ്പെട്ടവയിൽ ചേർത്തു.
+  fan_set: ഫാൻ {n} ശതമാനത്തിലാണ്.
+  vacuum_start: '{target} വൃത്തിയാക്കാൻ തുടങ്ങി.'
+  vacuum_dock: '{target} ചാർജിംഗ് സ്റ്റേഷനിലേക്ക് പോകുന്നു.'
+  vacuum_default: വാക്വം ക്ലീനർ
   timer_start: ടൈമർ ഓടുന്നു.
   timer_cancel: ടൈമർ നിർത്തി.
   timer_pause: ടൈമർ താൽക്കാലികമായി നിർത്തി.
-  list_add: പട്ടികയിലുണ്ട്.
+  list_add: '{item} പട്ടികയിൽ ചേർത്തു.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'അതെ: {name}.'
-  light_suffix: ' വിളക്ക്'
-  area_light: വിളക്ക് {loc}
+  done: 'ചെയ്തു: {name}.'
+  light_suffix: ' ലൈറ്റ്'
+  area_light: '{loc} ലൈറ്റ്'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: വീട്ടിൽ
   or_home: ഉപകരണം
-  confirm: ശരിക്കും?
+  confirm: ഞാൻ ശരിക്കും ഇത് ചെയ്യട്ടെ?
   calendar_list: '{items}'
-  calendar_empty: അപ്പോയിന്റ്മെന്റ് ഇല്ല.
-  calendar_none: കലണ്ടർ ഇല്ല.
+  calendar_empty: വരാനിരിക്കുന്ന ഇവന്റുകളൊന്നുമില്ല.
+  calendar_none: കലണ്ടറൊന്നും ലഭ്യമല്ല.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: എന്ത് പേര്?
-  calendar_need_when: എപ്പോൾ?
-  calendar_readonly: വായിക്കാൻ മാത്രം.
-  no_music_player: പ്ലേയർ ഇല്ല.
-  calendar_deleted: മായ്ച്ചു.
+  calendar_need_title: ഇവന്റിന് എന്ത് പേരിടണം?
+  calendar_need_when: ഇവന്റ് എപ്പോഴാണ്?
+  calendar_readonly: ആ കലണ്ടർ മാറ്റാൻ കഴിയില്ല.
+  no_music_player: മ്യൂസിക് പ്ലേയറൊന്നും ലഭ്യമല്ല.
+  calendar_deleted: ഇവന്റ് ഇല്ലാതാക്കി.
   calendar_moved: '{summary} {when}.'
   calendar_which: ഏത് ഇവന്റ്?
-  calendar_no_uid: തിരിച്ചറിയൽ ഇല്ല.
+  calendar_no_uid: ആ ഇവന്റിന് തിരിച്ചറിയൽ നമ്പർ ഇല്ല.
+  light_noun: ലൈറ്റ്
+  presence_yes: ആരോ ഉണ്ട്
+  presence_no: ആരുമില്ല
+  calendar_at_hour: '{h}:{mm} മണിക്ക്'
+  calendar_at_minute: '{h}:{mm} മണിക്ക്'
   timer_how_long: എത്ര നേരം?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
-  light_noun: വിളക്ക്
-  lights_on: 'വിളക്ക് ഓൺ: {n}'
-  lights_off: 'വിളക്ക് ഓഫ്: {n}'
+  lights_on: 'ലൈറ്റ് ഓൺ: {n}'
+  lights_off: 'ലൈറ്റ് ഓഫ്: {n}'
   unit_c: ഡിഗ്രി
   lux: '{n} ലക്സ്'
   unit_f: ഫാരൻഹീറ്റ്
   reminder: 'ഓർമ്മപ്പെടുത്തൽ: {task}.'
-  presence_yes: ആരെങ്കിലും ഉണ്ട്
-  presence_no: ശൂന്യം
-  list_none_found: '{kind}: ഒന്നുമില്ല.'
-  list_none_state: '{kind} {state}: ഒന്നുമില്ല.'
+  list_none_found: '{kind}: ഒന്നും കണ്ടെത്തിയില്ല.'
+  list_none_state: '{kind}: ഒന്നും {state} അല്ല.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: ജനലുകൾ
   kind_door: വാതിലുകൾ
   kind_motion: ചലന സെൻസറുകൾ
   kind_smoke: പുക സെൻസറുകൾ
-  state_open: തുറന്നിരിക്കുന്നു
-  state_closed: അടച്ചിരിക്കുന്നു
+  state_open: തുറന്ന നിലയിൽ
+  state_closed: അടച്ച നിലയിൽ
   media_volume_set: '{target}: ശബ്ദം {n} ശതമാനം.'
   media_volume_up: '{target}: ശബ്ദം കൂട്ടി.'
   media_volume_down: '{target}: ശബ്ദം കുറച്ചു.'
@@ -401,8 +403,6 @@ speech:
   calendar_today: ഇന്ന്
   calendar_tomorrow: നാളെ
   calendar_all_day: ദിവസം മുഴുവൻ
-  calendar_at_hour: '{h}:{mm}ന്'
-  calendar_at_minute: '{h}:{mm}ന്'
 numbers:
 - - poojyam
   - 0
@@ -634,11 +634,20 @@ household:
   explain:
   - എന്ത് കേട്ടു
   - എന്തിന് നിർത്തി
-  undo: []
+  undo:
+  - അത് പഴയപടിയാക്കൂ
+  - അത് പഴയപടിയാക്ക്
+  - അത് തിരിച്ചെടുക്കൂ
+  - അൺഡു ചെയ്യൂ
   clock:
   - എന്ത് സമയം
   - ഇപ്പോൾ എത്ര മണി
-  date: []
+  date:
+  - ഇന്ന് എത്രയാണ് തീയതി
+  - ഇന്ന് എന്താണ് തീയതി
+  - ഇന്നത്തെ തീയതി എന്താണ്
+  - ഇന്ന് തീയതി എത്ര
+  - തീയതി എന്താണ്
   weekday:
   - ഏത് ദിവസം
   - ഇന്ന് ഏത് ദിവസം

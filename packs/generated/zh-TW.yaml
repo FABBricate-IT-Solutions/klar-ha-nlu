@@ -64,6 +64,8 @@ verbs:
   - ListComplete
 - - 定時
   - Timer
+- - 定時器
+  - Timer
 - - 怎麼
   - Query
 - - 打開
@@ -98,6 +100,8 @@ verbs:
   - Color
 - - 藍
   - Color
+- - 計時器
+  - Timer
 - - 設置
   - Set
 - - 調暗
@@ -206,6 +210,8 @@ nouns:
   timer_nouns:
   - 定時
   - dingshi
+  - 計時器
+  - 定時器
   list_nouns:
   - 清單
   - qingdan
@@ -241,55 +247,55 @@ nouns:
   - dianshi
   - pc
 speech:
-  unknown: 我沒聽清楚。比方說，告訴我要開哪盞燈。
-  need_on: 打開什麼？
-  need_off: 關閉什麼？
-  need_which: 打開什麼？
+  unknown: 抱歉，我沒聽清楚。
+  need_on: 要打開什麼？
+  need_off: 要關掉什麼？
+  need_which: 請告訴我是哪個裝置。
   correction: 好的，上一句我就不算了。
   clarify: '{names}?'
-  clarify_or: 或
+  clarify_or: 還是
   and_join: 和
   group_on: '{names}.'
   group_off: '{names}.'
   turn_on: '{target}開了。'
   turn_on_scene: '{target}.'
   turn_off: '{target}關了。'
-  toggle: '{target}切換了。'
-  cover_open: 開啟 {target}.
-  cover_close: 合上 {target}.
-  lock: 鎖 {target}.
-  unlock: 開啟 {target}.
+  toggle: '{target}已切換。'
+  cover_open: '{target}已打開。'
+  cover_close: '{target}已關上。'
+  lock: '{target}已上鎖。'
+  unlock: '{target}已解鎖。'
   light_set: '{target} {n}%'
-  light_step_up: '{target}開了。'
-  light_step_down: '{target}開了。'
+  light_step_up: '{target}調亮了。'
+  light_step_down: '{target}調暗了。'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}已調成{color}色。'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: 暖氣
-  cool_noun: 空調
-  get_temp: 溫度{loc}。
-  get_state: 我在看{target}。
+  cool_noun: 冷氣
+  get_temp: '{loc}的溫度。'
+  get_state: 我來看一下{target}。
   media_pause: 暫停了。
   media_play: 繼續播放。
-  media_next: 下一首。
-  media_previous: 上一首。
+  media_next: 正在播放下一首。
+  media_previous: 正在播放上一首。
   media_mute: 靜音了。
-  media_unmute: 取消靜音。
+  media_unmute: 已取消靜音。
   media_volume: 音量設好了。
-  media_search: 要播放什麼？
+  media_search: 開始播放了。
   media_transfer: 音樂已轉移。
   media_favorite: 已加入收藏。
-  fan_set: 風扇{n}%。
-  vacuum_start: '{target}開始清掃。'
-  vacuum_dock: '{target}正在回充。'
+  fan_set: 風扇已調到{n}%。
+  vacuum_start: '{target}開始清掃了。'
+  vacuum_dock: '{target}正在返回充電座。'
   vacuum_default: 掃地機
   timer_start: 計時器已開始。
   timer_cancel: 計時器已取消。
   timer_pause: 計時器已暫停。
-  list_add: 已加入清單。
+  list_add: '{item}已加入清單。'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: '好: {name}.'
+  done: 已完成：{name}。
   light_suffix: 燈
   area_light: '{loc}的燈'
   loc_in: '{room}'
@@ -298,38 +304,39 @@ speech:
   or_home: 裝置
   confirm: 真的要執行嗎？
   calendar_list: '{items}'
-  calendar_empty: 沒有行程。
-  calendar_none: 沒有日曆。
+  calendar_empty: 接下來沒有行程。
+  calendar_none: 沒有可用的日曆。
   calendar_created: '{summary} {when}。'
-  calendar_need_title: 叫什麼名字？
-  calendar_need_when: 什麼時候？
-  calendar_readonly: 日曆唯讀。
-  no_music_player: 沒有播放器。
-  calendar_deleted: 已刪除。
+  calendar_need_title: 這個行程要叫什麼名字？
+  calendar_need_when: 這個行程是什麼時候？
+  calendar_readonly: 這個日曆不能修改。
+  no_music_player: 沒有可用的音樂播放器。
+  calendar_deleted: 行程已刪除。
   calendar_moved: '{summary} {when}。'
   calendar_which: 哪個行程？
-  calendar_no_uid: 沒有識別碼。
+  calendar_no_uid: 這個行程沒有識別碼。
+  entity_state: '{target}的狀態是{state}。'
+  lights_on: '{n}盞燈開著'
+  lights_off: '{n}盞燈關著'
+  list_none_found: 沒有找到{kind}感測器。
+  list_none_state: 沒有{state}的{kind}。
+  list_state: '{state}的{kind}：{names}。'
+  kind_motion: 動作
+  kind_smoke: 煙霧
+  queue_empty: 播放佇列是空的。
   timer_how_long: 多長時間？
-  entity_state: '{target}是{state}。'
   climate_at: '{target}設為{n}{unit}。'
   temp_reading: '{target} {n}{unit}。'
   light_noun: 燈
-  lights_on: '{n}盞燈開着'
-  lights_off: '{n}盞燈關着'
   unit_c: 度
   lux: '{n}勒克斯'
   unit_f: 華氏度
   reminder: 提醒：{task}。
   presence_yes: 有人
   presence_no: 沒人
-  list_none_found: 沒有找到{kind}傳感器。
-  list_none_state: 沒有{kind}處于{state}。
-  list_state: 這些{kind}是{state}：{names}。
   list_all: '{kind}: {names}.'
   kind_window: 窗戶
   kind_door: 門
-  kind_motion: 移動傳感器
-  kind_smoke: 煙霧報警器
   state_open: 打開
   state_closed: 關閉
   media_volume_set: '{target}音量設為{n}%。'
@@ -338,7 +345,6 @@ speech:
   media_volume_query: 音量是{n}%。
   media_playing: 正在播放{title}。
   media_playing_by: 正在播放{artist}的{title}。
-  queue_empty: 隊列為空。
   empty_place: 沒有裝置。
   states:
   - - 'on'
@@ -649,15 +655,26 @@ answers:
   - 否
   cancel: []
 household:
-  teach: []
+  teach:
+  - '把這個叫做 '
+  - '把它叫做 '
+  - '把這個取名為 '
   explain:
   - 你聽到了什麼
   - 為什麼停下
-  undo: []
+  undo:
+  - 復原剛才的操作
+  - 復原上一步
+  - 還原剛才的操作
   clock:
   - 幾點了
   - 現在幾點
-  date: []
+  date:
+  - 今天幾號
+  - 今天是幾號
+  - 今天幾月幾號
+  - 今天的日期
+  - 今天日期是多少
   weekday:
   - 星期幾
   - 今天星期幾

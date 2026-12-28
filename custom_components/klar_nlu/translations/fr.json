@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "L’URL doit être en http(s), sans identifiants.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar n’a pas répondu à cette URL. Vérifiez l’App ou l’URL."
     },
     "abort": {
       "already_configured": "Klar NLU est déjà configuré",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Connexion à Klar mise à jour"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Canal de publication"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App ou moteur intégré. Vous pouvez changer à tout moment. Le moteur intégré apparaît dans la barre latérale sous le nom Klar engine et ne figure pas dans Apps.",
           "token": "Le même jeton que dans l’app Klar.",
           "assist_filter": "Activé : seulement ce qu’Assist peut voir. Désactivé : aussi les entités masquées.",
           "channel": "À tout moment. Staging pointe vers Klar NLU (Staging), Stable vers l’app ou le moteur intégré."
@@ -54,7 +54,7 @@
     },
     "release_channel": {
       "options": {
-        "stable": "Stable (production)",
+        "stable": "Version stable (production)",
         "staging": "Staging (candidat)"
       }
     },
@@ -130,12 +130,12 @@
       "description": "Le processus Klar intégré ne tourne pas. Rechargez Klar NLU dans Paramètres → Appareils et services."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Les versions de Klar ne correspondent pas",
+      "description": "L’intégration {integration} communique avec le moteur {engine}. Mettez les deux à jour vers la même CalVer ; Assist répond toujours, mais certaines fonctions peuvent diverger."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Synchronisation de la maison rejetée par Klar",
+      "description": "Home Assistant n’a pas pu envoyer le graphe du foyer (HTTP {status}). Vérifiez le jeton d’écriture de Klar et les journaux du moteur."
     }
   }
 }

@@ -168,10 +168,10 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: سمجھ نہیں آیا۔ مثلا بتاؤ کون سی روشنی چالو کروں۔
+  unknown: سمجھ نہیں آئی۔ مثلاً بتاؤ کہ کون سی بتی چالو کروں۔
   need_on: کیا چالو کروں؟
   need_off: کیا بند کروں؟
-  need_which: کیا چالو کروں؟
+  need_which: بتاؤ کہ تمہاری مراد کس آلے سے ہے۔
   correction: ٹھیک ہے، آخری جملہ چھوڑ دیتا ہوں۔
   clarify: '{names}?'
   clarify_or: ' یا '
@@ -181,76 +181,77 @@ speech:
   turn_on: '{target} چالو ہے۔'
   turn_on_scene: '{target}.'
   turn_off: '{target} بند ہے۔'
-  toggle: '{target} بدل رہا ہے۔'
-  cover_open: کھولو {target}.
-  cover_close: بندکرو {target}.
-  lock: تالا {target}.
-  unlock: کھولو {target}.
+  toggle: '{target}: حالت بدل دی گئی ہے۔'
+  cover_open: '{target} کو کھول دیا گیا ہے۔'
+  cover_close: '{target} کو بند کر دیا گیا ہے۔'
+  lock: '{target} کو لاک کر دیا گیا ہے۔'
+  unlock: '{target} کو ان لاک کر دیا گیا ہے۔'
   light_set: '{target} {n}%'
-  light_step_up: '{target} چالو ہے۔'
-  light_step_down: '{target} چالو ہے۔'
+  light_step_up: '{target}: روشنی بڑھا دی گئی ہے۔'
+  light_step_down: '{target}: روشنی کم کر دی گئی ہے۔'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}۔'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: حرارت
-  cool_noun: ایسی
+  heat_noun: ہیٹنگ
+  cool_noun: اے سی
   get_temp: درجہ حرارت {loc}۔
-  get_state: میں {target} دیکھ رہا ہوں۔
-  media_pause: پلے رک گیا۔
-  media_play: پلے جاری ہے۔
-  media_next: اگلا گانا۔
-  media_previous: پچھلا گانا۔
+  get_state: میں {target} چیک کر رہا ہوں۔
+  media_pause: پلے بیک رک گیا ہے۔
+  media_play: پلے بیک دوبارہ شروع ہو گیا ہے۔
+  media_next: اگلا گانا چل رہا ہے۔
+  media_previous: پچھلا گانا چل رہا ہے۔
   media_mute: آواز بند ہے۔
-  media_unmute: آواز کھلی ہے۔
+  media_unmute: آواز بحال ہو گئی ہے۔
   media_volume: آواز سیٹ ہو گئی۔
-  media_search: کیا چلاؤں؟
+  media_search: پلے بیک شروع ہو گیا ہے۔
   media_transfer: موسیقی منتقل ہو گئی۔
-  media_favorite: پسندیدہ میں شامل۔
-  fan_set: پنکھا {n} فیصد پر۔
-  vacuum_start: '{target} صاف کر رہا ہے۔'
-  vacuum_dock: '{target} بیس پر جا رہا ہے۔'
-  vacuum_default: خلاء صاف کن
+  media_favorite: گانا پسندیدہ میں شامل ہو گیا ہے۔
+  fan_set: پنکھا {n} فیصد پر ہے۔
+  vacuum_start: '{target}: صفائی شروع ہو گئی ہے۔'
+  vacuum_dock: '{target}: چارجنگ اسٹیشن پر واپسی۔'
+  vacuum_default: ویکیوم کلینر
   timer_start: ٹائمر چل پڑا۔
   timer_cancel: ٹائمر بند ہو گیا۔
-  timer_pause: ٹائمر رک گیا۔
-  list_add: فہرست میں شامل۔
+  timer_pause: ٹائمر عارضی طور پر رک گیا ہے۔
+  list_add: '{item} کو فہرست میں شامل کر دیا گیا ہے۔'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ہاں: {name}.'
+  done: 'ہو گیا: {name}۔'
   light_suffix: ' بتی'
   area_light: بتی {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: گھر میں
   or_home: آلہ
-  confirm: کیا واقعی کروں؟
+  confirm: کیا واقعی ایسا کروں؟
   calendar_list: '{items}'
-  calendar_empty: کوئی تقریب نہیں۔
-  calendar_none: کیلنڈر نہیں۔
+  calendar_empty: کوئی آنے والا ایونٹ نہیں ہے۔
+  calendar_none: کوئی کیلنڈر دستیاب نہیں ہے۔
   calendar_created: '{summary} {when}.'
-  calendar_need_title: کیا نام؟
-  calendar_need_when: کب؟
-  calendar_readonly: صرف پڑھنے کے لیے۔
-  no_music_player: کوئی پلیئر نہیں۔
-  calendar_deleted: حذف ہو گیا۔
+  calendar_need_title: ایونٹ کا نام کیا رکھوں؟
+  calendar_need_when: ایونٹ کب ہے؟
+  calendar_readonly: اس کیلنڈر میں تبدیلی نہیں ہو سکتی۔
+  no_music_player: کوئی میوزک پلیئر دستیاب نہیں ہے۔
+  calendar_deleted: ایونٹ حذف ہو گیا ہے۔
   calendar_moved: '{summary} {when}.'
-  calendar_which: کون سی تقریب؟
-  calendar_no_uid: کوئی شناخت نہیں۔
-  timer_how_long: کتنا دیر؟
+  calendar_which: کون سا ایونٹ؟
+  calendar_no_uid: اس ایونٹ کی کوئی شناخت نہیں ہے۔
+  timer_how_long: کتنی دیر کے لیے؟
+  light_noun: بتی
+  presence_yes: کوئی موجود ہے
+  presence_no: کوئی نہیں ہے
+  calendar_all_day: پورا دن
   entity_state: '{target}: {state}۔'
   climate_at: '{target}: {n} {unit}۔'
   temp_reading: '{target}: {n} {unit}۔'
-  light_noun: روشنی
-  lights_on: 'روشنی آن: {n}'
-  lights_off: 'روشنی آف: {n}'
+  lights_on: 'چالو بتیاں: {n}'
+  lights_off: 'بند بتیاں: {n}'
   unit_c: ڈگری
   lux: '{n} لکس'
   unit_f: فارن ہائیٹ
   reminder: 'یاد دہانی: {task}۔'
-  presence_yes: موجود
-  presence_no: خالی
-  list_none_found: '{kind}: کوئی نہیں۔'
-  list_none_state: '{kind} {state}: کوئی نہیں۔'
+  list_none_found: '{kind}: کوئی نہیں ملا۔'
+  list_none_state: '{state} {kind}: کوئی نہیں۔'
   list_state: '{kind} {state}: {names}۔'
   list_all: '{kind}: {names}۔'
   kind_window: کھڑکیاں
@@ -259,14 +260,14 @@ speech:
   kind_smoke: دھوئیں کے سینسر
   state_open: کھلی
   state_closed: بند
-  media_volume_set: '{target}: آواز {n} فیصد۔'
+  media_volume_set: '{target}: آواز {n} فیصد پر ہے۔'
   media_volume_up: '{target}: آواز بڑھا دی۔'
   media_volume_down: '{target}: آواز کم کر دی۔'
-  media_volume_query: آواز {n} فیصد۔
+  media_volume_query: آواز {n} فیصد پر ہے۔
   media_playing: 'چل رہا ہے: {title}۔'
-  media_playing_by: 'چل رہا ہے: {title}, {artist}۔'
+  media_playing_by: 'چل رہا ہے: {title}، {artist}۔'
   queue_empty: قطار خالی ہے۔
-  empty_place: کوئی آلہ نہیں.
+  empty_place: کوئی آلہ نہیں ہے۔
   states:
   - - 'on'
     - آن
@@ -346,7 +347,6 @@ speech:
     - تیز ہوا
   calendar_today: آج
   calendar_tomorrow: کل
-  calendar_all_day: پورے دن
   calendar_at_hour: '{h}:{mm} بجے'
   calendar_at_minute: '{h}:{mm} بجے'
 numbers:
@@ -580,11 +580,20 @@ household:
   explain:
   - کیا سنا
   - کیوں رکے
-  undo: []
+  undo:
+  - پہلے جیسا کر دو
+  - اسے پہلے جیسا کر دو
+  - اسے ان ڈو کرو
+  - ان ڈو کر دو
   clock:
   - کتنے بجے
   - وقت کیا ہے
-  date: []
+  date:
+  - آج کیا تاریخ ہے
+  - آج کون سی تاریخ ہے
+  - تاریخ کیا ہے
+  - آج کی تاریخ کیا ہے
+  - آج کی تاریخ بتاؤ
   weekday:
   - کون سا دن
   - آج کون سا دن

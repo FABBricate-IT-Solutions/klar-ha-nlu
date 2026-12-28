@@ -51,7 +51,6 @@ cases:
   - text: "Stilltu tímamæli á fimm mínútur"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Bættu mjólk á innkaupalistann"
     expect: "ListAdd:item=mjólk"
     kind: execute

@@ -115,8 +115,8 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - mis ac magamistubamaster
-  - mis magamistubamaster ac
+  - mis küte magamistubamaster
+  - mis magamistubamaster küte
 - name: query_media_player.family_tv
   conditions:
   - type: query

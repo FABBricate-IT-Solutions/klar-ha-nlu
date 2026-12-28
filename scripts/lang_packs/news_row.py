@@ -7,6 +7,8 @@ src/parse/normalize.rs tokenizes speech, so "l'actualité" is stored as
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from lang_packs.fold import fold_latin
 
 _MARKS = (
@@ -134,8 +136,8 @@ def row(
     after: str = "",
     topics: str = "",
     glue: str = "",
-    say: tuple[str, ...] = (),
-    want: tuple[str, str] = ("", ""),
+    say: Sequence[str] = (),
+    want: Sequence[str] = ("", ""),
 ) -> dict:
     """`say`: ask, more about one story, a what-question, "all the news about that", a section, a named topic."""
     if len(say) != 6:

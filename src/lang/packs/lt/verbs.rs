@@ -11,6 +11,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("ijunk", VerbKind::On),
     ("isjunk", VerbKind::Off),
     ("kas", VerbKind::Query),
+    ("laikmacio", VerbKind::Timer),
+    ("laikmati", VerbKind::Timer),
     ("laikmatis", VerbKind::Timer),
     ("namo", VerbKind::Dock),
     ("next", VerbKind::Next),

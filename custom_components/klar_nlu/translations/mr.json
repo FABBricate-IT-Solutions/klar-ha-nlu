@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) असावा, वापरकर्ता नावाशिवाय.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "त्या URL वर Klar ने उत्तर दिले नाही. ॲप किंवा URL तपासा."
     },
     "abort": {
       "already_configured": "Klar NLU आधीच सेट आहे",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar कनेक्शन अपडेट झाले"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "रिलीझ चॅनेल"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "ॲप किंवा अंगभूत इंजिन. कधीही बदला. अंगभूत इंजिन साइडबारमध्ये Klar engine नावाने दिसते आणि ॲप्सच्या यादीत नसते.",
           "token": "Klar अॅपसारखेच टोकन.",
           "assist_filter": "चालू: फक्त Assist जे पाहतो. बंद: लपवलेले घटकही.",
           "channel": "कधीही. Staging Klar NLU (Staging) कडे दर्शवते."
@@ -130,12 +130,12 @@
       "description": "बंडल Klar प्रक्रिया चालत नाही. सेटिंग्ज → उपकरणे आणि सेवा येथे Klar NLU पुन्हा लोड करा."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar च्या आवृत्त्या जुळत नाहीत",
+      "description": "इंटिग्रेशन {integration} इंजिन {engine} शी जोडलेले आहे. दोन्ही एकाच CalVer वर अपडेट करा; Assist उत्तर देत राहील, पण वैशिष्ट्यांमध्ये फरक पडू शकतो."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar ने घराचे सिंक नाकारले",
+      "description": "Home Assistant ला घराचा आलेख पाठवता आला नाही (HTTP {status}). Klar चे लेखन टोकन आणि इंजिनचे लॉग तपासा."
     }
   }
 }

@@ -31,6 +31,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("settya", VerbKind::Set),
     ("sughva", VerbKind::VacuumNoun),
     ("termyn", VerbKind::Timer),
+    ("termynell", VerbKind::Timer),
     ("tewldir", VerbKind::Dim),
     ("tre", VerbKind::Dock),
     ("white", VerbKind::Color),

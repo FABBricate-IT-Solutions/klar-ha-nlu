@@ -166,11 +166,11 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Saya tidak mengerti. Sebutkan misalnya lampu mana yang dinyalakan.
-  need_on: Nyalakan apa?
-  need_off: Matikan apa?
-  need_which: Nyalakan apa?
-  correction: Baik, saya melewatkan kalimat terakhir.
+  unknown: Maaf, saya tidak mengerti.
+  need_on: Apa yang harus saya nyalakan?
+  need_off: Apa yang harus saya matikan?
+  need_which: Sebutkan perangkat mana yang Anda maksud.
+  correction: Baik, kalimat terakhir saya abaikan.
   clarify: '{names}?'
   clarify_or: ' atau '
   and_join: ' dan '
@@ -179,68 +179,68 @@ speech:
   turn_on: '{target} menyala.'
   turn_on_scene: '{target}.'
   turn_off: '{target} mati.'
-  toggle: '{target} berganti.'
-  cover_open: buka {target}.
-  cover_close: tutup {target}.
-  lock: kunci {target}.
-  unlock: buka {target}.
+  toggle: Status {target} sudah diubah.
+  cover_open: '{target} sudah dibuka.'
+  cover_close: '{target} sudah ditutup.'
+  lock: '{target} sudah dikunci.'
+  unlock: Kunci {target} sudah dibuka.
   light_set: '{target} {n}%'
-  light_step_up: '{target} menyala.'
-  light_step_down: '{target} menyala.'
+  light_step_up: '{target} lebih terang.'
+  light_step_down: '{target} lebih redup.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} berwarna {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: pemanas
   cool_noun: AC
   get_temp: Suhu {loc}.
-  get_state: Saya cek {target}.
-  media_pause: Putar dijeda.
-  media_play: Putar lanjut.
-  media_next: Lagu berikutnya.
-  media_previous: Lagu sebelumnya.
+  get_state: Saya sedang memeriksa {target}.
+  media_pause: '{target} dijeda.'
+  media_play: '{target} melanjutkan pemutaran.'
+  media_next: Lagu berikutnya sedang diputar.
+  media_previous: Lagu sebelumnya sedang diputar.
   media_mute: Suara dimatikan.
   media_unmute: Suara dinyalakan.
   media_volume: Volume sudah diatur.
-  media_search: Apa yang saya putar?
+  media_search: Pemutaran dimulai.
   media_transfer: Musik dipindahkan.
-  media_favorite: Ditambah ke favorit.
-  fan_set: Kipas {n} persen.
-  vacuum_start: '{target} sedang menyedot.'
-  vacuum_dock: '{target} kembali ke pangkalan.'
+  media_favorite: Lagu ditambahkan ke favorit.
+  fan_set: Kipas disetel ke {n} persen.
+  vacuum_start: '{target} mulai membersihkan.'
+  vacuum_dock: '{target} kembali ke stasiun pengisi daya.'
   vacuum_default: Penyedot debu
   timer_start: Timer berjalan.
   timer_cancel: Timer dibatalkan.
   timer_pause: Timer dijeda.
-  list_add: Ada di daftar.
+  list_add: '{item} sudah ditambahkan ke daftar.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ya: {name}.'
+  done: 'Selesai: {name}.'
   light_suffix: ' lampu'
   area_light: lampu {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: di rumah
-  or_home: pintu
-  confirm: Benar?
+  or_home: perangkat
+  confirm: Yakin ingin saya lakukan?
   calendar_list: '{items}'
-  calendar_empty: Saya tidak mengerti.
-  calendar_none: Saya tidak mengerti.
+  calendar_empty: Tidak ada acara mendatang.
+  calendar_none: Tidak ada kalender yang tersedia.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Saya tidak mengerti.
-  calendar_need_when: Saya tidak mengerti.
-  calendar_readonly: Saya tidak mengerti.
-  no_music_player: Saya tidak mengerti.
-  calendar_deleted: Dihapus.
+  calendar_need_title: Apa nama acaranya?
+  calendar_need_when: Kapan acaranya?
+  calendar_readonly: Kalender itu tidak bisa diubah.
+  no_music_player: Tidak ada pemutar musik yang tersedia.
+  calendar_deleted: Acara sudah dihapus.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Acara mana?
-  calendar_no_uid: Tidak ada id.
+  calendar_which: Acara yang mana?
+  calendar_no_uid: Acara itu tidak memiliki pengenal.
   timer_how_long: Berapa lama?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lampu
-  lights_on: 'lampu nyala: {n}'
-  lights_off: 'lampu mati: {n}'
+  lights_on: '{n} lampu menyala'
+  lights_off: '{n} lampu mati'
   unit_c: derajat
   lux: '{n} lux'
   unit_f: Fahrenheit
@@ -257,12 +257,12 @@ speech:
   kind_smoke: Detektor asap
   state_open: terbuka
   state_closed: tertutup
-  media_volume_set: '{target}: volume {n} persen.'
-  media_volume_up: '{target}: lebih keras.'
-  media_volume_down: '{target}: lebih pelan.'
+  media_volume_set: Volume {target} disetel ke {n} persen.
+  media_volume_up: Volume {target} dinaikkan.
+  media_volume_down: Volume {target} diturunkan.
   media_volume_query: Volume {n} persen.
   media_playing: 'Memutar: {title}.'
-  media_playing_by: 'Memutar: {title}, {artist}.'
+  media_playing_by: 'Memutar: {title} oleh {artist}.'
   queue_empty: Antrean kosong.
   empty_place: Tidak ada perangkat.
   states:
@@ -573,15 +573,28 @@ answers:
   - tidak
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'sebut ini '
+  - 'namai ini '
+  - 'namakan ini '
+  - 'panggil ini '
   explain:
   - apa yang kau dengar
   - kenapa berhenti
-  undo: []
+  undo:
+  - urungkan itu
+  - batalkan yang tadi
+  - batalkan yang barusan
+  - kembalikan seperti semula
   clock:
   - jam berapa
   - pukul berapa
-  date: []
+  date:
+  - tanggal berapa
+  - tanggal berapa sekarang
+  - tanggal berapa hari ini
+  - hari ini tanggal berapa
+  - sekarang tanggal berapa
   weekday:
   - hari apa
   - hari apa sekarang

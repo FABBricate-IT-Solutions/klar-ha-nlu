@@ -67,6 +67,8 @@ verbs:
   - ListComplete
 - - ժամաչափ
   - Timer
+- - ժամաչափը
+  - Timer
 - - ինչ
   - Query
 - - կանաչ
@@ -182,6 +184,7 @@ nouns:
   timer_nouns:
   - ժամաչափ
   - zhamachap
+  - ժամաչափը
   list_nouns:
   - ցուցակ
   - tsutsak
@@ -217,10 +220,10 @@ nouns:
   - pc
 speech:
   unknown: Չհասկացա։
-  need_on: Ինչ միացնեմ?
-  need_off: Ինչ անջատեմ?
-  need_which: Ինչ միացնեմ?
-  correction: Լավ, վերջին նախադասությունը թողնում եմ։
+  need_on: Ի՞նչ միացնեմ։
+  need_off: Ի՞նչ անջատեմ։
+  need_which: Ասա, թե որ սարքը նկատի ունես։
+  correction: Լավ, վերջին նախադասությունը բաց եմ թողնում։
   clarify: '{names}?'
   clarify_or: ' կամ '
   and_join: ' և '
@@ -229,76 +232,78 @@ speech:
   turn_on: '{target} միացված է։'
   turn_on_scene: '{target}.'
   turn_off: '{target} անջատված է։'
-  toggle: '{target} փոխվում է։'
-  cover_open: բացիր {target}.
-  cover_close: փակիր {target}.
-  lock: կողպեք {target}.
-  unlock: բացիր {target}.
+  toggle: '{target}: վիճակը փոխվեց։'
+  cover_open: '{target} բացված է։'
+  cover_close: '{target} փակված է։'
+  lock: '{target} կողպված է։'
+  unlock: '{target} ապակողպված է։'
   light_set: '{target} {n}%'
-  light_step_up: '{target} միացված է։'
-  light_step_down: '{target} միացված է։'
+  light_step_up: '{target} ավելի պայծառ է։'
+  light_step_down: '{target} ավելի աղոտ է։'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}։'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: ջեռուցում
-  cool_noun: սառեցում
+  heat_noun: Ջեռուցում
+  cool_noun: Օդորակիչ
   get_temp: Ջերմաստիճանը {loc}։
-  get_state: Նայում եմ {target}։
-  media_pause: Nvagarkume dadrvats e.
-  media_play: Nvagarkume sharunakvum e.
-  media_next: Hajord yerg.
-  media_previous: Nakhorde yerg.
-  media_mute: Dzayne anjatvats e.
-  media_unmute: Dzayne miatsvats e.
-  media_volume: Tsayne sahmanvats e.
-  media_search: Ի՞նչ նվագեմ։
+  get_state: Ստուգում եմ {target}։
+  media_pause: Նվագարկումը դադարեցված է։
+  media_play: Նվագարկումը շարունակվում է։
+  media_next: Հնչում է հաջորդ երգը։
+  media_previous: Հնչում է նախորդ երգը։
+  media_mute: Ձայնն անջատված է։
+  media_unmute: Ձայնը միացված է։
+  media_volume: Ձայնի ուժգնությունը սահմանված է։
+  media_search: Նվագարկումը սկսվեց։
   media_transfer: Երաժշտությունը տեղափոխվեց։
-  media_favorite: Ավելացվեց նախընտրելիներին։
-  fan_set: Օդափոխիչը {n} տոկոս։
-  vacuum_start: '{target} փոշեկուլ է անում։'
+  media_favorite: Երգն ավելացվեց սիրելիների ցանկին։
+  fan_set: Օդափոխիչը {n} տոկոսի վրա է։
+  vacuum_start: '{target} սկսեց մաքրել։'
   vacuum_dock: '{target} վերադառնում է կայան։'
   vacuum_default: Փոշեկուլը
-  timer_start: Ժամաչափը աշխատում է։
+  timer_start: Ժամաչափն աշխատում է։
   timer_cancel: Ժամաչափը չեղարկվեց։
-  timer_pause: Ժամաչափը դադարեց։
-  list_add: Ցուցակում է։
+  timer_pause: Ժամաչափը դադարեցված է։
+  list_add: '{item} ավելացվեց ցուցակին։'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'այո: {name}.'
+  done: 'Կատարված է: {name}։'
   light_suffix: ' լույս'
-  area_light: լույս {loc}
+  area_light: լույսը {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: տանը
   or_home: սարքը
-  confirm: Իսկապե՞ս։
+  confirm: Իսկապե՞ս անեմ դա։
   calendar_list: '{items}'
-  calendar_empty: Հանդիպում չկա։
-  calendar_none: Օրացույց չկա։
+  calendar_empty: Առաջիկա իրադարձություններ չկան։
+  calendar_none: Հասանելի օրացույց չկա։
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Ի՞նչ անուն։
-  calendar_need_when: Ե՞րբ։
-  calendar_readonly: Միայն կարդալու։
-  no_music_player: Նվագարկիչ չկա։
-  calendar_deleted: Ջնջվեց։
+  calendar_need_title: Ի՞նչ անվանեմ իրադարձությունը։
+  calendar_need_when: Ե՞րբ է իրադարձությունը։
+  calendar_readonly: Այս օրացույցը հնարավոր չէ փոխել։
+  no_music_player: Հասանելի երաժշտական նվագարկիչ չկա։
+  calendar_deleted: Իրադարձությունը ջնջվեց։
   calendar_moved: '{summary} {when}.'
-  calendar_which: Ո՞ր հանդիպումը։
-  calendar_no_uid: Նոյնացուցիչ չկա։
-  timer_how_long: Որքա՞ն?
+  calendar_which: Ո՞ր իրադարձությունը։
+  calendar_no_uid: Այս իրադարձությունը նույնացուցիչ չունի։
+  timer_how_long: Որքա՞ն ժամանակով։
+  presence_yes: մարդ կա
+  presence_no: մարդ չկա
+  calendar_at_hour: ժամը {h}:{mm}
+  calendar_at_minute: ժամը {h}:{mm}
   entity_state: '{target}: {state}։'
   climate_at: '{target}: {n} {unit}։'
   temp_reading: '{target}: {n} {unit}։'
   light_noun: լույս
-  lights_on: 'լույս միացված: {n}'
-  lights_off: 'լույս անջատված: {n}'
+  lights_on: 'միացված լույսեր: {n}'
+  lights_off: 'անջատված լույսեր: {n}'
   unit_c: աստիճան
   lux: '{n} լյուքս'
   unit_f: Ֆարենհայթ
   reminder: 'Հիշեցում: {task}։'
-  presence_yes: զբաղված
-  presence_no: դատարկ
-  list_none_found: '{kind}: չկա։'
-  list_none_state: '{kind} {state}: չկա։'
+  list_none_found: '{kind}: չեն գտնվել։'
+  list_none_state: '{state} {kind}: չկան։'
   list_state: '{kind} {state}: {names}։'
   list_all: '{kind}: {names}։'
   kind_window: Պատուհաններ
@@ -307,14 +312,14 @@ speech:
   kind_smoke: Ծխի սենսորներ
   state_open: բաց
   state_closed: փակ
-  media_volume_set: '{target}: ձայնը {n} տոկոս։'
-  media_volume_up: '{target}: ավելի բարձր։'
-  media_volume_down: '{target}: ավելի ցածր։'
-  media_volume_query: Ձայնը {n} տոկոս։
+  media_volume_set: '{target}: ձայնը {n} տոկոս է։'
+  media_volume_up: '{target}: ձայնը բարձրացվեց։'
+  media_volume_down: '{target}: ձայնն իջեցվեց։'
+  media_volume_query: Ձայնը {n} տոկոս է։
   media_playing: 'Հնչում է: {title}։'
   media_playing_by: 'Հնչում է: {title}, {artist}։'
   queue_empty: Հերթը դատարկ է։
-  empty_place: Սարքեր չկան.
+  empty_place: Սարքեր չկան։
   states:
   - - 'on'
     - միացված
@@ -395,8 +400,6 @@ speech:
   calendar_today: այսօր
   calendar_tomorrow: վաղը
   calendar_all_day: ամբողջ օրը
-  calendar_at_hour: '{h}:{mm}-ին'
-  calendar_at_minute: '{h}:{mm}-ին'
 numbers:
 - - zro
   - 0
@@ -624,15 +627,28 @@ answers:
   - ոչ
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'սա անվանիր '
+  - 'անվանիր սա '
+  - 'դա անվանիր '
+  - 'սա կոչիր '
   explain:
   - ինչ լսեցիր
   - ինչու կանգ առար
-  undo: []
+  undo:
+  - հետարկիր դա
+  - հետարկիր
+  - հետ վերցրու դա
+  - վերադարձրու նախկին վիճակին
   clock:
   - ժամը քանիսն է
   - ինչ ժամ է
-  date: []
+  date:
+  - ամսի քանիսն է
+  - այսօր ամսի քանիսն է
+  - ինչ ամսաթիվ է
+  - այսօր ինչ ամսաթիվ է
+  - որն է այսօրվա ամսաթիվը
   weekday:
   - ինչ օր է
   - այսօր ինչ օր է

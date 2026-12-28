@@ -77,6 +77,8 @@ verbs:
   - Add
 - - timer
   - Timer
+- - timeren
+  - Timer
 - - varmhvid
   - Color
 - - ventilator
@@ -145,6 +147,7 @@ nouns:
   - doer
   timer_nouns:
   - timer
+  - timeren
   list_nouns:
   - liste
   calendar_nouns:
@@ -174,89 +177,89 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Det forstod jeg ikke. Sig for eksempel hvilket lys der skal taendes.
-  need_on: Hvad skal taendes?
-  need_off: Hvad skal slukkes?
-  need_which: Hvad skal taendes?
-  correction: Okay, den sidste saetning lader jeg falde.
+  unknown: Det forstod jeg ikke. Sig for eksempel, hvilket lys der skal tændes.
+  need_on: Hvad skal jeg tænde?
+  need_off: Hvad skal jeg slukke?
+  need_which: Hvilken enhed mener du?
+  correction: Okay, jeg ser bort fra den sidste sætning.
   clarify: '{names}?'
   clarify_or: ' eller '
   and_join: ' og '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} er taendt.'
+  turn_on: '{target} er tændt.'
   turn_on_scene: '{target}.'
   turn_off: '{target} er slukket.'
-  toggle: '{target} skifter.'
-  cover_open: aabn {target}.
-  cover_close: luk {target}.
-  lock: laas {target}.
-  unlock: aabn {target}.
+  toggle: '{target} har skiftet tilstand.'
+  cover_open: Jeg har åbnet {target}.
+  cover_close: Jeg har lukket {target}.
+  lock: Jeg har låst {target}.
+  unlock: Jeg har låst {target} op.
   light_set: '{target} {n}%'
-  light_step_up: '{target} er taendt.'
-  light_step_down: '{target} er taendt.'
+  light_step_up: '{target} lyser kraftigere.'
+  light_step_down: '{target} lyser svagere.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} har farven {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: varme
-  cool_noun: aircondition
+  heat_noun: Varme
+  cool_noun: Aircondition
   get_temp: Temperaturen {loc}.
-  get_state: Jeg kigger pa {target}.
-  media_pause: Afspilning er sat pa pause.
-  media_play: Afspilning korer igen.
-  media_next: Naeste nummer.
+  get_state: Jeg tjekker {target}.
+  media_pause: Afspilningen er sat på pause.
+  media_play: Afspilningen fortsætter.
+  media_next: Næste nummer.
   media_previous: Forrige nummer.
-  media_mute: Lyden er slukket.
-  media_unmute: Lyden er pa.
-  media_volume: Lydstyrken er sat.
-  media_search: Hvad skal jeg spille?
+  media_mute: Lyden er slået fra.
+  media_unmute: Lyden er slået til.
+  media_volume: Lydstyrken er indstillet.
+  media_search: Afspilningen er startet.
   media_transfer: Musikken er flyttet.
   media_favorite: Føjet til favoritter.
-  fan_set: Ventilator på {n} procent.
+  fan_set: Ventilatoren er på {n} procent.
   vacuum_start: '{target} støvsuger.'
-  vacuum_dock: '{target} kører til stationen.'
+  vacuum_dock: '{target} kører til ladestationen.'
   vacuum_default: Støvsugeren
   timer_start: Timeren kører.
   timer_cancel: Timeren er slukket.
   timer_pause: Timeren er sat på pause.
-  list_add: Star pa listen.
+  list_add: '{item} står på listen.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ja: {name}.'
+  done: 'Udført: {name}.'
   light_suffix: ' lys'
-  area_light: lys {loc}
+  area_light: lyset {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: hjemme
-  or_home: doer
-  confirm: Skal jeg virkelig?
+  or_home: enheden
+  confirm: Skal jeg virkelig gøre det?
   calendar_list: '{items}'
   calendar_empty: Ingen aftaler.
-  calendar_none: Ingen kalender.
+  calendar_none: Ingen kalender er tilgængelig.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Hvilken titel?
-  calendar_need_when: Hvornar?
-  calendar_readonly: Skrivebeskyttet.
-  no_music_player: Ingen afspiller.
-  calendar_deleted: Aftale slettet.
+  calendar_need_title: Hvad skal aftalen hedde?
+  calendar_need_when: Hvornår er aftalen?
+  calendar_readonly: Den kalender kan ikke ændres.
+  no_music_player: Ingen musikafspiller er tilgængelig.
+  calendar_deleted: Aftalen er slettet.
   calendar_moved: '{summary} {when}.'
   calendar_which: Hvilken aftale?
-  calendar_no_uid: Intet id.
+  calendar_no_uid: Den aftale har intet ID.
   timer_how_long: Hvor længe?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lys
-  lights_on: 'lys tændt: {n}'
-  lights_off: 'lys slukket: {n}'
+  lights_on: '{n} lys tændt'
+  lights_off: '{n} lys slukket'
   unit_c: grader
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Påmindelse: {task}.'
   presence_yes: optaget
   presence_no: tomt
-  list_none_found: '{kind}: ingen.'
-  list_none_state: '{kind} {state}: ingen.'
+  list_none_found: Ingen {kind} fundet.
+  list_none_state: Ingen {kind} er {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Vinduer
@@ -266,8 +269,8 @@ speech:
   state_open: åbne
   state_closed: lukkede
   media_volume_set: '{target}: lydstyrke {n} procent.'
-  media_volume_up: '{target}: højere.'
-  media_volume_down: '{target}: lavere.'
+  media_volume_up: '{target} spiller højere.'
+  media_volume_down: '{target} spiller lavere.'
   media_volume_query: Lydstyrke {n} procent.
   media_playing: 'Spiller: {title}.'
   media_playing_by: 'Spiller: {title}, {artist}.'
@@ -726,18 +729,31 @@ answers:
   - nej
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'kald det her '
+  - 'kald den her '
+  - 'kald det '
+  - 'kald den '
   explain:
   - hvad horte du
   - hvorfor stoppede du
-  undo: []
+  undo:
+  - fortryd det
+  - fortryd det sidste
+  - tag det tilbage
   clock:
   - hvad er klokken
   - hvilken tid
-  date: []
+  date:
+  - hvilken dato er det
+  - hvad er datoen
+  - hvad er dagens dato
+  - hvilken dato har vi
   weekday:
   - hvilken dag
   - hvad er dagen
+  - hvilken dag er det
+  - hvilken ugedag er det
   today: []
   weather:
   - hvordan er vejret

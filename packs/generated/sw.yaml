@@ -160,101 +160,101 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Sikuelewa. Sema kwa mfano taa gani iwaka.
-  need_on: Niwasha nini?
+  unknown: Samahani, sikuelewa.
+  need_on: Niwashe nini?
   need_off: Nizime nini?
-  need_which: Niwasha nini?
-  correction: Sawa, ninaacha sentensi ya mwisho.
+  need_which: Niambie unamaanisha kifaa gani.
+  correction: Sawa, nitaacha sentensi ya mwisho.
   clarify: '{names}?'
   clarify_or: ' au '
   and_join: ' na '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} imewashwa.'
+  turn_on: Nimewasha {target}.
   turn_on_scene: '{target}.'
-  turn_off: '{target} imezimwa.'
-  toggle: '{target} inabadilika.'
-  cover_open: fungua {target}.
-  cover_close: funga {target}.
-  lock: kufuli {target}.
-  unlock: fungua {target}.
+  turn_off: Nimezima {target}.
+  toggle: Nimebadilisha hali ya {target}.
+  cover_open: Nimefungua {target}.
+  cover_close: Nimefunga {target}.
+  lock: Nimefunga {target} kwa ufunguo.
+  unlock: Nimefungua kufuli ya {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} imewashwa.'
-  light_step_down: '{target} imewashwa.'
+  light_step_up: Nimeongeza mwanga wa {target}.
+  light_step_down: Nimepunguza mwanga wa {target}.
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: joto
-  cool_noun: kipozaji
-  get_temp: Joto {loc}.
-  get_state: Ninatazama {target}.
+  heat_noun: kipasha joto
+  cool_noun: kiyoyozi
+  get_temp: Halijoto {loc}.
+  get_state: Ninaangalia {target}.
   media_pause: Uchezaji umesimamishwa.
   media_play: Uchezaji unaendelea.
-  media_next: Wimbo unaofuata.
-  media_previous: Wimbo uliopita.
+  media_next: Wimbo unaofuata unacheza.
+  media_previous: Wimbo uliotangulia unacheza.
   media_mute: Sauti imezimwa.
   media_unmute: Sauti imewashwa.
-  media_volume: Sauti imewekwa.
-  media_search: Nicheze nini?
+  media_volume: Kiwango cha sauti kimewekwa.
+  media_search: Uchezaji umeanza.
   media_transfer: Muziki umehamishwa.
-  media_favorite: Imeongezwa kwenye vipendwa.
-  fan_set: Feni asilimia {n}.
-  vacuum_start: '{target} inasafisha.'
-  vacuum_dock: '{target} inarudi kwenye kituo.'
-  vacuum_default: Kifyonzamchanga
+  media_favorite: Wimbo umeongezwa kwenye vipendwa.
+  fan_set: Feni iko kwenye asilimia {n}.
+  vacuum_start: '{target}: usafishaji umeanza.'
+  vacuum_dock: Ninarudisha {target} kwenye kituo cha chaji.
+  vacuum_default: Kifyonzavumbi
   timer_start: Kipima muda kinafanya kazi.
   timer_cancel: Kipima muda kimeghairiwa.
   timer_pause: Kipima muda kimesimamishwa.
-  list_add: Iko kwenye orodha.
+  list_add: Nimeongeza {item} kwenye orodha.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ndiyo: {name}.'
+  done: 'Imekamilika: {name}.'
   light_suffix: ' taa'
   area_light: taa {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: nyumbani
-  or_home: mlango
-  confirm: Kweli?
+  or_home: kifaa
+  confirm: Una uhakika nifanye hivyo?
   calendar_list: '{items}'
-  calendar_empty: Sikuelewa.
-  calendar_none: Sikuelewa.
+  calendar_empty: Hakuna matukio yajayo.
+  calendar_none: Hakuna kalenda inayopatikana.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Sikuelewa.
-  calendar_need_when: Sikuelewa.
-  calendar_readonly: Sikuelewa.
-  no_music_player: Sikuelewa.
-  calendar_deleted: Imefutwa.
+  calendar_need_title: Tukio hili liitweje?
+  calendar_need_when: Tukio ni lini?
+  calendar_readonly: Kalenda hiyo haiwezi kubadilishwa.
+  no_music_player: Hakuna kicheza muziki kinachopatikana.
+  calendar_deleted: Tukio limefutwa.
   calendar_moved: '{summary} {when}.'
   calendar_which: Tukio lipi?
-  calendar_no_uid: Hakuna id.
-  timer_how_long: Muda gani?
+  calendar_no_uid: Tukio hilo halina kitambulisho.
+  timer_how_long: Kwa muda gani?
+  presence_no: hakuna mtu
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: taa
-  lights_on: 'taa washa: {n}'
-  lights_off: 'taa zima: {n}'
+  lights_on: 'taa zilizowashwa: {n}'
+  lights_off: 'taa zilizozimwa: {n}'
   unit_c: digrii
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Kikumbusho: {task}.'
   presence_yes: kuna mtu
-  presence_no: tupu
   list_none_found: '{kind}: hakuna.'
   list_none_state: '{kind} {state}: hakuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Madirisha
   kind_door: Milango
-  kind_motion: Vihisi mwendo
-  kind_smoke: Vihisi moshi
-  state_open: yaliyo wazi
+  kind_motion: Vihisi vya mwendo
+  kind_smoke: Vihisi vya moshi
+  state_open: wazi
   state_closed: yaliyofungwa
   media_volume_set: '{target}: sauti asilimia {n}.'
   media_volume_up: '{target}: sauti imeongezwa.'
   media_volume_down: '{target}: sauti imepunguzwa.'
-  media_volume_query: Sauti asilimia {n}.
+  media_volume_query: Sauti iko kwenye asilimia {n}.
   media_playing: 'Inacheza: {title}.'
   media_playing_by: 'Inacheza: {title}, {artist}.'
   queue_empty: Foleni ni tupu.
@@ -567,15 +567,27 @@ answers:
   - hapana
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'kiite '
+  - 'iite '
+  - 'kipe jina la '
+  - 'ipe jina la '
   explain:
   - ulisikia nini
   - kwa nini ulisimama
-  undo: []
+  undo:
+  - tendua hiyo
+  - tengua hiyo
+  - rudisha kama ilivyokuwa
   clock:
   - saa ngapi
   - ni saa ngapi
-  date: []
+  date:
+  - tarehe ngapi
+  - leo ni tarehe ngapi
+  - leo tarehe ngapi
+  - ni tarehe gani
+  - tarehe ya leo ni ngapi
   weekday:
   - siku gani
   - ni siku gani

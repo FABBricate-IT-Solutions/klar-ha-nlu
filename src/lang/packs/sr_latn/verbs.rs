@@ -30,6 +30,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("stanica", VerbKind::Dock),
     ("stavi", VerbKind::Set),
     ("tajmer", VerbKind::Timer),
+    ("tajmera", VerbKind::Timer),
     ("tamnije", VerbKind::Dim),
     ("toplobelo", VerbKind::Color),
     ("ugasi", VerbKind::Off),

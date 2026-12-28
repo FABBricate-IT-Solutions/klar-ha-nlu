@@ -67,6 +67,10 @@ impl Catalog {
             && !self.generic().contains(token)
             && !self.all_words().contains(token)
             && !self.is_except(token)
+            // A known time unit is no misspelt number: Irish "noimead" (minutes) is close to one.
+            && !self.hours().contains(token)
+            && !self.minutes().contains(token)
+            && !self.seconds().contains(token)
             && (self.protected_surface_typo(token, len) || self.has_german_compound_number_typo(token))
     }
 

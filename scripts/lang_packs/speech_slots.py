@@ -9,82 +9,11 @@ from __future__ import annotations
 
 from lang_packs.core import climate_nouns
 from lang_packs.voices import PERSONALITY_KEYS, VOICES, normalize_personality
+from lang_packs.words import LOCALES, table
 
 EN_CLIMATE = frozenset({"heat", "cool", "ac", "air", "eakon", "kongtiao", "nanbang", "temperature", "temperatur"})
 EN_JARVIS = tuple(VOICES["jarvis"]["en"])
-JOINS = {
-    "hi": (" और ", " या "),
-    "bn": (" এবং ", " বা "),
-    "mr": (" आणि ", " किंवा "),
-    "ne": (" र ", " वा "),
-    "gu": (" અને ", " અથવા "),
-    "pa": (" ਅਤੇ ", " ਜਾਂ "),
-    "ta": (" மற்றும் ", " அல்லது "),
-    "kn": (" ಮತ್ತು ", " ಅಥವಾ "),
-    "ml": (" ഉം ", " അല്ലെങ്കിൽ "),
-    "te": (" మరియు ", " లేదా "),
-    "hy": (" և ", " կամ "),
-    "ka": (" და ", " ან "),
-    "mn": (" ба ", " эсвэл "),
-}
-
-GENERATED_CODES = (
-    "fr", "nl", "es", "it", "pt", "ca", "ro",
-    "da", "nb", "sv", "fi", "de-CH", "de-AT", "en-GB", "pt-BR", "af",
-    "cs", "sk", "pl", "hu", "hr", "sl", "bg", "el", "sr", "sr-Latn", "uk",
-    "zh-CN", "zh-TW", "zh-HK", "ar", "he", "fa", "ur", "tr", "th", "ko", "ja",
-    "cy", "et", "eu", "ga", "gl", "is", "lb", "kw", "lt", "lv",
-    "id", "ms", "sw", "vi",
-    "hi", "bn", "gu", "kn", "ml", "mr", "ta", "te", "pa", "ne",
-    "hy", "ka", "mn",
-)
-
-
-def S(
-    ts,
-    tc,
-    tp,
-    ms,
-    mt,
-    mf,
-    vs,
-    vd,
-    v0,
-    heat,
-    cool,
-    home,
-    fan,
-    **more,
-) -> dict:
-    row = {
-        "timer_start": ts,
-        "timer_cancel": tc,
-        "timer_pause": tp,
-        "media_search": ms,
-        "media_transfer": mt,
-        "media_favorite": mf,
-        "vacuum_start": vs,
-        "vacuum_dock": vd,
-        "vacuum_default": v0,
-        "heat_noun": heat,
-        "cool_noun": cool,
-        "loc_home": home,
-        "fan_set": fan,
-    }
-    row.update({key: value for key, value in more.items() if value})
-    return row
-
-
-def P(*pairs: str) -> list[list[str]]:
-    rows: list[list[str]] = []
-    items = list(pairs)
-    for index in range(0, len(items), 2):
-        first = items[index] if index < len(items) else ""
-        second = items[index + 1] if index + 1 < len(items) else ""
-        rows.append([first, second, ""])
-    while len(rows) < len(PERSONALITY_KEYS):
-        rows.append([])
-    return rows[: len(PERSONALITY_KEYS)]
+SPEECH = table("speech")
 
 
 def _ascii_letters(text: str) -> bool:
@@ -125,37 +54,18 @@ def native_room(core: dict, canon: str) -> str:
     return best
 
 
-def _tables() -> dict[str, dict]:
-    from lang_packs.speech_slots_east import EAST
-    from lang_packs.speech_slots_indic import INDIC
-    from lang_packs.speech_slots_rest import REST
-    from lang_packs.speech_slots_script import SCRIPT
-    from lang_packs.speech_slots_west import WEST
-
-    merged = {}
-    for part in (WEST, EAST, SCRIPT, REST, INDIC):
-        merged.update(part)
-    return merged
-
-
 def slot_gaps() -> list[str]:
-    have = set(_tables())
-    return [code for code in GENERATED_CODES if code not in have]
+    """Every pack but the hand-written de and en needs its own sentences."""
+    return [code for code in LOCALES if code not in SPEECH and code not in {"de", "en"}]
 
 
 def apply_speech_slots(code: str, speech: dict, core: dict, personality: list) -> tuple[dict, list]:
-    row = dict(_tables().get(code) or {})
+    row = dict(SPEECH.get(code) or {})
     pers = row.pop("personality", None)
     jarvis = row.pop("jarvis", None)
     for key, value in row.items():
         if value:
             speech[key] = value
-    pair = JOINS.get(code)
-    if pair:
-        speech["and_join"], speech["clarify_or"] = pair
-    which, on = speech.get("need_which") or "", speech.get("need_on") or ""
-    if which and on and _ascii_letters(which) and not _ascii_letters(on):
-        speech["need_which"] = on
     if not row.get("loc_home"):
         living = native_room(core, "wohnzimmer")
         if living and not _ascii_letters(living):
