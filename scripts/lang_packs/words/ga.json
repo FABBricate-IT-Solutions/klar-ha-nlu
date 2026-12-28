@@ -305,7 +305,7 @@
     "music": ["ceol"],
     "cancel": ["cealaigh", "stad", "scrios"]
   },
-  "negation": ["ní", "níl", "ná", "nach", "riamh", "ar"],
+  "negation": ["ní", "níl", "ná", "nach", "riamh"],
   "mood": {
     "openers": ["an bhfuil", "an raibh", "nach bhfuil", "nach raibh"],
     "requests": ["an féidir leat", "an bhféadfá", "ar mhiste leat"]
