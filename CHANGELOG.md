@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.6...2026.12.7) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **lang:** unlock really unlocks, and on, off and cancel work in every language([e0cc4f3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e0cc4f30ae44c42a562f1b1827aa7a07a86f379d))
+
+
+### Miscellaneous
+
+- promote staging into main([984d1df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/984d1df36e003579e19a8f992a8ff30d92428c66))
+
 ## [2026.12.6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.5...2026.12.6) - 2026-12-28
 
 

@@ -167,7 +167,7 @@ Supervisor liest das Add-on-Repo von `main`. **Klar NLU (Staging)** erscheint im
 docker run --rm --network host \
   -v /pfad/zur/homeassistant/config:/config:ro \
   -v /pfad/zu/klar-data:/data \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.12.6
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.12.7
 ```
 
 CalVer der Engine verwenden (`Cargo.toml` / GitHub-Release), kein altes `0.1.x`-Tag. Schreibbares `/data` mounten, damit das Overlay die Kalibrierung über Neustarts behält. Für einen Release Candidate: `ghcr.io/fabbricate-it-solutions/klar-nlu:staging`.
