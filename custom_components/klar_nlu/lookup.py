@@ -50,7 +50,7 @@ async def _post_json(
     *,
     url: str,
     token: str | None = None,
-    timeout: ClientTimeout,
+    request_timeout: ClientTimeout,
     session: Any = None,
 ) -> dict[str, Any] | None:
     client = session or (async_get_clientsession(hass) if async_get_clientsession is not None else None)
@@ -59,7 +59,7 @@ async def _post_json(
     headers = engine_headers(token, extra={"Accept": "application/json"})
     for base in engine_url_candidates(url.rstrip("/")):
         try:
-            async with client.post(f"{base}{path}", json=body, headers=headers, timeout=timeout) as resp:
+            async with client.post(f"{base}{path}", json=body, headers=headers, timeout=request_timeout) as resp:
                 if resp.status in (403, 404):
                     return None
                 resp.raise_for_status()
@@ -86,7 +86,7 @@ async def lookup_answer_context(
         {"text": text, "language": pack},
         url=url,
         token=token,
-        timeout=_LOOKUP_TIMEOUT,
+        request_timeout=_LOOKUP_TIMEOUT,
         session=session,
     )
 
@@ -108,7 +108,7 @@ async def ground_lookup_reply(
         {"asked": asked, "reply": reply, "facts": facts},
         url=url,
         token=token,
-        timeout=_GROUND_TIMEOUT,
+        request_timeout=_GROUND_TIMEOUT,
         session=session,
     )
     if payload is None:

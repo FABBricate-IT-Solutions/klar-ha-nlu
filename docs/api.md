@@ -57,6 +57,8 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-eigenes Refine fertiger NLU-Sprache. |
 | `GET` | `/api/v2/llm/voice` | Read | Persönlichkeits-Vorschau (Flavor + Refine-Prompt). |
+| `POST` | `/api/v2/lookup` | Read | Opt-in Fakten-Lookup über Wikidata/Wikipedia (`web_lookup`). |
+| `POST` | `/api/v2/lookup/ground` | Read | Prüft, ob eine LLM-Antwort in den Lookup-Fakten belegt ist. |
 | `POST` | `/api/v2/parse` | Read | V2-Parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Policy-Bundle der Rules-Registerkarte. |
 | `POST` | `/api/v2/policies` | Write | Policy-Bundle der Rules-Registerkarte. |
