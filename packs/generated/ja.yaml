@@ -268,22 +268,22 @@ speech:
   clarify: '{names}?'
   clarify_or: か
   and_join: と
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}はついています。'
+  group_off: '{names}は消えています。'
   turn_on: '{target}はついています。'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}を開始しました。'
   turn_off: '{target}は消えています。'
   toggle: '{target}を切り替えました。'
   cover_open: '{target}を開けました。'
   cover_close: '{target}を閉めました。'
   lock: '{target}を施錠しました。'
   unlock: '{target}を解錠しました。'
-  light_set: '{target} {n}%'
+  light_set: '{target}：{n}%。'
   light_step_up: '{target}を明るくしました。'
   light_step_down: '{target}を暗くしました。'
-  set_position: '{target} {n}%'
+  set_position: '{target}：{n}%。'
   light_color: '{target}を{color}にしました。'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}：{n}{unit}。'
   heat_noun: 暖房
   cool_noun: エアコン
   get_temp: '{loc}の温度です。'
@@ -305,9 +305,9 @@ speech:
   timer_start: タイマーを開始しました。
   timer_cancel: タイマーを止めました。
   timer_pause: タイマーを一時停止しました。
-  list_add: リストに追加しました。
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_add: リストに追加しました：{item}。
+  list_remove: リストから削除しました：{item}。
+  list_complete: リストで完了にしました：{item}。
   done: '{name}、完了しました。'
   light_suffix: の電気
   area_light: '{loc}のライト'
@@ -345,6 +345,8 @@ speech:
   media_volume_query: 音量は{n}パーセントです。
   media_playing: '{title}を再生しています。'
   media_playing_by: '{artist}の{title}を再生しています。'
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n}{unit}。'
   light_noun: 照明
   unit_c: 度
@@ -441,6 +443,27 @@ speech:
   calendar_all_day: 終日
   calendar_at_hour: '{h}時'
   calendar_at_minute: '{h}時{m}分'
+  colors:
+  - - warmwhite
+    - 電球色
+  - - purple
+    - 紫
+  - - white
+    - 白
+  - - black
+    - 黒
+  - - pink
+    - ピンク
+  - - orange
+    - オレンジ
+  - - yellow
+    - 黄
+  - - green
+    - 緑
+  - - blue
+    - 青
+  - - red
+    - 赤
 numbers:
 - - ゼロ
   - 0

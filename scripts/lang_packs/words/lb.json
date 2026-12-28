@@ -1,4 +1,18 @@
 {
+  "color_names": {"red": "rout", "blue": "blo", "green": "gréng", "yellow": "giel", "orange": "orange", "pink": "rosa", "black": "schwaarz", "white": "wäiss", "purple": "mof", "warmwhite": "waarmwäiss"},
+  "color_forms": [
+    ["rout", "red"],
+    ["blo", "blue"],
+    ["gréng", "green"],
+    ["giel", "yellow"],
+    ["orange", "orange"],
+    ["rosa", "pink"],
+    ["schwaarz", "black"],
+    ["wäiss", "white"],
+    ["mof", "purple"],
+    ["waarmwäiss", "warmwhite"],
+    ["violett", "purple"]
+  ],
   "notes": ["everyday: \"Maach d'Rolllueden zou\" must close the blinds, not open them; \"Pauséier d'Musek\" must pause."],
   "lexicon": {
     "native": "Letzebuergesch",
@@ -79,6 +93,14 @@
     "on": ["schalt"]
   },
   "speech": {
+    "list_remove": "{item} ass vun der Lëscht geholl.",
+    "list_complete": "{item} ass op der Lëscht ofgehaakt.",
+    "turn_on_scene": "{target} ass gestart.",
+    "group_on": "{names} sinn un.",
+    "group_off": "{names} sinn aus.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Den Timer leeft.",
     "timer_cancel": "Den Timer ass aus.",
     "timer_pause": "Den Timer ass pauséiert.",

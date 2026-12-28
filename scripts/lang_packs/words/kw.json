@@ -1,4 +1,18 @@
 {
+  "color_names": {"red": "rudh", "blue": "blou", "green": "gwyrdh", "yellow": "melyn", "orange": "rudhvelyn", "pink": "gwynnrudh", "black": "du", "white": "gwynn", "purple": "purpur", "warmwhite": "gwynn toemm"},
+  "color_forms": [
+    ["rudh", "red"],
+    ["blou", "blue"],
+    ["gwyrdh", "green"],
+    ["melyn", "yellow"],
+    ["rudhvelyn", "orange"],
+    ["gwynnrudh", "pink"],
+    ["du", "black"],
+    ["gwynn", "white"],
+    ["purpur", "purple"],
+    ["ruth", "red"],
+    ["glas", "blue"]
+  ],
   "lexicon": {
     "native": "kernewek",
     "variants": ["kw"],
@@ -69,6 +83,15 @@
     "pause": ["powes"]
   },
   "speech": {
+    "light_suffix": "golow ",
+    "list_remove": "{item} yw removys dhyworth an rol.",
+    "list_complete": "{item} yw gwrys war an rol.",
+    "turn_on_scene": "{target} yw dallethys.",
+    "group_on": "{names} yw enowys.",
+    "group_off": "{names} yw difeudhys.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Yma'n termyn ow resek.",
     "timer_cancel": "An termyn yw hedhys.",
     "timer_pause": "Yma'n termyn ow powes.",
@@ -128,10 +151,10 @@
     "media_playing": "Ow seni: {title}.",
     "media_playing_by": "Ow seni: {title} gans {artist}.",
     "queue_empty": "Gwag yw an lost.",
-    "kind_window": "Fenestri",
-    "kind_door": "Darasow",
-    "kind_motion": "Tavellow gwayans",
-    "kind_smoke": "Tavellow mog"
+    "kind_window": "fenestri",
+    "kind_door": "darasow",
+    "kind_motion": "tavellow gwayans",
+    "kind_smoke": "tavellow mog"
   },
   "status": {
     "on": "yn",

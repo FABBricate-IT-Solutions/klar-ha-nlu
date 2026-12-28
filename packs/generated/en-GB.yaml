@@ -61,22 +61,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' or '
   and_join: ' and '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} are on.'
+  group_off: '{names} are off.'
   turn_on: '{target} is on.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: Started {target}.
   turn_off: '{target} is off.'
   toggle: '{target} is switched.'
   cover_open: Opened {target}.
   cover_close: Closed {target}.
   lock: Locked {target}.
   unlock: Unlocked {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target} is at {n} percent.'
   light_step_up: '{target} is brighter.'
   light_step_down: '{target} is dimmer.'
-  set_position: '{target} {n}%'
+  set_position: '{target} is at {n} percent.'
   light_color: '{target} is {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target} is at {n} {unit}.'
   heat_noun: Heating
   cool_noun: Air con
   get_temp: The temperature {loc}.
@@ -123,6 +123,8 @@ speech:
   calendar_no_uid: That event has no identifier.
   timer_how_long: How long?
   entity_state: '{target} is {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} is at {n} {unit}.'
   temp_reading: '{target} is {n} {unit}.'
   light_noun: light
@@ -134,14 +136,14 @@ speech:
   reminder: 'Reminder: {task}.'
   presence_yes: occupied
   presence_no: empty
-  list_none_found: No {kind} sensors were found.
+  list_none_found: No {kind} were found.
   list_none_state: No windows are {state}.
   list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
+  list_all: '{kind}: {names}.'
+  kind_window: window sensors
+  kind_door: door sensors
+  kind_motion: motion sensors
+  kind_smoke: smoke detectors
   state_open: open
   state_closed: closed
   media_volume_set: '{target} volume is set to {n} percent.'
@@ -234,6 +236,27 @@ speech:
   calendar_all_day: all day
   calendar_at_hour: at {h12} {ampm}
   calendar_at_minute: at {h12}:{mm} {ampm}
+  colors:
+  - - warmwhite
+    - warm white
+  - - purple
+    - purple
+  - - white
+    - white
+  - - black
+    - black
+  - - pink
+    - pink
+  - - orange
+    - orange
+  - - yellow
+    - yellow
+  - - green
+    - green
+  - - blue
+    - blue
+  - - red
+    - red
 numbers:
 - - twenty and one
   - 21

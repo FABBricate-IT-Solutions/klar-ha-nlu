@@ -1,4 +1,22 @@
 {
+  "color_names": {"red": "vermello", "blue": "azul", "green": "verde", "yellow": "amarelo", "orange": "laranxa", "pink": "rosa", "black": "negro", "white": "branco", "purple": "morado", "warmwhite": "branco cálido"},
+  "color_forms": [
+    ["vermello", "red"],
+    ["azul", "blue"],
+    ["verde", "green"],
+    ["amarelo", "yellow"],
+    ["laranxa", "orange"],
+    ["rosa", "pink"],
+    ["negro", "black"],
+    ["branco", "white"],
+    ["morado", "purple"],
+    ["vermella", "red"],
+    ["amarela", "yellow"],
+    ["negra", "black"],
+    ["branca", "white"],
+    ["morada", "purple"],
+    ["violeta", "purple"]
+  ],
   "lexicon": {
     "native": "Galego",
     "variants": ["gl", "gl-ES"],
@@ -70,6 +88,15 @@
     "on": ["prende"]
   },
   "speech": {
+    "light_suffix": "a luz ",
+    "list_remove": "Quitei {item} da lista.",
+    "list_complete": "Marquei {item} na lista.",
+    "turn_on_scene": "Activei {target}.",
+    "group_on": "Acendín {names}.",
+    "group_off": "Apaguei {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "O temporizador está en marcha.",
     "timer_cancel": "Temporizador cancelado.",
     "timer_pause": "Temporizador en pausa.",
@@ -109,6 +136,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: aceso.",
+    "is_off": "{target}: apagado.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "luces acesas: {n}",
@@ -128,16 +157,16 @@
     "media_playing": "Soa: {title}.",
     "media_playing_by": "Soa: {title}, de {artist}.",
     "queue_empty": "A cola está baleira.",
-    "kind_window": "Ventás",
-    "kind_door": "Portas",
-    "kind_motion": "Detectores de movemento",
-    "kind_smoke": "Detectores de fume"
+    "kind_window": "ventás",
+    "kind_door": "portas",
+    "kind_motion": "detectores de movemento",
+    "kind_smoke": "detectores de fume"
   },
   "status": {
     "on": "acesa",
     "off": "apagada",
     "light": "luz",
-    "present": "ocupado",
+    "present": "hai alguén",
     "absent": "baleiro",
     "degrees": "graos",
     "lux": "{n} lux",

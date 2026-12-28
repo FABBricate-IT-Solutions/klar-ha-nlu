@@ -25,9 +25,13 @@ verbs:
   - Dock
 - - blanc
   - Color
+- - blanca
+  - Color
 - - blanccalent
   - Color
 - - blau
+  - Color
+- - blava
   - Color
 - - bloqueja
   - Lock
@@ -48,6 +52,8 @@ verbs:
 - - fet
   - ListComplete
 - - groc
+  - Color
+- - groga
   - Color
 - - lila
   - Color
@@ -91,7 +97,11 @@ verbs:
   - FanNoun
 - - verd
   - Color
+- - verda
+  - Color
 - - vermell
+  - Color
+- - vermella
   - Color
 talk:
   fillers:
@@ -207,22 +217,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' o '
   and_join: ' i '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: He encès {names}.
+  group_off: He apagat {names}.
   turn_on: He encès {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: He activat {target}.
   turn_off: He apagat {target}.
   toggle: '{target}: estat canviat.'
   cover_open: He obert {target}.
   cover_close: He tancat {target}.
   lock: He bloquejat {target}.
   unlock: He desbloquejat {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: he apujat la intensitat.'
   light_step_down: '{target}: he abaixat la intensitat.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} en {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Calefacció
   cool_noun: Aire condicionat
   get_temp: La temperatura {loc}.
@@ -245,10 +255,10 @@ speech:
   timer_cancel: Temporitzador cancel·lat.
   timer_pause: Temporitzador en pausa.
   list_add: He afegit {item} a la llista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: He tret {item} de la llista.
+  list_complete: He marcat {item} a la llista.
   done: 'Fet: {name}.'
-  light_suffix: ' llum'
+  light_suffix: 'la llum '
   area_light: la llum {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -269,6 +279,8 @@ speech:
   calendar_no_uid: Aquesta cita no té identificador.
   timer_how_long: Quant de temps?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: encès.'
+  is_off: '{target}: apagat.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: llum
@@ -278,16 +290,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatori: {task}.'
-  presence_yes: ocupat
+  presence_yes: hi ha algú
   presence_no: buit
   list_none_found: '{kind}: no n''he trobat cap.'
   list_none_state: '{kind} {state}: cap.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Finestres
-  kind_door: Portes
-  kind_motion: Detectors de moviment
-  kind_smoke: Detectors de fum
+  kind_window: finestres
+  kind_door: portes
+  kind_motion: detectors de moviment
+  kind_smoke: detectors de fum
   state_open: obertes
   state_closed: tancades
   media_volume_set: '{target}: volum al {n} per cent.'
@@ -380,6 +392,27 @@ speech:
   calendar_all_day: tot el dia
   calendar_at_hour: a les {h}
   calendar_at_minute: a les {h}:{mm}
+  colors:
+  - - warmwhite
+    - blanc càlid
+  - - purple
+    - lila
+  - - white
+    - blanc
+  - - black
+    - negre
+  - - pink
+    - rosa
+  - - orange
+    - taronja
+  - - yellow
+    - groc
+  - - green
+    - verd
+  - - blue
+    - blau
+  - - red
+    - vermell
 numbers:
 - - zero
   - 0

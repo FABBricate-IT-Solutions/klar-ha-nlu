@@ -21,9 +21,21 @@ verbs:
   - Play
 - - atver
   - Open
+- - balta
+  - Color
+- - balts
+  - Color
+- - baltu
+  - Color
 - - black
   - Color
 - - blue
+  - Color
+- - dzeltena
+  - Color
+- - dzeltens
+  - Color
+- - dzeltenu
   - Color
 - - green
   - Color
@@ -39,9 +51,19 @@ verbs:
   - Query
 - - maja
   - Dock
+- - melns
+  - Color
+- - melnu
+  - Color
 - - next
   - Next
 - - orange
+  - Color
+- - oranza
+  - Color
+- - oranzs
+  - Color
+- - oranzu
   - Color
 - - pauze
   - Pause
@@ -59,10 +81,18 @@ verbs:
   - VacuumNoun
 - - red
   - Color
+- - roza
+  - Color
 - - samazini
   - Lower
 - - saraksts
   - List
+- - sarkana
+  - Color
+- - sarkans
+  - Color
+- - sarkanu
+  - Color
 - - scena
   - Scene
 - - siltibalts
@@ -83,9 +113,27 @@ verbs:
   - FanNoun
 - - videji
   - Dim
+- - violeta
+  - Color
+- - violets
+  - Color
+- - violetu
+  - Color
 - - white
   - Color
 - - yellow
+  - Color
+- - zala
+  - Color
+- - zals
+  - Color
+- - zalu
+  - Color
+- - zila
+  - Color
+- - zils
+  - Color
+- - zilu
   - Color
 talk:
   fillers:
@@ -183,22 +231,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' vai '
   and_join: ' un '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: 'Ieslēdzu: {names}.'
+  group_off: 'Izslēdzu: {names}.'
   turn_on: 'Ieslēdzu: {target}.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: 'Palaidu: {target}.'
   turn_off: 'Izslēdzu: {target}.'
   toggle: 'Pārslēdzu: {target}.'
   cover_open: 'Atvēru: {target}.'
   cover_close: 'Aizvēru: {target}.'
   lock: 'Aizslēdzu: {target}.'
   unlock: 'Atslēdzu: {target}.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: gaišāk.'
   light_step_down: '{target}: tumšāk.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: apkure
   cool_noun: dzesēšana
   get_temp: Temperatura {loc}.
@@ -221,8 +269,8 @@ speech:
   timer_cancel: Taimeris ir atcelts.
   timer_pause: Taimeris ir pauzēts.
   list_add: 'Pievienoju sarakstam: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Izņēmu no saraksta: {item}.'
+  list_complete: 'Atzīmēju kā izdarītu: {item}.'
   done: 'Gatavs: {name}.'
   light_suffix: ' gaisma'
   area_light: gaisma {loc}
@@ -249,6 +297,8 @@ speech:
   calendar_at_minute: pulksten {h}:{mm}
   timer_how_long: Cik ilgi?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: ieslēgts.'
+  is_off: '{target}: izslēgts.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: gaisma
@@ -262,10 +312,10 @@ speech:
   list_none_state: '{kind} {state}: nav.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Logi
-  kind_door: Durvis
-  kind_motion: Kustību sensori
-  kind_smoke: Dūmu detektori
+  kind_window: logi
+  kind_door: durvis
+  kind_motion: kustību sensori
+  kind_smoke: dūmu detektori
   state_open: vaļā
   state_closed: ciet
   media_volume_set: '{target}: skaļums {n} procenti.'
@@ -356,6 +406,27 @@ speech:
   calendar_today: šodien
   calendar_tomorrow: rīt
   calendar_all_day: visu dienu
+  colors:
+  - - warmwhite
+    - silti balts
+  - - purple
+    - violets
+  - - white
+    - balts
+  - - black
+    - melns
+  - - pink
+    - rozā
+  - - orange
+    - oranžs
+  - - yellow
+    - dzeltens
+  - - green
+    - zaļš
+  - - blue
+    - zils
+  - - red
+    - sarkans
 numbers:
 - - nulle
   - 0

@@ -61,22 +61,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' oder '
   and_join: ' und '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} san an.'
+  group_off: '{names} san aus.'
   turn_on: '{target} is an.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} is gestartet.'
   turn_off: '{target} is aus.'
   toggle: '{target} wechselt.'
   cover_open: '{target} is offen.'
   cover_close: '{target} is zu.'
   lock: '{target} is zugesperrt.'
   unlock: '{target} is aufgesperrt.'
-  light_set: '{target} {n}%'
+  light_set: '{target} is auf {n} Prozent.'
   light_step_up: '{target} is heller.'
   light_step_down: '{target} is dunkler.'
-  set_position: '{target} {n}%'
+  set_position: '{target} is auf {n} Prozent.'
   light_color: '{target} is {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target} is auf {n} {unit}.'
   heat_noun: Heizung
   cool_noun: Klimaanlage
   get_temp: Die Temperatur {loc}.
@@ -123,6 +123,8 @@ speech:
   calendar_no_uid: Der Termin hat keine Kennung.
   timer_how_long: Wie lange?
   entity_state: '{target} ist {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} auf {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: Licht
@@ -137,7 +139,7 @@ speech:
   list_none_found: Es wurden keine {kind} gefunden.
   list_none_state: Es sind keine Fenster {state}.
   list_state: 'Diese Fenster sind {state}: {names}.'
-  list_all: 'Fenstersensoren: {names}.'
+  list_all: '{kind}: {names}.'
   kind_window: Fenstersensoren
   kind_door: Türsensoren
   kind_motion: Bewegungsmelder
@@ -234,6 +236,27 @@ speech:
   calendar_all_day: den ganzen Tag
   calendar_at_hour: um {h} Uhr
   calendar_at_minute: um {h}:{mm} Uhr
+  colors:
+  - - warmwhite
+    - warmweiß
+  - - purple
+    - lila
+  - - white
+    - weiß
+  - - black
+    - schwarz
+  - - pink
+    - pink
+  - - orange
+    - orange
+  - - yellow
+    - gelb
+  - - green
+    - grün
+  - - blue
+    - blau
+  - - red
+    - rot
 numbers:
 - - zwanzig und eins
   - 21

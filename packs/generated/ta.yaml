@@ -227,22 +227,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' அல்லது '
   and_join: ' மற்றும் '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ஆனில் உள்ளன.'
+  group_off: '{names} ஆஃபில் உள்ளன.'
   turn_on: '{target} ஆனில் உள்ளது.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} தொடங்கியது.'
   turn_off: '{target} ஆஃபில் உள்ளது.'
   toggle: '{target} நிலை மாற்றப்பட்டது.'
   cover_open: '{target} திறக்கப்பட்டது.'
   cover_close: '{target} மூடப்பட்டது.'
   lock: '{target} பூட்டப்பட்டது.'
   unlock: '{target} பூட்டு திறக்கப்பட்டது.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} வெளிச்சம் கூட்டப்பட்டது.'
   light_step_down: '{target} வெளிச்சம் குறைக்கப்பட்டது.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: நிறம் இப்போது {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ஹீட்டர்
   cool_noun: ஏசி
   get_temp: '{loc} வெப்பநிலை.'
@@ -265,8 +265,8 @@ speech:
   timer_cancel: டைமர் நிறுத்தப்பட்டது.
   timer_pause: டைமர் இடைநிறுத்தப்பட்டது.
   list_add: '{item} பட்டியலில் சேர்க்கப்பட்டது.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} பட்டியலில் இருந்து நீக்கப்பட்டது.'
+  list_complete: '{item} பட்டியலில் முடிந்தது.'
   done: 'முடிந்தது: {name}.'
   light_suffix: ' விளக்கு'
   area_light: '{loc} விளக்கு'
@@ -292,6 +292,8 @@ speech:
   calendar_at_minute: '{h}:{mm} மணிக்கு'
   timer_how_long: எவ்வளவு நேரம்?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: விளக்கு
@@ -400,6 +402,27 @@ speech:
   calendar_today: இன்று
   calendar_tomorrow: நாளை
   calendar_all_day: நாள் முழுவதும்
+  colors:
+  - - warmwhite
+    - வெதுவெதுப்பான வெள்ளை
+  - - purple
+    - ஊதா
+  - - white
+    - வெள்ளை
+  - - black
+    - கருப்பு
+  - - pink
+    - இளஞ்சிவப்பு
+  - - orange
+    - ஆரஞ்சு
+  - - yellow
+    - மஞ்சள்
+  - - green
+    - பச்சை
+  - - blue
+    - நீலம்
+  - - red
+    - சிவப்பு
 numbers:
 - - poojyam
   - 0

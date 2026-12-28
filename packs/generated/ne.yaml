@@ -220,22 +220,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' वा '
   and_join: ' र '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} अन छन्।'
+  group_off: '{names} अफ छन्।'
   turn_on: '{target} अन छ।'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} सुरु भयो।'
   turn_off: '{target} अफ छ।'
   toggle: '{target}: अवस्था बदलियो।'
   cover_open: '{target} अब खुला छ।'
   cover_close: '{target} अब बन्द छ।'
   lock: '{target} अब लक छ।'
   unlock: '{target} अब अनलक छ।'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%।'
   light_step_up: '{target}: उज्यालो बढाइयो।'
   light_step_down: '{target}: उज्यालो घटाइयो।'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%।'
   light_color: '{target}: रङ अब {color} छ।'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}।'
   heat_noun: हिटर
   cool_noun: एसी
   get_temp: '{loc} तापक्रम।'
@@ -258,8 +258,8 @@ speech:
   timer_cancel: टाइमर बन्द भयो।
   timer_pause: टाइमर पज गरियो।
   list_add: '{item} अब सूचीमा छ।'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} सूचीबाट हटाइयो।'
+  list_complete: '{item} सूचीमा पूरा भयो।'
   done: 'भयो: {name}।'
   light_suffix: ' बत्ती'
   area_light: '{loc} बत्ती'
@@ -282,6 +282,8 @@ speech:
   calendar_no_uid: यो कार्यक्रमको पहिचान नम्बर छैन।
   timer_how_long: कति बेर?
   entity_state: '{target}: {state}।'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}।'
   temp_reading: '{target}: {n} {unit}।'
   light_noun: बत्ती
@@ -393,6 +395,27 @@ speech:
   calendar_all_day: दिनभरि
   calendar_at_hour: '{h}:{mm} बजे'
   calendar_at_minute: '{h}:{mm} बजे'
+  colors:
+  - - warmwhite
+    - न्यानो सेतो
+  - - purple
+    - बैजनी
+  - - white
+    - सेतो
+  - - black
+    - कालो
+  - - pink
+    - गुलाबी
+  - - orange
+    - सुन्तला
+  - - yellow
+    - पहेंलो
+  - - green
+    - हरियो
+  - - blue
+    - नीलो
+  - - red
+    - रातो
 numbers:
 - - shunya
   - 0

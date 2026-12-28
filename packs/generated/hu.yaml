@@ -27,6 +27,14 @@ verbs:
   - Close
 - - dimmel
   - Dim
+- - feher
+  - Color
+- - feherre
+  - Color
+- - fekete
+  - Color
+- - feketere
+  - Color
 - - fel
   - OnParticle
 - - green
@@ -49,18 +57,32 @@ verbs:
   - Scene
 - - kapcsold
   - 'On'
+- - kek
+  - Color
+- - kekre
+  - Color
 - - ki
   - 'Off'
 - - kozepes
   - Dim
 - - le
   - 'Off'
+- - lila
+  - Color
+- - lilara
+  - Color
 - - lista
   - List
 - - melegfeher
   - Color
 - - mi
   - Query
+- - narancs
+  - Color
+- - narancssarga
+  - Color
+- - narancssargara
+  - Color
 - - next
   - Next
 - - nyisd
@@ -71,6 +93,10 @@ verbs:
   - Color
 - - pink
   - Color
+- - piros
+  - Color
+- - pirosra
+  - Color
 - - play
   - Play
 - - porszivo
@@ -78,6 +104,16 @@ verbs:
 - - purple
   - Color
 - - red
+  - Color
+- - rozsaszin
+  - Color
+- - rozsaszinre
+  - Color
+- - rozsaszinure
+  - Color
+- - sarga
+  - Color
+- - sargara
   - Color
 - - sotetebb
   - Dim
@@ -91,12 +127,20 @@ verbs:
   - Query
 - - ventilator
   - FanNoun
+- - voeroes
+  - Color
+- - voeroesre
+  - Color
 - - white
   - Color
 - - yellow
   - Color
 - - zar
   - Lock
+- - zoeld
+  - Color
+- - zoeldre
+  - Color
 talk:
   fillers:
   - a
@@ -208,22 +252,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' vagy '
   and_join: ' és '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} be van kapcsolva.'
+  group_off: '{names} ki van kapcsolva.'
   turn_on: '{target} be van kapcsolva.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} elindítva.'
   turn_off: '{target} ki van kapcsolva.'
   toggle: '{target} átkapcsolva.'
   cover_open: '{target} kinyitva.'
   cover_close: '{target} becsukva.'
   lock: '{target} kulcsra zárva.'
   unlock: '{target}: a zár nyitva.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: fényesebb.'
   light_step_down: '{target}: halványabb.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: fűtés
   cool_noun: klíma
   get_temp: A hőmérséklet {loc}.
@@ -246,8 +290,8 @@ speech:
   timer_cancel: Az időzítő leállt.
   timer_pause: Az időzítő szünetel.
   list_add: 'Felkerült a listára: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Lekerült a listáról: {item}.'
+  list_complete: 'Kipipálva a listán: {item}.'
   done: 'Kész: {name}.'
   light_suffix: ' villany'
   area_light: villany {loc}
@@ -271,6 +315,8 @@ speech:
   timer_how_long: Mennyi időre?
   presence_yes: van ott valaki
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lámpa
@@ -285,10 +331,10 @@ speech:
   list_none_state: '{kind} {state}: nincs.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ablakok
-  kind_door: Ajtók
-  kind_motion: Mozgásérzékelők
-  kind_smoke: Füstérzékelők
+  kind_window: ablakok
+  kind_door: ajtók
+  kind_motion: mozgásérzékelők
+  kind_smoke: füstérzékelők
   state_open: nyitva
   state_closed: csukva
   media_volume_set: '{target}: hangerő {n} százalék.'
@@ -381,6 +427,27 @@ speech:
   calendar_all_day: egész nap
   calendar_at_hour: '{h}:{mm}-kor'
   calendar_at_minute: '{h}:{mm}-kor'
+  colors:
+  - - warmwhite
+    - meleg fehér
+  - - purple
+    - lila
+  - - white
+    - fehér
+  - - black
+    - fekete
+  - - pink
+    - rózsaszín
+  - - orange
+    - narancssárga
+  - - yellow
+    - sárga
+  - - green
+    - zöld
+  - - blue
+    - kék
+  - - red
+    - piros
 numbers:
 - - nulla
   - 0

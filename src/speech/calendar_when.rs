@@ -50,6 +50,17 @@ fn day_word(day: (i32, u32, u32), now: &str, language: &str, speech: Speech) -> 
     Some(if LOWER_WEEKDAYS.contains(&base) { name.to_lowercase() } else { name })
 }
 
+/// One o'clock takes the singular article: "a la 1", not "a las 1"; French drops the plural s.
+const AT_ONE: [(&str, &str); 6] =
+    [("à {h} heures", "à {h} heure"), ("a las ", "a la "), ("a les ", "a la "), ("às ", "à "), ("ás ", "á "), ("alle ", "all'")];
+
+fn at_one(template: &str) -> String {
+    AT_ONE
+        .iter()
+        .find_map(|(many, one)| template.strip_prefix(many).map(|rest| format!("{one}{rest}")))
+        .unwrap_or_else(|| template.to_string())
+}
+
 fn clock(time: &str, speech: Speech) -> Option<String> {
     let hour: u32 = two_digits(time.get(..2)?)?;
     let minute: u32 = two_digits(time.get(2..5)?.strip_prefix(':')?)?;
@@ -57,6 +68,7 @@ fn clock(time: &str, speech: Speech) -> Option<String> {
         return None;
     }
     let template = if minute == 0 { speech.calendar_at_hour } else { speech.calendar_at_minute };
+    let template = if hour == 1 { at_one(template) } else { template.to_string() };
     let half_day = match hour % 12 {
         0 => 12,
         hour => hour,
@@ -98,6 +110,18 @@ mod tests {
         assert_eq!(say("es", "2026-12-30T18:15:00"), "miércoles a las 18:15");
         assert_eq!(say("ja", "2026-12-29T15:05:00"), "明日15時5分");
         assert_eq!(say("zh-TW", "2026-12-28"), "今天整天");
+    }
+
+    #[test]
+    fn one_o_clock_is_singular() {
+        for (language, hour, minute) in
+            [("es", "mañana a la 1", "mañana a la 1:05"), ("it", "domani all'1", "domani all'1:05"), ("pt", "amanhã à 1", "amanhã à 1:05")]
+        {
+            assert_eq!(say(language, "2026-12-29T01:00:00"), hour);
+            assert_eq!(say(language, "2026-12-29T01:05:00"), minute);
+        }
+        assert_eq!(say("fr", "2026-12-29T01:00:00"), "demain à 1 heure");
+        assert_eq!(say("es", "2026-12-29T13:00:00"), "mañana a las 13");
     }
 
     #[test]

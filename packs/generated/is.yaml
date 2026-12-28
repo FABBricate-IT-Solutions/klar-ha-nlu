@@ -11,9 +11,25 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - appelsinugult
+  - Color
+- - appelsinugulur
+  - Color
 - - baettu
   - Add
+- - blaan
+  - Color
 - - black
+  - Color
+- - blar
+  - Color
+- - blatt
+  - Color
+- - bleikan
+  - Color
+- - bleikt
+  - Color
+- - bleikur
   - Color
 - - blue
   - Color
@@ -21,14 +37,38 @@ verbs:
   - Dim
 - - dimma
   - Dim
+- - fjolublar
+  - Color
+- - fjolublatt
+  - Color
+- - graenan
+  - Color
+- - graenn
+  - Color
+- - graent
+  - Color
 - - green
+  - Color
+- - gulan
+  - Color
+- - gult
+  - Color
+- - gulur
   - Color
 - - heim
   - Dock
 - - heitthvitt
   - Color
+- - hlyhvitt
+  - Color
 - - hvad
   - Query
+- - hvitan
+  - Color
+- - hvitt
+  - Color
+- - hvitur
+  - Color
 - - kveiktu
   - 'On'
 - - laestu
@@ -59,6 +99,14 @@ verbs:
   - Percent
 - - purple
   - Color
+- - rauda
+  - Color
+- - raudan
+  - Color
+- - raudur
+  - Color
+- - rautt
+  - Color
 - - red
   - Color
 - - ryksuga
@@ -75,6 +123,10 @@ verbs:
   - Play
 - - stod
   - Dock
+- - svart
+  - Color
+- - svartur
+  - Color
 - - timamaeli
   - Timer
 - - timamaelinn
@@ -186,22 +238,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' eða '
   and_join: ' og '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: kveikt.'
+  group_off: '{names}: slökkt.'
   turn_on: '{target}: kveikt.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: ræst.'
   turn_off: '{target}: slökkt.'
   toggle: '{target}: skipt um stöðu.'
   cover_open: '{target}: búið að opna.'
   cover_close: '{target}: búið að loka.'
   lock: '{target}: búið að læsa.'
   unlock: '{target}: búið að taka úr lás.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: bjartara ljós.'
   light_step_down: '{target}: daufara ljós.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Hitun
   cool_noun: Kæling
   get_temp: Hitastigið {loc}.
@@ -224,8 +276,8 @@ speech:
   timer_cancel: Slökkt er á tímamælinum.
   timer_pause: Tímamælirinn er í bið.
   list_add: 'Komið á listann: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Tekið af listanum: {item}.'
+  list_complete: 'Hakað við á listanum: {item}.'
   done: 'Búið: {name}.'
   light_suffix: ' ljós'
   area_light: ljósið {loc}
@@ -248,6 +300,8 @@ speech:
   calendar_no_uid: Þessi viðburður hefur ekkert auðkenni.
   timer_how_long: Hversu lengi?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: ljós
@@ -257,16 +311,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Áminning: {task}.'
-  presence_yes: upptekið
+  presence_yes: einhver er þar
   presence_no: autt
   list_none_found: Engir {kind} fundust.
   list_none_state: Engir {kind} eru {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Gluggar
-  kind_door: Dyraskynjarar
-  kind_motion: Hreyfiskynjarar
-  kind_smoke: Reykskynjarar
+  kind_window: gluggar
+  kind_door: dyraskynjarar
+  kind_motion: hreyfiskynjarar
+  kind_smoke: reykskynjarar
   state_open: opnir
   state_closed: lokaðir
   media_volume_set: '{target}: hljóðstyrkur {n} prósent.'
@@ -359,6 +413,27 @@ speech:
   calendar_all_day: allan daginn
   calendar_at_hour: klukkan {h}
   calendar_at_minute: klukkan {h}:{mm}
+  colors:
+  - - warmwhite
+    - hlýhvítt
+  - - purple
+    - fjólublátt
+  - - white
+    - hvítt
+  - - black
+    - svart
+  - - pink
+    - bleikt
+  - - orange
+    - appelsínugult
+  - - yellow
+    - gult
+  - - green
+    - grænt
+  - - blue
+    - blátt
+  - - red
+    - rautt
 numbers:
 - - 'null'
   - 0

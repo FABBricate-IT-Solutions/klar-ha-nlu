@@ -224,22 +224,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ਜਾਂ '
   and_join: ' ਅਤੇ '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ਚਾਲੂ ਹਨ।'
+  group_off: '{names} ਬੰਦ ਹਨ।'
   turn_on: '{target} ਚਾਲੂ ਹੈ।'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} ਸ਼ੁਰੂ ਹੋ ਗਿਆ ਹੈ।'
   turn_off: '{target} ਬੰਦ ਹੈ।'
   toggle: '{target}: ਹਾਲਤ ਬਦਲ ਦਿੱਤੀ ਗਈ ਹੈ।'
   cover_open: '{target}: ਖੋਲ੍ਹ ਦਿੱਤਾ ਗਿਆ ਹੈ।'
   cover_close: '{target} ਹੁਣ ਬੰਦ ਹੈ।'
   lock: '{target} ਹੁਣ ਲਾਕ ਹੈ।'
   unlock: '{target} ਹੁਣ ਅਨਲਾਕ ਹੈ।'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%।'
   light_step_up: '{target}: ਰੋਸ਼ਨੀ ਵਧਾ ਦਿੱਤੀ ਗਈ ਹੈ।'
   light_step_down: '{target}: ਰੋਸ਼ਨੀ ਘਟਾ ਦਿੱਤੀ ਗਈ ਹੈ।'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%।'
   light_color: '{target}: ਰੰਗ ਹੁਣ {color} ਹੈ।'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}।'
   heat_noun: ਹੀਟਰ
   cool_noun: ਏਸੀ
   get_temp: '{loc} ਤਾਪਮਾਨ।'
@@ -262,8 +262,8 @@ speech:
   timer_cancel: ਟਾਈਮਰ ਬੰਦ ਹੋ ਗਿਆ।
   timer_pause: ਟਾਈਮਰ ਪੌਜ਼ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।
   list_add: '{item} ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਹੈ।'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।'
+  list_complete: '{item} ਸੂਚੀ ਵਿੱਚ ਪੂਰਾ ਹੋ ਗਿਆ ਹੈ।'
   done: 'ਹੋ ਗਿਆ: {name}।'
   light_suffix: ' ਲਾਈਟ'
   area_light: '{loc} ਲਾਈਟ'
@@ -287,6 +287,8 @@ speech:
   light_noun: ਲਾਈਟ
   timer_how_long: ਕਿੰਨਾ ਚਿਰ?
   entity_state: '{target}: {state}।'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}।'
   temp_reading: '{target}: {n} {unit}।'
   lights_on: 'ਲਾਈਟਾਂ ਚਾਲੂ: {n}'
@@ -397,6 +399,27 @@ speech:
   calendar_all_day: ਸਾਰਾ ਦਿਨ
   calendar_at_hour: '{h}:{mm} ਵਜੇ'
   calendar_at_minute: '{h}:{mm} ਵਜੇ'
+  colors:
+  - - warmwhite
+    - ਗਰਮ ਚਿੱਟਾ
+  - - purple
+    - ਬੈਂਗਣੀ
+  - - white
+    - ਚਿੱਟਾ
+  - - black
+    - ਕਾਲਾ
+  - - pink
+    - ਗੁਲਾਬੀ
+  - - orange
+    - ਸੰਤਰੀ
+  - - yellow
+    - ਪੀਲਾ
+  - - green
+    - ਹਰਾ
+  - - blue
+    - ਨੀਲਾ
+  - - red
+    - ਲਾਲ
 numbers:
 - - sifar
   - 0

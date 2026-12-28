@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "თბილი თეთრი"},
   "lexicon": {
     "native": "ქართული",
     "variants": ["ka", "ka-GE"],
@@ -94,6 +95,14 @@
       "done": ["შესრულდა"]
     },
     "speech": {
+      "list_remove": "{item} სიიდან წაიშალა.",
+      "list_complete": "{item} სიაში შესრულებულად მოინიშნა.",
+      "turn_on_scene": "{target} გაშვებულია.",
+      "group_on": "{names} ჩართულია.",
+      "group_off": "{names} გამორთულია.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "ვერ გავიგე.",
       "need_on": "რა ჩავრთო?",
       "need_off": "რა გამოვრთო?",

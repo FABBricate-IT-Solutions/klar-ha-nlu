@@ -53,6 +53,8 @@ pub(super) const SPEECH: Speech = Speech {{
     get_temp: {rust_str(s["get_temp"])},
     get_state: {rust_str(s["get_state"])},
     entity_state: {rust_str(s.get("entity_state", "{{target}} {{state}}."))},
+    is_on: {rust_str(s.get("is_on") or s["turn_on"])},
+    is_off: {rust_str(s.get("is_off") or s["turn_off"])},
     media_pause: {rust_str(s["media_pause"])},
     media_play: {rust_str(s["media_play"])},
     media_next: {rust_str(s["media_next"])},
@@ -127,6 +129,7 @@ pub(super) const SPEECH: Speech = Speech {{
     state_open: {rust_str(s.get("state_open", "open"))},
     state_closed: {rust_str(s.get("state_closed", "closed"))},
     states: {states},
+    colors: {rust_pairs(s["colors"], "    ")},
     room_names: {rooms},
     loc_der_rooms: {der},
     personality: {pers},
@@ -154,7 +157,7 @@ def pack_rs(lang: dict) -> str:
         alias_rows.append(f'            ({rust_str(folded)}, {rust_list(vals, "            ")})')
     aliases = ",\n".join(alias_rows)
     alias_block = f"&[\n{aliases},\n        ]" if aliases else "&[]"
-    colors = rust_pairs(m["colors"], "            ")
+    colors = rust_pairs(m["colors"], "            ", compact=True)
     domains = rust_pairs(m["domain_map"], "            ")
     style = m.get("number_style", "ListedOnly")
     return f"""{RUST_BANNER}use crate::lang::groups::{{Answers, Chat, Cues, Fixtures, GroupClarify, Household, LanguagePack, Maps, Nouns, NumberStyle, Talk}};

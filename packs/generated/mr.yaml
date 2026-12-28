@@ -227,22 +227,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' किंवा '
   and_join: ' आणि '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} चालू आहेत.'
+  group_off: '{names} बंद आहेत.'
   turn_on: '{target} चालू आहे.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} सुरू झाले आहे.'
   turn_off: '{target} बंद आहे.'
   toggle: '{target}: स्थिती बदलली आहे.'
   cover_open: '{target}: उघडले आहे.'
   cover_close: '{target} आता बंद आहे.'
   lock: '{target} आता लॉक आहे.'
   unlock: '{target} आता अनलॉक आहे.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: प्रकाश वाढवला आहे.'
   light_step_down: '{target}: प्रकाश कमी केला आहे.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: रंग आता {color} आहे.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: हीटर
   cool_noun: एसी
   get_temp: '{loc} तापमान.'
@@ -265,8 +265,8 @@ speech:
   timer_cancel: टाइमर बंद झाला.
   timer_pause: टाइमर पॉज केला आहे.
   list_add: '{item} आता यादीत आहे.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} यादीतून काढले आहे.'
+  list_complete: '{item} यादीत पूर्ण झाले आहे.'
   done: 'झाले: {name}.'
   light_suffix: ' दिवा'
   area_light: '{loc} दिवा'
@@ -289,6 +289,8 @@ speech:
   calendar_no_uid: या कार्यक्रमाला ओळख क्रमांक नाही.
   timer_how_long: किती वेळ?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: दिवा
@@ -400,6 +402,27 @@ speech:
   calendar_all_day: दिवसभर
   calendar_at_hour: '{h}:{mm} वाजता'
   calendar_at_minute: '{h}:{mm} वाजता'
+  colors:
+  - - warmwhite
+    - उबदार पांढरा
+  - - purple
+    - जांभळा
+  - - white
+    - पांढरा
+  - - black
+    - काळा
+  - - pink
+    - गुलाबी
+  - - orange
+    - नारिंगी
+  - - yellow
+    - पिवळा
+  - - green
+    - हिरवा
+  - - blue
+    - निळा
+  - - red
+    - लाल
 numbers:
 - - shunya
   - 0

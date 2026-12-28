@@ -230,22 +230,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' അല്ലെങ്കിൽ '
   and_join: ' പിന്നെ '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ഓണാണ്.'
+  group_off: '{names} ഓഫാണ്.'
   turn_on: '{target} ഓണാണ്.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} തുടങ്ങി.'
   turn_off: '{target} ഓഫാണ്.'
   toggle: '{target} നില മാറ്റി.'
   cover_open: '{target} തുറന്നു.'
   cover_close: '{target} അടച്ചു.'
   lock: '{target} ലോക്ക് ചെയ്തു.'
   unlock: '{target} അൺലോക്ക് ചെയ്തു.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} വെളിച്ചം കൂട്ടി.'
   light_step_down: '{target} വെളിച്ചം കുറച്ചു.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: നിറം ഇപ്പോൾ {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ഹീറ്റർ
   cool_noun: എസി
   get_temp: '{loc} താപനില.'
@@ -268,8 +268,8 @@ speech:
   timer_cancel: ടൈമർ നിർത്തി.
   timer_pause: ടൈമർ താൽക്കാലികമായി നിർത്തി.
   list_add: '{item} പട്ടികയിൽ ചേർത്തു.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} പട്ടികയിൽ നിന്ന് നീക്കി.'
+  list_complete: '{item} പട്ടികയിൽ പൂർത്തിയായി.'
   done: 'ചെയ്തു: {name}.'
   light_suffix: ' ലൈറ്റ്'
   area_light: '{loc} ലൈറ്റ്'
@@ -297,6 +297,8 @@ speech:
   calendar_at_minute: '{h}:{mm} മണിക്ക്'
   timer_how_long: എത്ര നേരം?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'ലൈറ്റ് ഓൺ: {n}'
@@ -403,6 +405,27 @@ speech:
   calendar_today: ഇന്ന്
   calendar_tomorrow: നാളെ
   calendar_all_day: ദിവസം മുഴുവൻ
+  colors:
+  - - warmwhite
+    - ഇളം ചൂടുള്ള വെള്ള
+  - - purple
+    - പർപ്പിൾ
+  - - white
+    - വെള്ള
+  - - black
+    - കറുപ്പ്
+  - - pink
+    - പിങ്ക്
+  - - orange
+    - ഓറഞ്ച്
+  - - yellow
+    - മഞ്ഞ
+  - - green
+    - പച്ച
+  - - blue
+    - നീല
+  - - red
+    - ചുവപ്പ്
 numbers:
 - - poojyam
   - 0

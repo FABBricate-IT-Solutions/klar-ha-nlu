@@ -106,22 +106,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' oder '
   and_join: ' und '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} sind aa.'
+  group_off: '{names} sind uus.'
   turn_on: '{target} isch aa.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} isch gstartet.'
   turn_off: '{target} isch uus.'
   toggle: '{target} wächslet.'
   cover_open: '{target} isch offe.'
   cover_close: '{target} isch zue.'
   lock: '{target} isch abgschlosse.'
   unlock: '{target} isch ufgschlosse.'
-  light_set: '{target} {n}%'
+  light_set: '{target} isch uf {n} Prozent.'
   light_step_up: '{target} isch heller.'
   light_step_down: '{target} isch dunkler.'
-  set_position: '{target} {n}%'
+  set_position: '{target} isch uf {n} Prozent.'
   light_color: '{target} isch {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target} isch uf {n} {unit}.'
   heat_noun: Heizig
   cool_noun: Klimaanlage
   get_temp: D Temperatur {loc}.
@@ -144,8 +144,8 @@ speech:
   timer_cancel: Timer isch uus.
   timer_pause: Timer isch pausiert.
   list_add: '{item} staat uf de Liste.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} isch vo de Liste gno.'
+  list_complete: '{item} isch abghööklet.'
   done: 'Erledigt: {name}.'
   light_suffix: ' Liecht'
   area_light: Liecht {loc}
@@ -174,7 +174,7 @@ speech:
   entity_state: '{target} isch {state}.'
   climate_at: '{target} uf {n} {unit}.'
   list_state: 'Die Fenster sind {state}: {names}.'
-  list_all: 'Fenstersensore: {names}.'
+  list_all: '{kind}: {names}.'
   list_none_found: Kei {kind} gfunde.
   list_none_state: Es sind kei Fenster {state}.
   kind_window: Fenstersensore
@@ -190,6 +190,8 @@ speech:
   media_playing_by: I spile {title} vo {artist}.
   queue_empty: D Warteschlange isch leer.
   timer_how_long: Wie lang?
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n} {unit}.'
   light_noun: Liecht
   unit_c: Grad
@@ -279,6 +281,27 @@ speech:
   calendar_all_day: de ganz Tag
   calendar_at_hour: um {h} Uhr
   calendar_at_minute: um {h}:{mm} Uhr
+  colors:
+  - - warmwhite
+    - warmwiiss
+  - - purple
+    - lila
+  - - white
+    - wiiss
+  - - black
+    - schwarz
+  - - pink
+    - pink
+  - - orange
+    - orange
+  - - yellow
+    - gäl
+  - - green
+    - grüen
+  - - blue
+    - blau
+  - - red
+    - rot
 numbers:
 - - eis
   - 1

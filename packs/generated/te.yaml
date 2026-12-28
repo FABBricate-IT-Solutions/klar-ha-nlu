@@ -225,22 +225,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' లేదా '
   and_join: ' మరియు '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ఆన్‌లో ఉన్నాయి.'
+  group_off: '{names} ఆఫ్‌లో ఉన్నాయి.'
   turn_on: '{target} ఆన్‌లో ఉంది.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} మొదలైంది.'
   turn_off: '{target} ఆఫ్‌లో ఉంది.'
   toggle: '{target} స్థితి మారింది.'
   cover_open: '{target} తెరిచాను.'
   cover_close: '{target} మూసేశాను.'
   lock: '{target} లాక్ చేశాను.'
   unlock: '{target} అన్‌లాక్ చేశాను.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} వెలుతురు పెంచాను.'
   light_step_down: '{target} వెలుతురు తగ్గించాను.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: రంగు ఇప్పుడు {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: హీటర్
   cool_noun: ఏసీ
   get_temp: '{loc} ఉష్ణోగ్రత.'
@@ -263,8 +263,8 @@ speech:
   timer_cancel: టైమర్ ఆగింది.
   timer_pause: టైమర్ పాజ్ అయింది.
   list_add: '{item} జాబితాలో చేర్చాను.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} జాబితా నుండి తీసేశాను.'
+  list_complete: '{item} జాబితాలో పూర్తయింది.'
   done: 'పూర్తయింది: {name}.'
   light_suffix: ' లైట్'
   area_light: '{loc} లైట్'
@@ -290,6 +290,8 @@ speech:
   calendar_at_minute: '{h}:{mm} గంటలకు'
   timer_how_long: ఎంతసేపు?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'లైట్లు ఆన్: {n}'
@@ -398,6 +400,27 @@ speech:
   calendar_today: ఈరోజు
   calendar_tomorrow: రేపు
   calendar_all_day: రోజంతా
+  colors:
+  - - warmwhite
+    - వెచ్చని తెలుపు
+  - - purple
+    - ఊదా
+  - - white
+    - తెలుపు
+  - - black
+    - నలుపు
+  - - pink
+    - గులాబీ
+  - - orange
+    - నారింజ
+  - - yellow
+    - పసుపు
+  - - green
+    - ఆకుపచ్చ
+  - - blue
+    - నీలం
+  - - red
+    - ఎరుపు
 numbers:
 - - sunna
   - 0

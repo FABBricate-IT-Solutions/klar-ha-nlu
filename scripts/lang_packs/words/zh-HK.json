@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "暖白"},
   "lexicon": {
     "native": "繁體中文（香港）",
     "variants": ["zh-HK", "zh-Hant-HK"],
@@ -121,6 +122,14 @@
     "add": ["加"]
   },
   "speech": {
+    "list_remove": "{item}已經喺清單度刪走。",
+    "list_complete": "{item}已經喺清單度剔咗。",
+    "turn_on_scene": "{target}開始咗。",
+    "group_on": "{names}開咗。",
+    "group_off": "{names}關咗。",
+    "light_set": "{target}：{n}%。",
+    "set_position": "{target}：{n}%。",
+    "climate_set": "{noun} {target}：{n}{unit}。",
     "timer_start": "計時器開始咗。",
     "timer_cancel": "計時器取消咗。",
     "timer_pause": "計時器暫停咗。",

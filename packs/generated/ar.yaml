@@ -180,23 +180,23 @@ speech:
   correction: حسنًا، سأتجاهل الجملة الأخيرة.
   clarify: '{names}?'
   clarify_or: ' أو '
-  and_join: ' و '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  and_join: ' و'
+  group_on: تم تشغيل {names}.
+  group_off: تم إطفاء {names}.
   turn_on: تم تشغيل {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: تم تفعيل {target}.
   turn_off: تم إطفاء {target}.
   toggle: تم تبديل حالة {target}.
   cover_open: تم فتح {target}.
   cover_close: تم إغلاق {target}.
   lock: تم قفل {target}.
   unlock: تم فتح قفل {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: تمت زيادة سطوع {target}.
   light_step_down: تم خفض سطوع {target}.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: التدفئة
   cool_noun: المكيّف
   get_temp: درجة الحرارة {loc}.
@@ -219,10 +219,10 @@ speech:
   timer_cancel: أُلغي المؤقت.
   timer_pause: تم إيقاف المؤقت مؤقتًا.
   list_add: تمت إضافة {item} إلى القائمة.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: تمت إزالة {item} من القائمة.
+  list_complete: تم إنجاز {item} في القائمة.
   done: 'تم: {name}.'
-  light_suffix: ' ضوء'
+  light_suffix: 'ضوء '
   area_light: الضوء {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -256,6 +256,8 @@ speech:
   media_playing_by: أشغّل الآن {title} من أداء {artist}.
   timer_how_long: كم المدة؟
   entity_state: '{target} {state}.'
+  is_on: '{target} يعمل.'
+  is_off: '{target} مطفأ.'
   climate_at: '{target} على {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: ضوء
@@ -354,6 +356,27 @@ speech:
   calendar_all_day: طوال اليوم
   calendar_at_hour: الساعة {h}:{mm}
   calendar_at_minute: الساعة {h}:{mm}
+  colors:
+  - - warmwhite
+    - أبيض دافئ
+  - - purple
+    - بنفسجي
+  - - white
+    - أبيض
+  - - black
+    - أسود
+  - - pink
+    - وردي
+  - - orange
+    - برتقالي
+  - - yellow
+    - أصفر
+  - - green
+    - أخضر
+  - - blue
+    - أزرق
+  - - red
+    - أحمر
 numbers:
 - - صفر
   - 0

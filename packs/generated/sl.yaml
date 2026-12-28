@@ -13,6 +13,10 @@ verbs:
   - 'On'
 - - baza
   - Dock
+- - bela
+  - Color
+- - belo
+  - Color
 - - black
   - Color
 - - blue
@@ -21,6 +25,10 @@ verbs:
   - Timer
 - - casovnika
   - Timer
+- - crna
+  - Color
+- - crno
+  - Color
 - - green
   - Color
 - - kaj
@@ -29,6 +37,10 @@ verbs:
   - Query
 - - kljucavnica
   - Lock
+- - modra
+  - Color
+- - modro
+  - Color
 - - nastavi
   - Set
 - - next
@@ -38,6 +50,10 @@ verbs:
 - - odstotkov
   - Percent
 - - orange
+  - Color
+- - oranzna
+  - Color
+- - oranzno
   - Color
 - - pink
   - Color
@@ -51,7 +67,23 @@ verbs:
   - 'On'
 - - purple
   - Color
+- - rdeca
+  - Color
+- - rdece
+  - Color
+- - rdeco
+  - Color
 - - red
+  - Color
+- - roza
+  - Color
+- - roznata
+  - Color
+- - roznato
+  - Color
+- - rumena
+  - Color
+- - rumeno
   - Color
 - - scena
   - Scene
@@ -71,6 +103,10 @@ verbs:
   - Pause
 - - ventilator
   - FanNoun
+- - vijolicna
+  - Color
+- - vijolicno
+  - Color
 - - vklopi
   - 'On'
 - - white
@@ -83,6 +119,10 @@ verbs:
   - Close
 - - zatemniti
   - Dim
+- - zelena
+  - Color
+- - zeleno
+  - Color
 - - zmanjsaj
   - Lower
 talk:
@@ -186,22 +226,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ali '
   and_join: ' in '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: vklopljeno.'
+  group_off: '{names}: izklopljeno.'
   turn_on: '{target}: vklopljeno.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: zagnano.'
   turn_off: '{target}: izklopljeno.'
   toggle: '{target}: preklopljeno.'
   cover_open: '{target}: odprto.'
   cover_close: '{target}: zaprto.'
   lock: '{target}: zaklenjeno.'
   unlock: '{target}: odklenjeno.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: svetleje.'
   light_step_down: '{target}: temneje.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ogrevanje
   cool_noun: klima
   get_temp: Temperatura {loc}.
@@ -224,10 +264,10 @@ speech:
   timer_cancel: Časovnik je izklopljen.
   timer_pause: Časovnik je začasno ustavljen.
   list_add: 'Dodano na seznam: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Odstranjeno s seznama: {item}.'
+  list_complete: 'Odkljukano na seznamu: {item}.'
   done: 'Opravljeno: {name}.'
-  light_suffix: ' luč'
+  light_suffix: 'luč '
   area_light: luč {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -249,6 +289,8 @@ speech:
   timer_how_long: Za koliko časa?
   lux: '{n} luksov'
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luč
@@ -257,16 +299,16 @@ speech:
   unit_c: stopinj
   unit_f: stopinj Fahrenheita
   reminder: 'Opomnik: {task}.'
-  presence_yes: zasedeno
+  presence_yes: nekdo je tam
   presence_no: prazno
   list_none_found: '{kind}: ni zadetkov.'
   list_none_state: '{kind}: nič ni {state}.'
-  list_state: '{kind} {state}: {names}.'
+  list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okna
-  kind_door: Vrata
-  kind_motion: Senzorji gibanja
-  kind_smoke: Detektorji dima
+  kind_window: okna
+  kind_door: vrata
+  kind_motion: senzorji gibanja
+  kind_smoke: detektorji dima
   state_open: odprto
   state_closed: zaprto
   media_volume_set: '{target}: glasnost {n} odstotkov.'
@@ -359,6 +401,27 @@ speech:
   calendar_all_day: cel dan
   calendar_at_hour: ob {h}:{mm}
   calendar_at_minute: ob {h}:{mm}
+  colors:
+  - - warmwhite
+    - topla bela
+  - - purple
+    - vijolična
+  - - white
+    - bela
+  - - black
+    - črna
+  - - pink
+    - rožnata
+  - - orange
+    - oranžna
+  - - yellow
+    - rumena
+  - - green
+    - zelena
+  - - blue
+    - modra
+  - - red
+    - rdeča
 numbers:
 - - nic
   - 0

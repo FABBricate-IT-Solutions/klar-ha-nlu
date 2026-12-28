@@ -17,6 +17,10 @@ verbs:
   - Set
 - - azalt
   - Lower
+- - beyaz
+  - Color
+- - beyaza
+  - Color
 - - black
   - Color
 - - blue
@@ -39,10 +43,22 @@ verbs:
   - Unlock
 - - kilitle
   - Lock
+- - kirmizi
+  - Color
+- - kirmiziya
+  - Color
 - - kis
   - Dim
 - - liste
   - List
+- - mavi
+  - Color
+- - maviye
+  - Color
+- - mor
+  - Color
+- - mora
+  - Color
 - - nasil
   - Query
 - - ne
@@ -55,22 +71,40 @@ verbs:
   - Dim
 - - oynat
   - Play
+- - pembe
+  - Color
+- - pembeye
+  - Color
 - - pink
   - Color
 - - play
   - Play
+- - portakal
+  - Color
 - - purple
   - Color
 - - red
   - Color
 - - sahne
   - Scene
+- - sari
+  - Color
+- - sariya
+  - Color
 - - sicakbeyaz
+  - Color
+- - siyah
+  - Color
+- - siyaha
   - Color
 - - soenduer
   - 'Off'
 - - suepuerge
   - VacuumNoun
+- - turuncu
+  - Color
+- - turuncuya
+  - Color
 - - us
   - Dock
 - - vantilatoer
@@ -80,6 +114,10 @@ verbs:
 - - yak
   - 'On'
 - - yellow
+  - Color
+- - yesil
+  - Color
+- - yesile
   - Color
 - - yuzde
   - Percent
@@ -188,22 +226,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' veya '
   and_join: ' ve '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} açık.'
+  group_off: '{names} kapalı.'
   turn_on: '{target} açık.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} başlatıldı.'
   turn_off: '{target} kapalı.'
   toggle: '{target}: durumu değiştirildi.'
   cover_open: '{target} açıldı.'
   cover_close: '{target} kapatıldı.'
   lock: '{target} kilitlendi.'
   unlock: '{target}: kilit açıldı.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} daha parlak.'
   light_step_down: '{target} daha loş.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ısıtma
   cool_noun: klima
   get_temp: Sıcaklık {loc}.
@@ -226,8 +264,8 @@ speech:
   timer_cancel: Zamanlayıcı iptal edildi.
   timer_pause: Zamanlayıcı duraklatıldı.
   list_add: 'Listeye eklendi: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Listeden çıkarıldı: {item}.'
+  list_complete: 'Listede işaretlendi: {item}.'
   done: 'Tamam: {name}.'
   light_suffix: ' ışığı'
   area_light: '{loc} ışığı'
@@ -251,6 +289,8 @@ speech:
   timer_how_long: Ne kadar süreyle?
   presence_yes: biri var
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: ışık
@@ -265,10 +305,10 @@ speech:
   list_none_state: '{state} {kind}: yok.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Pencereler
-  kind_door: Kapılar
-  kind_motion: Hareket sensörleri
-  kind_smoke: Duman dedektörleri
+  kind_window: pencereler
+  kind_door: kapılar
+  kind_motion: hareket sensörleri
+  kind_smoke: duman dedektörleri
   state_open: açık
   state_closed: kapalı
   media_volume_set: '{target}: ses düzeyi yüzde {n}.'
@@ -361,6 +401,27 @@ speech:
   calendar_all_day: tüm gün
   calendar_at_hour: saat {h}:{mm}
   calendar_at_minute: saat {h}:{mm}
+  colors:
+  - - warmwhite
+    - sıcak beyaz
+  - - purple
+    - mor
+  - - white
+    - beyaz
+  - - black
+    - siyah
+  - - pink
+    - pembe
+  - - orange
+    - turuncu
+  - - yellow
+    - sarı
+  - - green
+    - yeşil
+  - - blue
+    - mavi
+  - - red
+    - kırmızı
 numbers:
 - - sifir
   - 0

@@ -17,6 +17,8 @@ verbs:
   - Color
 - - blue
   - Color
+- - cam
+  - Color
 - - canh
   - Scene
 - - danhsach
@@ -25,6 +27,8 @@ verbs:
   - Set
 - - dong
   - Close
+- - duong
+  - Color
 - - gi
   - Query
 - - giam
@@ -35,10 +39,18 @@ verbs:
   - Color
 - - hen
   - Timer
+- - hong
+  - Color
 - - hutbui
   - VacuumNoun
 - - khoa
   - Lock
+- - luc
+  - Color
+- - mauden
+  - Color
+- - maudo
+  - Color
 - - mo
   - Open
 - - next
@@ -65,14 +77,20 @@ verbs:
   - 'Off'
 - - them
   - Add
+- - tim
+  - Color
 - - toihon
   - Dim
 - - tram
   - Dock
+- - trang
+  - Color
 - - trangam
   - Color
 - - trungbinh
   - Dim
+- - vang
+  - Color
 - - ve
   - Dock
 - - white
@@ -173,22 +191,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' hoặc '
   and_join: ' và '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} đang bật.'
+  group_off: '{names} đã tắt.'
   turn_on: '{target} đang bật.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: Đã bật {target}.
   turn_off: '{target} đã tắt.'
   toggle: '{target} đã chuyển trạng thái.'
   cover_open: Đã mở {target}.
   cover_close: Đã đóng {target}.
   lock: Đã khóa {target}.
   unlock: Đã mở khóa {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} đã sáng hơn.'
   light_step_down: '{target} đã dịu hơn.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} đang có màu {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: máy sưởi
   cool_noun: điều hòa
   get_temp: Nhiệt độ {loc}.
@@ -211,10 +229,10 @@ speech:
   timer_cancel: Đã hủy hẹn giờ.
   timer_pause: Hẹn giờ đang tạm dừng.
   list_add: Đã thêm {item} vào danh sách.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Đã xóa {item} khỏi danh sách.
+  list_complete: Đã đánh dấu xong {item} trong danh sách.
   done: 'Đã xong: {name}.'
-  light_suffix: ' đèn'
+  light_suffix: 'đèn '
   area_light: đèn {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -236,6 +254,8 @@ speech:
   presence_no: không có người
   timer_how_long: Bao lâu?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: đèn
@@ -250,10 +270,10 @@ speech:
   list_none_state: '{kind} {state}: không có.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Cửa sổ
-  kind_door: Cửa ra vào
-  kind_motion: Cảm biến chuyển động
-  kind_smoke: Máy báo khói
+  kind_window: cửa sổ
+  kind_door: cửa ra vào
+  kind_motion: cảm biến chuyển động
+  kind_smoke: máy báo khói
   state_open: đang mở
   state_closed: đang đóng
   media_volume_set: '{target}: âm lượng {n} phần trăm.'
@@ -346,6 +366,27 @@ speech:
   calendar_all_day: cả ngày
   calendar_at_hour: lúc {h}:{mm}
   calendar_at_minute: lúc {h}:{mm}
+  colors:
+  - - warmwhite
+    - trắng ấm
+  - - purple
+    - tím
+  - - white
+    - trắng
+  - - black
+    - đen
+  - - pink
+    - hồng
+  - - orange
+    - cam
+  - - yellow
+    - vàng
+  - - green
+    - xanh lục
+  - - blue
+    - xanh dương
+  - - red
+    - đỏ
 numbers:
 - - khong
   - 0

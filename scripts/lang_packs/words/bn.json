@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "উষ্ণ সাদা"},
   "lexicon": {
     "native": "বাংলা",
     "variants": ["bn", "bn-BD"],
@@ -94,6 +95,14 @@
       "done": ["হয়েছে"]
     },
     "speech": {
+      "list_remove": "{item} তালিকা থেকে সরানো হয়েছে।",
+      "list_complete": "{item} তালিকায় সম্পন্ন হয়েছে।",
+      "turn_on_scene": "{target} শুরু হয়েছে।",
+      "group_on": "{names} চালু আছে।",
+      "group_off": "{names} বন্ধ আছে।",
+      "light_set": "{target}: {n}%।",
+      "set_position": "{target}: {n}%।",
+      "climate_set": "{noun} {target}: {n} {unit}।",
       "unknown": "বুঝতে পারিনি।",
       "need_on": "কী চালু করব?",
       "need_off": "কী বন্ধ করব?",

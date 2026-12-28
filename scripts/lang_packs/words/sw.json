@@ -1,4 +1,21 @@
 {
+  "color_names": {"red": "nyekundu", "blue": "buluu", "green": "kijani", "yellow": "manjano", "orange": "chungwa", "pink": "waridi", "black": "nyeusi", "white": "nyeupe", "purple": "zambarau", "warmwhite": "nyeupe ya joto"},
+  "color_forms": [
+    ["nyekundu", "red"],
+    ["buluu", "blue"],
+    ["kijani", "green"],
+    ["manjano", "yellow"],
+    ["chungwa", "orange"],
+    ["waridi", "pink"],
+    ["nyeusi", "black"],
+    ["nyeupe", "white"],
+    ["zambarau", "purple"],
+    ["bluu", "blue"],
+    ["samawati", "blue"],
+    ["njano", "yellow"],
+    ["machungwa", "orange"],
+    ["pinki", "pink"]
+  ],
   "lexicon": {
     "native": "Kiswahili",
     "variants": ["sw", "sw-KE"],
@@ -69,6 +86,15 @@
     "pause": ["sitisha"]
   },
   "speech": {
+    "light_suffix": "taa ",
+    "list_remove": "Nimeondoa {item} kwenye orodha.",
+    "list_complete": "Nimekamilisha {item} kwenye orodha.",
+    "turn_on_scene": "Nimeanzisha {target}.",
+    "group_on": "Nimewasha {names}.",
+    "group_off": "Nimezima {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Kipima muda kinafanya kazi.",
     "timer_cancel": "Kipima muda kimeghairiwa.",
     "timer_pause": "Kipima muda kimesimamishwa.",
@@ -108,6 +134,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target} imewashwa.",
+    "is_off": "{target} imezimwa.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "taa zilizowashwa: {n}",
@@ -115,11 +143,11 @@
     "unit_f": "Fahrenheit",
     "reminder": "Kikumbusho: {task}.",
     "list_none_found": "{kind}: hakuna.",
-    "list_none_state": "{kind} {state}: hakuna.",
-    "list_state": "{kind} {state}: {names}.",
+    "list_none_state": "{kind}, hali {state}: hakuna.",
+    "list_state": "{kind}, hali {state}: {names}.",
     "list_all": "{kind}: {names}.",
     "state_open": "wazi",
-    "state_closed": "yaliyofungwa",
+    "state_closed": "imefungwa",
     "media_volume_set": "{target}: sauti asilimia {n}.",
     "media_volume_up": "{target}: sauti imeongezwa.",
     "media_volume_down": "{target}: sauti imepunguzwa.",
@@ -127,10 +155,10 @@
     "media_playing": "Inacheza: {title}.",
     "media_playing_by": "Inacheza: {title}, {artist}.",
     "queue_empty": "Foleni ni tupu.",
-    "kind_window": "Madirisha",
-    "kind_door": "Milango",
-    "kind_motion": "Vihisi vya mwendo",
-    "kind_smoke": "Vihisi vya moshi"
+    "kind_window": "madirisha",
+    "kind_door": "milango",
+    "kind_motion": "vihisi vya mwendo",
+    "kind_smoke": "vihisi vya moshi"
   },
   "status": {
     "on": "washa",

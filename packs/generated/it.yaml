@@ -27,6 +27,8 @@ verbs:
   - 'On'
 - - base
   - Dock
+- - bianca
+  - Color
 - - bianco
   - Color
 - - biancocaldo
@@ -45,6 +47,8 @@ verbs:
   - 'Off'
 - - fatto
   - ListComplete
+- - gialla
+  - Color
 - - giallo
   - Color
 - - lista
@@ -70,6 +74,8 @@ verbs:
 - - riproduci
   - Play
 - - rosa
+  - Color
+- - rossa
   - Color
 - - rosso
   - Color
@@ -207,22 +213,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' o '
   and_join: ' e '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Ho acceso {names}.
+  group_off: Ho spento {names}.
   turn_on: Ho acceso {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Ho attivato {target}.
   turn_off: Ho spento {target}.
   toggle: '{target}: stato cambiato.'
   cover_open: Ho aperto {target}.
   cover_close: Ho chiuso {target}.
   lock: Ho bloccato {target}.
   unlock: Ho sbloccato {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: luminosità aumentata.'
   light_step_down: '{target}: luminosità ridotta.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} in {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Riscaldamento
   cool_noun: Aria condizionata
   get_temp: La temperatura {loc}.
@@ -245,10 +251,10 @@ speech:
   timer_cancel: Timer annullato.
   timer_pause: Timer in pausa.
   list_add: Ho aggiunto {item} alla lista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Ho tolto {item} dalla lista.
+  list_complete: Ho spuntato {item} dalla lista.
   done: 'Fatto: {name}.'
-  light_suffix: ' luce'
+  light_suffix: 'la luce '
   area_light: la luce {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -269,6 +275,8 @@ speech:
   calendar_no_uid: Questo appuntamento non ha un identificativo.
   timer_how_long: Quanto tempo?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: acceso.'
+  is_off: '{target}: spento.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luce
@@ -278,16 +286,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Promemoria: {task}.'
-  presence_yes: occupato
+  presence_yes: c'è qualcuno
   presence_no: vuoto
   list_none_found: '{kind}: non ho trovato nulla.'
   list_none_state: '{kind} {state}: nessuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Finestre
-  kind_door: Porte
-  kind_motion: Sensori di movimento
-  kind_smoke: Rilevatori di fumo
+  kind_window: finestre
+  kind_door: porte
+  kind_motion: sensori di movimento
+  kind_smoke: rilevatori di fumo
   state_open: aperte
   state_closed: chiuse
   media_volume_set: '{target}: volume {n} per cento.'
@@ -380,6 +388,27 @@ speech:
   calendar_all_day: tutto il giorno
   calendar_at_hour: alle {h}
   calendar_at_minute: alle {h}:{mm}
+  colors:
+  - - warmwhite
+    - bianco caldo
+  - - purple
+    - viola
+  - - white
+    - bianco
+  - - black
+    - nero
+  - - pink
+    - rosa
+  - - orange
+    - arancione
+  - - yellow
+    - giallo
+  - - green
+    - verde
+  - - blue
+    - blu
+  - - red
+    - rosso
 numbers:
 - - zero
   - 0

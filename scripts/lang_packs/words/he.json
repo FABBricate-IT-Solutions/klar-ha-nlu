@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "לבן חם"},
   "notes": ["everyday.cover: \"תריסים\" is the blinds, never the bedroom light."],
   "lexicon": {
     "native": "עברית",
@@ -87,6 +88,14 @@
     ["סגול", "purple"]
   ],
   "speech": {
+    "list_remove": "הסרתי מהרשימה: {item}.",
+    "list_complete": "סימנתי כבוצע: {item}.",
+    "turn_on_scene": "הפעלתי את {target}.",
+    "group_on": "הפעלתי את {names}.",
+    "group_off": "כיביתי את {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "הטיימר רץ.",
     "timer_cancel": "הטיימר בוטל.",
     "timer_pause": "הטיימר מושהה.",
@@ -100,7 +109,7 @@
     "cool_noun": "מיזוג",
     "loc_home": "בבית",
     "fan_set": "המאוורר על {n} אחוז.",
-    "light_suffix": " אור",
+    "light_suffix": "אור ",
     "area_light": "האור {loc}",
     "or_home": "המכשיר",
     "jarvis": ["כמובן, אדוני. ", "מיד. ", ""],
@@ -178,6 +187,8 @@
   "frames": {
     "sentences": {
       "entity_state": "{target} {state}.",
+      "is_on": "{target} דולק.",
+      "is_off": "{target} כבוי.",
       "climate_at": "{target} על {n} {unit}.",
       "temp_reading": "{target} {n} {unit}.",
       "light_noun": "אור",
@@ -189,10 +200,10 @@
       "presence_yes": "תפוס",
       "presence_no": "ריק",
       "list_none_found": "לא נמצאו חיישני {kind}.",
-      "list_none_state": "אין {kind} {state}.",
-      "list_state": "{kind} {state}: {names}.",
-      "state_open": "פתוחים",
-      "state_closed": "סגורים",
+      "list_none_state": "אין {kind} במצב {state}.",
+      "list_state": "{kind} במצב {state}: {names}.",
+      "state_open": "פתוח",
+      "state_closed": "סגור",
       "media_volume_set": "עוצמת {target} על {n} אחוז.",
       "media_volume_up": "עוצמת {target} הוגברה.",
       "media_volume_down": "עוצמת {target} הונמכה.",

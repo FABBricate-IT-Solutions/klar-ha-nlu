@@ -13,6 +13,12 @@ verbs:
   - 'On'
 - - baza
   - Dock
+- - biala
+  - Color
+- - biale
+  - Color
+- - bialo
+  - Color
 - - bialy
   - Color
 - - ciemniej
@@ -23,10 +29,20 @@ verbs:
   - Query
 - - czarny
   - Color
+- - czerwona
+  - Color
+- - czerwone
+  - Color
+- - czerwono
+  - Color
 - - czerwony
   - Color
 - - dodaj
   - Add
+- - fioletowe
+  - Color
+- - fioletowo
+  - Color
 - - fioletowy
   - Color
 - - jak
@@ -39,7 +55,13 @@ verbs:
   - Timer
 - - next
   - Next
+- - niebieska
+  - Color
 - - niebieski
+  - Color
+- - niebieskie
+  - Color
+- - niebiesko
   - Color
 - - odkurzacz
   - VacuumNoun
@@ -49,10 +71,18 @@ verbs:
   - Open
 - - play
   - Play
+- - pomaranczowe
+  - Color
+- - pomaranczowo
+  - Color
 - - pomaranczowy
   - Color
 - - procent
   - Percent
+- - rozowe
+  - Color
+- - rozowo
+  - Color
 - - rozowy
   - Color
 - - scena
@@ -83,10 +113,22 @@ verbs:
   - 'On'
 - - zgas
   - 'Off'
+- - zielona
+  - Color
+- - zielone
+  - Color
+- - zielono
+  - Color
 - - zielony
   - Color
 - - zmniejsz
   - Lower
+- - zolta
+  - Color
+- - zolte
+  - Color
+- - zolto
+  - Color
 - - zolty
   - Color
 talk:
@@ -194,22 +236,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' czy '
   and_join: ' i '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: włączono.'
+  group_off: '{names}: wyłączono.'
   turn_on: '{target}: włączono.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: uruchomiono.'
   turn_off: '{target}: wyłączono.'
   toggle: '{target}: przełączono.'
   cover_open: '{target}: otwarto.'
   cover_close: '{target}: zamknięto.'
   lock: '{target}: zablokowano.'
   unlock: '{target}: odblokowano.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: jaśniej.'
   light_step_down: '{target}: ciemniej.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ogrzewanie
   cool_noun: klimatyzacja
   get_temp: Temperatura {loc}.
@@ -232,10 +274,10 @@ speech:
   timer_cancel: Minutnik wyłączony.
   timer_pause: Minutnik wstrzymany.
   list_add: 'Dodano do listy: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Usunięto z listy: {item}.'
+  list_complete: 'Odhaczono na liście: {item}.'
   done: 'Gotowe: {name}.'
-  light_suffix: ' światło'
+  light_suffix: 'światło '
   area_light: światło {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -256,6 +298,8 @@ speech:
   calendar_no_uid: To wydarzenie nie ma identyfikatora.
   timer_how_long: Na jak długo?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: światło
@@ -265,16 +309,16 @@ speech:
   lux: '{n} luksów'
   unit_f: stopni Fahrenheita
   reminder: 'Przypomnienie: {task}.'
-  presence_yes: zajęte
+  presence_yes: ktoś jest
   presence_no: pusto
   list_none_found: '{kind}: nie znaleziono.'
   list_none_state: '{kind}: żadne nie są {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Okna
-  kind_door: Drzwi
-  kind_motion: Czujniki ruchu
-  kind_smoke: Czujniki dymu
+  kind_window: okna
+  kind_door: drzwi
+  kind_motion: czujniki ruchu
+  kind_smoke: czujniki dymu
   state_open: otwarte
   state_closed: zamknięte
   media_volume_set: '{target}: głośność {n} procent.'
@@ -367,6 +411,27 @@ speech:
   calendar_all_day: przez cały dzień
   calendar_at_hour: o {h}:{mm}
   calendar_at_minute: o {h}:{mm}
+  colors:
+  - - warmwhite
+    - ciepły biały
+  - - purple
+    - fioletowy
+  - - white
+    - biały
+  - - black
+    - czarny
+  - - pink
+    - różowy
+  - - orange
+    - pomarańczowy
+  - - yellow
+    - żółty
+  - - green
+    - zielony
+  - - blue
+    - niebieski
+  - - red
+    - czerwony
 numbers:
 - - zero
   - 0

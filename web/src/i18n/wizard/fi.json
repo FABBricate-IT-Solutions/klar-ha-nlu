@@ -61,7 +61,7 @@
   "unitsTitle": "Yksiköt",
   "unitsLead": "Puhutut ja jäsennetyt lämpötilat. Valot ja ajastimet pysyvät ennallaan.",
   "restTitle": "Kodin asetukset",
-  "restLead": "Ne jäävät moottoriin. Home Assistant Configure ei tarvitse niitä.",
+  "restLead": "Ne jäävät moottoriin. Home Assistant ”Määrittele” ei tarvitse niitä.",
   "tutorialTitle": "Klarin käyttö",
   "llmSkip": "Jätä tyhjäksi jos lopetat ilman LLM:ää."
 }

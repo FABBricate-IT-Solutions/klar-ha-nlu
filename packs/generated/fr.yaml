@@ -41,6 +41,8 @@ verbs:
   - Color
 - - blancchaud
   - Color
+- - blanche
+  - Color
 - - bleu
   - Color
 - - coche
@@ -163,7 +165,11 @@ verbs:
   - Lock
 - - vert
   - Color
+- - verte
+  - Color
 - - violet
+  - Color
+- - violette
   - Color
 talk:
   fillers:
@@ -338,6 +344,7 @@ nouns:
   - tele
   - pc
 speech:
+  light_suffix: ' lumière'
   unknown: Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.
   need_on: Que dois-je allumer ?
   need_off: Que dois-je éteindre ?
@@ -387,7 +394,6 @@ speech:
   list_remove: J'ai retiré {item} de la liste.
   list_complete: J'ai coché {item} sur la liste.
   done: 'C''est fait : {name}.'
-  light_suffix: ' lumière'
   area_light: la lumière {loc}
   loc_in: dans le {room}
   loc_in_der: dans la {room}
@@ -411,6 +417,8 @@ speech:
   queue_empty: La file d'attente est vide.
   timer_how_long: Combien de temps ?
   entity_state: '{target} est {state}.'
+  is_on: '{target} est allumé.'
+  is_off: '{target} est éteint.'
   climate_at: '{target} est à {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: lumière
@@ -419,7 +427,7 @@ speech:
   unit_c: degrés
   lux: '{n} lux'
   unit_f: Fahrenheit
-  presence_yes: occupé
+  presence_yes: quelqu'un est là
   presence_no: vide
   list_none_found: '{kind} : aucun capteur trouvé.'
   list_none_state: '{kind} {state} : aucune.'
@@ -519,6 +527,27 @@ speech:
   calendar_all_day: toute la journée
   calendar_at_hour: à {h} heures
   calendar_at_minute: à {h} h {mm}
+  colors:
+  - - warmwhite
+    - blanc chaud
+  - - purple
+    - violet
+  - - white
+    - blanc
+  - - black
+    - noir
+  - - pink
+    - rose
+  - - orange
+    - orange
+  - - yellow
+    - jaune
+  - - green
+    - vert
+  - - blue
+    - bleu
+  - - red
+    - rouge
 numbers:
 - - zero
   - 0

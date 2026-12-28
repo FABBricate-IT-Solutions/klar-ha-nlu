@@ -369,6 +369,8 @@ speech:
   calendar_no_uid: Deze afspraak heeft geen kenmerk.
   timer_how_long: Hoe lang?
   entity_state: '{target} is {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} staat op {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: licht
@@ -378,12 +380,12 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Herinnering: {task}.'
-  presence_yes: bezet
+  presence_yes: iemand aanwezig
   presence_no: leeg
   list_none_found: Er zijn geen {kind} gevonden.
   list_none_state: Er staan geen ramen {state}.
   list_state: 'Deze ramen staan {state}: {names}.'
-  list_all: 'Raamsensoren: {names}.'
+  list_all: '{kind}: {names}.'
   kind_window: raamsensoren
   kind_door: deursensoren
   kind_motion: bewegingssensoren
@@ -480,6 +482,27 @@ speech:
   calendar_all_day: de hele dag
   calendar_at_hour: om {h} uur
   calendar_at_minute: om {h}:{mm}
+  colors:
+  - - warmwhite
+    - warmwit
+  - - purple
+    - paars
+  - - white
+    - wit
+  - - black
+    - zwart
+  - - pink
+    - roze
+  - - orange
+    - oranje
+  - - yellow
+    - geel
+  - - green
+    - groen
+  - - blue
+    - blauw
+  - - red
+    - rood
 numbers:
 - - nul
   - 0

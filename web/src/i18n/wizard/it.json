@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Hai aperto l’App tramite ingress. L’integrazione sincronizza la casa. URL per l’integrazione: http://klar-nlu:10520.",
   "pathDockerTitle": "App o Docker",
-  "pathDockerBody": "Il grafo è stato inviato da Home Assistant. Nell’integrazione scegli «Usa l’App Klar NLU o Docker». Questa console è in esecuzione qui.",
+  "pathDockerBody": "Il grafo è stato inviato da Home Assistant. Nell’integrazione scegli «Usa l’app Klar NLU o Docker». Questa console è in esecuzione qui.",
   "pathBinaryTitle": "Motore incluso",
   "pathBinaryBody": "Motore incluso (senza App) oppure un binario in loopback (127.0.0.1:10520). Assist funziona. Da un telefono non si possono aprire Impostazioni e Laboratorio.",
   "pathSampleTitle": "Sample house",
@@ -61,7 +61,7 @@
   "unitsTitle": "Unità",
   "unitsLead": "Temperature parlate e analizzate. Luci e timer restano come sono.",
   "restTitle": "Impostazioni casa",
-  "restLead": "Restano sul motore. Home Assistant Configure non le serve.",
+  "restLead": "Restano sul motore. Home Assistant «Configura» non le serve.",
   "tutorialTitle": "Usare Klar",
   "llmSkip": "Lascia vuoto per finire senza LLM."
 }

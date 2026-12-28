@@ -90,6 +90,8 @@ def apply_speech_frames(code: str, speech: dict, core: dict) -> dict:
              or frames["light_noun"])
     out = {
         "entity_state": frames["entity_state"],
+        "is_on": frames.get("is_on"),
+        "is_off": frames.get("is_off"),
         "climate_at": frames["climate_at"],
         "temp_reading": frames["temp_reading"],
         "light_noun": light,
