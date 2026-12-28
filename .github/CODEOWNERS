@@ -5,7 +5,8 @@
 # these paths needs a `Frozen-area: <reason>` commit trailer (scripts/check_guardrails.py).
 # Keep this list in step with [[focus.area]] frozen = true in scripts/guardrails.toml.
 /custom_components/klar_nlu/news.py @lbentivegni
-/custom_components/klar_nlu/news_feeds.py @lbentivegni
+/src/news/* @lbentivegni
+/src/io/news.rs @lbentivegni
 /src/parse/news.rs @lbentivegni
 /tests/ha/test_news.py @lbentivegni
 /tests/news_langs.rs @lbentivegni
