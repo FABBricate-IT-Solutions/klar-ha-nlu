@@ -1,4 +1,29 @@
 {
+  "color_names": {"red": "piros", "blue": "kék", "green": "zöld", "yellow": "sárga", "orange": "narancssárga", "pink": "rózsaszín", "black": "fekete", "white": "fehér", "purple": "lila", "warmwhite": "meleg fehér"},
+  "color_forms": [
+    ["piros", "red"],
+    ["kék", "blue"],
+    ["zöld", "green"],
+    ["sárga", "yellow"],
+    ["narancssárga", "orange"],
+    ["rózsaszín", "pink"],
+    ["fekete", "black"],
+    ["fehér", "white"],
+    ["lila", "purple"],
+    ["pirosra", "red"],
+    ["vörös", "red"],
+    ["vörösre", "red"],
+    ["kékre", "blue"],
+    ["zöldre", "green"],
+    ["sárgára", "yellow"],
+    ["narancssárgára", "orange"],
+    ["narancs", "orange"],
+    ["rózsaszínre", "pink"],
+    ["rózsaszínűre", "pink"],
+    ["feketére", "black"],
+    ["fehérre", "white"],
+    ["lilára", "purple"]
+  ],
   "notes": [
     "lexicon.extra_verbs: \"kapcsold be/fel\" switches on, \"kapcsold ki/le\" switches off. The verb is dropped in front of its particle, so the particle alone names the direction."
   ],
@@ -78,6 +103,14 @@
     "pause": ["szüneteltesd"]
   },
   "speech": {
+    "list_remove": "Lekerült a listáról: {item}.",
+    "list_complete": "Kipipálva a listán: {item}.",
+    "turn_on_scene": "{target} elindítva.",
+    "group_on": "{names} be van kapcsolva.",
+    "group_off": "{names} ki van kapcsolva.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Az időzítő fut.",
     "timer_cancel": "Az időzítő leállt.",
     "timer_pause": "Az időzítő szünetel.",
@@ -132,10 +165,10 @@
     "media_playing": "Most szól: {title}.",
     "media_playing_by": "Most szól: {title}, {artist}.",
     "queue_empty": "A lejátszási sor üres.",
-    "kind_window": "Ablakok",
-    "kind_door": "Ajtók",
-    "kind_motion": "Mozgásérzékelők",
-    "kind_smoke": "Füstérzékelők"
+    "kind_window": "ablakok",
+    "kind_door": "ajtók",
+    "kind_motion": "mozgásérzékelők",
+    "kind_smoke": "füstérzékelők"
   },
   "status": {
     "on": "be",

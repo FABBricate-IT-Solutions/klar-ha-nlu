@@ -1,4 +1,26 @@
 {
+  "color_names": {"red": "punane", "blue": "sinine", "green": "roheline", "yellow": "kollane", "orange": "oranž", "pink": "roosa", "black": "must", "white": "valge", "purple": "lilla", "warmwhite": "soe valge"},
+  "color_forms": [
+    ["punane", "red"],
+    ["sinine", "blue"],
+    ["roheline", "green"],
+    ["kollane", "yellow"],
+    ["oranž", "orange"],
+    ["roosa", "pink"],
+    ["must", "black"],
+    ["valge", "white"],
+    ["lilla", "purple"],
+    ["punaseks", "red"],
+    ["punast", "red"],
+    ["siniseks", "blue"],
+    ["roheliseks", "green"],
+    ["kollaseks", "yellow"],
+    ["oranžiks", "orange"],
+    ["roosaks", "pink"],
+    ["mustaks", "black"],
+    ["valgeks", "white"],
+    ["lillaks", "purple"]
+  ],
   "lexicon": {
     "native": "Eesti",
     "variants": ["et", "et-EE"],
@@ -76,6 +98,14 @@
     "switch_verbs": ["lülita"]
   },
   "speech": {
+    "list_remove": "Eemaldasin nimekirjast: {item}.",
+    "list_complete": "Märkisin nimekirjas tehtuks: {item}.",
+    "turn_on_scene": "{target}: käivitatud.",
+    "group_on": "{names} on sees.",
+    "group_off": "{names} on väljas.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Taimer töötab.",
     "timer_cancel": "Taimer on tühistatud.",
     "timer_pause": "Taimer on pausil.",
@@ -135,10 +165,10 @@
     "media_playing": "Mängib: {title}.",
     "media_playing_by": "Mängib: {title}, {artist}.",
     "queue_empty": "Järjekord on tühi.",
-    "kind_window": "Aknad",
-    "kind_door": "Uksed",
-    "kind_motion": "Liikumisandurid",
-    "kind_smoke": "Suitsuandurid"
+    "kind_window": "aknad",
+    "kind_door": "uksed",
+    "kind_motion": "liikumisandurid",
+    "kind_smoke": "suitsuandurid"
   },
   "status": {
     "on": "sees",

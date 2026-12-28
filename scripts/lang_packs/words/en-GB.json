@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "red", "blue": "blue", "green": "green", "yellow": "yellow", "orange": "orange", "pink": "pink", "black": "black", "white": "white", "purple": "purple", "warmwhite": "warm white"},
   "notes": [
     "lexicon.extra_w.tv: \"telly\" stays first, generated test sentences use the first word. \"tv\" is still what most people say.",
     "Regional pack: the engine binds it on top of \"en\". Only lexicon.like and lexicon.add reach the parser; the other word lists seed the replies, the room aliases and the news lists.",
@@ -102,6 +103,12 @@
     }
   },
   "speech": {
+    "turn_on_scene": "Started {target}.",
+    "group_on": "{names} are on.",
+    "group_off": "{names} are off.",
+    "light_set": "{target} is at {n} percent.",
+    "set_position": "{target} is at {n} percent.",
+    "climate_set": "{noun} {target} is at {n} {unit}.",
     "timer_start": "Timer is running.",
     "timer_cancel": "Timer is off.",
     "timer_pause": "Timer is paused.",

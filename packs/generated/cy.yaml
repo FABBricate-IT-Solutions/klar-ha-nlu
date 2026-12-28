@@ -18,9 +18,13 @@ verbs:
   - Timer
 - - beth
   - Query
+- - binc
+  - Color
 - - black
   - Color
 - - blue
+  - Color
+- - borffor
   - Color
 - - canolig
   - Dim
@@ -32,8 +36,20 @@ verbs:
   - Lock
 - - cloi
   - Lock
+- - coch
+  - Color
+- - ddu
+  - Color
 - - diffodd
   - 'Off'
+- - du
+  - Color
+- - felyn
+  - Color
+- - glas
+  - Color
+- - goch
+  - Color
 - - golygfa
   - Scene
 - - gorsaf
@@ -42,22 +58,36 @@ verbs:
   - Set
 - - green
   - Color
+- - gwyn
+  - Color
 - - gwyncynnes
   - Color
 - - gwyntyll
   - FanNoun
+- - gwyrdd
+  - Color
+- - las
+  - Color
 - - lleihau
   - Lower
+- - melyn
+  - Color
 - - next
   - Next
 - - oedi
   - Pause
 - - orange
   - Color
+- - oren
+  - Color
+- - pinc
+  - Color
 - - pink
   - Color
 - - play
   - Play
+- - porffor
+  - Color
 - - purple
   - Color
 - - pylu
@@ -73,6 +103,10 @@ verbs:
 - - tywyllach
   - Dim
 - - white
+  - Color
+- - wyn
+  - Color
+- - wyrdd
   - Color
 - - ycant
   - Percent
@@ -175,22 +209,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' neu '
   and_join: ' a '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Mae {names} ymlaen.
+  group_off: Mae {names} i ffwrdd.
   turn_on: Mae {target} ymlaen.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Mae {target} wedi dechrau.
   turn_off: Mae {target} i ffwrdd.
   toggle: Mae {target} wedi newid.
   cover_open: Mae {target} ar agor.
   cover_close: Mae {target} ar gau.
   lock: Mae {target} ar glo.
   unlock: Datglowyd {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: Mae {target} yn fwy llachar.
   light_step_down: Mae {target} yn llai llachar.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: gwres
   cool_noun: aerdymheru
   get_temp: Y tymheredd {loc}.
@@ -213,10 +247,10 @@ speech:
   timer_cancel: Mae'r amserydd wedi'i ganslo.
   timer_pause: Mae'r amserydd ar saib.
   list_add: Mae {item} ar y rhestr.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Mae {item} wedi'i dynnu o'r rhestr.
+  list_complete: Mae {item} wedi'i dicio ar y rhestr.
   done: 'Wedi''i wneud: {name}.'
-  light_suffix: ' golau'
+  light_suffix: 'golau '
   area_light: golau {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -238,6 +272,8 @@ speech:
   timer_how_long: Am faint o amser?
   presence_yes: rhywun yno
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: golau
@@ -252,10 +288,10 @@ speech:
   list_none_state: '{kind} {state}: dim un.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ffenestri
-  kind_door: Drysau
-  kind_motion: Synwyryddion symudiad
-  kind_smoke: Larymau mwg
+  kind_window: ffenestri
+  kind_door: drysau
+  kind_motion: synwyryddion symudiad
+  kind_smoke: larymau mwg
   state_open: ar agor
   state_closed: ar gau
   media_volume_set: Mae sain {target} ar {n} y cant.
@@ -348,6 +384,27 @@ speech:
   calendar_all_day: drwy'r dydd
   calendar_at_hour: am {h}:{mm}
   calendar_at_minute: am {h}:{mm}
+  colors:
+  - - warmwhite
+    - gwyn cynnes
+  - - purple
+    - porffor
+  - - white
+    - gwyn
+  - - black
+    - du
+  - - pink
+    - pinc
+  - - orange
+    - oren
+  - - yellow
+    - melyn
+  - - green
+    - gwyrdd
+  - - blue
+    - glas
+  - - red
+    - coch
 numbers:
 - - dim
   - 0

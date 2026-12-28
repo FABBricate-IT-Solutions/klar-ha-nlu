@@ -15,17 +15,27 @@ verbs:
   - 'On'
 - - active
   - 'On'
+- - amarela
+  - Color
+- - amarelo
+  - Color
 - - apaga
   - 'Off'
 - - aspiradora
   - VacuumNoun
 - - atenuar
   - Dim
+- - azul
+  - Color
 - - base
   - Dock
 - - black
   - Color
 - - blue
+  - Color
+- - branca
+  - Color
+- - branco
   - Color
 - - brancocalido
   - Color
@@ -35,12 +45,22 @@ verbs:
   - Dock
 - - green
   - Color
+- - laranxa
+  - Color
 - - lista
   - List
 - - maisescuro
   - Dim
 - - medio
   - Dim
+- - morada
+  - Color
+- - morado
+  - Color
+- - negra
+  - Color
+- - negro
+  - Color
 - - next
   - Next
 - - orange
@@ -71,10 +91,20 @@ verbs:
   - Lower
 - - reproduce
   - Play
+- - rosa
+  - Color
 - - temporizador
   - Timer
 - - ventilador
   - FanNoun
+- - verde
+  - Color
+- - vermella
+  - Color
+- - vermello
+  - Color
+- - violeta
+  - Color
 - - white
   - Color
 - - yellow
@@ -173,22 +203,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ou '
   and_join: ' e '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Acendín {names}.
+  group_off: Apaguei {names}.
   turn_on: Acendín {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Activei {target}.
   turn_off: Apaguei {target}.
   toggle: '{target}: estado cambiado.'
   cover_open: Abrín {target}.
   cover_close: Pechei {target}.
   lock: Bloqueei {target}.
   unlock: Desbloqueei {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: subín o brillo.'
   light_step_down: '{target}: baixei o brillo.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} en {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Calefacción
   cool_noun: Aire acondicionado
   get_temp: A temperatura {loc}.
@@ -211,10 +241,10 @@ speech:
   timer_cancel: Temporizador cancelado.
   timer_pause: Temporizador en pausa.
   list_add: Engadín {item} á lista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Quitei {item} da lista.
+  list_complete: Marquei {item} na lista.
   done: 'Feito: {name}.'
-  light_suffix: ' luz'
+  light_suffix: 'a luz '
   area_light: a luz {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -235,6 +265,8 @@ speech:
   calendar_no_uid: Esa cita non ten identificador.
   timer_how_long: Canto tempo?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: aceso.'
+  is_off: '{target}: apagado.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luz
@@ -244,16 +276,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatorio: {task}.'
-  presence_yes: ocupado
+  presence_yes: hai alguén
   presence_no: baleiro
   list_none_found: '{kind}: non atopei nada.'
   list_none_state: '{kind} {state}: ningunha.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ventás
-  kind_door: Portas
-  kind_motion: Detectores de movemento
-  kind_smoke: Detectores de fume
+  kind_window: ventás
+  kind_door: portas
+  kind_motion: detectores de movemento
+  kind_smoke: detectores de fume
   state_open: abertas
   state_closed: pechadas
   media_volume_set: '{target}: volume ao {n} por cento.'
@@ -346,6 +378,27 @@ speech:
   calendar_all_day: todo o día
   calendar_at_hour: ás {h}
   calendar_at_minute: ás {h}:{mm}
+  colors:
+  - - warmwhite
+    - branco cálido
+  - - purple
+    - morado
+  - - white
+    - branco
+  - - black
+    - negro
+  - - pink
+    - rosa
+  - - orange
+    - laranxa
+  - - yellow
+    - amarelo
+  - - green
+    - verde
+  - - blue
+    - azul
+  - - red
+    - vermello
 numbers:
 - - cero
   - 0

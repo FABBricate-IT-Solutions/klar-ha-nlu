@@ -1,4 +1,10 @@
 {
+  "color_names": {"red": "rosso", "blue": "blu", "green": "verde", "yellow": "giallo", "orange": "arancione", "pink": "rosa", "black": "nero", "white": "bianco", "purple": "viola", "warmwhite": "bianco caldo"},
+  "color_forms": [
+    ["rossa", "red"],
+    ["gialla", "yellow"],
+    ["bianca", "white"]
+  ],
   "lexicon": {
     "native": "Italiano",
     "variants": ["it", "it-IT"],
@@ -87,6 +93,14 @@
     }
   },
   "speech": {
+    "list_remove": "Ho tolto {item} dalla lista.",
+    "list_complete": "Ho spuntato {item} dalla lista.",
+    "turn_on_scene": "Ho attivato {target}.",
+    "group_on": "Ho acceso {names}.",
+    "group_off": "Ho spento {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timer avviato.",
     "timer_cancel": "Timer annullato.",
     "timer_pause": "Timer in pausa.",
@@ -100,7 +114,7 @@
     "cool_noun": "Aria condizionata",
     "loc_home": "in casa",
     "fan_set": "Velocità del ventilatore: {n} per cento.",
-    "light_suffix": " luce",
+    "light_suffix": "la luce ",
     "area_light": "la luce {loc}",
     "or_home": "il dispositivo",
     "jarvis": ["Certo, signore. ", "Subito. ", ""],
@@ -124,6 +138,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: acceso.",
+    "is_off": "{target}: spento.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "luci accese: {n}",
@@ -143,16 +159,16 @@
     "media_playing": "In riproduzione: {title}.",
     "media_playing_by": "In riproduzione: {title}, di {artist}.",
     "queue_empty": "La coda è vuota.",
-    "kind_window": "Finestre",
-    "kind_door": "Porte",
-    "kind_motion": "Sensori di movimento",
-    "kind_smoke": "Rilevatori di fumo"
+    "kind_window": "finestre",
+    "kind_door": "porte",
+    "kind_motion": "sensori di movimento",
+    "kind_smoke": "rilevatori di fumo"
   },
   "status": {
     "on": "accesa",
     "off": "spenta",
     "light": "luce",
-    "present": "occupato",
+    "present": "c'è qualcuno",
     "absent": "vuoto",
     "degrees": "gradi",
     "lux": "{n} lux",

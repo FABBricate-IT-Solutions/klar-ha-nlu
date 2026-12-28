@@ -17,8 +17,14 @@ verbs:
   - Color
 - - blue
   - Color
+- - bluu
+  - Color
+- - buluu
+  - Color
 - - cheza
   - Play
+- - chungwa
+  - Color
 - - feni
   - FanNoun
 - - funga
@@ -31,17 +37,31 @@ verbs:
   - Color
 - - kifagio
   - VacuumNoun
+- - kijani
+  - Color
 - - kipima
   - Timer
 - - kituo
   - Dock
 - - kufuli
   - Lock
+- - machungwa
+  - Color
+- - manjano
+  - Color
 - - next
   - Next
 - - nini
   - Query
+- - njano
+  - Color
+- - nyekundu
+  - Color
+- - nyeupe
+  - Color
 - - nyeupejoto
+  - Color
+- - nyeusi
   - Color
 - - nyumbani
   - Dock
@@ -51,6 +71,8 @@ verbs:
   - List
 - - pink
   - Color
+- - pinki
+  - Color
 - - play
   - Play
 - - punguza
@@ -59,10 +81,14 @@ verbs:
   - Color
 - - red
   - Color
+- - samawati
+  - Color
 - - sitisha
   - Pause
 - - tukio
   - Scene
+- - waridi
+  - Color
 - - washa
   - 'On'
 - - wastani
@@ -72,6 +98,8 @@ verbs:
 - - white
   - Color
 - - yellow
+  - Color
+- - zambarau
   - Color
 - - zima
   - 'Off'
@@ -168,22 +196,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' au '
   and_join: ' na '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Nimewasha {names}.
+  group_off: Nimezima {names}.
   turn_on: Nimewasha {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Nimeanzisha {target}.
   turn_off: Nimezima {target}.
   toggle: Nimebadilisha hali ya {target}.
   cover_open: Nimefungua {target}.
   cover_close: Nimefunga {target}.
   lock: Nimefunga {target} kwa ufunguo.
   unlock: Nimefungua kufuli ya {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: Nimeongeza mwanga wa {target}.
   light_step_down: Nimepunguza mwanga wa {target}.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: kipasha joto
   cool_noun: kiyoyozi
   get_temp: Halijoto {loc}.
@@ -206,10 +234,10 @@ speech:
   timer_cancel: Kipima muda kimeghairiwa.
   timer_pause: Kipima muda kimesimamishwa.
   list_add: Nimeongeza {item} kwenye orodha.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Nimeondoa {item} kwenye orodha.
+  list_complete: Nimekamilisha {item} kwenye orodha.
   done: 'Imekamilika: {name}.'
-  light_suffix: ' taa'
+  light_suffix: 'taa '
   area_light: taa {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -231,6 +259,8 @@ speech:
   timer_how_long: Kwa muda gani?
   presence_no: hakuna mtu
   entity_state: '{target}: {state}.'
+  is_on: '{target} imewashwa.'
+  is_off: '{target} imezimwa.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: taa
@@ -242,15 +272,15 @@ speech:
   reminder: 'Kikumbusho: {task}.'
   presence_yes: kuna mtu
   list_none_found: '{kind}: hakuna.'
-  list_none_state: '{kind} {state}: hakuna.'
-  list_state: '{kind} {state}: {names}.'
+  list_none_state: '{kind}, hali {state}: hakuna.'
+  list_state: '{kind}, hali {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Madirisha
-  kind_door: Milango
-  kind_motion: Vihisi vya mwendo
-  kind_smoke: Vihisi vya moshi
+  kind_window: madirisha
+  kind_door: milango
+  kind_motion: vihisi vya mwendo
+  kind_smoke: vihisi vya moshi
   state_open: wazi
-  state_closed: yaliyofungwa
+  state_closed: imefungwa
   media_volume_set: '{target}: sauti asilimia {n}.'
   media_volume_up: '{target}: sauti imeongezwa.'
   media_volume_down: '{target}: sauti imepunguzwa.'
@@ -341,6 +371,27 @@ speech:
   calendar_all_day: siku nzima
   calendar_at_hour: saa {h}:{mm}
   calendar_at_minute: saa {h}:{mm}
+  colors:
+  - - warmwhite
+    - nyeupe ya joto
+  - - purple
+    - zambarau
+  - - white
+    - nyeupe
+  - - black
+    - nyeusi
+  - - pink
+    - waridi
+  - - orange
+    - chungwa
+  - - yellow
+    - manjano
+  - - green
+    - kijani
+  - - blue
+    - buluu
+  - - red
+    - nyekundu
 numbers:
 - - sifuri
   - 0

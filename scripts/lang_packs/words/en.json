@@ -13,10 +13,10 @@
       "reminder": "Reminder: {task}.",
       "presence_yes": "occupied",
       "presence_no": "empty",
-      "list_none_found": "No {kind} sensors were found.",
+      "list_none_found": "No {kind} were found.",
       "list_none_state": "No windows are {state}.",
       "list_state": "These windows are {state}: {names}.",
-      "list_all": "Window sensors: {names}.",
+      "list_all": "{kind}: {names}.",
       "state_open": "open",
       "state_closed": "closed",
       "media_volume_set": "{target} volume is set to {n} percent.",
@@ -47,7 +47,7 @@
       "sunny": "sunny",
       "clear": "clear"
     },
-    "sensors": ["window", "door", "motion", "smoke"]
+    "sensors": ["window sensors", "door sensors", "motion sensors", "smoke detectors"]
   },
   "calendar": {
     "nouns": ["calendar", "calendars", "event", "events", "agenda", "appointment", "appointments"],

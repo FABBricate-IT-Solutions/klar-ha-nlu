@@ -13,6 +13,10 @@ verbs:
   - Dock
 - - бела
   - Color
+- - бело
+  - Color
+- - белу
+  - Color
 - - брава
   - Lock
 - - вентилатор
@@ -21,11 +25,19 @@ verbs:
   - Add
 - - жута
   - Color
+- - жуто
+  - Color
+- - жуту
+  - Color
 - - закључај
   - Lock
 - - затвори
   - Close
 - - зелена
+  - Color
+- - зелено
+  - Color
+- - зелену
   - Color
 - - искључи
   - 'Off'
@@ -35,11 +47,17 @@ verbs:
   - List
 - - наранџаста
   - Color
+- - наранџасто
+  - Color
 - - отвори
   - Open
 - - паузирај
   - Pause
 - - плава
+  - Color
+- - плаво
+  - Color
+- - плаву
   - Color
 - - пригуши
   - Dim
@@ -48,6 +66,8 @@ verbs:
 - - пусти
   - Play
 - - ружичаста
+  - Color
+- - ружичасто
   - Color
 - - смањи
   - Lower
@@ -77,11 +97,17 @@ verbs:
   - VacuumNoun
 - - црвена
   - Color
+- - црвено
+  - Color
+- - црвену
+  - Color
 - - црна
   - Color
 - - шта
   - Query
 - - љубичаста
+  - Color
+- - љубичасто
   - Color
 talk:
   fillers:
@@ -185,22 +211,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' или '
   and_join: ' и '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: укључено.'
+  group_off: '{names}: искључено.'
   turn_on: '{target}: укључено.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: покренуто.'
   turn_off: '{target}: искључено.'
   toggle: '{target}: пребачено.'
   cover_open: '{target}: отворено.'
   cover_close: '{target}: затворено.'
   lock: '{target}: закључано.'
   unlock: '{target}: откључано.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: светлије.'
   light_step_down: '{target}: тамније.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: грејање
   cool_noun: клима
   get_temp: Температура {loc}.
@@ -223,10 +249,10 @@ speech:
   timer_cancel: Тајмер је искључен.
   timer_pause: Тајмер је паузиран.
   list_add: 'Додато на списак: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Уклоњено са списка: {item}.'
+  list_complete: 'Означено као завршено: {item}.'
   done: 'Готово: {name}.'
-  light_suffix: ' светло'
+  light_suffix: 'светло '
   area_light: светло {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -247,6 +273,8 @@ speech:
   calendar_no_uid: Тај догађај нема идентификатор.
   timer_how_long: Колико дуго?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: светло
@@ -256,16 +284,16 @@ speech:
   lux: '{n} лукса'
   unit_f: степени Фаренхајта
   reminder: 'Подсетник: {task}.'
-  presence_yes: заузето
+  presence_yes: неко је ту
   presence_no: празно
   list_none_found: '{kind}: ништа није пронађено.'
   list_none_state: '{kind}: ништа није {state}.'
-  list_state: '{kind} {state}: {names}.'
+  list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Прозори
-  kind_door: Врата
-  kind_motion: Сензори покрета
-  kind_smoke: Детектори дима
+  kind_window: прозори
+  kind_door: врата
+  kind_motion: сензори покрета
+  kind_smoke: детектори дима
   state_open: отворено
   state_closed: затворено
   media_volume_set: '{target}: јачина звука {n} посто.'
@@ -358,6 +386,27 @@ speech:
   calendar_all_day: цео дан
   calendar_at_hour: у {h}:{mm}
   calendar_at_minute: у {h}:{mm}
+  colors:
+  - - warmwhite
+    - топло бела
+  - - purple
+    - љубичаста
+  - - white
+    - бела
+  - - black
+    - црна
+  - - pink
+    - ружичаста
+  - - orange
+    - наранџаста
+  - - yellow
+    - жута
+  - - green
+    - зелена
+  - - blue
+    - плава
+  - - red
+    - црвена
 numbers:
 - - нула
   - 0

@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "rødt", "blue": "blått", "green": "grønt", "yellow": "gult", "orange": "oransje", "pink": "rosa", "black": "svart", "white": "hvitt", "purple": "lilla", "warmwhite": "varmhvitt"},
+  "color_forms": [
+    ["rød", "red"],
+    ["rødt", "red"],
+    ["blå", "blue"],
+    ["blått", "blue"],
+    ["grønn", "green"],
+    ["grønt", "green"],
+    ["gul", "yellow"],
+    ["gult", "yellow"],
+    ["hvit", "white"],
+    ["hvitt", "white"]
+  ],
   "lexicon": {
     "native": "Norsk Bokmål",
     "variants": ["nb", "nb-NO", "no", "nn", "no-NO"],
@@ -85,6 +98,14 @@
     "lock_v": ["lås"]
   },
   "speech": {
+    "list_remove": "{item} er fjernet fra listen.",
+    "list_complete": "{item} er krysset av på listen.",
+    "turn_on_scene": "{target} er startet.",
+    "group_on": "{names} er på.",
+    "group_off": "{names} er av.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timeren kjører.",
     "timer_cancel": "Timeren er av.",
     "timer_pause": "Timeren er satt på pause.",
@@ -140,16 +161,16 @@
     "media_playing": "Spiller: {title}.",
     "media_playing_by": "Spiller: {title}, {artist}.",
     "queue_empty": "Køen er tom.",
-    "kind_window": "Vinduer",
-    "kind_door": "Dører",
-    "kind_motion": "Bevegelsessensorer",
-    "kind_smoke": "Røykvarslere"
+    "kind_window": "vinduer",
+    "kind_door": "dører",
+    "kind_motion": "bevegelsessensorer",
+    "kind_smoke": "røykvarslere"
   },
   "status": {
     "on": "på",
     "off": "av",
     "light": "lys",
-    "present": "opptatt",
+    "present": "det er noen der",
     "absent": "tomt",
     "degrees": "grader",
     "lux": "{n} lux",

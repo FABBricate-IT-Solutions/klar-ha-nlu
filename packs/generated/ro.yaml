@@ -15,6 +15,8 @@ verbs:
   - Add
 - - alb
   - Color
+- - alba
+  - Color
 - - albastru
   - Color
 - - albcald
@@ -40,6 +42,8 @@ verbs:
 - - deschide
   - Open
 - - galben
+  - Color
+- - galbena
   - Color
 - - gata
   - ListComplete
@@ -75,6 +79,8 @@ verbs:
   - Set
 - - redata
   - Play
+- - rosie
+  - Color
 - - rosu
   - Color
 - - roz
@@ -218,22 +224,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' sau '
   and_join: ' și '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Am pornit {names}.
+  group_off: Am oprit {names}.
   turn_on: Am pornit {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Am activat {target}.
   turn_off: Am oprit {target}.
   toggle: Am comutat {target}.
   cover_open: Am deschis {target}.
   cover_close: Am închis {target}.
   lock: Am încuiat {target}.
   unlock: Am descuiat {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: am mărit luminozitatea.'
   light_step_down: '{target}: am redus luminozitatea.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: Am setat {target} pe {color}.
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Încălzire
   cool_noun: Aer condiționat
   get_temp: Temperatura {loc}.
@@ -256,10 +262,10 @@ speech:
   timer_cancel: Temporizator anulat.
   timer_pause: Temporizator în pauză.
   list_add: Am adăugat {item} pe listă.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Am scos {item} de pe listă.
+  list_complete: Am bifat {item} pe listă.
   done: 'Gata: {name}.'
-  light_suffix: ' lumină'
+  light_suffix: 'lumina '
   area_light: lumina {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -280,6 +286,8 @@ speech:
   calendar_no_uid: Acest eveniment nu are identificator.
   timer_how_long: Cât timp?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: pornit.'
+  is_off: '{target}: oprit.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lumină
@@ -289,16 +297,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Memento: {task}.'
-  presence_yes: ocupat
+  presence_yes: e cineva acolo
   presence_no: gol
   list_none_found: '{kind}: nu am găsit nimic.'
   list_none_state: '{kind} {state}: niciuna.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ferestre
-  kind_door: Uși
-  kind_motion: Senzori de mișcare
-  kind_smoke: Detectoare de fum
+  kind_window: ferestre
+  kind_door: uși
+  kind_motion: senzori de mișcare
+  kind_smoke: detectoare de fum
   state_open: deschise
   state_closed: închise
   media_volume_set: '{target}: volum {n} la sută.'
@@ -391,6 +399,27 @@ speech:
   calendar_all_day: toată ziua
   calendar_at_hour: la {h}:{mm}
   calendar_at_minute: la {h}:{mm}
+  colors:
+  - - warmwhite
+    - alb cald
+  - - purple
+    - mov
+  - - white
+    - alb
+  - - black
+    - negru
+  - - pink
+    - roz
+  - - orange
+    - portocaliu
+  - - yellow
+    - galben
+  - - green
+    - verde
+  - - blue
+    - albastru
+  - - red
+    - roșu
 numbers:
 - - zero
   - 0

@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "گرم سفید"},
   "lexicon": {
     "native": "اُردُو",
     "variants": ["ur", "ur-IN"],
@@ -81,6 +82,14 @@
     ["جامنی", "purple"]
   ],
   "speech": {
+    "list_remove": "{item} کو فہرست سے ہٹا دیا گیا ہے۔",
+    "list_complete": "{item} کو فہرست میں مکمل کر دیا گیا ہے۔",
+    "turn_on_scene": "{target} شروع ہو گیا ہے۔",
+    "group_on": "{names} چالو ہیں۔",
+    "group_off": "{names} بند ہیں۔",
+    "light_set": "{target}: {n}%۔",
+    "set_position": "{target}: {n}%۔",
+    "climate_set": "{noun} {target}: {n} {unit}۔",
     "timer_start": "ٹائمر چل پڑا۔",
     "timer_cancel": "ٹائمر بند ہو گیا۔",
     "timer_pause": "ٹائمر عارضی طور پر رک گیا ہے۔",

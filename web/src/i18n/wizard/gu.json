@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant ઍપ",
   "pathAddonBody": "તમે ingress દ્વારા ઍપમાં છો. ઇન્ટિગ્રેશન ઘરને સિંક કરે છે. ઇન્ટિગ્રેશનનું URL: http://klar-nlu:10520",
   "pathDockerTitle": "ઍપ કે Docker",
-  "pathDockerBody": "આલેખ Home Assistant તરફથી મોકલાયો છે. ઇન્ટિગ્રેશનમાં “Klar NLU ઍપ કે Docker વાપરો” પસંદ કરો. આ કન્સોલ અહીં જ ચાલે છે.",
+  "pathDockerBody": "આલેખ Home Assistant તરફથી મોકલાયો છે. ઇન્ટિગ્રેશનમાં “Klar NLU એપ અથવા Docker વાપરો” પસંદ કરો. આ કન્સોલ અહીં જ ચાલે છે.",
   "pathBinaryTitle": "સમાવિષ્ટ એન્જિન",
   "pathBinaryBody": "સમાવિષ્ટ એન્જિન (ઍપ વિના) કે loopback પર બાઇનરી (127.0.0.1:10520). Assist ચાલે છે. ફોન પરથી ગોઠવણીઓ કે પ્રયોગશાળા ખૂલતી નથી.",
   "pathSampleTitle": "Sample house",

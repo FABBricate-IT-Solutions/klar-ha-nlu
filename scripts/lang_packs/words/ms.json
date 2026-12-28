@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "merah", "blue": "biru", "green": "hijau", "yellow": "kuning", "orange": "oren", "pink": "merah jambu", "black": "hitam", "white": "putih", "purple": "ungu", "warmwhite": "putih hangat"},
+  "color_forms": [
+    ["merah", "red"],
+    ["biru", "blue"],
+    ["hijau", "green"],
+    ["kuning", "yellow"],
+    ["oren", "orange"],
+    ["hitam", "black"],
+    ["putih", "white"],
+    ["ungu", "purple"],
+    ["jingga", "orange"],
+    ["pink", "pink"]
+  ],
   "lexicon": {
     "native": "Bahasa Melayu",
     "variants": ["ms", "ms-MY"],
@@ -74,6 +87,15 @@
     "on": ["pasang"]
   },
   "speech": {
+    "light_suffix": "lampu ",
+    "list_remove": "{item} sudah dibuang dari senarai.",
+    "list_complete": "{item} sudah ditanda selesai.",
+    "turn_on_scene": "{target} sudah dimulakan.",
+    "group_on": "{names} sudah dihidupkan.",
+    "group_off": "{names} sudah dimatikan.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Pemasa berjalan.",
     "timer_cancel": "Pemasa dibatalkan.",
     "timer_pause": "Pemasa dijeda.",
@@ -130,10 +152,10 @@
     "media_playing": "Memainkan: {title}.",
     "media_playing_by": "Memainkan: {title} oleh {artist}.",
     "queue_empty": "Baris gilir kosong.",
-    "kind_window": "Tingkap",
-    "kind_door": "Pintu",
-    "kind_motion": "Penderia gerakan",
-    "kind_smoke": "Pengesan asap"
+    "kind_window": "tingkap",
+    "kind_door": "pintu",
+    "kind_motion": "penderia gerakan",
+    "kind_smoke": "pengesan asap"
   },
   "status": {
     "on": "hidup",

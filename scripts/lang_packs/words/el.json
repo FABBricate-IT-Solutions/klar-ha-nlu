@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "κόκκινο", "blue": "μπλε", "green": "πράσινο", "yellow": "κίτρινο", "orange": "πορτοκαλί", "pink": "ροζ", "black": "μαύρο", "white": "άσπρο", "purple": "μοβ", "warmwhite": "θερμό λευκό"},
   "lexicon": {
     "native": "Ελληνικά",
     "variants": ["el", "el-GR"],
@@ -85,6 +86,15 @@
     ["μοβ", "purple"]
   ],
   "speech": {
+    "light_suffix": "φως ",
+    "list_remove": "Αφαίρεσα από τη λίστα: {item}.",
+    "list_complete": "Σημείωσα ως ολοκληρωμένο: {item}.",
+    "turn_on_scene": "Ενεργοποίησα: {target}.",
+    "group_on": "Άνοιξα: {names}.",
+    "group_off": "Έκλεισα: {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Το χρονόμετρο τρέχει.",
     "timer_cancel": "Το χρονόμετρο σταμάτησε.",
     "timer_pause": "Το χρονόμετρο είναι σε παύση.",
@@ -129,6 +139,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: αναμμένο.",
+    "is_off": "{target}: σβηστό.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "αναμμένα φώτα: {n}",
@@ -136,11 +148,11 @@
     "unit_f": "Φαρενάιτ",
     "reminder": "Υπενθύμιση: {task}.",
     "list_none_found": "{kind}: δεν βρέθηκαν.",
-    "list_none_state": "{kind} {state}: δεν υπάρχουν.",
-    "list_state": "{kind} {state}: {names}.",
+    "list_none_state": "{kind}, κατάσταση {state}: δεν υπάρχουν.",
+    "list_state": "{kind}, κατάσταση {state}: {names}.",
     "list_all": "{kind}: {names}.",
-    "state_open": "ανοιχτά",
-    "state_closed": "κλειστά",
+    "state_open": "ανοιχτό",
+    "state_closed": "κλειστό",
     "media_volume_set": "{target}: ένταση {n} τοις εκατό.",
     "media_volume_up": "{target}: πιο δυνατά.",
     "media_volume_down": "{target}: πιο χαμηλά.",
@@ -148,10 +160,10 @@
     "media_playing": "Παίζει: {title}.",
     "media_playing_by": "Παίζει: {title}, {artist}.",
     "queue_empty": "Η ουρά είναι άδεια.",
-    "kind_window": "Παράθυρα",
-    "kind_door": "Πόρτες",
-    "kind_motion": "Αισθητήρες κίνησης",
-    "kind_smoke": "Ανιχνευτές καπνού"
+    "kind_window": "παράθυρα",
+    "kind_door": "πόρτες",
+    "kind_motion": "αισθητήρες κίνησης",
+    "kind_smoke": "ανιχνευτές καπνού"
   },
   "status": {
     "on": "αναμμένο",

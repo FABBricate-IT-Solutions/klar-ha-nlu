@@ -15,6 +15,8 @@ verbs:
   - Scene
 - - apa
   - Query
+- - biru
+  - Color
 - - black
   - Color
 - - blue
@@ -25,14 +27,22 @@ verbs:
   - Color
 - - hidupkan
   - 'On'
+- - hijau
+  - Color
+- - hitam
+  - Color
 - - jeda
   - Pause
+- - jingga
+  - Color
 - - kipas
   - FanNoun
 - - kunci
   - Lock
 - - kuncikan
   - Lock
+- - kuning
+  - Color
 - - kurang
   - Lower
 - - lebihgelap
@@ -41,9 +51,13 @@ verbs:
   - Play
 - - matikan
   - 'Off'
+- - merah
+  - Color
 - - next
   - Next
 - - orange
+  - Color
+- - oren
   - Color
 - - pangkalan
   - Dock
@@ -58,6 +72,8 @@ verbs:
 - - play
   - Play
 - - purple
+  - Color
+- - putih
   - Color
 - - putihhangat
   - Color
@@ -75,6 +91,8 @@ verbs:
   - Set
 - - tutup
   - Close
+- - ungu
+  - Color
 - - vakum
   - VacuumNoun
 - - white
@@ -174,22 +192,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' atau '
   and_join: ' dan '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} sudah dihidupkan.'
+  group_off: '{names} sudah dimatikan.'
   turn_on: '{target} sudah dihidupkan.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} sudah dimulakan.'
   turn_off: '{target} sudah dimatikan.'
   toggle: Status {target} sudah ditukar.
   cover_open: '{target} sudah dibuka.'
   cover_close: '{target} sudah ditutup.'
   lock: '{target} sudah dikunci.'
   unlock: Kunci {target} sudah dibuka.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} lebih terang.'
   light_step_down: '{target} lebih malap.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} berwarna {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: pemanas
   cool_noun: penyaman udara
   get_temp: Suhu {loc}.
@@ -212,10 +230,10 @@ speech:
   timer_cancel: Pemasa dibatalkan.
   timer_pause: Pemasa dijeda.
   list_add: '{item} sudah ditambah ke senarai.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} sudah dibuang dari senarai.'
+  list_complete: '{item} sudah ditanda selesai.'
   done: 'Selesai: {name}.'
-  light_suffix: ' lampu'
+  light_suffix: 'lampu '
   area_light: lampu {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -237,6 +255,8 @@ speech:
   calendar_all_day: sepanjang hari
   timer_how_long: Berapa lama?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lampu
@@ -252,10 +272,10 @@ speech:
   list_none_state: '{kind} {state}: tiada.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Tingkap
-  kind_door: Pintu
-  kind_motion: Penderia gerakan
-  kind_smoke: Pengesan asap
+  kind_window: tingkap
+  kind_door: pintu
+  kind_motion: penderia gerakan
+  kind_smoke: pengesan asap
   state_open: terbuka
   state_closed: tertutup
   media_volume_set: Kelantangan {target} ditetapkan pada {n} peratus.
@@ -347,6 +367,27 @@ speech:
   calendar_tomorrow: esok
   calendar_at_hour: pukul {h}:{mm}
   calendar_at_minute: pukul {h}:{mm}
+  colors:
+  - - warmwhite
+    - putih hangat
+  - - purple
+    - ungu
+  - - white
+    - putih
+  - - black
+    - hitam
+  - - pink
+    - merah jambu
+  - - orange
+    - oren
+  - - yellow
+    - kuning
+  - - green
+    - hijau
+  - - blue
+    - biru
+  - - red
+    - merah
 numbers:
 - - kosong
   - 0

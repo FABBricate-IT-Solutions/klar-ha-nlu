@@ -16,7 +16,7 @@
       "list_none_found": "Es wurden keine {kind} gefunden.",
       "list_none_state": "Es sind keine Fenster {state}.",
       "list_state": "Diese Fenster sind {state}: {names}.",
-      "list_all": "Fenstersensoren: {names}.",
+      "list_all": "{kind}: {names}.",
       "state_open": "offen",
       "state_closed": "geschlossen",
       "media_volume_set": "Die Lautstärke von {target} ist auf {n} Prozent.",

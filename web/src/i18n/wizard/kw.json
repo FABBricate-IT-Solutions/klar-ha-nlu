@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Ty a dheuth dhe'n App dre ingress. An integrans a gesseni an chi. URL an integrans: http://klar-nlu:10520.",
   "pathDockerTitle": "App po Docker",
-  "pathDockerBody": "An graf a veu danvenys dhyworth Home Assistant. Y'n integrans dewis “Devnydhya App Klar NLU po Docker”. An konsol ma a res omma.",
+  "pathDockerBody": "An graf a veu danvenys dhyworth Home Assistant. Y'n integrans dewis “Usya an app Klar NLU po Docker”. An konsol ma a res omma.",
   "pathBinaryTitle": "Jynn a-ji",
   "pathBinaryBody": "Jynn a-ji (heb App), po restren dhewek war loopback (127.0.0.1:10520). Assist a ober. Ny yll klapkodh drehedhes Settyansow na Labordy.",
   "pathSampleTitle": "Sample house",

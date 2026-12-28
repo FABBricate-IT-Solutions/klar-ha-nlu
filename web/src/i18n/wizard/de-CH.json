@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Du bist über Ingress in der App. Integration synchronisiert das Haus. URL in der Integration: http://klar-nlu:10520.",
   "pathDockerTitle": "App oder Docker",
-  "pathDockerBody": "Der Graph kommt von Home Assistant. In der Integration „Klar-NLU-App oder Docker“ wählen. Die Konsole läuft hier.",
+  "pathDockerBody": "Der Graph kommt von Home Assistant. In der Integration „Klar-NLU-App oder Docker bruche“ wählen. Die Konsole läuft hier.",
   "pathBinaryTitle": "Mitgelieferte Engine",
   "pathBinaryBody": "Mitgelieferte Engine (ohne App) oder Binary auf Loopback (127.0.0.1:10520). Assist funktioniert. Settings und Labor erreicht ein Telefon nicht.",
   "pathSampleTitle": "Sample house",

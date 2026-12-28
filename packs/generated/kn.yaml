@@ -228,22 +228,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ಅಥವಾ '
   and_join: ' ಮತ್ತು '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ಆನ್ ಆಗಿವೆ.'
+  group_off: '{names} ಆಫ್ ಆಗಿವೆ.'
   turn_on: '{target} ಆನ್ ಆಗಿದೆ.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} ಪ್ರಾರಂಭವಾಗಿದೆ.'
   turn_off: '{target} ಆಫ್ ಆಗಿದೆ.'
   toggle: '{target} ಸ್ಥಿತಿ ಬದಲಾಗಿದೆ.'
   cover_open: '{target} ತೆರೆಯಲಾಗಿದೆ.'
   cover_close: '{target} ಮುಚ್ಚಲಾಗಿದೆ.'
   lock: '{target} ಲಾಕ್ ಆಗಿದೆ.'
   unlock: '{target} ಅನ್‌ಲಾಕ್ ಆಗಿದೆ.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} ಬೆಳಕು ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'
   light_step_down: '{target} ಬೆಳಕು ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: ಬಣ್ಣ ಈಗ {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ಹೀಟರ್
   cool_noun: ಎಸಿ
   get_temp: '{loc} ತಾಪಮಾನ.'
@@ -266,8 +266,8 @@ speech:
   timer_cancel: ಟೈಮರ್ ನಿಂತಿದೆ.
   timer_pause: ಟೈಮರ್ ವಿರಾಮದಲ್ಲಿದೆ.
   list_add: '{item} ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾಗಿದೆ.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} ಪಟ್ಟಿಯಿಂದ ತೆಗೆಯಲಾಗಿದೆ.'
+  list_complete: '{item} ಪಟ್ಟಿಯಲ್ಲಿ ಪೂರ್ಣಗೊಂಡಿದೆ.'
   done: 'ಆಯಿತು: {name}.'
   light_suffix: ' ಲೈಟ್'
   area_light: '{loc} ಲೈಟ್'
@@ -293,6 +293,8 @@ speech:
   calendar_at_minute: '{h}:{mm} ಗಂಟೆಗೆ'
   timer_how_long: ಎಷ್ಟು ಹೊತ್ತು?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'ಲೈಟ್‌ಗಳು ಆನ್: {n}'
@@ -401,6 +403,27 @@ speech:
   calendar_today: ಇಂದು
   calendar_tomorrow: ನಾಳೆ
   calendar_all_day: ಇಡೀ ದಿನ
+  colors:
+  - - warmwhite
+    - ಬೆಚ್ಚಗಿನ ಬಿಳಿ
+  - - purple
+    - ನೇರಳೆ
+  - - white
+    - ಬಿಳಿ
+  - - black
+    - ಕಪ್ಪು
+  - - pink
+    - ಗುಲಾಬಿ
+  - - orange
+    - ಕಿತ್ತಳೆ
+  - - yellow
+    - ಹಳದಿ
+  - - green
+    - ಹಸಿರು
+  - - blue
+    - ನೀಲಿ
+  - - red
+    - ಕೆಂಪು
 numbers:
 - - sonne
   - 0

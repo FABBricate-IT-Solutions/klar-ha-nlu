@@ -1,4 +1,32 @@
 {
+  "color_names": {"red": "sarkans", "blue": "zils", "green": "zaļš", "yellow": "dzeltens", "orange": "oranžs", "pink": "rozā", "black": "melns", "white": "balts", "purple": "violets", "warmwhite": "silti balts"},
+  "color_forms": [
+    ["sarkans", "red"],
+    ["zils", "blue"],
+    ["zaļš", "green"],
+    ["dzeltens", "yellow"],
+    ["oranžs", "orange"],
+    ["rozā", "pink"],
+    ["melns", "black"],
+    ["balts", "white"],
+    ["violets", "purple"],
+    ["sarkanu", "red"],
+    ["sarkana", "red"],
+    ["sarkanā", "red"],
+    ["zilu", "blue"],
+    ["zila", "blue"],
+    ["zaļu", "green"],
+    ["zaļa", "green"],
+    ["dzeltenu", "yellow"],
+    ["dzeltena", "yellow"],
+    ["oranžu", "orange"],
+    ["oranža", "orange"],
+    ["melnu", "black"],
+    ["baltu", "white"],
+    ["balta", "white"],
+    ["violetu", "purple"],
+    ["violeta", "purple"]
+  ],
   "lexicon": {
     "native": "Latviesu",
     "variants": ["lv", "lv-LV"],
@@ -73,6 +101,14 @@
     "on": ["iededz"]
   },
   "speech": {
+    "list_remove": "Izņēmu no saraksta: {item}.",
+    "list_complete": "Atzīmēju kā izdarītu: {item}.",
+    "turn_on_scene": "Palaidu: {target}.",
+    "group_on": "Ieslēdzu: {names}.",
+    "group_off": "Izslēdzu: {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Taimeris darbojas.",
     "timer_cancel": "Taimeris ir atcelts.",
     "timer_pause": "Taimeris ir pauzēts.",
@@ -117,6 +153,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: ieslēgts.",
+    "is_off": "{target}: izslēgts.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "ieslēgtas gaismas: {n}",
@@ -136,10 +174,10 @@
     "media_playing": "Skan: {title}.",
     "media_playing_by": "Skan: {title}, {artist}.",
     "queue_empty": "Rinda ir tukša.",
-    "kind_window": "Logi",
-    "kind_door": "Durvis",
-    "kind_motion": "Kustību sensori",
-    "kind_smoke": "Dūmu detektori"
+    "kind_window": "logi",
+    "kind_door": "durvis",
+    "kind_motion": "kustību sensori",
+    "kind_smoke": "dūmu detektori"
   },
   "status": {
     "on": "ieslēgts",

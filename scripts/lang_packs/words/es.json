@@ -1,4 +1,11 @@
 {
+  "color_names": {"red": "rojo", "blue": "azul", "green": "verde", "yellow": "amarillo", "orange": "naranja", "pink": "rosa", "black": "negro", "white": "blanco", "purple": "morado", "warmwhite": "blanco cálido"},
+  "color_forms": [
+    ["roja", "red"],
+    ["amarilla", "yellow"],
+    ["blanca", "white"],
+    ["morada", "purple"]
+  ],
   "lexicon": {
     "native": "Español",
     "variants": ["es", "es-ES", "es-MX"],
@@ -89,6 +96,14 @@
     }
   },
   "speech": {
+    "list_remove": "He quitado {item} de la lista.",
+    "list_complete": "He marcado {item} en la lista.",
+    "turn_on_scene": "He activado {target}.",
+    "group_on": "He encendido {names}.",
+    "group_off": "He apagado {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporizador en marcha.",
     "timer_cancel": "Temporizador cancelado.",
     "timer_pause": "Temporizador en pausa.",
@@ -102,7 +117,7 @@
     "cool_noun": "Aire acondicionado",
     "loc_home": "en casa",
     "fan_set": "Ventilador al {n} por ciento.",
-    "light_suffix": " luz",
+    "light_suffix": "la luz ",
     "area_light": "la luz {loc}",
     "or_home": "el aparato",
     "jarvis": ["Claro, señor. ", "Enseguida. ", ""],
@@ -127,6 +142,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: encendido.",
+    "is_off": "{target}: apagado.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "luces encendidas: {n}",
@@ -146,16 +163,16 @@
     "media_playing": "Suena: {title}.",
     "media_playing_by": "Suena: {title}, de {artist}.",
     "queue_empty": "La cola está vacía.",
-    "kind_window": "Ventanas",
-    "kind_door": "Puertas",
-    "kind_motion": "Detectores de movimiento",
-    "kind_smoke": "Detectores de humo"
+    "kind_window": "ventanas",
+    "kind_door": "puertas",
+    "kind_motion": "detectores de movimiento",
+    "kind_smoke": "detectores de humo"
   },
   "status": {
     "on": "encendida",
     "off": "apagada",
     "light": "luz",
-    "present": "ocupado",
+    "present": "hay alguien",
     "absent": "vacío",
     "degrees": "grados",
     "lux": "{n} lux",

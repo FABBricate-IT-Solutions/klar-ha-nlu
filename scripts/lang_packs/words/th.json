@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "ขาวนวล"},
   "notes": ["negation: every character and tone mark is a token, so a phrase is listed as the word and as its characters in a row."],
   "lexicon": {
     "native": "ภาษาไทย",
@@ -105,6 +106,14 @@
       ["ม่วง", "purple"]
     ],
     "speech": {
+      "list_remove": "ลบ {item} ออกจากรายการแล้ว",
+      "list_complete": "ทำเครื่องหมาย {item} ในรายการว่าเสร็จแล้ว",
+      "turn_on_scene": "เริ่ม {target} แล้ว",
+      "group_on": "{names} เปิดแล้ว",
+      "group_off": "{names} ปิดแล้ว",
+      "light_set": "{target}: {n}%",
+      "set_position": "{target}: {n}%",
+      "climate_set": "{noun} {target}: {n} {unit}",
       "unknown": "ขอโทษ ฉันไม่เข้าใจ",
       "need_on": "จะให้เปิดอะไร",
       "need_off": "จะให้ปิดอะไร",
@@ -129,7 +138,7 @@
     "cool_noun": "แอร์",
     "loc_home": "ที่บ้าน",
     "fan_set": "พัดลมอยู่ที่ {n} เปอร์เซ็นต์",
-    "light_suffix": " ไฟ",
+    "light_suffix": "ไฟ ",
     "area_light": "ไฟ {loc}",
     "or_home": "อุปกรณ์",
     "jarvis": ["ครับท่าน ", "ทันที ", ""],

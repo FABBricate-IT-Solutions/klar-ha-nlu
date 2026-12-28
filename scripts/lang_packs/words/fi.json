@@ -1,4 +1,15 @@
 {
+  "color_names": {"red": "punainen", "blue": "sininen", "green": "vihreä", "yellow": "keltainen", "orange": "oranssi", "pink": "vaaleanpunainen", "black": "musta", "white": "valkoinen", "purple": "violetti", "warmwhite": "lämmin valkoinen"},
+  "color_forms": [
+    ["punaiseksi", "red"],
+    ["siniseksi", "blue"],
+    ["vihreäksi", "green"],
+    ["keltaiseksi", "yellow"],
+    ["oranssiksi", "orange"],
+    ["vaaleanpunaiseksi", "pink"],
+    ["valkoiseksi", "white"],
+    ["violetiksi", "purple"]
+  ],
   "lexicon": {
     "native": "Suomi",
     "variants": ["fi", "fi-FI"],
@@ -84,6 +95,14 @@
     "on": ["päälle"]
   },
   "speech": {
+    "list_remove": "Poistin listalta: {item}.",
+    "list_complete": "Merkitsin tehdyksi: {item}.",
+    "turn_on_scene": "{target}: käynnistetty.",
+    "group_on": "{names} ovat päällä.",
+    "group_off": "{names} ovat pois päältä.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Ajastin on käynnissä.",
     "timer_cancel": "Ajastin on peruttu.",
     "timer_pause": "Ajastin on tauolla.",
@@ -141,10 +160,10 @@
     "media_playing": "Soi: {title}.",
     "media_playing_by": "Soi: {title}, {artist}.",
     "queue_empty": "Jono on tyhjä.",
-    "kind_window": "Ikkunat",
-    "kind_door": "Ovet",
-    "kind_motion": "Liiketunnistimet",
-    "kind_smoke": "Palovaroittimet"
+    "kind_window": "ikkunat",
+    "kind_door": "ovet",
+    "kind_motion": "liiketunnistimet",
+    "kind_smoke": "palovaroittimet"
   },
   "status": {
     "on": "päällä",

@@ -55,8 +55,8 @@ fn device_states_use_the_words_of_the_pack() {
 #[test]
 fn neighbouring_languages_keep_their_own_words() {
     let rows = [entity("light.flur", "Flur Licht", "on"), classed("binary_sensor.p", "Melder", "on", "occupancy")];
-    assert_eq!(spoken("ca", "Flur", &rows), "Flur: llum encesa, ocupat.");
-    assert!(spoken("fr", "Flur", &rows).ends_with("lumière allumée, occupé."));
+    assert_eq!(spoken("ca", "Flur", &rows), "Flur: llum encesa, hi ha algú.");
+    assert!(spoken("fr", "Flur", &rows).ends_with("lumière allumée, quelqu'un est là."));
     assert!(spoken("ta", "Flur", &rows).contains("யாரோ இருக்கிறார்கள்"));
 }
 
@@ -171,7 +171,7 @@ fn no_pack_borrows_english_sentences() {
             (speech.list_none_found, english.list_none_found),
             (speech.list_none_state, english.list_none_state),
             (speech.list_state, english.list_state),
-            (speech.list_all, english.list_all),
+            (speech.kind_window, english.kind_window),
         ] {
             assert_ne!(own, borrowed, "{}", id.code());
         }

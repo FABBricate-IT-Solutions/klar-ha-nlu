@@ -18,17 +18,25 @@ verbs:
   - Open
 - - bla
   - Color
+- - blatt
+  - Color
 - - demp
   - Dim
 - - gronn
   - Color
+- - gront
+  - Color
 - - gul
+  - Color
+- - gult
   - Color
 - - hjem
   - Dock
 - - hva
   - Query
 - - hvit
+  - Color
+- - hvitt
   - Color
 - - hvordan
   - Query
@@ -59,6 +67,8 @@ verbs:
 - - reduser
   - Lower
 - - rod
+  - Color
+- - rodt
   - Color
 - - rosa
   - Color
@@ -191,22 +201,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' eller '
   and_join: ' og '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} er på.'
+  group_off: '{names} er av.'
   turn_on: '{target} er på.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} er startet.'
   turn_off: '{target} er av.'
   toggle: '{target} har byttet tilstand.'
   cover_open: Jeg har åpnet {target}.
   cover_close: Jeg har lukket {target}.
   lock: Jeg har låst {target}.
   unlock: Jeg har låst opp {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} lyser sterkere.'
   light_step_down: '{target} lyser svakere.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} har fargen {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Varme
   cool_noun: Klimaanlegg
   get_temp: Temperaturen {loc}.
@@ -229,8 +239,8 @@ speech:
   timer_cancel: Timeren er av.
   timer_pause: Timeren er satt på pause.
   list_add: '{item} står på listen.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} er fjernet fra listen.'
+  list_complete: '{item} er krysset av på listen.'
   done: 'Utført: {name}.'
   light_suffix: ' lys'
   area_light: lyset {loc}
@@ -253,6 +263,8 @@ speech:
   calendar_no_uid: Den avtalen har ingen ID.
   timer_how_long: Hvor lenge?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lys
@@ -262,16 +274,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Påminnelse: {task}.'
-  presence_yes: opptatt
+  presence_yes: det er noen der
   presence_no: tomt
   list_none_found: Ingen {kind} funnet.
   list_none_state: Ingen {kind} er {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Vinduer
-  kind_door: Dører
-  kind_motion: Bevegelsessensorer
-  kind_smoke: Røykvarslere
+  kind_window: vinduer
+  kind_door: dører
+  kind_motion: bevegelsessensorer
+  kind_smoke: røykvarslere
   state_open: åpne
   state_closed: lukkede
   media_volume_set: '{target}: volum {n} prosent.'
@@ -364,6 +376,27 @@ speech:
   calendar_all_day: hele dagen
   calendar_at_hour: kl. {h}
   calendar_at_minute: kl. {h}:{mm}
+  colors:
+  - - warmwhite
+    - varmhvitt
+  - - purple
+    - lilla
+  - - white
+    - hvitt
+  - - black
+    - svart
+  - - pink
+    - rosa
+  - - orange
+    - oransje
+  - - yellow
+    - gult
+  - - green
+    - grønt
+  - - blue
+    - blått
+  - - red
+    - rødt
 numbers:
 - - 'null'
   - 0

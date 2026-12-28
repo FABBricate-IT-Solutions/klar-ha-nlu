@@ -13,9 +13,17 @@ verbs:
   - 'On'
 - - atidaryk
   - Open
+- - balta
+  - Color
+- - baltai
+  - Color
 - - black
   - Color
 - - blue
+  - Color
+- - geltona
+  - Color
+- - geltonai
   - Color
 - - green
   - Color
@@ -25,6 +33,8 @@ verbs:
   - 'On'
 - - isjunk
   - 'Off'
+- - juoda
+  - Color
 - - kas
   - Query
 - - laikmacio
@@ -33,6 +43,10 @@ verbs:
   - Timer
 - - laikmatis
   - Timer
+- - melyna
+  - Color
+- - melynai
+  - Color
 - - namo
   - Dock
 - - next
@@ -40,6 +54,8 @@ verbs:
 - - nustatyk
   - Set
 - - orange
+  - Color
+- - oranzine
   - Color
 - - pink
   - Color
@@ -55,7 +71,13 @@ verbs:
   - Percent
 - - purple
   - Color
+- - raudona
+  - Color
+- - raudonai
+  - Color
 - - red
+  - Color
+- - rozine
   - Color
 - - sarasas
   - List
@@ -83,9 +105,15 @@ verbs:
   - FanNoun
 - - vidutinis
   - Dim
+- - violetine
+  - Color
 - - white
   - Color
 - - yellow
+  - Color
+- - zalia
+  - Color
+- - zaliai
   - Color
 talk:
   fillers:
@@ -182,22 +210,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' arba '
   and_join: ' ir '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: įjungta.'
+  group_off: '{names}: išjungta.'
   turn_on: '{target}: įjungta.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: paleista.'
   turn_off: '{target}: išjungta.'
   toggle: '{target}: perjungta.'
   cover_open: '{target}: atidaryta.'
   cover_close: '{target}: uždaryta.'
   lock: '{target}: užrakinta.'
   unlock: '{target}: atrakinta.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: šviesiau.'
   light_step_down: '{target}: tamsiau.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: šildymas
   cool_noun: vėsinimas
   get_temp: Temperatura {loc}.
@@ -220,8 +248,8 @@ speech:
   timer_cancel: Laikmatis atšauktas.
   timer_pause: Laikmatis pristabdytas.
   list_add: 'Įtraukta į sąrašą: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Pašalinta iš sąrašo: {item}.'
+  list_complete: 'Pažymėta kaip atlikta: {item}.'
   done: 'Atlikta: {name}.'
   light_suffix: ' šviesa'
   area_light: šviesa {loc}
@@ -245,6 +273,8 @@ speech:
   timer_how_long: Kiek laiko?
   presence_yes: kažkas yra
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: šviesa
@@ -256,15 +286,15 @@ speech:
   reminder: 'Priminimas: {task}.'
   presence_no: tuščia
   list_none_found: '{kind}: nėra.'
-  list_none_state: '{kind} {state}: nėra.'
-  list_state: '{kind} {state}: {names}.'
+  list_none_state: '{kind}, {state}: nėra.'
+  list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Langai
-  kind_door: Durys
-  kind_motion: Judesio jutikliai
-  kind_smoke: Dūmų detektoriai
-  state_open: atidaryti
-  state_closed: uždaryti
+  kind_window: langai
+  kind_door: durys
+  kind_motion: judesio jutikliai
+  kind_smoke: dūmų detektoriai
+  state_open: atidaryta
+  state_closed: uždaryta
   media_volume_set: '{target}: garsumas {n} procentų.'
   media_volume_up: '{target}: garsiau.'
   media_volume_down: '{target}: tyliau.'
@@ -355,6 +385,27 @@ speech:
   calendar_all_day: visą dieną
   calendar_at_hour: '{h}:{mm}'
   calendar_at_minute: '{h}:{mm}'
+  colors:
+  - - warmwhite
+    - šiltai balta
+  - - purple
+    - violetinė
+  - - white
+    - balta
+  - - black
+    - juoda
+  - - pink
+    - rožinė
+  - - orange
+    - oranžinė
+  - - yellow
+    - geltona
+  - - green
+    - žalia
+  - - blue
+    - mėlyna
+  - - red
+    - raudona
 numbers:
 - - nulis
   - 0

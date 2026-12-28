@@ -14,24 +14,36 @@ verbs:
   - Lock
 - - black
   - Color
+- - blou
+  - Color
 - - blue
   - Color
 - - degea
   - Close
 - - diffyg
   - 'Off'
+- - du
+  - Color
 - - enow
   - 'On'
+- - glas
+  - Color
 - - green
   - Color
 - - gwari
   - Play
 - - gweles
   - Scene
+- - gwynn
+  - Color
+- - gwynnrudh
+  - Color
 - - gwynntoemm
   - Color
 - - gwyns
   - FanNoun
+- - gwyrdh
+  - Color
 - - igeri
   - Open
 - - kans
@@ -40,6 +52,8 @@ verbs:
   - Dim
 - - lehe
   - Lower
+- - melyn
+  - Color
 - - next
   - Next
 - - orange
@@ -52,12 +66,20 @@ verbs:
   - Pause
 - - purple
   - Color
+- - purpur
+  - Color
 - - pyth
   - Query
 - - red
   - Color
 - - rol
   - List
+- - rudh
+  - Color
+- - rudhvelyn
+  - Color
+- - ruth
+  - Color
 - - savla
   - Dock
 - - settya
@@ -171,22 +193,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' po '
   and_join: ' ha '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} yw enowys.'
+  group_off: '{names} yw difeudhys.'
   turn_on: '{target} yw enowys.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} yw dallethys.'
   turn_off: '{target} yw difeudhys.'
   toggle: '{target} yw chanjys.'
   cover_open: '{target} yw igerys.'
   cover_close: '{target} yw degeys.'
   lock: '{target} yw alhwedhys.'
   unlock: '{target} yw dialhwedhys.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} yw splanna.'
   light_step_down: '{target} yw tewlla.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} yw {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: tommder
   cool_noun: ayr oer
   get_temp: An tempredh {loc}.
@@ -209,10 +231,10 @@ speech:
   timer_cancel: An termyn yw hedhys.
   timer_pause: Yma'n termyn ow powes.
   list_add: Yma {item} war an rol.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} yw removys dhyworth an rol.'
+  list_complete: '{item} yw gwrys war an rol.'
   done: 'Gwrys: {name}.'
-  light_suffix: ' golow'
+  light_suffix: 'golow '
   area_light: golow {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -234,6 +256,8 @@ speech:
   timer_how_long: Pes termyn?
   presence_yes: nebonan ena
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: golow
@@ -248,10 +272,10 @@ speech:
   list_none_state: '{kind} {state}: nagonan.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Fenestri
-  kind_door: Darasow
-  kind_motion: Tavellow gwayans
-  kind_smoke: Tavellow mog
+  kind_window: fenestri
+  kind_door: darasow
+  kind_motion: tavellow gwayans
+  kind_smoke: tavellow mog
   state_open: ygor
   state_closed: degeys
   media_volume_set: '{target}: son {n} kansran.'
@@ -344,6 +368,27 @@ speech:
   calendar_all_day: dres an jydh
   calendar_at_hour: dhe {h}:{mm}
   calendar_at_minute: dhe {h}:{mm}
+  colors:
+  - - warmwhite
+    - gwynn toemm
+  - - purple
+    - purpur
+  - - white
+    - gwynn
+  - - black
+    - du
+  - - pink
+    - gwynnrudh
+  - - orange
+    - rudhvelyn
+  - - yellow
+    - melyn
+  - - green
+    - gwyrdh
+  - - blue
+    - blou
+  - - red
+    - rudh
 numbers:
 - - mann
   - 0

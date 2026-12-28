@@ -82,6 +82,17 @@ fn list_replies_do_not_fall_back_to_done_with_list_name() {
 }
 
 #[test]
+fn a_list_reply_without_an_item_leaves_no_loose_punctuation() {
+    for lang in crate::lang::LangId::all() {
+        let (speech, language) = (lang.pack().speech, lang.code());
+        for intent in ["HassListAddItem", "HassListCompleteItem", "HassListRemoveItem"] {
+            let line = speech.list_reply(intent, None).unwrap_or_default();
+            assert!(!line.contains(": .") && !line.contains(" .") && !line.contains("{"), "{language} {intent}: {line}");
+        }
+    }
+}
+
+#[test]
 fn every_pack_has_a_list_reply_that_mentions_the_item() {
     for lang in crate::lang::LangId::all() {
         let speech = lang.pack().speech;
@@ -292,7 +303,9 @@ fn volume_and_mute_from_attrs() {
     let out = render_snapshot(&snap);
     let spoken = out.speech.to_ascii_lowercase();
     assert!(spoken.contains("30 percent"), "{}", out.speech);
-    assert!(spoken.contains("muted"), "{}", out.speech);
+    assert!(spoken.contains("living room is muted"), "{}", out.speech);
+    snap.intent.slots[0].value = "mute".into();
+    assert_eq!(render_snapshot(&snap).speech, "Living Room is muted.");
 }
 
 #[test]
@@ -622,6 +635,50 @@ fn area_temperature_stays_one_room_without_floor_slot() {
     assert!(out.speech.contains("Wohnzimmer"), "{}", out.speech);
     assert!(out.speech.contains("21,5"), "{}", out.speech);
     assert!(!out.speech.contains("Esszimmer"), "{}", out.speech);
+}
+
+#[test]
+fn the_word_for_light_stands_where_the_language_puts_it() {
+    for (language, expected) in
+        [("de", "Bürolicht"), ("en", "Büro light"), ("es", "la luz Büro"), ("ar", "ضوء Büro"), ("pl", "światło Büro")]
+    {
+        let id = crate::lang::LangId::all().iter().find(|id| id.code() == language).copied().unwrap();
+        assert_eq!(id.pack().speech.light_name("Büro"), expected);
+    }
+}
+
+#[test]
+fn no_pack_answers_with_a_bare_name() {
+    for lang in crate::lang::LangId::all() {
+        let speech = lang.pack().speech;
+        for line in [speech.group_on, speech.group_off, speech.turn_on_scene, speech.list_add, speech.list_remove, speech.list_complete] {
+            let words = line.replace("{names}", "").replace("{target}", "").replace("{item}", "");
+            assert!(words.chars().any(char::is_alphabetic), "{}: {line:?} says nothing", lang.code());
+        }
+    }
+}
+
+#[test]
+fn asking_for_a_state_never_claims_an_action() {
+    for (language, state, expected) in [
+        ("es", "on", "Lampe: encendido."),
+        ("it", "off", "Lampe: spento."),
+        ("fr", "on", "Lampe est allumé."),
+        ("he", "on", "Lampe דולק."),
+        ("en", "on", "Lampe is on."),
+        ("sv", "off", "Lampe är av."),
+    ] {
+        let mut asked = snap("HassGetState", vec![], vec![entity("switch.lampe", "Lampe", "switch", state, BTreeMap::new())]);
+        asked.language = language.into();
+        assert_eq!(render_snapshot(&asked).speech, expected, "{language}");
+    }
+    for lang in crate::lang::LangId::all() {
+        let speech = lang.pack().speech;
+        for line in [speech.is_on, speech.is_off] {
+            assert!(line.contains("{target}"), "{}: {line}", lang.code());
+        }
+        assert_ne!(speech.is_on, speech.is_off, "{}", lang.code());
+    }
 }
 
 #[test]

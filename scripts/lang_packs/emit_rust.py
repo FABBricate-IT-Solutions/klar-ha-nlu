@@ -29,11 +29,13 @@ def rust_personality(pairs: list[tuple[str, list[str]]], indent: str = "    ") -
     return f"&[\n{inner},\n{indent}]"
 
 
-def rust_pairs(pairs: list[tuple[str, str]], indent: str = "        ") -> str:
+def rust_pairs(pairs: list[tuple[str, str]], indent: str = "        ", *, compact: bool = False) -> str:
     folded = []
     seen: set[str] = set()
     for left, right in pairs:
         key = fold_latin(left)
+        if compact:
+            key = key.replace(" ", "").replace("-", "")
         if not key or key in seen:
             continue
         seen.add(key)

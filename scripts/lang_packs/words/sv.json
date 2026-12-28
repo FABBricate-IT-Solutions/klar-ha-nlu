@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "röd", "blue": "blå", "green": "grön", "yellow": "gul", "orange": "orange", "pink": "rosa", "black": "svart", "white": "vit", "purple": "lila", "warmwhite": "varmvit"},
+  "color_forms": [
+    ["rött", "red"],
+    ["röda", "red"],
+    ["blått", "blue"],
+    ["blåa", "blue"],
+    ["grönt", "green"],
+    ["gröna", "green"],
+    ["gult", "yellow"],
+    ["gula", "yellow"],
+    ["vitt", "white"],
+    ["vita", "white"]
+  ],
   "notes": ["lexicon: real spelling plus a twin without accents, so both ways of typing are understood."],
   "lexicon": {
     "native": "Svenska",
@@ -82,6 +95,14 @@
     "add": ["lägg"]
   },
   "speech": {
+    "list_remove": "{item} är borttaget från listan.",
+    "list_complete": "{item} är avbockat på listan.",
+    "turn_on_scene": "{target} är startat.",
+    "group_on": "{names} är på.",
+    "group_off": "{names} är av.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timern är igång.",
     "timer_cancel": "Timern är av.",
     "timer_pause": "Timern är pausad.",
@@ -133,16 +154,16 @@
     "media_playing": "Spelar: {title}.",
     "media_playing_by": "Spelar: {title}, {artist}.",
     "queue_empty": "Kön är tom.",
-    "kind_window": "Fönster",
-    "kind_door": "Dörrar",
-    "kind_motion": "Rörelsesensorer",
-    "kind_smoke": "Brandvarnare"
+    "kind_window": "fönster",
+    "kind_door": "dörrar",
+    "kind_motion": "rörelsesensorer",
+    "kind_smoke": "brandvarnare"
   },
   "status": {
     "on": "på",
     "off": "av",
     "light": "ljus",
-    "present": "upptaget",
+    "present": "någon är där",
     "absent": "tomt",
     "degrees": "grader",
     "lux": "{n} lux",

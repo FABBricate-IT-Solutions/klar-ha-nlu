@@ -37,6 +37,9 @@ pub struct Speech {
     pub get_temp: &'static str,
     pub get_state: &'static str,
     pub entity_state: &'static str,
+    /// Answers "is it on?". Several languages word `turn_on` as "I turned on ...", which would claim an action.
+    pub is_on: &'static str,
+    pub is_off: &'static str,
     pub media_pause: &'static str,
     pub media_play: &'static str,
     pub media_next: &'static str,
@@ -112,6 +115,8 @@ pub struct Speech {
     pub state_open: &'static str,
     pub state_closed: &'static str,
     pub states: &'static [(&'static str, &'static str)],
+    /// Canonical color to the name spoken for it. `maps.colors` holds the folded words a command may use.
+    pub colors: &'static [(&'static str, &'static str)],
     pub room_names: &'static [(&'static str, &'static str)],
     pub loc_der_rooms: &'static [&'static str],
     pub personality: &'static [(&'static str, &'static [&'static str])],
@@ -168,10 +173,23 @@ impl Speech {
         self.states.iter().find(|(key, _)| *key == raw).map(|(_, spoken)| (*spoken).to_string()).unwrap_or_else(|| raw.to_string())
     }
 
+    pub fn color_name(self, canon: &str) -> Option<&'static str> {
+        self.colors.iter().find(|(key, _)| *key == canon).map(|(_, spoken)| *spoken)
+    }
+
     pub fn unit_word(self, system: UnitSystem) -> &'static str {
         match system {
             UnitSystem::Metric => self.unit_c,
             UnitSystem::Imperial => self.unit_f,
+        }
+    }
+
+    /// A light named after its room gets the word for light: behind the name, or in front of it when `light_suffix` ends on a space.
+    pub fn light_name(self, name: &str) -> String {
+        if self.light_suffix.ends_with(' ') {
+            format!("{}{name}", self.light_suffix)
+        } else {
+            format!("{name}{}", self.light_suffix)
         }
     }
 
@@ -180,8 +198,8 @@ impl Speech {
             return String::new();
         }
         match ha_state {
-            "on" => self.turn_on.replace("{target}", target),
-            "off" => self.turn_off.replace("{target}", target),
+            "on" => self.is_on.replace("{target}", target),
+            "off" => self.is_off.replace("{target}", target),
             "" => String::new(),
             _ => self.entity_state.replace("{target}", target).replace("{state}", &self.state_word(ha_state)),
         }
@@ -197,7 +215,8 @@ impl Speech {
         };
         let line = match item {
             Some(item) => template.replace("{item}", item),
-            None => template.replace("{item} ", "").replace("{item}", ""),
+            // Languages that end on the item ("Přidáno na seznam: {item}.") lose the colon with it.
+            None => template.replace(": {item}", "").replace("：{item}", "").replace("{item} ", "").replace("{item}", ""),
         };
         let line = line.trim();
         let mut chars = line.chars();

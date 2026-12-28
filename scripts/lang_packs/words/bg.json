@@ -1,4 +1,20 @@
 {
+  "color_names": {"red": "червен", "blue": "син", "green": "зелен", "yellow": "жълт", "orange": "оранжев", "pink": "розов", "black": "черен", "white": "бял", "purple": "лилав", "warmwhite": "топло бял"},
+  "color_forms": [
+    ["червено", "red"],
+    ["червена", "red"],
+    ["синьо", "blue"],
+    ["синя", "blue"],
+    ["зелено", "green"],
+    ["зелена", "green"],
+    ["жълто", "yellow"],
+    ["жълта", "yellow"],
+    ["оранжево", "orange"],
+    ["розово", "pink"],
+    ["бяло", "white"],
+    ["бяла", "white"],
+    ["лилаво", "purple"]
+  ],
   "lexicon": {
     "native": "Български",
     "variants": ["bg", "bg-BG"],
@@ -84,6 +100,15 @@
     ["лилав", "purple"]
   ],
   "speech": {
+    "light_suffix": "светлина ",
+    "list_remove": "Премахнато от списъка: {item}.",
+    "list_complete": "Отметнато в списъка: {item}.",
+    "turn_on_scene": "{target}: стартирано.",
+    "group_on": "{names}: включено.",
+    "group_off": "{names}: изключено.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Таймерът е пуснат.",
     "timer_cancel": "Таймерът е спрян.",
     "timer_pause": "Таймерът е на пауза.",
@@ -137,16 +162,16 @@
     "media_playing": "Звучи: {title}.",
     "media_playing_by": "Звучи: {title}, {artist}.",
     "queue_empty": "Опашката е празна.",
-    "kind_window": "Прозорци",
-    "kind_door": "Врати",
-    "kind_motion": "Датчици за движение",
-    "kind_smoke": "Датчици за дим"
+    "kind_window": "прозорци",
+    "kind_door": "врати",
+    "kind_motion": "датчици за движение",
+    "kind_smoke": "датчици за дим"
   },
   "status": {
     "on": "включена",
     "off": "изключена",
     "light": "светлина",
-    "present": "заето",
+    "present": "има някой",
     "absent": "празно",
     "degrees": "градуса",
     "lux": "{n} лукса",

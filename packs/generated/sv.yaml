@@ -13,6 +13,10 @@ verbs:
   - 'On'
 - - bla
   - Color
+- - blaa
+  - Color
+- - blatt
+  - Color
 - - dammsugare
   - VacuumNoun
 - - dimra
@@ -23,7 +27,15 @@ verbs:
   - FanNoun
 - - groen
   - Color
+- - groena
+  - Color
+- - groent
+  - Color
 - - gul
+  - Color
+- - gula
+  - Color
+- - gult
   - Color
 - - hem
   - Dock
@@ -58,6 +70,10 @@ verbs:
 - - procent
   - Percent
 - - roed
+  - Color
+- - roeda
+  - Color
+- - roett
   - Color
 - - rosa
   - Color
@@ -94,6 +110,10 @@ verbs:
 - - varmvit
   - Color
 - - vit
+  - Color
+- - vita
+  - Color
+- - vitt
   - Color
 talk:
   fillers:
@@ -205,22 +225,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' eller '
   and_join: ' och '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} är på.'
+  group_off: '{names} är av.'
   turn_on: '{target} är på.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} är startat.'
   turn_off: '{target} är av.'
   toggle: '{target} har kopplats om.'
   cover_open: Jag har öppnat {target}.
   cover_close: Jag har stängt {target}.
   lock: Jag har låst {target}.
   unlock: Jag har låst upp {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} lyser starkare.'
   light_step_down: '{target} lyser svagare.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} har färgen {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Värme
   cool_noun: Luftkonditionering
   get_temp: Temperaturen {loc}.
@@ -243,8 +263,8 @@ speech:
   timer_cancel: Timern är av.
   timer_pause: Timern är pausad.
   list_add: '{item} står på listan.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} är borttaget från listan.'
+  list_complete: '{item} är avbockat på listan.'
   done: 'Klart: {name}.'
   light_suffix: ' ljus'
   area_light: ljuset {loc}
@@ -267,6 +287,8 @@ speech:
   calendar_no_uid: Den händelsen har inget ID.
   timer_how_long: Hur länge?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: ljus
@@ -276,16 +298,16 @@ speech:
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Påminnelse: {task}.'
-  presence_yes: upptaget
+  presence_yes: någon är där
   presence_no: tomt
   list_none_found: Inga {kind} hittades.
   list_none_state: Inga {kind} är {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Fönster
-  kind_door: Dörrar
-  kind_motion: Rörelsesensorer
-  kind_smoke: Brandvarnare
+  kind_window: fönster
+  kind_door: dörrar
+  kind_motion: rörelsesensorer
+  kind_smoke: brandvarnare
   state_open: öppna
   state_closed: stängda
   media_volume_set: '{target}: volym {n} procent.'
@@ -378,6 +400,27 @@ speech:
   calendar_all_day: hela dagen
   calendar_at_hour: kl. {h}
   calendar_at_minute: kl. {h}:{mm}
+  colors:
+  - - warmwhite
+    - varmvit
+  - - purple
+    - lila
+  - - white
+    - vit
+  - - black
+    - svart
+  - - pink
+    - rosa
+  - - orange
+    - orange
+  - - yellow
+    - gul
+  - - green
+    - grön
+  - - blue
+    - blå
+  - - red
+    - röd
 numbers:
 - - noll
   - 0

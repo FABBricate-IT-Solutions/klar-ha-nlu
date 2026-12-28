@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "дулаан цагаан"},
   "lexicon": {
     "native": "Монгол",
     "variants": ["mn", "mn-MN"],
@@ -94,6 +95,14 @@
       "done": ["боллоо"]
     },
     "speech": {
+      "list_remove": "{item} жагсаалтаас хасагдлаа.",
+      "list_complete": "{item} жагсаалтад дууссанаар тэмдэглэгдлээ.",
+      "turn_on_scene": "{target} эхэллээ.",
+      "group_on": "{names} аслаа.",
+      "group_off": "{names} унтарлаа.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "Ойлгосонгүй.",
       "need_on": "Юу асаах вэ?",
       "need_off": "Юу унтраах вэ?",
@@ -206,10 +215,10 @@
     "media_playing": "Тоглож байна: {title}.",
     "media_playing_by": "Тоглож байна: {title}, {artist}.",
     "queue_empty": "Дараалал хоосон байна.",
-    "kind_window": "Цонхнууд",
-    "kind_door": "Хаалганууд",
-    "kind_motion": "Хөдөлгөөн мэдрэгчүүд",
-    "kind_smoke": "Утаа мэдрэгчүүд"
+    "kind_window": "цонхнууд",
+    "kind_door": "хаалганууд",
+    "kind_motion": "хөдөлгөөн мэдрэгчүүд",
+    "kind_smoke": "утаа мэдрэгчүүд"
   },
   "status": {
     "on": "асаалттай",

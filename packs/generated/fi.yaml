@@ -29,6 +29,8 @@ verbs:
   - VacuumNoun
 - - keltainen
   - Color
+- - keltaiseksi
+  - Color
 - - keskeytae
   - Pause
 - - keskitaso
@@ -59,6 +61,8 @@ verbs:
   - Next
 - - oranssi
   - Color
+- - oranssiksi
+  - Color
 - - paeaelle
   - 'On'
 - - play
@@ -67,9 +71,13 @@ verbs:
   - Percent
 - - punainen
   - Color
+- - punaiseksi
+  - Color
 - - sammuta
   - 'Off'
 - - sininen
+  - Color
+- - siniseksi
   - Color
 - - soita
   - Play
@@ -85,11 +93,19 @@ verbs:
   - FanNoun
 - - vaaleanpunainen
   - Color
+- - vaaleanpunaiseksi
+  - Color
 - - vahenna
   - Lower
 - - valkoinen
   - Color
+- - valkoiseksi
+  - Color
 - - vihreae
+  - Color
+- - vihreaeksi
+  - Color
+- - violetiksi
   - Color
 - - violetti
   - Color
@@ -202,22 +218,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' tai '
   and_join: ' ja '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} ovat päällä.'
+  group_off: '{names} ovat pois päältä.'
   turn_on: '{target} on päällä.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: käynnistetty.'
   turn_off: '{target} on pois päältä.'
   toggle: '{target}: tila vaihdettu.'
   cover_open: '{target} on auki.'
   cover_close: '{target} on kiinni.'
   lock: '{target} on lukossa.'
   unlock: '{target}: lukitus avattu.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} on nyt kirkkaammalla.'
   light_step_down: '{target} on nyt himmeämmällä.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: lämmitys
   cool_noun: ilmastointi
   get_temp: Lämpötila {loc}.
@@ -240,8 +256,8 @@ speech:
   timer_cancel: Ajastin on peruttu.
   timer_pause: Ajastin on tauolla.
   list_add: 'Lisäsin listalle: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Poistin listalta: {item}.'
+  list_complete: 'Merkitsin tehdyksi: {item}.'
   done: 'Tehty: {name}.'
   light_suffix: ' valo'
   area_light: valo {loc}
@@ -267,6 +283,8 @@ speech:
   calendar_at_minute: kello {h}:{mm}
   timer_how_long: Kuinka kauan?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: valo
@@ -281,10 +299,10 @@ speech:
   list_none_state: '{kind} {state}: ei yhtään.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Ikkunat
-  kind_door: Ovet
-  kind_motion: Liiketunnistimet
-  kind_smoke: Palovaroittimet
+  kind_window: ikkunat
+  kind_door: ovet
+  kind_motion: liiketunnistimet
+  kind_smoke: palovaroittimet
   state_open: auki
   state_closed: kiinni
   media_volume_set: '{target}: äänenvoimakkuus {n} prosenttia.'
@@ -375,6 +393,27 @@ speech:
   calendar_today: tänään
   calendar_tomorrow: huomenna
   calendar_all_day: koko päivän
+  colors:
+  - - warmwhite
+    - lämmin valkoinen
+  - - purple
+    - violetti
+  - - white
+    - valkoinen
+  - - black
+    - musta
+  - - pink
+    - vaaleanpunainen
+  - - orange
+    - oranssi
+  - - yellow
+    - keltainen
+  - - green
+    - vihreä
+  - - blue
+    - sininen
+  - - red
+    - punainen
 numbers:
 - - nolla
   - 0

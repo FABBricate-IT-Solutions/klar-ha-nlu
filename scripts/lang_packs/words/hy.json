@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "տաք սպիտակ"},
   "lexicon": {
     "native": "Հայերեն",
     "variants": ["hy", "hy-AM"],
@@ -94,6 +95,14 @@
       "done": ["պատրաստ է"]
     },
     "speech": {
+      "list_remove": "{item} հեռացվեց ցուցակից։",
+      "list_complete": "{item} նշվեց որպես կատարված։",
+      "turn_on_scene": "{target} գործարկվեց։",
+      "group_on": "{names} միացված են։",
+      "group_off": "{names} անջատված են։",
+      "light_set": "{target}: {n}%։",
+      "set_position": "{target}: {n}%։",
+      "climate_set": "{noun} {target}: {n} {unit}։",
       "unknown": "Չհասկացա։",
       "need_on": "Ի՞նչ միացնեմ։",
       "need_off": "Ի՞նչ անջատեմ։",
@@ -211,10 +220,10 @@
     "media_playing": "Հնչում է: {title}։",
     "media_playing_by": "Հնչում է: {title}, {artist}։",
     "queue_empty": "Հերթը դատարկ է։",
-    "kind_window": "Պատուհաններ",
-    "kind_door": "Դռներ",
-    "kind_motion": "Շարժման սենսորներ",
-    "kind_smoke": "Ծխի սենսորներ"
+    "kind_window": "պատուհաններ",
+    "kind_door": "դռներ",
+    "kind_motion": "շարժման սենսորներ",
+    "kind_smoke": "ծխի սենսորներ"
   },
   "status": {
     "on": "միացված",

@@ -13,13 +13,19 @@ verbs:
   - 'On'
 - - black
   - Color
+- - blo
+  - Color
 - - blue
   - Color
 - - dimm
   - Dim
 - - dunkel
   - Dim
+- - giel
+  - Color
 - - green
+  - Color
+- - greng
   - Color
 - - lescht
   - List
@@ -29,6 +35,8 @@ verbs:
   - 'Off'
 - - mettel
   - Dim
+- - mof
+  - Color
 - - next
   - Next
 - - opmaachen
@@ -49,10 +57,16 @@ verbs:
   - Color
 - - red
   - Color
+- - rosa
+  - Color
+- - rout
+  - Color
 - - schalt
   - 'On'
 - - schlass
   - Lock
+- - schwaarz
+  - Color
 - - setz
   - Add
 - - spaer
@@ -73,7 +87,11 @@ verbs:
   - FanNoun
 - - verringer
   - Lower
+- - violett
+  - Color
 - - waarmwaeiss
+  - Color
+- - waeiss
   - Color
 - - wat
   - Query
@@ -186,22 +204,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' oder '
   and_join: ' an '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} sinn un.'
+  group_off: '{names} sinn aus.'
   turn_on: '{target} ass un.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} ass gestart.'
   turn_off: '{target} ass aus.'
   toggle: '{target} ass ëmgeschalt.'
   cover_open: '{target} ass op.'
   cover_close: '{target} ass zou.'
   lock: '{target} ass zougespaart.'
   unlock: '{target} ass opgespaart.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} ass méi hell.'
   light_step_down: '{target} ass méi däischter.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} ass {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Heizung
   cool_noun: Klimaanlag
   get_temp: D'Temperatur {loc}.
@@ -224,8 +242,8 @@ speech:
   timer_cancel: Den Timer ass aus.
   timer_pause: Den Timer ass pauséiert.
   list_add: '{item} steet op der Lëscht.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} ass vun der Lëscht geholl.'
+  list_complete: '{item} ass op der Lëscht ofgehaakt.'
   done: 'Fäerdeg: {name}.'
   light_suffix: ' Luucht'
   area_light: d'Luucht {loc}
@@ -248,6 +266,8 @@ speech:
   calendar_no_uid: Dësen Termin huet keng ID.
   timer_how_long: Wéi laang?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: Luucht
@@ -359,6 +379,27 @@ speech:
   calendar_all_day: de ganzen Dag
   calendar_at_hour: um {h} Uhr
   calendar_at_minute: um {h}:{mm} Uhr
+  colors:
+  - - warmwhite
+    - waarmwäiss
+  - - purple
+    - mof
+  - - white
+    - wäiss
+  - - black
+    - schwaarz
+  - - pink
+    - rosa
+  - - orange
+    - orange
+  - - yellow
+    - giel
+  - - green
+    - gréng
+  - - blue
+    - blo
+  - - red
+    - rout
 numbers:
 - - 'null'
   - 0

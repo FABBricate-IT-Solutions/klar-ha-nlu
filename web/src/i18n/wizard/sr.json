@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Апликацији приступаш преко ingress-а. Интеграција синхронизује кућу. URL за интеграцију: http://klar-nlu:10520.",
   "pathDockerTitle": "Апликација или Docker",
-  "pathDockerBody": "Граф је стигао из Home Assistant-а. У интеграцији изабери „Користи Klar NLU апликацију или Docker“. Ова конзола ради овде.",
+  "pathDockerBody": "Граф је стигао из Home Assistant-а. У интеграцији изабери „Користи апликацију Klar NLU или Docker“. Ова конзола ради овде.",
   "pathBinaryTitle": "Уграђени мотор",
   "pathBinaryBody": "Уграђени мотор (без апликације) или извршна датотека на loopback адреси (127.0.0.1:10520). Assist ради. Подешавања и Лаб нису доступни с телефона.",
   "pathSampleTitle": "Sample house",

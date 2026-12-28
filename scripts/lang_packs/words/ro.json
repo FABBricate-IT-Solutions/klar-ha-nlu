@@ -1,4 +1,10 @@
 {
+  "color_names": {"red": "roșu", "blue": "albastru", "green": "verde", "yellow": "galben", "orange": "portocaliu", "pink": "roz", "black": "negru", "white": "alb", "purple": "mov", "warmwhite": "alb cald"},
+  "color_forms": [
+    ["roșie", "red"],
+    ["albă", "white"],
+    ["galbenă", "yellow"]
+  ],
   "notes": ["everyday.cover: \"jaluzelele\" is the blinds, never the bedroom light."],
   "lexicon": {
     "native": "Română",
@@ -92,6 +98,14 @@
     "lock_v": ["încuie"]
   },
   "speech": {
+    "list_remove": "Am scos {item} de pe listă.",
+    "list_complete": "Am bifat {item} pe listă.",
+    "turn_on_scene": "Am activat {target}.",
+    "group_on": "Am pornit {names}.",
+    "group_off": "Am oprit {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporizatorul rulează.",
     "timer_cancel": "Temporizator anulat.",
     "timer_pause": "Temporizator în pauză.",
@@ -105,7 +119,7 @@
     "cool_noun": "Aer condiționat",
     "loc_home": "în casă",
     "fan_set": "Ventilatorul e la {n} la sută.",
-    "light_suffix": " lumină",
+    "light_suffix": "lumina ",
     "area_light": "lumina {loc}",
     "or_home": "aparatul",
     "jarvis": ["Sigur, domnule. ", "Imediat. ", ""],
@@ -131,6 +145,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: pornit.",
+    "is_off": "{target}: oprit.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "lumini aprinse: {n}",
@@ -150,16 +166,16 @@
     "media_playing": "Se redă: {title}.",
     "media_playing_by": "Se redă: {title}, de {artist}.",
     "queue_empty": "Coada de redare este goală.",
-    "kind_window": "Ferestre",
-    "kind_door": "Uși",
-    "kind_motion": "Senzori de mișcare",
-    "kind_smoke": "Detectoare de fum"
+    "kind_window": "ferestre",
+    "kind_door": "uși",
+    "kind_motion": "senzori de mișcare",
+    "kind_smoke": "detectoare de fum"
   },
   "status": {
     "on": "aprinsă",
     "off": "stinsă",
     "light": "lumină",
-    "present": "ocupat",
+    "present": "e cineva acolo",
     "absent": "gol",
     "degrees": "grade",
     "lux": "{n} lux",

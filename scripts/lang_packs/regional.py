@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from lang_packs.extras import pack_extras
 from lang_packs.fold import fold_latin
+from lang_packs.native_colors import COLOR_FORMS
 from lang_packs.rust_read import read_pack
 
 WORD_GROUPS = ("talk", "nouns", "fixtures", "cues", "chat")
@@ -87,7 +88,8 @@ def _blank(full: dict, parent: dict) -> dict:
     maps["domain_map"] = []
     maps["room_index_nouns"] = []
     maps["number_style"] = parent["maps"]["number_style"]
-    maps["colors"] = []
+    have = _heads(parent["maps"]["colors"])
+    maps["colors"] = [row for row in full["maps"]["colors"] if row in COLOR_FORMS.get(full["code"], []) and fold_latin(row[0]) not in have]
     # Number words are a hand-written list per region: the ones the parent lacks are regional.
     have = _heads(parent["maps"]["numbers"])
     maps["numbers"] = [row for row in full["maps"]["numbers"] if fold_latin(row[0]) not in have]

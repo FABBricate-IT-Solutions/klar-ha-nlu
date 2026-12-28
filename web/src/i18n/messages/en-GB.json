@@ -183,7 +183,7 @@
   "invalidJson": "That is not valid JSON.",
   "rulesReloaded": "Rules reloaded from the engine.",
   "emptyWhenRule": "This rule has no when clause — it will not match until you set one.",
-  "pinLanguage": "Pin one pack",
+  "pinLanguage": "Chosen packs",
   "voice": "Voice",
   "voiceHint": "Personality and spoken replies. Assist reads this from the engine, not from Home Assistant options.",
   "extraPrompt": "Extra prompt",

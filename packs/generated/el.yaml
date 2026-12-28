@@ -180,22 +180,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ή '
   and_join: ' και '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: 'Άνοιξα: {names}.'
+  group_off: 'Έκλεισα: {names}.'
   turn_on: 'Άνοιξα: {target}.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: 'Ενεργοποίησα: {target}.'
   turn_off: 'Έκλεισα: {target}.'
   toggle: '{target}: η κατάσταση άλλαξε.'
   cover_open: 'Άνοιξα: {target}.'
   cover_close: 'Έκλεισα: {target}.'
   lock: 'Κλείδωσα: {target}.'
   unlock: 'Ξεκλείδωσα: {target}.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: πιο φωτεινά.'
   light_step_down: '{target}: πιο αμυδρά.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: θέρμανση
   cool_noun: κλιματισμός
   get_temp: Η θερμοκρασία {loc}.
@@ -218,10 +218,10 @@ speech:
   timer_cancel: Το χρονόμετρο σταμάτησε.
   timer_pause: Το χρονόμετρο είναι σε παύση.
   list_add: 'Πρόσθεσα στη λίστα: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Αφαίρεσα από τη λίστα: {item}.'
+  list_complete: 'Σημείωσα ως ολοκληρωμένο: {item}.'
   done: 'Έγινε: {name}.'
-  light_suffix: ' φως'
+  light_suffix: 'φως '
   area_light: φως {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -243,6 +243,8 @@ speech:
   timer_how_long: Για πόση ώρα;
   presence_yes: υπάρχει κάποιος
   entity_state: '{target}: {state}.'
+  is_on: '{target}: αναμμένο.'
+  is_off: '{target}: σβηστό.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: φως
@@ -254,15 +256,15 @@ speech:
   reminder: 'Υπενθύμιση: {task}.'
   presence_no: άδειο
   list_none_found: '{kind}: δεν βρέθηκαν.'
-  list_none_state: '{kind} {state}: δεν υπάρχουν.'
-  list_state: '{kind} {state}: {names}.'
+  list_none_state: '{kind}, κατάσταση {state}: δεν υπάρχουν.'
+  list_state: '{kind}, κατάσταση {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: Παράθυρα
-  kind_door: Πόρτες
-  kind_motion: Αισθητήρες κίνησης
-  kind_smoke: Ανιχνευτές καπνού
-  state_open: ανοιχτά
-  state_closed: κλειστά
+  kind_window: παράθυρα
+  kind_door: πόρτες
+  kind_motion: αισθητήρες κίνησης
+  kind_smoke: ανιχνευτές καπνού
+  state_open: ανοιχτό
+  state_closed: κλειστό
   media_volume_set: '{target}: ένταση {n} τοις εκατό.'
   media_volume_up: '{target}: πιο δυνατά.'
   media_volume_down: '{target}: πιο χαμηλά.'
@@ -353,6 +355,27 @@ speech:
   calendar_all_day: όλη μέρα
   calendar_at_hour: στις {h}:{mm}
   calendar_at_minute: στις {h}:{mm}
+  colors:
+  - - warmwhite
+    - θερμό λευκό
+  - - purple
+    - μοβ
+  - - white
+    - άσπρο
+  - - black
+    - μαύρο
+  - - pink
+    - ροζ
+  - - orange
+    - πορτοκαλί
+  - - yellow
+    - κίτρινο
+  - - green
+    - πράσινο
+  - - blue
+    - μπλε
+  - - red
+    - κόκκινο
 numbers:
 - - μηδεν
   - 0

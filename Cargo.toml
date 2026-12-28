@@ -47,7 +47,7 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 jiff = { version = "1.1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
 parking_lot = "0.13"
 # The images are static musl builds, and the musl allocator takes one lock for all threads.
-mimalloc = { version = "0.1", default-features = false }
+mimalloc = { version = "3.7", default-features = false }
 unicode-normalization = "0.1"
 
 [dev-dependencies]

@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "வெதுவெதுப்பான வெள்ளை"},
   "lexicon": {
     "native": "தமிழ்",
     "variants": ["ta"],
@@ -94,6 +95,14 @@
       "done": ["ஆச்சு"]
     },
     "speech": {
+      "list_remove": "{item} பட்டியலில் இருந்து நீக்கப்பட்டது.",
+      "list_complete": "{item} பட்டியலில் முடிந்தது.",
+      "turn_on_scene": "{target} தொடங்கியது.",
+      "group_on": "{names} ஆனில் உள்ளன.",
+      "group_off": "{names} ஆஃபில் உள்ளன.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "எனக்குப் புரியவில்லை.",
       "need_on": "எதை ஆன் செய்ய வேண்டும்?",
       "need_off": "எதை ஆஃப் செய்ய வேண்டும்?",

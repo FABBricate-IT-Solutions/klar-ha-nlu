@@ -49,7 +49,10 @@ fn join_compounds(tokens: Vec<String>) -> Vec<String> {
     for token in tokens {
         if let Some(last) = out.last_mut() {
             let joined = format!("{last}{token}");
-            if last.len() > 2 && token.len() > 2 && (!cat.fixture_alias(&joined).is_empty() || cat.color(&joined).is_some()) {
+            let fixture = last.len() > 2 && token.len() > 2 && !cat.fixture_alias(&joined).is_empty();
+            // Vietnamese "màu đỏ" joins to "maudo"; "đỏ" alone is two letters after folding.
+            let color = last.len() > 2 && token.len() >= 2 && cat.color(&joined).is_some();
+            if fixture || color {
                 *last = joined;
                 continue;
             }

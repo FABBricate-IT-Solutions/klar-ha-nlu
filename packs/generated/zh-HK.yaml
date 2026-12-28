@@ -253,22 +253,22 @@ speech:
   clarify: '{names}?'
   clarify_or: 定
   and_join: 同
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}開咗。'
+  group_off: '{names}關咗。'
   turn_on: '{target}開咗。'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}開始咗。'
   turn_off: '{target}關咗。'
   toggle: '{target}已經切換咗。'
   cover_open: '{target}打開咗。'
   cover_close: '{target}閂咗。'
   lock: '{target}鎖咗。'
   unlock: '{target}開咗鎖。'
-  light_set: '{target} {n}%'
+  light_set: '{target}：{n}%。'
   light_step_up: '{target}較光咗。'
   light_step_down: '{target}較暗咗。'
-  set_position: '{target} {n}%'
+  set_position: '{target}：{n}%。'
   light_color: '{target}轉咗做{color}色。'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}：{n}{unit}。'
   heat_noun: 暖氣
   cool_noun: 冷氣
   get_temp: '{loc}嘅溫度。'
@@ -291,8 +291,8 @@ speech:
   timer_cancel: 計時器取消咗。
   timer_pause: 計時器暫停咗。
   list_add: '{item}加咗入清單。'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item}已經喺清單度刪走。'
+  list_complete: '{item}已經喺清單度剔咗。'
   done: 搞掂：{name}。
   light_suffix: 燈
   area_light: '{loc}嘅燈'
@@ -332,6 +332,8 @@ speech:
   media_playing_by: 播緊{artist}嘅{title}。
   queue_empty: 播放清單係空嘅。
   timer_how_long: 幾耐？
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n}{unit}。'
   light_noun: 燈
   unit_c: 度
@@ -426,6 +428,27 @@ speech:
   calendar_all_day: 全日
   calendar_at_hour: '{h}點'
   calendar_at_minute: '{h}點{m}分'
+  colors:
+  - - warmwhite
+    - 暖白
+  - - purple
+    - 紫
+  - - white
+    - 白
+  - - black
+    - 黑
+  - - pink
+    - 粉
+  - - orange
+    - 橙
+  - - yellow
+    - 黃
+  - - green
+    - 綠
+  - - blue
+    - 藍
+  - - red
+    - 紅
 numbers:
 - - 零
   - 0

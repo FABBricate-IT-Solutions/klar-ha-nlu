@@ -1,4 +1,10 @@
 {
+  "color_names": {"red": "rouge", "blue": "bleu", "green": "vert", "yellow": "jaune", "orange": "orange", "pink": "rose", "black": "noir", "white": "blanc", "purple": "violet", "warmwhite": "blanc chaud"},
+  "color_forms": [
+    ["verte", "green"],
+    ["blanche", "white"],
+    ["violette", "purple"]
+  ],
   "notes": ["lexicon.core.loc_der_rooms: rooms that take \"la\". Without the list Klar said \"dans la salon\"."],
   "lexicon": {
     "core": {
@@ -56,6 +62,7 @@
         "scenes": ["film", "cinema"]
       },
       "speech": {
+        "light_suffix": "la lumière ",
         "unknown": "Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.",
         "need_on": "Que dois-je allumer ?",
         "need_off": "Que dois-je éteindre ?",
@@ -222,7 +229,7 @@
     "on": "allumée",
     "off": "éteinte",
     "light": "lumière",
-    "present": "occupé",
+    "present": "quelqu'un est là",
     "absent": "vide",
     "degrees": "degrés",
     "lux": "{n} lux",
@@ -265,6 +272,8 @@
   "frames": {
     "sentences": {
       "entity_state": "{target} est {state}.",
+      "is_on": "{target} est allumé.",
+      "is_off": "{target} est éteint.",
       "climate_at": "{target} est à {n} {unit}.",
       "temp_reading": "{target} {n} {unit}.",
       "light_noun": "lumière",

@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "أحمر", "blue": "أزرق", "green": "أخضر", "yellow": "أصفر", "orange": "برتقالي", "pink": "وردي", "black": "أسود", "white": "أبيض", "purple": "بنفسجي", "warmwhite": "أبيض دافئ"},
   "lexicon": {
     "native": "العربية",
     "variants": ["ar", "ar-JO"],
@@ -63,7 +64,7 @@
       "ثلاثة عشر", "اربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر", "عشرون", "ثلاثون", "اربعون",
       "خمسون", "ستون", "سبعون", "ثمانون", "تسعون", "مائة"
     ],
-    "and_join": " و ",
+    "and_join": " و",
     "or_join": " أو "
   },
   "everyday": {
@@ -82,6 +83,14 @@
     ["بنفسجي", "purple"]
   ],
   "speech": {
+    "list_remove": "تمت إزالة {item} من القائمة.",
+    "list_complete": "تم إنجاز {item} في القائمة.",
+    "turn_on_scene": "تم تفعيل {target}.",
+    "group_on": "تم تشغيل {names}.",
+    "group_off": "تم إطفاء {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "بدأ المؤقت.",
     "timer_cancel": "أُلغي المؤقت.",
     "timer_pause": "تم إيقاف المؤقت مؤقتًا.",
@@ -95,7 +104,7 @@
     "cool_noun": "المكيّف",
     "loc_home": "في المنزل",
     "fan_set": "المروحة على {n} بالمئة.",
-    "light_suffix": " ضوء",
+    "light_suffix": "ضوء ",
     "area_light": "الضوء {loc}",
     "or_home": "الجهاز",
     "list_add": "تمت إضافة {item} إلى القائمة.",
@@ -181,6 +190,8 @@
   "frames": {
     "sentences": {
       "entity_state": "{target} {state}.",
+      "is_on": "{target} يعمل.",
+      "is_off": "{target} مطفأ.",
       "climate_at": "{target} على {n} {unit}.",
       "temp_reading": "{target} {n} {unit}.",
       "light_noun": "ضوء",
