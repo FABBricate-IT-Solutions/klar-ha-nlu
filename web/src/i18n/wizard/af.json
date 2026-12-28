@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Jy het die App deur ingress oopgemaak. Die integrasie sinkroniseer die huis. URL vir die integrasie: http://klar-nlu:10520.",
   "pathDockerTitle": "App of Docker",
-  "pathDockerBody": "Die grafiek is van Home Assistant af gestuur. Kies “Gebruik die Klar NLU App of Docker” in die integrasie. Hierdie konsole loop hier.",
+  "pathDockerBody": "Die grafiek is van Home Assistant af gestuur. Kies “Gebruik die Klar NLU-app of Docker” in die integrasie. Hierdie konsole loop hier.",
   "pathBinaryTitle": "Ingeboude enjin",
   "pathBinaryBody": "Ingeboude enjin (sonder App), of ’n binêre lêer op loopback (127.0.0.1:10520). Assist werk. ’n Foon kan nie Instellings of Lab bereik nie.",
   "pathSampleTitle": "Sample house",

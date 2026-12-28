@@ -61,7 +61,7 @@
   "unitsTitle": "Enheder",
   "unitsLead": "Talte og analyserede temperaturer. Lys og timere forbliver som de er.",
   "restTitle": "Husindstillinger",
-  "restLead": "De bliver på motoren. Home Assistant Configure behøver dem ikke.",
+  "restLead": "De bliver på motoren. Home Assistant “Konfigurér” behøver dem ikke.",
   "tutorialTitle": "Brug Klar",
   "llmSkip": "Lad stå tomt for at afslutte uden LLM."
 }

@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Μπήκες στην εφαρμογή μέσω ingress. Η ενσωμάτωση συγχρονίζει το σπίτι. URL για την ενσωμάτωση: http://klar-nlu:10520.",
   "pathDockerTitle": "Εφαρμογή ή Docker",
-  "pathDockerBody": "Το γράφημα στάλθηκε από το Home Assistant. Στην ενσωμάτωση διάλεξε «Χρήση της εφαρμογής Klar NLU ή του Docker». Αυτή η κονσόλα εκτελείται εδώ.",
+  "pathDockerBody": "Το γράφημα στάλθηκε από το Home Assistant. Στην ενσωμάτωση διάλεξε «Χρήση εφαρμογής Klar NLU ή Docker». Αυτή η κονσόλα εκτελείται εδώ.",
   "pathBinaryTitle": "Ενσωματωμένη μηχανή",
   "pathBinaryBody": "Ενσωματωμένη μηχανή (χωρίς εφαρμογή) ή εκτελέσιμο σε loopback (127.0.0.1:10520). Το Assist λειτουργεί. Οι Ρυθμίσεις και το Εργαστήριο δεν ανοίγουν από κινητό.",
   "pathSampleTitle": "Sample house",

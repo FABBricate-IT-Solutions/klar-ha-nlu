@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant uygulaması",
   "pathAddonBody": "Uygulamaya Ingress üzerinden ulaştın. Evi entegrasyon eşitler. Entegrasyondaki URL: http://klar-nlu:10520.",
   "pathDockerTitle": "Uygulama veya Docker",
-  "pathDockerBody": "Grafik Home Assistant'tan gönderildi. Entegrasyonda “Klar NLU uygulamasını veya Docker'ı kullan” seçeneğini seç. Bu konsol burada çalışıyor.",
+  "pathDockerBody": "Grafik Home Assistant'tan gönderildi. Entegrasyonda “Klar NLU uygulaması veya Docker kullan” seçeneğini seç. Bu konsol burada çalışıyor.",
   "pathBinaryTitle": "Yerleşik motor",
   "pathBinaryBody": "Yerleşik motor (uygulama yok) veya loopback üzerinde çalıştırılabilir dosya (127.0.0.1:10520). Assist çalışır. Telefondan Ayarlar'a veya Laboratuvar'a erişilemez.",
   "pathSampleTitle": "Sample house",
