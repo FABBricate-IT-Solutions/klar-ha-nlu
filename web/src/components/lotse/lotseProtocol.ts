@@ -71,19 +71,46 @@ export function appendAssistantText(prev: LotseLine[], text: string): LotseLine[
   return [...next, { id: makeLineId("asst"), role: "assistant", content: text }];
 }
 
+function normalizeForDedup(text: string): string {
+  return visibleLotseText(text).replace(/\s+/g, " ").trim().toLowerCase();
+}
+
 export function finishAssistantText(prev: LotseLine[], text: string): LotseLine[] {
   const clean = text.trim();
   const next = [...prev];
   const last = next[next.length - 1];
+  const normClean = clean ? normalizeForDedup(clean) : "";
+
+  // Find index of the latest user turn so deduplication only scopes to the current assistant turn.
+  let turnStart = 0;
+  for (let i = next.length - 1; i >= 0; i -= 1) {
+    if (next[i]?.role === "user") {
+      turnStart = i + 1;
+      break;
+    }
+  }
+
   if (last?.role === "assistant") {
     if (clean) {
+      // If an earlier assistant bubble in this exact turn already has the identical text, drop the duplicate tail.
+      const dupEarlier = next
+        .slice(turnStart, -1)
+        .some((row) => row.role === "assistant" && normalizeForDedup(row.content) === normClean);
+      if (dupEarlier) {
+        next.pop();
+        return next;
+      }
       next[next.length - 1] = { ...last, content: clean };
-    } else if (!last.content.trim()) {
+    } else if (!visibleLotseText(last.content)) {
       next.pop();
     }
     return next;
   }
   if (!clean) return prev;
+  const dupEarlier = next
+    .slice(turnStart)
+    .some((row) => row.role === "assistant" && normalizeForDedup(row.content) === normClean);
+  if (dupEarlier) return prev;
   return [...next, { id: makeLineId("asst"), role: "assistant", content: clean }];
 }
 
@@ -155,23 +182,23 @@ export function applyLotseEvent(event: TrainerChatEvent, h: LotseEventHandlers):
       return;
     case "tool_call":
       h.setLines((prev) => {
-        // Drop empty trailing assistant placeholder so tool cards appear cleanly in sequence.
+        // Drop empty or marker-only trailing assistant placeholder so tool cards appear cleanly in sequence.
         const tail = prev[prev.length - 1];
-        const trimmed = tail?.role === "assistant" && !tail.content.trim() ? prev.slice(0, -1) : prev;
+        const trimmed = tail?.role === "assistant" && !visibleLotseText(tail.content) ? prev.slice(0, -1) : prev;
         return [
           ...trimmed,
           { id: makeLineId("tool"), role: "tool", callId: event.id, name: event.name, args: event.arguments, status: "running" },
         ];
       });
       return;
-    case "tool":
-      if (typeof event.tool === "string" && event.tool.startsWith("apply_")) {
+    case "tool": {
+      const result = event.text ?? undefined;
+      const status = parseToolStatus(result);
+      if (status === "done" && typeof event.tool === "string" && event.tool.startsWith("apply_")) {
         window.dispatchEvent(new CustomEvent("klar-lotse-applied", { detail: { tool: event.tool } }));
       }
       h.setLines((prev) => {
         const next = [...prev];
-        const result = event.text ?? undefined;
-        const status = parseToolStatus(result);
         for (let i = next.length - 1; i >= 0; i -= 1) {
           const row = next[i];
           if (row?.role === "tool" && row.name === event.tool && row.result === undefined) {
@@ -182,6 +209,7 @@ export function applyLotseEvent(event: TrainerChatEvent, h: LotseEventHandlers):
         return [...next, { id: makeLineId("tool"), role: "tool", name: event.tool, args: "", result, status }];
       });
       return;
+    }
     case "done":
       h.setLines((prev) => finishAssistantText(prev, event.text));
       return;

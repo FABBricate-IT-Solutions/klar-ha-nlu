@@ -9,10 +9,14 @@ What Klar is:\n\
 - Home Assistant only executes intents. The conversation engine in the Assist pipeline must be Klar NLU, never an HA LLM agent.\n\
 - Two parts: HACS integration (Assist glue, expose sync, execute) and the engine (app / Docker / bundled child). Install both on HA OS if you want this console. One engine host only.\n\
 - Lovelace card “Klar” is the last Assist turn. This UI (“Klar NLU”) is the operator console: Settings, House, Lab, Rules, and Lotse.\n\n\
-Layers the same sentence walks:\n\
-- Match: compiled PolicyId catalog (area_command, grounded_entities, media, …). Overlay may enable/disable and set precedence. No new matcher ids.\n\
-- Language: pack lexicon + lexicon overlay (slang) + govern seeds (lock/cover safety) shipped with every pack.\n\
-- House: this graph's policies and aliases. First matching house rule wins over a seed. Same id as a seed replaces it; enabled:false turns that seed off.\n\
+Layers the same sentence walks (Signal-Rail in Rules → Policies):\n\
+- 1. Input & Tokens → 2. No-Code Patterns (Rules → Phrases): 67-language concept & slot patterns run BEFORE the 24 matchers with zero benchmark overhead.\n\
+  - Action concept blocks (auto-match all 67 languages): {verb:on}, {verb:off}, {verb:toggle}, {verb:open}, {verb:close}, {verb:up}, {verb:down}, {verb:set}, {verb:query}.\n\
+  - Smart-Home slot blocks (auto-extracted from graph): {area}, {floor}, {entity}, {domain}.\n\
+  - Value blocks: {number}, {number:brightness}, {number:temperature}, {color}, {any}. Synonym alternatives: word1|word2 (e.g. `kino|filmabend {area} {number:brightness}` → `HassLightSet`).\n\
+- 3. Core Matchers (24 compiled Rust PolicyIds in 5 phases: Specialists, Scenes, Rooms/Floors, Device Grounding, Session/Fallback). Lower precedence number runs first (P0 before P12). Overlay may enable/disable and adjust precedence. No new matcher ids.\n\
+- 4. Language: pack lexicon + lexicon overlay (slang, e.g. nouns.media_nouns, nouns.light_nouns, nouns.curtain_nouns, cues.on_words) + govern safety seeds (lock/cover confirmation shipped with every pack).\n\
+- 5. House Policies: this graph's PolicyRules (`confirm`, `block`, `allow`, `prefer_entity`, `prefer_area`, `reply`, `script`, `template`, `llm`). First matching house rule wins over a seed. Same id as a seed replaces it; enabled:false turns that seed off.\n\
 - Invariants stay on: expose filter, schema, compiled_risky floor (locks still confirm even if a seed is off).\n\n\
 LLM (optional, never on parse):\n\
 - One OpenAI-compatible endpoint in Settings (Lemonade and local Gemma are fine). Assist chat, refine, calendar speech, and Lotse share it. No HA OpenAI/Ollama conversation integration.\n\

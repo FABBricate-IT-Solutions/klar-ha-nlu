@@ -7,10 +7,20 @@ pub fn arg_str<'a>(args: &'a Value, key: &str) -> Result<&'a str, String> {
 }
 
 pub fn string_list(args: &Value, key: &str) -> Vec<String> {
-    args.get(key)
-        .and_then(Value::as_array)
-        .map(|rows| rows.iter().filter_map(Value::as_str).map(str::trim).filter(|item| !item.is_empty()).map(str::to_string).collect())
-        .unwrap_or_default()
+    match args.get(key) {
+        Some(Value::Array(rows)) => {
+            rows.iter().filter_map(Value::as_str).map(str::trim).filter(|item| !item.is_empty()).map(str::to_string).collect()
+        }
+        Some(Value::String(single)) => {
+            let trimmed = single.trim();
+            if trimmed.is_empty() {
+                Vec::new()
+            } else {
+                vec![trimmed.to_string()]
+            }
+        }
+        _ => Vec::new(),
+    }
 }
 
 pub fn arg_bool(args: &Value, key: &str) -> Option<bool> {

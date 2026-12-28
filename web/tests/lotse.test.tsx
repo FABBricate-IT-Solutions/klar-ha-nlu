@@ -1,8 +1,12 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { api } from "../src/api";
+import { askLotse } from "../src/components/lotse/lotseAsk";
 import { LotseConsentCard } from "../src/components/lotse/LotseConsentCard";
+import { starterPrompts } from "../src/components/lotse/lotseCopy";
+import { LotseDrawer } from "../src/components/lotse/LotseDrawer";
 import { LotseMarkdown } from "../src/components/lotse/LotseMarkdown";
-import { applyLotseEvent, chatHistory, type LotseLine } from "../src/components/lotse/lotseProtocol";
+import { applyLotseEvent, chatHistory, finishAssistantText, type LotseLine } from "../src/components/lotse/lotseProtocol";
 import { LotseToolCard } from "../src/components/lotse/LotseToolCard";
 import { LotseView } from "../src/components/lotse/LotseView";
 import { de } from "../src/i18n/de";
@@ -141,5 +145,92 @@ describe("Lotse frontend components", () => {
     expect(screen.getByText("Tip")).toBeInTheDocument();
     expect(screen.getByText('{"ok":true}')).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+  });
+
+  it("deduplicates identical assistant replies in the same turn and only dispatches klar-lotse-applied on success", () => {
+    const applied: string[] = [];
+    const onApplied = (ev: Event) => {
+      const tool = (ev as CustomEvent<{ tool?: string }>).detail?.tool;
+      if (tool) applied.push(tool);
+    };
+    window.addEventListener("klar-lotse-applied", onApplied);
+    try {
+      let lines: LotseLine[] = [{ id: "u1", role: "user", content: "Glotze hinzufügen" }];
+      const handlers = {
+        setLines: (fn: (prev: LotseLine[]) => LotseLine[]) => {
+          lines = fn(lines);
+        },
+        setConsent: vi.fn(),
+        setSession: vi.fn(),
+        setResult: vi.fn(),
+        setServerChoices: vi.fn(),
+        onError: vi.fn(),
+        onStatus: vi.fn(),
+        okLabel: "ok",
+        failLabel: "fail",
+        live: () => true,
+      };
+
+      // Denied write must NOT dispatch klar-lotse-applied
+      applyLotseEvent({ type: "tool_call", id: "c1", name: "apply_lexicon", arguments: "{}" }, handlers);
+      applyLotseEvent({ type: "tool", tool: "apply_lexicon", text: JSON.stringify({ error: "denied" }) }, handlers);
+      expect(applied).toEqual([]);
+
+      // Successful write DOES dispatch klar-lotse-applied
+      applyLotseEvent({ type: "tool_call", id: "c2", name: "apply_phrases", arguments: "{}" }, handlers);
+      applyLotseEvent({ type: "tool", tool: "apply_phrases", text: JSON.stringify({ ok: true }) }, handlers);
+      expect(applied).toEqual(["apply_phrases"]);
+
+      // Identical done text after an assistant bubble in the same turn is not duplicated
+      const withBubbles: LotseLine[] = [
+        { id: "u1", role: "user", content: "Test" },
+        { id: "a1", role: "assistant", content: "Erledigt." },
+        { id: "t1", role: "tool", name: "apply_phrases", args: "{}", status: "done" },
+        { id: "a2", role: "assistant", content: "Erledigt." },
+      ];
+      const deduped = finishAssistantText(withBubbles, "Erledigt.");
+      expect(deduped.filter((l) => l.role === "assistant")).toHaveLength(1);
+    } finally {
+      window.removeEventListener("klar-lotse-applied", onApplied);
+    }
+  });
+
+  it("askLotse sends a prompt exactly once without sessionStorage double-trigger", async () => {
+    window.sessionStorage.clear();
+    const llmSpy = vi.spyOn(api, "llmEndpoint").mockResolvedValue({
+      configured: true,
+      provider: "openai",
+      model: "gemma-4-E2B",
+      base_url: "http://127.0.0.1:8000/v1",
+    });
+    const chatSpy = vi.spyOn(api, "trainerChat").mockImplementation(async (_req, onEvent) => {
+      onEvent({ type: "delta", text: "Klar!" });
+      onEvent({ type: "done", text: "Klar!" });
+    });
+
+    try {
+      renderUi(<LotseDrawer t={de} language="de" onStatus={vi.fn()} />);
+      await waitFor(() => expect(llmSpy).toHaveBeenCalled());
+
+      askLotse("Teste meinen Satz");
+
+      await waitFor(() => expect(screen.getByText("Klar!")).toBeInTheDocument());
+      // Let any follow-up effects settle — trainerChat must still have been called only ONCE
+      await new Promise((r) => setTimeout(r, 40));
+      expect(chatSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      llmSpy.mockRestore();
+      chatSpy.mockRestore();
+      window.sessionStorage.clear();
+    }
+  });
+
+  it("offers No-Code and house-policy starter prompts on Rules views", () => {
+    const onPolicies = starterPrompts(de, "de", { tab: "rules", subview: "policies" });
+    expect(onPolicies.some((p) => p.includes("Hausregel"))).toBe(true);
+    expect(onPolicies.some((p) => p.includes("No-Code"))).toBe(true);
+
+    const onSentences = starterPrompts(de, "de", { tab: "rules", subview: "sentences" });
+    expect(onSentences[0]).toContain("No-Code");
   });
 });

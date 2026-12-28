@@ -56,6 +56,18 @@ kind = "logic"
 job = "Check an Assist chat request, build its messages, run it."
 
 [[responsibility.module]]
+path = "src/io/trainer/apply.rs"
+owner = "engine"
+kind = "logic"
+job = "Dispatch Lotse tool calls, normalize write arguments, and persist validated overlay changes."
+
+[[responsibility.module]]
+path = "src/io/trainer/chat.rs"
+owner = "engine"
+kind = "logic"
+job = "Stream Lotse SSE chat turns, filter protocol markers, and coordinate write consent."
+
+[[responsibility.module]]
 path = "src/parse/resolve/spans.rs"
 owner = "engine"
 kind = "logic"
