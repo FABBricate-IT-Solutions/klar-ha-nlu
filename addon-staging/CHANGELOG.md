@@ -6,6 +6,47 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.4...2026.12.5) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **addon:** start again when /data belongs to root([915ea33](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/915ea33e40e94562f0033406d78f26dc5c94e0b8))
+
+- **lang:** understand Irish timers and sentences with "ar"([741f3b6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/741f3b63bf192817903958855c48ee4af139e893))
+
+- **nlu:** cancel timers in every language([21a9608](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/21a96082d2ce42cb09faf53a89e79f6de86073ed))
+
+- **speech:** answer date, thanks and explain questions in the user's language([9524444](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/952444421aaf56253aeea29620ca374a9023a002))
+
+- **speech:** correct what Klar says in 65 languages([2ad6a79](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2ad6a79b314d4b9d1718e9f191fbd5596ce38e00))
+
+- **i18n:** translate the settings, wizard and integration texts that were still English([a5576b2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a5576b23a84e4f2128c925e5f0e04d9a7ac3714b))
+
+- **speech:** name the device in media and stop replies of the parse answer([9da622c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9da622cdab61bec7c822a777ab9b4bb1972f5f42))
+
+
+### Miscellaneous
+
+- promote staging into main([f9bbf87](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f9bbf87802919114b479415d7c468fa17c892387))
+
+- bring main into the promotion([ea1a54f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ea1a54f6643462ffffaa7816bf47c854e18f0a85))
+
+- promote staging into main([95beba7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/95beba7b5fb8dac317671870f2539ad13bcdd28a))
+
+
+### Refactor
+
+- **calendar:** let the engine say when an event starts([748f8f6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/748f8f66e12c44b5f7f61703add63bfcf5cf0c2f))
+
+- **lang:** keep the words of each language in one JSON file([9f7cd31](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9f7cd3159051bc21f4401973cbcd541463450d8d))
+
+
+### Testing
+
+- **addon:** the image must be able to write the add-on's data([26ae44f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/26ae44f6d3c178ceb02b0202f068c5ba2109526a))
+
 ## [2026.12.4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.3...2026.12.4) - 2026-12-28
 
 
