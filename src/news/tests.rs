@@ -62,6 +62,20 @@ fn unknown_pack_uses_english_feed_not_german() {
 }
 
 #[test]
+fn non_latin_packs_do_not_fall_back_to_german() {
+    assert!(feed_url("de").contains("tagesschau"));
+    for code in ["ja", "hi", "zh-CN", "sw"] {
+        assert!(!feed_url(code).contains("tagesschau"), "{code}");
+    }
+    assert!(feed_url("sw").contains("swahili"));
+    assert!(!nudge("ja").contains("Möchtest"));
+    assert!(!nudge("hi").contains("Möchtest"));
+    assert!(nudge("ja").chars().any(|c| c.is_alphabetic() && !c.is_ascii()));
+    assert!(asked_for_more("もっと詳しく"));
+    assert!(asked_for_more("想了解详情"));
+}
+
+#[test]
 fn every_pack_reads_and_asks_in_its_own_language() {
     let packs = LangId::all();
     assert_eq!(packs.len(), 67);

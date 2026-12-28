@@ -3,15 +3,11 @@
 
 from __future__ import annotations
 
-import importlib.util
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PKG = ROOT / "custom_components" / "klar_nlu"
-if str(PKG) not in sys.path:
-    sys.path.insert(0, str(PKG))
 sys.path.insert(0, str(ROOT / "scripts"))
 from lang_packs.lexicons import ALL_CORES
 from lang_packs.words import table
@@ -19,25 +15,11 @@ from lang_packs.words import table
 SURFACES = table("native_script")
 
 
-def _load(name: str, rel: str):
-    path = ROOT / "custom_components" / "klar_nlu" / rel
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load {path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def _has_letters(text: str) -> bool:
     return any(char.isalpha() and not char.isascii() for char in text)
 
 
 class ScriptLanguageTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.news = _load("klar_news_script", "news.py")
-
     def test_overlay_keeps_romanized_room_synonyms(self) -> None:
         ja = next(core for core in ALL_CORES if core["code"] == "ja")
         rooms = {token for token, _ha in ja["rooms"]}
@@ -84,19 +66,6 @@ class ScriptLanguageTests(unittest.TestCase):
                 self.assertNotIn("dakai", raw)
                 self.assertNotIn("jalao", raw)
                 self.assertNotIn("kyeo", raw)
-
-    def test_news_does_not_fall_back_to_german(self) -> None:
-        self.assertIn("tagesschau", self.news.feed_url("de"))
-        self.assertNotIn("tagesschau", self.news.feed_url("ja"))
-        self.assertNotIn("tagesschau", self.news.feed_url("hi"))
-        self.assertNotIn("tagesschau", self.news.feed_url("zh-CN"))
-        self.assertNotIn("tagesschau", self.news.feed_url("sw"))
-        self.assertIn("swahili", self.news.feed_url("sw"))
-        self.assertNotIn("Möchtest", self.news.nudge("ja"))
-        self.assertNotIn("Möchtest", self.news.nudge("hi"))
-        self.assertTrue(_has_letters(self.news.nudge("ja")))
-        self.assertTrue(self.news.asked_for_more("もっと詳しく"))
-        self.assertTrue(self.news.asked_for_more("想了解详情"))
 
 
 if __name__ == "__main__":
