@@ -1,4 +1,24 @@
 {
+  "color_names": {"red": "červená", "blue": "modrá", "green": "zelená", "yellow": "žlutá", "orange": "oranžová", "pink": "růžová", "black": "černá", "white": "bílá", "purple": "fialová", "warmwhite": "teplá bílá"},
+  "color_forms": [
+    ["červenou", "red"],
+    ["červeně", "red"],
+    ["červeno", "red"],
+    ["modrou", "blue"],
+    ["modře", "blue"],
+    ["zelenou", "green"],
+    ["zeleně", "green"],
+    ["žlutou", "yellow"],
+    ["žlutě", "yellow"],
+    ["oranžovou", "orange"],
+    ["oranžově", "orange"],
+    ["růžovou", "pink"],
+    ["růžově", "pink"],
+    ["bílou", "white"],
+    ["bíle", "white"],
+    ["fialovou", "purple"],
+    ["fialově", "purple"]
+  ],
   "lexicon": {
     "native": "Čeština",
     "variants": ["cs", "cs-CZ"],

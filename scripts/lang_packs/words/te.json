@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "వెచ్చని తెలుపు"},
   "lexicon": {
     "native": "తెలుగు",
     "variants": ["te", "te-IN"],

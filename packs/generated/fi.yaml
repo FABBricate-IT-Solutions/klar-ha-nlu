@@ -29,6 +29,8 @@ verbs:
   - VacuumNoun
 - - keltainen
   - Color
+- - keltaiseksi
+  - Color
 - - keskeytae
   - Pause
 - - keskitaso
@@ -59,6 +61,8 @@ verbs:
   - Next
 - - oranssi
   - Color
+- - oranssiksi
+  - Color
 - - paeaelle
   - 'On'
 - - play
@@ -67,9 +71,13 @@ verbs:
   - Percent
 - - punainen
   - Color
+- - punaiseksi
+  - Color
 - - sammuta
   - 'Off'
 - - sininen
+  - Color
+- - siniseksi
   - Color
 - - soita
   - Play
@@ -85,11 +93,19 @@ verbs:
   - FanNoun
 - - vaaleanpunainen
   - Color
+- - vaaleanpunaiseksi
+  - Color
 - - vahenna
   - Lower
 - - valkoinen
   - Color
+- - valkoiseksi
+  - Color
 - - vihreae
+  - Color
+- - vihreaeksi
+  - Color
+- - violetiksi
   - Color
 - - violetti
   - Color
@@ -377,6 +393,27 @@ speech:
   calendar_today: tänään
   calendar_tomorrow: huomenna
   calendar_all_day: koko päivän
+  colors:
+  - - warmwhite
+    - lämmin valkoinen
+  - - purple
+    - violetti
+  - - white
+    - valkoinen
+  - - black
+    - musta
+  - - pink
+    - vaaleanpunainen
+  - - orange
+    - oranssi
+  - - yellow
+    - keltainen
+  - - green
+    - vihreä
+  - - blue
+    - sininen
+  - - red
+    - punainen
 numbers:
 - - nolla
   - 0

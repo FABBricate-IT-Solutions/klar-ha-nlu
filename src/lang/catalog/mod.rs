@@ -160,17 +160,7 @@ impl Catalog {
     }
 
     pub fn color_spoken(&self, canonical: &str) -> String {
-        self.packs
-            .iter()
-            .find_map(|pack| {
-                pack.maps
-                    .colors
-                    .iter()
-                    .filter(|(_, color)| *color == canonical)
-                    .min_by_key(|(word, _)| word.len())
-                    .map(|(word, _)| (*word).to_string())
-            })
-            .unwrap_or_else(|| canonical.to_string())
+        self.packs.iter().find_map(|pack| pack.speech.color_name(canonical)).unwrap_or(canonical).to_string()
     }
 
     pub fn number(&self, t: &str) -> Option<i32> {
@@ -281,6 +271,27 @@ mod tests {
         assert_eq!(cat.color("rote"), Some("red"));
         assert_eq!(cat.color("rotes"), Some("red"));
         assert_eq!(cat.color_spoken("red"), "rot");
+    }
+
+    #[test]
+    fn every_language_understands_and_speaks_its_own_colors() {
+        for id in crate::lang::LangId::all() {
+            let _bind = crate::lang::bind(&[id.code().into()]);
+            let cat = &catalog();
+            for canon in ["red", "blue", "green", "yellow", "white"] {
+                let name = cat.color_spoken(canon);
+                assert!(id.code().starts_with("en") || name != canon, "{} says {canon} in English", id.code());
+                assert!(!name.is_empty() && cat.packs[0].speech.color_name("warmwhite").is_some(), "{}", id.code());
+                // Without its accents Vietnamese "đỏ" (red) is also "độ" (degrees), so it cannot be a command word.
+                if (id.code(), canon) == ("vi", "red") {
+                    continue;
+                }
+                // "xanh dương" and the like are found by one of their words.
+                let words = crate::parse::normalize::fold_latin(&name);
+                let known = std::iter::once(words.as_str()).chain(words.split(' ')).any(|word| cat.color(word) == Some(canon));
+                assert!(known, "{} does not understand {name}", id.code());
+            }
+        }
     }
 
     #[test]

@@ -403,6 +403,27 @@ speech:
   calendar_today: ಇಂದು
   calendar_tomorrow: ನಾಳೆ
   calendar_all_day: ಇಡೀ ದಿನ
+  colors:
+  - - warmwhite
+    - ಬೆಚ್ಚಗಿನ ಬಿಳಿ
+  - - purple
+    - ನೇರಳೆ
+  - - white
+    - ಬಿಳಿ
+  - - black
+    - ಕಪ್ಪು
+  - - pink
+    - ಗುಲಾಬಿ
+  - - orange
+    - ಕಿತ್ತಳೆ
+  - - yellow
+    - ಹಳದಿ
+  - - green
+    - ಹಸಿರು
+  - - blue
+    - ನೀಲಿ
+  - - red
+    - ಕೆಂಪು
 numbers:
 - - sonne
   - 0

@@ -1,4 +1,26 @@
 {
+  "color_names": {"red": "kırmızı", "blue": "mavi", "green": "yeşil", "yellow": "sarı", "orange": "turuncu", "pink": "pembe", "black": "siyah", "white": "beyaz", "purple": "mor", "warmwhite": "sıcak beyaz"},
+  "color_forms": [
+    ["kırmızı", "red"],
+    ["mavi", "blue"],
+    ["yeşil", "green"],
+    ["sarı", "yellow"],
+    ["turuncu", "orange"],
+    ["pembe", "pink"],
+    ["siyah", "black"],
+    ["beyaz", "white"],
+    ["mor", "purple"],
+    ["kırmızıya", "red"],
+    ["maviye", "blue"],
+    ["yeşile", "green"],
+    ["sarıya", "yellow"],
+    ["turuncuya", "orange"],
+    ["portakal", "orange"],
+    ["pembeye", "pink"],
+    ["siyaha", "black"],
+    ["beyaza", "white"],
+    ["mora", "purple"]
+  ],
   "lexicon": {
     "native": "Türkçe",
     "variants": ["tr", "tr-TR"],

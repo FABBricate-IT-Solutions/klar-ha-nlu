@@ -1,4 +1,22 @@
 {
+  "color_names": {"red": "vermello", "blue": "azul", "green": "verde", "yellow": "amarelo", "orange": "laranxa", "pink": "rosa", "black": "negro", "white": "branco", "purple": "morado", "warmwhite": "branco cálido"},
+  "color_forms": [
+    ["vermello", "red"],
+    ["azul", "blue"],
+    ["verde", "green"],
+    ["amarelo", "yellow"],
+    ["laranxa", "orange"],
+    ["rosa", "pink"],
+    ["negro", "black"],
+    ["branco", "white"],
+    ["morado", "purple"],
+    ["vermella", "red"],
+    ["amarela", "yellow"],
+    ["negra", "black"],
+    ["branca", "white"],
+    ["morada", "purple"],
+    ["violeta", "purple"]
+  ],
   "lexicon": {
     "native": "Galego",
     "variants": ["gl", "gl-ES"],

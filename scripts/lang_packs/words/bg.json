@@ -1,4 +1,20 @@
 {
+  "color_names": {"red": "червен", "blue": "син", "green": "зелен", "yellow": "жълт", "orange": "оранжев", "pink": "розов", "black": "черен", "white": "бял", "purple": "лилав", "warmwhite": "топло бял"},
+  "color_forms": [
+    ["червено", "red"],
+    ["червена", "red"],
+    ["синьо", "blue"],
+    ["синя", "blue"],
+    ["зелено", "green"],
+    ["зелена", "green"],
+    ["жълто", "yellow"],
+    ["жълта", "yellow"],
+    ["оранжево", "orange"],
+    ["розово", "pink"],
+    ["бяло", "white"],
+    ["бяла", "white"],
+    ["лилаво", "purple"]
+  ],
   "lexicon": {
     "native": "Български",
     "variants": ["bg", "bg-BG"],

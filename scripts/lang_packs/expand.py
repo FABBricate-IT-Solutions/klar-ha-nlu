@@ -9,7 +9,7 @@ from lang_packs.native_apply import apply_native, is_script_pack
 from lang_packs.natural_words import merge_natural_words
 from lang_packs.news_lex import apply_news
 from lang_packs.numbers_grammar import expand_number_rows, number_style_for
-from lang_packs.pack_fixups import ensure_action_speech, merge_household_words, resolve_colors, scrub_chat
+from lang_packs.pack_fixups import color_names, ensure_action_speech, merge_household_words, resolve_colors, scrub_chat
 from lang_packs.regional import thin_pack
 from lang_packs.speech_frames import apply_speech_frames
 from lang_packs.speech_slots import apply_speech_slots, pick_room_names
@@ -176,7 +176,7 @@ def expand(core: dict) -> dict:
         "variants": core["variants"],
         "path": f"packs::{core['mod']}::PACK",
         "verbs": verbs,
-        "speech": speech,
+        "speech": {**speech, "colors": color_names(core)},
         "room_names": pick_room_names(rooms),
         "loc_der_rooms": core.get("loc_der_rooms") or [r[0] for r in rooms[:2]],
         "personality": personality,

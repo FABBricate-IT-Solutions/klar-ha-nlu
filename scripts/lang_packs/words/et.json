@@ -1,4 +1,26 @@
 {
+  "color_names": {"red": "punane", "blue": "sinine", "green": "roheline", "yellow": "kollane", "orange": "oranž", "pink": "roosa", "black": "must", "white": "valge", "purple": "lilla", "warmwhite": "soe valge"},
+  "color_forms": [
+    ["punane", "red"],
+    ["sinine", "blue"],
+    ["roheline", "green"],
+    ["kollane", "yellow"],
+    ["oranž", "orange"],
+    ["roosa", "pink"],
+    ["must", "black"],
+    ["valge", "white"],
+    ["lilla", "purple"],
+    ["punaseks", "red"],
+    ["punast", "red"],
+    ["siniseks", "blue"],
+    ["roheliseks", "green"],
+    ["kollaseks", "yellow"],
+    ["oranžiks", "orange"],
+    ["roosaks", "pink"],
+    ["mustaks", "black"],
+    ["valgeks", "white"],
+    ["lillaks", "purple"]
+  ],
   "lexicon": {
     "native": "Eesti",
     "variants": ["et", "et-EE"],

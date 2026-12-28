@@ -356,6 +356,27 @@ speech:
   calendar_all_day: طوال اليوم
   calendar_at_hour: الساعة {h}:{mm}
   calendar_at_minute: الساعة {h}:{mm}
+  colors:
+  - - warmwhite
+    - أبيض دافئ
+  - - purple
+    - بنفسجي
+  - - white
+    - أبيض
+  - - black
+    - أسود
+  - - pink
+    - وردي
+  - - orange
+    - برتقالي
+  - - yellow
+    - أصفر
+  - - green
+    - أخضر
+  - - blue
+    - أزرق
+  - - red
+    - أحمر
 numbers:
 - - صفر
   - 0

@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "zivatar"),
         ("windy-variant", "szeles"),
     ],
+    colors: &[
+        ("warmwhite", "meleg fehér"),
+        ("purple", "lila"),
+        ("white", "fehér"),
+        ("black", "fekete"),
+        ("pink", "rózsaszín"),
+        ("orange", "narancssárga"),
+        ("yellow", "sárga"),
+        ("green", "zöld"),
+        ("blue", "kék"),
+        ("red", "piros"),
+    ],
     room_names: &[("wohnzimmer", "nappali"), ("kuche", "konyha")],
     loc_der_rooms: &["konyha", "nappali"],
     personality: &[

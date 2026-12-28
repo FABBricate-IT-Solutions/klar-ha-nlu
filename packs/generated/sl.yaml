@@ -13,6 +13,10 @@ verbs:
   - 'On'
 - - baza
   - Dock
+- - bela
+  - Color
+- - belo
+  - Color
 - - black
   - Color
 - - blue
@@ -21,6 +25,10 @@ verbs:
   - Timer
 - - casovnika
   - Timer
+- - crna
+  - Color
+- - crno
+  - Color
 - - green
   - Color
 - - kaj
@@ -29,6 +37,10 @@ verbs:
   - Query
 - - kljucavnica
   - Lock
+- - modra
+  - Color
+- - modro
+  - Color
 - - nastavi
   - Set
 - - next
@@ -38,6 +50,10 @@ verbs:
 - - odstotkov
   - Percent
 - - orange
+  - Color
+- - oranzna
+  - Color
+- - oranzno
   - Color
 - - pink
   - Color
@@ -51,7 +67,23 @@ verbs:
   - 'On'
 - - purple
   - Color
+- - rdeca
+  - Color
+- - rdece
+  - Color
+- - rdeco
+  - Color
 - - red
+  - Color
+- - roza
+  - Color
+- - roznata
+  - Color
+- - roznato
+  - Color
+- - rumena
+  - Color
+- - rumeno
   - Color
 - - scena
   - Scene
@@ -71,6 +103,10 @@ verbs:
   - Pause
 - - ventilator
   - FanNoun
+- - vijolicna
+  - Color
+- - vijolicno
+  - Color
 - - vklopi
   - 'On'
 - - white
@@ -83,6 +119,10 @@ verbs:
   - Close
 - - zatemniti
   - Dim
+- - zelena
+  - Color
+- - zeleno
+  - Color
 - - zmanjsaj
   - Lower
 talk:
@@ -361,6 +401,27 @@ speech:
   calendar_all_day: cel dan
   calendar_at_hour: ob {h}:{mm}
   calendar_at_minute: ob {h}:{mm}
+  colors:
+  - - warmwhite
+    - topla bela
+  - - purple
+    - vijolična
+  - - white
+    - bela
+  - - black
+    - črna
+  - - pink
+    - rožnata
+  - - orange
+    - oranžna
+  - - yellow
+    - rumena
+  - - green
+    - zelena
+  - - blue
+    - modra
+  - - red
+    - rdeča
 numbers:
 - - nic
   - 0

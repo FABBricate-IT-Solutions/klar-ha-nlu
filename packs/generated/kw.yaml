@@ -14,24 +14,36 @@ verbs:
   - Lock
 - - black
   - Color
+- - blou
+  - Color
 - - blue
   - Color
 - - degea
   - Close
 - - diffyg
   - 'Off'
+- - du
+  - Color
 - - enow
   - 'On'
+- - glas
+  - Color
 - - green
   - Color
 - - gwari
   - Play
 - - gweles
   - Scene
+- - gwynn
+  - Color
+- - gwynnrudh
+  - Color
 - - gwynntoemm
   - Color
 - - gwyns
   - FanNoun
+- - gwyrdh
+  - Color
 - - igeri
   - Open
 - - kans
@@ -40,6 +52,8 @@ verbs:
   - Dim
 - - lehe
   - Lower
+- - melyn
+  - Color
 - - next
   - Next
 - - orange
@@ -52,12 +66,20 @@ verbs:
   - Pause
 - - purple
   - Color
+- - purpur
+  - Color
 - - pyth
   - Query
 - - red
   - Color
 - - rol
   - List
+- - rudh
+  - Color
+- - rudhvelyn
+  - Color
+- - ruth
+  - Color
 - - savla
   - Dock
 - - settya
@@ -346,6 +368,27 @@ speech:
   calendar_all_day: dres an jydh
   calendar_at_hour: dhe {h}:{mm}
   calendar_at_minute: dhe {h}:{mm}
+  colors:
+  - - warmwhite
+    - gwynn toemm
+  - - purple
+    - purpur
+  - - white
+    - gwynn
+  - - black
+    - du
+  - - pink
+    - gwynnrudh
+  - - orange
+    - rudhvelyn
+  - - yellow
+    - melyn
+  - - green
+    - gwyrdh
+  - - blue
+    - blou
+  - - red
+    - rudh
 numbers:
 - - mann
   - 0

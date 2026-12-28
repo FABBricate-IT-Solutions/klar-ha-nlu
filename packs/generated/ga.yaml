@@ -15,18 +15,30 @@ verbs:
   - 'On'
 - - amadoir
   - Timer
+- - ban
+  - Color
+- - bandearg
+  - Color
 - - bante
   - Color
 - - black
   - Color
 - - blue
   - Color
+- - bui
+  - Color
 - - cad
   - Query
 - - cas
   - 'On'
+- - corcra
+  - Color
+- - dearg
+  - Color
 - - dorcha
   - Dim
+- - dubh
+  - Color
 - - dun
   - Close
 - - faoingcead
@@ -37,6 +49,8 @@ verbs:
   - VacuumNoun
 - - glas
   - Lock
+- - gorm
+  - Color
 - - green
   - Color
 - - laghdaigh
@@ -53,6 +67,8 @@ verbs:
   - Next
 - - nios
   - Dim
+- - oraiste
+  - Color
 - - orange
   - Color
 - - oscail
@@ -77,6 +93,8 @@ verbs:
   - Pause
 - - staisiun
   - Dock
+- - uaine
+  - Color
 - - white
   - Color
 - - yellow
@@ -353,6 +371,27 @@ speech:
   calendar_all_day: an lá ar fad
   calendar_at_hour: ag {h}:{mm}
   calendar_at_minute: ag {h}:{mm}
+  colors:
+  - - warmwhite
+    - bán te
+  - - purple
+    - corcra
+  - - white
+    - bán
+  - - black
+    - dubh
+  - - pink
+    - bándearg
+  - - orange
+    - oráiste
+  - - yellow
+    - buí
+  - - green
+    - glas
+  - - blue
+    - gorm
+  - - red
+    - dearg
 numbers:
 - - naid
   - 0

@@ -351,6 +351,27 @@ speech:
   calendar_all_day: تمام روز
   calendar_at_hour: ساعت {h}:{mm}
   calendar_at_minute: ساعت {h}:{mm}
+  colors:
+  - - warmwhite
+    - سفید گرم
+  - - purple
+    - بنفش
+  - - white
+    - سفید
+  - - black
+    - سیاه
+  - - pink
+    - صورتی
+  - - orange
+    - نارنجی
+  - - yellow
+    - زرد
+  - - green
+    - سبز
+  - - blue
+    - آبی
+  - - red
+    - قرمز
 numbers:
 - - صفر
   - 0

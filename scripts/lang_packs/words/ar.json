@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "أحمر", "blue": "أزرق", "green": "أخضر", "yellow": "أصفر", "orange": "برتقالي", "pink": "وردي", "black": "أسود", "white": "أبيض", "purple": "بنفسجي", "warmwhite": "أبيض دافئ"},
   "lexicon": {
     "native": "العربية",
     "variants": ["ar", "ar-JO"],

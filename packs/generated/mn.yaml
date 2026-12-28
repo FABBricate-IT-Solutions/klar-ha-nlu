@@ -400,6 +400,27 @@ speech:
   calendar_all_day: өдөржин
   calendar_at_hour: '{h}:{mm} цагт'
   calendar_at_minute: '{h}:{mm} цагт'
+  colors:
+  - - warmwhite
+    - дулаан цагаан
+  - - purple
+    - нилягаан
+  - - white
+    - цагаан
+  - - black
+    - хар
+  - - pink
+    - ягаан
+  - - orange
+    - улбаршар
+  - - yellow
+    - шар
+  - - green
+    - ногоон
+  - - blue
+    - хөх
+  - - red
+    - улаан
 numbers:
 - - teg
   - 0

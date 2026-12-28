@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "κόκκινο", "blue": "μπλε", "green": "πράσινο", "yellow": "κίτρινο", "orange": "πορτοκαλί", "pink": "ροζ", "black": "μαύρο", "white": "άσπρο", "purple": "μοβ", "warmwhite": "θερμό λευκό"},
   "lexicon": {
     "native": "Ελληνικά",
     "variants": ["el", "el-GR"],

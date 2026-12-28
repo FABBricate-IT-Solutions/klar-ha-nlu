@@ -13,12 +13,32 @@ verbs:
   - 'On'
 - - baza
   - Dock
+- - bijela
+  - Color
+- - bijelo
+  - Color
+- - bijelu
+  - Color
 - - black
   - Color
 - - blue
   - Color
 - - brava
   - Lock
+- - crna
+  - Color
+- - crno
+  - Color
+- - crnu
+  - Color
+- - crvena
+  - Color
+- - crveno
+  - Color
+- - crvenom
+  - Color
+- - crvenu
+  - Color
 - - dodaj
   - Add
 - - green
@@ -29,6 +49,18 @@ verbs:
   - Query
 - - lista
   - List
+- - ljubicasta
+  - Color
+- - ljubicasto
+  - Color
+- - ljubicastu
+  - Color
+- - narancasta
+  - Color
+- - narancasto
+  - Color
+- - narancastu
+  - Color
 - - next
   - Next
 - - orange
@@ -38,6 +70,12 @@ verbs:
 - - pauziraj
   - Pause
 - - pink
+  - Color
+- - plava
+  - Color
+- - plavo
+  - Color
+- - plavu
   - Color
 - - play
   - Play
@@ -50,6 +88,14 @@ verbs:
 - - purple
   - Color
 - - red
+  - Color
+- - roza
+  - Color
+- - ruzicasta
+  - Color
+- - ruzicasto
+  - Color
+- - ruzicastu
   - Color
 - - scena
   - Scene
@@ -93,6 +139,18 @@ verbs:
   - Lock
 - - zatvori
   - Close
+- - zelena
+  - Color
+- - zeleno
+  - Color
+- - zelenu
+  - Color
+- - zuta
+  - Color
+- - zuto
+  - Color
+- - zutu
+  - Color
 talk:
   fillers:
   - to
@@ -372,6 +430,27 @@ speech:
   calendar_all_day: cijeli dan
   calendar_at_hour: u {h}:{mm}
   calendar_at_minute: u {h}:{mm}
+  colors:
+  - - warmwhite
+    - topla bijela
+  - - purple
+    - ljubičasta
+  - - white
+    - bijela
+  - - black
+    - crna
+  - - pink
+    - ružičasta
+  - - orange
+    - narančasta
+  - - yellow
+    - žuta
+  - - green
+    - zelena
+  - - blue
+    - plava
+  - - red
+    - crvena
 numbers:
 - - nula
   - 0

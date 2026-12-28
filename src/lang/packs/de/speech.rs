@@ -107,6 +107,18 @@ pub(super) const SPEECH: Speech = Speech {
     kind_smoke: "Rauchmelder",
     state_open: "offen",
     state_closed: "geschlossen",
+    colors: &[
+        ("red", "rot"),
+        ("blue", "blau"),
+        ("green", "grün"),
+        ("yellow", "gelb"),
+        ("orange", "orange"),
+        ("pink", "pink"),
+        ("black", "schwarz"),
+        ("white", "weiß"),
+        ("purple", "lila"),
+        ("warmwhite", "warmweiß"),
+    ],
     states: &[
         ("on", "an"),
         ("off", "aus"),

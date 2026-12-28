@@ -15,6 +15,8 @@ verbs:
   - Add
 - - alb
   - Color
+- - alba
+  - Color
 - - albastru
   - Color
 - - albcald
@@ -40,6 +42,8 @@ verbs:
 - - deschide
   - Open
 - - galben
+  - Color
+- - galbena
   - Color
 - - gata
   - ListComplete
@@ -75,6 +79,8 @@ verbs:
   - Set
 - - redata
   - Play
+- - rosie
+  - Color
 - - rosu
   - Color
 - - roz
@@ -393,6 +399,27 @@ speech:
   calendar_all_day: toată ziua
   calendar_at_hour: la {h}:{mm}
   calendar_at_minute: la {h}:{mm}
+  colors:
+  - - warmwhite
+    - alb cald
+  - - purple
+    - mov
+  - - white
+    - alb
+  - - black
+    - negru
+  - - pink
+    - roz
+  - - orange
+    - portocaliu
+  - - yellow
+    - galben
+  - - green
+    - verde
+  - - blue
+    - albastru
+  - - red
+    - roșu
 numbers:
 - - zero
   - 0

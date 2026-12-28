@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "ขาวนวล"},
   "notes": ["negation: every character and tone mark is a token, so a phrase is listed as the word and as its characters in a row."],
   "lexicon": {
     "native": "ภาษาไทย",

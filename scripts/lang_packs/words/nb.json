@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "rødt", "blue": "blått", "green": "grønt", "yellow": "gult", "orange": "oransje", "pink": "rosa", "black": "svart", "white": "hvitt", "purple": "lilla", "warmwhite": "varmhvitt"},
+  "color_forms": [
+    ["rød", "red"],
+    ["rødt", "red"],
+    ["blå", "blue"],
+    ["blått", "blue"],
+    ["grønn", "green"],
+    ["grønt", "green"],
+    ["gul", "yellow"],
+    ["gult", "yellow"],
+    ["hvit", "white"],
+    ["hvitt", "white"]
+  ],
   "lexicon": {
     "native": "Norsk Bokmål",
     "variants": ["nb", "nb-NO", "no", "nn", "no-NO"],

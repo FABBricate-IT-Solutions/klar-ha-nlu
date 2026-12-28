@@ -395,6 +395,27 @@ speech:
   calendar_all_day: दिनभरि
   calendar_at_hour: '{h}:{mm} बजे'
   calendar_at_minute: '{h}:{mm} बजे'
+  colors:
+  - - warmwhite
+    - न्यानो सेतो
+  - - purple
+    - बैजनी
+  - - white
+    - सेतो
+  - - black
+    - कालो
+  - - pink
+    - गुलाबी
+  - - orange
+    - सुन्तला
+  - - yellow
+    - पहेंलो
+  - - green
+    - हरियो
+  - - blue
+    - नीलो
+  - - red
+    - रातो
 numbers:
 - - shunya
   - 0

@@ -1,4 +1,12 @@
 {
+  "color_names": {"red": "rød", "blue": "blå", "green": "grøn", "yellow": "gul", "orange": "orange", "pink": "pink", "black": "sort", "white": "hvid", "purple": "lilla", "warmwhite": "varm hvid"},
+  "color_forms": [
+    ["rødt", "red"],
+    ["blåt", "blue"],
+    ["grønt", "green"],
+    ["gult", "yellow"],
+    ["hvidt", "white"]
+  ],
   "lexicon": {
     "native": "Dansk",
     "variants": ["da", "da-DK"],

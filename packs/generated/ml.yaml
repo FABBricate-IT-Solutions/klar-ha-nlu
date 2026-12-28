@@ -405,6 +405,27 @@ speech:
   calendar_today: ഇന്ന്
   calendar_tomorrow: നാളെ
   calendar_all_day: ദിവസം മുഴുവൻ
+  colors:
+  - - warmwhite
+    - ഇളം ചൂടുള്ള വെള്ള
+  - - purple
+    - പർപ്പിൾ
+  - - white
+    - വെള്ള
+  - - black
+    - കറുപ്പ്
+  - - pink
+    - പിങ്ക്
+  - - orange
+    - ഓറഞ്ച്
+  - - yellow
+    - മഞ്ഞ
+  - - green
+    - പച്ച
+  - - blue
+    - നീല
+  - - red
+    - ചുവപ്പ്
 numbers:
 - - poojyam
   - 0

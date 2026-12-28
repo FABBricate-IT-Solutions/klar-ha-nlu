@@ -403,6 +403,27 @@ speech:
   calendar_all_day: ทั้งวัน
   calendar_at_hour: เวลา {h} น.
   calendar_at_minute: เวลา {h}:{mm} น.
+  colors:
+  - - warmwhite
+    - ขาวนวล
+  - - purple
+    - ม่วง
+  - - white
+    - ขาว
+  - - black
+    - ดำ
+  - - pink
+    - ชมพู
+  - - orange
+    - ส้ม
+  - - yellow
+    - เหลือง
+  - - green
+    - เขียว
+  - - blue
+    - น้ำเงิน
+  - - red
+    - แดง
 numbers:
 - - ศูนย์
   - 0

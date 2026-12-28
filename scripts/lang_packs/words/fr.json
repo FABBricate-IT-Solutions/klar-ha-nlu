@@ -1,4 +1,10 @@
 {
+  "color_names": {"red": "rouge", "blue": "bleu", "green": "vert", "yellow": "jaune", "orange": "orange", "pink": "rose", "black": "noir", "white": "blanc", "purple": "violet", "warmwhite": "blanc chaud"},
+  "color_forms": [
+    ["verte", "green"],
+    ["blanche", "white"],
+    ["violette", "purple"]
+  ],
   "notes": ["lexicon.core.loc_der_rooms: rooms that take \"la\". Without the list Klar said \"dans la salon\"."],
   "lexicon": {
     "core": {

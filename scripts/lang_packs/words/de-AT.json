@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "rot", "blue": "blau", "green": "grün", "yellow": "gelb", "orange": "orange", "pink": "pink", "black": "schwarz", "white": "weiß", "purple": "lila", "warmwhite": "warmweiß"},
   "notes": [
     "Regional pack: the engine binds it on top of \"de\". Only lexicon.like and lexicon.add reach the parser; the other word lists seed the replies, the room aliases and the news lists."
   ],

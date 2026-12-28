@@ -1,4 +1,23 @@
 {
+  "color_names": {"red": "gorria", "blue": "urdina", "green": "berdea", "yellow": "horia", "orange": "laranja", "pink": "arrosa", "black": "beltza", "white": "zuria", "purple": "morea", "warmwhite": "zuri beroa"},
+  "color_forms": [
+    ["gorria", "red"],
+    ["urdina", "blue"],
+    ["berdea", "green"],
+    ["horia", "yellow"],
+    ["laranja", "orange"],
+    ["arrosa", "pink"],
+    ["beltza", "black"],
+    ["zuria", "white"],
+    ["morea", "purple"],
+    ["gorri", "red"],
+    ["urdin", "blue"],
+    ["berde", "green"],
+    ["hori", "yellow"],
+    ["beltz", "black"],
+    ["zuri", "white"],
+    ["more", "purple"]
+  ],
   "lexicon": {
     "native": "Euskara",
     "variants": ["eu", "eu-ES"],

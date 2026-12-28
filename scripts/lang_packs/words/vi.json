@@ -1,4 +1,14 @@
 {
+  "color_names": {"red": "đỏ", "blue": "xanh dương", "green": "xanh lục", "yellow": "vàng", "orange": "cam", "pink": "hồng", "black": "đen", "white": "trắng", "purple": "tím", "warmwhite": "trắng ấm"},
+  "color_forms": [
+    ["vàng", "yellow"],
+    ["cam", "orange"],
+    ["hồng", "pink"],
+    ["trắng", "white"],
+    ["tím", "purple"],
+    ["dương", "blue"],
+    ["lục", "green"]
+  ],
   "lexicon": {
     "native": "Tieng Viet",
     "variants": ["vi", "vi-VN"],

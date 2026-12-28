@@ -351,6 +351,27 @@ speech:
   calendar_tomorrow: کل
   calendar_at_hour: '{h}:{mm} بجے'
   calendar_at_minute: '{h}:{mm} بجے'
+  colors:
+  - - warmwhite
+    - گرم سفید
+  - - purple
+    - جامنی
+  - - white
+    - سفید
+  - - black
+    - کالا
+  - - pink
+    - گلابی
+  - - orange
+    - نارنجی
+  - - yellow
+    - پیلا
+  - - green
+    - سبز
+  - - blue
+    - نیلا
+  - - red
+    - سرخ
 numbers:
 - - صفر
   - 0

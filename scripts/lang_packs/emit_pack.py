@@ -129,6 +129,7 @@ pub(super) const SPEECH: Speech = Speech {{
     state_open: {rust_str(s.get("state_open", "open"))},
     state_closed: {rust_str(s.get("state_closed", "closed"))},
     states: {states},
+    colors: {rust_pairs(s["colors"], "    ")},
     room_names: {rooms},
     loc_der_rooms: {der},
     personality: {pers},

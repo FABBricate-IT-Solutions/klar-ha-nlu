@@ -400,6 +400,27 @@ speech:
   calendar_today: ఈరోజు
   calendar_tomorrow: రేపు
   calendar_all_day: రోజంతా
+  colors:
+  - - warmwhite
+    - వెచ్చని తెలుపు
+  - - purple
+    - ఊదా
+  - - white
+    - తెలుపు
+  - - black
+    - నలుపు
+  - - pink
+    - గులాబీ
+  - - orange
+    - నారింజ
+  - - yellow
+    - పసుపు
+  - - green
+    - ఆకుపచ్చ
+  - - blue
+    - నీలం
+  - - red
+    - ఎరుపు
 numbers:
 - - sunna
   - 0

@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "vermelho", "blue": "azul", "green": "verde", "yellow": "amarelo", "orange": "laranja", "pink": "rosa", "black": "preto", "white": "branco", "purple": "roxo", "warmwhite": "branco quente"},
   "notes": [
     "lexicon.extra_w: \"um\" and \"uma\" are the article and the number one.",
     "Regional pack: the engine binds it on top of \"pt\". Only lexicon.like and lexicon.add reach the parser; the other word lists seed the replies, the room aliases and the news lists."

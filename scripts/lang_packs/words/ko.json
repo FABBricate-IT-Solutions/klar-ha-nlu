@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "따뜻한 흰색"},
   "notes": ["negation: every character can be a token, so a phrase is listed as the word and as its characters in a row."],
   "lexicon": {
     "native": "한국어",

@@ -11,6 +11,16 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - arrosa
+  - Color
+- - beltz
+  - Color
+- - beltza
+  - Color
+- - berde
+  - Color
+- - berdea
+  - Color
 - - black
   - Color
 - - blue
@@ -31,12 +41,20 @@ verbs:
   - Add
 - - giltzapetu
   - Lock
+- - gorri
+  - Color
+- - gorria
+  - Color
 - - green
   - Color
 - - gutxitu
   - Lower
 - - haizagailua
   - FanNoun
+- - hori
+  - Color
+- - horia
+  - Color
 - - ilunago
   - Dim
 - - ireki
@@ -47,8 +65,14 @@ verbs:
   - 'Off'
 - - jarri
   - Set
+- - laranja
+  - Color
 - - lausotu
   - Dim
+- - more
+  - Color
+- - morea
+  - Color
 - - next
   - Next
 - - orange
@@ -69,6 +93,10 @@ verbs:
   - Lock
 - - tenporizadorea
   - Timer
+- - urdin
+  - Color
+- - urdina
+  - Color
 - - white
   - Color
 - - xurgagailua
@@ -79,6 +107,10 @@ verbs:
   - Query
 - - zerrenda
   - List
+- - zuri
+  - Color
+- - zuria
+  - Color
 - - zuribero
   - Color
 talk:
@@ -350,6 +382,27 @@ speech:
   calendar_all_day: egun osoan
   calendar_at_hour: '{h}:{mm}etan'
   calendar_at_minute: '{h}:{mm}etan'
+  colors:
+  - - warmwhite
+    - zuri beroa
+  - - purple
+    - morea
+  - - white
+    - zuria
+  - - black
+    - beltza
+  - - pink
+    - arrosa
+  - - orange
+    - laranja
+  - - yellow
+    - horia
+  - - green
+    - berdea
+  - - blue
+    - urdina
+  - - red
+    - gorria
 numbers:
 - - zero
   - 0

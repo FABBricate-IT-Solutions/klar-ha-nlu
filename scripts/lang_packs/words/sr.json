@@ -1,4 +1,20 @@
 {
+  "color_names": {"warmwhite": "топло бела"},
+  "color_forms": [
+    ["црвено", "red"],
+    ["црвену", "red"],
+    ["плаво", "blue"],
+    ["плаву", "blue"],
+    ["зелено", "green"],
+    ["зелену", "green"],
+    ["жуто", "yellow"],
+    ["жуту", "yellow"],
+    ["наранџасто", "orange"],
+    ["ружичасто", "pink"],
+    ["бело", "white"],
+    ["белу", "white"],
+    ["љубичасто", "purple"]
+  ],
   "lexicon": {
     "native": "Српски",
     "variants": ["sr", "sr-RS"],

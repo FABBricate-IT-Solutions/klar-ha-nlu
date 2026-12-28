@@ -8,7 +8,7 @@ from copy import deepcopy
 from lang_packs.convo import with_warm_white
 from lang_packs.household_lex import household_for
 from lang_packs.native_apply import apply_native, is_script_pack
-from lang_packs.native_colors import colors_for
+from lang_packs.native_colors import COLOR_FORMS, COLOR_NAMES, colors_for
 
 EN_CHAT_STUBS = frozenset({"mood", "tell", "idea", "why", "weather", "stop", "news"})
 
@@ -49,23 +49,32 @@ def default_colors() -> list[tuple[str, str]]:
     return [(color, color) for color in ("red", "blue", "green", "yellow", "orange", "pink", "black", "white", "purple")]
 
 
-def resolve_colors(core: dict) -> list[tuple[str, str]]:
+def _base_colors(core: dict) -> list[tuple[str, str]]:
     existing = list(core.get("colors") or [])
     native = colors_for(core["code"], existing)
-    if native is not None:
-        return with_warm_white(core["code"], native)
-    if is_script_pack(core):
-        cleaned = colors_for(core["code"], existing or default_colors())
-        if cleaned:
-            return with_warm_white(core["code"], cleaned)
-    return with_warm_white(core["code"], existing or default_colors())
+    if native is None and is_script_pack(core):
+        native = colors_for(core["code"], existing or default_colors())
+    return with_warm_white(core["code"], native or existing or default_colors())
+
+
+def resolve_colors(core: dict) -> list[tuple[str, str]]:
+    """The words a command may use for a color, the everyday inflected forms last."""
+    base = _base_colors(core)
+    known = {word for word, _canon in base}
+    return base + [(word, canon) for word, canon in COLOR_FORMS.get(core["code"], []) if word not in known]
+
+
+def color_names(core: dict) -> list[tuple[str, str]]:
+    """Canon and the name spoken for it: the locale's own table, else the first word of the lexicon."""
+    names = {canon: word for word, canon in reversed(_base_colors(core))}
+    return list({**names, **COLOR_NAMES.get(core["code"], {})}.items())
 
 
 def spoken_color_map(core: dict) -> dict[str, str]:
     """Canon → spoken color for dataset generators (same resolution as expand)."""
     probe = deepcopy(core)
     apply_native(probe)
-    return {canon: native for native, canon in resolve_colors(probe)}
+    return {canon: native for native, canon in reversed(resolve_colors(probe))}
 
 
 def merge_household_words(code: str, w: dict) -> list[str]:

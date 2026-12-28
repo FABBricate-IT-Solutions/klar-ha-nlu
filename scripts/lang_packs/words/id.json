@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "merah", "blue": "biru", "green": "hijau", "yellow": "kuning", "orange": "oranye", "pink": "merah muda", "black": "hitam", "white": "putih", "purple": "ungu", "warmwhite": "putih hangat"},
+  "color_forms": [
+    ["merah", "red"],
+    ["biru", "blue"],
+    ["hijau", "green"],
+    ["kuning", "yellow"],
+    ["oranye", "orange"],
+    ["hitam", "black"],
+    ["putih", "white"],
+    ["ungu", "purple"],
+    ["jingga", "orange"],
+    ["pink", "pink"]
+  ],
   "lexicon": {
     "native": "Bahasa Indonesia",
     "variants": ["id", "id-ID"],

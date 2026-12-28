@@ -1,4 +1,28 @@
 {
+  "color_names": {"red": "czerwony", "blue": "niebieski", "green": "zielony", "yellow": "żółty", "orange": "pomarańczowy", "pink": "różowy", "black": "czarny", "white": "biały", "purple": "fioletowy", "warmwhite": "ciepły biały"},
+  "color_forms": [
+    ["czerwono", "red"],
+    ["czerwone", "red"],
+    ["czerwoną", "red"],
+    ["niebiesko", "blue"],
+    ["niebieskie", "blue"],
+    ["niebieską", "blue"],
+    ["zielono", "green"],
+    ["zielone", "green"],
+    ["zieloną", "green"],
+    ["żółto", "yellow"],
+    ["żółte", "yellow"],
+    ["żółtą", "yellow"],
+    ["pomarańczowo", "orange"],
+    ["pomarańczowe", "orange"],
+    ["różowo", "pink"],
+    ["różowe", "pink"],
+    ["biało", "white"],
+    ["białe", "white"],
+    ["białą", "white"],
+    ["fioletowo", "purple"],
+    ["fioletowe", "purple"]
+  ],
   "lexicon": {
     "native": "Polski",
     "variants": ["pl", "pl-PL"],

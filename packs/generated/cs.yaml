@@ -13,6 +13,10 @@ verbs:
   - 'On'
 - - bila
   - Color
+- - bile
+  - Color
+- - bilou
+  - Color
 - - casovac
   - Timer
 - - casovace
@@ -20,6 +24,12 @@ verbs:
 - - cerna
   - Color
 - - cervena
+  - Color
+- - cervene
+  - Color
+- - cerveno
+  - Color
+- - cervenou
   - Color
 - - co
   - Query
@@ -29,11 +39,19 @@ verbs:
   - Dock
 - - fialova
   - Color
+- - fialove
+  - Color
+- - fialovou
+  - Color
 - - hotovo
   - ListComplete
 - - jak
   - Query
 - - modra
+  - Color
+- - modre
+  - Color
+- - modrou
   - Color
 - - nastav
   - Set
@@ -42,6 +60,10 @@ verbs:
 - - odemkni
   - Unlock
 - - oranzova
+  - Color
+- - oranzove
+  - Color
+- - oranzovou
   - Color
 - - otevri
   - Open
@@ -60,6 +82,10 @@ verbs:
 - - rozsvit
   - 'On'
 - - ruzova
+  - Color
+- - ruzove
+  - Color
+- - ruzovou
   - Color
 - - scena
   - Scene
@@ -91,9 +117,17 @@ verbs:
   - Close
 - - zelena
   - Color
+- - zelene
+  - Color
+- - zelenou
+  - Color
 - - zhasni
   - 'Off'
 - - zluta
+  - Color
+- - zlute
+  - Color
+- - zlutou
   - Color
 - - zpet
   - Dock
@@ -376,6 +410,27 @@ speech:
   calendar_all_day: celý den
   calendar_at_hour: v {h}:{mm}
   calendar_at_minute: v {h}:{mm}
+  colors:
+  - - warmwhite
+    - teplá bílá
+  - - purple
+    - fialová
+  - - white
+    - bílá
+  - - black
+    - černá
+  - - pink
+    - růžová
+  - - orange
+    - oranžová
+  - - yellow
+    - žlutá
+  - - green
+    - zelená
+  - - blue
+    - modrá
+  - - red
+    - červená
 numbers:
 - - nula
   - 0

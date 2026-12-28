@@ -24,3 +24,22 @@ fn french_orange_sets_the_kitchen_ceiling() {
 fn swedish_orange_sets_a_ceiling_light() {
     assert_eq!(color_of("sv", "sätt tak kök orange").as_deref(), Some("orange"));
 }
+
+#[test]
+fn a_light_turns_red_in_languages_that_had_no_color_words() {
+    for (lang, text) in [
+        ("tr", "mutfak ışığını kırmızı yap"),
+        ("hu", "állítsd a konyha lámpát pirosra"),
+        ("hr", "postavi svjetlo kuhinja na crveno"),
+        ("sl", "nastavi luč kuhinja na rdeče"),
+        ("id", "ubah lampu dapur jadi merah"),
+        ("lt", "nustatyk virtuvė šviesą raudoną"),
+        ("lv", "iestati virtuve gaismu sarkanu"),
+        ("gl", "pon a luz da cociña vermella"),
+        ("cs", "nastav světlo kuchyně na červenou"),
+        ("da", "sæt lys køkken rød"),
+        ("de", "mach das licht in der küche rot"),
+    ] {
+        assert_eq!(color_of(lang, text).as_deref(), Some("red"), "{lang}: {text}");
+    }
+}

@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "雷阵雨"),
         ("windy-variant", "有风"),
     ],
+    colors: &[
+        ("warmwhite", "暖白"),
+        ("purple", "紫"),
+        ("white", "白"),
+        ("black", "黑"),
+        ("pink", "粉"),
+        ("orange", "橙"),
+        ("yellow", "黄"),
+        ("green", "绿"),
+        ("blue", "蓝"),
+        ("red", "红"),
+    ],
     room_names: &[("wohnzimmer", "客厅"), ("kuche", "厨房")],
     loc_der_rooms: &["厨房", "客厅"],
     personality: &[

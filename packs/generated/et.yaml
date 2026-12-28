@@ -27,8 +27,16 @@ verbs:
   - Dim
 - - koju
   - Dock
+- - kollane
+  - Color
+- - kollaseks
+  - Color
 - - kustuta
   - 'Off'
+- - lilla
+  - Color
+- - lillaks
+  - Color
 - - lisa
   - Add
 - - luelita
@@ -43,11 +51,19 @@ verbs:
   - Play
 - - mis
   - Query
+- - must
+  - Color
+- - mustaks
+  - Color
 - - next
   - Next
 - - nimekiri
   - List
 - - orange
+  - Color
+- - oranz
+  - Color
+- - oranziks
   - Color
 - - pausile
   - Pause
@@ -59,12 +75,30 @@ verbs:
   - Play
 - - protsenti
   - Percent
+- - punane
+  - Color
+- - punaseks
+  - Color
+- - punast
+  - Color
 - - purple
   - Color
 - - red
   - Color
+- - roheline
+  - Color
+- - roheliseks
+  - Color
+- - roosa
+  - Color
+- - roosaks
+  - Color
 - - sea
   - Set
+- - sinine
+  - Color
+- - siniseks
+  - Color
 - - soevalge
   - Color
 - - stseen
@@ -85,6 +119,10 @@ verbs:
   - Dim
 - - vahenda
   - Lower
+- - valge
+  - Color
+- - valgeks
+  - Color
 - - ventilaator
   - FanNoun
 - - white
@@ -371,6 +409,27 @@ speech:
   calendar_all_day: kogu päev
   calendar_at_hour: kell {h}:{mm}
   calendar_at_minute: kell {h}:{mm}
+  colors:
+  - - warmwhite
+    - soe valge
+  - - purple
+    - lilla
+  - - white
+    - valge
+  - - black
+    - must
+  - - pink
+    - roosa
+  - - orange
+    - oranž
+  - - yellow
+    - kollane
+  - - green
+    - roheline
+  - - blue
+    - sinine
+  - - red
+    - punane
 numbers:
 - - 'null'
   - 0

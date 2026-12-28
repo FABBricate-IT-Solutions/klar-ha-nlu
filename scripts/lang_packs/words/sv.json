@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "röd", "blue": "blå", "green": "grön", "yellow": "gul", "orange": "orange", "pink": "rosa", "black": "svart", "white": "vit", "purple": "lila", "warmwhite": "varmvit"},
+  "color_forms": [
+    ["rött", "red"],
+    ["röda", "red"],
+    ["blått", "blue"],
+    ["blåa", "blue"],
+    ["grönt", "green"],
+    ["gröna", "green"],
+    ["gult", "yellow"],
+    ["gula", "yellow"],
+    ["vitt", "white"],
+    ["vita", "white"]
+  ],
   "notes": ["lexicon: real spelling plus a twin without accents, so both ways of typing are understood."],
   "lexicon": {
     "native": "Svenska",

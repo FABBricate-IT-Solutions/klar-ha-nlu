@@ -1,4 +1,27 @@
 {
+  "color_names": {"red": "rdeča", "blue": "modra", "green": "zelena", "yellow": "rumena", "orange": "oranžna", "pink": "rožnata", "black": "črna", "white": "bela", "purple": "vijolična", "warmwhite": "topla bela"},
+  "color_forms": [
+    ["rdeča", "red"],
+    ["modra", "blue"],
+    ["zelena", "green"],
+    ["rumena", "yellow"],
+    ["oranžna", "orange"],
+    ["rožnata", "pink"],
+    ["črna", "black"],
+    ["bela", "white"],
+    ["vijolična", "purple"],
+    ["rdeče", "red"],
+    ["rdečo", "red"],
+    ["modro", "blue"],
+    ["zeleno", "green"],
+    ["rumeno", "yellow"],
+    ["oranžno", "orange"],
+    ["rožnato", "pink"],
+    ["roza", "pink"],
+    ["črno", "black"],
+    ["belo", "white"],
+    ["vijolično", "purple"]
+  ],
   "lexicon": {
     "native": "Slovenščina",
     "variants": ["sl", "sl-SI"],

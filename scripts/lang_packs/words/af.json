@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "rooi", "blue": "blou", "green": "groen", "yellow": "geel", "orange": "oranje", "pink": "pienk", "black": "swart", "white": "wit", "purple": "pers", "warmwhite": "warmwit"},
   "lexicon": {
     "native": "Afrikaans",
     "variants": ["af", "af-ZA"],

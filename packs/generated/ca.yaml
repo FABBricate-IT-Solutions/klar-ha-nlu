@@ -25,9 +25,13 @@ verbs:
   - Dock
 - - blanc
   - Color
+- - blanca
+  - Color
 - - blanccalent
   - Color
 - - blau
+  - Color
+- - blava
   - Color
 - - bloqueja
   - Lock
@@ -48,6 +52,8 @@ verbs:
 - - fet
   - ListComplete
 - - groc
+  - Color
+- - groga
   - Color
 - - lila
   - Color
@@ -91,7 +97,11 @@ verbs:
   - FanNoun
 - - verd
   - Color
+- - verda
+  - Color
 - - vermell
+  - Color
+- - vermella
   - Color
 talk:
   fillers:
@@ -382,6 +392,27 @@ speech:
   calendar_all_day: tot el dia
   calendar_at_hour: a les {h}
   calendar_at_minute: a les {h}:{mm}
+  colors:
+  - - warmwhite
+    - blanc càlid
+  - - purple
+    - lila
+  - - white
+    - blanc
+  - - black
+    - negre
+  - - pink
+    - rosa
+  - - orange
+    - taronja
+  - - yellow
+    - groc
+  - - green
+    - verd
+  - - blue
+    - blau
+  - - red
+    - vermell
 numbers:
 - - zero
   - 0

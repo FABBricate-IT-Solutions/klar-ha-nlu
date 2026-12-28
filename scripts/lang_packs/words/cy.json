@@ -1,4 +1,24 @@
 {
+  "color_names": {"red": "coch", "blue": "glas", "green": "gwyrdd", "yellow": "melyn", "orange": "oren", "pink": "pinc", "black": "du", "white": "gwyn", "purple": "porffor", "warmwhite": "gwyn cynnes"},
+  "color_forms": [
+    ["coch", "red"],
+    ["glas", "blue"],
+    ["gwyrdd", "green"],
+    ["melyn", "yellow"],
+    ["oren", "orange"],
+    ["pinc", "pink"],
+    ["du", "black"],
+    ["gwyn", "white"],
+    ["porffor", "purple"],
+    ["goch", "red"],
+    ["las", "blue"],
+    ["wyrdd", "green"],
+    ["felyn", "yellow"],
+    ["binc", "pink"],
+    ["ddu", "black"],
+    ["wyn", "white"],
+    ["borffor", "purple"]
+  ],
   "lexicon": {
     "native": "Cymraeg",
     "variants": ["cy"],

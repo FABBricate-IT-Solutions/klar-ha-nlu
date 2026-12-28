@@ -13,6 +13,10 @@ verbs:
   - Dock
 - - бела
   - Color
+- - бело
+  - Color
+- - белу
+  - Color
 - - брава
   - Lock
 - - вентилатор
@@ -21,11 +25,19 @@ verbs:
   - Add
 - - жута
   - Color
+- - жуто
+  - Color
+- - жуту
+  - Color
 - - закључај
   - Lock
 - - затвори
   - Close
 - - зелена
+  - Color
+- - зелено
+  - Color
+- - зелену
   - Color
 - - искључи
   - 'Off'
@@ -35,11 +47,17 @@ verbs:
   - List
 - - наранџаста
   - Color
+- - наранџасто
+  - Color
 - - отвори
   - Open
 - - паузирај
   - Pause
 - - плава
+  - Color
+- - плаво
+  - Color
+- - плаву
   - Color
 - - пригуши
   - Dim
@@ -48,6 +66,8 @@ verbs:
 - - пусти
   - Play
 - - ружичаста
+  - Color
+- - ружичасто
   - Color
 - - смањи
   - Lower
@@ -77,11 +97,17 @@ verbs:
   - VacuumNoun
 - - црвена
   - Color
+- - црвено
+  - Color
+- - црвену
+  - Color
 - - црна
   - Color
 - - шта
   - Query
 - - љубичаста
+  - Color
+- - љубичасто
   - Color
 talk:
   fillers:
@@ -360,6 +386,27 @@ speech:
   calendar_all_day: цео дан
   calendar_at_hour: у {h}:{mm}
   calendar_at_minute: у {h}:{mm}
+  colors:
+  - - warmwhite
+    - топло бела
+  - - purple
+    - љубичаста
+  - - white
+    - бела
+  - - black
+    - црна
+  - - pink
+    - ружичаста
+  - - orange
+    - наранџаста
+  - - yellow
+    - жута
+  - - green
+    - зелена
+  - - blue
+    - плава
+  - - red
+    - црвена
 numbers:
 - - нула
   - 0

@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("windy", "windy"),
         ("windy-variant", "windy"),
     ],
+    colors: &[
+        ("warmwhite", "warm white"),
+        ("purple", "purple"),
+        ("white", "white"),
+        ("black", "black"),
+        ("pink", "pink"),
+        ("orange", "orange"),
+        ("yellow", "yellow"),
+        ("green", "green"),
+        ("blue", "blue"),
+        ("red", "red"),
+    ],
     room_names: &[("wohnzimmer", "lounge"), ("kuche", "kitchen")],
     loc_der_rooms: &["kitchen", "lounge"],
     personality: &[

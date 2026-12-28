@@ -21,9 +21,21 @@ verbs:
   - Play
 - - atver
   - Open
+- - balta
+  - Color
+- - balts
+  - Color
+- - baltu
+  - Color
 - - black
   - Color
 - - blue
+  - Color
+- - dzeltena
+  - Color
+- - dzeltens
+  - Color
+- - dzeltenu
   - Color
 - - green
   - Color
@@ -39,9 +51,19 @@ verbs:
   - Query
 - - maja
   - Dock
+- - melns
+  - Color
+- - melnu
+  - Color
 - - next
   - Next
 - - orange
+  - Color
+- - oranza
+  - Color
+- - oranzs
+  - Color
+- - oranzu
   - Color
 - - pauze
   - Pause
@@ -59,10 +81,18 @@ verbs:
   - VacuumNoun
 - - red
   - Color
+- - roza
+  - Color
 - - samazini
   - Lower
 - - saraksts
   - List
+- - sarkana
+  - Color
+- - sarkans
+  - Color
+- - sarkanu
+  - Color
 - - scena
   - Scene
 - - siltibalts
@@ -83,9 +113,27 @@ verbs:
   - FanNoun
 - - videji
   - Dim
+- - violeta
+  - Color
+- - violets
+  - Color
+- - violetu
+  - Color
 - - white
   - Color
 - - yellow
+  - Color
+- - zala
+  - Color
+- - zals
+  - Color
+- - zalu
+  - Color
+- - zila
+  - Color
+- - zils
+  - Color
+- - zilu
   - Color
 talk:
   fillers:
@@ -358,6 +406,27 @@ speech:
   calendar_today: šodien
   calendar_tomorrow: rīt
   calendar_all_day: visu dienu
+  colors:
+  - - warmwhite
+    - silti balts
+  - - purple
+    - violets
+  - - white
+    - balts
+  - - black
+    - melns
+  - - pink
+    - rozā
+  - - orange
+    - oranžs
+  - - yellow
+    - dzeltens
+  - - green
+    - zaļš
+  - - blue
+    - zils
+  - - red
+    - sarkans
 numbers:
 - - nulle
   - 0

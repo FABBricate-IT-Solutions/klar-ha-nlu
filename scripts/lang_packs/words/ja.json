@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "電球色"},
   "notes": ["negation: every character is a token, so a phrase is listed as the word and as its characters in a row."],
   "lexicon": {
     "native": "日本語",

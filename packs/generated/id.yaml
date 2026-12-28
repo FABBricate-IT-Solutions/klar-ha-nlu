@@ -15,6 +15,8 @@ verbs:
   - Scene
 - - apa
   - Query
+- - biru
+  - Color
 - - black
   - Color
 - - blue
@@ -27,23 +29,35 @@ verbs:
   - Color
 - - hidupkan
   - 'On'
+- - hijau
+  - Color
+- - hitam
+  - Color
 - - jeda
   - Pause
+- - jingga
+  - Color
 - - kipas
   - FanNoun
 - - kunci
   - Lock
+- - kuning
+  - Color
 - - kurangi
   - Lower
 - - lebihgelap
   - Dim
 - - matikan
   - 'Off'
+- - merah
+  - Color
 - - next
   - Next
 - - nyalakan
   - 'On'
 - - orange
+  - Color
+- - oranye
   - Color
 - - pangkalan
   - Dock
@@ -57,6 +71,8 @@ verbs:
   - Color
 - - putar
   - Play
+- - putih
+  - Color
 - - putihhangat
   - Color
 - - red
@@ -73,6 +89,8 @@ verbs:
   - Timer
 - - tutup
   - Close
+- - ungu
+  - Color
 - - vakum
   - VacuumNoun
 - - white
@@ -349,6 +367,27 @@ speech:
   calendar_all_day: sehari penuh
   calendar_at_hour: pukul {h}:{mm}
   calendar_at_minute: pukul {h}:{mm}
+  colors:
+  - - warmwhite
+    - putih hangat
+  - - purple
+    - ungu
+  - - white
+    - putih
+  - - black
+    - hitam
+  - - pink
+    - merah muda
+  - - orange
+    - oranye
+  - - yellow
+    - kuning
+  - - green
+    - hijau
+  - - blue
+    - biru
+  - - red
+    - merah
 numbers:
 - - nol
   - 0

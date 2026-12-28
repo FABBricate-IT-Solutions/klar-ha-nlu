@@ -13,6 +13,10 @@ verbs:
   - 'On'
 - - bla
   - Color
+- - blaa
+  - Color
+- - blatt
+  - Color
 - - dammsugare
   - VacuumNoun
 - - dimra
@@ -23,7 +27,15 @@ verbs:
   - FanNoun
 - - groen
   - Color
+- - groena
+  - Color
+- - groent
+  - Color
 - - gul
+  - Color
+- - gula
+  - Color
+- - gult
   - Color
 - - hem
   - Dock
@@ -58,6 +70,10 @@ verbs:
 - - procent
   - Percent
 - - roed
+  - Color
+- - roeda
+  - Color
+- - roett
   - Color
 - - rosa
   - Color
@@ -94,6 +110,10 @@ verbs:
 - - varmvit
   - Color
 - - vit
+  - Color
+- - vita
+  - Color
+- - vitt
   - Color
 talk:
   fillers:
@@ -380,6 +400,27 @@ speech:
   calendar_all_day: hela dagen
   calendar_at_hour: kl. {h}
   calendar_at_minute: kl. {h}:{mm}
+  colors:
+  - - warmwhite
+    - varmvit
+  - - purple
+    - lila
+  - - white
+    - vit
+  - - black
+    - svart
+  - - pink
+    - rosa
+  - - orange
+    - orange
+  - - yellow
+    - gul
+  - - green
+    - grön
+  - - blue
+    - blå
+  - - red
+    - röd
 numbers:
 - - noll
   - 0
