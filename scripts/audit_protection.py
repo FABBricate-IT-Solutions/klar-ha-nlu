@@ -84,6 +84,9 @@ def _validate_ruleset_entry(entry: Any, shared_checks: list[str], names: set[str
     include = entry.get("include")
     if not isinstance(include, list) or not include or not all(isinstance(i, str) and i for i in include):
         raise DesiredConfigError(f"{name}: include must be a non-empty list of ref patterns")
+    exclude = entry.get("exclude", [])
+    if not isinstance(exclude, list) or not all(isinstance(i, str) and i for i in exclude):
+        raise DesiredConfigError(f"{name}: exclude must be a list of ref patterns")
     rules = entry.get("rules")
     if not isinstance(rules, list) or not rules:
         raise DesiredConfigError(f"{name}: rules must be a non-empty list")
@@ -157,6 +160,7 @@ def expand_desired(data: dict[str, Any]) -> dict[str, Any]:
                 "target": entry["target"],
                 "enforcement": entry["enforcement"],
                 "include": sorted(entry["include"]),
+                "exclude": sorted(entry.get("exclude") or []),
                 "rules": _sort_rules(rules),
             }
         )
@@ -172,6 +176,7 @@ def normalize_live(rulesets: list[dict[str, Any]], immutable_enabled: bool) -> d
         conditions = entry.get("conditions") or {}
         ref_name = conditions.get("ref_name") or {}
         include = sorted(ref_name.get("include") or [])
+        exclude = sorted(ref_name.get("exclude") or [])
         rules = []
         for rule in entry.get("rules") or []:
             rtype = rule.get("type")
@@ -189,6 +194,7 @@ def normalize_live(rulesets: list[dict[str, Any]], immutable_enabled: bool) -> d
                 "target": entry.get("target"),
                 "enforcement": entry.get("enforcement"),
                 "include": include,
+                "exclude": exclude,
                 "rules": _sort_rules(rules),
             }
         )
