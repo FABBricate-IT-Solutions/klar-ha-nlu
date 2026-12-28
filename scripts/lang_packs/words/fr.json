@@ -265,6 +265,8 @@
   "frames": {
     "sentences": {
       "entity_state": "{target} est {state}.",
+      "is_on": "{target} est allumé.",
+      "is_off": "{target} est éteint.",
       "climate_at": "{target} est à {n} {unit}.",
       "temp_reading": "{target} {n} {unit}.",
       "light_noun": "lumière",

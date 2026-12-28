@@ -108,6 +108,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target} imewashwa.",
+    "is_off": "{target} imezimwa.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "taa zilizowashwa: {n}",

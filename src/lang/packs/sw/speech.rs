@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Halijoto {loc}.",
     get_state: "Ninaangalia {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} imewashwa.",
+    is_off: "{target} imezimwa.",
     media_pause: "Uchezaji umesimamishwa.",
     media_play: "Uchezaji unaendelea.",
     media_next: "Wimbo unaofuata unacheza.",

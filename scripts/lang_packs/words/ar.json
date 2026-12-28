@@ -181,6 +181,8 @@
   "frames": {
     "sentences": {
       "entity_state": "{target} {state}.",
+      "is_on": "{target} يعمل.",
+      "is_off": "{target} مطفأ.",
       "climate_at": "{target} على {n} {unit}.",
       "temp_reading": "{target} {n} {unit}.",
       "light_noun": "ضوء",

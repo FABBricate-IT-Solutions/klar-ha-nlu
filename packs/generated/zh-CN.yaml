@@ -323,6 +323,8 @@ speech:
   kind_smoke: 烟雾
   queue_empty: 播放队列是空的。
   timer_how_long: 多长时间？
+  is_on: null
+  is_off: null
   climate_at: '{target}设为{n}{unit}。'
   temp_reading: '{target} {n}{unit}。'
   light_noun: 灯

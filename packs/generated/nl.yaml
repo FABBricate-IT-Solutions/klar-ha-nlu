@@ -369,6 +369,8 @@ speech:
   calendar_no_uid: Deze afspraak heeft geen kenmerk.
   timer_how_long: Hoe lang?
   entity_state: '{target} is {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} staat op {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: licht

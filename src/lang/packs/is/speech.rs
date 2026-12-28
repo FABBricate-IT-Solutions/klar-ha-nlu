@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Hitastigið {loc}.",
     get_state: "Ég athuga stöðuna: {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target}: kveikt.",
+    is_off: "{target}: slökkt.",
     media_pause: "Spilun er í bið.",
     media_play: "Spilun heldur áfram.",
     media_next: "Næsta lag.",

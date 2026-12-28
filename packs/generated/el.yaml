@@ -243,6 +243,8 @@ speech:
   timer_how_long: Για πόση ώρα;
   presence_yes: υπάρχει κάποιος
   entity_state: '{target}: {state}.'
+  is_on: '{target}: αναμμένο.'
+  is_off: '{target}: σβηστό.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: φως

@@ -249,6 +249,8 @@ speech:
   calendar_at_minute: pulksten {h}:{mm}
   timer_how_long: Cik ilgi?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: ieslēgts.'
+  is_off: '{target}: izslēgts.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: gaisma

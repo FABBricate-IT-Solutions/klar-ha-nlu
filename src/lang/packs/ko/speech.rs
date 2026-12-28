@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "{loc} 온도예요.",
     get_state: "{target} 확인하고 있어요.",
     entity_state: "{target} {state}.",
+    is_on: "{target} 켜졌어요.",
+    is_off: "{target} 꺼졌어요.",
     media_pause: "재생이 멈췄어요.",
     media_play: "다시 재생해요.",
     media_next: "다음 곡이에요.",

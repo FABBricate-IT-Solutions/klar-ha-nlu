@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Teplota {loc}.",
     get_state: "Zisťujem stav: {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target}: zapnuté.",
+    is_off: "{target}: vypnuté.",
     media_pause: "Prehrávanie je pozastavené.",
     media_play: "Prehrávanie pokračuje.",
     media_next: "Ďalšia skladba.",

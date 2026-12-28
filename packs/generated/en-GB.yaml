@@ -123,6 +123,8 @@ speech:
   calendar_no_uid: That event has no identifier.
   timer_how_long: How long?
   entity_state: '{target} is {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} is at {n} {unit}.'
   temp_reading: '{target} is {n} {unit}.'
   light_noun: light

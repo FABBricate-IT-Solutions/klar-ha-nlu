@@ -264,6 +264,8 @@ speech:
   media_volume_query: עוצמת הקול היא {n} אחוז.
   timer_how_long: לכמה זמן?
   entity_state: '{target} {state}.'
+  is_on: '{target} דולק.'
+  is_off: '{target} כבוי.'
   climate_at: '{target} על {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: אור

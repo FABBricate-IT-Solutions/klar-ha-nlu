@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "An tempredh {loc}.",
     get_state: "Yth esov ow mires orth {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} yw enowys.",
+    is_off: "{target} yw difeudhys.",
     media_pause: "Yma {target} ow powes.",
     media_play: "Yma {target} ow seni arta.",
     media_next: "Yma'n nessa kan ow seni.",

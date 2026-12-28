@@ -236,6 +236,8 @@ speech:
   calendar_no_uid: Acara itu tidak memiliki pengenal.
   timer_how_long: Berapa lama?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lampu

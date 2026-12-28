@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Nhiệt độ {loc}.",
     get_state: "Tôi đang kiểm tra {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} đang bật.",
+    is_off: "{target} đã tắt.",
     media_pause: "{target} đang tạm dừng.",
     media_play: "{target} đang phát tiếp.",
     media_next: "Đang phát bài tiếp theo.",

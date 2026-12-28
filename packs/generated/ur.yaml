@@ -242,6 +242,8 @@ speech:
   presence_no: کوئی نہیں ہے
   calendar_all_day: پورا دن
   entity_state: '{target}: {state}۔'
+  is_on: '{target} يعمل.'
+  is_off: '{target} مطفأ.'
   climate_at: '{target}: {n} {unit}۔'
   temp_reading: '{target}: {n} {unit}۔'
   lights_on: 'چالو بتیاں: {n}'

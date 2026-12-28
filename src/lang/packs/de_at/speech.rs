@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Die Temperatur {loc}.",
     get_state: "I schau nach {target}.",
     entity_state: "{target} ist {state}.",
+    is_on: "{target} is an.",
+    is_off: "{target} is aus.",
     media_pause: "Wiedergabe is pausiert.",
     media_play: "Wiedergabe lauft weiter.",
     media_next: "Nächster Titel.",

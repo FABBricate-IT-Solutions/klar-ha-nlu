@@ -292,6 +292,8 @@ speech:
   calendar_at_minute: '{h}:{mm} மணிக்கு'
   timer_how_long: எவ்வளவு நேரம்?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: விளக்கு

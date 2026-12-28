@@ -272,6 +272,8 @@ speech:
   calendar_no_uid: Esa cita no tiene identificador.
   timer_how_long: ¿Cuánto tiempo?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: encendido.'
+  is_off: '{target}: apagado.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luz

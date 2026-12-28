@@ -240,6 +240,8 @@ speech:
   presence_yes: کسی هست
   presence_no: کسی نیست
   entity_state: '{target}: {state}.'
+  is_on: '{target} يعمل.'
+  is_off: '{target} مطفأ.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: چراغ

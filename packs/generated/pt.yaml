@@ -273,6 +273,8 @@ speech:
   calendar_no_uid: Esse evento não tem identificador.
   timer_how_long: Quanto tempo?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: ligado.'
+  is_off: '{target}: desligado.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luz

@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Sıcaklık {loc}.",
     get_state: "Kontrol ediyorum: {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} açık.",
+    is_off: "{target} kapalı.",
     media_pause: "Oynatma duraklatıldı.",
     media_play: "Oynatma devam ediyor.",
     media_next: "Sonraki parça çalıyor.",

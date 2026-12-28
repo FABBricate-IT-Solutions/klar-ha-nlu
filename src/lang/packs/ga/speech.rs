@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "An teocht {loc}.",
     get_state: "Táim ag seiceáil {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "Tá {target} ar siúl.",
+    is_off: "Tá {target} múchta.",
     media_pause: "Tá {target} ar sos.",
     media_play: "Tá {target} ag seinm arís.",
     media_next: "Tá an chéad rian eile ag seinm.",
