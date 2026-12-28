@@ -341,15 +341,15 @@ speech:
   - - cool
     - აგრილებს
   - - cloudy
-    - cloudy
+    - ღრუბლიანი
   - - partlycloudy
-    - partly cloudy
+    - ნაწილობრივ ღრუბლიანი
   - - rainy
-    - rainy
+    - წვიმიანი
   - - sunny
-    - sunny
+    - მზიანი
   - - clear
-    - clear
+    - მოწმენდილი
   - - docked
     - სადგურზე
   - - cleaning
@@ -368,6 +368,33 @@ speech:
     - იღება
   - - closing
     - იხურება
+  - - fog
+    - ნისლი
+  - - hail
+    - სეტყვა
+  - - lightning
+    - ჭექა-ქუხილი
+  - - pouring
+    - ძლიერი წვიმა
+  - - snowy
+    - თოვლი
+  - - snowy-rainy
+    - თოვლჭყაპი
+  - - windy
+    - ქარიანი
+  - - exceptional
+    - უჩვეულო ამინდი
+  - - clear-night
+    - მოწმენდილი
+  - - lightning-rainy
+    - ჭექა-ქუხილი
+  - - windy-variant
+    - ქარიანი
+  calendar_today: დღეს
+  calendar_tomorrow: ხვალ
+  calendar_all_day: მთელი დღე
+  calendar_at_hour: '{h}:{mm}-ზე'
+  calendar_at_minute: '{h}:{mm}-ზე'
 numbers:
 - - nuli
   - 0

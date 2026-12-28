@@ -360,6 +360,43 @@ speech:
     - ਉਪਲਬਧ ਨਹੀਂ
   - - unknown
     - ਅਣਜਾਣ
+  - - cloudy
+    - ਬੱਦਲਵਾਈ
+  - - partlycloudy
+    - ਅੰਸ਼ਕ ਬੱਦਲਵਾਈ
+  - - fog
+    - ਧੁੰਦ
+  - - hail
+    - ਗੜੇ
+  - - lightning
+    - ਗਰਜ ਚਮਕ
+  - - pouring
+    - ਭਾਰੀ ਮੀਂਹ
+  - - rainy
+    - ਮੀਂਹ
+  - - snowy
+    - ਬਰਫ਼ਬਾਰੀ
+  - - snowy-rainy
+    - ਮੀਂਹ ਅਤੇ ਬਰਫ਼
+  - - sunny
+    - ਧੁੱਪ
+  - - windy
+    - ਤੇਜ਼ ਹਵਾ
+  - - clear
+    - ਸਾਫ਼ ਅਸਮਾਨ
+  - - exceptional
+    - ਅਸਾਧਾਰਨ ਮੌਸਮ
+  - - clear-night
+    - ਸਾਫ਼ ਅਸਮਾਨ
+  - - lightning-rainy
+    - ਗਰਜ ਚਮਕ
+  - - windy-variant
+    - ਤੇਜ਼ ਹਵਾ
+  calendar_today: ਅੱਜ
+  calendar_tomorrow: ਕੱਲ੍ਹ
+  calendar_all_day: ਸਾਰਾ ਦਿਨ
+  calendar_at_hour: '{h}:{mm} ਵਜੇ'
+  calendar_at_minute: '{h}:{mm} ਵਜੇ'
 numbers:
 - - sifar
   - 0

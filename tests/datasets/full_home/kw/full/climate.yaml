@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - settya tomder chambourmaster 18
-  - tomder chambourmaster 18
+  - settya ac chambourmaster 18
+  - ac chambourmaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - settya tomder chambourmaster 19
-  - tomder chambourmaster 19
+  - settya ac chambourmaster 19
+  - ac chambourmaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - settya tomder chambourmaster 20
-  - tomder chambourmaster 20
+  - settya ac chambourmaster 20
+  - ac chambourmaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - settya tomder chambourmaster 21
-  - tomder chambourmaster 21
+  - settya ac chambourmaster 21
+  - ac chambourmaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - settya tomder chambourmaster 22
-  - tomder chambourmaster 22
+  - settya ac chambourmaster 22
+  - ac chambourmaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - settya tomder chambourmaster 23
-  - tomder chambourmaster 23
+  - settya ac chambourmaster 23
+  - ac chambourmaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - settya tomder chambourmaster 24
-  - tomder chambourmaster 24
+  - settya ac chambourmaster 24
+  - ac chambourmaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - pyth tomder chambourmaster
-  - tomder chambourmaster
+  - pyth ac chambourmaster
+  - ac chambourmaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - pyth tomder chambourmaster
-  - tomder chambourmaster
+  - pyth ac chambourmaster
+  - ac chambourmaster

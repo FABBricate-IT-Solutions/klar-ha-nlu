@@ -64,6 +64,7 @@ klar lang import-hassil --from pfad/zu/hassil --into /data --language de --dry-r
 - `src/lang/packs/{code}/` — kompilierte Tabellen (de/en handgeschrieben; andere generiert — nicht von Hand ändern)
 - `src/lang/registry.rs` — kompilierte Ids, `from_code`, `pack()`, `GET /api/v2/languages`
 - `scripts/lang_packs/` — Generator (HassIL-Harvest nur Bootstrap). `generate.py` nicht im Pre-Commit ausführen.
+- `web/src/i18n/{messages,wizard}/{code}.json`, `custom_components/klar_nlu/translations/{code}.json` — Texte der Weboberfläche, des Einrichtungsassistenten und der Integration. Direkt bearbeiten, eine Datei je Sprache; `python3 scripts/ui_texts.py` prüft Schlüssel und Platzhalter, `--fix` ergänzt neue Schlüssel auf Englisch
 
 Ein generiertes Pack darf in die Binary, wenn diese Felder stehen und die Representative-Suite durchläuft.
 

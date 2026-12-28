@@ -298,15 +298,15 @@ speech:
   - - cool
     - охлажда
   - - cloudy
-    - cloudy
+    - облачно
   - - partlycloudy
-    - partly cloudy
+    - частична облачност
   - - rainy
-    - rainy
+    - дъждовно
   - - sunny
-    - sunny
+    - слънчево
   - - clear
-    - clear
+    - ясно
   - - docked
     - на станцията
   - - cleaning
@@ -325,6 +325,33 @@ speech:
     - отваря
   - - closing
     - затваря
+  - - fog
+    - мъгла
+  - - hail
+    - градушка
+  - - lightning
+    - гръмотевична буря
+  - - pouring
+    - проливен дъжд
+  - - snowy
+    - сняг
+  - - snowy-rainy
+    - дъжд и сняг
+  - - windy
+    - ветровито
+  - - exceptional
+    - необичайно време
+  - - clear-night
+    - ясно
+  - - lightning-rainy
+    - гръмотевична буря
+  - - windy-variant
+    - ветровито
+  calendar_today: днес
+  calendar_tomorrow: утре
+  calendar_all_day: целия ден
+  calendar_at_hour: в {h}:{mm}
+  calendar_at_minute: в {h}:{mm}
 numbers:
 - - нула
   - 0

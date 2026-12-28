@@ -307,15 +307,15 @@ speech:
   - - cool
     - chłodzi
   - - cloudy
-    - cloudy
+    - pochmurno
   - - partlycloudy
-    - partly cloudy
+    - częściowe zachmurzenie
   - - rainy
-    - rainy
+    - deszczowo
   - - sunny
-    - sunny
+    - słonecznie
   - - clear
-    - clear
+    - bezchmurnie
   - - docked
     - w stacji
   - - cleaning
@@ -334,6 +334,33 @@ speech:
     - otwiera
   - - closing
     - zamyka
+  - - fog
+    - mgła
+  - - hail
+    - grad
+  - - lightning
+    - burza
+  - - pouring
+    - ulewa
+  - - snowy
+    - śnieg
+  - - snowy-rainy
+    - deszcz ze śniegiem
+  - - windy
+    - wietrznie
+  - - exceptional
+    - nietypowa pogoda
+  - - clear-night
+    - bezchmurnie
+  - - lightning-rainy
+    - burza
+  - - windy-variant
+    - wietrznie
+  calendar_today: dzisiaj
+  calendar_tomorrow: jutro
+  calendar_all_day: przez cały dzień
+  calendar_at_hour: o {h}:{mm}
+  calendar_at_minute: o {h}:{mm}
 numbers:
 - - zero
   - 0

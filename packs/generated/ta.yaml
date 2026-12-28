@@ -360,6 +360,43 @@ speech:
     - கிடைக்கவில்லை
   - - unknown
     - தெரியவில்லை
+  - - cloudy
+    - மேகமூட்டம்
+  - - partlycloudy
+    - ஓரளவு மேகமூட்டம்
+  - - fog
+    - மூடுபனி
+  - - hail
+    - ஆலங்கட்டி மழை
+  - - lightning
+    - இடியுடன் கூடிய மழை
+  - - pouring
+    - கனமழை
+  - - rainy
+    - மழை
+  - - snowy
+    - பனிப்பொழிவு
+  - - snowy-rainy
+    - மழையும் பனியும்
+  - - sunny
+    - வெயில்
+  - - windy
+    - காற்று
+  - - clear
+    - தெளிவான வானம்
+  - - exceptional
+    - அசாதாரண வானிலை
+  - - clear-night
+    - தெளிவான வானம்
+  - - lightning-rainy
+    - இடியுடன் கூடிய மழை
+  - - windy-variant
+    - காற்று
+  calendar_today: இன்று
+  calendar_tomorrow: நாளை
+  calendar_all_day: நாள் முழுவதும்
+  calendar_at_hour: '{h}:{mm}க்கு'
+  calendar_at_minute: '{h}:{mm}க்கு'
 numbers:
 - - poojyam
   - 0

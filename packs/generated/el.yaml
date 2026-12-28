@@ -295,15 +295,15 @@ speech:
   - - cool
     - ψύχει
   - - cloudy
-    - cloudy
+    - συννεφιά
   - - partlycloudy
-    - partly cloudy
+    - αραιή συννεφιά
   - - rainy
-    - rainy
+    - βροχή
   - - sunny
-    - sunny
+    - ηλιοφάνεια
   - - clear
-    - clear
+    - αίθριος καιρός
   - - docked
     - στη βάση
   - - cleaning
@@ -322,6 +322,33 @@ speech:
     - ανοίγει
   - - closing
     - κλείνει
+  - - fog
+    - ομίχλη
+  - - hail
+    - χαλάζι
+  - - lightning
+    - καταιγίδα
+  - - pouring
+    - δυνατή βροχή
+  - - snowy
+    - χιόνι
+  - - snowy-rainy
+    - χιονόνερο
+  - - windy
+    - άνεμος
+  - - exceptional
+    - ασυνήθιστος καιρός
+  - - clear-night
+    - αίθριος καιρός
+  - - lightning-rainy
+    - καταιγίδα
+  - - windy-variant
+    - άνεμος
+  calendar_today: σήμερα
+  calendar_tomorrow: αύριο
+  calendar_all_day: όλη μέρα
+  calendar_at_hour: στις {h}:{mm}
+  calendar_at_minute: στις {h}:{mm}
 numbers:
 - - μηδεν
   - 0

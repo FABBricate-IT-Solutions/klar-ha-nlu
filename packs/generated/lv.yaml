@@ -296,15 +296,15 @@ speech:
   - - cool
     - dzesē
   - - cloudy
-    - cloudy
+    - mākoņains
   - - partlycloudy
-    - partly cloudy
+    - daļēji mākoņains
   - - rainy
-    - rainy
+    - lietains
   - - sunny
-    - sunny
+    - saulains
   - - clear
-    - clear
+    - skaidrs
   - - docked
     - stacijā
   - - cleaning
@@ -323,6 +323,33 @@ speech:
     - atver
   - - closing
     - aizver
+  - - fog
+    - migla
+  - - hail
+    - krusa
+  - - lightning
+    - pērkona negaiss
+  - - pouring
+    - stiprs lietus
+  - - snowy
+    - sniegs
+  - - snowy-rainy
+    - slapjš sniegs
+  - - windy
+    - vējains
+  - - exceptional
+    - neparasti laikapstākļi
+  - - clear-night
+    - skaidrs
+  - - lightning-rainy
+    - pērkona negaiss
+  - - windy-variant
+    - vējains
+  calendar_today: šodien
+  calendar_tomorrow: rīt
+  calendar_all_day: visu dienu
+  calendar_at_hour: plkst. {h}:{mm}
+  calendar_at_minute: plkst. {h}:{mm}
 numbers:
 - - nulle
   - 0

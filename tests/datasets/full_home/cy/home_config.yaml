@@ -301,13 +301,12 @@ devices:
   - gwres
 - id: climate.master_ac
   area_id: master_bedroom
-  name: gwres llofftmaster
+  name: ac llofftmaster
   aliases:
-  - gwres llofftmaster
-  - gwres
+  - ac llofftmaster
   - ac
   tags:
-  - gwres
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: ystafellteulu gwyntyll

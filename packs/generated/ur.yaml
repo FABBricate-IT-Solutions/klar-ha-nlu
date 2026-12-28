@@ -312,6 +312,43 @@ speech:
     - دستیاب نہیں
   - - unknown
     - نامعلوم
+  - - cloudy
+    - ابر آلود
+  - - partlycloudy
+    - جزوی ابر آلود
+  - - fog
+    - دھند
+  - - hail
+    - ژالہ باری
+  - - lightning
+    - گرج چمک
+  - - pouring
+    - موسلا دھار بارش
+  - - rainy
+    - بارش
+  - - snowy
+    - برف باری
+  - - snowy-rainy
+    - بارش اور برف
+  - - sunny
+    - دھوپ
+  - - windy
+    - تیز ہوا
+  - - clear
+    - صاف
+  - - exceptional
+    - غیر معمولی موسم
+  - - clear-night
+    - صاف
+  - - lightning-rainy
+    - گرج چمک
+  - - windy-variant
+    - تیز ہوا
+  calendar_today: آج
+  calendar_tomorrow: کل
+  calendar_all_day: پورے دن
+  calendar_at_hour: '{h}:{mm} بجے'
+  calendar_at_minute: '{h}:{mm} بجے'
 numbers:
 - - صفر
   - 0

@@ -344,15 +344,15 @@ speech:
   - - cool
     - ทำความเย็น
   - - cloudy
-    - cloudy
+    - เมฆมาก
   - - partlycloudy
-    - partly cloudy
+    - มีเมฆบางส่วน
   - - rainy
-    - rainy
+    - ฝนตก
   - - sunny
-    - sunny
+    - แดดออก
   - - clear
-    - clear
+    - ท้องฟ้าแจ่มใส
   - - docked
     - ที่ฐาน
   - - cleaning
@@ -371,6 +371,33 @@ speech:
     - กำลังเปิด
   - - closing
     - กำลังปิด
+  - - fog
+    - หมอก
+  - - hail
+    - ลูกเห็บ
+  - - lightning
+    - พายุฝนฟ้าคะนอง
+  - - pouring
+    - ฝนตกหนัก
+  - - snowy
+    - หิมะตก
+  - - snowy-rainy
+    - ฝนปนหิมะ
+  - - windy
+    - ลมแรง
+  - - exceptional
+    - สภาพอากาศผิดปกติ
+  - - clear-night
+    - ท้องฟ้าแจ่มใส
+  - - lightning-rainy
+    - พายุฝนฟ้าคะนอง
+  - - windy-variant
+    - ลมแรง
+  calendar_today: วันนี้
+  calendar_tomorrow: พรุ่งนี้
+  calendar_all_day: ทั้งวัน
+  calendar_at_hour: เวลา {h} น.
+  calendar_at_minute: เวลา {h}:{mm} น.
 numbers:
 - - ศูนย์
   - 0

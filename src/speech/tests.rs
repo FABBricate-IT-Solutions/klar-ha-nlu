@@ -437,6 +437,20 @@ fn calendar_create_fills_summary_and_when() {
 }
 
 #[test]
+fn calendar_iso_starts_are_spoken_in_lists_and_confirmations() {
+    let mut listed = snap("KlarGetCalendarEvents", vec![], vec![]);
+    listed.calendar_events = vec![SpeechCalendarEvent { summary: "Zahnarzt".into(), start: "2026-09-06T15:00:00+02:00".into() }];
+    assert_eq!(render_snapshot(&listed).speech, "Zahnarzt morgen um 15 Uhr");
+    for intent in ["KlarCreateCalendarEvent", "KlarMoveCalendarEvent"] {
+        let slots = vec![
+            SpeechSlot { name: "summary".into(), value: "Zahnarzt".into() },
+            SpeechSlot { name: "when".into(), value: "2026-09-07".into() },
+        ];
+        assert_eq!(render_snapshot(&snap(intent, slots, vec![])).speech, "Zahnarzt Montag den ganzen Tag.");
+    }
+}
+
+#[test]
 fn calendar_list_and_empty_use_pack_lines() {
     let empty = snap("KlarGetCalendarEvents", vec![], vec![]);
     assert_eq!(render_snapshot(&empty).speech, pack_for("de").calendar_empty);

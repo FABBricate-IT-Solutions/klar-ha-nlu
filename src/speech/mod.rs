@@ -3,6 +3,8 @@
 //! ASR boost prompts for external Whisper live here too (no STT engine in Klar).
 
 mod asr_boost;
+mod calendar_when;
+mod dates;
 mod generated;
 mod render;
 mod render_climate;

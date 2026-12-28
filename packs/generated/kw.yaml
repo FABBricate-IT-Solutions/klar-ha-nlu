@@ -287,15 +287,15 @@ speech:
   - - cool
     - ow yeynhe
   - - cloudy
-    - cloudy
+    - kommolek
   - - partlycloudy
-    - partly cloudy
+    - kommolek yn rann
   - - rainy
-    - rainy
+    - glawek
   - - sunny
-    - sunny
+    - howlek
   - - clear
-    - clear
+    - kler
   - - docked
     - dhe'n orsav
   - - cleaning
@@ -314,6 +314,33 @@ speech:
     - ow ygeri
   - - closing
     - ow degea
+  - - fog
+    - niwl
+  - - hail
+    - keser
+  - - lightning
+    - taranow
+  - - pouring
+    - glaw poos
+  - - snowy
+    - ergh
+  - - snowy-rainy
+    - erghlaw
+  - - windy
+    - gwynsek
+  - - exceptional
+    - kewer anusadow
+  - - clear-night
+    - kler
+  - - lightning-rainy
+    - taranow
+  - - windy-variant
+    - gwynsek
+  calendar_today: hedhyw
+  calendar_tomorrow: avorow
+  calendar_all_day: dres an jydh
+  calendar_at_hour: dhe {h}:{mm}
+  calendar_at_minute: dhe {h}:{mm}
 numbers:
 - - mann
   - 0

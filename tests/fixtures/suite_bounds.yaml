@@ -8,42 +8,41 @@
 # de and en run on every pull request (job dataset-suites), every locale weekly.
 full_home_full:
   af: 10
-  ar: 58
+  ar: 17
   bg: 11
   bn: 11
   ca: 10
   cs: 12
-  cy: 57
+  cy: 16
   da: 10
-  de-AT: 10
-  de-CH: 10
-  el: 58
-  en-GB: 57
-  es: 13
-  et: 21
-  eu: 21
-  fa: 60
-  fi: 21
+  de-AT: 7
+  de-CH: 7
+  el: 17
+  es: 10
+  et: 20
+  eu: 20
+  fa: 20
+  fi: 20
   fr: 10
-  ga: 57
-  gl: 13
+  ga: 16
+  gl: 10
   gu: 11
-  he: 58
+  he: 17
   hi: 11
   hr: 10
   hu: 10
   hy: 11
   id: 16
-  is: 57
+  is: 16
   it: 10
   ja: 10
   ka: 11
   kn: 11
   ko: 19
-  kw: 57
+  kw: 16
   lb: 10
-  lt: 21
-  lv: 21
+  lt: 20
+  lv: 20
   ml: 11
   mn: 11
   mr: 11
@@ -52,7 +51,7 @@ full_home_full:
   ne: 15
   nl: 10
   pa: 11
-  pl: 57
+  pl: 16
   pt: 10
   pt-BR: 10
   ro: 10
@@ -68,7 +67,7 @@ full_home_full:
   tr: 10
   uk: 11
   ur: 11
-  vi: 83
+  vi: 16
   zh-CN: 11
   zh-HK: 19
   zh-TW: 19

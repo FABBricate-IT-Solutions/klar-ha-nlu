@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - socraigh teas seomraleongmaster 18
-  - teas seomraleongmaster 18
+  - socraigh ac seomraleongmaster 18
+  - ac seomraleongmaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - socraigh teas seomraleongmaster 19
-  - teas seomraleongmaster 19
+  - socraigh ac seomraleongmaster 19
+  - ac seomraleongmaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - socraigh teas seomraleongmaster 20
-  - teas seomraleongmaster 20
+  - socraigh ac seomraleongmaster 20
+  - ac seomraleongmaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - socraigh teas seomraleongmaster 21
-  - teas seomraleongmaster 21
+  - socraigh ac seomraleongmaster 21
+  - ac seomraleongmaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - socraigh teas seomraleongmaster 22
-  - teas seomraleongmaster 22
+  - socraigh ac seomraleongmaster 22
+  - ac seomraleongmaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - socraigh teas seomraleongmaster 23
-  - teas seomraleongmaster 23
+  - socraigh ac seomraleongmaster 23
+  - ac seomraleongmaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - socraigh teas seomraleongmaster 24
-  - teas seomraleongmaster 24
+  - socraigh ac seomraleongmaster 24
+  - ac seomraleongmaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - cad teas seomraleongmaster
-  - teas seomraleongmaster
+  - cad ac seomraleongmaster
+  - ac seomraleongmaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - cad teas seomraleongmaster
-  - teas seomraleongmaster
+  - cad ac seomraleongmaster
+  - ac seomraleongmaster

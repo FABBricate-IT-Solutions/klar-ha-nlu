@@ -347,6 +347,43 @@ speech:
     - indisponível
   - - unknown
     - desconhecido
+  - - cloudy
+    - nublado
+  - - partlycloudy
+    - parcialmente nublado
+  - - fog
+    - nevoeiro
+  - - hail
+    - granizo
+  - - lightning
+    - trovoada
+  - - pouring
+    - chuva forte
+  - - rainy
+    - chuvoso
+  - - snowy
+    - neve
+  - - snowy-rainy
+    - água-neve
+  - - sunny
+    - soalheiro
+  - - windy
+    - ventoso
+  - - clear
+    - limpo
+  - - exceptional
+    - tempo excecional
+  - - clear-night
+    - limpo
+  - - lightning-rainy
+    - trovoada
+  - - windy-variant
+    - ventoso
+  calendar_today: hoje
+  calendar_tomorrow: amanhã
+  calendar_all_day: o dia todo
+  calendar_at_hour: às {h}
+  calendar_at_minute: às {h}:{mm}
 numbers:
 - - zero
   - 0

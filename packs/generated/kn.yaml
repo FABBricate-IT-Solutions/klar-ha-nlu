@@ -364,6 +364,43 @@ speech:
     - ಲಭ್ಯವಿಲ್ಲ
   - - unknown
     - ತಿಳಿದಿಲ್ಲ
+  - - cloudy
+    - ಮೋಡ ಕವಿದ
+  - - partlycloudy
+    - ಭಾಗಶಃ ಮೋಡ
+  - - fog
+    - ಮಂಜು
+  - - hail
+    - ಆಲಿಕಲ್ಲು
+  - - lightning
+    - ಗುಡುಗು ಮಿಂಚು
+  - - pouring
+    - ಭಾರಿ ಮಳೆ
+  - - rainy
+    - ಮಳೆ
+  - - snowy
+    - ಹಿಮಪಾತ
+  - - snowy-rainy
+    - ಮಳೆ ಮತ್ತು ಹಿಮ
+  - - sunny
+    - ಬಿಸಿಲು
+  - - windy
+    - ಗಾಳಿ
+  - - clear
+    - ಶುಭ್ರ ಆಕಾಶ
+  - - exceptional
+    - ಅಸಾಮಾನ್ಯ ಹವಾಮಾನ
+  - - clear-night
+    - ಶುಭ್ರ ಆಕಾಶ
+  - - lightning-rainy
+    - ಗುಡುಗು ಮಿಂಚು
+  - - windy-variant
+    - ಗಾಳಿ
+  calendar_today: ಇಂದು
+  calendar_tomorrow: ನಾಳೆ
+  calendar_all_day: ಇಡೀ ದಿನ
+  calendar_at_hour: '{h}:{mm}ಕ್ಕೆ'
+  calendar_at_minute: '{h}:{mm}ಕ್ಕೆ'
 numbers:
 - - sonne
   - 0

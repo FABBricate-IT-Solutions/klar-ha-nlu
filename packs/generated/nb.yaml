@@ -307,15 +307,15 @@ speech:
   - - cool
     - kjøler
   - - cloudy
-    - cloudy
+    - overskyet
   - - partlycloudy
-    - partly cloudy
+    - delvis skyet
   - - rainy
-    - rainy
+    - regn
   - - sunny
-    - sunny
+    - sol
   - - clear
-    - clear
+    - klart
   - - docked
     - ved stasjonen
   - - cleaning
@@ -334,6 +334,33 @@ speech:
     - åpner
   - - closing
     - lukker
+  - - fog
+    - tåke
+  - - hail
+    - hagl
+  - - lightning
+    - tordenvær
+  - - pouring
+    - kraftig regn
+  - - snowy
+    - snø
+  - - snowy-rainy
+    - sludd
+  - - windy
+    - vind
+  - - exceptional
+    - uvanlig vær
+  - - clear-night
+    - klart
+  - - lightning-rainy
+    - tordenvær
+  - - windy-variant
+    - vind
+  calendar_today: i dag
+  calendar_tomorrow: i morgen
+  calendar_all_day: hele dagen
+  calendar_at_hour: kl. {h}
+  calendar_at_minute: kl. {h}:{mm}
 numbers:
 - - 'null'
   - 0

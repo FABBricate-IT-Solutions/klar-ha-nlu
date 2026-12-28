@@ -482,6 +482,43 @@ speech:
     - indisponible
   - - unknown
     - inconnu
+  - - cloudy
+    - nuageux
+  - - partlycloudy
+    - partiellement nuageux
+  - - fog
+    - brouillard
+  - - hail
+    - grêle
+  - - lightning
+    - orage
+  - - pouring
+    - forte pluie
+  - - rainy
+    - pluvieux
+  - - snowy
+    - neige
+  - - snowy-rainy
+    - neige fondue
+  - - sunny
+    - ensoleillé
+  - - windy
+    - venteux
+  - - clear
+    - clair
+  - - exceptional
+    - conditions exceptionnelles
+  - - clear-night
+    - clair
+  - - lightning-rainy
+    - orage
+  - - windy-variant
+    - venteux
+  calendar_today: aujourd'hui
+  calendar_tomorrow: demain
+  calendar_all_day: toute la journée
+  calendar_at_hour: à {h} heures
+  calendar_at_minute: à {h} h {mm}
 numbers:
 - - zero
   - 0

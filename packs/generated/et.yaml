@@ -308,15 +308,15 @@ speech:
   - - cool
     - jahutab
   - - cloudy
-    - cloudy
+    - pilves
   - - partlycloudy
-    - partly cloudy
+    - vahelduv pilvisus
   - - rainy
-    - rainy
+    - vihmane
   - - sunny
-    - sunny
+    - päikeseline
   - - clear
-    - clear
+    - selge
   - - docked
     - jaamas
   - - cleaning
@@ -335,6 +335,33 @@ speech:
     - avaneb
   - - closing
     - sulgeb
+  - - fog
+    - udu
+  - - hail
+    - rahe
+  - - lightning
+    - äike
+  - - pouring
+    - paduvihm
+  - - snowy
+    - lumesadu
+  - - snowy-rainy
+    - lörts
+  - - windy
+    - tuuline
+  - - exceptional
+    - ebatavaline ilm
+  - - clear-night
+    - selge
+  - - lightning-rainy
+    - äike
+  - - windy-variant
+    - tuuline
+  calendar_today: täna
+  calendar_tomorrow: homme
+  calendar_all_day: kogu päev
+  calendar_at_hour: kell {h}:{mm}
+  calendar_at_minute: kell {h}:{mm}
 numbers:
 - - 'null'
   - 0

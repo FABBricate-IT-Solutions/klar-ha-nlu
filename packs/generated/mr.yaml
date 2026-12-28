@@ -363,6 +363,43 @@ speech:
     - उपलब्ध नाही
   - - unknown
     - अज्ञात
+  - - cloudy
+    - ढगाळ
+  - - partlycloudy
+    - अंशतः ढगाळ
+  - - fog
+    - धुके
+  - - hail
+    - गारपीट
+  - - lightning
+    - गडगडाटी वादळ
+  - - pouring
+    - मुसळधार पाऊस
+  - - rainy
+    - पाऊस
+  - - snowy
+    - बर्फवृष्टी
+  - - snowy-rainy
+    - पाऊस आणि बर्फ
+  - - sunny
+    - ऊन
+  - - windy
+    - जोरदार वारा
+  - - clear
+    - निरभ्र आकाश
+  - - exceptional
+    - असामान्य हवामान
+  - - clear-night
+    - निरभ्र आकाश
+  - - lightning-rainy
+    - गडगडाटी वादळ
+  - - windy-variant
+    - जोरदार वारा
+  calendar_today: आज
+  calendar_tomorrow: उद्या
+  calendar_all_day: दिवसभर
+  calendar_at_hour: '{h}:{mm} वाजता'
+  calendar_at_minute: '{h}:{mm} वाजता'
 numbers:
 - - shunya
   - 0

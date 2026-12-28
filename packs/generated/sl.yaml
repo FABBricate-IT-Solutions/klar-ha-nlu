@@ -302,15 +302,15 @@ speech:
   - - cool
     - hladi
   - - cloudy
-    - cloudy
+    - oblačno
   - - partlycloudy
-    - partly cloudy
+    - delno oblačno
   - - rainy
-    - rainy
+    - deževno
   - - sunny
-    - sunny
+    - sončno
   - - clear
-    - clear
+    - jasno
   - - docked
     - na postaji
   - - cleaning
@@ -329,6 +329,33 @@ speech:
     - odpira
   - - closing
     - zapira
+  - - fog
+    - megla
+  - - hail
+    - toča
+  - - lightning
+    - nevihta
+  - - pouring
+    - močan dež
+  - - snowy
+    - sneg
+  - - snowy-rainy
+    - dež s snegom
+  - - windy
+    - vetrovno
+  - - exceptional
+    - nenavadno vreme
+  - - clear-night
+    - jasno
+  - - lightning-rainy
+    - nevihta
+  - - windy-variant
+    - vetrovno
+  calendar_today: danes
+  calendar_tomorrow: jutri
+  calendar_all_day: cel dan
+  calendar_at_hour: ob {h}:{mm}
+  calendar_at_minute: ob {h}:{mm}
 numbers:
 - - nic
   - 0

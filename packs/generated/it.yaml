@@ -326,15 +326,15 @@ speech:
   - - cool
     - raffredda
   - - cloudy
-    - cloudy
+    - nuvoloso
   - - partlycloudy
-    - partly cloudy
+    - parzialmente nuvoloso
   - - rainy
-    - rainy
+    - piovoso
   - - sunny
-    - sunny
+    - soleggiato
   - - clear
-    - clear
+    - sereno
   - - docked
     - alla base
   - - cleaning
@@ -353,6 +353,33 @@ speech:
     - si apre
   - - closing
     - si chiude
+  - - fog
+    - nebbia
+  - - hail
+    - grandine
+  - - lightning
+    - temporale
+  - - pouring
+    - pioggia forte
+  - - snowy
+    - neve
+  - - snowy-rainy
+    - nevischio
+  - - windy
+    - ventoso
+  - - exceptional
+    - tempo eccezionale
+  - - clear-night
+    - sereno
+  - - lightning-rainy
+    - temporale
+  - - windy-variant
+    - ventoso
+  calendar_today: oggi
+  calendar_tomorrow: domani
+  calendar_all_day: tutto il giorno
+  calendar_at_hour: alle {h}
+  calendar_at_minute: alle {h}:{mm}
 numbers:
 - - zero
   - 0

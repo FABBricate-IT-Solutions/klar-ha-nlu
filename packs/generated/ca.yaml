@@ -343,6 +343,43 @@ speech:
     - no disponible
   - - unknown
     - desconegut
+  - - cloudy
+    - ennuvolat
+  - - partlycloudy
+    - parcialment ennuvolat
+  - - fog
+    - boira
+  - - hail
+    - calamarsa
+  - - lightning
+    - tempesta
+  - - pouring
+    - pluja intensa
+  - - rainy
+    - plujós
+  - - snowy
+    - neu
+  - - snowy-rainy
+    - aiguaneu
+  - - sunny
+    - assolellat
+  - - windy
+    - ventós
+  - - clear
+    - serè
+  - - exceptional
+    - temps excepcional
+  - - clear-night
+    - serè
+  - - lightning-rainy
+    - tempesta
+  - - windy-variant
+    - ventós
+  calendar_today: avui
+  calendar_tomorrow: demà
+  calendar_all_day: tot el dia
+  calendar_at_hour: a les {h}
+  calendar_at_minute: a les {h}:{mm}
 numbers:
 - - zero
   - 0

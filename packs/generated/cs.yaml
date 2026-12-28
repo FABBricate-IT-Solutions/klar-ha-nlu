@@ -317,15 +317,15 @@ speech:
   - - cool
     - chladí
   - - cloudy
-    - cloudy
+    - oblačno
   - - partlycloudy
-    - partly cloudy
+    - polojasno
   - - rainy
-    - rainy
+    - deštivo
   - - sunny
-    - sunny
+    - slunečno
   - - clear
-    - clear
+    - jasno
   - - docked
     - v doku
   - - cleaning
@@ -344,6 +344,33 @@ speech:
     - otevírá
   - - closing
     - zavírá
+  - - fog
+    - mlha
+  - - hail
+    - krupobití
+  - - lightning
+    - bouřky
+  - - pouring
+    - vydatný déšť
+  - - snowy
+    - sněžení
+  - - snowy-rainy
+    - déšť se sněhem
+  - - windy
+    - větrno
+  - - exceptional
+    - neobvyklé počasí
+  - - clear-night
+    - jasno
+  - - lightning-rainy
+    - bouřky
+  - - windy-variant
+    - větrno
+  calendar_today: dnes
+  calendar_tomorrow: zítra
+  calendar_all_day: celý den
+  calendar_at_hour: v {h}:{mm}
+  calendar_at_minute: v {h}:{mm}
 numbers:
 - - nula
   - 0

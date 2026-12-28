@@ -25,7 +25,7 @@ def write(root: Path, rel: str, text: str) -> None:
 
 
 def boundary_config(*allow: dict[str, Any]) -> dict[str, Any]:
-    return {"boundary": {"root": "custom_components/klar_nlu", "allow": list(allow)}}
+    return {"boundary": {"root": "custom_components/klar_nlu", "line_budget": 10, "line_slack": 10, "allow": list(allow)}}
 
 
 def allow(file: str, sites: int, kind: str = "output") -> dict[str, Any]:
@@ -86,6 +86,20 @@ class BoundaryTests(unittest.TestCase):
             self.check({}, allow("a.py", 1, kind="utterance"))
         with self.assertRaises(GuardrailError):
             self.check({}, allow("a.py", 0))
+
+    def test_the_integration_stays_within_its_line_budget(self) -> None:
+        self.assertEqual(self.check({"a.py": "x = 1\n" * 6, "b.py": "x = 1\n" * 4}), [])
+        problems = self.check({"a.py": "x = 1\n" * 6, "b.py": "x = 1\n" * 5})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("11 lines of Python, the budget is 10", problems[0])
+
+    def test_a_budget_far_above_the_code_must_be_lowered(self) -> None:
+        section = {"root": "custom_components/klar_nlu", "line_budget": 30, "line_slack": 10}
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp), "a.py", "x = 1\n" * 19)
+            problems = boundary.check_budget(section, Path(tmp))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("Lower boundary.line_budget", problems[0])
 
     def test_repository_is_clean_and_the_one_known_debt_is_named(self) -> None:
         config = load()

@@ -310,15 +310,15 @@ speech:
   - - cool
     - verkoel
   - - cloudy
-    - cloudy
+    - bewolk
   - - partlycloudy
-    - partly cloudy
+    - gedeeltelik bewolk
   - - rainy
-    - rainy
+    - reënerig
   - - sunny
-    - sunny
+    - sonnig
   - - clear
-    - clear
+    - helder
   - - docked
     - by die stasie
   - - cleaning
@@ -337,6 +337,33 @@ speech:
     - maak oop
   - - closing
     - maak toe
+  - - fog
+    - mistig
+  - - hail
+    - hael
+  - - lightning
+    - donderweer
+  - - pouring
+    - stortreën
+  - - snowy
+    - sneeu
+  - - snowy-rainy
+    - ysreën
+  - - windy
+    - winderig
+  - - exceptional
+    - ongewone weer
+  - - clear-night
+    - helder
+  - - lightning-rainy
+    - donderweer
+  - - windy-variant
+    - winderig
+  calendar_today: vandag
+  calendar_tomorrow: môre
+  calendar_all_day: die hele dag
+  calendar_at_hour: om {h} uur
+  calendar_at_minute: om {h}:{mm}
 numbers:
 - - nul
   - 0

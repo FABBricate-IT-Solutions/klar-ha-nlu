@@ -1,4 +1,4 @@
-/** First-run wizard copy. de/en are oracles; other Assist locales load generated JSON. */
+/** First-run wizard copy. de/en are oracles; other Assist locales load wizard/{code}.json. */
 
 export type WizardPhrase = { say: string; expect: string };
 
@@ -254,7 +254,7 @@ export const wizardEn: WizardMessages = {
   llmSkip: "Leave empty to finish without an LLM.",
 };
 
-/** Lazy loaders for generated wizard packs (U-20). de/en oracles stay in the main chunk. */
+/** Lazy loaders for the translated wizard texts (U-20). de/en oracles stay in the main chunk. */
 const wizardLoaders = import.meta.glob("./wizard/*.json") as Record<
   string,
   () => Promise<{ default: Partial<WizardMessages> }>
@@ -317,7 +317,7 @@ export async function ensureWizardMessages(locale?: string, extra?: Partial<Wiza
   return wizardMessages(locale, extra);
 }
 
-/** Load every generated wizard overlay. Used by locale key-parity tests. */
+/** Load every translated wizard overlay. Used by locale key-parity tests. */
 export async function loadAllWizardOverlays(): Promise<void> {
   await Promise.all(Object.keys(wizardLoaders).map((path) => ensureWizardOverlay(packFromPath(path))));
 }

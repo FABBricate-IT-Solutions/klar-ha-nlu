@@ -372,6 +372,43 @@ speech:
     - 잠김
   - - unlocked
     - 잠금 해제
+  - - cloudy
+    - 흐림
+  - - partlycloudy
+    - 구름 조금
+  - - fog
+    - 안개
+  - - hail
+    - 우박
+  - - lightning
+    - 뇌우
+  - - pouring
+    - 폭우
+  - - rainy
+    - 비
+  - - snowy
+    - 눈
+  - - snowy-rainy
+    - 진눈깨비
+  - - sunny
+    - 맑음
+  - - windy
+    - 바람
+  - - clear
+    - 맑음
+  - - exceptional
+    - 이상 기상
+  - - clear-night
+    - 맑음
+  - - lightning-rainy
+    - 뇌우
+  - - windy-variant
+    - 바람
+  calendar_today: 오늘
+  calendar_tomorrow: 내일
+  calendar_all_day: 하루 종일
+  calendar_at_hour: '{h}시'
+  calendar_at_minute: '{h}시 {m}분'
 numbers:
 - - 영
   - 0

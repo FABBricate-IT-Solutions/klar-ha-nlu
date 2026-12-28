@@ -361,6 +361,43 @@ speech:
     - ताला बंद
   - - unlocked
     - ताला खुला
+  - - cloudy
+    - बादल
+  - - partlycloudy
+    - आंशिक बादल
+  - - fog
+    - कोहरा
+  - - hail
+    - ओले
+  - - lightning
+    - गरज के साथ तूफ़ान
+  - - pouring
+    - मूसलाधार बारिश
+  - - rainy
+    - बारिश
+  - - snowy
+    - बर्फ़बारी
+  - - snowy-rainy
+    - बारिश और बर्फ़
+  - - sunny
+    - धूप
+  - - windy
+    - तेज़ हवा
+  - - clear
+    - साफ़
+  - - exceptional
+    - असामान्य मौसम
+  - - clear-night
+    - साफ़
+  - - lightning-rainy
+    - गरज के साथ तूफ़ान
+  - - windy-variant
+    - तेज़ हवा
+  calendar_today: आज
+  calendar_tomorrow: कल
+  calendar_all_day: पूरे दिन
+  calendar_at_hour: '{h}:{mm} बजे'
+  calendar_at_minute: '{h}:{mm} बजे'
 numbers:
 - - शून्य
   - 0

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run every generator and fail when the working tree differs afterwards, anywhere:
-# packs, datasets, test sources and the Home Assistant translations alike.
+# packs, datasets and test sources alike.
 # Run it on a committed tree; needs python3 and cargo (rustfmt).
 set -euo pipefail
 cd "$(dirname "$0")/.."

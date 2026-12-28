@@ -207,6 +207,33 @@ speech:
     - öffnet
   - - closing
     - schließt
+  - - clear-night
+    - klar
+  - - exceptional
+    - ungewöhnlich
+  - - fog
+    - neblig
+  - - hail
+    - Hagel
+  - - lightning
+    - Gewitter
+  - - lightning-rainy
+    - Gewitter mit Regen
+  - - pouring
+    - Starkregen
+  - - snowy
+    - Schnee
+  - - snowy-rainy
+    - Schneeregen
+  - - windy
+    - windig
+  - - windy-variant
+    - stürmisch
+  calendar_today: heute
+  calendar_tomorrow: morgen
+  calendar_all_day: den ganzen Tag
+  calendar_at_hour: um {h} Uhr
+  calendar_at_minute: um {h}:{mm} Uhr
 numbers:
 - - zwanzig und eins
   - 21

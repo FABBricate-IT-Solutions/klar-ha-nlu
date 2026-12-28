@@ -301,13 +301,12 @@ devices:
   - apkure
 - id: climate.master_ac
   area_id: master_bedroom
-  name: apkure gulamistabamaster
+  name: ac gulamistabamaster
   aliases:
-  - apkure gulamistabamaster
-  - apkure
+  - ac gulamistabamaster
   - ac
   tags:
-  - apkure
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: dzivojamafam ventilators

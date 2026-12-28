@@ -27,7 +27,23 @@
       "locked": "gesluit",
       "unlocked": "oopgesluit",
       "unavailable": "nie beskikbaar nie",
-      "unknown": "onbekend"
+      "unknown": "onbekend",
+      "cloudy": "bewolk",
+      "partlycloudy": "gedeeltelik bewolk",
+      "fog": "mistig",
+      "hail": "hael",
+      "lightning": "donderweer",
+      "pouring": "stortreën",
+      "rainy": "reënerig",
+      "snowy": "sneeu",
+      "snowy-rainy": "ysreën",
+      "sunny": "sonnig",
+      "windy": "winderig",
+      "clear": "helder",
+      "exceptional": "ongewone weer",
+      "clear-night": "helder",
+      "lightning-rainy": "donderweer",
+      "windy-variant": "winderig"
     }
   },
   "ar": {
@@ -54,7 +70,23 @@
       "opening": "يفتح",
       "closing": "يغلق",
       "unavailable": "غير متاح",
-      "unknown": "غير معروف"
+      "unknown": "غير معروف",
+      "cloudy": "غائم",
+      "partlycloudy": "غائم جزئيا",
+      "fog": "ضباب",
+      "hail": "برد",
+      "lightning": "عاصفة رعدية",
+      "pouring": "أمطار غزيرة",
+      "rainy": "ممطر",
+      "snowy": "ثلج",
+      "snowy-rainy": "مطر مع ثلج",
+      "sunny": "مشمس",
+      "windy": "عاصف",
+      "clear": "صاف",
+      "exceptional": "طقس غير معتاد",
+      "clear-night": "صاف",
+      "lightning-rainy": "عاصفة رعدية",
+      "windy-variant": "عاصف"
     }
   },
   "bg": {
@@ -85,7 +117,23 @@
       "locked": "заключено",
       "unlocked": "отключено",
       "unavailable": "недостъпно",
-      "unknown": "неизвестно"
+      "unknown": "неизвестно",
+      "cloudy": "облачно",
+      "partlycloudy": "частична облачност",
+      "fog": "мъгла",
+      "hail": "градушка",
+      "lightning": "гръмотевична буря",
+      "pouring": "проливен дъжд",
+      "rainy": "дъждовно",
+      "snowy": "сняг",
+      "snowy-rainy": "дъжд и сняг",
+      "sunny": "слънчево",
+      "windy": "ветровито",
+      "clear": "ясно",
+      "exceptional": "необичайно време",
+      "clear-night": "ясно",
+      "lightning-rainy": "гръмотевична буря",
+      "windy-variant": "ветровито"
     }
   },
   "bn": {
@@ -116,7 +164,23 @@
       "locked": "তালাবদ্ধ",
       "unlocked": "তালা খোলা",
       "unavailable": "পাওয়া যাচ্ছে না",
-      "unknown": "অজানা"
+      "unknown": "অজানা",
+      "cloudy": "মেঘলা",
+      "partlycloudy": "আংশিক মেঘলা",
+      "fog": "কুয়াশা",
+      "hail": "শিলাবৃষ্টি",
+      "lightning": "বজ্রঝড়",
+      "pouring": "মুষলধারে বৃষ্টি",
+      "rainy": "বৃষ্টি",
+      "snowy": "তুষারপাত",
+      "snowy-rainy": "বৃষ্টি ও তুষার",
+      "sunny": "রোদ",
+      "windy": "ঝোড়ো হাওয়া",
+      "clear": "পরিষ্কার আকাশ",
+      "exceptional": "অস্বাভাবিক আবহাওয়া",
+      "clear-night": "পরিষ্কার আকাশ",
+      "lightning-rainy": "বজ্রঝড়",
+      "windy-variant": "ঝোড়ো হাওয়া"
     }
   },
   "ca": {
@@ -147,7 +211,23 @@
       "locked": "tancat amb clau",
       "unlocked": "sense clau",
       "unavailable": "no disponible",
-      "unknown": "desconegut"
+      "unknown": "desconegut",
+      "cloudy": "ennuvolat",
+      "partlycloudy": "parcialment ennuvolat",
+      "fog": "boira",
+      "hail": "calamarsa",
+      "lightning": "tempesta",
+      "pouring": "pluja intensa",
+      "rainy": "plujós",
+      "snowy": "neu",
+      "snowy-rainy": "aiguaneu",
+      "sunny": "assolellat",
+      "windy": "ventós",
+      "clear": "serè",
+      "exceptional": "temps excepcional",
+      "clear-night": "serè",
+      "lightning-rainy": "tempesta",
+      "windy-variant": "ventós"
     }
   },
   "cs": {
@@ -178,7 +258,23 @@
       "locked": "zamčeno",
       "unlocked": "odemčeno",
       "unavailable": "nedostupné",
-      "unknown": "neznámé"
+      "unknown": "neznámé",
+      "cloudy": "oblačno",
+      "partlycloudy": "polojasno",
+      "fog": "mlha",
+      "hail": "krupobití",
+      "lightning": "bouřky",
+      "pouring": "vydatný déšť",
+      "rainy": "deštivo",
+      "snowy": "sněžení",
+      "snowy-rainy": "déšť se sněhem",
+      "sunny": "slunečno",
+      "windy": "větrno",
+      "clear": "jasno",
+      "exceptional": "neobvyklé počasí",
+      "clear-night": "jasno",
+      "lightning-rainy": "bouřky",
+      "windy-variant": "větrno"
     }
   },
   "cy": {
@@ -209,7 +305,23 @@
       "locked": "wedi'i gloi",
       "unlocked": "heb ei gloi",
       "unavailable": "ddim ar gael",
-      "unknown": "anhysbys"
+      "unknown": "anhysbys",
+      "cloudy": "cymylog",
+      "partlycloudy": "rhannol gymylog",
+      "fog": "niwl",
+      "hail": "cenllysg",
+      "lightning": "storm fellt",
+      "pouring": "glaw trwm",
+      "rainy": "glawog",
+      "snowy": "eira",
+      "snowy-rainy": "eirlaw",
+      "sunny": "heulog",
+      "windy": "gwyntog",
+      "clear": "clir",
+      "exceptional": "tywydd anarferol",
+      "clear-night": "clir",
+      "lightning-rainy": "storm fellt",
+      "windy-variant": "gwyntog"
     }
   },
   "da": {
@@ -240,7 +352,23 @@
       "locked": "låst",
       "unlocked": "låst op",
       "unavailable": "ikke tilgængelig",
-      "unknown": "ukendt"
+      "unknown": "ukendt",
+      "cloudy": "overskyet",
+      "partlycloudy": "delvist skyet",
+      "fog": "tåget",
+      "hail": "hagl",
+      "lightning": "tordenvejr",
+      "pouring": "kraftig regn",
+      "rainy": "regnfuldt",
+      "snowy": "sne",
+      "snowy-rainy": "slud",
+      "sunny": "solrigt",
+      "windy": "blæsende",
+      "clear": "klart",
+      "exceptional": "usædvanligt vejr",
+      "clear-night": "klart",
+      "lightning-rainy": "tordenvejr",
+      "windy-variant": "blæsende"
     }
   },
   "de-AT": {
@@ -265,7 +393,23 @@
       "fan_only": "nur Lüfter",
       "error": "Fehler",
       "opening": "öffnet",
-      "closing": "schließt"
+      "closing": "schließt",
+      "clear-night": "klar",
+      "cloudy": "bewölkt",
+      "exceptional": "ungewöhnlich",
+      "fog": "neblig",
+      "hail": "Hagel",
+      "lightning": "Gewitter",
+      "lightning-rainy": "Gewitter mit Regen",
+      "partlycloudy": "teilweise bewölkt",
+      "pouring": "Starkregen",
+      "rainy": "regnerisch",
+      "snowy": "Schnee",
+      "snowy-rainy": "Schneeregen",
+      "sunny": "sonnig",
+      "windy": "windig",
+      "windy-variant": "stürmisch",
+      "clear": "klar"
     }
   },
   "de-CH": {
@@ -290,7 +434,23 @@
       "fan_only": "nur Lüfter",
       "error": "Fehler",
       "opening": "öffnet",
-      "closing": "schließt"
+      "closing": "schließt",
+      "clear-night": "klar",
+      "cloudy": "bewölkt",
+      "exceptional": "ungewöhnlich",
+      "fog": "neblig",
+      "hail": "Hagel",
+      "lightning": "Gewitter",
+      "lightning-rainy": "Gewitter mit Regen",
+      "partlycloudy": "teilweise bewölkt",
+      "pouring": "Starkregen",
+      "rainy": "regnerisch",
+      "snowy": "Schnee",
+      "snowy-rainy": "Schneeregen",
+      "sunny": "sonnig",
+      "windy": "windig",
+      "windy-variant": "stürmisch",
+      "clear": "klar"
     }
   },
   "el": {
@@ -321,7 +481,23 @@
       "locked": "κλειδωμένο",
       "unlocked": "ξεκλείδωτο",
       "unavailable": "μη διαθέσιμο",
-      "unknown": "άγνωστο"
+      "unknown": "άγνωστο",
+      "cloudy": "συννεφιά",
+      "partlycloudy": "αραιή συννεφιά",
+      "fog": "ομίχλη",
+      "hail": "χαλάζι",
+      "lightning": "καταιγίδα",
+      "pouring": "δυνατή βροχή",
+      "rainy": "βροχή",
+      "snowy": "χιόνι",
+      "snowy-rainy": "χιονόνερο",
+      "sunny": "ηλιοφάνεια",
+      "windy": "άνεμος",
+      "clear": "αίθριος καιρός",
+      "exceptional": "ασυνήθιστος καιρός",
+      "clear-night": "αίθριος καιρός",
+      "lightning-rainy": "καταιγίδα",
+      "windy-variant": "άνεμος"
     }
   },
   "en-GB": {
@@ -346,7 +522,23 @@
       "fan_only": "fan only",
       "error": "error",
       "opening": "opening",
-      "closing": "closing"
+      "closing": "closing",
+      "clear-night": "clear",
+      "cloudy": "cloudy",
+      "exceptional": "unusual",
+      "fog": "foggy",
+      "hail": "hail",
+      "lightning": "thunderstorms",
+      "lightning-rainy": "thunderstorms",
+      "partlycloudy": "partly cloudy",
+      "pouring": "pouring rain",
+      "rainy": "rainy",
+      "snowy": "snow",
+      "snowy-rainy": "sleet",
+      "sunny": "sunny",
+      "windy": "windy",
+      "windy-variant": "windy",
+      "clear": "clear"
     }
   },
   "es": {
@@ -377,7 +569,23 @@
       "locked": "cerrado con llave",
       "unlocked": "sin llave",
       "unavailable": "no disponible",
-      "unknown": "desconocido"
+      "unknown": "desconocido",
+      "cloudy": "nublado",
+      "partlycloudy": "parcialmente nublado",
+      "fog": "niebla",
+      "hail": "granizo",
+      "lightning": "tormenta",
+      "pouring": "lluvia intensa",
+      "rainy": "lluvioso",
+      "snowy": "nieve",
+      "snowy-rainy": "aguanieve",
+      "sunny": "soleado",
+      "windy": "ventoso",
+      "clear": "despejado",
+      "exceptional": "tiempo excepcional",
+      "clear-night": "despejado",
+      "lightning-rainy": "tormenta",
+      "windy-variant": "ventoso"
     }
   },
   "et": {
@@ -408,7 +616,23 @@
       "locked": "lukus",
       "unlocked": "lukust lahti",
       "unavailable": "pole saadaval",
-      "unknown": "teadmata"
+      "unknown": "teadmata",
+      "cloudy": "pilves",
+      "partlycloudy": "vahelduv pilvisus",
+      "fog": "udu",
+      "hail": "rahe",
+      "lightning": "äike",
+      "pouring": "paduvihm",
+      "rainy": "vihmane",
+      "snowy": "lumesadu",
+      "snowy-rainy": "lörts",
+      "sunny": "päikeseline",
+      "windy": "tuuline",
+      "clear": "selge",
+      "exceptional": "ebatavaline ilm",
+      "clear-night": "selge",
+      "lightning-rainy": "äike",
+      "windy-variant": "tuuline"
     }
   },
   "eu": {
@@ -439,7 +663,23 @@
       "locked": "giltzatuta",
       "unlocked": "giltzatu gabe",
       "unavailable": "ez dago erabilgarri",
-      "unknown": "ezezaguna"
+      "unknown": "ezezaguna",
+      "cloudy": "hodeitsu",
+      "partlycloudy": "hodei tarteak",
+      "fog": "lainoa",
+      "hail": "txingorra",
+      "lightning": "ekaitza",
+      "pouring": "euri-jasa",
+      "rainy": "euritsu",
+      "snowy": "elurra",
+      "snowy-rainy": "elur-bustia",
+      "sunny": "eguzkitsu",
+      "windy": "haizetsu",
+      "clear": "oskarbi",
+      "exceptional": "ezohiko eguraldia",
+      "clear-night": "oskarbi",
+      "lightning-rainy": "ekaitza",
+      "windy-variant": "haizetsu"
     }
   },
   "fa": {
@@ -470,7 +710,23 @@
       "locked": "قفل",
       "unlocked": "بدون قفل",
       "unavailable": "در دسترس نیست",
-      "unknown": "نامشخص"
+      "unknown": "نامشخص",
+      "cloudy": "ابری",
+      "partlycloudy": "نیمه‌ابری",
+      "fog": "مه",
+      "hail": "تگرگ",
+      "lightning": "رعد و برق",
+      "pouring": "باران شدید",
+      "rainy": "بارانی",
+      "snowy": "برف",
+      "snowy-rainy": "برف و باران",
+      "sunny": "آفتابی",
+      "windy": "بادی",
+      "clear": "صاف",
+      "exceptional": "هوای غیرعادی",
+      "clear-night": "صاف",
+      "lightning-rainy": "رعد و برق",
+      "windy-variant": "بادی"
     }
   },
   "fi": {
@@ -501,7 +757,23 @@
       "locked": "lukittu",
       "unlocked": "lukitsematta",
       "unavailable": "ei saatavilla",
-      "unknown": "tuntematon"
+      "unknown": "tuntematon",
+      "cloudy": "pilvistä",
+      "partlycloudy": "puolipilvistä",
+      "fog": "sumuista",
+      "hail": "raekuuroja",
+      "lightning": "ukkosta",
+      "pouring": "rankkasadetta",
+      "rainy": "sateista",
+      "snowy": "lumisadetta",
+      "snowy-rainy": "räntäsadetta",
+      "sunny": "aurinkoista",
+      "windy": "tuulista",
+      "clear": "selkeää",
+      "exceptional": "poikkeuksellinen sää",
+      "clear-night": "selkeää",
+      "lightning-rainy": "ukkosta",
+      "windy-variant": "tuulista"
     }
   },
   "fr": {
@@ -528,7 +800,23 @@
       "opening": "s'ouvre",
       "closing": "se ferme",
       "unavailable": "indisponible",
-      "unknown": "inconnu"
+      "unknown": "inconnu",
+      "cloudy": "nuageux",
+      "partlycloudy": "partiellement nuageux",
+      "fog": "brouillard",
+      "hail": "grêle",
+      "lightning": "orage",
+      "pouring": "forte pluie",
+      "rainy": "pluvieux",
+      "snowy": "neige",
+      "snowy-rainy": "neige fondue",
+      "sunny": "ensoleillé",
+      "windy": "venteux",
+      "clear": "clair",
+      "exceptional": "conditions exceptionnelles",
+      "clear-night": "clair",
+      "lightning-rainy": "orage",
+      "windy-variant": "venteux"
     }
   },
   "ga": {
@@ -559,7 +847,23 @@
       "locked": "faoi ghlas",
       "unlocked": "gan ghlas",
       "unavailable": "níl ar fáil",
-      "unknown": "anaithnid"
+      "unknown": "anaithnid",
+      "cloudy": "scamallach",
+      "partlycloudy": "breacscamallach",
+      "fog": "ceo",
+      "hail": "clocha sneachta",
+      "lightning": "stoirm thintrí",
+      "pouring": "báisteach throm",
+      "rainy": "báistiúil",
+      "snowy": "sneachta",
+      "snowy-rainy": "flichshneachta",
+      "sunny": "grianmhar",
+      "windy": "gaofar",
+      "clear": "spéir ghlan",
+      "exceptional": "aimsir neamhghnách",
+      "clear-night": "spéir ghlan",
+      "lightning-rainy": "stoirm thintrí",
+      "windy-variant": "gaofar"
     }
   },
   "gl": {
@@ -590,7 +894,23 @@
       "locked": "pechado con chave",
       "unlocked": "sen chave",
       "unavailable": "non dispoñible",
-      "unknown": "descoñecido"
+      "unknown": "descoñecido",
+      "cloudy": "anubrado",
+      "partlycloudy": "parcialmente anubrado",
+      "fog": "néboa",
+      "hail": "sarabia",
+      "lightning": "treboada",
+      "pouring": "choiva intensa",
+      "rainy": "chuvioso",
+      "snowy": "neve",
+      "snowy-rainy": "auganeve",
+      "sunny": "solleiro",
+      "windy": "ventoso",
+      "clear": "despexado",
+      "exceptional": "tempo excepcional",
+      "clear-night": "despexado",
+      "lightning-rainy": "treboada",
+      "windy-variant": "ventoso"
     }
   },
   "gu": {
@@ -621,7 +941,23 @@
       "locked": "લૉક",
       "unlocked": "અનલૉક",
       "unavailable": "ઉપલબ્ધ નથી",
-      "unknown": "અજ્ઞાત"
+      "unknown": "અજ્ઞાત",
+      "cloudy": "વાદળછાયું",
+      "partlycloudy": "આંશિક વાદળછાયું",
+      "fog": "ધુમ્મસ",
+      "hail": "કરા",
+      "lightning": "ગાજવીજ",
+      "pouring": "ભારે વરસાદ",
+      "rainy": "વરસાદ",
+      "snowy": "હિમવર્ષા",
+      "snowy-rainy": "વરસાદ અને બરફ",
+      "sunny": "તડકો",
+      "windy": "પવન",
+      "clear": "સ્વચ્છ આકાશ",
+      "exceptional": "અસામાન્ય હવામાન",
+      "clear-night": "સ્વચ્છ આકાશ",
+      "lightning-rainy": "ગાજવીજ",
+      "windy-variant": "પવન"
     }
   },
   "he": {
@@ -650,7 +986,23 @@
       "unavailable": "לא זמין",
       "unknown": "לא ידוע",
       "locked": "נעול",
-      "unlocked": "לא נעול"
+      "unlocked": "לא נעול",
+      "cloudy": "מעונן",
+      "partlycloudy": "מעונן חלקית",
+      "fog": "ערפל",
+      "hail": "ברד",
+      "lightning": "סופת רעמים",
+      "pouring": "גשם כבד",
+      "rainy": "גשום",
+      "snowy": "שלג",
+      "snowy-rainy": "גשם ושלג",
+      "sunny": "שטוף שמש",
+      "windy": "סוער",
+      "clear": "בהיר",
+      "exceptional": "מזג אוויר חריג",
+      "clear-night": "בהיר",
+      "lightning-rainy": "סופת רעמים",
+      "windy-variant": "סוער"
     }
   },
   "hi": {
@@ -679,7 +1031,23 @@
       "unavailable": "उपलब्ध नहीं",
       "unknown": "अज्ञात",
       "locked": "ताला बंद",
-      "unlocked": "ताला खुला"
+      "unlocked": "ताला खुला",
+      "cloudy": "बादल",
+      "partlycloudy": "आंशिक बादल",
+      "fog": "कोहरा",
+      "hail": "ओले",
+      "lightning": "गरज के साथ तूफ़ान",
+      "pouring": "मूसलाधार बारिश",
+      "rainy": "बारिश",
+      "snowy": "बर्फ़बारी",
+      "snowy-rainy": "बारिश और बर्फ़",
+      "sunny": "धूप",
+      "windy": "तेज़ हवा",
+      "clear": "साफ़",
+      "exceptional": "असामान्य मौसम",
+      "clear-night": "साफ़",
+      "lightning-rainy": "गरज के साथ तूफ़ान",
+      "windy-variant": "तेज़ हवा"
     }
   },
   "hr": {
@@ -710,7 +1078,23 @@
       "locked": "zaključano",
       "unlocked": "otključano",
       "unavailable": "nedostupno",
-      "unknown": "nepoznato"
+      "unknown": "nepoznato",
+      "cloudy": "oblačno",
+      "partlycloudy": "djelomično oblačno",
+      "fog": "magla",
+      "hail": "tuča",
+      "lightning": "grmljavina",
+      "pouring": "jaka kiša",
+      "rainy": "kišovito",
+      "snowy": "snijeg",
+      "snowy-rainy": "susnježica",
+      "sunny": "sunčano",
+      "windy": "vjetrovito",
+      "clear": "vedro",
+      "exceptional": "neobično vrijeme",
+      "clear-night": "vedro",
+      "lightning-rainy": "grmljavina",
+      "windy-variant": "vjetrovito"
     }
   },
   "hu": {
@@ -741,7 +1125,23 @@
       "locked": "bezárva",
       "unlocked": "kinyitva",
       "unavailable": "nem elérhető",
-      "unknown": "ismeretlen"
+      "unknown": "ismeretlen",
+      "cloudy": "felhős",
+      "partlycloudy": "részben felhős",
+      "fog": "köd",
+      "hail": "jégeső",
+      "lightning": "zivatar",
+      "pouring": "felhőszakadás",
+      "rainy": "esős",
+      "snowy": "havazás",
+      "snowy-rainy": "havas eső",
+      "sunny": "napos",
+      "windy": "szeles",
+      "clear": "derült",
+      "exceptional": "rendkívüli időjárás",
+      "clear-night": "derült",
+      "lightning-rainy": "zivatar",
+      "windy-variant": "szeles"
     }
   },
   "hy": {
@@ -772,7 +1172,23 @@
       "locked": "կողպված",
       "unlocked": "ապակողպված",
       "unavailable": "անհասանելի",
-      "unknown": "անհայտ"
+      "unknown": "անհայտ",
+      "cloudy": "ամպամած",
+      "partlycloudy": "մասամբ ամպամած",
+      "fog": "մառախուղ",
+      "hail": "կարկուտ",
+      "lightning": "ամպրոպ",
+      "pouring": "հորդառատ անձրև",
+      "rainy": "անձրևոտ",
+      "snowy": "ձյուն",
+      "snowy-rainy": "ձնախառն անձրև",
+      "sunny": "արևոտ",
+      "windy": "քամոտ",
+      "clear": "պարզ",
+      "exceptional": "անսովոր եղանակ",
+      "clear-night": "պարզ",
+      "lightning-rainy": "ամպրոպ",
+      "windy-variant": "քամոտ"
     }
   },
   "id": {
@@ -803,7 +1219,23 @@
       "locked": "terkunci",
       "unlocked": "tidak terkunci",
       "unavailable": "tidak tersedia",
-      "unknown": "tidak diketahui"
+      "unknown": "tidak diketahui",
+      "cloudy": "berawan",
+      "partlycloudy": "cerah berawan",
+      "fog": "berkabut",
+      "hail": "hujan es",
+      "lightning": "badai petir",
+      "pouring": "hujan deras",
+      "rainy": "hujan",
+      "snowy": "bersalju",
+      "snowy-rainy": "hujan salju",
+      "sunny": "cerah",
+      "windy": "berangin",
+      "clear": "langit cerah",
+      "exceptional": "cuaca tidak biasa",
+      "clear-night": "langit cerah",
+      "lightning-rainy": "badai petir",
+      "windy-variant": "berangin"
     }
   },
   "is": {
@@ -834,7 +1266,23 @@
       "locked": "læst",
       "unlocked": "ólæst",
       "unavailable": "ekki tiltækt",
-      "unknown": "óþekkt"
+      "unknown": "óþekkt",
+      "cloudy": "skýjað",
+      "partlycloudy": "hálfskýjað",
+      "fog": "þoka",
+      "hail": "haglél",
+      "lightning": "þrumuveður",
+      "pouring": "úrhelli",
+      "rainy": "rigning",
+      "snowy": "snjókoma",
+      "snowy-rainy": "slydda",
+      "sunny": "sólskin",
+      "windy": "hvasst",
+      "clear": "heiðskírt",
+      "exceptional": "óvenjulegt veður",
+      "clear-night": "heiðskírt",
+      "lightning-rainy": "þrumuveður",
+      "windy-variant": "hvasst"
     }
   },
   "it": {
@@ -865,7 +1313,23 @@
       "locked": "chiuso a chiave",
       "unlocked": "sbloccato",
       "unavailable": "non disponibile",
-      "unknown": "sconosciuto"
+      "unknown": "sconosciuto",
+      "cloudy": "nuvoloso",
+      "partlycloudy": "parzialmente nuvoloso",
+      "fog": "nebbia",
+      "hail": "grandine",
+      "lightning": "temporale",
+      "pouring": "pioggia forte",
+      "rainy": "piovoso",
+      "snowy": "neve",
+      "snowy-rainy": "nevischio",
+      "sunny": "soleggiato",
+      "windy": "ventoso",
+      "clear": "sereno",
+      "exceptional": "tempo eccezionale",
+      "clear-night": "sereno",
+      "lightning-rainy": "temporale",
+      "windy-variant": "ventoso"
     }
   },
   "ja": {
@@ -892,7 +1356,23 @@
       "opening": "開いています",
       "closing": "閉じています",
       "unavailable": "利用不可",
-      "unknown": "不明"
+      "unknown": "不明",
+      "cloudy": "曇り",
+      "partlycloudy": "晴れ時々曇り",
+      "fog": "霧",
+      "hail": "ひょう",
+      "lightning": "雷雨",
+      "pouring": "大雨",
+      "rainy": "雨",
+      "snowy": "雪",
+      "snowy-rainy": "みぞれ",
+      "sunny": "晴れ",
+      "windy": "強風",
+      "clear": "快晴",
+      "exceptional": "異常気象",
+      "clear-night": "快晴",
+      "lightning-rainy": "雷雨",
+      "windy-variant": "強風"
     }
   },
   "ka": {
@@ -923,7 +1403,23 @@
       "locked": "ჩაკეტილია",
       "unlocked": "გაღებულია",
       "unavailable": "მიუწვდომელია",
-      "unknown": "უცნობია"
+      "unknown": "უცნობია",
+      "cloudy": "ღრუბლიანი",
+      "partlycloudy": "ნაწილობრივ ღრუბლიანი",
+      "fog": "ნისლი",
+      "hail": "სეტყვა",
+      "lightning": "ჭექა-ქუხილი",
+      "pouring": "ძლიერი წვიმა",
+      "rainy": "წვიმიანი",
+      "snowy": "თოვლი",
+      "snowy-rainy": "თოვლჭყაპი",
+      "sunny": "მზიანი",
+      "windy": "ქარიანი",
+      "clear": "მოწმენდილი",
+      "exceptional": "უჩვეულო ამინდი",
+      "clear-night": "მოწმენდილი",
+      "lightning-rainy": "ჭექა-ქუხილი",
+      "windy-variant": "ქარიანი"
     }
   },
   "kn": {
@@ -954,7 +1450,23 @@
       "locked": "ಲಾಕ್ ಆಗಿದೆ",
       "unlocked": "ಅನ್‌ಲಾಕ್ ಆಗಿದೆ",
       "unavailable": "ಲಭ್ಯವಿಲ್ಲ",
-      "unknown": "ತಿಳಿದಿಲ್ಲ"
+      "unknown": "ತಿಳಿದಿಲ್ಲ",
+      "cloudy": "ಮೋಡ ಕವಿದ",
+      "partlycloudy": "ಭಾಗಶಃ ಮೋಡ",
+      "fog": "ಮಂಜು",
+      "hail": "ಆಲಿಕಲ್ಲು",
+      "lightning": "ಗುಡುಗು ಮಿಂಚು",
+      "pouring": "ಭಾರಿ ಮಳೆ",
+      "rainy": "ಮಳೆ",
+      "snowy": "ಹಿಮಪಾತ",
+      "snowy-rainy": "ಮಳೆ ಮತ್ತು ಹಿಮ",
+      "sunny": "ಬಿಸಿಲು",
+      "windy": "ಗಾಳಿ",
+      "clear": "ಶುಭ್ರ ಆಕಾಶ",
+      "exceptional": "ಅಸಾಮಾನ್ಯ ಹವಾಮಾನ",
+      "clear-night": "ಶುಭ್ರ ಆಕಾಶ",
+      "lightning-rainy": "ಗುಡುಗು ಮಿಂಚು",
+      "windy-variant": "ಗಾಳಿ"
     }
   },
   "ko": {
@@ -983,7 +1495,23 @@
       "unavailable": "사용할 수 없음",
       "unknown": "알 수 없음",
       "locked": "잠김",
-      "unlocked": "잠금 해제"
+      "unlocked": "잠금 해제",
+      "cloudy": "흐림",
+      "partlycloudy": "구름 조금",
+      "fog": "안개",
+      "hail": "우박",
+      "lightning": "뇌우",
+      "pouring": "폭우",
+      "rainy": "비",
+      "snowy": "눈",
+      "snowy-rainy": "진눈깨비",
+      "sunny": "맑음",
+      "windy": "바람",
+      "clear": "맑음",
+      "exceptional": "이상 기상",
+      "clear-night": "맑음",
+      "lightning-rainy": "뇌우",
+      "windy-variant": "바람"
     }
   },
   "kw": {
@@ -1014,7 +1542,23 @@
       "locked": "alhwedhys",
       "unlocked": "dialhwedhys",
       "unavailable": "nyns yw kavadow",
-      "unknown": "anaswonnys"
+      "unknown": "anaswonnys",
+      "cloudy": "kommolek",
+      "partlycloudy": "kommolek yn rann",
+      "fog": "niwl",
+      "hail": "keser",
+      "lightning": "taranow",
+      "pouring": "glaw poos",
+      "rainy": "glawek",
+      "snowy": "ergh",
+      "snowy-rainy": "erghlaw",
+      "sunny": "howlek",
+      "windy": "gwynsek",
+      "clear": "kler",
+      "exceptional": "kewer anusadow",
+      "clear-night": "kler",
+      "lightning-rainy": "taranow",
+      "windy-variant": "gwynsek"
     }
   },
   "lb": {
@@ -1045,7 +1589,23 @@
       "locked": "gespaart",
       "unlocked": "net gespaart",
       "unavailable": "net do",
-      "unknown": "onbekannt"
+      "unknown": "onbekannt",
+      "cloudy": "bedeckt",
+      "partlycloudy": "deelweis bedeckt",
+      "fog": "Niwwel",
+      "hail": "Hagel",
+      "lightning": "Donnerwieder",
+      "pouring": "staarke Reen",
+      "rainy": "reenereg",
+      "snowy": "Schnéi",
+      "snowy-rainy": "Schnéireen",
+      "sunny": "sonneg",
+      "windy": "wandeg",
+      "clear": "kloer",
+      "exceptional": "ongewéinlecht Wieder",
+      "clear-night": "kloer",
+      "lightning-rainy": "Donnerwieder",
+      "windy-variant": "wandeg"
     }
   },
   "lt": {
@@ -1076,7 +1636,23 @@
       "locked": "užrakinta",
       "unlocked": "atrakinta",
       "unavailable": "nepasiekiama",
-      "unknown": "nežinoma"
+      "unknown": "nežinoma",
+      "cloudy": "debesuota",
+      "partlycloudy": "mažai debesuota",
+      "fog": "rūkas",
+      "hail": "kruša",
+      "lightning": "perkūnija",
+      "pouring": "liūtis",
+      "rainy": "lietinga",
+      "snowy": "sniegas",
+      "snowy-rainy": "šlapdriba",
+      "sunny": "saulėta",
+      "windy": "vėjuota",
+      "clear": "giedra",
+      "exceptional": "neįprastas oras",
+      "clear-night": "giedra",
+      "lightning-rainy": "perkūnija",
+      "windy-variant": "vėjuota"
     }
   },
   "lv": {
@@ -1107,7 +1683,23 @@
       "locked": "aizslēgts",
       "unlocked": "atslēgts",
       "unavailable": "nav pieejams",
-      "unknown": "nezināms"
+      "unknown": "nezināms",
+      "cloudy": "mākoņains",
+      "partlycloudy": "daļēji mākoņains",
+      "fog": "migla",
+      "hail": "krusa",
+      "lightning": "pērkona negaiss",
+      "pouring": "stiprs lietus",
+      "rainy": "lietains",
+      "snowy": "sniegs",
+      "snowy-rainy": "slapjš sniegs",
+      "sunny": "saulains",
+      "windy": "vējains",
+      "clear": "skaidrs",
+      "exceptional": "neparasti laikapstākļi",
+      "clear-night": "skaidrs",
+      "lightning-rainy": "pērkona negaiss",
+      "windy-variant": "vējains"
     }
   },
   "ml": {
@@ -1138,7 +1730,23 @@
       "locked": "പൂട്ടിയിരിക്കുന്നു",
       "unlocked": "പൂട്ടിയിട്ടില്ല",
       "unavailable": "ലഭ്യമല്ല",
-      "unknown": "അറിയില്ല"
+      "unknown": "അറിയില്ല",
+      "cloudy": "മേഘാവൃതം",
+      "partlycloudy": "ഭാഗികമായി മേഘാവൃതം",
+      "fog": "മൂടൽമഞ്ഞ്",
+      "hail": "ആലിപ്പഴം",
+      "lightning": "ഇടിമിന്നൽ",
+      "pouring": "കനത്ത മഴ",
+      "rainy": "മഴ",
+      "snowy": "മഞ്ഞുവീഴ്ച",
+      "snowy-rainy": "മഴയും മഞ്ഞും",
+      "sunny": "വെയിൽ",
+      "windy": "കാറ്റ്",
+      "clear": "തെളിഞ്ഞ ആകാശം",
+      "exceptional": "അസാധാരണ കാലാവസ്ഥ",
+      "clear-night": "തെളിഞ്ഞ ആകാശം",
+      "lightning-rainy": "ഇടിമിന്നൽ",
+      "windy-variant": "കാറ്റ്"
     }
   },
   "mn": {
@@ -1169,7 +1777,23 @@
       "locked": "түгжээтэй",
       "unlocked": "түгжээгүй",
       "unavailable": "холбогдохгүй байна",
-      "unknown": "тодорхойгүй"
+      "unknown": "тодорхойгүй",
+      "cloudy": "үүлэрхэг",
+      "partlycloudy": "багавтар үүлтэй",
+      "fog": "манантай",
+      "hail": "мөндөр",
+      "lightning": "аянга цахилгаантай",
+      "pouring": "аадар бороо",
+      "rainy": "бороотой",
+      "snowy": "цастай",
+      "snowy-rainy": "нойтон цас",
+      "sunny": "нартай",
+      "windy": "салхитай",
+      "clear": "цэлмэг",
+      "exceptional": "ер бусын цаг агаар",
+      "clear-night": "цэлмэг",
+      "lightning-rainy": "аянга цахилгаантай",
+      "windy-variant": "салхитай"
     }
   },
   "mr": {
@@ -1200,7 +1824,23 @@
       "locked": "कुलूपबंद",
       "unlocked": "कुलूप उघडे",
       "unavailable": "उपलब्ध नाही",
-      "unknown": "अज्ञात"
+      "unknown": "अज्ञात",
+      "cloudy": "ढगाळ",
+      "partlycloudy": "अंशतः ढगाळ",
+      "fog": "धुके",
+      "hail": "गारपीट",
+      "lightning": "गडगडाटी वादळ",
+      "pouring": "मुसळधार पाऊस",
+      "rainy": "पाऊस",
+      "snowy": "बर्फवृष्टी",
+      "snowy-rainy": "पाऊस आणि बर्फ",
+      "sunny": "ऊन",
+      "windy": "जोरदार वारा",
+      "clear": "निरभ्र आकाश",
+      "exceptional": "असामान्य हवामान",
+      "clear-night": "निरभ्र आकाश",
+      "lightning-rainy": "गडगडाटी वादळ",
+      "windy-variant": "जोरदार वारा"
     }
   },
   "ms": {
@@ -1231,7 +1871,23 @@
       "locked": "berkunci",
       "unlocked": "tidak berkunci",
       "unavailable": "tidak tersedia",
-      "unknown": "tidak diketahui"
+      "unknown": "tidak diketahui",
+      "cloudy": "mendung",
+      "partlycloudy": "separa mendung",
+      "fog": "berkabus",
+      "hail": "hujan batu",
+      "lightning": "ribut petir",
+      "pouring": "hujan lebat",
+      "rainy": "hujan",
+      "snowy": "bersalji",
+      "snowy-rainy": "hujan bercampur salji",
+      "sunny": "cerah",
+      "windy": "berangin",
+      "clear": "langit cerah",
+      "exceptional": "cuaca luar biasa",
+      "clear-night": "langit cerah",
+      "lightning-rainy": "ribut petir",
+      "windy-variant": "berangin"
     }
   },
   "nb": {
@@ -1262,7 +1918,23 @@
       "locked": "låst",
       "unlocked": "låst opp",
       "unavailable": "ikke tilgjengelig",
-      "unknown": "ukjent"
+      "unknown": "ukjent",
+      "cloudy": "overskyet",
+      "partlycloudy": "delvis skyet",
+      "fog": "tåke",
+      "hail": "hagl",
+      "lightning": "tordenvær",
+      "pouring": "kraftig regn",
+      "rainy": "regn",
+      "snowy": "snø",
+      "snowy-rainy": "sludd",
+      "sunny": "sol",
+      "windy": "vind",
+      "clear": "klart",
+      "exceptional": "uvanlig vær",
+      "clear-night": "klart",
+      "lightning-rainy": "tordenvær",
+      "windy-variant": "vind"
     }
   },
   "ne": {
@@ -1293,7 +1965,23 @@
       "locked": "ताला लागेको",
       "unlocked": "ताला खुला",
       "unavailable": "उपलब्ध छैन",
-      "unknown": "अज्ञात"
+      "unknown": "अज्ञात",
+      "cloudy": "बादल लागेको",
+      "partlycloudy": "आंशिक बादल",
+      "fog": "कुहिरो",
+      "hail": "असिना",
+      "lightning": "चट्याङसहित वर्षा",
+      "pouring": "भारी वर्षा",
+      "rainy": "वर्षा",
+      "snowy": "हिमपात",
+      "snowy-rainy": "वर्षा र हिउँ",
+      "sunny": "घाम",
+      "windy": "हावा",
+      "clear": "सफा आकाश",
+      "exceptional": "असामान्य मौसम",
+      "clear-night": "सफा आकाश",
+      "lightning-rainy": "चट्याङसहित वर्षा",
+      "windy-variant": "हावा"
     }
   },
   "nl": {
@@ -1322,7 +2010,23 @@
       "unavailable": "niet beschikbaar",
       "unknown": "onbekend",
       "locked": "op slot",
-      "unlocked": "van het slot"
+      "unlocked": "van het slot",
+      "cloudy": "bewolkt",
+      "partlycloudy": "licht bewolkt",
+      "fog": "mistig",
+      "hail": "hagel",
+      "lightning": "onweer",
+      "pouring": "stortregen",
+      "rainy": "regenachtig",
+      "snowy": "sneeuw",
+      "snowy-rainy": "natte sneeuw",
+      "sunny": "zonnig",
+      "windy": "winderig",
+      "clear": "helder",
+      "exceptional": "uitzonderlijk weer",
+      "clear-night": "helder",
+      "lightning-rainy": "onweer",
+      "windy-variant": "winderig"
     }
   },
   "pa": {
@@ -1353,7 +2057,23 @@
       "locked": "ਤਾਲਾ ਲੱਗਾ",
       "unlocked": "ਤਾਲਾ ਖੁੱਲ੍ਹਾ",
       "unavailable": "ਉਪਲਬਧ ਨਹੀਂ",
-      "unknown": "ਅਣਜਾਣ"
+      "unknown": "ਅਣਜਾਣ",
+      "cloudy": "ਬੱਦਲਵਾਈ",
+      "partlycloudy": "ਅੰਸ਼ਕ ਬੱਦਲਵਾਈ",
+      "fog": "ਧੁੰਦ",
+      "hail": "ਗੜੇ",
+      "lightning": "ਗਰਜ ਚਮਕ",
+      "pouring": "ਭਾਰੀ ਮੀਂਹ",
+      "rainy": "ਮੀਂਹ",
+      "snowy": "ਬਰਫ਼ਬਾਰੀ",
+      "snowy-rainy": "ਮੀਂਹ ਅਤੇ ਬਰਫ਼",
+      "sunny": "ਧੁੱਪ",
+      "windy": "ਤੇਜ਼ ਹਵਾ",
+      "clear": "ਸਾਫ਼ ਅਸਮਾਨ",
+      "exceptional": "ਅਸਾਧਾਰਨ ਮੌਸਮ",
+      "clear-night": "ਸਾਫ਼ ਅਸਮਾਨ",
+      "lightning-rainy": "ਗਰਜ ਚਮਕ",
+      "windy-variant": "ਤੇਜ਼ ਹਵਾ"
     }
   },
   "pl": {
@@ -1384,7 +2104,23 @@
       "locked": "zamknięte na klucz",
       "unlocked": "otwarte kluczem",
       "unavailable": "niedostępne",
-      "unknown": "nieznane"
+      "unknown": "nieznane",
+      "cloudy": "pochmurno",
+      "partlycloudy": "częściowe zachmurzenie",
+      "fog": "mgła",
+      "hail": "grad",
+      "lightning": "burza",
+      "pouring": "ulewa",
+      "rainy": "deszczowo",
+      "snowy": "śnieg",
+      "snowy-rainy": "deszcz ze śniegiem",
+      "sunny": "słonecznie",
+      "windy": "wietrznie",
+      "clear": "bezchmurnie",
+      "exceptional": "nietypowa pogoda",
+      "clear-night": "bezchmurnie",
+      "lightning-rainy": "burza",
+      "windy-variant": "wietrznie"
     }
   },
   "pt-BR": {
@@ -1415,7 +2151,23 @@
       "locked": "trancado",
       "unlocked": "destrancado",
       "unavailable": "indisponível",
-      "unknown": "desconhecido"
+      "unknown": "desconhecido",
+      "cloudy": "nublado",
+      "partlycloudy": "parcialmente nublado",
+      "fog": "neblina",
+      "hail": "granizo",
+      "lightning": "trovoada",
+      "pouring": "chuva forte",
+      "rainy": "chuvoso",
+      "snowy": "neve",
+      "snowy-rainy": "chuva com neve",
+      "sunny": "ensolarado",
+      "windy": "ventoso",
+      "clear": "limpo",
+      "exceptional": "tempo excepcional",
+      "clear-night": "limpo",
+      "lightning-rainy": "trovoada",
+      "windy-variant": "ventoso"
     }
   },
   "pt": {
@@ -1446,7 +2198,23 @@
       "locked": "trancado",
       "unlocked": "destrancado",
       "unavailable": "indisponível",
-      "unknown": "desconhecido"
+      "unknown": "desconhecido",
+      "cloudy": "nublado",
+      "partlycloudy": "parcialmente nublado",
+      "fog": "nevoeiro",
+      "hail": "granizo",
+      "lightning": "trovoada",
+      "pouring": "chuva forte",
+      "rainy": "chuvoso",
+      "snowy": "neve",
+      "snowy-rainy": "água-neve",
+      "sunny": "soalheiro",
+      "windy": "ventoso",
+      "clear": "limpo",
+      "exceptional": "tempo excecional",
+      "clear-night": "limpo",
+      "lightning-rainy": "trovoada",
+      "windy-variant": "ventoso"
     }
   },
   "ro": {
@@ -1477,7 +2245,23 @@
       "locked": "încuiat",
       "unlocked": "descuiat",
       "unavailable": "indisponibil",
-      "unknown": "necunoscut"
+      "unknown": "necunoscut",
+      "cloudy": "înnorat",
+      "partlycloudy": "parțial înnorat",
+      "fog": "ceață",
+      "hail": "grindină",
+      "lightning": "furtună",
+      "pouring": "ploaie torențială",
+      "rainy": "ploios",
+      "snowy": "ninsoare",
+      "snowy-rainy": "lapoviță",
+      "sunny": "însorit",
+      "windy": "vântos",
+      "clear": "senin",
+      "exceptional": "vreme neobișnuită",
+      "clear-night": "senin",
+      "lightning-rainy": "furtună",
+      "windy-variant": "vântos"
     }
   },
   "sk": {
@@ -1508,7 +2292,23 @@
       "locked": "zamknuté",
       "unlocked": "odomknuté",
       "unavailable": "nedostupné",
-      "unknown": "neznáme"
+      "unknown": "neznáme",
+      "cloudy": "oblačno",
+      "partlycloudy": "polooblačno",
+      "fog": "hmla",
+      "hail": "krupobitie",
+      "lightning": "búrky",
+      "pouring": "výdatný dážď",
+      "rainy": "daždivo",
+      "snowy": "sneženie",
+      "snowy-rainy": "dážď so snehom",
+      "sunny": "slnečno",
+      "windy": "veterno",
+      "clear": "jasno",
+      "exceptional": "nezvyčajné počasie",
+      "clear-night": "jasno",
+      "lightning-rainy": "búrky",
+      "windy-variant": "veterno"
     }
   },
   "sl": {
@@ -1539,7 +2339,23 @@
       "locked": "zaklenjeno",
       "unlocked": "odklenjeno",
       "unavailable": "ni na voljo",
-      "unknown": "neznano"
+      "unknown": "neznano",
+      "cloudy": "oblačno",
+      "partlycloudy": "delno oblačno",
+      "fog": "megla",
+      "hail": "toča",
+      "lightning": "nevihta",
+      "pouring": "močan dež",
+      "rainy": "deževno",
+      "snowy": "sneg",
+      "snowy-rainy": "dež s snegom",
+      "sunny": "sončno",
+      "windy": "vetrovno",
+      "clear": "jasno",
+      "exceptional": "nenavadno vreme",
+      "clear-night": "jasno",
+      "lightning-rainy": "nevihta",
+      "windy-variant": "vetrovno"
     }
   },
   "sr-Latn": {
@@ -1570,7 +2386,23 @@
       "locked": "zaključano",
       "unlocked": "otključano",
       "unavailable": "nedostupno",
-      "unknown": "nepoznato"
+      "unknown": "nepoznato",
+      "cloudy": "oblačno",
+      "partlycloudy": "delimično oblačno",
+      "fog": "magla",
+      "hail": "grad",
+      "lightning": "grmljavina",
+      "pouring": "jaka kiša",
+      "rainy": "kišovito",
+      "snowy": "sneg",
+      "snowy-rainy": "susnežica",
+      "sunny": "sunčano",
+      "windy": "vetrovito",
+      "clear": "vedro",
+      "exceptional": "neobično vreme",
+      "clear-night": "vedro",
+      "lightning-rainy": "grmljavina",
+      "windy-variant": "vetrovito"
     }
   },
   "sr": {
@@ -1601,7 +2433,23 @@
       "locked": "закључано",
       "unlocked": "откључано",
       "unavailable": "недоступно",
-      "unknown": "непознато"
+      "unknown": "непознато",
+      "cloudy": "облачно",
+      "partlycloudy": "делимично облачно",
+      "fog": "магла",
+      "hail": "град",
+      "lightning": "грмљавина",
+      "pouring": "јака киша",
+      "rainy": "кишовито",
+      "snowy": "снег",
+      "snowy-rainy": "суснежица",
+      "sunny": "сунчано",
+      "windy": "ветровито",
+      "clear": "ведро",
+      "exceptional": "необично време",
+      "clear-night": "ведро",
+      "lightning-rainy": "грмљавина",
+      "windy-variant": "ветровито"
     }
   },
   "sv": {
@@ -1632,7 +2480,23 @@
       "locked": "låst",
       "unlocked": "olåst",
       "unavailable": "inte tillgänglig",
-      "unknown": "okänd"
+      "unknown": "okänd",
+      "cloudy": "molnigt",
+      "partlycloudy": "delvis molnigt",
+      "fog": "dimma",
+      "hail": "hagel",
+      "lightning": "åska",
+      "pouring": "skyfall",
+      "rainy": "regnigt",
+      "snowy": "snö",
+      "snowy-rainy": "snöblandat regn",
+      "sunny": "soligt",
+      "windy": "blåsigt",
+      "clear": "klart",
+      "exceptional": "ovanligt väder",
+      "clear-night": "klart",
+      "lightning-rainy": "åska",
+      "windy-variant": "blåsigt"
     }
   },
   "sw": {
@@ -1663,7 +2527,23 @@
       "locked": "imefungwa kwa ufunguo",
       "unlocked": "haijafungwa kwa ufunguo",
       "unavailable": "haipatikani",
-      "unknown": "haijulikani"
+      "unknown": "haijulikani",
+      "cloudy": "mawingu",
+      "partlycloudy": "mawingu kiasi",
+      "fog": "ukungu",
+      "hail": "mvua ya mawe",
+      "lightning": "radi",
+      "pouring": "mvua kubwa",
+      "rainy": "mvua",
+      "snowy": "theluji",
+      "snowy-rainy": "mvua na theluji",
+      "sunny": "jua",
+      "windy": "upepo",
+      "clear": "anga safi",
+      "exceptional": "hali ya hewa isiyo ya kawaida",
+      "clear-night": "anga safi",
+      "lightning-rainy": "radi",
+      "windy-variant": "upepo"
     }
   },
   "ta": {
@@ -1694,7 +2574,23 @@
       "locked": "பூட்டியுள்ளது",
       "unlocked": "பூட்டப்படவில்லை",
       "unavailable": "கிடைக்கவில்லை",
-      "unknown": "தெரியவில்லை"
+      "unknown": "தெரியவில்லை",
+      "cloudy": "மேகமூட்டம்",
+      "partlycloudy": "ஓரளவு மேகமூட்டம்",
+      "fog": "மூடுபனி",
+      "hail": "ஆலங்கட்டி மழை",
+      "lightning": "இடியுடன் கூடிய மழை",
+      "pouring": "கனமழை",
+      "rainy": "மழை",
+      "snowy": "பனிப்பொழிவு",
+      "snowy-rainy": "மழையும் பனியும்",
+      "sunny": "வெயில்",
+      "windy": "காற்று",
+      "clear": "தெளிவான வானம்",
+      "exceptional": "அசாதாரண வானிலை",
+      "clear-night": "தெளிவான வானம்",
+      "lightning-rainy": "இடியுடன் கூடிய மழை",
+      "windy-variant": "காற்று"
     }
   },
   "te": {
@@ -1725,7 +2621,23 @@
       "locked": "తాళం వేసి ఉంది",
       "unlocked": "తాళం తీసి ఉంది",
       "unavailable": "అందుబాటులో లేదు",
-      "unknown": "తెలియదు"
+      "unknown": "తెలియదు",
+      "cloudy": "మేఘావృతం",
+      "partlycloudy": "పాక్షికంగా మేఘావృతం",
+      "fog": "పొగమంచు",
+      "hail": "వడగళ్లు",
+      "lightning": "ఉరుములు మెరుపులు",
+      "pouring": "భారీ వర్షం",
+      "rainy": "వర్షం",
+      "snowy": "హిమపాతం",
+      "snowy-rainy": "వర్షం మరియు మంచు",
+      "sunny": "ఎండ",
+      "windy": "గాలి",
+      "clear": "నిర్మలమైన ఆకాశం",
+      "exceptional": "అసాధారణ వాతావరణం",
+      "clear-night": "నిర్మలమైన ఆకాశం",
+      "lightning-rainy": "ఉరుములు మెరుపులు",
+      "windy-variant": "గాలి"
     }
   },
   "th": {
@@ -1756,7 +2668,23 @@
       "locked": "ล็อกอยู่",
       "unlocked": "ไม่ได้ล็อก",
       "unavailable": "ไม่พร้อมใช้งาน",
-      "unknown": "ไม่ทราบ"
+      "unknown": "ไม่ทราบ",
+      "cloudy": "เมฆมาก",
+      "partlycloudy": "มีเมฆบางส่วน",
+      "fog": "หมอก",
+      "hail": "ลูกเห็บ",
+      "lightning": "พายุฝนฟ้าคะนอง",
+      "pouring": "ฝนตกหนัก",
+      "rainy": "ฝนตก",
+      "snowy": "หิมะตก",
+      "snowy-rainy": "ฝนปนหิมะ",
+      "sunny": "แดดออก",
+      "windy": "ลมแรง",
+      "clear": "ท้องฟ้าแจ่มใส",
+      "exceptional": "สภาพอากาศผิดปกติ",
+      "clear-night": "ท้องฟ้าแจ่มใส",
+      "lightning-rainy": "พายุฝนฟ้าคะนอง",
+      "windy-variant": "ลมแรง"
     }
   },
   "tr": {
@@ -1787,7 +2715,23 @@
       "locked": "kilitli",
       "unlocked": "kilidi açık",
       "unavailable": "ulaşılamıyor",
-      "unknown": "bilinmiyor"
+      "unknown": "bilinmiyor",
+      "cloudy": "bulutlu",
+      "partlycloudy": "parçalı bulutlu",
+      "fog": "sisli",
+      "hail": "dolu",
+      "lightning": "gök gürültülü fırtına",
+      "pouring": "sağanak yağış",
+      "rainy": "yağmurlu",
+      "snowy": "karlı",
+      "snowy-rainy": "karla karışık yağmur",
+      "sunny": "güneşli",
+      "windy": "rüzgarlı",
+      "clear": "açık",
+      "exceptional": "olağan dışı hava",
+      "clear-night": "açık",
+      "lightning-rainy": "gök gürültülü fırtına",
+      "windy-variant": "rüzgarlı"
     }
   },
   "uk": {
@@ -1818,7 +2762,23 @@
       "locked": "замкнено",
       "unlocked": "відімкнено",
       "unavailable": "недоступно",
-      "unknown": "невідомо"
+      "unknown": "невідомо",
+      "cloudy": "хмарно",
+      "partlycloudy": "мінлива хмарність",
+      "fog": "туман",
+      "hail": "град",
+      "lightning": "гроза",
+      "pouring": "злива",
+      "rainy": "дощ",
+      "snowy": "сніг",
+      "snowy-rainy": "мокрий сніг",
+      "sunny": "сонячно",
+      "windy": "вітряно",
+      "clear": "ясно",
+      "exceptional": "незвична погода",
+      "clear-night": "ясно",
+      "lightning-rainy": "гроза",
+      "windy-variant": "вітряно"
     }
   },
   "ur": {
@@ -1849,7 +2809,23 @@
       "locked": "مقفل",
       "unlocked": "غیر مقفل",
       "unavailable": "دستیاب نہیں",
-      "unknown": "نامعلوم"
+      "unknown": "نامعلوم",
+      "cloudy": "ابر آلود",
+      "partlycloudy": "جزوی ابر آلود",
+      "fog": "دھند",
+      "hail": "ژالہ باری",
+      "lightning": "گرج چمک",
+      "pouring": "موسلا دھار بارش",
+      "rainy": "بارش",
+      "snowy": "برف باری",
+      "snowy-rainy": "بارش اور برف",
+      "sunny": "دھوپ",
+      "windy": "تیز ہوا",
+      "clear": "صاف",
+      "exceptional": "غیر معمولی موسم",
+      "clear-night": "صاف",
+      "lightning-rainy": "گرج چمک",
+      "windy-variant": "تیز ہوا"
     }
   },
   "vi": {
@@ -1880,7 +2856,23 @@
       "locked": "đã khóa",
       "unlocked": "chưa khóa",
       "unavailable": "không khả dụng",
-      "unknown": "không rõ"
+      "unknown": "không rõ",
+      "cloudy": "nhiều mây",
+      "partlycloudy": "có mây rải rác",
+      "fog": "sương mù",
+      "hail": "mưa đá",
+      "lightning": "giông bão",
+      "pouring": "mưa to",
+      "rainy": "có mưa",
+      "snowy": "có tuyết",
+      "snowy-rainy": "mưa tuyết",
+      "sunny": "nắng",
+      "windy": "có gió",
+      "clear": "trời quang",
+      "exceptional": "thời tiết bất thường",
+      "clear-night": "trời quang",
+      "lightning-rainy": "giông bão",
+      "windy-variant": "có gió"
     }
   },
   "zh-CN": {
@@ -1907,7 +2899,23 @@
       "opening": "打开中",
       "closing": "关闭中",
       "unavailable": "不可用",
-      "unknown": "未知"
+      "unknown": "未知",
+      "cloudy": "多云",
+      "partlycloudy": "局部多云",
+      "fog": "雾",
+      "hail": "冰雹",
+      "lightning": "雷阵雨",
+      "pouring": "大雨",
+      "rainy": "有雨",
+      "snowy": "雪",
+      "snowy-rainy": "雨夹雪",
+      "sunny": "晴",
+      "windy": "有风",
+      "clear": "晴朗",
+      "exceptional": "异常天气",
+      "clear-night": "晴朗",
+      "lightning-rainy": "雷阵雨",
+      "windy-variant": "有风"
     }
   },
   "zh-HK": {
@@ -1938,7 +2946,23 @@
       "open": "開",
       "closed": "關",
       "locked": "已上鎖",
-      "unlocked": "未上鎖"
+      "unlocked": "未上鎖",
+      "cloudy": "多雲",
+      "partlycloudy": "局部多雲",
+      "fog": "霧",
+      "hail": "冰雹",
+      "lightning": "雷暴",
+      "pouring": "大雨",
+      "rainy": "有雨",
+      "snowy": "雪",
+      "snowy-rainy": "雨夾雪",
+      "sunny": "晴",
+      "windy": "有風",
+      "clear": "晴朗",
+      "exceptional": "異常天氣",
+      "clear-night": "晴朗",
+      "lightning-rainy": "雷暴",
+      "windy-variant": "有風"
     }
   },
   "zh-TW": {
@@ -1969,7 +2993,23 @@
       "open": "開",
       "closed": "關",
       "locked": "已上鎖",
-      "unlocked": "未上鎖"
+      "unlocked": "未上鎖",
+      "cloudy": "多雲",
+      "partlycloudy": "局部多雲",
+      "fog": "霧",
+      "hail": "冰雹",
+      "lightning": "雷陣雨",
+      "pouring": "大雨",
+      "rainy": "有雨",
+      "snowy": "雪",
+      "snowy-rainy": "雨夾雪",
+      "sunny": "晴",
+      "windy": "有風",
+      "clear": "晴朗",
+      "exceptional": "異常天氣",
+      "clear-night": "晴朗",
+      "lightning-rainy": "雷陣雨",
+      "windy-variant": "有風"
     }
   }
 }

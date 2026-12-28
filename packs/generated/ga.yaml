@@ -297,15 +297,15 @@ speech:
   - - cool
     - ag fuarú
   - - cloudy
-    - cloudy
+    - scamallach
   - - partlycloudy
-    - partly cloudy
+    - breacscamallach
   - - rainy
-    - rainy
+    - báistiúil
   - - sunny
-    - sunny
+    - grianmhar
   - - clear
-    - clear
+    - spéir ghlan
   - - docked
     - ag an stáisiún
   - - cleaning
@@ -324,6 +324,33 @@ speech:
     - ag oscailt
   - - closing
     - ag dúnadh
+  - - fog
+    - ceo
+  - - hail
+    - clocha sneachta
+  - - lightning
+    - stoirm thintrí
+  - - pouring
+    - báisteach throm
+  - - snowy
+    - sneachta
+  - - snowy-rainy
+    - flichshneachta
+  - - windy
+    - gaofar
+  - - exceptional
+    - aimsir neamhghnách
+  - - clear-night
+    - spéir ghlan
+  - - lightning-rainy
+    - stoirm thintrí
+  - - windy-variant
+    - gaofar
+  calendar_today: inniu
+  calendar_tomorrow: amárach
+  calendar_all_day: an lá ar fad
+  calendar_at_hour: ag {h}:{mm}
+  calendar_at_minute: ag {h}:{mm}
 numbers:
 - - naid
   - 0

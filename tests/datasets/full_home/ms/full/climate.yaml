@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - tetapkan pendingin bilikmaster 18
-  - pendingin bilikmaster 18
+  - tetapkan ac bilikmaster 18
+  - ac bilikmaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - tetapkan pendingin bilikmaster 19
-  - pendingin bilikmaster 19
+  - tetapkan ac bilikmaster 19
+  - ac bilikmaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - tetapkan pendingin bilikmaster 20
-  - pendingin bilikmaster 20
+  - tetapkan ac bilikmaster 20
+  - ac bilikmaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - tetapkan pendingin bilikmaster 21
-  - pendingin bilikmaster 21
+  - tetapkan ac bilikmaster 21
+  - ac bilikmaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - tetapkan pendingin bilikmaster 22
-  - pendingin bilikmaster 22
+  - tetapkan ac bilikmaster 22
+  - ac bilikmaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - tetapkan pendingin bilikmaster 23
-  - pendingin bilikmaster 23
+  - tetapkan ac bilikmaster 23
+  - ac bilikmaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - tetapkan pendingin bilikmaster 24
-  - pendingin bilikmaster 24
+  - tetapkan ac bilikmaster 24
+  - ac bilikmaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - apa pendingin bilikmaster
-  - pendingin bilikmaster
+  - apa ac bilikmaster
+  - ac bilikmaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - apa pendingin bilikmaster
-  - pendingin bilikmaster
+  - apa ac bilikmaster
+  - ac bilikmaster

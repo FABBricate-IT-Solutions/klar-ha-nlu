@@ -309,6 +309,43 @@ speech:
     - non dispoñible
   - - unknown
     - descoñecido
+  - - cloudy
+    - anubrado
+  - - partlycloudy
+    - parcialmente anubrado
+  - - fog
+    - néboa
+  - - hail
+    - sarabia
+  - - lightning
+    - treboada
+  - - pouring
+    - choiva intensa
+  - - rainy
+    - chuvioso
+  - - snowy
+    - neve
+  - - snowy-rainy
+    - auganeve
+  - - sunny
+    - solleiro
+  - - windy
+    - ventoso
+  - - clear
+    - despexado
+  - - exceptional
+    - tempo excepcional
+  - - clear-night
+    - despexado
+  - - lightning-rainy
+    - treboada
+  - - windy-variant
+    - ventoso
+  calendar_today: hoxe
+  calendar_tomorrow: mañá
+  calendar_all_day: todo o día
+  calendar_at_hour: ás {h}
+  calendar_at_minute: ás {h}:{mm}
 numbers:
 - - cero
   - 0
