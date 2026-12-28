@@ -98,6 +98,7 @@ class RetentionAndSbomTests(unittest.TestCase):
         self.assertIn("prune", jobs)
         runs = "\n".join(str(step.get("run", "")) for step in jobs["prune"]["steps"])
         self.assertIn("prerelease", runs)
+        self.assertIn("git/refs/tags", runs)
         self.assertIn("packages/container", runs)
 
 

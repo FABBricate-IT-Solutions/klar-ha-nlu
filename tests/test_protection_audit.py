@@ -39,6 +39,7 @@ class DesiredSchemaTests(unittest.TestCase):
         data = yaml.safe_load(DESIRED.read_text(encoding="utf-8"))
         tag = next(item for item in data["rulesets"] if item["target"] == "tag")
         self.assertIn("refs/tags/20*", tag["include"])
+        self.assertIn("refs/tags/*-staging.*", tag.get("exclude", []))
         broken = copy.deepcopy(data)
         for item in broken["rulesets"]:
             if item["target"] == "tag":
@@ -91,7 +92,12 @@ class CompareTests(unittest.TestCase):
                 "name": "Protect version tags",
                 "target": "tag",
                 "enforcement": "active",
-                "conditions": {"ref_name": {"include": ["refs/tags/20*", "refs/tags/v*"], "exclude": []}},
+                "conditions": {
+                    "ref_name": {
+                        "include": ["refs/tags/20*", "refs/tags/v*"],
+                        "exclude": ["refs/tags/*-staging.*"],
+                    }
+                },
                 "rules": [
                     {"type": "update"},
                     {"type": "deletion"},
@@ -103,10 +109,18 @@ class CompareTests(unittest.TestCase):
         normalized = audit.normalize_live(live_rulesets, True)
         tag = normalized["rulesets"][0]
         self.assertEqual(tag["include"], ["refs/tags/20*", "refs/tags/v*"])
+        self.assertEqual(tag["exclude"], ["refs/tags/*-staging.*"])
         self.assertEqual(
             [rule["type"] for rule in tag["rules"]],
             ["deletion", "non_fast_forward", "update"],
         )
+
+    def test_tag_exclude_drift_is_detected(self) -> None:
+        live = copy.deepcopy(self.desired)
+        tag = next(item for item in live["rulesets"] if item["name"] == "Protect version tags")
+        tag["exclude"] = []
+        drifts = audit.compare_protection(self.desired, live)
+        self.assertTrue(any("Protect version tags" in line for line in drifts))
 
 
 class WorkflowTests(unittest.TestCase):
