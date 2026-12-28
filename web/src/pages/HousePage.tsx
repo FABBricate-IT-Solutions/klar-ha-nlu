@@ -55,6 +55,7 @@ export function HousePage({
   data,
   ui,
   t,
+  locale,
   onUi,
   onInspect,
   onRefresh,
@@ -66,6 +67,7 @@ export function HousePage({
   data: Dashboard;
   ui: UiState;
   t: Messages;
+  locale?: string;
   onUi: (ui: UiState) => void;
   onInspect: (row: Assignment | null) => void;
   onRefresh: () => void;
@@ -133,10 +135,10 @@ export function HousePage({
       </div>
       {view === "graph" && <GraphPage data={data} ui={ui} t={t} onUi={onUi} onInspect={openInspect} />}
       {view === "entities" && (
-        <EntitiesPage data={data} t={t} onInspect={openInspect} activeId={activeId} />
+        <EntitiesPage data={data} t={t} locale={locale} onInspect={openInspect} activeId={activeId} />
       )}
       {view === "calibrate" && (
-        <CalibratePage data={data} ui={ui} t={t} onUi={onUi} onRefresh={onRefresh} onInspect={openInspect} onApply={onApply} />
+        <CalibratePage data={data} ui={ui} t={t} locale={locale} onUi={onUi} onRefresh={onRefresh} onInspect={openInspect} onApply={onApply} />
       )}
       {live && (
         <InspectDrawer

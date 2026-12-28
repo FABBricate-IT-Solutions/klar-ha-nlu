@@ -1,13 +1,18 @@
+import { PlayIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { DecisionBadge } from "../components/DecisionBadge";
 import { LabSpeechCompare, type LabLlmPreview } from "../components/LabSpeechCompare";
+import { lotseCopy } from "../components/lotse/lotseCopy";
 import { StageBars } from "../components/charts";
 import { Pipeline } from "../components/pipeline";
 import { PolicyPath } from "../components/PolicyPath";
 import { SearchSelect, withCurrent } from "../components/SearchSelect";
+import { askLotse } from "../components/lotse/lotseAsk";
 import type { Messages } from "../i18n";
 import { effectiveRefineBands, type ParseResult, type RefineBand, type Settings } from "../types";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 const SKIP_REFINE = new Set(["chat", "llm", "chime", "error", ""]);
 const SIMPLE_ON_OFF = new Set(["HassTurnOn", "HassTurnOff"]);
@@ -197,17 +202,20 @@ export function labPath(
 
 export function ParsePage({
   t,
+  locale,
   parseLanguage,
   replayText,
   settings,
   rooms,
 }: {
   t: Messages;
+  locale?: string;
   parseLanguage?: string;
   replayText: string;
   settings: Settings;
   rooms: { area_id: string; name: string }[];
 }) {
+  const lCopy = lotseCopy(locale);
   const [text, setText] = useState(t.parseSample);
   const [result, setResult] = useState<ParseResult | null>(null);
   const [raw, setRaw] = useState(false);
@@ -236,6 +244,12 @@ export function ParsePage({
   useEffect(() => {
     if (replayText) return;
     try {
+      const prefill = sessionStorage.getItem("klar-lab-prefill");
+      if (prefill) {
+        sessionStorage.removeItem("klar-lab-prefill");
+        setText(prefill);
+        return;
+      }
       const kept = sessionStorage.getItem("klar_lab_text");
       if (kept) {
         setText(kept);
@@ -346,23 +360,64 @@ export function ParsePage({
           <p className="muted">{t.labGuide}</p>
           <p className="caption">{t.parseHint}</p>
         </div>
-        <Button className="primary" type="button" onClick={() => void submit()} disabled={busy}>
-          {busy ? t.loading : t.analyze}
-        </Button>
+        {band ? (
+          <div className="flex items-center gap-2">
+            <DecisionBadge decision={band} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => askLotse(`"${text.trim()}" → ${band}${result?.speech ? ` (${result.speech})` : ""}`)}
+            >
+              <SparklesIcon data-icon="inline-start" className="size-3.5" />
+              {lCopy.askLotse}
+            </Button>
+          </div>
+        ) : null}
       </section>
       {banner && <div className="lab-error" role="alert">{banner}</div>}
+
+      <Card className="mb-4">
+        <CardContent className="grid gap-3 pt-4">
+          <div className="lab-command-grid">
+            <div>
+              <label htmlFor="lab-command" className="mt-0">{t.command}</label>
+              <textarea
+                id="lab-command"
+                value={text}
+                onChange={(ev) => setText(ev.target.value)}
+                onKeyDown={(ev) => {
+                  if (ev.key === "Enter" && !ev.shiftKey) {
+                    ev.preventDefault();
+                    if (!busy) void submit();
+                  }
+                }}
+              />
+            </div>
+            <div className="lab-satellite">
+              <label>{t.heardIn}</label>
+              <SearchSelect
+                value={area}
+                options={withCurrent(roomOptions, area)}
+                onChange={setArea}
+                emptyLabel={t.anyRoom}
+                placeholder={t.anyRoom}
+              />
+            </div>
+            <Button className="primary" type="button" onClick={() => void submit()} disabled={busy}>
+              <PlayIcon data-icon="inline-start" className="size-3.5" />
+              {busy ? t.loading : t.analyze}
+            </Button>
+          </div>
+          {heardIn ? (
+            <div className="flex flex-wrap gap-1.5">
+              <span className="chip">{t.heardIn}: {heardIn}</span>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
       <div className="lab-toolbar">
-        <div className="lab-satellite">
-          <label>{t.heardIn}</label>
-          <SearchSelect
-            value={area}
-            options={withCurrent(roomOptions, area)}
-            onChange={setArea}
-            emptyLabel={t.anyRoom}
-            placeholder={t.anyRoom}
-          />
-        </div>
-        {heardIn ? <span className="chip">{t.heardIn}: {heardIn}</span> : null}
         <div className="lab-policy-path">
           <PolicyPath t={t} trace={result?.policy_trace} />
         </div>
@@ -381,18 +436,6 @@ export function ParsePage({
         )}
         <p className="caption">{t.triggerFirst}</p>
       </div>
-      <label htmlFor="lab-command">{t.command}</label>
-      <textarea
-        id="lab-command"
-        value={text}
-        onChange={(ev) => setText(ev.target.value)}
-        onKeyDown={(ev) => {
-          if (ev.key === "Enter" && !ev.shiftKey) {
-            ev.preventDefault();
-            if (!busy) void submit();
-          }
-        }}
-      />
       {result && (
         <section className="lab-out">
           <Pipeline result={result} t={t} />

@@ -19,9 +19,6 @@
     "jsx-a11y/no-noninteractive-element-interactions": 1,
     "jsx-a11y/no-static-element-interactions": 1
   },
-  "src/components/TrainerDock.tsx": {
-    "jsx-a11y/role-supports-aria-props": 3
-  },
   "src/components/ui/input-group.tsx": {
     "jsx-a11y/click-events-have-key-events": 1,
     "jsx-a11y/no-noninteractive-element-interactions": 1

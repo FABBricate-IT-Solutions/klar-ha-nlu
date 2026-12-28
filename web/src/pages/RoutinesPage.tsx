@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { api, type CustomRule } from "../api";
 import { SearchSelect, useHouseCatalog, withCurrent } from "../components/SearchSelect";
-import { SetupHint } from "../components/SetupHint";
 import type { Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
 import { useLangOverlay } from "../useLangOverlay";
@@ -84,10 +83,7 @@ export function RoutinesPage({ t }: { t: Messages }) {
       <div className="card">
         {offline && <p className="muted">{t.engineOffline}</p>}
         {!offline && routines.length === 0 && (
-          <div>
-            <p className="muted">{t.noRoutines}</p>
-            <SetupHint t={t} />
-          </div>
+          <p className="muted">{t.noRoutines}</p>
         )}
         {routines.map(({ rule, index }) => (
           <div className="list-row" key={`${rule.phrase}-${index}`} style={{ borderBottom: "1px solid var(--line)", padding: "8px 0" }}>

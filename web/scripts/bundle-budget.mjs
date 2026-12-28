@@ -20,8 +20,10 @@ const BUDGET = {
   // 4240/1480: 4176 texts that were still English are translated in 64 languages, about 95 kB raw.
   // 4280/1480: those translations were shortened or the wrong sentence; the repaired texts add about 24 kB raw.
   // A browser loads one locale pack, so first paint does not change.
-  js: { raw: 4280 * KB, gzip: 1480 * KB },
-  css: { raw: 128 * KB, gzip: 22 * KB },
+  // 4320/1495 JS + 142/24 CSS: Lotse drawer overhaul (lazy-loaded off first paint — entry shrunk ~37 kB),
+  // structured choices/health/tool/consent cards, desktop topbar nav, and semantic decision badges.
+  js: { raw: 4320 * KB, gzip: 1495 * KB },
+  css: { raw: 142 * KB, gzip: 24 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

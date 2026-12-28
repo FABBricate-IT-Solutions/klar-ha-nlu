@@ -1,10 +1,9 @@
-import { FlaskConicalIcon, HomeIcon, HouseIcon, MenuIcon, MessageSquareIcon, SettingsIcon, ShieldIcon } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "./api";
+import { AppHeader } from "./components/AppHeader";
 import { Drawer } from "./components/common";
-import { KlarBrand } from "./components/KlarBrand";
-import { TrainerDock, TrainerToggle } from "./components/TrainerDock";
+import { TrainerDock } from "./components/TrainerDock";
 import { TEACH_HEARD_KEY } from "./components/TeachFromMiss";
 import { RegressionUpdateDialog } from "./components/RegressionUpdateDialog";
 import { assistParseLanguage, chromeLocale, dictionaries, ensureLocale, isRtl, type Messages } from "./i18n";
@@ -17,31 +16,16 @@ import { RulesPage } from "./pages/RulesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { defaultSettings, defaultUi } from "./appDefaults";
 import { applyRoute, asHouseView, asRulesView, asSettingsView, asTab, hrefFor, parseHash } from "./routes";
-import type { ConversationTurn, Dashboard, Settings, Tab, Theme, UiState } from "./types";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { ConversationTurn, Dashboard, Settings, Tab, Theme, TrainerPageContext, UiState } from "./types";
+import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { cn } from "cn";
 
 /** Wizard + its locale packs stay out of the first paint (U-20). */
 const Wizard = lazy(async () => {
   const mod = await import("./pages/Wizard");
   return { default: mod.Wizard };
 });
-
-const tabIcons: Record<Tab, typeof HomeIcon> = {
-  home: HomeIcon,
-  conversations: MessageSquareIcon,
-  rules: ShieldIcon,
-  house: HouseIcon,
-  lab: FlaskConicalIcon,
-  settings: SettingsIcon,
-};
-
-const railTabs: Tab[] = ["home", "conversations", "rules", "house"];
-const utilTabs: Tab[] = ["lab", "settings"];
 
 type Loaded = { settings: boolean; ui: boolean; dashboard: boolean };
 
@@ -66,6 +50,21 @@ function writeStoredTheme(theme: Theme) {
   } catch {
     return;
   }
+}
+
+function buildPageContext(ui: UiState, inspectId: string): TrainerPageContext {
+  const subview = ui.tab === "house"
+    ? ui.house_view
+    : ui.tab === "rules"
+      ? ui.rules_view
+      : ui.tab === "settings"
+        ? ui.settings_view
+        : undefined;
+  return {
+    tab: ui.tab,
+    subview,
+    entity_id: ui.tab === "house" && inspectId ? inspectId : undefined,
+  };
 }
 
 export function App() {
@@ -119,8 +118,6 @@ export function App() {
     uiLoaded.current = true;
   }, []);
 
-  // Settings, UI state and dashboard load independently. Each counts as loaded only after its own
-  // GET succeeded; until then the built-in defaults are placeholders and must never be saved.
   const refresh = useCallback(async () => {
     const failures: unknown[] = [];
     const take = <T,>(key: keyof Loaded, request: Promise<T>, apply: (value: T) => void) =>
@@ -138,7 +135,6 @@ export function App() {
     setError(failures.length ? (failures[0] instanceof Error ? failures[0].message : String(failures[0])) : "");
   }, [applyUi]);
 
-  /** After a backup restore: take UI and settings from the engine so the next navigation does not overwrite them. */
   const reloadAfterRestore = useCallback(async () => {
     suppressUiSave.current = true;
     try {
@@ -172,7 +168,6 @@ export function App() {
     })();
   }, [refresh]);
 
-  // Home refreshes on a timer; journal turns arrive live over SSE (6.7 / U-29).
   useEffect(() => {
     if (!booted) return;
     const tick = () => {
@@ -201,7 +196,6 @@ export function App() {
         locale: ui.locale_set ? locale : "",
         locale_set: Boolean(ui.locale_set),
       }).then(() => {
-        // A newer tab navigation already scheduled another save; ignore this one's result.
         if (gen !== uiSaveGen.current) return;
       }).catch(() => {
         if (gen !== uiSaveGen.current) return;
@@ -218,8 +212,6 @@ export function App() {
     document.documentElement.classList.toggle("dark", theme !== "light");
   }, [locale, theme]);
 
-  // After the start the address always names the open view, also when the UI state did not load:
-  // a later reload (token applied) then reopens the view the operator is on.
   useEffect(() => {
     if (!booted) return;
     const next = hrefFor(ui.tab, ui, ui.tab === "house" ? (inspectId || undefined) : undefined);
@@ -245,11 +237,11 @@ export function App() {
         .then((nextUi) => {
           setUi((prev) => {
             const fromApi = asTheme(nextUi.theme);
-            const theme = tool === "apply_ui" ? fromApi : asTheme(readStoredTheme() || prev.theme);
+            const nextTheme = tool === "apply_ui" ? fromApi : asTheme(readStoredTheme() || prev.theme);
             if (tool === "apply_ui") writeStoredTheme(fromApi);
             return {
               ...prev,
-              theme,
+              theme: nextTheme,
               locale: nextUi.locale_set ? chromeLocale(nextUi.locale) : prev.locale,
               locale_set: Boolean(nextUi.locale_set) || prev.locale_set,
             };
@@ -263,7 +255,6 @@ export function App() {
     return () => window.removeEventListener("klar-lotse-applied", onLotse);
   }, [refresh]);
 
-  // Only real room moves (same filter the engine apply route uses) — U-12.
   const applyCandidates = useMemo(
     () =>
       dashboard?.assignment.filter((row) => {
@@ -276,6 +267,8 @@ export function App() {
       }) || [],
     [dashboard, ui.dismissed],
   );
+
+  const pageContext = useMemo(() => buildPageContext(ui, inspectId), [ui, inspectId]);
 
   const go = (tab: Tab, extra: Partial<Pick<UiState, "house_view" | "rules_view" | "settings_view">> = {}) => {
     setUi((prev) => ({ ...prev, tab, ...extra }));
@@ -293,11 +286,8 @@ export function App() {
     setConfirmApply(false);
     try {
       const out = await api.applySuggestions();
-      setUi((prev) => ({
-        ...prev,
-        last_apply: out.rows,
-      }));
-      refresh();
+      setUi((prev) => ({ ...prev, last_apply: out.rows }));
+      void refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
     }
@@ -306,7 +296,7 @@ export function App() {
     try {
       await api.undoApply();
       setUi((prev) => ({ ...prev, last_apply: [] }));
-      refresh();
+      void refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
     }
@@ -347,194 +337,159 @@ export function App() {
       theme: prev.theme,
     }));
   };
-
-  const link = (tab: Tab, full = true) => {
-    const Icon = tabIcons[tab];
-    const active = ui.tab === tab;
-    return (
-      <a
-        key={tab}
-        href={hrefFor(tab, ui)}
-        className={cn(buttonVariants({ variant: active ? "secondary" : "ghost" }), full && "w-full justify-start")}
-        aria-current={active ? "page" : undefined}
-        onClick={() => setNavOpen(false)}
-      >
-        <Icon data-icon="inline-start" />
-        {t[tab]}
-      </a>
-    );
+  const setTheme = (next: Theme) => {
+    writeStoredTheme(next);
+    setUi((prev) => ({ ...prev, theme: next }));
   };
-
-  const navTabs: Tab[] = [...railTabs, ...utilTabs];
 
   return (
     <TooltipProvider>
-    <div className="app-shell" data-theme={theme} data-trainer={trainerOpen ? "open" : "closed"}>
-      <Sheet open={navOpen} onOpenChange={setNavOpen}>
-        <SheetContent side={isRtl(locale) ? "right" : "left"} id="klar-nav" closeLabel={t.close} className="bg-background text-foreground w-64 p-0">
-          <SheetHeader>
-            <SheetTitle className="px-4 pt-2"><KlarBrand /></SheetTitle>
-          </SheetHeader>
-          <nav className="flex flex-col gap-1 px-3 pb-4" aria-label="Klar!">
-            {navTabs.map((tab) => link(tab))}
-          </nav>
-        </SheetContent>
-      </Sheet>
-      <div className="app-main">
-        <header className="topbar">
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t.menu}
-              aria-expanded={navOpen}
-              aria-controls="klar-nav"
-              onClick={() => setNavOpen(true)}
-            >
-              <MenuIcon />
-            </Button>
-            <KlarBrand />
-          </div>
-          <div className="topbar-end">
-            <div className="status">
-              {buildId ? <Badge variant="outline" title="Build">{buildId}</Badge> : null}
-              <Badge variant={dashboard?.counts.leftover ? "default" : "outline"}>{dashboard?.counts.leftover ?? 0} {t.open}</Badge>
-              <Badge variant={settings.nlu_rag ? "default" : "outline"}>{settings.nlu_rag ? t.ragModeShort : t.chatMode}</Badge>
-            </div>
-            {booted ? <TrainerToggle open={trainerOpen} onOpenChange={setTrainerOpen} t={t} /> : null}
-          </div>
-        </header>
-        <div className="app-body">
-        {error && <div className="page"><div className="card danger">{error}</div></div>}
-        {wizardNotice && ui.wizard_done ? <div className="page"><div className="card danger">{wizardNotice}</div></div> : null}
-        {!dashboard && !error && <div className="page"><div className="card">{t.loading}</div></div>}
-        {dashboard && ui.tab === "home" && (
-          <DashboardPage
-            data={dashboard}
-            t={t}
-            locale={locale}
-            dismissed={ui.dismissed}
-            onReplay={replay}
-            onApply={() => setConfirmApply(true)}
-            onOpenCalibrate={() => go("house", { house_view: "calibrate" })}
-            canApply={applyCandidates.length > 0}
-            onTeach={teach}
-            lastTurn={Array.isArray(journal) ? journal.at(-1) ?? null : undefined}
-            journalTurns={Array.isArray(journal) ? journal : undefined}
-            parseLanguage={assistParseLanguage(settings.languages, locale)}
-          />
-        )}
-        {ui.tab === "conversations" && (
-          <ConversationsPage
-            t={t}
-            locale={locale}
-            turns={journal}
-            live={journalLive}
-            onReplay={replay}
-            onTeach={teach}
-          />
-        )}
-        {ui.tab === "rules" && (
-          <RulesPage
-            t={t}
-            locale={locale}
-            personality={settings.personality}
-            languages={settings.languages}
-            rulesView={asRulesView(ui.rules_view)}
-            onRulesView={(view) => setUi((prev) => ({ ...prev, rules_view: view }))}
-          />
-        )}
-        {dashboard && ui.tab === "house" && (
-          <HousePage
-            data={dashboard}
+      <div className="app-shell" data-theme={theme} data-trainer={trainerOpen ? "open" : "closed"}>
+        <div className="app-main">
+          <AppHeader
             ui={ui}
-            t={t}
-            onUi={persistHouse}
-            onInspect={(row) => setInspectId(row?.entity_id || "")}
-            onRefresh={refresh}
-            onApply={() => setConfirmApply(true)}
-            houseView={asHouseView(ui.house_view)}
-            onHouseView={(view) => go("house", { house_view: view })}
-            inspectId={inspectId || undefined}
-          />
-        )}
-        {ui.tab === "lab" && (
-          <ParsePage
-            t={t}
-            parseLanguage={assistParseLanguage(settings.languages, locale)}
-            replayText={replayText}
             settings={settings}
-            rooms={dashboard?.rooms || []}
-          />
-        )}
-        {ui.tab === "settings" && (
-          <SettingsPage
-            t={t}
+            dashboard={dashboard}
             locale={locale}
-            onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
-            settings={settings}
-            loaded={loaded.settings}
-            onSettings={setSettings}
-            onTokenApplied={() => void refresh()}
-            onReplayWizard={replayWizard}
-            onRestored={() => void reloadAfterRestore()}
-            settingsView={asSettingsView(ui.settings_view)}
-            onSettingsView={(view) => go("settings", { settings_view: view })}
             theme={theme}
-            onTheme={(next) => {
-              writeStoredTheme(next);
-              setUi((prev) => ({ ...prev, theme: next }));
-            }}
+            buildId={buildId}
+            booted={booted}
+            navOpen={navOpen}
+            trainerOpen={trainerOpen}
+            t={t}
+            onNavOpenChange={setNavOpen}
+            onTrainerOpenChange={setTrainerOpen}
+            onToggleTheme={() => setTheme(theme === "light" ? "dark" : "light")}
+            onGo={go}
           />
-        )}
-        </div>
-      </div>
-
-      {booted && loaded.settings && loaded.ui && loaded.dashboard && !ui.wizard_done && (
-        <Suspense fallback={null}>
-          <Wizard
-            open
-            locale={locale}
-            onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
-            theme={theme}
-            onTheme={(next) => {
-              writeStoredTheme(next);
-              setUi((prev) => ({ ...prev, theme: next }));
-            }}
-            leftover={dashboard?.counts.leftover ?? 0}
-            entityIds={dashboard?.assignment.map((row) => row.entity_id)}
-            chrome={t}
-            settings={settings}
-            onSettings={setSettings}
-            onDone={finishWizard}
-            onClose={() => setUi((prev) => ({ ...prev, wizard_done: true }))}
-            notice={wizardNotice}
-          />
-        </Suspense>
-      )}
-
-      {confirmApply && (
-        <Drawer title={t.confirmApply} onClose={() => setConfirmApply(false)} closeLabel={t.close}>
-          {applyCandidates.map((row) => <p key={row.entity_id}>{row.name} → {row.suggested_area?.name}</p>)}
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => void apply()}>{t.apply}</Button>
-            <Button variant="outline" type="button" onClick={() => setConfirmApply(false)}>{t.cancel}</Button>
+          <div className="app-body">
+            {error && <div className="page"><div className="card danger">{error}</div></div>}
+            {wizardNotice && ui.wizard_done ? <div className="page"><div className="card danger">{wizardNotice}</div></div> : null}
+            {!dashboard && !error && <div className="page"><div className="card">{t.loading}</div></div>}
+            {dashboard && ui.tab === "home" && (
+              <DashboardPage
+                data={dashboard}
+                t={t}
+                locale={locale}
+                dismissed={ui.dismissed}
+                onReplay={replay}
+                onApply={() => setConfirmApply(true)}
+                onOpenCalibrate={() => go("house", { house_view: "calibrate" })}
+                canApply={applyCandidates.length > 0}
+                onTeach={teach}
+                lastTurn={Array.isArray(journal) ? journal.at(-1) ?? null : undefined}
+                journalTurns={Array.isArray(journal) ? journal : undefined}
+                parseLanguage={assistParseLanguage(settings.languages, locale)}
+              />
+            )}
+            {ui.tab === "conversations" && (
+              <ConversationsPage
+                t={t}
+                locale={locale}
+                turns={journal}
+                live={journalLive}
+                onReplay={replay}
+                onTeach={teach}
+              />
+            )}
+            {ui.tab === "rules" && (
+              <RulesPage
+                t={t}
+                locale={locale}
+                personality={settings.personality}
+                languages={settings.languages}
+                rulesView={asRulesView(ui.rules_view)}
+                onRulesView={(view) => setUi((prev) => ({ ...prev, rules_view: view }))}
+              />
+            )}
+            {dashboard && ui.tab === "house" && (
+              <HousePage
+                data={dashboard}
+                ui={ui}
+                t={t}
+                locale={locale}
+                onUi={persistHouse}
+                onInspect={(row) => setInspectId(row?.entity_id || "")}
+                onRefresh={refresh}
+                onApply={() => setConfirmApply(true)}
+                houseView={asHouseView(ui.house_view)}
+                onHouseView={(view) => go("house", { house_view: view })}
+                inspectId={inspectId || undefined}
+              />
+            )}
+            {ui.tab === "lab" && (
+              <ParsePage
+                t={t}
+                locale={locale}
+                parseLanguage={assistParseLanguage(settings.languages, locale)}
+                replayText={replayText}
+                settings={settings}
+                rooms={dashboard?.rooms || []}
+              />
+            )}
+            {ui.tab === "settings" && (
+              <SettingsPage
+                t={t}
+                locale={locale}
+                onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
+                settings={settings}
+                loaded={loaded.settings}
+                onSettings={setSettings}
+                onTokenApplied={() => void refresh()}
+                onReplayWizard={replayWizard}
+                onRestored={() => void reloadAfterRestore()}
+                settingsView={asSettingsView(ui.settings_view)}
+                onSettingsView={(view) => go("settings", { settings_view: view })}
+                theme={theme}
+                onTheme={setTheme}
+              />
+            )}
           </div>
-          {ui.last_apply.length > 0 && <Button variant="ghost" type="button" onClick={() => void undo()}>{t.undo}</Button>}
-        </Drawer>
-      )}
-    </div>
-    {booted ? (
-      <TrainerDock
-        open={trainerOpen}
-        onOpenChange={setTrainerOpen}
-        t={t}
-        language={locale}
-      />
-    ) : null}
-    <RegressionUpdateDialog active={booted} t={t} />
-    <Toaster theme={theme} position="top-center" closeButton />
+        </div>
+
+        {booted && loaded.settings && loaded.ui && loaded.dashboard && !ui.wizard_done && (
+          <Suspense fallback={null}>
+            <Wizard
+              open
+              locale={locale}
+              onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
+              theme={theme}
+              onTheme={setTheme}
+              leftover={dashboard?.counts.leftover ?? 0}
+              entityIds={dashboard?.assignment.map((row) => row.entity_id)}
+              chrome={t}
+              settings={settings}
+              onSettings={setSettings}
+              onDone={finishWizard}
+              onClose={() => setUi((prev) => ({ ...prev, wizard_done: true }))}
+              notice={wizardNotice}
+            />
+          </Suspense>
+        )}
+
+        {confirmApply && (
+          <Drawer title={t.confirmApply} onClose={() => setConfirmApply(false)} closeLabel={t.close}>
+            {applyCandidates.map((row) => <p key={row.entity_id}>{row.name} → {row.suggested_area?.name}</p>)}
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" onClick={() => void apply()}>{t.apply}</Button>
+              <Button variant="outline" type="button" onClick={() => setConfirmApply(false)}>{t.cancel}</Button>
+            </div>
+            {ui.last_apply.length > 0 && <Button variant="ghost" type="button" onClick={() => void undo()}>{t.undo}</Button>}
+          </Drawer>
+        )}
+      </div>
+      {booted ? (
+        <TrainerDock
+          open={trainerOpen}
+          onOpenChange={setTrainerOpen}
+          t={t}
+          language={locale}
+          pageContext={pageContext}
+          leftoverCount={dashboard?.counts.leftover ?? 0}
+        />
+      ) : null}
+      <RegressionUpdateDialog active={booted} t={t} />
+      <Toaster theme={theme} position="top-center" closeButton />
     </TooltipProvider>
   );
 }
