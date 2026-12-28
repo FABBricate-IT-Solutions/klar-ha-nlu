@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from ui_texts import fixed, flatten, nest, problems, ts_texts  # noqa: E402
 
@@ -48,6 +50,19 @@ class UiTextsTests(unittest.TestCase):
     def test_nested_files_survive_the_round_trip(self) -> None:
         tree = {"config": {"step": {"title": "T"}, "error": "E"}}
         self.assertEqual(nest(flatten(tree)), tree)
+
+
+class WizardOptionNameTests(unittest.TestCase):
+    """The wizard quotes an option of the integration; people look for exactly that text."""
+
+    def test_the_docker_step_names_the_option_as_the_integration_shows_it(self) -> None:
+        shown_as = {"zh-CN": "zh-Hans", "zh-TW": "zh-Hant"}
+        for path in sorted((ROOT / "web/src/i18n/wizard").glob("*.json")):
+            code = shown_as.get(path.stem, path.stem)
+            labels = json.loads((ROOT / f"custom_components/klar_nlu/translations/{code}.json").read_text(encoding="utf-8"))
+            with self.subTest(language=path.stem):
+                text = json.loads(path.read_text(encoding="utf-8"))["pathDockerBody"]
+                self.assertIn(labels["selector"]["engine_mode"]["options"]["remote"], text)
 
 
 if __name__ == "__main__":

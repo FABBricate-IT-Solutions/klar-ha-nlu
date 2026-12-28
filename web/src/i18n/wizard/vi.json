@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Bạn đang vào App qua ingress. Bộ tích hợp sẽ đồng bộ nhà. URL cho bộ tích hợp: http://klar-nlu:10520.",
   "pathDockerTitle": "App hoặc Docker",
-  "pathDockerBody": "Đồ thị được gửi từ Home Assistant. Trong bộ tích hợp, chọn “Dùng Klar NLU App hoặc Docker”. Bảng điều khiển này chạy tại đây.",
+  "pathDockerBody": "Đồ thị được gửi từ Home Assistant. Trong bộ tích hợp, chọn “Dùng ứng dụng Klar NLU hoặc Docker”. Bảng điều khiển này chạy tại đây.",
   "pathBinaryTitle": "Động cơ tích hợp sẵn",
   "pathBinaryBody": "Động cơ tích hợp sẵn (không có App), hoặc tệp chạy trên loopback (127.0.0.1:10520). Assist hoạt động. Điện thoại không mở được Cài đặt hay Thí nghiệm.",
   "pathSampleTitle": "Sample house",

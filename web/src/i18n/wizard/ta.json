@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "ingress வழியாக App-க்கு வந்துள்ளீர்கள். ஒருங்கிணைப்பு வீட்டை ஒத்திசைக்கிறது. ஒருங்கிணைப்பின் URL: http://klar-nlu:10520.",
   "pathDockerTitle": "App அல்லது Docker",
-  "pathDockerBody": "வரைபடம் Home Assistant-இலிருந்து அனுப்பப்பட்டது. ஒருங்கிணைப்பில் “Klar NLU App அல்லது Docker-ஐப் பயன்படுத்து” என்பதைத் தேர்ந்தெடுக்கவும். இந்த கன்சோல் இங்கே இயங்குகிறது.",
+  "pathDockerBody": "வரைபடம் Home Assistant-இலிருந்து அனுப்பப்பட்டது. ஒருங்கிணைப்பில் “Klar NLU செயலி அல்லது Docker பயன்படுத்து” என்பதைத் தேர்ந்தெடுக்கவும். இந்த கன்சோல் இங்கே இயங்குகிறது.",
   "pathBinaryTitle": "உள்ளமைந்த இயந்திரம்",
   "pathBinaryBody": "உள்ளமைந்த இயந்திரம் (App இல்லாமல்), அல்லது loopback-இல் இயங்கும் பைனரி (127.0.0.1:10520). Assist வேலை செய்யும். தொலைபேசியிலிருந்து அமைப்புகளையோ ஆய்வகத்தையோ திறக்க முடியாது.",
   "pathSampleTitle": "Sample house",

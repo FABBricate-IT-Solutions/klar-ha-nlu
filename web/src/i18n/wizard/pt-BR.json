@@ -19,7 +19,7 @@
   "pathAddonTitle": "Home Assistant App",
   "pathAddonBody": "Você entrou no App pelo ingress. A integração sincroniza a casa. URL para a integração: http://klar-nlu:10520.",
   "pathDockerTitle": "App ou Docker",
-  "pathDockerBody": "O grafo foi enviado pelo Home Assistant. Na integração, escolha “Usar o App Klar NLU ou o Docker”. Este console roda aqui.",
+  "pathDockerBody": "O grafo foi enviado pelo Home Assistant. Na integração, escolha “Usar o app Klar NLU ou Docker”. Este console roda aqui.",
   "pathBinaryTitle": "Mecanismo incluído",
   "pathBinaryBody": "Mecanismo incluído (sem App) ou um binário em loopback (127.0.0.1:10520). O Assist funciona. Não dá para acessar Configurações nem Laboratório pelo celular.",
   "pathSampleTitle": "Sample house",
