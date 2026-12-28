@@ -27,6 +27,8 @@ verbs:
   - 'On'
 - - base
   - Dock
+- - bianca
+  - Color
 - - bianco
   - Color
 - - biancocaldo
@@ -45,6 +47,8 @@ verbs:
   - 'Off'
 - - fatto
   - ListComplete
+- - gialla
+  - Color
 - - giallo
   - Color
 - - lista
@@ -70,6 +74,8 @@ verbs:
 - - riproduci
   - Play
 - - rosa
+  - Color
+- - rossa
   - Color
 - - rosso
   - Color
@@ -382,6 +388,27 @@ speech:
   calendar_all_day: tutto il giorno
   calendar_at_hour: alle {h}
   calendar_at_minute: alle {h}:{mm}
+  colors:
+  - - warmwhite
+    - bianco caldo
+  - - purple
+    - viola
+  - - white
+    - bianco
+  - - black
+    - nero
+  - - pink
+    - rosa
+  - - orange
+    - arancione
+  - - yellow
+    - giallo
+  - - green
+    - verde
+  - - blue
+    - blu
+  - - red
+    - rosso
 numbers:
 - - zero
   - 0

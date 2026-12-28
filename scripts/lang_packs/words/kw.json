@@ -1,4 +1,18 @@
 {
+  "color_names": {"red": "rudh", "blue": "blou", "green": "gwyrdh", "yellow": "melyn", "orange": "rudhvelyn", "pink": "gwynnrudh", "black": "du", "white": "gwynn", "purple": "purpur", "warmwhite": "gwynn toemm"},
+  "color_forms": [
+    ["rudh", "red"],
+    ["blou", "blue"],
+    ["gwyrdh", "green"],
+    ["melyn", "yellow"],
+    ["rudhvelyn", "orange"],
+    ["gwynnrudh", "pink"],
+    ["du", "black"],
+    ["gwynn", "white"],
+    ["purpur", "purple"],
+    ["ruth", "red"],
+    ["glas", "blue"]
+  ],
   "lexicon": {
     "native": "kernewek",
     "variants": ["kw"],

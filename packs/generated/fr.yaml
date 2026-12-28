@@ -41,6 +41,8 @@ verbs:
   - Color
 - - blancchaud
   - Color
+- - blanche
+  - Color
 - - bleu
   - Color
 - - coche
@@ -163,7 +165,11 @@ verbs:
   - Lock
 - - vert
   - Color
+- - verte
+  - Color
 - - violet
+  - Color
+- - violette
   - Color
 talk:
   fillers:
@@ -521,6 +527,27 @@ speech:
   calendar_all_day: toute la journée
   calendar_at_hour: à {h} heures
   calendar_at_minute: à {h} h {mm}
+  colors:
+  - - warmwhite
+    - blanc chaud
+  - - purple
+    - violet
+  - - white
+    - blanc
+  - - black
+    - noir
+  - - pink
+    - rose
+  - - orange
+    - orange
+  - - yellow
+    - jaune
+  - - green
+    - vert
+  - - blue
+    - bleu
+  - - red
+    - rouge
 numbers:
 - - zero
   - 0

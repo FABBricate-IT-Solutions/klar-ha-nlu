@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "თბილი თეთრი"},
   "lexicon": {
     "native": "ქართული",
     "variants": ["ka", "ka-GE"],

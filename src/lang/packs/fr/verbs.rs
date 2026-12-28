@@ -18,6 +18,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("base", VerbKind::Dock),
     ("blanc", VerbKind::Color),
     ("blancchaud", VerbKind::Color),
+    ("blanche", VerbKind::Color),
     ("bleu", VerbKind::Color),
     ("coche", VerbKind::ListComplete),
     ("comment", VerbKind::Query),
@@ -79,5 +80,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("verrouille", VerbKind::Lock),
     ("verrouiller", VerbKind::Lock),
     ("vert", VerbKind::Color),
+    ("verte", VerbKind::Color),
     ("violet", VerbKind::Color),
+    ("violette", VerbKind::Color),
 ];

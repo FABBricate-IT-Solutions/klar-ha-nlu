@@ -17,8 +17,14 @@ verbs:
   - Color
 - - blue
   - Color
+- - bluu
+  - Color
+- - buluu
+  - Color
 - - cheza
   - Play
+- - chungwa
+  - Color
 - - feni
   - FanNoun
 - - funga
@@ -31,17 +37,31 @@ verbs:
   - Color
 - - kifagio
   - VacuumNoun
+- - kijani
+  - Color
 - - kipima
   - Timer
 - - kituo
   - Dock
 - - kufuli
   - Lock
+- - machungwa
+  - Color
+- - manjano
+  - Color
 - - next
   - Next
 - - nini
   - Query
+- - njano
+  - Color
+- - nyekundu
+  - Color
+- - nyeupe
+  - Color
 - - nyeupejoto
+  - Color
+- - nyeusi
   - Color
 - - nyumbani
   - Dock
@@ -51,6 +71,8 @@ verbs:
   - List
 - - pink
   - Color
+- - pinki
+  - Color
 - - play
   - Play
 - - punguza
@@ -59,10 +81,14 @@ verbs:
   - Color
 - - red
   - Color
+- - samawati
+  - Color
 - - sitisha
   - Pause
 - - tukio
   - Scene
+- - waridi
+  - Color
 - - washa
   - 'On'
 - - wastani
@@ -72,6 +98,8 @@ verbs:
 - - white
   - Color
 - - yellow
+  - Color
+- - zambarau
   - Color
 - - zima
   - 'Off'
@@ -244,15 +272,15 @@ speech:
   reminder: 'Kikumbusho: {task}.'
   presence_yes: kuna mtu
   list_none_found: '{kind}: hakuna.'
-  list_none_state: '{kind} {state}: hakuna.'
-  list_state: '{kind} {state}: {names}.'
+  list_none_state: '{kind}, hali {state}: hakuna.'
+  list_state: '{kind}, hali {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: madirisha
   kind_door: milango
   kind_motion: vihisi vya mwendo
   kind_smoke: vihisi vya moshi
   state_open: wazi
-  state_closed: yaliyofungwa
+  state_closed: imefungwa
   media_volume_set: '{target}: sauti asilimia {n}.'
   media_volume_up: '{target}: sauti imeongezwa.'
   media_volume_down: '{target}: sauti imepunguzwa.'
@@ -343,6 +371,27 @@ speech:
   calendar_all_day: siku nzima
   calendar_at_hour: saa {h}:{mm}
   calendar_at_minute: saa {h}:{mm}
+  colors:
+  - - warmwhite
+    - nyeupe ya joto
+  - - purple
+    - zambarau
+  - - white
+    - nyeupe
+  - - black
+    - nyeusi
+  - - pink
+    - waridi
+  - - orange
+    - chungwa
+  - - yellow
+    - manjano
+  - - green
+    - kijani
+  - - blue
+    - buluu
+  - - red
+    - nyekundu
 numbers:
 - - sifuri
   - 0

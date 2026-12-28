@@ -1,4 +1,6 @@
 {
+  "color_forms": [["grüen", "green"], ["gäl", "yellow"], ["wiiss", "white"], ["warmwiiss", "warmwhite"]],
+  "color_names": {"red": "rot", "blue": "blau", "green": "grüen", "yellow": "gäl", "orange": "orange", "pink": "pink", "black": "schwarz", "white": "wiiss", "purple": "lila", "warmwhite": "warmwiiss"},
   "notes": [
     "Regional pack: the engine binds it on top of \"de\". Only lexicon.like and lexicon.add reach the parser; the other word lists seed the replies, the room aliases and the news lists."
   ],

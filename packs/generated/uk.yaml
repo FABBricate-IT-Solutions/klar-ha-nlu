@@ -11,7 +11,13 @@ script: Cyrl
 verbs:
 - - база
   - Dock
+- - біле
+  - Color
 - - білии
+  - Color
+- - білим
+  - Color
+- - білу
   - Color
 - - вентилятор
   - FanNoun
@@ -25,7 +31,13 @@ verbs:
   - Play
 - - додаи
   - Add
+- - жовте
+  - Color
 - - жовтии
+  - Color
+- - жовтим
+  - Color
+- - жовту
   - Color
 - - закрии
   - Close
@@ -35,23 +47,43 @@ verbs:
   - Lock
 - - затемни
   - Dim
+- - зелене
+  - Color
 - - зелении
+  - Color
+- - зеленим
+  - Color
+- - зелену
   - Color
 - - зменш
   - Lower
+- - оранжевии
+  - Color
 - - паузу
   - Pause
 - - пилосос
   - VacuumNoun
+- - помаранчеве
+  - Color
 - - помаранчевии
   - Color
 - - постав
   - Set
+- - рожеве
+  - Color
 - - рожевии
+  - Color
+- - рожевим
   - Color
 - - середньо
   - Dim
+- - синю
+  - Color
+- - синє
+  - Color
 - - синіи
+  - Color
+- - синім
   - Color
 - - список
   - List
@@ -69,9 +101,19 @@ verbs:
   - Color
 - - увімкни
   - 'On'
+- - фіолетове
+  - Color
 - - фіолетовии
   - Color
+- - фіолетовим
+  - Color
+- - червоне
+  - Color
 - - червонии
+  - Color
+- - червоним
+  - Color
+- - червону
   - Color
 - - чорнии
   - Color
@@ -354,6 +396,27 @@ speech:
   calendar_all_day: весь день
   calendar_at_hour: о {h}:{mm}
   calendar_at_minute: о {h}:{mm}
+  colors:
+  - - warmwhite
+    - теплий білий
+  - - purple
+    - фіолетовий
+  - - white
+    - білий
+  - - black
+    - чорний
+  - - pink
+    - рожевий
+  - - orange
+    - помаранчевий
+  - - yellow
+    - жовтий
+  - - green
+    - зелений
+  - - blue
+    - синій
+  - - red
+    - червоний
 numbers:
 - - нуль
   - 0

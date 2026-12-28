@@ -395,6 +395,27 @@ speech:
   calendar_all_day: આખો દિવસ
   calendar_at_hour: '{h}:{mm} વાગ્યે'
   calendar_at_minute: '{h}:{mm} વાગ્યે'
+  colors:
+  - - warmwhite
+    - ગરમ સફેદ
+  - - purple
+    - જાંબલી
+  - - white
+    - સફેદ
+  - - black
+    - કાળો
+  - - pink
+    - ગુલાબી
+  - - orange
+    - નારંગી
+  - - yellow
+    - પીળો
+  - - green
+    - લીલો
+  - - blue
+    - વાદળી
+  - - red
+    - લાલ
 numbers:
 - - shunya
   - 0

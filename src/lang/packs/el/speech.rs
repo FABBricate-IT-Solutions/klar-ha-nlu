@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "καταιγίδα"),
         ("windy-variant", "άνεμος"),
     ],
+    colors: &[
+        ("warmwhite", "θερμό λευκό"),
+        ("purple", "μοβ"),
+        ("white", "άσπρο"),
+        ("black", "μαύρο"),
+        ("pink", "ροζ"),
+        ("orange", "πορτοκαλί"),
+        ("yellow", "κίτρινο"),
+        ("green", "πράσινο"),
+        ("blue", "μπλε"),
+        ("red", "κόκκινο"),
+    ],
     room_names: &[("wohnzimmer", "σαλονι"), ("kuche", "κουζινα")],
     loc_der_rooms: &["κουζινα", "σαλονι"],
     personality: &[

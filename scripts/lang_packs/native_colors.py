@@ -31,6 +31,12 @@ EN_COLOR_WORDS = frozenset(
 # code -> [(spoken, canon), ...]
 NATIVE = {code: tuples(rows) for code, rows in table("colors").items()}
 
+# canon -> the name spoken in a reply, with its accents (the lexicon words are folded)
+COLOR_NAMES = table("color_names")
+
+# further (spoken, canon) words a command may use, such as inflected forms
+COLOR_FORMS = {code: tuples(rows) for code, rows in table("color_forms").items()}
+
 
 def drop_english_spoken(colors: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """Drop an English spelling only when the lexicon already has a native word.

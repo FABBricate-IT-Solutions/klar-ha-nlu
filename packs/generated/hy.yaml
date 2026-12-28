@@ -402,6 +402,27 @@ speech:
   calendar_today: այսօր
   calendar_tomorrow: վաղը
   calendar_all_day: ամբողջ օրը
+  colors:
+  - - warmwhite
+    - տաք սպիտակ
+  - - purple
+    - մանուշակագույն
+  - - white
+    - սպիտակ
+  - - black
+    - սև
+  - - pink
+    - վարդագույն
+  - - orange
+    - նարնջագույն
+  - - yellow
+    - դեղին
+  - - green
+    - կանաչ
+  - - blue
+    - կապույտ
+  - - red
+    - կարմիր
 numbers:
 - - zro
   - 0

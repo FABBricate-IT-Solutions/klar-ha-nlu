@@ -15,17 +15,25 @@ verbs:
   - 'On'
 - - bla
   - Color
+- - blat
+  - Color
 - - daemp
   - Dim
 - - gron
   - Color
+- - gront
+  - Color
 - - gul
+  - Color
+- - gult
   - Color
 - - hjem
   - Dock
 - - hvad
   - Query
 - - hvid
+  - Color
+- - hvidt
   - Color
 - - hvordan
   - Query
@@ -54,6 +62,8 @@ verbs:
 - - procent
   - Percent
 - - rod
+  - Color
+- - rodt
   - Color
 - - saenk
   - Lower
@@ -360,6 +370,27 @@ speech:
   calendar_all_day: hele dagen
   calendar_at_hour: kl. {h}
   calendar_at_minute: kl. {h}:{mm}
+  colors:
+  - - warmwhite
+    - varm hvid
+  - - purple
+    - lilla
+  - - white
+    - hvid
+  - - black
+    - sort
+  - - pink
+    - pink
+  - - orange
+    - orange
+  - - yellow
+    - gul
+  - - green
+    - grøn
+  - - blue
+    - blå
+  - - red
+    - rød
 numbers:
 - - nul
   - 0

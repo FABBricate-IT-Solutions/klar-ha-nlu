@@ -243,6 +243,27 @@ speech:
   calendar_all_day: o dia todo
   calendar_at_hour: às {h}
   calendar_at_minute: às {h}:{mm}
+  colors:
+  - - warmwhite
+    - branco quente
+  - - purple
+    - roxo
+  - - white
+    - branco
+  - - black
+    - preto
+  - - pink
+    - rosa
+  - - orange
+    - laranja
+  - - yellow
+    - amarelo
+  - - green
+    - verde
+  - - blue
+    - azul
+  - - red
+    - vermelho
 numbers:
 - - zero
   - 0

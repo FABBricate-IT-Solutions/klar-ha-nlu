@@ -399,6 +399,27 @@ speech:
   calendar_all_day: ਸਾਰਾ ਦਿਨ
   calendar_at_hour: '{h}:{mm} ਵਜੇ'
   calendar_at_minute: '{h}:{mm} ਵਜੇ'
+  colors:
+  - - warmwhite
+    - ਗਰਮ ਚਿੱਟਾ
+  - - purple
+    - ਬੈਂਗਣੀ
+  - - white
+    - ਚਿੱਟਾ
+  - - black
+    - ਕਾਲਾ
+  - - pink
+    - ਗੁਲਾਬੀ
+  - - orange
+    - ਸੰਤਰੀ
+  - - yellow
+    - ਪੀਲਾ
+  - - green
+    - ਹਰਾ
+  - - blue
+    - ਨੀਲਾ
+  - - red
+    - ਲਾਲ
 numbers:
 - - sifar
   - 0

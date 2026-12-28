@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "äike"),
         ("windy-variant", "tuuline"),
     ],
+    colors: &[
+        ("warmwhite", "soe valge"),
+        ("purple", "lilla"),
+        ("white", "valge"),
+        ("black", "must"),
+        ("pink", "roosa"),
+        ("orange", "oranž"),
+        ("yellow", "kollane"),
+        ("green", "roheline"),
+        ("blue", "sinine"),
+        ("red", "punane"),
+    ],
     room_names: &[("wohnzimmer", "elutuba"), ("kuche", "kook")],
     loc_der_rooms: &["elutuba", "kook"],
     personality: &[

@@ -27,6 +27,14 @@ verbs:
   - Close
 - - dimmel
   - Dim
+- - feher
+  - Color
+- - feherre
+  - Color
+- - fekete
+  - Color
+- - feketere
+  - Color
 - - fel
   - OnParticle
 - - green
@@ -49,18 +57,32 @@ verbs:
   - Scene
 - - kapcsold
   - 'On'
+- - kek
+  - Color
+- - kekre
+  - Color
 - - ki
   - 'Off'
 - - kozepes
   - Dim
 - - le
   - 'Off'
+- - lila
+  - Color
+- - lilara
+  - Color
 - - lista
   - List
 - - melegfeher
   - Color
 - - mi
   - Query
+- - narancs
+  - Color
+- - narancssarga
+  - Color
+- - narancssargara
+  - Color
 - - next
   - Next
 - - nyisd
@@ -71,6 +93,10 @@ verbs:
   - Color
 - - pink
   - Color
+- - piros
+  - Color
+- - pirosra
+  - Color
 - - play
   - Play
 - - porszivo
@@ -78,6 +104,16 @@ verbs:
 - - purple
   - Color
 - - red
+  - Color
+- - rozsaszin
+  - Color
+- - rozsaszinre
+  - Color
+- - rozsaszinure
+  - Color
+- - sarga
+  - Color
+- - sargara
   - Color
 - - sotetebb
   - Dim
@@ -91,12 +127,20 @@ verbs:
   - Query
 - - ventilator
   - FanNoun
+- - voeroes
+  - Color
+- - voeroesre
+  - Color
 - - white
   - Color
 - - yellow
   - Color
 - - zar
   - Lock
+- - zoeld
+  - Color
+- - zoeldre
+  - Color
 talk:
   fillers:
   - a
@@ -383,6 +427,27 @@ speech:
   calendar_all_day: egész nap
   calendar_at_hour: '{h}:{mm}-kor'
   calendar_at_minute: '{h}:{mm}-kor'
+  colors:
+  - - warmwhite
+    - meleg fehér
+  - - purple
+    - lila
+  - - white
+    - fehér
+  - - black
+    - fekete
+  - - pink
+    - rózsaszín
+  - - orange
+    - narancssárga
+  - - yellow
+    - sárga
+  - - green
+    - zöld
+  - - blue
+    - kék
+  - - red
+    - piros
 numbers:
 - - nulla
   - 0

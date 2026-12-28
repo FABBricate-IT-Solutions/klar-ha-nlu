@@ -303,7 +303,9 @@ fn volume_and_mute_from_attrs() {
     let out = render_snapshot(&snap);
     let spoken = out.speech.to_ascii_lowercase();
     assert!(spoken.contains("30 percent"), "{}", out.speech);
-    assert!(spoken.contains("muted"), "{}", out.speech);
+    assert!(spoken.contains("living room is muted"), "{}", out.speech);
+    snap.intent.slots[0].value = "mute".into();
+    assert_eq!(render_snapshot(&snap).speech, "Living Room is muted.");
 }
 
 #[test]

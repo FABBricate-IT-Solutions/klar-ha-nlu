@@ -393,6 +393,27 @@ speech:
   calendar_all_day: সারাদিন
   calendar_at_hour: '{h}:{mm}টায়'
   calendar_at_minute: '{h}:{mm}টায়'
+  colors:
+  - - warmwhite
+    - উষ্ণ সাদা
+  - - purple
+    - বেগুনি
+  - - white
+    - সাদা
+  - - black
+    - কালো
+  - - pink
+    - গোলাপি
+  - - orange
+    - কমলা
+  - - yellow
+    - হলুদ
+  - - green
+    - সবুজ
+  - - blue
+    - নীল
+  - - red
+    - লাল
 numbers:
 - - shunno
   - 0

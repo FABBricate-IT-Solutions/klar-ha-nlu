@@ -402,6 +402,27 @@ speech:
   calendar_all_day: दिवसभर
   calendar_at_hour: '{h}:{mm} वाजता'
   calendar_at_minute: '{h}:{mm} वाजता'
+  colors:
+  - - warmwhite
+    - उबदार पांढरा
+  - - purple
+    - जांभळा
+  - - white
+    - पांढरा
+  - - black
+    - काळा
+  - - pink
+    - गुलाबी
+  - - orange
+    - नारिंगी
+  - - yellow
+    - पिवळा
+  - - green
+    - हिरवा
+  - - blue
+    - निळा
+  - - red
+    - लाल
 numbers:
 - - shunya
   - 0

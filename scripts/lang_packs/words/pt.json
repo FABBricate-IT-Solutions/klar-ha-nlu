@@ -1,4 +1,11 @@
 {
+  "color_names": {"red": "vermelho", "blue": "azul", "green": "verde", "yellow": "amarelo", "orange": "laranja", "pink": "rosa", "black": "preto", "white": "branco", "purple": "roxo", "warmwhite": "branco quente"},
+  "color_forms": [
+    ["vermelha", "red"],
+    ["amarela", "yellow"],
+    ["branca", "white"],
+    ["roxa", "purple"]
+  ],
   "notes": ["lexicon.extra_w: \"um\" and \"uma\" are the article and the number one. They only count before a time unit."],
   "lexicon": {
     "native": "Português",

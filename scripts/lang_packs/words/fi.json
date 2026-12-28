@@ -1,4 +1,15 @@
 {
+  "color_names": {"red": "punainen", "blue": "sininen", "green": "vihreä", "yellow": "keltainen", "orange": "oranssi", "pink": "vaaleanpunainen", "black": "musta", "white": "valkoinen", "purple": "violetti", "warmwhite": "lämmin valkoinen"},
+  "color_forms": [
+    ["punaiseksi", "red"],
+    ["siniseksi", "blue"],
+    ["vihreäksi", "green"],
+    ["keltaiseksi", "yellow"],
+    ["oranssiksi", "orange"],
+    ["vaaleanpunaiseksi", "pink"],
+    ["valkoiseksi", "white"],
+    ["violetiksi", "purple"]
+  ],
   "lexicon": {
     "native": "Suomi",
     "variants": ["fi", "fi-FI"],

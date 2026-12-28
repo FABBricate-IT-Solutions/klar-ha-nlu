@@ -129,6 +129,7 @@ pub(super) const SPEECH: Speech = Speech {{
     state_open: {rust_str(s.get("state_open", "open"))},
     state_closed: {rust_str(s.get("state_closed", "closed"))},
     states: {states},
+    colors: {rust_pairs(s["colors"], "    ")},
     room_names: {rooms},
     loc_der_rooms: {der},
     personality: {pers},
@@ -156,7 +157,7 @@ def pack_rs(lang: dict) -> str:
         alias_rows.append(f'            ({rust_str(folded)}, {rust_list(vals, "            ")})')
     aliases = ",\n".join(alias_rows)
     alias_block = f"&[\n{aliases},\n        ]" if aliases else "&[]"
-    colors = rust_pairs(m["colors"], "            ")
+    colors = rust_pairs(m["colors"], "            ", compact=True)
     domains = rust_pairs(m["domain_map"], "            ")
     style = m.get("number_style", "ListedOnly")
     return f"""{RUST_BANNER}use crate::lang::groups::{{Answers, Chat, Cues, Fixtures, GroupClarify, Household, LanguagePack, Maps, Nouns, NumberStyle, Talk}};

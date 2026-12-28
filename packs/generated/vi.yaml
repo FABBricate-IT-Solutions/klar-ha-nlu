@@ -17,6 +17,8 @@ verbs:
   - Color
 - - blue
   - Color
+- - cam
+  - Color
 - - canh
   - Scene
 - - danhsach
@@ -25,6 +27,8 @@ verbs:
   - Set
 - - dong
   - Close
+- - duong
+  - Color
 - - gi
   - Query
 - - giam
@@ -35,10 +39,18 @@ verbs:
   - Color
 - - hen
   - Timer
+- - hong
+  - Color
 - - hutbui
   - VacuumNoun
 - - khoa
   - Lock
+- - luc
+  - Color
+- - mauden
+  - Color
+- - maudo
+  - Color
 - - mo
   - Open
 - - next
@@ -65,14 +77,20 @@ verbs:
   - 'Off'
 - - them
   - Add
+- - tim
+  - Color
 - - toihon
   - Dim
 - - tram
   - Dock
+- - trang
+  - Color
 - - trangam
   - Color
 - - trungbinh
   - Dim
+- - vang
+  - Color
 - - ve
   - Dock
 - - white
@@ -348,6 +366,27 @@ speech:
   calendar_all_day: cả ngày
   calendar_at_hour: lúc {h}:{mm}
   calendar_at_minute: lúc {h}:{mm}
+  colors:
+  - - warmwhite
+    - trắng ấm
+  - - purple
+    - tím
+  - - white
+    - trắng
+  - - black
+    - đen
+  - - pink
+    - hồng
+  - - orange
+    - cam
+  - - yellow
+    - vàng
+  - - green
+    - xanh lục
+  - - blue
+    - xanh dương
+  - - red
+    - đỏ
 numbers:
 - - khong
   - 0

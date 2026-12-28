@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "उबदार पांढरा"},
   "lexicon": {
     "native": "मराठी",
     "variants": ["mr", "mr-IN"],

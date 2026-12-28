@@ -369,6 +369,27 @@ speech:
   calendar_all_day: die hele dag
   calendar_at_hour: om {h} uur
   calendar_at_minute: om {h}:{mm}
+  colors:
+  - - warmwhite
+    - warmwit
+  - - purple
+    - pers
+  - - white
+    - wit
+  - - black
+    - swart
+  - - pink
+    - pienk
+  - - orange
+    - oranje
+  - - yellow
+    - geel
+  - - green
+    - groen
+  - - blue
+    - blou
+  - - red
+    - rooi
 numbers:
 - - nul
   - 0

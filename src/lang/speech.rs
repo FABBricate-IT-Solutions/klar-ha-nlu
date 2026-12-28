@@ -115,6 +115,8 @@ pub struct Speech {
     pub state_open: &'static str,
     pub state_closed: &'static str,
     pub states: &'static [(&'static str, &'static str)],
+    /// Canonical color to the name spoken for it. `maps.colors` holds the folded words a command may use.
+    pub colors: &'static [(&'static str, &'static str)],
     pub room_names: &'static [(&'static str, &'static str)],
     pub loc_der_rooms: &'static [&'static str],
     pub personality: &'static [(&'static str, &'static [&'static str])],
@@ -169,6 +171,10 @@ impl Speech {
 
     pub fn state_word(self, raw: &str) -> String {
         self.states.iter().find(|(key, _)| *key == raw).map(|(_, spoken)| (*spoken).to_string()).unwrap_or_else(|| raw.to_string())
+    }
+
+    pub fn color_name(self, canon: &str) -> Option<&'static str> {
+        self.colors.iter().find(|(key, _)| *key == canon).map(|(_, spoken)| *spoken)
     }
 
     pub fn unit_word(self, system: UnitSystem) -> &'static str {

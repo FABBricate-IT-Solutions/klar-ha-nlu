@@ -411,6 +411,27 @@ speech:
   calendar_all_day: 하루 종일
   calendar_at_hour: '{h}시'
   calendar_at_minute: '{h}시 {m}분'
+  colors:
+  - - warmwhite
+    - 따뜻한 흰색
+  - - purple
+    - 보라
+  - - white
+    - 하양
+  - - black
+    - 검정
+  - - pink
+    - 분홍
+  - - orange
+    - 주황
+  - - yellow
+    - 노랑
+  - - green
+    - 초록
+  - - blue
+    - 파랑
+  - - red
+    - 빨강
 numbers:
 - - 영
   - 0

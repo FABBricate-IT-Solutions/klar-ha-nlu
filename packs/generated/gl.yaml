@@ -15,17 +15,27 @@ verbs:
   - 'On'
 - - active
   - 'On'
+- - amarela
+  - Color
+- - amarelo
+  - Color
 - - apaga
   - 'Off'
 - - aspiradora
   - VacuumNoun
 - - atenuar
   - Dim
+- - azul
+  - Color
 - - base
   - Dock
 - - black
   - Color
 - - blue
+  - Color
+- - branca
+  - Color
+- - branco
   - Color
 - - brancocalido
   - Color
@@ -35,12 +45,22 @@ verbs:
   - Dock
 - - green
   - Color
+- - laranxa
+  - Color
 - - lista
   - List
 - - maisescuro
   - Dim
 - - medio
   - Dim
+- - morada
+  - Color
+- - morado
+  - Color
+- - negra
+  - Color
+- - negro
+  - Color
 - - next
   - Next
 - - orange
@@ -71,10 +91,20 @@ verbs:
   - Lower
 - - reproduce
   - Play
+- - rosa
+  - Color
 - - temporizador
   - Timer
 - - ventilador
   - FanNoun
+- - verde
+  - Color
+- - vermella
+  - Color
+- - vermello
+  - Color
+- - violeta
+  - Color
 - - white
   - Color
 - - yellow
@@ -348,6 +378,27 @@ speech:
   calendar_all_day: todo o día
   calendar_at_hour: ás {h}
   calendar_at_minute: ás {h}:{mm}
+  colors:
+  - - warmwhite
+    - branco cálido
+  - - purple
+    - morado
+  - - white
+    - branco
+  - - black
+    - negro
+  - - pink
+    - rosa
+  - - orange
+    - laranxa
+  - - yellow
+    - amarelo
+  - - green
+    - verde
+  - - blue
+    - azul
+  - - red
+    - vermello
 numbers:
 - - cero
   - 0

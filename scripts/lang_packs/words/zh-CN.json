@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "暖白"},
   "lexicon": {
     "native": "简体中文",
     "variants": ["zh-CN", "zh", "zh-Hans", "zh-Hans-CN"],

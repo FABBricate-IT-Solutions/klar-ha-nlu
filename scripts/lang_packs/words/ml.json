@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "ഇളം ചൂടുള്ള വെള്ള"},
   "lexicon": {
     "native": "മലയാളം",
     "variants": ["ml", "ml-IN"],

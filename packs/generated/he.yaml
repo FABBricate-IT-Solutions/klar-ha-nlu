@@ -370,6 +370,27 @@ speech:
   calendar_all_day: כל היום
   calendar_at_hour: בשעה {h}:{mm}
   calendar_at_minute: בשעה {h}:{mm}
+  colors:
+  - - warmwhite
+    - לבן חם
+  - - purple
+    - סגול
+  - - white
+    - לבן
+  - - black
+    - שחור
+  - - pink
+    - ורוד
+  - - orange
+    - כתום
+  - - yellow
+    - צהוב
+  - - green
+    - ירוק
+  - - blue
+    - כחול
+  - - red
+    - אדום
 numbers:
 - - אפס
   - 0

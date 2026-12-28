@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "سفید گرم"},
   "notes": ["lexicon.extra_w.one: \"یک\" is both the article and the number one."],
   "lexicon": {
     "native": "فارسی",

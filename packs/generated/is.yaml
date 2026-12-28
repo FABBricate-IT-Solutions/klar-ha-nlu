@@ -11,9 +11,25 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - appelsinugult
+  - Color
+- - appelsinugulur
+  - Color
 - - baettu
   - Add
+- - blaan
+  - Color
 - - black
+  - Color
+- - blar
+  - Color
+- - blatt
+  - Color
+- - bleikan
+  - Color
+- - bleikt
+  - Color
+- - bleikur
   - Color
 - - blue
   - Color
@@ -21,14 +37,38 @@ verbs:
   - Dim
 - - dimma
   - Dim
+- - fjolublar
+  - Color
+- - fjolublatt
+  - Color
+- - graenan
+  - Color
+- - graenn
+  - Color
+- - graent
+  - Color
 - - green
+  - Color
+- - gulan
+  - Color
+- - gult
+  - Color
+- - gulur
   - Color
 - - heim
   - Dock
 - - heitthvitt
   - Color
+- - hlyhvitt
+  - Color
 - - hvad
   - Query
+- - hvitan
+  - Color
+- - hvitt
+  - Color
+- - hvitur
+  - Color
 - - kveiktu
   - 'On'
 - - laestu
@@ -59,6 +99,14 @@ verbs:
   - Percent
 - - purple
   - Color
+- - rauda
+  - Color
+- - raudan
+  - Color
+- - raudur
+  - Color
+- - rautt
+  - Color
 - - red
   - Color
 - - ryksuga
@@ -75,6 +123,10 @@ verbs:
   - Play
 - - stod
   - Dock
+- - svart
+  - Color
+- - svartur
+  - Color
 - - timamaeli
   - Timer
 - - timamaelinn
@@ -361,6 +413,27 @@ speech:
   calendar_all_day: allan daginn
   calendar_at_hour: klukkan {h}
   calendar_at_minute: klukkan {h}:{mm}
+  colors:
+  - - warmwhite
+    - hlýhvítt
+  - - purple
+    - fjólublátt
+  - - white
+    - hvítt
+  - - black
+    - svart
+  - - pink
+    - bleikt
+  - - orange
+    - appelsínugult
+  - - yellow
+    - gult
+  - - green
+    - grænt
+  - - blue
+    - blátt
+  - - red
+    - rautt
 numbers:
 - - 'null'
   - 0

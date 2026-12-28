@@ -431,6 +431,27 @@ speech:
   calendar_all_day: 全天
   calendar_at_hour: '{h}点'
   calendar_at_minute: '{h}点{m}分'
+  colors:
+  - - warmwhite
+    - 暖白
+  - - purple
+    - 紫
+  - - white
+    - 白
+  - - black
+    - 黑
+  - - pink
+    - 粉
+  - - orange
+    - 橙
+  - - yellow
+    - 黄
+  - - green
+    - 绿
+  - - blue
+    - 蓝
+  - - red
+    - 红
 numbers:
 - - 零
   - 0

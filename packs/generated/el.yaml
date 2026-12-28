@@ -355,6 +355,27 @@ speech:
   calendar_all_day: όλη μέρα
   calendar_at_hour: στις {h}:{mm}
   calendar_at_minute: στις {h}:{mm}
+  colors:
+  - - warmwhite
+    - θερμό λευκό
+  - - purple
+    - μοβ
+  - - white
+    - άσπρο
+  - - black
+    - μαύρο
+  - - pink
+    - ροζ
+  - - orange
+    - πορτοκαλί
+  - - yellow
+    - κίτρινο
+  - - green
+    - πράσινο
+  - - blue
+    - μπλε
+  - - red
+    - κόκκινο
 numbers:
 - - μηδεν
   - 0

@@ -18,9 +18,13 @@ verbs:
   - Timer
 - - beth
   - Query
+- - binc
+  - Color
 - - black
   - Color
 - - blue
+  - Color
+- - borffor
   - Color
 - - canolig
   - Dim
@@ -32,8 +36,20 @@ verbs:
   - Lock
 - - cloi
   - Lock
+- - coch
+  - Color
+- - ddu
+  - Color
 - - diffodd
   - 'Off'
+- - du
+  - Color
+- - felyn
+  - Color
+- - glas
+  - Color
+- - goch
+  - Color
 - - golygfa
   - Scene
 - - gorsaf
@@ -42,22 +58,36 @@ verbs:
   - Set
 - - green
   - Color
+- - gwyn
+  - Color
 - - gwyncynnes
   - Color
 - - gwyntyll
   - FanNoun
+- - gwyrdd
+  - Color
+- - las
+  - Color
 - - lleihau
   - Lower
+- - melyn
+  - Color
 - - next
   - Next
 - - oedi
   - Pause
 - - orange
   - Color
+- - oren
+  - Color
+- - pinc
+  - Color
 - - pink
   - Color
 - - play
   - Play
+- - porffor
+  - Color
 - - purple
   - Color
 - - pylu
@@ -73,6 +103,10 @@ verbs:
 - - tywyllach
   - Dim
 - - white
+  - Color
+- - wyn
+  - Color
+- - wyrdd
   - Color
 - - ycant
   - Percent
@@ -350,6 +384,27 @@ speech:
   calendar_all_day: drwy'r dydd
   calendar_at_hour: am {h}:{mm}
   calendar_at_minute: am {h}:{mm}
+  colors:
+  - - warmwhite
+    - gwyn cynnes
+  - - purple
+    - porffor
+  - - white
+    - gwyn
+  - - black
+    - du
+  - - pink
+    - pinc
+  - - orange
+    - oren
+  - - yellow
+    - melyn
+  - - green
+    - gwyrdd
+  - - blue
+    - glas
+  - - red
+    - coch
 numbers:
 - - dim
   - 0

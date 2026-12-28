@@ -1,4 +1,11 @@
 {
+  "color_names": {"red": "rojo", "blue": "azul", "green": "verde", "yellow": "amarillo", "orange": "naranja", "pink": "rosa", "black": "negro", "white": "blanco", "purple": "morado", "warmwhite": "blanco cálido"},
+  "color_forms": [
+    ["roja", "red"],
+    ["amarilla", "yellow"],
+    ["blanca", "white"],
+    ["morada", "purple"]
+  ],
   "lexicon": {
     "native": "Español",
     "variants": ["es", "es-ES", "es-MX"],

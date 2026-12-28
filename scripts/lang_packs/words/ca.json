@@ -1,4 +1,12 @@
 {
+  "color_names": {"red": "vermell", "blue": "blau", "green": "verd", "yellow": "groc", "orange": "taronja", "pink": "rosa", "black": "negre", "white": "blanc", "purple": "lila", "warmwhite": "blanc càlid"},
+  "color_forms": [
+    ["vermella", "red"],
+    ["blava", "blue"],
+    ["verda", "green"],
+    ["groga", "yellow"],
+    ["blanca", "white"]
+  ],
   "lexicon": {
     "native": "Català",
     "variants": ["ca", "ca-ES"],

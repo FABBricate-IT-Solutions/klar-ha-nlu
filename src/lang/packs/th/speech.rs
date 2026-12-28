@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "พายุฝนฟ้าคะนอง"),
         ("windy-variant", "ลมแรง"),
     ],
+    colors: &[
+        ("warmwhite", "ขาวนวล"),
+        ("purple", "ม่วง"),
+        ("white", "ขาว"),
+        ("black", "ดำ"),
+        ("pink", "ชมพู"),
+        ("orange", "ส้ม"),
+        ("yellow", "เหลือง"),
+        ("green", "เขียว"),
+        ("blue", "น้ำเงิน"),
+        ("red", "แดง"),
+    ],
     room_names: &[("wohnzimmer", "ห้องนั่งเล่น"), ("kuche", "ห้องครัว")],
     loc_der_rooms: &["ห้องครัว", "ห้องนั่งเล่น"],
     personality: &[

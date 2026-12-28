@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "উষ্ণ সাদা"},
   "lexicon": {
     "native": "বাংলা",
     "variants": ["bn", "bn-BD"],

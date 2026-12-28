@@ -1,4 +1,17 @@
 {
+  "color_names": {"red": "dearg", "blue": "gorm", "green": "glas", "yellow": "buí", "orange": "oráiste", "pink": "bándearg", "black": "dubh", "white": "bán", "purple": "corcra", "warmwhite": "bán te"},
+  "color_forms": [
+    ["dearg", "red"],
+    ["gorm", "blue"],
+    ["glas", "green"],
+    ["buí", "yellow"],
+    ["oráiste", "orange"],
+    ["bándearg", "pink"],
+    ["dubh", "black"],
+    ["bán", "white"],
+    ["corcra", "purple"],
+    ["uaine", "green"]
+  ],
   "lexicon": {
     "native": "Gaeilge",
     "variants": ["ga", "ga-IE"],

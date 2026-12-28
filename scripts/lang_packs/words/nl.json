@@ -1,4 +1,5 @@
 {
+  "color_names": {"red": "rood", "blue": "blauw", "green": "groen", "yellow": "geel", "orange": "oranje", "pink": "roze", "black": "zwart", "white": "wit", "purple": "paars", "warmwhite": "warmwit"},
   "notes": [
     "lexicon.w.list: boodschappenlijst is the spoken compound; keep lijst and boodschappen too.",
     "everyday.pause: \"Pauzeer de muziek\" must pause, never start a search for \"pauzeer muziek\"."

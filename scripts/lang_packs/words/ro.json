@@ -1,4 +1,10 @@
 {
+  "color_names": {"red": "roșu", "blue": "albastru", "green": "verde", "yellow": "galben", "orange": "portocaliu", "pink": "roz", "black": "negru", "white": "alb", "purple": "mov", "warmwhite": "alb cald"},
+  "color_forms": [
+    ["roșie", "red"],
+    ["albă", "white"],
+    ["galbenă", "yellow"]
+  ],
   "notes": ["everyday.cover: \"jaluzelele\" is the blinds, never the bedroom light."],
   "lexicon": {
     "native": "Română",

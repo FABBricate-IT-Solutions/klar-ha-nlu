@@ -17,6 +17,10 @@ verbs:
   - Set
 - - azalt
   - Lower
+- - beyaz
+  - Color
+- - beyaza
+  - Color
 - - black
   - Color
 - - blue
@@ -39,10 +43,22 @@ verbs:
   - Unlock
 - - kilitle
   - Lock
+- - kirmizi
+  - Color
+- - kirmiziya
+  - Color
 - - kis
   - Dim
 - - liste
   - List
+- - mavi
+  - Color
+- - maviye
+  - Color
+- - mor
+  - Color
+- - mora
+  - Color
 - - nasil
   - Query
 - - ne
@@ -55,22 +71,40 @@ verbs:
   - Dim
 - - oynat
   - Play
+- - pembe
+  - Color
+- - pembeye
+  - Color
 - - pink
   - Color
 - - play
   - Play
+- - portakal
+  - Color
 - - purple
   - Color
 - - red
   - Color
 - - sahne
   - Scene
+- - sari
+  - Color
+- - sariya
+  - Color
 - - sicakbeyaz
+  - Color
+- - siyah
+  - Color
+- - siyaha
   - Color
 - - soenduer
   - 'Off'
 - - suepuerge
   - VacuumNoun
+- - turuncu
+  - Color
+- - turuncuya
+  - Color
 - - us
   - Dock
 - - vantilatoer
@@ -80,6 +114,10 @@ verbs:
 - - yak
   - 'On'
 - - yellow
+  - Color
+- - yesil
+  - Color
+- - yesile
   - Color
 - - yuzde
   - Percent
@@ -363,6 +401,27 @@ speech:
   calendar_all_day: tüm gün
   calendar_at_hour: saat {h}:{mm}
   calendar_at_minute: saat {h}:{mm}
+  colors:
+  - - warmwhite
+    - sıcak beyaz
+  - - purple
+    - mor
+  - - white
+    - beyaz
+  - - black
+    - siyah
+  - - pink
+    - pembe
+  - - orange
+    - turuncu
+  - - yellow
+    - sarı
+  - - green
+    - yeşil
+  - - blue
+    - mavi
+  - - red
+    - kırmızı
 numbers:
 - - sifir
   - 0

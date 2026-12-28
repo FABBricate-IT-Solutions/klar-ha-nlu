@@ -147,7 +147,7 @@ pub const PACK: LanguagePack = LanguagePack {
             ("fernseh", "media_player"),
             ("musig", "media_player"),
         ],
-        colors: &[],
+        colors: &[("grueen", "green"), ("gael", "yellow"), ("wiiss", "white"), ("warmwiiss", "warmwhite")],
         numbers: NUMBERS,
         number_style: NumberStyle::GermanUnd,
         room_index_nouns: &[],

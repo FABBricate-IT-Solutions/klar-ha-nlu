@@ -13,6 +13,12 @@ verbs:
   - 'On'
 - - baza
   - Dock
+- - biala
+  - Color
+- - biale
+  - Color
+- - bialo
+  - Color
 - - bialy
   - Color
 - - ciemniej
@@ -23,10 +29,20 @@ verbs:
   - Query
 - - czarny
   - Color
+- - czerwona
+  - Color
+- - czerwone
+  - Color
+- - czerwono
+  - Color
 - - czerwony
   - Color
 - - dodaj
   - Add
+- - fioletowe
+  - Color
+- - fioletowo
+  - Color
 - - fioletowy
   - Color
 - - jak
@@ -39,7 +55,13 @@ verbs:
   - Timer
 - - next
   - Next
+- - niebieska
+  - Color
 - - niebieski
+  - Color
+- - niebieskie
+  - Color
+- - niebiesko
   - Color
 - - odkurzacz
   - VacuumNoun
@@ -49,10 +71,18 @@ verbs:
   - Open
 - - play
   - Play
+- - pomaranczowe
+  - Color
+- - pomaranczowo
+  - Color
 - - pomaranczowy
   - Color
 - - procent
   - Percent
+- - rozowe
+  - Color
+- - rozowo
+  - Color
 - - rozowy
   - Color
 - - scena
@@ -83,10 +113,22 @@ verbs:
   - 'On'
 - - zgas
   - 'Off'
+- - zielona
+  - Color
+- - zielone
+  - Color
+- - zielono
+  - Color
 - - zielony
   - Color
 - - zmniejsz
   - Lower
+- - zolta
+  - Color
+- - zolte
+  - Color
+- - zolto
+  - Color
 - - zolty
   - Color
 talk:
@@ -369,6 +411,27 @@ speech:
   calendar_all_day: przez cały dzień
   calendar_at_hour: o {h}:{mm}
   calendar_at_minute: o {h}:{mm}
+  colors:
+  - - warmwhite
+    - ciepły biały
+  - - purple
+    - fioletowy
+  - - white
+    - biały
+  - - black
+    - czarny
+  - - pink
+    - różowy
+  - - orange
+    - pomarańczowy
+  - - yellow
+    - żółty
+  - - green
+    - zielony
+  - - blue
+    - niebieski
+  - - red
+    - czerwony
 numbers:
 - - zero
   - 0

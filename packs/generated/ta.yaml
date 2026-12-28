@@ -402,6 +402,27 @@ speech:
   calendar_today: இன்று
   calendar_tomorrow: நாளை
   calendar_all_day: நாள் முழுவதும்
+  colors:
+  - - warmwhite
+    - வெதுவெதுப்பான வெள்ளை
+  - - purple
+    - ஊதா
+  - - white
+    - வெள்ளை
+  - - black
+    - கருப்பு
+  - - pink
+    - இளஞ்சிவப்பு
+  - - orange
+    - ஆரஞ்சு
+  - - yellow
+    - மஞ்சள்
+  - - green
+    - பச்சை
+  - - blue
+    - நீலம்
+  - - red
+    - சிவப்பு
 numbers:
 - - poojyam
   - 0

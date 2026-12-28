@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "गडगडाटी वादळ"),
         ("windy-variant", "जोरदार वारा"),
     ],
+    colors: &[
+        ("warmwhite", "उबदार पांढरा"),
+        ("purple", "जांभळा"),
+        ("white", "पांढरा"),
+        ("black", "काळा"),
+        ("pink", "गुलाबी"),
+        ("orange", "नारिंगी"),
+        ("yellow", "पिवळा"),
+        ("green", "हिरवा"),
+        ("blue", "निळा"),
+        ("red", "लाल"),
+    ],
     room_names: &[("wohnzimmer", "बैठक"), ("kuche", "स्वयंपाक")],
     loc_der_rooms: &["बैठक", "स्वयंपाक"],
     personality: &[

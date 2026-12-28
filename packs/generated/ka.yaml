@@ -397,6 +397,27 @@ speech:
   calendar_today: დღეს
   calendar_tomorrow: ხვალ
   calendar_all_day: მთელი დღე
+  colors:
+  - - warmwhite
+    - თბილი თეთრი
+  - - purple
+    - იასამნისფერი
+  - - white
+    - თეთრი
+  - - black
+    - შავი
+  - - pink
+    - ვარდისფერი
+  - - orange
+    - ნარინჯისფერი
+  - - yellow
+    - ყვითელი
+  - - green
+    - მწვანე
+  - - blue
+    - ლურჯი
+  - - red
+    - წითელი
 numbers:
 - - nuli
   - 0

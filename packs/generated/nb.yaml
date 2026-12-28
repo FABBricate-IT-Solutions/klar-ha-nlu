@@ -18,17 +18,25 @@ verbs:
   - Open
 - - bla
   - Color
+- - blatt
+  - Color
 - - demp
   - Dim
 - - gronn
   - Color
+- - gront
+  - Color
 - - gul
+  - Color
+- - gult
   - Color
 - - hjem
   - Dock
 - - hva
   - Query
 - - hvit
+  - Color
+- - hvitt
   - Color
 - - hvordan
   - Query
@@ -59,6 +67,8 @@ verbs:
 - - reduser
   - Lower
 - - rod
+  - Color
+- - rodt
   - Color
 - - rosa
   - Color
@@ -366,6 +376,27 @@ speech:
   calendar_all_day: hele dagen
   calendar_at_hour: kl. {h}
   calendar_at_minute: kl. {h}:{mm}
+  colors:
+  - - warmwhite
+    - varmhvitt
+  - - purple
+    - lilla
+  - - white
+    - hvitt
+  - - black
+    - svart
+  - - pink
+    - rosa
+  - - orange
+    - oransje
+  - - yellow
+    - gult
+  - - green
+    - grønt
+  - - blue
+    - blått
+  - - red
+    - rødt
 numbers:
 - - 'null'
   - 0

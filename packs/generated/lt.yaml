@@ -13,9 +13,17 @@ verbs:
   - 'On'
 - - atidaryk
   - Open
+- - balta
+  - Color
+- - baltai
+  - Color
 - - black
   - Color
 - - blue
+  - Color
+- - geltona
+  - Color
+- - geltonai
   - Color
 - - green
   - Color
@@ -25,6 +33,8 @@ verbs:
   - 'On'
 - - isjunk
   - 'Off'
+- - juoda
+  - Color
 - - kas
   - Query
 - - laikmacio
@@ -33,6 +43,10 @@ verbs:
   - Timer
 - - laikmatis
   - Timer
+- - melyna
+  - Color
+- - melynai
+  - Color
 - - namo
   - Dock
 - - next
@@ -40,6 +54,8 @@ verbs:
 - - nustatyk
   - Set
 - - orange
+  - Color
+- - oranzine
   - Color
 - - pink
   - Color
@@ -55,7 +71,13 @@ verbs:
   - Percent
 - - purple
   - Color
+- - raudona
+  - Color
+- - raudonai
+  - Color
 - - red
+  - Color
+- - rozine
   - Color
 - - sarasas
   - List
@@ -83,9 +105,15 @@ verbs:
   - FanNoun
 - - vidutinis
   - Dim
+- - violetine
+  - Color
 - - white
   - Color
 - - yellow
+  - Color
+- - zalia
+  - Color
+- - zaliai
   - Color
 talk:
   fillers:
@@ -357,6 +385,27 @@ speech:
   calendar_all_day: visą dieną
   calendar_at_hour: '{h}:{mm}'
   calendar_at_minute: '{h}:{mm}'
+  colors:
+  - - warmwhite
+    - šiltai balta
+  - - purple
+    - violetinė
+  - - white
+    - balta
+  - - black
+    - juoda
+  - - pink
+    - rožinė
+  - - orange
+    - oranžinė
+  - - yellow
+    - geltona
+  - - green
+    - žalia
+  - - blue
+    - mėlyna
+  - - red
+    - raudona
 numbers:
 - - nulis
   - 0

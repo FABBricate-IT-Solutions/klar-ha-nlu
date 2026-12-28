@@ -13,6 +13,10 @@ verbs:
   - Dock
 - - бял
   - Color
+- - бяла
+  - Color
+- - бяло
+  - Color
 - - вентилатор
   - FanNoun
 - - включи
@@ -21,6 +25,10 @@ verbs:
   - Add
 - - жълт
   - Color
+- - жълта
+  - Color
+- - жълто
+  - Color
 - - заключи
   - Lock
 - - затвори
@@ -28,6 +36,10 @@ verbs:
 - - затъмни
   - Dim
 - - зелен
+  - Color
+- - зелена
+  - Color
+- - зелено
   - Color
 - - изключи
   - 'Off'
@@ -39,9 +51,13 @@ verbs:
   - Lock
 - - лилав
   - Color
+- - лилаво
+  - Color
 - - намали
   - Lower
 - - оранжев
+  - Color
+- - оранжево
   - Color
 - - отвори
   - Open
@@ -57,9 +73,15 @@ verbs:
   - Play
 - - розов
   - Color
+- - розово
+  - Color
 - - светни
   - 'On'
 - - син
+  - Color
+- - синьо
+  - Color
+- - синя
   - Color
 - - сложи
   - Set
@@ -78,6 +100,10 @@ verbs:
 - - топлобяло
   - Color
 - - червен
+  - Color
+- - червена
+  - Color
+- - червено
   - Color
 - - черен
   - Color
@@ -357,6 +383,27 @@ speech:
   calendar_all_day: целия ден
   calendar_at_hour: в {h}:{mm}
   calendar_at_minute: в {h}:{mm}
+  colors:
+  - - warmwhite
+    - топло бял
+  - - purple
+    - лилав
+  - - white
+    - бял
+  - - black
+    - черен
+  - - pink
+    - розов
+  - - orange
+    - оранжев
+  - - yellow
+    - жълт
+  - - green
+    - зелен
+  - - blue
+    - син
+  - - red
+    - червен
 numbers:
 - - нула
   - 0

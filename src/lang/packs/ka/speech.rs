@@ -148,6 +148,18 @@ pub(super) const SPEECH: Speech = Speech {
         ("lightning-rainy", "ჭექა-ქუხილი"),
         ("windy-variant", "ქარიანი"),
     ],
+    colors: &[
+        ("warmwhite", "თბილი თეთრი"),
+        ("purple", "იასამნისფერი"),
+        ("white", "თეთრი"),
+        ("black", "შავი"),
+        ("pink", "ვარდისფერი"),
+        ("orange", "ნარინჯისფერი"),
+        ("yellow", "ყვითელი"),
+        ("green", "მწვანე"),
+        ("blue", "ლურჯი"),
+        ("red", "წითელი"),
+    ],
     room_names: &[("wohnzimmer", "მისაღები"), ("kuche", "სამზარეულო")],
     loc_der_rooms: &["მისაღები", "სამზარეულო"],
     personality: &[

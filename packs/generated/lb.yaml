@@ -13,13 +13,19 @@ verbs:
   - 'On'
 - - black
   - Color
+- - blo
+  - Color
 - - blue
   - Color
 - - dimm
   - Dim
 - - dunkel
   - Dim
+- - giel
+  - Color
 - - green
+  - Color
+- - greng
   - Color
 - - lescht
   - List
@@ -29,6 +35,8 @@ verbs:
   - 'Off'
 - - mettel
   - Dim
+- - mof
+  - Color
 - - next
   - Next
 - - opmaachen
@@ -49,10 +57,16 @@ verbs:
   - Color
 - - red
   - Color
+- - rosa
+  - Color
+- - rout
+  - Color
 - - schalt
   - 'On'
 - - schlass
   - Lock
+- - schwaarz
+  - Color
 - - setz
   - Add
 - - spaer
@@ -73,7 +87,11 @@ verbs:
   - FanNoun
 - - verringer
   - Lower
+- - violett
+  - Color
 - - waarmwaeiss
+  - Color
+- - waeiss
   - Color
 - - wat
   - Query
@@ -361,6 +379,27 @@ speech:
   calendar_all_day: de ganzen Dag
   calendar_at_hour: um {h} Uhr
   calendar_at_minute: um {h}:{mm} Uhr
+  colors:
+  - - warmwhite
+    - waarmwäiss
+  - - purple
+    - mof
+  - - white
+    - wäiss
+  - - black
+    - schwaarz
+  - - pink
+    - rosa
+  - - orange
+    - orange
+  - - yellow
+    - giel
+  - - green
+    - gréng
+  - - blue
+    - blo
+  - - red
+    - rout
 numbers:
 - - 'null'
   - 0

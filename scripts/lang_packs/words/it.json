@@ -1,4 +1,10 @@
 {
+  "color_names": {"red": "rosso", "blue": "blu", "green": "verde", "yellow": "giallo", "orange": "arancione", "pink": "rosa", "black": "nero", "white": "bianco", "purple": "viola", "warmwhite": "bianco caldo"},
+  "color_forms": [
+    ["rossa", "red"],
+    ["gialla", "yellow"],
+    ["bianca", "white"]
+  ],
   "lexicon": {
     "native": "Italiano",
     "variants": ["it", "it-IT"],

@@ -236,6 +236,27 @@ speech:
   calendar_all_day: all day
   calendar_at_hour: at {h12} {ampm}
   calendar_at_minute: at {h12}:{mm} {ampm}
+  colors:
+  - - warmwhite
+    - warm white
+  - - purple
+    - purple
+  - - white
+    - white
+  - - black
+    - black
+  - - pink
+    - pink
+  - - orange
+    - orange
+  - - yellow
+    - yellow
+  - - green
+    - green
+  - - blue
+    - blue
+  - - red
+    - red
 numbers:
 - - twenty and one
   - 21

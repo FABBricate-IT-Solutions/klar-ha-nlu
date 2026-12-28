@@ -1,4 +1,5 @@
 {
+  "color_names": {"warmwhite": "暖白"},
   "lexicon": {
     "native": "繁體中文（香港）",
     "variants": ["zh-HK", "zh-Hant-HK"],
