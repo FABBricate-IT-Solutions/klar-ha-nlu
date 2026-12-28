@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.8...2026.12.9) - 2026-12-28
+
+
+
+### Features
+
+- overhaul Lotse (backend + frontend) and operator UI (#621)([1fda509](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1fda5098c74eb451b8d250e68a2d7728f408f6f1))
+
+
+### Miscellaneous
+
+- promote staging into main([cdc2591](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cdc25912791ce71094902b349a59810f90a0d8c4))
+
 ## [2026.12.8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.7...2026.12.8) - 2026-12-28
 
 
