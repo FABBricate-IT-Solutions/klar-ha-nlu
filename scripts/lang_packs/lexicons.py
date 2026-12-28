@@ -1,16 +1,13 @@
-"""French core plus the assembled Assist lexicon table."""
+"""The Assist lexicon of every generated locale, built from the `lexicon` section of words/."""
 
 from __future__ import annotations
 
-from lang_packs.core import C, nums, w
-from lang_packs.lexicons_north import north
-from lang_packs.lexicons_rest import leftover
-from lang_packs.lexicons_script import script
-from lang_packs.lexicons_slavic import slavic
-from lang_packs.lexicons_west import west
+from typing import Any
+
+from lang_packs.core import C, pack
 from lang_packs.native_apply import apply_native
-from lang_packs.speech_tmpl import chat, speech
-from lang_packs.voices import triples
+from lang_packs.voices import PERSONALITY_KEYS
+from lang_packs.words import table, tuples
 
 BUILTINS = [
     {
@@ -31,206 +28,27 @@ BUILTINS = [
     },
 ]
 
+# Python keywords and builtins among the parameters of pack().
+_TRAILING = frozenset({"open", "set", "list", "and", "or", "all"})
+_PAIRS = frozenset({"rooms", "colors", "numbers", "smoke", "extra_verbs", "strip_pairs", "scene_synonyms"})
 
-FR_ROOMS = [
-    ("salon", "wohnzimmer"),
-    ("salle", "esszimmer"),
-    ("chambre", "schlafzimmer"),
-    ("cuisine", "kuche"),
-    ("salledebain", "badezimmer"),
-    ("bureau", "arbeitszimmer"),
-    ("couloir", "flur"),
-    ("balcon", "balkon"),
-    ("maison", "wohnung"),
-]
 
-ALL_CORES = [
-    C(
-        "fr",
-        "Français",
-        ["fr", "fr-FR"],
-        w(
-            on=["allume", "allumer", "allumes", "active", "activer", "demarre", "demarrer"],
-            off=["eteins", "eteindre", "eteint", "desactive", "desactiver", "ferme", "fermer"],
-            open_=["ouvre", "ouvrir", "monte", "monter"],
-            close=["ferme", "fermer", "baisse", "baisser"],
-            query=["quel", "quelle", "quels", "quoi", "comment", "etat", "status", "montre"],
-            set_=["mets", "mettre", "regle", "regler", "ajuste"],
-            light=["lumiere", "lampe", "eclairage", "luminosite", "lumieres", "lampes"],
-            cover=["store", "stores", "rideau", "rideaux", "volet", "volets"],
-            climate=["chauffage", "temperature", "climatisation", "degres", "clim"],
-            media=["tv", "tele", "musique", "media", "volume"],
-            lock=["serrure", "verrou"],
-            door=["porte"],
-            timer=["minuteur", "minuterie", "timer", "minuteurs"],
-            list_=["liste", "courses"],
-            fan=["ventilateur"],
-            vacuum=["aspirateur"],
-            scene=["scene"],
-            fillers=["le", "la", "les", "un", "une", "de", "du", "des", "dans", "svp", "sil", "te", "plaît", "plait", "moi", "mon", "ma"],
-            and_=["et", "puis"],
-            or_=["ou"],
-            yes=["oui", "ok", "daccord"],
-            all_=["tout", "tous", "toute", "toutes"],
-            unlock=["deverrouille", "deverrouiller"],
-            lock_v=["verrouille", "verrouiller"],
-            add=["ajoute", "ajouter"],
-            done=["fait", "coche"],
-            stop=["stop", "arrete", "arreter"],
-            play=["joue", "lecture"],
-            pause=["pause"],
-            percent=["pourcent", "pourcentage"],
-            kitchen=["cuisine"],
-            switch=["interrupteur", "interrupteurs"],
-            sensor=["capteur", "detecteur"],
-            hours=["heure", "heures"],
-            minutes=["minute", "minutes"],
-            seconds=["seconde", "secondes"],
-            garage=["garage"],
-            laundry=["buanderie"],
-            washer=["lavelinge", "laver"],
-            left=["gauche"],
-            right=["droite"],
-            island=["ilot"],
-            ceiling=["plafond"],
-            one=["un", "une"],
-            wrong=["non", "faux"],
-            status=["etat"],
-            scenes=["film", "cinema"],
-        ),
-        speech(
-            "Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.",
-            "Que dois-je allumer ?",
-            "Que dois-je éteindre ?",
-            "Dis-moi quel appareil tu veux.",
-            "D'accord, j'oublie la dernière phrase.",
-            "Tu veux dire {names} ?",
-            " ou ",
-            " et ",
-            "J'ai allumé {names}.",
-            "J'ai éteint {names}.",
-            "J'ai allumé {target}.",
-            "Je lance {target}.",
-            "J'ai éteint {target}.",
-            "J'ai basculé {target}.",
-            "{target} est à {n} pour cent.",
-            "{target} passe en {color}.",
-            "{noun} {target} à {n} degrés.",
-            "Chauffage",
-            "Climatisation",
-            "La température {loc}.",
-            "Je regarde {target}.",
-            "Lecture en pause.",
-            "Lecture reprise.",
-            "Piste suivante.",
-            "Piste précédente.",
-            "Son coupé.",
-            "Son réactivé.",
-            "Volume réglé.",
-            "Musique lancée.",
-            "Musique déplacée.",
-            "Titre ajouté aux favoris.",
-            "Ventilateur à {n} pour cent.",
-            "{target} aspire.",
-            "{target} rentre à la base.",
-            "L'aspirateur",
-            "Minuteur lancé.",
-            "Minuteur arrêté.",
-            "Minuteur en pause.",
-            "Ajouté à la liste.",
-            "C'est fait : {name}.",
-            " lumière",
-            "la lumière {loc}",
-            "dans le {room}",
-            "dans la {room}",
-            "dans la maison",
-            "l'appareil",
-            "Je dois vraiment le faire ?",
-            cover_open="J'ouvre {target}.",
-            cover_close="Je ferme {target}.",
-            lock="Je verrouille {target}.",
-            unlock="Je déverrouille {target}.",
-        ),
-        chat(
-            ["bonjour", "salut", "coucou", "bonsoir"],
-            ["merci"],
-            ["humeur", "ennui"],
-            ["qui"],
-            ["raconte"],
-            ["histoire", "blague"],
-            ["capitale", "meteo"],
-            ["idee"],
-            ["qui", "pourquoi", "quand", "ou", "comment"],
-            ["actu", "infos"],
-            ["stop", "assez"],
-            "Voici un court résumé des actualités.",
-            "Tu veux en savoir plus ?",
-            "D'accord.",
-        ),
-        FR_ROOMS,
-        [
-            ("rouge", "red"),
-            ("bleu", "blue"),
-            ("vert", "green"),
-            ("jaune", "yellow"),
-            ("orange", "orange"),
-            ("rose", "pink"),
-            ("noir", "black"),
-            ("blanc", "white"),
-            ("violet", "purple"),
-        ],
-        nums(
-            [
-                "zero",
-                "un",
-                "deux",
-                "trois",
-                "quatre",
-                "cinq",
-                "six",
-                "sept",
-                "huit",
-                "neuf",
-                "dix",
-                "onze",
-                "douze",
-                "treize",
-                "quatorze",
-                "quinze",
-                "seize",
-                "dixsept",
-                "dixhuit",
-                "dixneuf",
-                "vingt",
-                "trente",
-                "quarante",
-                "cinquante",
-                "soixante",
-                "soixantedix",
-                "quatrevingts",
-                "quatrevingtDix",
-                "cent",
-            ]
-        ),
-        [("allume la lumière du salon", "HassTurnOn"), ("éteins la lumière de la cuisine", "HassTurnOff")],
-        personality=triples(
-            ("Très bien. ", "Avec plaisir. ", ""),
-            ("C'est bon. ", "Carré. ", ""),
-            ("Je m'en occupe. ", "Tout va bien. ", ""),
-            ("C'est parti. ", "Super. ", ""),
-            ("Bon. ", "S'il le faut. ", ""),
-            ("Évidemment. ", "Quelle surprise. ", ""),
-            ("Aye. ", "Capitaine. ", ""),
-            ("Cool. ", "Tranquille. ", ""),
-            ("Oui. ", "Oui, mon précieux. ", ""),
-        ),
-                # French room genders; the generic default (first two rooms) made "dans la salon".
-        loc_der_rooms=["salle", "chambre", "cuisine", "salledebain", "salledeau", "entree", "buanderie", "cave", "veranda", "terrasse", "mezzanine"],
-        scene_synonyms=[("cinema", "film")],
-        extra_verbs=[("next", "Next"), ("suivant", "Next")],
-    ),
-]
+def _core(code: str, words: dict[str, Any]) -> dict[str, Any]:
+    """`core` spells out every field (French, Dutch); the others leave the replies to pack()."""
+    full = "core" in words
+    row = dict(words["core"] if full else words)
+    if "personality" in row:
+        row["personality"] = [row["personality"].get(key, []) for key in PERSONALITY_KEYS]
+    for key in _PAIRS & row.keys():
+        if key != "numbers" or full:
+            row[key] = tuples(row[key])
+    if "add" in row:
+        row["add"] = {key: tuples(rows) for key, rows in row["add"].items()}
+    if full:
+        return C(code, speech_d=row.pop("speech"), chat_d=row.pop("chat"), **row)
+    return pack(code, **{f"{key}_" if key in _TRAILING else key: value for key, value in row.items()})
 
-ALL_CORES.extend(west() + north() + slavic() + script() + leftover())
-for _core in ALL_CORES:
-    apply_native(_core)
+
+ALL_CORES = [_core(code, words) for code, words in table("lexicon").items()]
+for _item in ALL_CORES:
+    apply_native(_item)

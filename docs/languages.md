@@ -63,6 +63,7 @@ klar lang import-hassil --from pfad/zu/hassil --into /data --language de --dry-r
 - `packs/assist/{code}.yaml` — Phrase-Korrekturen (eine Datei; [fix-phrase](fix-phrase.md); `klar lang new-case`)
 - `src/lang/packs/{code}/` — kompilierte Tabellen (de/en handgeschrieben; andere generiert — nicht von Hand ändern)
 - `src/lang/registry.rs` — kompilierte Ids, `from_code`, `pack()`, `GET /api/v2/languages`
+- `scripts/lang_packs/words/{code}.json` — alle Wörter und Sätze einer generierten Locale in einer Datei. Hier ändern, danach `generate.py` und `cargo fmt --all` ausführen; `notes` sind Hinweise für Menschen
 - `scripts/lang_packs/` — Generator (HassIL-Harvest nur Bootstrap). `generate.py` nicht im Pre-Commit ausführen.
 - `web/src/i18n/{messages,wizard}/{code}.json`, `custom_components/klar_nlu/translations/{code}.json` — Texte der Weboberfläche, des Einrichtungsassistenten und der Integration. Direkt bearbeiten, eine Datei je Sprache; `python3 scripts/ui_texts.py` prüft Schlüssel und Platzhalter, `--fix` ergänzt neue Schlüssel auf Englisch
 
@@ -97,7 +98,7 @@ Eine kurze explizite Liste wie `["de", "en"]` merge't diese Packs weiter für un
 
 `de-AT`, `de-CH`, `en-GB` und `pt-BR` sind regionale Packs. Ihre Registry-Zeile nennt ein `parent` (`de`, `en`, `pt`), und der Catalog bindet das regionale Pack über dieses Elternpack: Erst werden die Wörter des Elternpacks gelesen, das regionale Pack ergänzt eigene und gewinnt bei gleichem Schlüssel. Antworten und Haushaltstexte bleiben regional. `GET /api/v2/languages` nennt das `parent` jeder Locale.
 
-Ein regionales Pack enthält nur, was die Region anders sagt. In `scripts/lang_packs` ist das `like` (ein regionales Wort und das Standardwort, für das es steht: `"aa": "an"`; der Generator schreibt es in jede Liste des Elternpacks, in der das Standardwort steht, mit derselben Verbklasse) und `add` (Wörter ohne einzelnes Standardwort, nach Pack-Pfad). Ein regionales Wort, das das Elternpack schon kennt, lehnt der Generator ab.
+Ein regionales Pack enthält nur, was die Region anders sagt. In `scripts/lang_packs/words/{code}.json` ist das `lexicon.like` (ein regionales Wort und das Standardwort, für das es steht: `"aa": "an"`; der Generator schreibt es in jede Liste des Elternpacks, in der das Standardwort steht, mit derselben Verbklasse) und `add` (Wörter ohne einzelnes Standardwort, nach Pack-Pfad). Ein regionales Wort, das das Elternpack schon kennt, lehnt der Generator ab.
 
 Ein regionales Pack hat keine eigenen Sätze. `tests/regional_overlays.rs`, die Paritätsmatrix und die Full-Home-Stufen fahren die Sätze des Elternpacks unter dem regionalen Code und erwarten dieselben Entscheidungen.
 
@@ -105,7 +106,7 @@ Ein regionales Pack hat keine eigenen Sätze. `tests/regional_overlays.rs`, die 
 
 ## Pack anlegen
 
-1. Kompaktes Lexikon in `scripts/lang_packs/`. Zielsprachige Wörter bevorzugen; `scripts/lang_packs/pack_lint.py` schlägt fehl, wenn Chat/Speech-Felder noch englische Stub-Füller tragen.
+1. Kompaktes Lexikon als `scripts/lang_packs/words/{code}.json`, am besten von einer verwandten Sprache ausgehend. Zielsprachige Wörter bevorzugen; `scripts/lang_packs/pack_lint.py` schlägt fehl, wenn Chat/Speech-Felder noch englische Stub-Füller tragen.
 2. `python3 scripts/lang_packs/generate.py` (schreibt Daten unter `packs/generated/` und kompiliertes Rust).
 3. Generierte Daten-YAML prüfen. Keine `match LangId`-Arme in `src/parse/`.
 4. Bestehende Suiten müssen grün bleiben; derselbe Assist/Parity-Smoke für die neue Locale.
@@ -174,8 +175,7 @@ Das niederländische Paket unterstützt getrennte Partikeln (`doe … uit`,
 `schakel … aan`), zusammengesetzte Verben (`uitdoen`, `aandoen`, `uitschakelen`,
 `inschakelen`), höfliche Modalfragen und die Pluralformen `lampen`/`lichten`.
 Die Regeln gelten für verschiedene Räume und Geräte, ohne einzelne Sätze zu
-speichern. Quelle: `scripts/lang_packs/lexicons_west.py`; bei Änderungen nur das
-niederländische Paket neu erzeugen.
+speichern. Quelle: `scripts/lang_packs/words/nl.json`.
 
 Fensterfragen wie `Welke ramen staan er open?` erzeugen eine reine Leseabfrage
 `HassGetState` mit `domain: binary_sensor`, `device_class: window`, `state: on`

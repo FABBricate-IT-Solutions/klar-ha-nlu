@@ -1,0 +1,88 @@
+{
+  "empty_place": "Keine Geräte.",
+  "frames": {
+    "sentences": {
+      "entity_state": "{target} ist {state}.",
+      "climate_at": "{target} auf {n} {unit}.",
+      "temp_reading": "{target} {n} {unit}.",
+      "light_noun": "Licht",
+      "lights_on": "{n} Lichter an",
+      "lights_off": "{n} Lichter aus",
+      "unit_c": "Grad",
+      "unit_f": "Fahrenheit",
+      "reminder": "Erinnerung: {task}.",
+      "presence_yes": "jemand da",
+      "presence_no": "niemand da",
+      "list_none_found": "Es wurden keine {kind} gefunden.",
+      "list_none_state": "Es sind keine Fenster {state}.",
+      "list_state": "Diese Fenster sind {state}: {names}.",
+      "list_all": "Fenstersensoren: {names}.",
+      "state_open": "offen",
+      "state_closed": "geschlossen",
+      "media_volume_set": "Die Lautstärke von {target} ist auf {n} Prozent.",
+      "media_volume_up": "Die Lautstärke von {target} wurde erhöht.",
+      "media_volume_down": "Die Lautstärke von {target} wurde verringert.",
+      "media_volume_query": "Lautstärke ist {n} Prozent.",
+      "media_playing": "Ich spiele {title}.",
+      "media_playing_by": "Ich spiele {title} von {artist}.",
+      "queue_empty": "Die Warteschlange ist leer."
+    },
+    "states": {
+      "on": "an",
+      "off": "aus",
+      "unavailable": "nicht da",
+      "unknown": "unbekannt",
+      "open": "offen",
+      "closed": "zu",
+      "locked": "zu",
+      "unlocked": "offen",
+      "playing": "spielt",
+      "paused": "pausiert",
+      "idle": "bereit",
+      "heat": "heizt",
+      "cool": "kühlt",
+      "cloudy": "bewölkt",
+      "partlycloudy": "teilweise bewölkt",
+      "rainy": "regnerisch",
+      "sunny": "sonnig",
+      "clear": "klar"
+    },
+    "sensors": ["Fenstersensoren", "Türsensoren", "Bewegungsmelder", "Rauchmelder"]
+  },
+  "calendar": {
+    "nouns": ["kalender", "termin", "termine", "agenda"],
+    "query": ["steht", "anstehend", "kommende", "nächste", "naechste"],
+    "create": ["anlegen", "eintragen", "planen", "setz"],
+    "today": ["heute"],
+    "tomorrow": ["morgen"],
+    "when": ["um", "uhr", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"],
+    "resume": ["weiter", "fortsetzen"],
+    "list_smoke": "was steht im kalender",
+    "create_smoke": "termin zahnarzt morgen um 15 uhr",
+    "speech": {
+      "calendar_list": "{items}",
+      "calendar_empty": "Keine anstehenden Termine.",
+      "calendar_none": "Kein Kalender ist verfügbar.",
+      "calendar_created": "{summary} {when}.",
+      "calendar_need_title": "Wie soll der Termin heißen?",
+      "calendar_need_when": "Wann ist der Termin?",
+      "calendar_readonly": "Dieser Kalender lässt sich nicht ändern.",
+      "no_music_player": "Kein Musikspieler ist verfügbar.",
+      "calendar_deleted": "Termin gelöscht.",
+      "calendar_moved": "{summary} {when}.",
+      "calendar_which": "Welcher Termin?",
+      "calendar_no_uid": "Dieser Termin hat keine Kennung."
+    },
+    "delete": ["loesch", "lösch", "streich"],
+    "move": ["verschieb", "verleg"],
+    "delete_smoke": "loesch zahnarzt kalender",
+    "move_smoke": "verschieb zahnarzt morgen um 16 kalender"
+  },
+  "news_follow": {
+    "say": [
+      "Was gibt es heute für Nachrichten?", "Erzähl mir mehr über die Schulen", "Was ist an den Schulen passiert?",
+      "Gib mir dazu alle aktuellen Nachrichten", "Sportnachrichten", "Nachrichten über Tesla"
+    ],
+    "want": ["sport", "tesla"]
+  }
+}
