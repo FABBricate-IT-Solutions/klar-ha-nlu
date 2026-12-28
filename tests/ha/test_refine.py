@@ -295,6 +295,17 @@ class RefineTests(unittest.TestCase):
         self.assertIn('"llm"', calendar)
         self.assertNotIn("async_add_assistant_content_without_tools", spoken)
 
+    def test_carry_personality_prefix_keeps_journal_and_tts_in_sync(self) -> None:
+        import speech as speech_mod
+
+        journal = "Natürlich, Sir. Wohnzimmer Licht auf 100 Prozent."
+        post_exec = "Wohnzimmer Licht auf 100 Prozent."
+        carried = speech_mod.carry_personality_prefix(journal, post_exec, "jarvis", "de")
+        self.assertEqual(carried, journal)
+        # style() must never re-roll or double-prefix an already-prefixed Jarvis reply
+        for _ in range(10):
+            self.assertEqual(speech_mod.style(carried, "jarvis", "de"), journal)
+
 
 if __name__ == "__main__":
     unittest.main()
