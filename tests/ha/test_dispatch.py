@@ -71,9 +71,7 @@ def _load_dispatch() -> types.ModuleType:
     }
     with patch.dict(sys.modules, modules):
         _load(f"{PACKAGE}.clock_speech", "clock_speech.py")
-        _load(f"{PACKAGE}.speech_place", "speech_place.py")
         _load("clock_speech", "clock_speech.py")
-        _load("speech_place", "speech_place.py")
         _load(f"{PACKAGE}.speech", "speech.py")
         _load(f"{PACKAGE}.speech_locale", "speech_locale.py")
         _load(f"{PACKAGE}.calendar_session", "calendar_session.py")
@@ -87,8 +85,6 @@ def _load_dispatch() -> types.ModuleType:
         _load(f"{PACKAGE}.const", "const.py")
         _load(f"{PACKAGE}.lang_select", "lang_select.py")
         _load(f"{PACKAGE}.intents", "intents.py")
-        _load(f"{PACKAGE}.speech_status_device", "speech_status_device.py")
-        _load(f"{PACKAGE}.speech_status", "speech_status.py")
         _load(f"{PACKAGE}.floor_query", "floor_query.py")
         _load(f"{PACKAGE}.dispatch_result", "dispatch_result.py")
         _load(f"{PACKAGE}.dispatch_table", "dispatch_table.py")

@@ -169,6 +169,11 @@ class _Hass:
         self.data = {"calendar": SimpleNamespace(get_entity=lambda entity_id: self.cal if entity_id == "calendar.home" else None)}
 
 
+def _when(say: types.ModuleType, event: dict, hass: object) -> str:
+    start = say._as_start(event)
+    return say.when_label(start, say.is_all_day(event, start), "en", hass)
+
+
 class CalendarDispatchTests(unittest.TestCase):
     def test_list_speech_is_natural_german(self) -> None:
         start = datetime(2026, 8, 27, 0, 0, tzinfo=timezone.utc)
@@ -405,11 +410,9 @@ class CalendarDispatchTests(unittest.TestCase):
         say = calendar_ha.calendar_say
         languages = _load("languages", "languages.py")
         self.assertEqual(set(say.SAY), set(languages.SUPPORTED_LANGUAGES))
-        self.assertEqual(set(say.LLM), set(languages.SUPPORTED_LANGUAGES))
         hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        event = {"summary": "test", "start": date.today()}
         for pack in say.SAY:
-            line = say.event_line(event, pack, hass)
+            line = say.when_label(date.today(), True, pack, hass)
             empty = say.fill(pack, "calendar_empty")
             self.assertTrue(line, pack)
             self.assertNotIn("00:00", line, pack)
@@ -447,7 +450,7 @@ class CalendarDispatchTests(unittest.TestCase):
         event = {"summary": "standup", "start": start}
         self.assertFalse(say.is_all_day(event, start))
         hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        line = say.event_line(event, "en", hass)
+        line = _when(say, event, hass)
         self.assertIn("10", line)
         self.assertNotIn("all day", line.lower())
 
@@ -461,7 +464,7 @@ class CalendarDispatchTests(unittest.TestCase):
             parsed = say._as_start(event)
             self.assertIsInstance(parsed, date, start)
             self.assertTrue(say.is_all_day(event, parsed), start)
-            line = say.event_line(event, "en", hass)
+            line = _when(say, event, hass)
             self.assertIn("all day", line.lower(), line)
             self.assertNotIn("12 AM", line, line)
 
@@ -469,7 +472,7 @@ class CalendarDispatchTests(unittest.TestCase):
         say = calendar_ha.calendar_say
         hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
         event = {"summary": "Spurs @ Celtics", "start": "2026-12-27T20:00:00+00:00"}
-        line = say.event_line(event, "en", hass)
+        line = _when(say, event, hass)
         self.assertIn("8 PM", line)
         self.assertNotIn("all day", line.lower())
 
@@ -485,14 +488,6 @@ class CalendarDispatchTests(unittest.TestCase):
         self.assertIn("1", label)
         self.assertNotIn("2026-09-06", label)
         self.assertNotIn("2026-09-07", label)
-
-    def test_list_speech_sorts_by_start(self) -> None:
-        say = calendar_ha.calendar_say
-        hass = SimpleNamespace(config=SimpleNamespace(time_zone="UTC"))
-        later = {"summary": "later", "start": datetime(2026, 9, 8, 15, 0, tzinfo=timezone.utc)}
-        earlier = {"summary": "earlier", "start": datetime(2026, 9, 7, 10, 0, tzinfo=timezone.utc)}
-        speech = say.list_speech([later, earlier], "en", hass)
-        self.assertLess(speech.index("earlier"), speech.index("later"))
 
     def test_unreadable_day_asks_while_engine_weekday_is_kept(self) -> None:
         """Full weekday names stay unclear; engine keys like fri resolve to a bound."""

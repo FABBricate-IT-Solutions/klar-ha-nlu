@@ -79,7 +79,6 @@ module = [
     "custom_components.klar_nlu.refine",
     "custom_components.klar_nlu.speech",
     "custom_components.klar_nlu.speech_snapshot",
-    "custom_components.klar_nlu.speech_status",
     "custom_components.klar_nlu.stream",
     "custom_components.klar_nlu.sync",
 ]

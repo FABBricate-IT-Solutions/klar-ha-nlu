@@ -62,12 +62,9 @@ def _load_floor_query() -> types.ModuleType:
             PACKAGE: package,
         }
     )
-    _load(f"{PACKAGE}.speech_place", "speech_place.py")
     _load(f"{PACKAGE}.clock_speech", "clock_speech.py")
     _load(f"{PACKAGE}.speech_locale", "speech_locale.py")
     _load(f"{PACKAGE}.speech", "speech.py")
-    _load(f"{PACKAGE}.speech_status_device", "speech_status_device.py")
-    _load(f"{PACKAGE}.speech_status", "speech_status.py")
     _load(f"{PACKAGE}.intents", "intents.py")
     return _load(f"{PACKAGE}.floor_query", "floor_query.py")
 
@@ -93,6 +90,10 @@ class _States:
         return [state for state in self._states if state.entity_id.startswith(f"{domain}.")]
 
 
+def _ids(rooms: list) -> list[list[str]]:
+    return [[state.entity_id for state in states] for _name, states in rooms]
+
+
 class FloorQueryTests(unittest.TestCase):
     def test_filtered_window_query_uses_ha_state_matcher(self) -> None:
         for filters in ({"device_class": {"value": "window"}}, {"state": {"value": "on"}}, {"response": {"value": "list"}}):
@@ -100,31 +101,6 @@ class FloorQueryTests(unittest.TestCase):
             with patch.object(floor_query, "area_status_rooms") as rooms:
                 self.assertIsNone(floor_query.place_status_rooms(object(), slots, lambda _: True))
                 rooms.assert_not_called()
-
-    def test_rooms_status_names_each_area(self) -> None:
-        spoken = floor_query.rooms_status_speech(
-            [
-                ("Wohnzimmer", [_State("light.wohnzimmer", "on", "Wohnzimmer")]),
-                ("Küche", [_State("light.kuche", "off", "Küche")]),
-            ],
-            "de",
-        )
-        self.assertIn("Wohnzimmer", spoken)
-        self.assertIn("Küche", spoken)
-        self.assertIn("an", spoken)
-        self.assertIn("aus", spoken)
-
-    def test_rooms_status_skips_infra_only_rooms(self) -> None:
-        spoken = floor_query.rooms_status_speech(
-            [
-                ("Flur", [_State("sensor.satellite1_temperature", "40", "Satellite1 Temperature")]),
-                ("Wohnzimmer", [_State("light.wohnzimmer", "on", "Wohnzimmer")]),
-            ],
-            "de",
-        )
-        self.assertIn("Wohnzimmer", spoken)
-        self.assertNotIn("Satellite", spoken)
-        self.assertNotIn("Flur", spoken)
 
     def test_floor_status_collects_areas_on_floor(self) -> None:
         living = _State("light.wohnzimmer", "on", "Wohnzimmer")
@@ -148,11 +124,7 @@ class FloorQueryTests(unittest.TestCase):
             rooms = floor_query.floor_status_rooms(hass, "wohnung", "", lambda _id: True)
         names = [name for name, _states in rooms]
         self.assertEqual(names, ["Küche", "Wohnzimmer"])
-        spoken = floor_query.rooms_status_speech(rooms, "de")
-        self.assertIn("Küche", spoken)
-        self.assertIn("Wohnzimmer", spoken)
-        self.assertNotIn("OpenWeather", spoken)
-        self.assertNotIn("Technik", spoken)
+        self.assertEqual(_ids(rooms), [["light.kuche"], ["light.wohnzimmer"]])
 
     def test_floor_status_collects_sockets_and_presence(self) -> None:
         plug = _State("switch.wz_plug", "on", "Stecker")
@@ -170,84 +142,9 @@ class FloorQueryTests(unittest.TestCase):
             patch("homeassistant.helpers.entity_registry.async_get", return_value=SimpleNamespace(async_get=entries.get)),
         ):
             rooms = floor_query.floor_status_rooms(hass, "wohnung", "", lambda _id: True)
-        spoken = floor_query.rooms_status_speech(rooms, "de")
-        self.assertIn("Stecker an", spoken)
-        self.assertNotIn("Steckdose", spoken)
-        self.assertIn("niemand da", spoken)
+        self.assertEqual(_ids(rooms), [["switch.wz_plug", "binary_sensor.wz_occ"]])
 
-    def test_area_facts_follow_fixed_order(self) -> None:
-        spoken = floor_query.rooms_status_speech(
-            [
-                (
-                    "Wohnzimmer",
-                    [
-                        _State("vacuum.r2d2", "paused", "R2D2"),
-                        _State("sensor.wz_lux", "40", "Helligkeit", device_class="illuminance"),
-                        _State("climate.wz", "heat", "Heizung", current_temperature=22.8),
-                        _State("binary_sensor.wz_occ", "on", "Präsenz", device_class="occupancy"),
-                        _State("switch.wz_plug", "off", "Stecker", device_class="outlet"),
-                        _State("light.wohnzimmer", "on", "Wohnzimmer Licht"),
-                    ],
-                )
-            ],
-            "de",
-        )
-        self.assertTrue(spoken.startswith("Im Wohnzimmer"))
-        self.assertLess(spoken.index("Licht an"), spoken.index("Stecker aus"))
-        self.assertLess(spoken.index("Stecker aus"), spoken.index("jemand da"))
-        self.assertLess(spoken.index("jemand da"), spoken.index("22,8 Grad"))
-        self.assertLess(spoken.index("22,8 Grad"), spoken.index("40 Lux"))
-        imperial = floor_query.rooms_status_speech(
-            [
-                (
-                    "Wohnzimmer",
-                    [_State("climate.wz", "heat", "Heizung", current_temperature=21.0, temperature_unit="°C")],
-                )
-            ],
-            "de",
-            "imperial",
-        )
-        self.assertIn("70 Fahrenheit", imperial)
-        self.assertLess(spoken.index("40 Lux"), spoken.index("R2D2"))
-        self.assertLess(spoken.index("R2D2"), spoken.index("Heizung heizt"))
-
-    def test_every_speech_pack_has_status_words(self) -> None:
-        locale = sys.modules[f"{PACKAGE}.speech_locale"]
-        states = [_State("light.room", "on", "Room")]
-        for pack in locale.SPEECH_PACKS:
-            spoken = floor_query.rooms_status_speech([("Room", states)], pack)
-            self.assertIn("Room", spoken, msg=pack)
-            self.assertTrue("." in spoken or "。" in spoken, msg=pack)
-
-    def test_status_uses_local_words(self) -> None:
-        states = [_State("light.salon", "on", "Salon"), _State("switch.prise", "off", "Prise")]
-        french = floor_query.rooms_status_speech([("Salon", states)], "fr")
-        english = floor_query.rooms_status_speech([("Living room", states)], "en")
-        self.assertIn("allumée", french)
-        self.assertIn("Prise éteinte", french)
-        self.assertNotIn("light on", french)
-        self.assertIn("In the Living room", english)
-        self.assertIn("Salon on", english)
-        self.assertIn("Prise off", english)
-
-    def test_kannada_and_malayalam_use_native_script(self) -> None:
-        states = [_State("light.room", "on", "Room")]
-        kannada = floor_query.rooms_status_speech([("Room", states)], "kn")
-        malayalam = floor_query.rooms_status_speech([("Room", states)], "ml")
-        self.assertIn("ಆನ್", kannada)
-        self.assertNotIn("belaku", kannada)
-        self.assertIn("ഓൺ", malayalam)
-        self.assertNotIn("vilakku", malayalam)
-
-    def test_device_states_follow_speech_pack(self) -> None:
-        rooms = [("Wohnzimmer", [_State("vacuum.r2d2", "paused", "R2D2")])]
-        self.assertIn("pausiert", floor_query.rooms_status_speech(rooms, "de"))
-        self.assertIn("paused", floor_query.rooms_status_speech(rooms, "en"))
-        french = floor_query.rooms_status_speech(rooms, "fr")
-        self.assertIn("en pause", french)
-        self.assertNotIn("paused", french)
-
-    def test_area_status_matches_floor_clause(self) -> None:
+    def test_area_status_collects_the_area(self) -> None:
         living = _State("light.wohnzimmer", "on", "Wohnzimmer")
         plug = _State("switch.wz_plug", "off", "Stecker")
         hass = SimpleNamespace(states=_States(living, plug))
@@ -261,13 +158,10 @@ class FloorQueryTests(unittest.TestCase):
             patch("homeassistant.helpers.entity_registry.async_get", return_value=SimpleNamespace(async_get=entries.get)),
         ):
             rooms = floor_query.area_status_rooms(hass, "wohnzimmer", "", lambda _id: True)
-        spoken = floor_query.rooms_status_speech(rooms, "de")
-        self.assertEqual(spoken, "Im Wohnzimmer Licht an, Stecker aus.")
-        french = floor_query.rooms_status_speech(rooms, "fr")
-        self.assertIn("allumée", french)
-        self.assertIn("Stecker éteinte", french)
+        self.assertEqual([name for name, _states in rooms], ["Wohnzimmer"])
+        self.assertEqual(_ids(rooms), [["light.wohnzimmer", "switch.wz_plug"]])
 
-    def test_place_get_state_uses_area_not_ha_fallback(self) -> None:
+    def test_place_status_uses_area_not_ha_fallback(self) -> None:
         living = _State("light.wohnzimmer", "on", "Wohnzimmer")
         hass = SimpleNamespace(states=_States(living))
         area = SimpleNamespace(id="wohnzimmer", name="Wohnzimmer", floor_id="wohnung")
@@ -276,22 +170,10 @@ class FloorQueryTests(unittest.TestCase):
             patch.object(floor_query, "resolve_area", return_value=area),
             patch("homeassistant.helpers.entity_registry.async_get", return_value=SimpleNamespace(async_get=entries.get)),
         ):
-            spoken = floor_query.place_get_state(
-                hass,
-                {"area": {"value": "wohnzimmer"}},
-                "de",
-                lambda _id: True,
-            )
-        self.assertEqual(spoken, "Im Wohnzimmer Licht an.")
-        skipped = floor_query.place_get_state(
-            hass,
-            {"area": {"value": "wohnzimmer"}, "device_class": {"value": "temperature"}},
-            "de",
-            lambda _id: True,
-        )
-        self.assertEqual(skipped, "")
+            rooms = floor_query.place_status_rooms(hass, {"area": {"value": "wohnzimmer"}}, lambda _id: True)
+        self.assertEqual(_ids(rooms), [["light.wohnzimmer"]])
 
-    def test_empty_floor_speaks_no_devices(self) -> None:
+    def test_empty_floor_is_still_a_place_query(self) -> None:
         hass = SimpleNamespace(states=_States())
         floor = SimpleNamespace(floor_id="wohnung", name="Wohnung", aliases=[])
         with (
@@ -320,131 +202,10 @@ class FloorQueryTests(unittest.TestCase):
             patch.object(floor_query, "areas_on_floor", return_value=[area]),
             patch("homeassistant.helpers.entity_registry.async_get", return_value=SimpleNamespace(async_get=entries.get)),
         ):
-            spoken = floor_query.place_get_state(
-                hass,
-                {"floor": {"value": "wohnung"}, "domain": {"value": "light"}},
-                "de",
-                lambda _id: True,
+            rooms = floor_query.place_status_rooms(
+                hass, {"floor": {"value": "wohnung"}, "domain": {"value": "light"}}, lambda _id: True
             )
-        self.assertEqual(spoken, "Im Wohnzimmer Licht an.")
-        self.assertNotIn("Stecker", spoken)
-        self.assertNotIn("Rollo", spoken)
-
-    def test_wohnungsstatus_names_each_room(self) -> None:
-        living = _State("light.wohnzimmer", "on", "Wohnzimmer")
-        kitchen = _State("light.kuche", "off", "Küche")
-        vacuum = _State("vacuum.r2d2", "error", "R2D2")
-        cover = _State("cover.wz_rollo", "opening", "Rollo")
-        extra = _State("fan.wz", "fan_only", "Lüfter")
-        climate = _State("climate.wz", "auto", "Heizung")
-        hass = SimpleNamespace(states=_States(living, kitchen, vacuum, cover, extra, climate))
-        living_area = SimpleNamespace(id="wohnzimmer", name="Wohnzimmer", floor_id="wohnung")
-        kitchen_area = SimpleNamespace(id="kuche", name="Küche", floor_id="wohnung")
-        floor = SimpleNamespace(floor_id="wohnung", name="Wohnung", aliases=["zuhause"])
-        entries = {
-            living.entity_id: SimpleNamespace(area_id="wohnzimmer", device_id=None),
-            kitchen.entity_id: SimpleNamespace(area_id="kuche", device_id=None),
-            vacuum.entity_id: SimpleNamespace(area_id="wohnzimmer", device_id=None),
-            cover.entity_id: SimpleNamespace(area_id="wohnzimmer", device_id=None),
-            extra.entity_id: SimpleNamespace(area_id="wohnzimmer", device_id=None),
-            climate.entity_id: SimpleNamespace(area_id="wohnzimmer", device_id=None),
-        }
-        with (
-            patch.object(floor_query, "resolve_floor", return_value=floor),
-            patch.object(floor_query, "areas_on_floor", return_value=[kitchen_area, living_area]),
-            patch("homeassistant.helpers.entity_registry.async_get", return_value=SimpleNamespace(async_get=entries.get)),
-        ):
-            spoken = floor_query.place_get_state(
-                hass, {"floor": {"value": "Wohnung"}}, "de", lambda _id: True
-            )
-        self.assertTrue(spoken.startswith("In der Küche"))
-        self.assertIn("In der Küche Licht aus.", spoken)
-        self.assertIn("Im Wohnzimmer Licht an", spoken)
-        self.assertIn("R2D2 Fehler", spoken)
-        self.assertIn("Rollo öffnet", spoken)
-        self.assertIn("Lüfter nur Lüfter", spoken)
-        self.assertIn("Heizung automatisch", spoken)
-
-    def test_named_devices_are_not_swallowed(self) -> None:
-        spoken = floor_query.rooms_status_speech(
-            [
-                (
-                    "Schlafzimmer",
-                    [
-                        _State("light.kugel", "on", "Kugel"),
-                        _State("light.decke", "on", "Schlafzimmer Licht"),
-                        _State("switch.tv", "on", "Schlafzimmer TV"),
-                        _State("climate.ac", "off", "Schlafzimmer Klima", current_temperature=25.5),
-                        _State("sensor.temp", "23.6", "Heizung Temperatur", device_class="temperature"),
-                    ],
-                )
-            ],
-            "de",
-        )
-        self.assertIn("Kugel an", spoken)
-        self.assertIn("Licht an", spoken)
-        self.assertIn("TV an", spoken)
-        self.assertIn("23,6 Grad", spoken)
-        self.assertNotIn("Klima aus", spoken)
-        self.assertNotIn("2 Lichter", spoken)
-        self.assertNotIn("Steckdose", spoken)
-        self.assertNotIn("Heizung Temperatur", spoken)
-
-    def test_floor_status_speaks_natural_clauses(self) -> None:
-        spoken = floor_query.rooms_status_speech(
-            [
-                (
-                    "Arbeitszimmer",
-                    [
-                        _State("binary_sensor.az_occ", "off", "Presence Arbeitszimmer Room Belegung"),
-                        _State("light.az", "off", "Arbeitszimmer Licht"),
-                        _State("fan.az", "off", "Lüfter"),
-                    ],
-                ),
-                (
-                    "Badezimmer",
-                    [
-                        _State("sensor.bad_temp", "22.5", "Heizung Badezimmer Temperatur"),
-                        _State("climate.bad", "off", "Heizung Badezimmer", current_temperature=22.5),
-                    ],
-                ),
-                (
-                    "Kitchen",
-                    [_State("light.kitchen", "on", "Kitchen")],
-                ),
-            ],
-            "de",
-        )
-        self.assertIn("Im Arbeitszimmer", spoken)
-        self.assertIn("niemand da", spoken)
-        self.assertIn("Licht aus", spoken)
-        self.assertNotIn("Presence", spoken)
-        self.assertNotIn("Belegung", spoken)
-        self.assertIn("Im Badezimmer", spoken)
-        self.assertIn("22,5 Grad", spoken)
-        self.assertNotIn("Heizung Badezimmer Temperatur", spoken)
-        self.assertNotIn("Heizung Badezimmer aus", spoken)
-        english = floor_query.rooms_status_speech(
-            [("Kitchen", [_State("light.k", "on", "Kitchen")])],
-            "en",
-        )
-        self.assertIn("In the Kitchen", english)
-        self.assertIn("light on", english)
-        french = floor_query.rooms_status_speech(
-            [("Salon", [_State("light.salon", "off", "Salon")])],
-            "fr",
-        )
-        self.assertIn("Dans Salon", french)
-        self.assertIn("éteinte", french)
-
-    def test_all_other_devices_are_spoken(self) -> None:
-        states = [
-            _State(f"vacuum.bot{index}", "docked", f"Bot{index}")
-            for index in range(6)
-        ]
-        spoken = floor_query.rooms_status_speech([("Wohnzimmer", states)], "de")
-        for index in range(6):
-            self.assertIn(f"Bot{index} an der Station", spoken)
+        self.assertEqual(_ids(rooms), [["light.wohnzimmer"]])
 
     def test_floor_temperature_prefers_sensor_per_area(self) -> None:
         living_sensor = _State(
