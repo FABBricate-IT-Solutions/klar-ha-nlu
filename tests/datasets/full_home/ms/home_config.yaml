@@ -301,13 +301,12 @@ devices:
   - pendingin
 - id: climate.master_ac
   area_id: master_bedroom
-  name: pendingin bilikmaster
+  name: ac bilikmaster
   aliases:
-  - pendingin bilikmaster
-  - pendingin
+  - ac bilikmaster
   - ac
   tags:
-  - pendingin
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: ruankeluarga kipas

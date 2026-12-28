@@ -301,13 +301,12 @@ devices:
   - joto
 - id: climate.master_ac
   area_id: master_bedroom
-  name: joto chumbakulalamaster
+  name: ac chumbakulalamaster
   aliases:
-  - joto chumbakulalamaster
-  - joto
+  - ac chumbakulalamaster
   - ac
   tags:
-  - joto
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: sefula feni

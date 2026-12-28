@@ -301,13 +301,12 @@ devices:
   - teas
 - id: climate.master_ac
   area_id: master_bedroom
-  name: teas seomraleongmaster
+  name: ac seomraleongmaster
   aliases:
-  - teas seomraleongmaster
-  - teas
+  - ac seomraleongmaster
   - ac
   tags:
-  - teas
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: seomrateaghlaigh fean

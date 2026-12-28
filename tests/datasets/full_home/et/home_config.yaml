@@ -301,13 +301,12 @@ devices:
   - kyte
 - id: climate.master_ac
   area_id: master_bedroom
-  name: kyte magamistubamaster
+  name: ac magamistubamaster
   aliases:
-  - kyte magamistubamaster
-  - kyte
+  - ac magamistubamaster
   - ac
   tags:
-  - kyte
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: peredetuba ventilaator
