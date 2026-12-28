@@ -13,6 +13,10 @@ pub fn strip_fillers_for_areas(tokens: &[String], areas: &[AreaRec]) -> Vec<Stri
 }
 
 fn collapse_area_names(tokens: &[String], areas: &[AreaRec]) -> Vec<String> {
+    // Only names of two words and more are collapsed.
+    if tokens.len() < 2 {
+        return tokens.to_vec();
+    }
     let cat = &catalog();
     let mut names: Vec<(Vec<String>, String)> = areas
         .iter()
@@ -77,6 +81,9 @@ pub fn join_tokens(tokens: &[String]) -> String {
 pub fn compact(s: &str) -> String {
     use crate::parse::normalize::fold::fold_latin;
     use crate::parse::normalize::token::is_word_char;
+    if s.is_ascii() {
+        return s.bytes().filter(u8::is_ascii_alphanumeric).map(|byte| char::from(byte.to_ascii_lowercase())).collect();
+    }
     fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect()
 }
 
