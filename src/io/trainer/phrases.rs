@@ -1,9 +1,9 @@
 //! Lotse custom-sentence writes. House-global; no language field.
 
+use super::args::string_list;
+use super::reads::with_view;
 use crate::io::lang_api::persist_custom;
 use crate::io::state::AppState;
-use crate::io::trainer_args::string_list;
-use crate::io::trainer_reads::with_view;
 use crate::lang::validate_custom;
 use crate::types::CustomSentence;
 use serde_json::{json, Value};

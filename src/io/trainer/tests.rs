@@ -1,6 +1,7 @@
 use super::*;
 use crate::home::default_home;
 use crate::lang::{LanguageOverlay, SetDelta};
+use crate::types::{PolicyEffect, SpeechBank};
 use std::collections::HashMap;
 
 fn settings() -> Settings {
@@ -117,10 +118,45 @@ fn context_stub_is_compact() {
         overlays: OverlaysOut { policies: Vec::new(), match_controls: Vec::new(), language: LanguageOverlay::default() },
         schema: schema_out(),
     };
-    let stub = context_stub(&ctx, &["de".into(), "en".into()]);
+    let stub = context_stub(&ctx, &["de".into(), "en".into()], None);
     assert!(stub.contains("\"gap_count\":2"));
     assert!(stub.contains("\"languages\":[\"de\",\"en\"]"));
     assert!(stub.contains("\"reply_language\":\"de\""));
     assert!(!stub.contains("light.a"));
     assert!(!stub.contains("graph"));
+    assert!(!stub.contains("current_view"));
+
+    let with_page = context_stub(
+        &ctx,
+        &["de".into()],
+        Some(&TrainerPageContext {
+            tab: Some("house".into()),
+            subview: Some("entities".into()),
+            entity_id: Some("light.schlafzimmer".into()),
+        }),
+    );
+    assert!(with_page.contains("\"current_view\""));
+    assert!(with_page.contains("\"entity_id\":\"light.schlafzimmer\""));
+}
+
+#[tokio::test]
+async fn get_health_tool_reports_live_summary_and_gaps_filter() {
+    let (_scratch, state) = test_state("health-and-filter");
+    let health = reads::get_health(&state).await.unwrap();
+    assert_eq!(health["view"], "health");
+    assert_eq!(health["ok"], true);
+    assert!(health["entities"].as_u64().unwrap() > 0);
+
+    state.apply_areas(&[("light.wohnzimmer".into(), String::new())]).await;
+    let only_lights = entity::list_gaps(&state, &serde_json::json!({"reason": "missing_area", "domain": "light"})).await.unwrap();
+    assert!(only_lights["gaps"].as_array().unwrap().iter().all(|row| row["reason"] == "missing_area" && row["domain"] == "light"));
+    assert!(only_lights["missing_area_count"].as_u64().unwrap() >= 1);
+}
+
+#[test]
+fn write_summary_describes_concrete_changes() {
+    let area = apply::write_summary("apply_area", &serde_json::json!({"entity_id": "light.kugel", "area": "schlafzimmer"}));
+    assert_eq!(area, "light.kugel → schlafzimmer");
+    let alias = apply::write_summary("apply_aliases", &serde_json::json!({"entity_id": "light.kugel", "aliases": ["decke", "lampe"]}));
+    assert_eq!(alias, "light.kugel +[decke, lampe]");
 }

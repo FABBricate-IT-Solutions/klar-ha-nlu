@@ -57,14 +57,29 @@ pub fn choices_line(rows: &[String]) -> String {
     format!("\n{MARK} {}", serde_json::to_string(rows).unwrap_or_else(|_| "[]".into()))
 }
 
+pub async fn resolve_reply_choices(endpoint: &LlmEndpoint, prose: &str, reply_language: &str) -> Vec<String> {
+    let existing = parse_lotse_choices(prose);
+    if !existing.is_empty() {
+        return existing;
+    }
+    if !asks_operator(prose) {
+        return Vec::new();
+    }
+    match generate(endpoint, prose, reply_language).await {
+        Ok(rows) if !rows.is_empty() => rows,
+        _ => fallback_choices(prose, reply_language),
+    }
+}
+
 pub async fn ensure_reply_choices(endpoint: &LlmEndpoint, prose: &str, reply_language: &str) -> String {
     if !parse_lotse_choices(prose).is_empty() || !asks_operator(prose) {
         return String::new();
     }
-    match generate(endpoint, prose, reply_language).await {
-        Ok(rows) if !rows.is_empty() => choices_line(&rows),
-        _ => choices_line(&fallback_choices(prose, reply_language)),
-    }
+    choices_line(&resolve_reply_choices(endpoint, prose, reply_language).await)
+}
+
+pub fn strip_lotse_marks(text: &str) -> String {
+    strip_marks(text).trim().to_string()
 }
 
 fn fallback_choices(prose: &str, reply_language: &str) -> Vec<String> {

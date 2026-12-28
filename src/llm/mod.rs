@@ -40,7 +40,7 @@ pub use refine::{refine, refine_on, RefineOutcome, RefineRequest};
 pub use refine_accept::{accept_refined, streams_refine_prefix, weather_claim};
 pub use refine_prompt::{personality_preview, personality_preview_for, refine_prompt, refine_prompt_for, usable_extra, PersonalityPreview};
 pub use trainer::{history_messages, system_prompt, TrainerTurn};
-pub use trainer_choices::{asks_operator, ensure_reply_choices, parse_lotse_choices};
+pub use trainer_choices::{asks_operator, ensure_reply_choices, parse_lotse_choices, resolve_reply_choices, strip_lotse_marks};
 pub use trainer_tools::{is_write_tool, openai_tools, openai_tools_for, parse_text_tools, tool_allowed_for_layer, WRITE_TOOLS};
 pub use types::{ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmError, TokenUsage, ToolCall, MAX_MESSAGE_CHARS};
 

@@ -224,7 +224,7 @@ async fn set_settings(
     let current = state.settings.lock().await.clone();
     let mut body = crate::lang::check_settings(body, &current).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     // D-10: refuse a nonsense timezone instead of silently falling back to UTC.
-    body.time_zone = crate::io::trainer_settings::checked_time_zone(&body.time_zone).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
+    body.time_zone = crate::io::trainer::checked_time_zone(&body.time_zone).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     if body.extra_prompt.chars().count() > 2000
         || body.system_prompt.chars().count() > crate::llm::MAX_SYSTEM_PROMPT_CHARS
         || body.default_language.chars().count() > 32
@@ -244,7 +244,7 @@ async fn patch_settings(
 ) -> Result<Json<Settings>, StatusCode> {
     gate(peer, &headers, &state.token)?;
     let current = state.settings.lock().await.clone();
-    let body = crate::io::trainer_settings::patch_settings_http(&current, &patch).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
+    let body = crate::io::trainer::patch_settings_http(&current, &patch).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;
     *state.settings.lock().await = body.clone();
     Ok(Json(body))

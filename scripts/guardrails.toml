@@ -44,6 +44,12 @@ review_lines = 500
 ceiling_lines = 1000
 
 [[responsibility.module]]
+path = "src/llm/types.rs"
+owner = "engine"
+kind = "logic"
+job = "OpenAI-compatible LLM request, response and streaming chat event types."
+
+[[responsibility.module]]
 path = "src/llm/assist.rs"
 owner = "engine"
 kind = "logic"

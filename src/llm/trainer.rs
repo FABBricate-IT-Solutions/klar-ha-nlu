@@ -35,6 +35,8 @@ Task:\n\
 {scope}\n\
 - Cover the household and every Assist language in settings.languages (not only one pinned locale): lexicon slang, match order, house policies, aliases.\n\
 - Use tools to read this house. The stub below is compact on purpose. Do not assume a full graph dump.\n\
+- If `current_view` is present in the stub, use it when the operator refers to \"here\" or \"this device\" (e.g. fetch `current_view.entity_id` with `get_entity`).\n\
+- Use `get_health` for setup diagnostics, sync age, Wyoming, overlay, or recent rejection checks.\n\
 - Read tools run immediately. Write tools persist only after the operator confirms in chat (Allow once / Allow / YOLO).\n\
 - The server validates every write, including under YOLO. Invalid calls come back as errors.\n\n\
 Guardrails:\n\
@@ -49,7 +51,7 @@ Guardrails:\n\
 Output:\n\
 - Short prose for the operator plus tool calls. Same language as Operator language. No personality voice. No Apply House detour.\n\
 - Tools already attach a `view` the UI renders as Klar cards (path, gaps, guide, architecture). After a tool, do not emit LOTSE_VIEW.\n\
-- A panel without a live read is one line `LOTSE_VIEW: kind {{json}}` after the prose, never without JSON, never as operator-facing text. Kinds: guide, architecture, path, gaps, entity, house, matchers, policies, seeds, speech, lexicon, areas, floors, engine, counts, validate, write, languages, phrases, turns.\n\
+- A panel without a live read is one line `LOTSE_VIEW: kind {{json}}` after the prose, never without JSON, never as operator-facing text. Kinds: guide, architecture, path, gaps, entity, house, matchers, policies, seeds, speech, lexicon, areas, floors, engine, counts, validate, write, languages, phrases, turns, health.\n\
 - If you ask the operator a question, one line `LOTSE_CHOICES: [\"…\",\"…\"]` after the prose: 2–4 short replies they can tap, grounded in this house and the last tool results. No invented entity_ids. Skip the line when you are not asking.\n\
 - If the model cannot emit OpenAI tool calls, write one line `TRAINER_TOOL: name {{json}}` per call.\n\n\
 Context stub:\n{context_stub}",
@@ -58,9 +60,11 @@ Context stub:\n{context_stub}",
     )
 }
 
+const MAX_HISTORY_TURNS: usize = 16;
+
 pub fn history_messages(turns: &[TrainerTurn]) -> Result<Vec<ChatMessage>, super::types::LlmError> {
     let mut out = Vec::new();
-    let start = turns.len().saturating_sub(8);
+    let start = turns.len().saturating_sub(MAX_HISTORY_TURNS);
     for turn in turns.iter().skip(start) {
         let role = turn.role.trim();
         if !matches!(role, "user" | "assistant") {
@@ -123,11 +127,11 @@ mod tests {
     }
 
     #[test]
-    fn history_messages_keeps_the_last_eight_turns() {
-        let turns: Vec<TrainerTurn> = (0..12).map(|i| TrainerTurn { role: "user".into(), content: format!("turn-{i}") }).collect();
+    fn history_messages_keeps_the_last_sixteen_turns() {
+        let turns: Vec<TrainerTurn> = (0..20).map(|i| TrainerTurn { role: "user".into(), content: format!("turn-{i}") }).collect();
         let messages = history_messages(&turns).unwrap();
-        assert_eq!(messages.len(), 8);
+        assert_eq!(messages.len(), 16);
         assert_eq!(messages[0].content, "turn-4");
-        assert_eq!(messages[7].content, "turn-11");
+        assert_eq!(messages[15].content, "turn-19");
     }
 }

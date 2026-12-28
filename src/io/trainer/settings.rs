@@ -1,8 +1,8 @@
 //! Engine and operator-chrome settings Lotse may change. Never the LLM endpoint.
 
+use super::reads::with_view;
 use crate::home::overlay::load_overlay;
 use crate::io::state::{save_failed, AppState};
-use crate::io::trainer_reads::with_view;
 use crate::lang::{check_selection, pin_language, LangId};
 use crate::types::{checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
 use serde_json::{json, Value};
