@@ -188,6 +188,8 @@
   "voiceHint": "Personoliaeth ac atebion llafar. Mae Assist yn darllen hyn o’r peiriant, nid o opsiynau Home Assistant.",
   "extraPrompt": "Anogwr ychwanegol",
   "extraPromptHint": "Llinell ddewisol ar ben personoliaeth y pecyn. Gadewch yn wag oni bai bod angen rheol i’r tŷ.",
+  "systemPrompt": "Prompt system personol",
+  "systemPromptHint": "Yn disodli llais y pecyn, ei reolau a'r clo iaith yn atebion Assist. Mae Klar yn dal i ychwanegu'r dasg, fel penawdau neu offer. Gadewch yn wag i gadw prompt y pecyn.",
   "personalityPrompt": "Anogwr personoliaeth",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Mireinio LLM",

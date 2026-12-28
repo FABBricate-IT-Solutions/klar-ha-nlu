@@ -188,6 +188,8 @@
   "voiceHint": "ব্যক্তিত্ব ও কথ্য উত্তর। Assist এটি ইঞ্জিন থেকে পড়ে, Home Assistant বিকল্প থেকে নয়।",
   "extraPrompt": "অতিরিক্ত প্রম্পট",
   "extraPromptHint": "প্যাক ব্যক্তিত্বের উপর ঐচ্ছিক লাইন। ঘরের নিজস্ব নিয়ম না চাইলে খালি রাখুন।",
+  "systemPrompt": "নিজস্ব সিস্টেম প্রম্পট",
+  "systemPromptHint": "Assist-এর উত্তরে প্যাকের কণ্ঠ, নিয়ম ও ভাষার সীমা বদলে দেয়। Klar কাজটি তবুও যোগ করে, যেমন শিরোনাম বা টুল। প্যাকের প্রম্পট রাখতে খালি রাখুন।",
   "personalityPrompt": "ব্যক্তিত্ব Prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM পরিমার্জন",

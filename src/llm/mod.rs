@@ -28,7 +28,7 @@ mod trainer_tools;
 mod trainer_tools_def;
 mod types;
 
-pub use assist::{assist, assist_on, AssistOutcome, AssistRequest};
+pub use assist::{assist, assist_on, AssistOutcome, AssistRequest, MAX_SYSTEM_PROMPT_CHARS};
 pub use assist_prompt::{keeps_calendar_reply, AssistKind};
 pub use assist_rag::leaks_klar_tools;
 pub use assist_yarn::yarn_request;

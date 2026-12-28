@@ -188,6 +188,8 @@
   "voiceHint": "Tính cách và câu trả lời nói. Assist đọc từ động cơ, không từ tùy chọn Home Assistant.",
   "extraPrompt": "Prompt thêm",
   "extraPromptHint": "Dòng tùy chọn trên tính cách của gói. Để trống trừ khi nhà cần quy tắc riêng.",
+  "systemPrompt": "Prompt hệ thống riêng",
+  "systemPromptHint": "Thay giọng của gói, các quy tắc và khóa ngôn ngữ trong câu trả lời Assist. Klar vẫn thêm phần nhiệm vụ, như tiêu đề tin hoặc công cụ. Để trống để giữ prompt của gói.",
   "personalityPrompt": "Prompt tính cách",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "Chỉnh LLM",

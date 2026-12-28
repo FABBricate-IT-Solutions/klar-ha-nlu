@@ -34,6 +34,8 @@ KEYS = (
     "voiceHint",
     "extraPrompt",
     "extraPromptHint",
+    "systemPrompt",
+    "systemPromptHint",
     "personalityPrompt",
     "personalityPromptHint",
     "refineSpeech",

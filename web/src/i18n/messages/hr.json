@@ -188,6 +188,8 @@
   "voiceHint": "Osobnost i izgovoreni odgovori. Assist to čita iz enginea, ne iz opcija Home Assistant.",
   "extraPrompt": "Dodatni prompt",
   "extraPromptHint": "Neobavezni redak iznad osobnosti packa. Ostavi prazno osim ako kuća treba vlastilo pravilo.",
+  "systemPrompt": "Vlastiti sistemski prompt",
+  "systemPromptHint": "U Assist odgovorima zamjenjuje glas packa, njegova pravila i jezično ograničenje. Klar i dalje dodaje zadatak, primjerice naslove ili alate. Ostavi prazno za zadržavanje prompta packa.",
   "personalityPrompt": "Prompt osobnosti",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM dorada",

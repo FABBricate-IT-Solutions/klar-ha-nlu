@@ -408,6 +408,9 @@ pub async fn llm_assist(
     if body.custom_voice.as_ref().is_none_or(|voice| voice.is_empty()) {
         body.custom_voice = Some(state.settings.lock().await.custom_voice.clone());
     }
+    if body.system_prompt.as_ref().is_none_or(|prompt| prompt.trim().is_empty()) {
+        body.system_prompt = Some(state.settings.lock().await.system_prompt.clone());
+    }
     let stream = body.stream.unwrap_or(true);
     let conversation_id = body.conversation_id.clone();
     let endpoint = state.llm.lock().await.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;

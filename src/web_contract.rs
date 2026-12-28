@@ -114,6 +114,7 @@ pub fn settings_fields() -> &'static [&'static str] {
         "fallback_llm",
         "time_zone",
         "extra_prompt",
+        "system_prompt",
         "unit_system",
         "custom_voice",
         "custom_voice_name",

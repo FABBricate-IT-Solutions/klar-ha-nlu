@@ -188,6 +188,8 @@
   "voiceHint": "شخصیت و پاسخ‌های گفتاری. Assist این را از موتور می‌خواند، نه از گزینه‌های Home Assistant.",
   "extraPrompt": "پرامپت اضافه",
   "extraPromptHint": "خط اختیاری روی شخصیت بسته. خالی بگذارید مگر خانه به قاعدهٔ خودش نیاز دارد.",
+  "systemPrompt": "پرامپت سیستمی خودتان",
+  "systemPromptHint": "در پاسخ‌های Assist جای صدای بسته، قواعد آن و قفل زبان را می‌گیرد. Klar همچنان وظیفه را اضافه می‌کند، مانند تیترها یا ابزارها. برای نگه داشتن پرامپت بسته خالی بگذارید.",
   "personalityPrompt": "پرامپت شخصیت",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "پرداخت LLM",

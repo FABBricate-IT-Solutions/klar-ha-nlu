@@ -188,6 +188,8 @@
   "voiceHint": "Personality and spoken replies. Assist reads this from the engine, not from Home Assistant options.",
   "extraPrompt": "Extra prompt",
   "extraPromptHint": "Optional line on top of the packed personality. Leave empty unless you need a house-specific rule.",
+  "systemPrompt": "Custom system prompt",
+  "systemPromptHint": "Replaces the packed voice, its rules and the language lock in Assist answers. Klar still adds the task, such as headlines or tools. Leave empty to keep the packed prompt.",
   "personalityPrompt": "Personality prompt",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM refine",

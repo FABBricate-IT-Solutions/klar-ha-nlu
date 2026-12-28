@@ -188,6 +188,8 @@
   "voiceHint": "Особистість і сказані відповіді. Assist читає це з рушія, не з опцій Home Assistant.",
   "extraPrompt": "Додатковий prompt",
   "extraPromptHint": "Необов’язковий рядок поверх особистості pack. Залиш порожнім, якщо дім не потребує власного правила.",
+  "systemPrompt": "Власний системний prompt",
+  "systemPromptHint": "Замінює у відповідях Assist голос pack, його правила та мовне обмеження. Klar і далі додає завдання, наприклад заголовки чи інструменти. Залиш порожнім, щоб зберегти prompt pack.",
   "personalityPrompt": "Запит особистості",
   "personalityPromptHint": "What the engine LLM gets for this voice. Extra prompt below is optional and house-specific.",
   "refineSpeech": "LLM шліфування",

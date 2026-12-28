@@ -52,6 +52,12 @@ review_lines = 500
 ceiling_lines = 1000
 
 [[responsibility.module]]
+path = "src/llm/assist.rs"
+owner = "engine"
+kind = "logic"
+job = "Check an Assist chat request, build its messages, run it."
+
+[[responsibility.module]]
 path = "src/parse/resolve/spans.rs"
 owner = "engine"
 kind = "logic"
