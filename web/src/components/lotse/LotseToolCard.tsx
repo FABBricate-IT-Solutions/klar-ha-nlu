@@ -32,11 +32,15 @@ function summaryBadge(name: string, parsed: Record<string, unknown>, status: Too
   if (status === "error") return copy.errorPrefix;
   if (name === "list_gaps" && typeof parsed.total === "number") return String(parsed.total);
   if (name === "count_house" && typeof parsed.entities === "number") return String(parsed.entities);
-  if (name === "get_health" && parsed.house && typeof parsed.house === "object") {
-    const leftover = (parsed.house as Record<string, unknown>).leftover;
-    if (typeof leftover === "number") return `${leftover}`;
+  if (name === "get_health") {
+    if (typeof parsed.leftover === "number") return `${parsed.leftover}`;
+    if (parsed.house && typeof parsed.house === "object") {
+      const leftover = (parsed.house as Record<string, unknown>).leftover;
+      if (typeof leftover === "number") return `${leftover}`;
+    }
   }
   if (name === "try_sentence" && typeof parsed.decision === "string") return parsed.decision;
+  if (name === "list_turns" && typeof parsed.total_matched === "number") return String(parsed.total_matched);
   if (Array.isArray(parsed.turns)) return String(parsed.turns.length);
   if (Array.isArray(parsed.matchers)) return String(parsed.matchers.length);
   if (Array.isArray(parsed.policies)) return String(parsed.policies.length);

@@ -41,6 +41,8 @@ pub struct ConversationTurn {
     pub evidence_kinds: Vec<String>,
     #[serde(default)]
     pub last_names: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub entity_ids: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm_prompt: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -159,6 +161,17 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         ParseDecision::Reject { reason } => Some(reject_reason_wire(reason).into()),
         _ => None,
     };
+    let mut entity_ids: Vec<String> = Vec::new();
+    if let Some(plan) = &outcome.plan {
+        for step in &plan.steps {
+            if let Some(id) = step.intent.slot("entity_id") {
+                let id = id.trim();
+                if !id.is_empty() && !entity_ids.iter().any(|existing| existing == id) && entity_ids.len() < 8 {
+                    entity_ids.push(id.to_string());
+                }
+            }
+        }
+    }
     ConversationTurn {
         conversation_id: outcome.conversation_id.clone(),
         ts_ms: now_ms(),
@@ -174,6 +187,7 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         briefing: outcome.briefing,
         evidence_kinds: outcome.evidence.iter().map(|item| item.kind.clone()).take(16).collect(),
         last_names,
+        entity_ids,
         confirm_prompt,
         candidate_id,
         preferred_area,
@@ -248,6 +262,7 @@ fn llm_turn(conversation_id: String, speech: String, source: &str) -> Conversati
         briefing: false,
         evidence_kinds: Vec::new(),
         last_names: Vec::new(),
+        entity_ids: Vec::new(),
         confirm_prompt: None,
         candidate_id: None,
         preferred_area: None,

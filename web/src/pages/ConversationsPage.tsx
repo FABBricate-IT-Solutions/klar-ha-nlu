@@ -1,10 +1,11 @@
 import { SearchIcon, SparklesIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Empty } from "../components/common";
 import { DecisionBadge } from "../components/DecisionBadge";
 import { lotseCopy } from "../components/lotse/lotseCopy";
+import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
 import { MarkWrong } from "../components/MarkWrong";
 import { canTeachFromMiss, TeachFromMiss, teachIntentFromNames } from "../components/TeachFromMiss";
 import { askLotse } from "../components/lotse/lotseAsk";
@@ -89,6 +90,21 @@ export function ConversationsPage({
     const sorted = [...(turns || [])].sort((a, b) => (b.ts_ms || 0) - (a.ts_ms || 0));
     return sorted.filter((turn) => turnMatchesQuery(turn, query, decision));
   }, [turns, query, decision]);
+
+  useEffect(() => {
+    publishLotsePageSnapshot({
+      tab: "conversations",
+      search: query.trim() || undefined,
+      domain: decision || "all",
+      visible_entities: items.slice(0, 8).map((turn) => {
+        const when = turnWhen(turn, locale);
+        const heard = journalHeard(turn);
+        return `${when} [${turn.decision}] ${heard || turn.speech || "—"}`.slice(0, 120);
+      }),
+      visible_total: items.length,
+    });
+    return () => clearLotsePageSnapshot("conversations");
+  }, [items, query, decision, locale]);
 
   return (
     <div className="page">

@@ -7,7 +7,7 @@
 root = "custom_components/klar_nlu"
 # Lines of Python in the integration, all files together (blank lines and comments included). Raising it
 # needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
-line_budget = 10950
+line_budget = 11050
 line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
@@ -68,6 +68,18 @@ kind = "logic"
 job = "Stream Lotse SSE chat turns, filter protocol markers, and coordinate write consent."
 
 [[responsibility.module]]
+path = "src/io/trainer/entity.rs"
+owner = "engine"
+kind = "logic"
+job = "Search, inspect, and update home entities, areas, and coverage gaps for Lotse."
+
+[[responsibility.module]]
+path = "src/llm/trainer_tools.rs"
+owner = "engine"
+kind = "logic"
+job = "Parse Lotse tool calls from structured responses, text fallbacks, and enforce lane write guards."
+
+[[responsibility.module]]
 path = "src/parse/resolve/spans.rs"
 owner = "engine"
 kind = "logic"
@@ -108,6 +120,12 @@ path = "custom_components/klar_nlu/engine_llm.py"
 owner = "ha-glue"
 kind = "logic"
 job = "Client for the engine's OpenAI-compatible chat routes; streams Assist deltas into the ChatLog."
+
+[[responsibility.module]]
+path = "custom_components/klar_nlu/sync.py"
+owner = "ha-glue"
+kind = "logic"
+job = "Push Home Assistant registry and live state snapshots to the engine on events with SHA-256 diff detection."
 
 [[responsibility.module]]
 path = "src/io/bundle.rs"

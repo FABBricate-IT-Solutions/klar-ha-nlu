@@ -112,6 +112,8 @@ fn r10_filter_then_cap_keeps_oversized_homes() {
             labels: Vec::new(),
             disabled: false,
             device_class: None,
+            state: None,
+            attributes: Default::default(),
         })
         .chain(std::iter::once(SnapshotEntity {
             entity_id: "light.kept".into(),
@@ -125,6 +127,8 @@ fn r10_filter_then_cap_keeps_oversized_homes() {
             labels: Vec::new(),
             disabled: false,
             device_class: None,
+            state: None,
+            attributes: Default::default(),
         }))
         .collect();
     let home = ingest(HomeSnapshot {

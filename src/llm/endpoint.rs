@@ -159,6 +159,33 @@ impl LlmEndpoint {
         format!("{}/models", self.base_url)
     }
 
+    /// True when the configured LLM endpoint stays on this machine or private LAN (never leaves the home).
+    pub fn is_local(&self) -> bool {
+        let Ok(url) = url::Url::parse(&self.base_url) else {
+            return false;
+        };
+        let Some(host) = url.host_str() else {
+            return false;
+        };
+        let host_clean = host.trim_matches(|c| c == '[' || c == ']').to_ascii_lowercase();
+        if let Ok(ip) = host_clean.parse::<std::net::IpAddr>() {
+            return match ip {
+                std::net::IpAddr::V4(v4) => {
+                    let o = v4.octets();
+                    v4.is_loopback() || v4.is_private() || v4.is_link_local() || (o[0] == 100 && (o[1] & 0b1100_0000) == 64)
+                }
+                std::net::IpAddr::V6(v6) => v6.is_loopback() || (v6.segments()[0] & 0xfe00) == 0xfc00,
+            };
+        }
+        host_clean == "localhost"
+            || host_clean.ends_with(".local")
+            || host_clean.ends_with(".lan")
+            || host_clean.ends_with(".home")
+            || host_clean.ends_with(".internal")
+            || host_clean.ends_with(".home.arpa")
+            || !host_clean.contains('.')
+    }
+
     /// Gemma / Qwen / llama.cpp need `chat_template_kwargs`. Cloud APIs reject that field.
     pub fn thinking_extras(&self) -> ThinkingExtras {
         let kind = match self.provider {
@@ -434,5 +461,15 @@ mod tests {
         let text = format!("{ep:?}");
         assert!(!text.contains("sk-secret"));
         assert!(text.contains("***"));
+    }
+
+    #[test]
+    fn detects_local_vs_cloud_endpoints() {
+        assert!(LlmEndpoint::from_parts("http://127.0.0.1:8000/v1", "", "m").unwrap().is_local());
+        assert!(LlmEndpoint::from_parts("http://192.168.178.15:8000/v1", "", "m").unwrap().is_local());
+        assert!(LlmEndpoint::from_parts("http://10.0.0.5:11434/v1", "", "m").unwrap().is_local());
+        assert!(LlmEndpoint::from_parts("http://ollama.local:11434/v1", "", "m").unwrap().is_local());
+        assert!(!LlmEndpoint::from_parts("https://api.openai.com/v1", "k", "m").unwrap().is_local());
+        assert!(!LlmEndpoint::from_parts("https://api.anthropic.com/v1", "k", "m").unwrap().is_local());
     }
 }

@@ -4,6 +4,7 @@ use super::reads::with_view;
 use crate::home::overlay::load_overlay;
 use crate::io::state::{save_failed, AppState};
 use crate::lang::{check_selection, pin_language, LangId};
+use crate::llm::LlmEndpoint;
 use crate::types::{checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
 use serde_json::{json, Value};
 
@@ -41,7 +42,7 @@ const HTTP_EXTRA_KEYS: &[&str] = &["time_zone", "default_language", "experimenta
 
 const UI_KEYS: &[&str] = &["theme", "locale"];
 
-pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: bool, configured: bool) -> Value {
+pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: bool, llm: Option<&LlmEndpoint>) -> Value {
     with_view(
         "engine",
         json!({
@@ -67,10 +68,16 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
             "custom_voice_seed": settings.custom_voice_seed,
             "custom_voice_traits": settings.custom_voice_traits,
             "news_feeds": settings.news_feeds,
+            "time_zone": settings.time_zone,
             "theme": theme,
             "locale": locale,
             "locale_set": locale_set,
-            "llm_configured": configured
+            "llm_configured": llm.is_some(),
+            "llm_model": llm.map(|e| e.model.clone()),
+            "llm_provider": llm.map(|e| e.provider.as_str()),
+            "llm_base_url": llm.map(|e| e.base_url.clone()),
+            "llm_local": llm.is_some_and(LlmEndpoint::is_local),
+            "llm_thinking": llm.is_some_and(|e| e.enable_thinking)
         }),
     )
 }
@@ -78,8 +85,8 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
 pub async fn list_engine(state: &AppState) -> Result<Value, String> {
     let settings = state.settings.lock().await.clone();
     let ui = load_overlay(&state.data_dir).ui;
-    let configured = state.llm.lock().await.is_some();
-    Ok(engine_view(&settings, &ui.theme, &ui.locale, ui.locale_set, configured))
+    let llm = state.llm.lock().await.clone();
+    Ok(engine_view(&settings, &ui.theme, &ui.locale, ui.locale_set, llm.as_ref()))
 }
 
 pub async fn apply_engine(state: &AppState, args: &Value) -> Result<Value, String> {
@@ -87,8 +94,8 @@ pub async fn apply_engine(state: &AppState, args: &Value) -> Result<Value, Strin
     crate::io::change_history::save_settings(state, next.clone(), "trainer".into()).map_err(|_| "save overlay")?;
     *state.settings.lock().await = next.clone();
     let ui = load_overlay(&state.data_dir).ui;
-    let configured = state.llm.lock().await.is_some();
-    Ok(engine_view(&next, &ui.theme, &ui.locale, ui.locale_set, configured))
+    let llm = state.llm.lock().await.clone();
+    Ok(engine_view(&next, &ui.theme, &ui.locale, ui.locale_set, llm.as_ref()))
 }
 
 pub async fn apply_ui(state: &AppState, args: &Value) -> Result<Value, String> {
@@ -101,8 +108,8 @@ pub async fn apply_ui(state: &AppState, args: &Value) -> Result<Value, String> {
         .map_err(save_failed)
         .map_err(|_| "save overlay")??;
     let settings = state.settings.lock().await.clone();
-    let configured = state.llm.lock().await.is_some();
-    Ok(engine_view(&settings, &ui.theme, &ui.locale, ui.locale_set, configured))
+    let llm = state.llm.lock().await.clone();
+    Ok(engine_view(&settings, &ui.theme, &ui.locale, ui.locale_set, llm.as_ref()))
 }
 
 pub fn preview_engine(current: &Settings, args: &Value) -> Result<Value, String> {
@@ -445,12 +452,16 @@ mod tests {
     #[tokio::test]
     async fn persist_theme_and_engine() {
         let (_scratch, state) = state();
+        *state.llm.lock().await = Some(LlmEndpoint::from_parts("http://192.168.178.15:8000/v1", "", "gemma-4-E2B-it-Loom").unwrap());
         apply_ui(&state, &json!({"theme":"light","locale":"fr"})).await.unwrap();
         apply_engine(&state, &json!({"calendar_llm":true})).await.unwrap();
         let view = list_engine(&state).await.unwrap();
         assert_eq!(view["theme"], "light");
         assert_eq!(view["locale"], "fr");
         assert_eq!(view["calendar_llm"], true);
+        assert_eq!(view["llm_configured"], true);
+        assert_eq!(view["llm_model"], "gemma-4-E2B-it-Loom");
+        assert_eq!(view["llm_local"], true);
         assert!(preview_engine(&Settings::pinned("de"), &json!({"token":"x"})).is_err());
     }
 }

@@ -258,4 +258,73 @@ describe("Lotse frontend components", () => {
     clearLotsePageSnapshot("house", "entities");
     expect(mergeLotsePageContext({ tab: "house", subview: "entities" })?.search).toBeUndefined();
   });
+
+  it("renders flat get_health payload fields from the Rust backend without showing zeroes", () => {
+    renderUi(
+      <LotseView
+        t={de}
+        actions={{ locale: "de" }}
+        spec={{
+          kind: "health",
+          payload: {
+            home_source: "live",
+            entities: 368,
+            assist_exposed: 42,
+            areas: 19,
+            floors: 3,
+            leftover: 0,
+            wyoming_listening: true,
+            llm_configured: true,
+            llm_model: "gemma-4-E2B",
+            journal_total: 74,
+            journal_decisions: { execute: 51, confirm: 2, clarify: 4, reject: 17 },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText("368 (42 Assist)")).toBeInTheDocument();
+    expect(screen.getByText("19")).toBeInTheDocument();
+    expect(screen.getByText("74")).toBeInTheDocument();
+    expect(screen.getByText(/Home-Sync: live/)).toBeInTheDocument();
+    expect(screen.getByText(/Wyoming: Aktiv/)).toBeInTheDocument();
+    expect(screen.getByText(/LLM: gemma-4-E2B/)).toBeInTheDocument();
+  });
+
+  it("preserves already-streamed assistant text when done arrives empty", () => {
+    const streamed: LotseLine[] = [
+      { id: "u1", role: "user", content: "Welche Tools kennst du?" },
+      { id: "a1", role: "assistant", content: "- `search_house`\n- `get_entity`" },
+    ];
+    const finished = finishAssistantText(streamed, "");
+    expect(finished).toHaveLength(2);
+    expect(finished[1].role === "assistant" && finished[1].content).toContain("search_house");
+  });
+
+  it("shows live state on entity view and hides Standardlicht chip for climate entities", () => {
+    renderUi(
+      <LotseView
+        t={de}
+        actions={{ locale: "de" }}
+        spec={{
+          kind: "entity",
+          payload: {
+            entity_id: "climate.wohnzimmer",
+            name: "Heizung Wohnzimmer",
+            domain: "climate",
+            area_name: "Wohnzimmer",
+            exposed: true,
+            aliases: ["Heizung"],
+            nlu_ignore: false,
+            preferred_light: false,
+            state: "heat",
+            attributes: { current_temperature: 21.5, temperature: 22 },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText(/heat/)).toBeInTheDocument();
+    expect(screen.getByText(/21\.5 °C/)).toBeInTheDocument();
+    expect(screen.getByText(/22 °C/)).toBeInTheDocument();
+    expect(screen.queryByText(/Standardlicht/i)).not.toBeInTheDocument();
+  });
 });

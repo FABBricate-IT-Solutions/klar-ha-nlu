@@ -103,6 +103,9 @@ export function finishAssistantText(prev: LotseLine[], text: string): LotseLine[
       next[next.length - 1] = { ...last, content: clean };
     } else if (!visibleLotseText(last.content)) {
       next.pop();
+    } else {
+      // Keep already-streamed visible text instead of wiping the bubble on an empty trailing `done`.
+      next[next.length - 1] = { ...last, content: visibleLotseText(last.content) };
     }
     return next;
   }

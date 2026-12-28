@@ -132,6 +132,8 @@ mod tests {
                 labels: Vec::new(),
                 disabled: false,
                 device_class: None,
+                state: None,
+                attributes: Default::default(),
             }],
             devices: Vec::new(),
             areas: vec![SnapshotArea { id: "room".into(), name: "Room".into(), aliases: Vec::new(), floor_id: None }],
