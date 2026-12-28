@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) હોવું જોઈએ, વપરાશકર્તા નામ વગર.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "તે URL પર Klar તરફથી જવાબ મળ્યો નહીં. ઍપ કે URL તપાસો."
     },
     "abort": {
       "already_configured": "Klar NLU પહેલેથી સેટ છે",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar કનેક્શન અપડેટ થયું"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "રિલીઝ ચેનલ"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "ઍપ કે સમાવિષ્ટ એન્જિન. ગમે ત્યારે બદલો. સમાવિષ્ટ એન્જિન સાઇડબારમાં Klar engine નામે દેખાય છે અને ઍપ્સની યાદીમાં હોતું નથી.",
           "token": "Klar એપ જેવું જ ટોકન.",
           "assist_filter": "ચાલુ: ફક્ત Assist જુએ તે. બંધ: છુપાયેલા એકમો પણ.",
           "channel": "ગમે ત્યારે. Staging Klar NLU (Staging) તરફ છે."
@@ -130,12 +130,12 @@
       "description": "બંડલ Klar પ્રક્રિયા ચાલતી નથી. સેટિંગ્સ → ઉપકરણો અને સેવાઓમાંથી Klar NLU ફરી લોડ કરો."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klarનાં વર્ઝન મેળ ખાતાં નથી",
+      "description": "ઇન્ટિગ્રેશન {integration} એન્જિન {engine} સાથે જોડાયેલું છે. બંનેને એક જ CalVer પર અપડેટ કરો; Assist જવાબ આપતું રહેશે, પણ સુવિધાઓમાં ફરક પડી શકે છે."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klarએ ઘરનું સિંક નકાર્યું",
+      "description": "Home Assistant ઘરનો આલેખ મોકલી શક્યું નહીં (HTTP {status}). Klarનું લેખન ટોકન અને એન્જિનના લૉગ તપાસો."
     }
   }
 }

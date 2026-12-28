@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) ಆಗಿರಬೇಕು, ಬಳಕೆದಾರ ಹೆಸರಿಲ್ಲದೆ.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "ಆ URL ನಲ್ಲಿ Klar ಉತ್ತರಿಸಲಿಲ್ಲ. App ಅಥವಾ URL ಪರಿಶೀಲಿಸಿ."
     },
     "abort": {
       "already_configured": "Klar NLU ಈಗಾಗಲೇ ಹೊಂದಿಸಲಾಗಿದೆ",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar ಸಂಪರ್ಕ ನವೀಕರಿಸಲಾಗಿದೆ"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "ಬಿಡುಗಡೆ ಚಾನಲ್"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App ಅಥವಾ ಅಂತರ್ನಿರ್ಮಿತ ಎಂಜಿನ್. ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಬಹುದು. ಅಂತರ್ನಿರ್ಮಿತ ಎಂಜಿನ್ ಸೈಡ್‌ಬಾರ್‌ನಲ್ಲಿ Klar engine ಹೆಸರಿನಲ್ಲಿರುತ್ತದೆ, Apps ಪಟ್ಟಿಯಲ್ಲಿ ಇರುವುದಿಲ್ಲ.",
           "token": "Klar ಅಪ್ಲಿಯಂತೆಯೇ ಟೋಕನ್.",
           "assist_filter": "On: only what Assist may see. Off: hidden entities too.",
           "channel": "ಯಾವಾಗ ಬೇಕಾದರೂ. Staging Klar NLU (Staging) ಕಡೆಗೆ."
@@ -130,12 +130,12 @@
       "description": "ಬಂಡಲ್ Klar ಪ್ರಕ್ರಿಯೆ ಓಡುತ್ತಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಾಧನಗಳು ಮತ್ತು ಸೇವೆಗಳಲ್ಲಿ Klar NLU ಮರುಲೋಡ್ ಮಾಡಿ."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar ಆವೃತ್ತಿಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ",
+      "description": "ಇಂಟಿಗ್ರೇಷನ್ {integration}, ಎಂಜಿನ್ {engine} ಜೊತೆ ಸಂವಹಿಸುತ್ತಿದೆ. ಎರಡನ್ನೂ ಒಂದೇ CalVer ಗೆ ನವೀಕರಿಸಿ; Assist ಉತ್ತರಿಸುತ್ತಲೇ ಇರುತ್ತದೆ, ಆದರೆ ಕೆಲವು ವೈಶಿಷ್ಟ್ಯಗಳು ಹೊಂದಿಕೆಯಾಗದಿರಬಹುದು."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar ಮನೆ ಸಿಂಕ್ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+      "description": "Home Assistant ಗೆ ಮನೆ ರೇಖಾಚಿತ್ರವನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ (HTTP {status}). Klar ಬರೆಯುವ ಟೋಕನ್ ಮತ್ತು ಎಂಜಿನ್ ಲಾಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
     }
   }
 }

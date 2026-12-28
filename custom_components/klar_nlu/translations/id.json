@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL harus http(s) tanpa nama pengguna.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar tidak menjawab di URL itu. Periksa App atau URL-nya."
     },
     "abort": {
       "already_configured": "Klar NLU sudah diatur",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Koneksi Klar diperbarui"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Saluran rilis"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App atau mesin bawaan. Bisa diganti kapan saja. Di bilah samping, mesin bawaan bernama Klar engine dan tidak tercantum di Apps.",
           "token": "Token yang sama dengan aplikasi Klar.",
           "assist_filter": "Nyala: hanya yang Assist boleh lihat. Mati: termasuk yang tersembunyi.",
           "channel": "Bisa kapan saja. Staging mengarah ke Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Proses Klar terbundel tidak berjalan. Muat ulang Klar NLU di Pengaturan → Perangkat dan layanan."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Versi Klar tidak cocok",
+      "description": "Integrasi {integration} terhubung ke mesin {engine}. Perbarui keduanya ke CalVer yang sama; Assist tetap menjawab, tetapi beberapa fitur mungkin tidak selaras."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Sinkronisasi rumah Klar ditolak",
+      "description": "Home Assistant gagal mengirim graf rumah (HTTP {status}). Periksa token tulis Klar dan log mesin."
     }
   }
 }

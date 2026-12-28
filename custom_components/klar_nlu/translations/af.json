@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL moet http(s) wees sonder gebruikersnaam.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar het nie by daardie URL geantwoord nie. Gaan die App of die URL na."
     },
     "abort": {
       "already_configured": "Klar NLU is al opgestel",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar-verbinding opgedateer"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Vrystellingskanaal"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App of ingeboude enjin. Wissel enige tyd. Die ingeboude enjin se kantbalk heet Klar engine en word nie onder Apps gelys nie.",
           "token": "Dieselfde token as in die Klar-app.",
           "assist_filter": "Aan: net wat Assist mag sien. Af: ook versteekte entiteite.",
           "channel": "Enige tyd. Staging wys na Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Die gebundelde Klar-proses loop nie. Herlaai Klar NLU in Instellings → Toestelle en dienste."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-weergawes stem nie ooreen nie",
+      "description": "Integrasie {integration} praat met enjin {engine}. Dateer albei op na dieselfde CalVer; Assist antwoord steeds, maar funksies kan verskil."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-huissinkronisering verwerp",
+      "description": "Home Assistant kon nie die huisgrafiek stuur nie (HTTP {status}). Gaan die Klar-skryftoken en die enjinlogboeke na."
     }
   }
 }

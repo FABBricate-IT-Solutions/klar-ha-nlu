@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) ஆக இருக்க வேண்டும், பயனர் பெயர் இல்லாமல்.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "அந்த URL-இல் Klar பதிலளிக்கவில்லை. App-ஐ அல்லது URL-ஐச் சரிபார்க்கவும்."
     },
     "abort": {
       "already_configured": "Klar NLU ஏற்கனவே அமைக்கப்பட்டுள்ளது",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar இணைப்பு புதுப்பிக்கப்பட்டது"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "வெளியீட்டு சேனல்"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App அல்லது உள்ளமைந்த இயந்திரம். எப்போது வேண்டுமானாலும் மாற்றலாம். உள்ளமைந்த இயந்திரம் பக்கப்பட்டியில் Klar engine என்ற பெயரில் இருக்கும்; Apps பட்டியலில் இருக்காது.",
           "token": "Klar செயலியில் உள்ள அதே டோக்கன்.",
           "assist_filter": "ஆன்: Assist காண்பது மட்டும். ஆஃப்: மறைந்த அலகுகளும்.",
           "channel": "எப்போது வேண்டுமானாலும். Staging Klar NLU (Staging) ஐச் சுட்டுகிறது."
@@ -130,12 +130,12 @@
       "description": "தொகுப்பு Klar செயல் இயங்கவில்லை. அமைப்புகள் → சாதனங்கள் மற்றும் சேவைகளில் Klar NLU ஐ மீண்டும் ஏற்றவும்."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar பதிப்புகள் பொருந்தவில்லை",
+      "description": "ஒருங்கிணைப்பு {integration}, இயந்திரம் {engine} உடன் பேசுகிறது. இரண்டையும் ஒரே CalVer-க்குப் புதுப்பிக்கவும்; Assist தொடர்ந்து பதிலளிக்கும், ஆனால் சில அம்சங்கள் ஒத்துப்போகாமல் இருக்கலாம்."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar வீட்டு ஒத்திசைவு நிராகரிக்கப்பட்டது",
+      "description": "Home Assistant-ஆல் வீட்டு வரைபடத்தை அனுப்ப முடியவில்லை (HTTP {status}). Klar எழுதும் டோக்கனையும் இயந்திரப் பதிவுகளையும் சரிபார்க்கவும்."
     }
   }
 }

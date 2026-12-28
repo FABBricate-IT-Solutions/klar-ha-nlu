@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL হতে হবে http(s), ব্যবহারকারীর নাম ছাড়া।",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "ওই URL-এ Klar সাড়া দেয়নি। অ্যাপ বা URL দেখে নিন।"
     },
     "abort": {
       "already_configured": "Klar NLU ইতিমধ্যে সেটআপ আছে",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar সংযোগ আপডেট হয়েছে"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "রিলিজ চ্যানেল"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "অ্যাপ বা অন্তর্নির্মিত ইঞ্জিন। যেকোনো সময় বদলান। অন্তর্নির্মিত ইঞ্জিন সাইডবারে Klar engine নামে থাকে এবং অ্যাপের তালিকায় দেখা যায় না।",
           "token": "Klar অ্যাপের মতোই টোকেন।",
           "assist_filter": "চালু: শুধু Assist যা দেখে। বন্ধ: লুকোনো সত্তাও।",
           "channel": "যখন খুশি। Staging Klar NLU (Staging) দেখায়।"
@@ -130,12 +130,12 @@
       "description": "বান্ডিল Klar প্রক্রিয়া চলছে না। সেটিংস → ডিভাইস ও পরিষেবা থেকে Klar NLU আবার লোড করুন।"
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-এর সংস্করণ মিলছে না",
+      "description": "ইন্টিগ্রেশন {integration} ইঞ্জিন {engine}-এর সঙ্গে যুক্ত। দুটোকেই একই CalVer-এ আপডেট করুন; Assist উত্তর দিতে থাকবে, তবে ফিচারে অমিল হতে পারে।"
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar বাড়ির সিঙ্ক প্রত্যাখ্যান করেছে",
+      "description": "Home Assistant বাড়ির লেখচিত্র পাঠাতে পারেনি (HTTP {status})। Klar-এর লেখার টোকেন ও ইঞ্জিনের লগ দেখুন।"
     }
   }
 }

@@ -13,12 +13,12 @@
       }
     },
     "error": {
-      "invalid_url": "URL must be http(s) without userinfo.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "invalid_url": "URL http(s)తో ఉండాలి, అందులో వినియోగదారు వివరాలు ఉండకూడదు.",
+      "cannot_connect": "ఆ URL వద్ద Klar స్పందించలేదు. Appను లేదా URLను సరిచూడండి."
     },
     "abort": {
       "already_configured": "Klar NLU ఇప్పటికే సెటప్ అయింది",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar కనెక్షన్ అప్‌డేట్ అయింది"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "రిలీజ్ ఛానల్"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App లేదా అంతర్నిర్మిత ఇంజిన్. ఎప్పుడైనా మార్చవచ్చు. అంతర్నిర్మిత ఇంజిన్ సైడ్‌బార్‌లో Klar engine పేరుతో ఉంటుంది, Apps జాబితాలో కనిపించదు.",
           "token": "Klar యాప్‌లో ఉన్నట్టే టోకెన్.",
           "assist_filter": "ఆన్: Assist చూసేది మాత్రమే. ఆఫ్: దాచిన అంశాలు కూడా.",
           "channel": "ఎప్పుడైనా. Staging Klar NLU (Staging) వైపు చూపిస్తుంది."
@@ -42,7 +42,7 @@
       }
     },
     "error": {
-      "invalid_url": "URL must be http(s) without userinfo."
+      "invalid_url": "URL http(s)తో ఉండాలి, అందులో వినియోగదారు వివరాలు ఉండకూడదు."
     }
   },
   "selector": {
@@ -130,12 +130,12 @@
       "description": "బండిల్ Klar ప్రక్రియ నడవడం లేదు. సెట్టింగ్‌లు → పరికరాలు మరియు సేవలలో Klar NLUను మళ్లీ లోడ్ చేయండి."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar వెర్షన్లు సరిపోలడం లేదు",
+      "description": "ఇంటిగ్రేషన్ {integration}, ఇంజిన్ {engine}తో పని చేస్తోంది. రెండింటినీ ఒకే CalVerకు అప్‌డేట్ చేయండి; Assist స్పందిస్తూనే ఉంటుంది, కానీ కొన్ని ఫీచర్లు సరిగా కలవకపోవచ్చు."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar ఇంటి సింక్ తిరస్కరించబడింది",
+      "description": "Home Assistant ఇంటి రేఖాచిత్రాన్ని పంపలేకపోయింది (HTTP {status}). Klar రాత టోకెన్‌ను, ఇంజిన్ లాగ్‌లను సరిచూడండి."
     }
   }
 }

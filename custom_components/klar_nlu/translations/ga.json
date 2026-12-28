@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "Ní mór don URL a bheith http(s) gan ainm úsáideora.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Níor fhreagair Klar ag an URL sin. Seiceáil an Aip nó an URL."
     },
     "abort": {
       "already_configured": "Tá Klar NLU socraithe cheana",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Nasc Klar nuashonraithe"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Cainéal eisiúna"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Aip nó inneall ionsuite. Athraigh am ar bith. Klar engine an teideal atá ar bharra taoibh an innill ionsuite agus níl sé liostaithe faoi Aipeanna.",
           "token": "An comhartha céanna is atá in aip Klar.",
           "assist_filter": "Ar: an méid a fheiceann Assist amháin. As: eintitis fholaithe freisin.",
           "channel": "Am ar bith. Díríonn Staging ar Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Níl an próiseas Klar cuachta ag rith. Athlódáil Klar NLU i Socruithe → Gléasanna agus seirbhísí."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Neamhréir idir leaganacha Klar",
+      "description": "Tá comhtháthú {integration} ag caint le hinneall {engine}. Nuashonraigh an dá cheann go dtí an CalVer céanna; freagraíonn Assist fós, ach d'fhéadfadh gnéithe a bheith ag teacht salach ar a chéile."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Diúltaíodh do shioncronú baile Klar",
+      "description": "Níorbh fhéidir le Home Assistant graf an tí a sheoladh (HTTP {status}). Seiceáil comhartha scríofa Klar agus logaí an innill."
     }
   }
 }
