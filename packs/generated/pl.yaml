@@ -356,6 +356,11 @@ speech:
     - burza
   - - windy-variant
     - wietrznie
+  calendar_today: dzisiaj
+  calendar_tomorrow: jutro
+  calendar_all_day: przez cały dzień
+  calendar_at_hour: o {h}:{mm}
+  calendar_at_minute: o {h}:{mm}
 numbers:
 - - zero
   - 0

@@ -64,6 +64,7 @@ klar lang import-hassil --from path/to/hassil --into /data --language de --dry-r
 - `src/lang/packs/{code}/` — compiled tables (de/en hand-written; others generated — do not hand-edit)
 - `src/lang/registry.rs` — compiled ids, `from_code`, `pack()`, `GET /api/v2/languages`
 - `scripts/lang_packs/` — generator (HassIL harvest is bootstrap only). Do not run `generate.py` in pre-commit.
+- `web/src/i18n/{messages,wizard}/{code}.json`, `custom_components/klar_nlu/translations/{code}.json` — texts of the web UI, the setup wizard and the integration. Edit them directly, one file per language; `python3 scripts/ui_texts.py` checks keys and placeholders, `--fix` adds new keys in English
 
 A generated pack may enter the binary when those fields are filled and the representative suite executes.
 
@@ -108,6 +109,7 @@ A regional pack has no sentences of its own. `tests/regional_overlays.rs`, the p
 - `src/lang/packs/{code}/` — compiled tables (de/en hand-written; others generated — do not hand-edit)
 - `src/lang/registry.rs` — compiled ids, `from_code`, `pack()`, `GET /api/v2/languages`
 - `scripts/lang_packs/` — generator (HassIL harvest is bootstrap only). Do not run `generate.py` in pre-commit.
+- `web/src/i18n/{messages,wizard}/{code}.json`, `custom_components/klar_nlu/translations/{code}.json` — texts of the web UI, the setup wizard and the integration. Edit them directly, one file per language; `python3 scripts/ui_texts.py` checks keys and placeholders, `--fix` adds new keys in English
 
 ## Adding a pack
 

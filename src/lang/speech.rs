@@ -76,6 +76,12 @@ pub struct Speech {
     pub calendar_moved: &'static str,
     pub calendar_which: &'static str,
     pub calendar_no_uid: &'static str,
+    /// When an event starts. `at_hour` is for full hours; both know `{h}`, `{h12}`, `{m}`, `{mm}` and `{ampm}`.
+    pub calendar_today: &'static str,
+    pub calendar_tomorrow: &'static str,
+    pub calendar_all_day: &'static str,
+    pub calendar_at_hour: &'static str,
+    pub calendar_at_minute: &'static str,
     pub no_music_player: &'static str,
     pub done: &'static str,
     pub light_suffix: &'static str,

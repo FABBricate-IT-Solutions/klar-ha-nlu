@@ -274,6 +274,11 @@ speech:
     - windig
   - - windy-variant
     - stürmisch
+  calendar_today: hüt
+  calendar_tomorrow: morn
+  calendar_all_day: de ganz Tag
+  calendar_at_hour: um {h} Uhr
+  calendar_at_minute: um {h}:{mm} Uhr
 numbers:
 - - eis
   - 1

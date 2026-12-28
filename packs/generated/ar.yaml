@@ -346,6 +346,11 @@ speech:
     - عاصفة رعدية
   - - windy-variant
     - عاصف
+  calendar_today: اليوم
+  calendar_tomorrow: غدًا
+  calendar_all_day: طوال اليوم
+  calendar_at_hour: الساعة {h}:{mm}
+  calendar_at_minute: الساعة {h}:{mm}
 numbers:
 - - صفر
   - 0

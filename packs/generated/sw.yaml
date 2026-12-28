@@ -336,6 +336,11 @@ speech:
     - radi
   - - windy-variant
     - upepo
+  calendar_today: leo
+  calendar_tomorrow: kesho
+  calendar_all_day: siku nzima
+  calendar_at_hour: saa {h}:{mm}
+  calendar_at_minute: saa {h}:{mm}
 numbers:
 - - sifuri
   - 0

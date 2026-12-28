@@ -392,6 +392,11 @@ speech:
     - இடியுடன் கூடிய மழை
   - - windy-variant
     - காற்று
+  calendar_today: இன்று
+  calendar_tomorrow: நாளை
+  calendar_all_day: நாள் முழுவதும்
+  calendar_at_hour: '{h}:{mm}க்கு'
+  calendar_at_minute: '{h}:{mm}க்கு'
 numbers:
 - - poojyam
   - 0

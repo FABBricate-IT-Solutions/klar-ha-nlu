@@ -343,6 +343,11 @@ speech:
     - storm fellt
   - - windy-variant
     - gwyntog
+  calendar_today: heddiw
+  calendar_tomorrow: yfory
+  calendar_all_day: drwy'r dydd
+  calendar_at_hour: am {h}:{mm}
+  calendar_at_minute: am {h}:{mm}
 numbers:
 - - dim
   - 0

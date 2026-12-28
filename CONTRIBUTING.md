@@ -25,7 +25,7 @@ Per-locale **datasets** (Wohn+Family+m0+m2 overlays): `python3 scripts/parity/ge
 
 Two checks CI runs that you can run before pushing:
 
-- `bash scripts/check_generated.sh` runs every generator and fails when a file in the tree changes, translations included. Change the generator source, not its output.
+- `bash scripts/check_generated.sh` runs every generator and fails when a file in the tree changes. Change the generator source, not its output.
 - `bash scripts/lint_ci.sh` lints the workflows and shell scripts (actionlint, zizmor, shellcheck; needs `uv`). `python3 scripts/check_links.py` checks the links between the Markdown files.
 
 Workflows pin every action by commit SHA with the release in a trailing comment. Tests take scratch directories from `tempfile` (`TestDir` in unit tests), never a fixed name under `/tmp`.
@@ -49,6 +49,7 @@ The **Stale** workflow looks only at issues with that label. After 90 days witho
 - Hand-written reference: `src/lang/packs/de/`, `src/lang/packs/en/`
 - Generated locales: compiled under `src/lang/packs/{code}/` via `scripts/lang_packs/generate.py`, data form under `packs/generated/{code}.yaml`
 - Phrase corrections: **one file** `packs/assist/{code}.yaml` — see [Fix a phrase in three steps](docs/en/fix-phrase.md) / [Phrase in drei Schritten](docs/fix-phrase.md). Use `klar lang new-case`.
+- Texts of the web UI, the setup wizard and the integration: edit `web/src/i18n/{messages,wizard}/{code}.json` and `custom_components/klar_nlu/translations/{code}.json` directly. `python3 scripts/ui_texts.py` checks keys and placeholders; `--fix` adds new keys to every language in English
 - Do not hand-edit generated Rust under `src/lang/packs/` (except de/en)
 - Russian (`ru`) is not shipped
 

@@ -345,6 +345,11 @@ speech:
     - pērkona negaiss
   - - windy-variant
     - vējains
+  calendar_today: šodien
+  calendar_tomorrow: rīt
+  calendar_all_day: visu dienu
+  calendar_at_hour: plkst. {h}:{mm}
+  calendar_at_minute: plkst. {h}:{mm}
 numbers:
 - - nulle
   - 0

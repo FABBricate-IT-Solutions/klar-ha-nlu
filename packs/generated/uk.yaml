@@ -344,6 +344,11 @@ speech:
     - гроза
   - - windy-variant
     - вітряно
+  calendar_today: сьогодні
+  calendar_tomorrow: завтра
+  calendar_all_day: весь день
+  calendar_at_hour: о {h}:{mm}
+  calendar_at_minute: о {h}:{mm}
 numbers:
 - - нуль
   - 0

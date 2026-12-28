@@ -360,6 +360,11 @@ speech:
     - סופת רעמים
   - - windy-variant
     - סוער
+  calendar_today: היום
+  calendar_tomorrow: מחר
+  calendar_all_day: כל היום
+  calendar_at_hour: בשעה {h}:{mm}
+  calendar_at_minute: בשעה {h}:{mm}
 numbers:
 - - אפס
   - 0

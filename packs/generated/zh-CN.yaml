@@ -418,6 +418,11 @@ speech:
     - 雷阵雨
   - - windy-variant
     - 有风
+  calendar_today: 今天
+  calendar_tomorrow: 明天
+  calendar_all_day: 全天
+  calendar_at_hour: '{h}点'
+  calendar_at_minute: '{h}点{m}分'
 numbers:
 - - 零
   - 0

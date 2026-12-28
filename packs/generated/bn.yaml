@@ -386,6 +386,11 @@ speech:
     - বজ্রঝড়
   - - windy-variant
     - ঝোড়ো হাওয়া
+  calendar_today: আজ
+  calendar_tomorrow: কাল
+  calendar_all_day: সারাদিন
+  calendar_at_hour: '{h}:{mm}টায়'
+  calendar_at_minute: '{h}:{mm}টায়'
 numbers:
 - - shunno
   - 0

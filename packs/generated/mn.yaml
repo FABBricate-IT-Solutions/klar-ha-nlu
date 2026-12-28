@@ -390,6 +390,11 @@ speech:
     - аянга цахилгаантай
   - - windy-variant
     - салхитай
+  calendar_today: өнөөдөр
+  calendar_tomorrow: маргааш
+  calendar_all_day: өдөржин
+  calendar_at_hour: '{h}:{mm} цагт'
+  calendar_at_minute: '{h}:{mm} цагт'
 numbers:
 - - teg
   - 0

@@ -353,6 +353,11 @@ speech:
     - gök gürültülü fırtına
   - - windy-variant
     - rüzgarlı
+  calendar_today: bugün
+  calendar_tomorrow: yarın
+  calendar_all_day: tüm gün
+  calendar_at_hour: saat {h}:{mm}
+  calendar_at_minute: saat {h}:{mm}
 numbers:
 - - sifir
   - 0

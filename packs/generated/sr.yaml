@@ -350,6 +350,11 @@ speech:
     - грмљавина
   - - windy-variant
     - ветровито
+  calendar_today: данас
+  calendar_tomorrow: сутра
+  calendar_all_day: цео дан
+  calendar_at_hour: у {h}:{mm}
+  calendar_at_minute: у {h}:{mm}
 numbers:
 - - нула
   - 0

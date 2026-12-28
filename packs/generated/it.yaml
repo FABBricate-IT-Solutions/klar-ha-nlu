@@ -375,6 +375,11 @@ speech:
     - temporale
   - - windy-variant
     - ventoso
+  calendar_today: oggi
+  calendar_tomorrow: domani
+  calendar_all_day: tutto il giorno
+  calendar_at_hour: alle {h}
+  calendar_at_minute: alle {h}:{mm}
 numbers:
 - - zero
   - 0

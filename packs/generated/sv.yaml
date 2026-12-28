@@ -370,6 +370,11 @@ speech:
     - åska
   - - windy-variant
     - blåsigt
+  calendar_today: i dag
+  calendar_tomorrow: i morgon
+  calendar_all_day: hela dagen
+  calendar_at_hour: kl. {h}
+  calendar_at_minute: kl. {h}:{mm}
 numbers:
 - - noll
   - 0

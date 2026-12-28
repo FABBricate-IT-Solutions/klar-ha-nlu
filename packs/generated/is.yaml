@@ -342,6 +342,11 @@ speech:
     - þrumuveður
   - - windy-variant
     - hvasst
+  calendar_today: í dag
+  calendar_tomorrow: á morgun
+  calendar_all_day: allan daginn
+  calendar_at_hour: klukkan {h}
+  calendar_at_minute: klukkan {h}:{mm}
 numbers:
 - - 'null'
   - 0
