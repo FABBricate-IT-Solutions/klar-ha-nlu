@@ -181,8 +181,14 @@ pub fn parse_text_tools(text: &str) -> (String, Vec<ToolCall>) {
 }
 
 fn take_tools(line: &str, index: &mut usize) -> (String, Vec<ToolCall>) {
+    let normalized_line;
+    let mut rest = if line.contains("<|\"|>") {
+        normalized_line = line.replace("<|\"|>", "\"");
+        normalized_line.as_str()
+    } else {
+        line
+    };
     let mut prose = String::new();
-    let mut rest = line;
     let mut calls = Vec::new();
     while let Some(at) = rest.find("TRAINER_TOOL:") {
         prose.push_str(&rest[..at]);
@@ -379,7 +385,8 @@ fn find_top_level_colon(input: &str) -> Option<usize> {
 }
 
 fn unquote_token(raw: &str) -> String {
-    let t = raw.trim();
+    let cleaned = if raw.contains("<|\"|>") { raw.replace("<|\"|>", "\"") } else { raw.to_string() };
+    let t = cleaned.trim();
     if t.len() >= 2 && ((t.starts_with('"') && t.ends_with('"')) || (t.starts_with('\'') && t.ends_with('\''))) {
         t[1..t.len() - 1].to_string()
     } else {
@@ -565,5 +572,11 @@ mod tests {
         let (desc_prose, desc_calls) = parse_text_tools("`search_house`: Um nach Geräten zu suchen.");
         assert_eq!(desc_prose, "`search_house`: Um nach Geräten zu suchen.");
         assert!(desc_calls.is_empty());
+
+        // Gemma-4 special string delimiter `<|"|>` is normalized cleanly
+        let (g4_prose, g4_calls) = parse_text_tools("search_house(q=<|\"|>e2b<|\"|>)");
+        assert!(g4_prose.is_empty(), "{g4_prose}");
+        assert_eq!(g4_calls.len(), 1);
+        assert_eq!(serde_json::from_str::<Value>(&g4_calls[0].function.arguments).unwrap()["q"], "e2b");
     }
 }

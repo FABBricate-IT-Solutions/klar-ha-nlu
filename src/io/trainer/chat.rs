@@ -413,6 +413,27 @@ fn summarize_read_tool(name: &str, result: &str, de: bool) -> String {
                 format!("Test for \"{text}\" → band **`{band}`**: {speech}")
             }
         }
+        "list_engine" => {
+            let model = val.get("llm_model").and_then(|v| v.as_str()).filter(|s| !s.is_empty());
+            let provider = val.get("llm_provider").and_then(|v| v.as_str()).unwrap_or("");
+            let local = val.get("llm_local").and_then(|v| v.as_bool()).unwrap_or(false);
+            let personality = val.get("personality").and_then(|v| v.as_str()).unwrap_or("neutral");
+            let langs: Vec<&str> =
+                val.get("languages").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).collect()).unwrap_or_default();
+            let lang_str = if langs.is_empty() { "-".to_string() } else { langs.join(", ") };
+            match (model, de) {
+                (Some(m), true) => format!(
+                    "Aktives LLM-Modell: **`{m}`** ({provider}, {}). Sprachen: `{lang_str}`, Stil/Persönlichkeit: `{personality}`.",
+                    if local { "lokal" } else { "Cloud" }
+                ),
+                (Some(m), false) => format!(
+                    "Active LLM model: **`{m}`** ({provider}, {}). Languages: `{lang_str}`, personality: `{personality}`.",
+                    if local { "local" } else { "cloud" }
+                ),
+                (None, true) => format!("Kein LLM-Endpunkt konfiguriert. Sprachen: `{lang_str}`, Stil: `{personality}`."),
+                (None, false) => format!("No LLM endpoint configured. Languages: `{lang_str}`, personality: `{personality}`."),
+            }
+        }
         _ => {
             if de {
                 "Die aktuellen Live-Daten siehst du oben in der Übersicht.".into()
@@ -458,7 +479,14 @@ fn format_entity_state_summary(val: &serde_json::Value, de: bool) -> String {
 }
 
 fn sanitize_lotse_prose(raw: &str) -> String {
-    raw.replace("$\\rightarrow$", "→").replace("$\\to$", "→").replace("\\rightarrow", "→").trim().to_string()
+    raw.replace("$\\rightarrow$", "→")
+        .replace("$\\to$", "→")
+        .replace("\\rightarrow", "→")
+        .replace("<|\"|>", "")
+        .replace("<|call|>", "")
+        .replace("<|turn|>", "")
+        .trim()
+        .to_string()
 }
 
 fn fallback_after_tools(outcome: &ToolOutcome, reply_language: &str) -> String {

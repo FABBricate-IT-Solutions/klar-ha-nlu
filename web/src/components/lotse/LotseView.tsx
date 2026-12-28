@@ -278,6 +278,12 @@ export function LotseView({
         <Panel title={t.engineReady}>
           <Chips items={asStrings(payload.languages)} hot />
           <div className="flex flex-wrap gap-1.5">
+            {textOf(payload, "llm_model") ? (
+              <span className="chip on">
+                LLM: {textOf(payload, "llm_model")}
+                {textOf(payload, "llm_provider") ? ` (${textOf(payload, "llm_provider")})` : ""}
+              </span>
+            ) : null}
             {textOf(payload, "personality") ? <span className="chip">{textOf(payload, "personality")}</span> : null}
             {textOf(payload, "mode") ? <span className="chip">{textOf(payload, "mode")}</span> : null}
             <Flag on={flagOn(payload.refine_speech)} label={t.refineSpeech} />

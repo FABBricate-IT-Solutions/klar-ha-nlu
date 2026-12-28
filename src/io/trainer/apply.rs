@@ -15,7 +15,28 @@ use crate::parse::{match_catalog, sanitize_match_controls};
 use crate::types::MatchControl;
 use serde_json::{json, Value};
 
+/// Strips leaked Gemma-4 special function-call delimiters (e.g. `<|"|>e2b<|"|>`)
+/// from string values in tool arguments before dispatching.
+fn sanitize_tool_args(val: &Value) -> Value {
+    match val {
+        Value::String(s) => {
+            if s.contains("<|") {
+                let cleaned =
+                    s.replace("<|\"|>", "").replace("<|call|>", "").replace("<|turn|>", "").replace("<|thought|>", "").trim().to_string();
+                Value::String(cleaned)
+            } else {
+                val.clone()
+            }
+        }
+        Value::Array(arr) => Value::Array(arr.iter().map(sanitize_tool_args).collect()),
+        Value::Object(map) => Value::Object(map.iter().map(|(k, v)| (k.clone(), sanitize_tool_args(v))).collect()),
+        _ => val.clone(),
+    }
+}
+
 pub async fn dispatch(state: &AppState, name: &str, args: &Value) -> Result<Value, String> {
+    let cleaned = sanitize_tool_args(args);
+    let args = &cleaned;
     match name {
         "list_languages" => Ok(with_view("languages", json!({ "languages": state.settings.lock().await.languages }))),
         "search_house" => trainer_entity::search_house(state, args).await,

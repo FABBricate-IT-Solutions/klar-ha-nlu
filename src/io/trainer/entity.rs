@@ -91,8 +91,34 @@ fn split_compound_token(tok: &str) -> Option<(&str, &'static str)> {
     None
 }
 
+fn is_wildcard_query(q: &str) -> bool {
+    matches!(
+        q,
+        "*" | "alle"
+            | "all"
+            | "alles"
+            | "alle geräte"
+            | "alle geraete"
+            | "alle entitäten"
+            | "alle entitaeten"
+            | "all devices"
+            | "all entities"
+            | "geräte"
+            | "geraete"
+            | "devices"
+            | "entitäten"
+            | "entitaeten"
+            | "entities"
+            | "tous"
+            | "toutes"
+            | "todos"
+            | "todas"
+            | "alle apparaten"
+    )
+}
+
 pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, String> {
-    let raw_q = args.get("q").or_else(|| args.get("query")).and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
+    let mut raw_q = args.get("q").or_else(|| args.get("query")).and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
     let area_filter = args.get("area").and_then(Value::as_str).map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty());
     let domain_filter = args
         .get("domain")
@@ -100,12 +126,17 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
         .map(|s| s.trim().to_lowercase())
         .filter(|s| !s.is_empty())
         .map(|d| domain_synonym(&d).map(String::from).unwrap_or(d));
-    let assist_only =
+    let mut assist_only =
         arg_bool(args, "assist_only").or_else(|| arg_bool(args, "exposed_only")).or_else(|| arg_bool(args, "exposed")).unwrap_or(false);
-    if raw_q.is_empty() && area_filter.is_none() && domain_filter.is_none() && !assist_only {
-        return Err("missing q, area, domain, or assist_only".into());
+    if is_wildcard_query(&raw_q) {
+        raw_q.clear();
     }
     let home = state.home.snapshot().await;
+    // Empty/wildcard search (e.g. "alle", "geräte", `{}`) defaults to Assist-visible devices
+    // (or all devices when no Assist exposure list is configured) instead of failing.
+    if raw_q.is_empty() && area_filter.is_none() && domain_filter.is_none() && !assist_only && home.assist.is_some() {
+        assist_only = true;
+    }
     let resolved_area_id: Option<String> = area_filter.as_ref().map(|needle| {
         let needle_compact = fold_compact(needle);
         home.areas
@@ -616,5 +647,11 @@ mod tests {
         // Report #6: assist_only returns only exposed entities.
         let assist_only = search_house(&state, &json!({"assist_only": true})).await.unwrap();
         assert!(assist_only["entities"].as_array().unwrap().iter().all(|e| e["exposed"] == true));
+
+        // Follow-up: empty `{}` or wildcard ("alle", "all", "tous") returns exposed devices instead of erroring.
+        for payload in [json!({}), json!({"q": "alle"}), json!({"q": "all"}), json!({"q": "tous"})] {
+            let res = search_house(&state, &payload).await.unwrap();
+            assert!(!res["entities"].as_array().unwrap().is_empty(), "expected non-empty result for {payload}");
+        }
     }
 }
