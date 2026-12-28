@@ -98,9 +98,12 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
     None
 }
 
-/// A sentence the user taught as a custom rule. A bare "yes" with no open question
-/// answers nothing and never replays the last device.
+/// A sentence the user taught as a custom rule (visual concept pattern or literal phrase).
+/// A bare "yes" with no open question answers nothing and never replays the last device.
 pub(super) fn route_custom(context: &ParseContext<'_>, tokens: &[String]) -> Option<Draft> {
+    if let Some(intent) = crate::parse::pattern::match_patterns(tokens, context.custom, context.home, &context.catalog) {
+        return Some(execute(context, vec![intent], "custom_pattern", 1.0, 1.0, false, false));
+    }
     match_custom(tokens, context.text, context.custom, &context.home.registered_intents)
         .map(|intent| execute(context, vec![intent], "custom_sentence", 1.0, 1.0, false, false))
 }

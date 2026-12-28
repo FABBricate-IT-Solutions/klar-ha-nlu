@@ -262,7 +262,12 @@ async fn get_custom(
 /// What `POST /api/custom` accepts. Restore holds a backup to the same rule.
 pub(crate) fn custom_rows_ok(rows: &[CustomSentence]) -> bool {
     rows.len() <= 64
-        && rows.iter().all(|row| row.phrase.len() <= 200 && row.phrase.trim().chars().count() >= 4 && known_intent(&row.intent))
+        && rows.iter().all(|row| {
+            row.phrase.len() <= 200
+                && row.phrase.trim().chars().count() >= 4
+                && known_intent(&row.intent)
+                && crate::parse::pattern::validate_pattern_phrase(&row.phrase).is_ok()
+        })
 }
 
 async fn set_custom(
