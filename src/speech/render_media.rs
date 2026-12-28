@@ -55,16 +55,16 @@ pub(super) fn media_status(snap: &SpeechSnapshot, status: &str, speech: Speech) 
             let muted = attr_bool(player, "is_volume_muted");
             let body = if pct.is_empty() { speech.media_volume.to_string() } else { speech.media_volume_query.replace("{n}", &pct) };
             if muted {
-                format!("{body} {}", speech.media_mute.to_ascii_lowercase().trim_end_matches('.'))
+                format!("{body} {}", speech.media_mute.replace("{target}", &player.name))
             } else {
                 body
             }
         }
         "mute" => {
             if attr_bool(player, "is_volume_muted") {
-                speech.media_mute.to_string()
+                speech.media_mute.replace("{target}", &player.name)
             } else {
-                speech.media_unmute.to_string()
+                speech.media_unmute.replace("{target}", &player.name)
             }
         }
         "now_playing" | "player" => {
