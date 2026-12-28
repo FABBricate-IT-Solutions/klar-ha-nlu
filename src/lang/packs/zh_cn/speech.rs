@@ -122,6 +122,8 @@ pub(super) const SPEECH: Speech = Speech {
         ("error", "故障"),
         ("opening", "打开中"),
         ("closing", "关闭中"),
+        ("unavailable", "不可用"),
+        ("unknown", "未知"),
     ],
     room_names: &[("wohnzimmer", "客厅"), ("kuche", "厨房")],
     loc_der_rooms: &["厨房", "客厅"],

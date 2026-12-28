@@ -286,35 +286,35 @@ speech:
   calendar_which: นัดไหน
   calendar_no_uid: ไม่มีรหัส
   timer_how_long: นานเท่าไหร่
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}'
+  climate_at: '{target}: {n} {unit}'
+  temp_reading: '{target}: {n} {unit}'
   light_noun: ไฟ
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'ไฟ เปิด: {n}'
+  lights_off: 'ไฟ ปิด: {n}'
   unit_c: องศา
   lux: '{n} ลักซ์'
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  unit_f: ฟาเรนไฮต์
+  reminder: 'เตือนความจำ: {task}'
   presence_yes: มีคน
   presence_no: ว่าง
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: ไม่มี'
+  list_none_state: '{kind} {state}: ไม่มี'
+  list_state: '{kind} {state}: {names}'
+  list_all: '{kind}: {names}'
+  kind_window: หน้าต่าง
+  kind_door: ประตู
+  kind_motion: เซ็นเซอร์ตรวจจับความเคลื่อนไหว
+  kind_smoke: เครื่องตรวจจับควัน
+  state_open: เปิดอยู่
+  state_closed: ปิดอยู่
+  media_volume_set: '{target}: ระดับเสียง {n} เปอร์เซ็นต์'
+  media_volume_up: '{target}: ดังขึ้น'
+  media_volume_down: '{target}: เบาลง'
+  media_volume_query: ระดับเสียง {n} เปอร์เซ็นต์
+  media_playing: 'กำลังเล่น: {title}'
+  media_playing_by: 'กำลังเล่น: {title}, {artist}'
+  queue_empty: คิวว่าง
   empty_place: ไม่มีอุปกรณ์
   states:
   - - 'on'
@@ -322,17 +322,17 @@ speech:
   - - 'off'
     - ปิด
   - - unavailable
-    - unavailable
+    - ไม่พร้อมใช้งาน
   - - unknown
-    - unknown
+    - ไม่ทราบ
   - - open
-    - open
+    - เปิดอยู่
   - - closed
-    - closed
+    - ปิดอยู่
   - - locked
-    - locked
+    - ล็อกอยู่
   - - unlocked
-    - unlocked
+    - ไม่ได้ล็อก
   - - playing
     - กำลังเล่น
   - - paused

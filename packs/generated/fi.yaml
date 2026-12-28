@@ -257,35 +257,35 @@ speech:
   calendar_which: Mika tapahtuma?
   calendar_no_uid: Ei tunnisteita.
   timer_how_long: Kuinka kauan?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: valo
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'valo päällä: {n}'
+  lights_off: 'valo pois: {n}'
   unit_c: astetta
   lux: '{n} luksia'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Muistutus: {task}.'
   presence_yes: varattu
   presence_no: tyhjä
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: ei yhtään.'
+  list_none_state: '{kind} {state}: ei yhtään.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Ikkunat
+  kind_door: Ovet
+  kind_motion: Liiketunnistimet
+  kind_smoke: Palovaroittimet
+  state_open: auki
+  state_closed: kiinni
+  media_volume_set: '{target}: äänenvoimakkuus {n} prosenttia.'
+  media_volume_up: '{target}: kovemmalla.'
+  media_volume_down: '{target}: hiljemmalla.'
+  media_volume_query: Äänenvoimakkuus {n} prosenttia.
+  media_playing: 'Soi: {title}.'
+  media_playing_by: 'Soi: {title}, {artist}.'
+  queue_empty: Jono on tyhjä.
   empty_place: Ei laitteita.
   states:
   - - 'on'
@@ -293,17 +293,17 @@ speech:
   - - 'off'
     - pois
   - - unavailable
-    - unavailable
+    - ei saatavilla
   - - unknown
-    - unknown
+    - tuntematon
   - - open
-    - open
+    - auki
   - - closed
-    - closed
+    - kiinni
   - - locked
-    - locked
+    - lukittu
   - - unlocked
-    - unlocked
+    - lukitsematta
   - - playing
     - soi
   - - paused

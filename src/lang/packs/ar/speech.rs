@@ -122,6 +122,8 @@ pub(super) const SPEECH: Speech = Speech {
         ("error", "خطأ"),
         ("opening", "يفتح"),
         ("closing", "يغلق"),
+        ("unavailable", "غير متاح"),
+        ("unknown", "غير معروف"),
     ],
     room_names: &[("wohnzimmer", "صالون"), ("kuche", "مطبخ")],
     loc_der_rooms: &["صالون", "مطبخ"],

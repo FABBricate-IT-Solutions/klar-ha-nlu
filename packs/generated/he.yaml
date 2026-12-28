@@ -320,6 +320,14 @@ speech:
     - נפתח
   - - closing
     - נסגר
+  - - unavailable
+    - לא זמין
+  - - unknown
+    - לא ידוע
+  - - locked
+    - נעול
+  - - unlocked
+    - לא נעול
 numbers:
 - - אפס
   - 0

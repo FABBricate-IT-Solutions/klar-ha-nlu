@@ -310,6 +310,10 @@ speech:
     - يفتح
   - - closing
     - يغلق
+  - - unavailable
+    - غير متاح
+  - - unknown
+    - غير معروف
 numbers:
 - - صفر
   - 0

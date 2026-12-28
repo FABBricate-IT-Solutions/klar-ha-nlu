@@ -268,35 +268,35 @@ speech:
   calendar_which: Quale appuntamento?
   calendar_no_uid: Nessun identificativo.
   timer_how_long: Quanto tempo?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: luce
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'luce accesa: {n}'
+  lights_off: 'luce spenta: {n}'
   unit_c: gradi
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Promemoria: {task}.'
   presence_yes: occupato
   presence_no: vuoto
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: nessuna.'
+  list_none_state: '{kind} {state}: nessuna.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Finestre
+  kind_door: Porte
+  kind_motion: Sensori di movimento
+  kind_smoke: Rilevatori di fumo
+  state_open: aperte
+  state_closed: chiuse
+  media_volume_set: '{target}: volume {n} per cento.'
+  media_volume_up: '{target}: volume alzato.'
+  media_volume_down: '{target}: volume abbassato.'
+  media_volume_query: Volume {n} per cento.
+  media_playing: 'In riproduzione: {title}.'
+  media_playing_by: 'In riproduzione: {title}, {artist}.'
+  queue_empty: La coda è vuota.
   empty_place: Nessun dispositivo.
   states:
   - - 'on'
@@ -304,17 +304,17 @@ speech:
   - - 'off'
     - spento
   - - unavailable
-    - unavailable
+    - non disponibile
   - - unknown
-    - unknown
+    - sconosciuto
   - - open
     - aperto
   - - closed
     - chiuso
   - - locked
-    - locked
+    - chiuso a chiave
   - - unlocked
-    - unlocked
+    - sbloccato
   - - playing
     - in riproduzione
   - - paused

@@ -263,35 +263,35 @@ speech:
   calendar_which: Vilket mote?
   calendar_no_uid: Inget id.
   timer_how_long: Hur länge?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: ljus
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'ljus på: {n}'
+  lights_off: 'ljus av: {n}'
   unit_c: grader
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Påminnelse: {task}.'
   presence_yes: upptaget
   presence_no: tomt
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: inga.'
+  list_none_state: '{kind} {state}: inga.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Fönster
+  kind_door: Dörrar
+  kind_motion: Rörelsesensorer
+  kind_smoke: Brandvarnare
+  state_open: öppna
+  state_closed: stängda
+  media_volume_set: '{target}: volym {n} procent.'
+  media_volume_up: '{target}: högre.'
+  media_volume_down: '{target}: lägre.'
+  media_volume_query: Volym {n} procent.
+  media_playing: 'Spelar: {title}.'
+  media_playing_by: 'Spelar: {title}, {artist}.'
+  queue_empty: Kön är tom.
   empty_place: Inga enheter.
   states:
   - - 'on'
@@ -299,17 +299,17 @@ speech:
   - - 'off'
     - av
   - - unavailable
-    - unavailable
+    - inte tillgänglig
   - - unknown
-    - unknown
+    - okänd
   - - open
-    - open
+    - öppen
   - - closed
-    - closed
+    - stängd
   - - locked
-    - locked
+    - låst
   - - unlocked
-    - unlocked
+    - olåst
   - - playing
     - spelar
   - - paused

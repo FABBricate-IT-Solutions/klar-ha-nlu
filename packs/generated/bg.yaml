@@ -240,35 +240,35 @@ speech:
   calendar_which: Кое събитие?
   calendar_no_uid: Няма id.
   timer_how_long: Колко дълго?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: светлина
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'светлина включена: {n}'
+  lights_off: 'светлина изключена: {n}'
   unit_c: градуса
   lux: '{n} лукса'
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  unit_f: Фаренхайт
+  reminder: 'Напомняне: {task}.'
   presence_yes: заето
   presence_no: празно
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: няма.'
+  list_none_state: '{kind} {state}: няма.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Прозорци
+  kind_door: Врати
+  kind_motion: Датчици за движение
+  kind_smoke: Датчици за дим
+  state_open: отворени
+  state_closed: затворени
+  media_volume_set: '{target}: сила на звука {n} процента.'
+  media_volume_up: '{target}: по-силно.'
+  media_volume_down: '{target}: по-тихо.'
+  media_volume_query: Сила на звука {n} процента.
+  media_playing: 'Звучи: {title}.'
+  media_playing_by: 'Звучи: {title}, {artist}.'
+  queue_empty: Опашката е празна.
   empty_place: Няма устройства.
   states:
   - - 'on'
@@ -276,17 +276,17 @@ speech:
   - - 'off'
     - изключена
   - - unavailable
-    - unavailable
+    - недостъпно
   - - unknown
-    - unknown
+    - неизвестно
   - - open
-    - open
+    - отворено
   - - closed
-    - closed
+    - затворено
   - - locked
-    - locked
+    - заключено
   - - unlocked
-    - unlocked
+    - отключено
   - - playing
     - свири
   - - paused

@@ -364,6 +364,14 @@ speech:
     - 여는 중
   - - closing
     - 닫는 중
+  - - unavailable
+    - 사용할 수 없음
+  - - unknown
+    - 알 수 없음
+  - - locked
+    - 잠김
+  - - unlocked
+    - 잠금 해제
 numbers:
 - - 영
   - 0

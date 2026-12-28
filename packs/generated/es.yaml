@@ -271,35 +271,35 @@ speech:
   calendar_which: Que cita?
   calendar_no_uid: Sin identificador.
   timer_how_long: ¿Cuánto tiempo?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: luz
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'luz encendida: {n}'
+  lights_off: 'luz apagada: {n}'
   unit_c: grados
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Recordatorio: {task}.'
   presence_yes: ocupado
   presence_no: vacío
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: ninguna.'
+  list_none_state: '{kind} {state}: ninguna.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Ventanas
+  kind_door: Puertas
+  kind_motion: Detectores de movimiento
+  kind_smoke: Detectores de humo
+  state_open: abiertas
+  state_closed: cerradas
+  media_volume_set: '{target}: volumen {n} por ciento.'
+  media_volume_up: '{target}: más alto.'
+  media_volume_down: '{target}: más bajo.'
+  media_volume_query: Volumen {n} por ciento.
+  media_playing: 'Suena: {title}.'
+  media_playing_by: 'Suena: {title}, {artist}.'
+  queue_empty: La cola está vacía.
   empty_place: Ningún aparato.
   states:
   - - 'on'
@@ -307,17 +307,17 @@ speech:
   - - 'off'
     - apagado
   - - unavailable
-    - unavailable
+    - no disponible
   - - unknown
-    - unknown
+    - desconocido
   - - open
     - abierto
   - - closed
     - cerrado
   - - locked
-    - locked
+    - cerrado con llave
   - - unlocked
-    - unlocked
+    - sin llave
   - - playing
     - reproduciendo
   - - paused

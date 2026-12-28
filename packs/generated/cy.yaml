@@ -236,35 +236,35 @@ speech:
   calendar_which: Pa ddigwyddiad?
   calendar_no_uid: Dim id.
   timer_how_long: Am faint?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: golau
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'golau ymlaen: {n}'
+  lights_off: 'golau i ffwrdd: {n}'
   unit_c: gradd
   lux: '{n} lwcs'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Nodyn atgoffa: {task}.'
   presence_yes: meddiannwyd
   presence_no: gwag
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: dim un.'
+  list_none_state: '{kind} {state}: dim un.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Ffenestri
+  kind_door: Drysau
+  kind_motion: Synwyryddion symudiad
+  kind_smoke: Larymau mwg
+  state_open: ar agor
+  state_closed: ar gau
+  media_volume_set: '{target}: sain {n} y cant.'
+  media_volume_up: '{target}: yn uwch.'
+  media_volume_down: '{target}: yn is.'
+  media_volume_query: Sain {n} y cant.
+  media_playing: 'Yn chwarae: {title}.'
+  media_playing_by: 'Yn chwarae: {title}, {artist}.'
+  queue_empty: Mae'r ciw yn wag.
   empty_place: Dim dyfeisiau.
   states:
   - - 'on'
@@ -272,17 +272,17 @@ speech:
   - - 'off'
     - i ffwrdd
   - - unavailable
-    - unavailable
+    - ddim ar gael
   - - unknown
-    - unknown
+    - anhysbys
   - - open
-    - open
+    - ar agor
   - - closed
-    - closed
+    - ar gau
   - - locked
-    - locked
+    - wedi'i gloi
   - - unlocked
-    - unlocked
+    - heb ei gloi
   - - playing
     - yn chwarae
   - - paused

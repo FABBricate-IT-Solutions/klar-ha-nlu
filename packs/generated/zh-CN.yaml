@@ -382,6 +382,10 @@ speech:
     - 打开中
   - - closing
     - 关闭中
+  - - unavailable
+    - 不可用
+  - - unknown
+    - 未知
 numbers:
 - - 零
   - 0

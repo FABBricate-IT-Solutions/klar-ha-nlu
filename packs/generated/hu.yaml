@@ -260,35 +260,35 @@ speech:
   calendar_which: Melyik esemeny?
   calendar_no_uid: Nincs id.
   timer_how_long: Mennyi ideig?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: lámpa
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'lámpa be: {n}'
+  lights_off: 'lámpa ki: {n}'
   unit_c: fok
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Emlékeztető: {task}.'
   presence_yes: foglalt
   presence_no: üres
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: nincs.'
+  list_none_state: '{kind} {state}: nincs.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Ablakok
+  kind_door: Ajtók
+  kind_motion: Mozgásérzékelők
+  kind_smoke: Füstérzékelők
+  state_open: nyitva
+  state_closed: csukva
+  media_volume_set: '{target}: hangerő {n} százalék.'
+  media_volume_up: '{target}: hangosabb.'
+  media_volume_down: '{target}: halkabb.'
+  media_volume_query: Hangerő {n} százalék.
+  media_playing: 'Most szól: {title}.'
+  media_playing_by: 'Most szól: {title}, {artist}.'
+  queue_empty: A lejátszási sor üres.
   empty_place: Nincs eszköz.
   states:
   - - 'on'
@@ -296,17 +296,17 @@ speech:
   - - 'off'
     - ki
   - - unavailable
-    - unavailable
+    - nem elérhető
   - - unknown
-    - unknown
+    - ismeretlen
   - - open
-    - open
+    - nyitva
   - - closed
-    - closed
+    - csukva
   - - locked
-    - locked
+    - bezárva
   - - unlocked
-    - unlocked
+    - kinyitva
   - - playing
     - játszik
   - - paused

@@ -122,6 +122,8 @@ pub(super) const SPEECH: Speech = Speech {
         ("error", "エラー"),
         ("opening", "開いています"),
         ("closing", "閉じています"),
+        ("unavailable", "利用不可"),
+        ("unknown", "不明"),
     ],
     room_names: &[("wohnzimmer", "リビング"), ("kuche", "キッチン")],
     loc_der_rooms: &["キッチン", "リビング"],

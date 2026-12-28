@@ -13,6 +13,12 @@ from lang_packs.native_apply import is_script_pack
 _EMPTY = json.loads((Path(__file__).with_name("empty_place.json")).read_text(encoding="utf-8"))
 # Words of the room status, one row per locale: on/off, light, presence, units, device states.
 _STATUS = json.loads((Path(__file__).with_name("status_words.json")).read_text(encoding="utf-8"))
+# Whole sentences per locale. Colon forms avoid case and gender errors around names.
+_SENTENCES = json.loads((Path(__file__).with_name("sentences.json")).read_text(encoding="utf-8"))
+_TRADITIONAL = str.maketrans(
+    "设为灯盏开关华没传处这闭调队户门动烟雾报状个",
+    "設為燈盞開關華沒傳處這閉調隊戶門動煙霧報狀個",
+)
 
 # HA state → spoken. Locales may overlay; missing keys fall through to the raw HA token.
 _STATES = {
@@ -81,7 +87,7 @@ _STATES = {
 _KIND = {
     "en": ("window", "door", "motion", "smoke"),
     "de": ("Fenstersensoren", "Türsensoren", "Bewegungsmelder", "Rauchmelder"),
-    "fr": ("fenetres", "portes", "detecteurs de mouvement", "detecteurs de fumee"),
+    "fr": ("fenêtres", "portes", "détecteurs de mouvement", "détecteurs de fumée"),
     "nl": ("raamsensoren", "deursensoren", "bewegingssensoren", "rookmelders"),
     "ja": ("窓", "ドア", "人感センサー", "火災報知器"),
     "zh-CN": ("窗户", "门", "移动传感器", "烟雾报警器"),
@@ -146,25 +152,25 @@ _FRAMES = {
     ),
     "fr": dict(
         entity_state="{target} est {state}.",
-        climate_at="{target} est a {n} {unit}.",
+        climate_at="{target} est à {n} {unit}.",
         temp_reading="{target} {n} {unit}.",
-        light_noun="lumiere",
-        lights_on="{n} lumieres allumees",
-        lights_off="{n} lumieres eteintes",
-        unit_c="degres",
+        light_noun="lumière",
+        lights_on="{n} lumières allumées",
+        lights_off="{n} lumières éteintes",
+        unit_c="degrés",
         unit_f="Fahrenheit",
         reminder="Rappel: {task}.",
-        presence_yes="occupe",
+        presence_yes="occupé",
         presence_no="vide",
-        list_none_found="Aucun capteur {kind} trouve.",
-        list_none_state="Aucune {kind} {state}.",
+        list_none_found="{kind} : aucun capteur trouvé.",
+        list_none_state="{kind} {state} : aucune.",
         list_state="Ces {kind} sont {state}: {names}.",
         state_open="ouvertes",
-        state_closed="fermees",
-        media_volume_set="Le volume de {target} est a {n} pour cent.",
-        media_volume_up="Le volume de {target} a ete augmente.",
-        media_volume_down="Le volume de {target} a ete diminue.",
-        media_volume_query="Le volume est a {n} pour cent.",
+        state_closed="fermées",
+        media_volume_set="Le volume de {target} est à {n} pour cent.",
+        media_volume_up="Le volume de {target} a été augmenté.",
+        media_volume_down="Le volume de {target} a été diminué.",
+        media_volume_query="Le volume est à {n} pour cent.",
         media_playing="Je joue {title}.",
         media_playing_by="Je joue {title} de {artist}.",
         queue_empty="La file est vide.",
@@ -379,6 +385,12 @@ def _states_for(code: str) -> list[tuple[str, str]]:
 
 
 def _kinds(code: str) -> tuple[str, str, str, str]:
+    row = _SENTENCES.get(code)
+    if row:
+        return row["kind_window"], row["kind_door"], row["kind_motion"], row["kind_smoke"]
+    if code in {"zh-TW", "zh-HK"}:
+        window, door, motion, smoke = (kind.translate(_TRADITIONAL) for kind in _KIND["zh-CN"])
+        return window, door, motion, smoke
     if code in _KIND:
         return _KIND[code]
     base = _base(code)
@@ -387,7 +399,10 @@ def _kinds(code: str) -> tuple[str, str, str, str]:
 
 def _frames(code: str) -> dict:
     base = _base(code)
-    return dict(_FRAMES.get(base, _FRAMES["en"]))
+    frames = {**_FRAMES.get(base, _FRAMES["en"]), **_SENTENCES.get(code, {})}
+    if code in {"zh-TW", "zh-HK"}:
+        return {key: text.translate(_TRADITIONAL) for key, text in frames.items()}
+    return frames
 
 
 def apply_speech_frames(code: str, speech: dict, core: dict) -> dict:

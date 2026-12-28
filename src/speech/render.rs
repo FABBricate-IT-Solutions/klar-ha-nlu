@@ -128,7 +128,7 @@ fn climate_set(snap: &SpeechSnapshot, speech: Speech, where_: &str) -> String {
         return speech.unknown.to_string();
     };
     // bind_set_temp stores the target in HA Celsius. Entity unit labels describe readings, not this slot.
-    let temp = speak_temp(raw, TempScale::Celsius, snap.unit_system);
+    let temp = super::weather_i18n::locale_temp(speak_temp(raw, TempScale::Celsius, snap.unit_system), &snap.language);
     let unit = speech.unit_word(snap.unit_system);
     let noun = climate_noun(snap, speech);
     if noun.is_empty() || climate_named(where_, noun) {

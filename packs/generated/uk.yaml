@@ -237,35 +237,35 @@ speech:
   calendar_which: Яка подія?
   calendar_no_uid: Немає id.
   timer_how_long: Як довго?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: світло
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'світло увімкнено: {n}'
+  lights_off: 'світло вимкнено: {n}'
   unit_c: градусів
   lux: '{n} люкс'
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  unit_f: Фаренгейта
+  reminder: 'Нагадування: {task}.'
   presence_yes: зайнято
   presence_no: порожньо
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: немає.'
+  list_none_state: '{kind} {state}: немає.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Вікна
+  kind_door: Двері
+  kind_motion: Датчики руху
+  kind_smoke: Датчики диму
+  state_open: відчинені
+  state_closed: зачинені
+  media_volume_set: '{target}: гучність {n} відсотків.'
+  media_volume_up: '{target}: гучніше.'
+  media_volume_down: '{target}: тихіше.'
+  media_volume_query: Гучність {n} відсотків.
+  media_playing: 'Грає: {title}.'
+  media_playing_by: 'Грає: {title}, {artist}.'
+  queue_empty: Черга порожня.
   empty_place: Немає пристроїв.
   states:
   - - 'on'
@@ -273,17 +273,17 @@ speech:
   - - 'off'
     - вимкнено
   - - unavailable
-    - unavailable
+    - недоступно
   - - unknown
-    - unknown
+    - невідомо
   - - open
-    - open
+    - відчинено
   - - closed
-    - closed
+    - зачинено
   - - locked
-    - locked
+    - замкнено
   - - unlocked
-    - unlocked
+    - відімкнено
   - - playing
     - грає
   - - paused

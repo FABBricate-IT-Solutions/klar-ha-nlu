@@ -285,35 +285,35 @@ speech:
   calendar_which: எந்த நிகழ்வு?
   calendar_no_uid: அடையாளம் இல்லை.
   timer_how_long: எவ்வளவு நேரம்?
-  entity_state: '{target} {state} है।'
-  climate_at: '{target} {n} {unit} पर।'
-  temp_reading: '{target} {n} {unit}।'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: விளக்கு
-  lights_on: '{n} लाइट चालू'
-  lights_off: '{n} लाइट बंद'
+  lights_on: 'விளக்கு ஆன்: {n}'
+  lights_off: 'விளக்கு ஆஃப்: {n}'
   unit_c: டிகிரி
   lux: '{n} லக்ஸ்'
-  unit_f: फ़ारेनहाइट
-  reminder: 'याद दिलाना: {task}।'
+  unit_f: ஃபாரன்ஹீட்
+  reminder: 'நினைவூட்டல்: {task}.'
   presence_yes: யாரோ உள்ளனர்
   presence_no: காலி
-  list_none_found: कोई {kind} सेंसर नहीं।
-  list_none_state: कोई {kind} {state} नहीं।
-  list_state: 'ये {kind} {state}: {names}।'
+  list_none_found: '{kind}: எதுவும் இல்லை.'
+  list_none_state: '{kind} {state}: எதுவும் இல்லை.'
+  list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
-  kind_window: खिड़कियाँ
-  kind_door: दरवाज़े
-  kind_motion: मोशन सेंसर
-  kind_smoke: स्मोक अलार्म
-  state_open: खुले
-  state_closed: बंद
-  media_volume_set: '{target} वॉल्यूम {n} प्रतिशत।'
-  media_volume_up: '{target} वॉल्यूम बढ़ाया।'
-  media_volume_down: '{target} वॉल्यूम घटाया।'
-  media_volume_query: वॉल्यूम {n} प्रतिशत।
-  media_playing: '{title} चल रहा है।'
-  media_playing_by: '{artist} का {title} चल रहा है।'
-  queue_empty: कतार खाली है।
+  kind_window: ஜன்னல்கள்
+  kind_door: கதவுகள்
+  kind_motion: அசைவு சென்சார்கள்
+  kind_smoke: புகை சென்சார்கள்
+  state_open: திறந்துள்ளன
+  state_closed: மூடியுள்ளன
+  media_volume_set: '{target}: ஒலி அளவு {n} சதவீதம்.'
+  media_volume_up: '{target}: ஒலி கூட்டப்பட்டது.'
+  media_volume_down: '{target}: ஒலி குறைக்கப்பட்டது.'
+  media_volume_query: ஒலி அளவு {n} சதவீதம்.
+  media_playing: 'இயங்குகிறது: {title}.'
+  media_playing_by: 'இயங்குகிறது: {title}, {artist}.'
+  queue_empty: வரிசை காலியாக உள்ளது.
   empty_place: சாதனங்கள் இல்லை.
   states:
   - - 'on'
@@ -321,9 +321,9 @@ speech:
   - - 'off'
     - ஆஃப்
   - - open
-    - खुला
+    - திறந்துள்ளது
   - - closed
-    - बंद
+    - மூடியுள்ளது
   - - playing
     - இயங்குகிறது
   - - paused
@@ -352,6 +352,14 @@ speech:
     - திறக்கிறது
   - - closing
     - மூடுகிறது
+  - - locked
+    - பூட்டியுள்ளது
+  - - unlocked
+    - பூட்டப்படவில்லை
+  - - unavailable
+    - கிடைக்கவில்லை
+  - - unknown
+    - தெரியவில்லை
 numbers:
 - - poojyam
   - 0
