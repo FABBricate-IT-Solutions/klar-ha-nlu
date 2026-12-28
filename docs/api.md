@@ -62,6 +62,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/lookup/ground` | Read | Prüft, ob eine LLM-Antwort in den Lookup-Fakten belegt ist. |
 | `POST` | `/api/v2/news/compose` | Read | Baut die gesprochene Nachrichten-Antwort mit Fallback und Rückfrage. |
 | `POST` | `/api/v2/news/prepare` | Read | Opt-in Nachrichten-Abruf oder Artikel-Vorlesen (`news_briefing`). |
+| `POST` | `/api/v2/onboarding/interview` | Read | Deterministische Offline-Onboarding-Interview-Engine und Präferenz-Extraktion. |
 | `POST` | `/api/v2/parse` | Read | V2-Parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Policy-Bundle der Rules-Registerkarte. |
 | `POST` | `/api/v2/policies` | Write | Policy-Bundle der Rules-Registerkarte. |

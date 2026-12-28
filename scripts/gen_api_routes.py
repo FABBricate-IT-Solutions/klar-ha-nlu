@@ -83,6 +83,7 @@ BLURB: dict[str, str] = {
     "/api/v2/llm/chat": "Raw chat / SSE against the engine LLM.",
     "/api/v2/llm/refine": "Engine-owned refine of finished NLU speech.",
     "/api/v2/llm/assist": "Engine-owned Yarn/chat/RAG/calendar/news assist.",
+    "/api/v2/onboarding/interview": "Deterministic offline onboarding interview state machine and preference extractor.",
 }
 
 DE_BLURB: dict[str, str] = {
@@ -149,6 +150,7 @@ DE_BLURB: dict[str, str] = {
     "/api/v2/llm/chat": "Rohes Chat/SSE gegen das Engine-LLM.",
     "/api/v2/llm/refine": "Engine-eigenes Refine fertiger NLU-Sprache.",
     "/api/v2/llm/assist": "Engine-eigenes Yarn/Chat/RAG/Kalender/News-Assist.",
+    "/api/v2/onboarding/interview": "Deterministische Offline-Onboarding-Interview-Engine und Präferenz-Extraktion.",
 }
 
 ROUTE_RE = re.compile(
