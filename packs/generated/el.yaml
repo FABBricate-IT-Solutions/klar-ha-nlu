@@ -180,22 +180,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ή '
   and_join: ' και '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: 'Άνοιξα: {names}.'
+  group_off: 'Έκλεισα: {names}.'
   turn_on: 'Άνοιξα: {target}.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: 'Ενεργοποίησα: {target}.'
   turn_off: 'Έκλεισα: {target}.'
   toggle: '{target}: η κατάσταση άλλαξε.'
   cover_open: 'Άνοιξα: {target}.'
   cover_close: 'Έκλεισα: {target}.'
   lock: 'Κλείδωσα: {target}.'
   unlock: 'Ξεκλείδωσα: {target}.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: πιο φωτεινά.'
   light_step_down: '{target}: πιο αμυδρά.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: θέρμανση
   cool_noun: κλιματισμός
   get_temp: Η θερμοκρασία {loc}.
@@ -218,8 +218,8 @@ speech:
   timer_cancel: Το χρονόμετρο σταμάτησε.
   timer_pause: Το χρονόμετρο είναι σε παύση.
   list_add: 'Πρόσθεσα στη λίστα: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Αφαίρεσα από τη λίστα: {item}.'
+  list_complete: 'Σημείωσα ως ολοκληρωμένο: {item}.'
   done: 'Έγινε: {name}.'
   light_suffix: ' φως'
   area_light: φως {loc}

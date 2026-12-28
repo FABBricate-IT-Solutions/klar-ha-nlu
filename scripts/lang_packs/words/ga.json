@@ -70,6 +70,14 @@
     "on": ["las", "siúl"]
   },
   "speech": {
+    "list_remove": "Baineadh {item} den liosta.",
+    "list_complete": "Marcáladh {item} mar déanta ar an liosta.",
+    "turn_on_scene": "Tá {target} tosaithe.",
+    "group_on": "Tá {names} ar siúl.",
+    "group_off": "Tá {names} múchta.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Tá an t-amadóir ar siúl.",
     "timer_cancel": "Tá an t-amadóir curtha ar ceal.",
     "timer_pause": "Tá an t-amadóir ar sos.",

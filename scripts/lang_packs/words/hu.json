@@ -78,6 +78,14 @@
     "pause": ["szüneteltesd"]
   },
   "speech": {
+    "list_remove": "Lekerült a listáról: {item}.",
+    "list_complete": "Kipipálva a listán: {item}.",
+    "turn_on_scene": "{target} elindítva.",
+    "group_on": "{names} be van kapcsolva.",
+    "group_off": "{names} ki van kapcsolva.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Az időzítő fut.",
     "timer_cancel": "Az időzítő leállt.",
     "timer_pause": "Az időzítő szünetel.",

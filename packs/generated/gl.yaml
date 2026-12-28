@@ -173,22 +173,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ou '
   and_join: ' e '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Acendín {names}.
+  group_off: Apaguei {names}.
   turn_on: Acendín {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Activei {target}.
   turn_off: Apaguei {target}.
   toggle: '{target}: estado cambiado.'
   cover_open: Abrín {target}.
   cover_close: Pechei {target}.
   lock: Bloqueei {target}.
   unlock: Desbloqueei {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: subín o brillo.'
   light_step_down: '{target}: baixei o brillo.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} en {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Calefacción
   cool_noun: Aire acondicionado
   get_temp: A temperatura {loc}.
@@ -211,8 +211,8 @@ speech:
   timer_cancel: Temporizador cancelado.
   timer_pause: Temporizador en pausa.
   list_add: Engadín {item} á lista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Quitei {item} da lista.
+  list_complete: Marquei {item} na lista.
   done: 'Feito: {name}.'
   light_suffix: ' luz'
   area_light: a luz {loc}

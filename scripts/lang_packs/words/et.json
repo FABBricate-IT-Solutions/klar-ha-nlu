@@ -76,6 +76,14 @@
     "switch_verbs": ["lülita"]
   },
   "speech": {
+    "list_remove": "Eemaldasin nimekirjast: {item}.",
+    "list_complete": "Märkisin nimekirjas tehtuks: {item}.",
+    "turn_on_scene": "{target}: käivitatud.",
+    "group_on": "{names} on sees.",
+    "group_off": "{names} on väljas.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Taimer töötab.",
     "timer_cancel": "Taimer on tühistatud.",
     "timer_pause": "Taimer on pausil.",

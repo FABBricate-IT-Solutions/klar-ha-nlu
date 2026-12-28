@@ -176,22 +176,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' یا '
   and_join: ' و '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} روشن است.'
+  group_off: '{names} خاموش است.'
   turn_on: '{target} روشن است.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} اجرا شد.'
   turn_off: '{target} خاموش است.'
   toggle: وضعیت {target} عوض شد.
   cover_open: '{target} باز شد.'
   cover_close: '{target} بسته شد.'
   lock: '{target} قفل شد.'
   unlock: قفل {target} باز شد.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: نور {target} بیشتر شد.
   light_step_down: نور {target} کمتر شد.
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: رنگ {target} {color} شد.
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: گرمایش
   cool_noun: سرمایش
   get_temp: دما {loc}.
@@ -214,8 +214,8 @@ speech:
   timer_cancel: تایمر لغو شد.
   timer_pause: تایمر موقتاً متوقف شد.
   list_add: '{item} به فهرست اضافه شد.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} از فهرست حذف شد.'
+  list_complete: '{item} در فهرست انجام‌شده علامت خورد.'
   done: 'انجام شد: {name}.'
   light_suffix: ' چراغ'
   area_light: چراغ {loc}

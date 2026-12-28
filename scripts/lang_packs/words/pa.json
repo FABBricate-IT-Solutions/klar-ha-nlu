@@ -94,6 +94,14 @@
       "done": ["ਹੋ ਗਿਆ"]
     },
     "speech": {
+      "list_remove": "{item} ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।",
+      "list_complete": "{item} ਸੂਚੀ ਵਿੱਚ ਪੂਰਾ ਹੋ ਗਿਆ ਹੈ।",
+      "turn_on_scene": "{target} ਸ਼ੁਰੂ ਹੋ ਗਿਆ ਹੈ।",
+      "group_on": "{names} ਚਾਲੂ ਹਨ।",
+      "group_off": "{names} ਬੰਦ ਹਨ।",
+      "light_set": "{target}: {n}%।",
+      "set_position": "{target}: {n}%।",
+      "climate_set": "{noun} {target}: {n} {unit}।",
       "unknown": "ਮੈਨੂੰ ਇਹ ਸਮਝ ਨਹੀਂ ਆਇਆ।",
       "need_on": "ਕੀ ਚਾਲੂ ਕਰਾਂ?",
       "need_off": "ਕੀ ਬੰਦ ਕਰਾਂ?",

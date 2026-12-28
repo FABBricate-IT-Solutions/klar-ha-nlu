@@ -91,6 +91,14 @@
     "open": ["obre"]
   },
   "speech": {
+    "list_remove": "He tret {item} de la llista.",
+    "list_complete": "He marcat {item} a la llista.",
+    "turn_on_scene": "He activat {target}.",
+    "group_on": "He encès {names}.",
+    "group_off": "He apagat {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporitzador en marxa.",
     "timer_cancel": "Temporitzador cancel·lat.",
     "timer_pause": "Temporitzador en pausa.",

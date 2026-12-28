@@ -69,6 +69,14 @@
     "pause": ["sitisha"]
   },
   "speech": {
+    "list_remove": "Nimeondoa {item} kwenye orodha.",
+    "list_complete": "Nimekamilisha {item} kwenye orodha.",
+    "turn_on_scene": "Nimeanzisha {target}.",
+    "group_on": "Nimewasha {names}.",
+    "group_off": "Nimezima {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Kipima muda kinafanya kazi.",
     "timer_cancel": "Kipima muda kimeghairiwa.",
     "timer_pause": "Kipima muda kimesimamishwa.",

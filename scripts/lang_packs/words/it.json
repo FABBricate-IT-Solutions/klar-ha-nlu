@@ -87,6 +87,14 @@
     }
   },
   "speech": {
+    "list_remove": "Ho tolto {item} dalla lista.",
+    "list_complete": "Ho spuntato {item} dalla lista.",
+    "turn_on_scene": "Ho attivato {target}.",
+    "group_on": "Ho acceso {names}.",
+    "group_off": "Ho spento {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timer avviato.",
     "timer_cancel": "Timer annullato.",
     "timer_pause": "Timer in pausa.",

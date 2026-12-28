@@ -207,22 +207,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' o '
   and_join: ' i '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: He encès {names}.
+  group_off: He apagat {names}.
   turn_on: He encès {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: He activat {target}.
   turn_off: He apagat {target}.
   toggle: '{target}: estat canviat.'
   cover_open: He obert {target}.
   cover_close: He tancat {target}.
   lock: He bloquejat {target}.
   unlock: He desbloquejat {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: he apujat la intensitat.'
   light_step_down: '{target}: he abaixat la intensitat.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} en {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Calefacció
   cool_noun: Aire condicionat
   get_temp: La temperatura {loc}.
@@ -245,8 +245,8 @@ speech:
   timer_cancel: Temporitzador cancel·lat.
   timer_pause: Temporitzador en pausa.
   list_add: He afegit {item} a la llista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: He tret {item} de la llista.
+  list_complete: He marcat {item} a la llista.
   done: 'Fet: {name}.'
   light_suffix: ' llum'
   area_light: la llum {loc}

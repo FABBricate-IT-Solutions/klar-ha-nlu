@@ -94,6 +94,14 @@
       "done": ["պատրաստ է"]
     },
     "speech": {
+      "list_remove": "{item} հեռացվեց ցուցակից։",
+      "list_complete": "{item} նշվեց որպես կատարված։",
+      "turn_on_scene": "{target} գործարկվեց։",
+      "group_on": "{names} միացված են։",
+      "group_off": "{names} անջատված են։",
+      "light_set": "{target}: {n}%։",
+      "set_position": "{target}: {n}%։",
+      "climate_set": "{noun} {target}: {n} {unit}։",
       "unknown": "Չհասկացա։",
       "need_on": "Ի՞նչ միացնեմ։",
       "need_off": "Ի՞նչ անջատեմ։",

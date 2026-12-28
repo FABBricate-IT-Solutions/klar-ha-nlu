@@ -74,6 +74,14 @@
     "on": ["pasang"]
   },
   "speech": {
+    "list_remove": "{item} sudah dibuang dari senarai.",
+    "list_complete": "{item} sudah ditanda selesai.",
+    "turn_on_scene": "{target} sudah dimulakan.",
+    "group_on": "{names} sudah dihidupkan.",
+    "group_off": "{names} sudah dimatikan.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Pemasa berjalan.",
     "timer_cancel": "Pemasa dibatalkan.",
     "timer_pause": "Pemasa dijeda.",

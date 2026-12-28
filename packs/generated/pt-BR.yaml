@@ -68,22 +68,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ou '
   and_join: ' e '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Liguei {names}.
+  group_off: Desliguei {names}.
   turn_on: Liguei {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Ativei {target}.
   turn_off: Desliguei {target}.
   toggle: '{target}: estado alterado.'
   cover_open: Abri {target}.
   cover_close: Fechei {target}.
   lock: Tranquei {target}.
   unlock: Destranquei {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: aumentei o brilho.'
   light_step_down: '{target}: diminuí o brilho.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} em {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Aquecimento
   cool_noun: Ar-condicionado
   get_temp: A temperatura {loc}.
@@ -106,8 +106,8 @@ speech:
   timer_cancel: Temporizador cancelado.
   timer_pause: Temporizador em pausa.
   list_add: Adicionei {item} à lista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Tirei {item} da lista.
+  list_complete: Marquei {item} na lista.
   done: 'Feito: {name}.'
   light_suffix: ' luz'
   area_light: a luz {loc}

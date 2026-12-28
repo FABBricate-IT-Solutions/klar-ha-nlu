@@ -228,22 +228,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' หรือ '
   and_join: ' และ '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} เปิดแล้ว'
+  group_off: '{names} ปิดแล้ว'
   turn_on: '{target} เปิดแล้ว'
-  turn_on_scene: '{target}.'
+  turn_on_scene: เริ่ม {target} แล้ว
   turn_off: '{target} ปิดแล้ว'
   toggle: สลับ {target} แล้ว
   cover_open: เปิด {target} แล้ว
   cover_close: ปิด {target} แล้ว
   lock: ล็อก {target} แล้ว
   unlock: ปลดล็อก {target} แล้ว
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%'
   light_step_up: '{target} สว่างขึ้นแล้ว'
   light_step_down: '{target} หรี่ลงแล้ว'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%'
   light_color: เปลี่ยน {target} เป็น {color} แล้ว
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}'
   heat_noun: เครื่องทำความร้อน
   cool_noun: แอร์
   get_temp: อุณหภูมิ {loc}
@@ -266,8 +266,8 @@ speech:
   timer_cancel: ยกเลิกการตั้งเวลาแล้ว
   timer_pause: หยุดเวลาชั่วคราวแล้ว
   list_add: เพิ่ม {item} ในรายการแล้ว
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: ลบ {item} ออกจากรายการแล้ว
+  list_complete: ทำเครื่องหมาย {item} ในรายการว่าเสร็จแล้ว
   done: 'เรียบร้อย: {name}'
   light_suffix: ' ไฟ'
   area_light: ไฟ {loc}

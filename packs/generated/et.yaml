@@ -196,22 +196,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' või '
   and_join: ' ja '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} on sees.'
+  group_off: '{names} on väljas.'
   turn_on: '{target} on sees.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: käivitatud.'
   turn_off: '{target} on väljas.'
   toggle: '{target} on ümber lülitatud.'
   cover_open: '{target} on avatud.'
   cover_close: '{target} on suletud.'
   lock: '{target} on lukus.'
   unlock: '{target} on lukust lahti.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} on heledamaks keeratud.'
   light_step_down: '{target} on hämaramaks keeratud.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: küte
   cool_noun: jahutus
   get_temp: Temperatuur {loc}.
@@ -234,8 +234,8 @@ speech:
   timer_cancel: Taimer on tühistatud.
   timer_pause: Taimer on pausil.
   list_add: 'Lisasin nimekirja: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Eemaldasin nimekirjast: {item}.'
+  list_complete: 'Märkisin nimekirjas tehtuks: {item}.'
   done: 'Tehtud: {name}.'
   light_suffix: ' valgus'
   area_light: valgus {loc}

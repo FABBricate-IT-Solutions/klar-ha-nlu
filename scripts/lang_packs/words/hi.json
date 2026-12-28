@@ -95,6 +95,14 @@
       "done": ["हो गया"]
     },
     "speech": {
+      "list_remove": "{item} सूची से हटा दिया गया है।",
+      "list_complete": "{item} सूची में पूरा हो गया है।",
+      "turn_on_scene": "{target} शुरू हो गया है।",
+      "group_on": "{names} चालू हैं।",
+      "group_off": "{names} बंद हैं।",
+      "light_set": "{target}: {n}%।",
+      "set_position": "{target}: {n}%।",
+      "climate_set": "{noun} {target}: {n} {unit}।",
       "unknown": "यह मुझे समझ नहीं आया।",
       "need_on": "क्या चालू करूँ?",
       "need_off": "क्या बंद करूँ?",

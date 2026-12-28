@@ -117,6 +117,14 @@
     "add": ["加"]
   },
   "speech": {
+    "list_remove": "{item}已從清單中刪除。",
+    "list_complete": "{item}已在清單中勾選。",
+    "turn_on_scene": "{target}已啟動。",
+    "group_on": "{names}開了。",
+    "group_off": "{names}關了。",
+    "light_set": "{target}：{n}%。",
+    "set_position": "{target}：{n}%。",
+    "climate_set": "{noun} {target}：{n}{unit}。",
     "timer_start": "計時器已開始。",
     "timer_cancel": "計時器已取消。",
     "timer_pause": "計時器已暫停。",

@@ -73,6 +73,14 @@
     "off": ["isključi"]
   },
   "speech": {
+    "list_remove": "Uklonjeno s popisa: {item}.",
+    "list_complete": "Označeno kao gotovo: {item}.",
+    "turn_on_scene": "{target}: pokrenuto.",
+    "group_on": "{names}: uključeno.",
+    "group_off": "{names}: isključeno.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timer je pokrenut.",
     "timer_cancel": "Timer je isključen.",
     "timer_pause": "Timer je pauziran.",

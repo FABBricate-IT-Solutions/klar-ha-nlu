@@ -94,6 +94,14 @@
       "done": ["боллоо"]
     },
     "speech": {
+      "list_remove": "{item} жагсаалтаас хасагдлаа.",
+      "list_complete": "{item} жагсаалтад дууссанаар тэмдэглэгдлээ.",
+      "turn_on_scene": "{target} эхэллээ.",
+      "group_on": "{names} аслаа.",
+      "group_off": "{names} унтарлаа.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "Ойлгосонгүй.",
       "need_on": "Юу асаах вэ?",
       "need_off": "Юу унтраах вэ?",

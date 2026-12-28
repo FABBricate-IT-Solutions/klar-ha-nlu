@@ -86,6 +86,14 @@
     ["بنفش", "purple"]
   ],
   "speech": {
+    "list_remove": "{item} از فهرست حذف شد.",
+    "list_complete": "{item} در فهرست انجام‌شده علامت خورد.",
+    "turn_on_scene": "{target} اجرا شد.",
+    "group_on": "{names} روشن است.",
+    "group_off": "{names} خاموش است.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "تایمر شروع شد.",
     "timer_cancel": "تایمر لغو شد.",
     "timer_pause": "تایمر موقتاً متوقف شد.",

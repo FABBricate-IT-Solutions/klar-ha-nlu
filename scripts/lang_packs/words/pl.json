@@ -84,6 +84,14 @@
     "off": ["zgaś"]
   },
   "speech": {
+    "list_remove": "Usunięto z listy: {item}.",
+    "list_complete": "Odhaczono na liście: {item}.",
+    "turn_on_scene": "{target}: uruchomiono.",
+    "group_on": "{names}: włączono.",
+    "group_off": "{names}: wyłączono.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Minutnik włączony.",
     "timer_cancel": "Minutnik wyłączony.",
     "timer_pause": "Minutnik wstrzymany.",

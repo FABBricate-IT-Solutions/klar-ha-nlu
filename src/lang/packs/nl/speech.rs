@@ -101,7 +101,7 @@ pub(super) const SPEECH: Speech = Speech {
     list_none_found: "Er zijn geen {kind} gevonden.",
     list_none_state: "Er staan geen ramen {state}.",
     list_state: "Deze ramen staan {state}: {names}.",
-    list_all: "Raamsensoren: {names}.",
+    list_all: "{kind}: {names}.",
     kind_window: "raamsensoren",
     kind_door: "deursensoren",
     kind_motion: "bewegingssensoren",

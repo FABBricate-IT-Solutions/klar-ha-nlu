@@ -84,6 +84,14 @@
     "on": ["päälle"]
   },
   "speech": {
+    "list_remove": "Poistin listalta: {item}.",
+    "list_complete": "Merkitsin tehdyksi: {item}.",
+    "turn_on_scene": "{target}: käynnistetty.",
+    "group_on": "{names} ovat päällä.",
+    "group_off": "{names} ovat pois päältä.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Ajastin on käynnissä.",
     "timer_cancel": "Ajastin on peruttu.",
     "timer_pause": "Ajastin on tauolla.",

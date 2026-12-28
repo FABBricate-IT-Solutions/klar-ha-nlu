@@ -71,6 +71,14 @@
     "on": ["vklopi"]
   },
   "speech": {
+    "list_remove": "Odstranjeno s seznama: {item}.",
+    "list_complete": "Odkljukano na seznamu: {item}.",
+    "turn_on_scene": "{target}: zagnano.",
+    "group_on": "{names}: vklopljeno.",
+    "group_off": "{names}: izklopljeno.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Časovnik teče.",
     "timer_cancel": "Časovnik je izklopljen.",
     "timer_pause": "Časovnik je začasno ustavljen.",

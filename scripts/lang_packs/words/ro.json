@@ -92,6 +92,14 @@
     "lock_v": ["încuie"]
   },
   "speech": {
+    "list_remove": "Am scos {item} de pe listă.",
+    "list_complete": "Am bifat {item} pe listă.",
+    "turn_on_scene": "Am activat {target}.",
+    "group_on": "Am pornit {names}.",
+    "group_off": "Am oprit {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporizatorul rulează.",
     "timer_cancel": "Temporizator anulat.",
     "timer_pause": "Temporizator în pauză.",

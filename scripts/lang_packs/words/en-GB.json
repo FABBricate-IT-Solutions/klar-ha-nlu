@@ -102,6 +102,12 @@
     }
   },
   "speech": {
+    "turn_on_scene": "Started {target}.",
+    "group_on": "{names} are on.",
+    "group_off": "{names} are off.",
+    "light_set": "{target} is at {n} percent.",
+    "set_position": "{target} is at {n} percent.",
+    "climate_set": "{noun} {target} is at {n} {unit}.",
     "timer_start": "Timer is running.",
     "timer_cancel": "Timer is off.",
     "timer_pause": "Timer is paused.",

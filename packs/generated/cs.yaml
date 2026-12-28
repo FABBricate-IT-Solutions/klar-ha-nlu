@@ -201,22 +201,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' nebo '
   and_join: ' a '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: zapnuto.'
+  group_off: '{names}: vypnuto.'
   turn_on: '{target}: zapnuto.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: spuštěno.'
   turn_off: '{target}: vypnuto.'
   toggle: '{target}: přepnuto.'
   cover_open: '{target}: otevřeno.'
   cover_close: '{target}: zavřeno.'
   lock: '{target}: zamčeno.'
   unlock: '{target}: odemčeno.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} svítí jasněji.'
   light_step_down: '{target} svítí slaběji.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: topení
   cool_noun: klimatizace
   get_temp: Teplota {loc}.
@@ -239,8 +239,8 @@ speech:
   timer_cancel: Časovač je vypnutý.
   timer_pause: Časovač je pozastavený.
   list_add: 'Přidáno na seznam: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Odebráno ze seznamu: {item}.'
+  list_complete: 'Odškrtnuto na seznamu: {item}.'
   done: 'Hotovo: {name}.'
   light_suffix: ' světlo'
   area_light: světlo {loc}

@@ -92,6 +92,14 @@
     "off": ["zhasni"]
   },
   "speech": {
+    "list_remove": "Odebráno ze seznamu: {item}.",
+    "list_complete": "Odškrtnuto na seznamu: {item}.",
+    "turn_on_scene": "{target}: spuštěno.",
+    "group_on": "{names}: zapnuto.",
+    "group_off": "{names}: vypnuto.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Časovač běží.",
     "timer_cancel": "Časovač je vypnutý.",
     "timer_pause": "Časovač je pozastavený.",

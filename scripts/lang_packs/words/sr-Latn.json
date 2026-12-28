@@ -73,6 +73,14 @@
     "off": ["ugasi"]
   },
   "speech": {
+    "list_remove": "Uklonjeno sa spiska: {item}.",
+    "list_complete": "Označeno kao završeno: {item}.",
+    "turn_on_scene": "{target}: pokrenuto.",
+    "group_on": "{names}: uključeno.",
+    "group_off": "{names}: isključeno.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Tajmer je pokrenut.",
     "timer_cancel": "Tajmer je isključen.",
     "timer_pause": "Tajmer je pauziran.",

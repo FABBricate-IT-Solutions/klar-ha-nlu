@@ -185,22 +185,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' eller '
   and_join: ' og '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} er tændt.'
+  group_off: '{names} er slukket.'
   turn_on: '{target} er tændt.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} er startet.'
   turn_off: '{target} er slukket.'
   toggle: '{target} har skiftet tilstand.'
   cover_open: Jeg har åbnet {target}.
   cover_close: Jeg har lukket {target}.
   lock: Jeg har låst {target}.
   unlock: Jeg har låst {target} op.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} lyser kraftigere.'
   light_step_down: '{target} lyser svagere.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} har farven {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Varme
   cool_noun: Aircondition
   get_temp: Temperaturen {loc}.
@@ -223,8 +223,8 @@ speech:
   timer_cancel: Timeren er slukket.
   timer_pause: Timeren er sat på pause.
   list_add: '{item} står på listen.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} er fjernet fra listen.'
+  list_complete: '{item} er krydset af på listen.'
   done: 'Udført: {name}.'
   light_suffix: ' lys'
   area_light: lyset {loc}

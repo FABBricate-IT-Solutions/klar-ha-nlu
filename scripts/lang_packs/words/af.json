@@ -87,6 +87,14 @@
     "on": ["sit"]
   },
   "speech": {
+    "list_remove": "{item} is van die lys af.",
+    "list_complete": "{item} is afgemerk.",
+    "turn_on_scene": "{target} is begin.",
+    "group_on": "{names} is aan.",
+    "group_off": "{names} is af.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Die tydhouer loop.",
     "timer_cancel": "Die tydhouer is af.",
     "timer_pause": "Die tydhouer is onderbreek.",

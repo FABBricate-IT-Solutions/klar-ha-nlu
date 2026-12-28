@@ -84,6 +84,14 @@
     ["лилав", "purple"]
   ],
   "speech": {
+    "list_remove": "Премахнато от списъка: {item}.",
+    "list_complete": "Отметнато в списъка: {item}.",
+    "turn_on_scene": "{target}: стартирано.",
+    "group_on": "{names}: включено.",
+    "group_off": "{names}: изключено.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Таймерът е пуснат.",
     "timer_cancel": "Таймерът е спрян.",
     "timer_pause": "Таймерът е на пауза.",

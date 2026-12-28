@@ -70,6 +70,14 @@
     "on": ["prende"]
   },
   "speech": {
+    "list_remove": "Quitei {item} da lista.",
+    "list_complete": "Marquei {item} na lista.",
+    "turn_on_scene": "Activei {target}.",
+    "group_on": "Acendín {names}.",
+    "group_off": "Apaguei {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "O temporizador está en marcha.",
     "timer_cancel": "Temporizador cancelado.",
     "timer_pause": "Temporizador en pausa.",

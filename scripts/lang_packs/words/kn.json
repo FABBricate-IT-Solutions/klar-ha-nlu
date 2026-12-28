@@ -94,6 +94,14 @@
       "done": ["ಆಯಿತು"]
     },
     "speech": {
+      "list_remove": "{item} ಪಟ್ಟಿಯಿಂದ ತೆಗೆಯಲಾಗಿದೆ.",
+      "list_complete": "{item} ಪಟ್ಟಿಯಲ್ಲಿ ಪೂರ್ಣಗೊಂಡಿದೆ.",
+      "turn_on_scene": "{target} ಪ್ರಾರಂಭವಾಗಿದೆ.",
+      "group_on": "{names} ಆನ್ ಆಗಿವೆ.",
+      "group_off": "{names} ಆಫ್ ಆಗಿವೆ.",
+      "light_set": "{target}: {n}%.",
+      "set_position": "{target}: {n}%.",
+      "climate_set": "{noun} {target}: {n} {unit}.",
       "unknown": "ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ.",
       "need_on": "ಏನನ್ನು ಆನ್ ಮಾಡಲಿ?",
       "need_off": "ಏನನ್ನು ಆಫ್ ಮಾಡಲಿ?",

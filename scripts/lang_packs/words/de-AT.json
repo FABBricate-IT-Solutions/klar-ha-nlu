@@ -103,6 +103,12 @@
     "smoke": [["licht wohnzimmer aufdrehen", "HassTurnOn"], ["licht kuche abdrehen", "HassTurnOff"]]
   },
   "speech": {
+    "turn_on_scene": "{target} is gestartet.",
+    "group_on": "{names} san an.",
+    "group_off": "{names} san aus.",
+    "light_set": "{target} is auf {n} Prozent.",
+    "set_position": "{target} is auf {n} Prozent.",
+    "climate_set": "{noun} {target} is auf {n} {unit}.",
     "timer_start": "Timer läuft.",
     "timer_cancel": "Timer is aus.",
     "timer_pause": "Timer is pausiert.",

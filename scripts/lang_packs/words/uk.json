@@ -83,6 +83,14 @@
     ["фіолетовий", "purple"]
   ],
   "speech": {
+    "list_remove": "Вилучено зі списку: {item}.",
+    "list_complete": "Позначено виконаним: {item}.",
+    "turn_on_scene": "{target}: запущено.",
+    "group_on": "{names}: увімкнено.",
+    "group_off": "{names}: вимкнено.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Таймер запущено.",
     "timer_cancel": "Таймер вимкнено.",
     "timer_pause": "Таймер на паузі.",

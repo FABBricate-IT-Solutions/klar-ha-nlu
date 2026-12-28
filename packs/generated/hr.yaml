@@ -197,22 +197,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' ili '
   and_join: ' i '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: uključeno.'
+  group_off: '{names}: isključeno.'
   turn_on: '{target}: uključeno.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: pokrenuto.'
   turn_off: '{target}: isključeno.'
   toggle: '{target}: prebačeno.'
   cover_open: '{target}: otvoreno.'
   cover_close: '{target}: zatvoreno.'
   lock: '{target}: zaključano.'
   unlock: '{target}: otključano.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: svjetlije.'
   light_step_down: '{target}: tamnije.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: grijanje
   cool_noun: klima
   get_temp: Temperatura {loc}.
@@ -235,8 +235,8 @@ speech:
   timer_cancel: Timer je isključen.
   timer_pause: Timer je pauziran.
   list_add: 'Dodano na popis: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Uklonjeno s popisa: {item}.'
+  list_complete: 'Označeno kao gotovo: {item}.'
   done: 'Gotovo: {name}.'
   light_suffix: ' svjetlo'
   area_light: svjetlo {loc}

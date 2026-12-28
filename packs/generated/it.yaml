@@ -207,22 +207,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' o '
   and_join: ' e '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: Ho acceso {names}.
+  group_off: Ho spento {names}.
   turn_on: Ho acceso {target}.
-  turn_on_scene: '{target}.'
+  turn_on_scene: Ho attivato {target}.
   turn_off: Ho spento {target}.
   toggle: '{target}: stato cambiato.'
   cover_open: Ho aperto {target}.
   cover_close: Ho chiuso {target}.
   lock: Ho bloccato {target}.
   unlock: Ho sbloccato {target}.
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: luminosità aumentata.'
   light_step_down: '{target}: luminosità ridotta.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} in {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Riscaldamento
   cool_noun: Aria condizionata
   get_temp: La temperatura {loc}.
@@ -245,8 +245,8 @@ speech:
   timer_cancel: Timer annullato.
   timer_pause: Timer in pausa.
   list_add: Ho aggiunto {item} alla lista.
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: Ho tolto {item} dalla lista.
+  list_complete: Ho spuntato {item} dalla lista.
   done: 'Fatto: {name}.'
   light_suffix: ' luce'
   area_light: la luce {loc}

@@ -171,7 +171,7 @@ fn no_pack_borrows_english_sentences() {
             (speech.list_none_found, english.list_none_found),
             (speech.list_none_state, english.list_none_state),
             (speech.list_state, english.list_state),
-            (speech.list_all, english.list_all),
+            (speech.kind_window, english.kind_window),
         ] {
             assert_ne!(own, borrowed, "{}", id.code());
         }

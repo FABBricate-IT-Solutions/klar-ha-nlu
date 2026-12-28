@@ -89,6 +89,14 @@
     }
   },
   "speech": {
+    "list_remove": "Retirei {item} da lista.",
+    "list_complete": "Marquei {item} na lista.",
+    "turn_on_scene": "Ativei {target}.",
+    "group_on": "Liguei {names}.",
+    "group_off": "Desliguei {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Temporizador a correr.",
     "timer_cancel": "Temporizador cancelado.",
     "timer_pause": "Temporizador em pausa.",

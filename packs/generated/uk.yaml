@@ -179,22 +179,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' чи '
   and_join: ' і '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: увімкнено.'
+  group_off: '{names}: вимкнено.'
   turn_on: '{target}: увімкнено.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: запущено.'
   turn_off: '{target}: вимкнено.'
   toggle: '{target}: перемкнено.'
   cover_open: '{target}: відкрито.'
   cover_close: '{target}: закрито.'
   lock: '{target}: замкнено.'
   unlock: '{target}: відімкнено.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: яскравіше.'
   light_step_down: '{target}: тьмяніше.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: опалення
   cool_noun: кондиціонер
   get_temp: Температура {loc}.
@@ -217,8 +217,8 @@ speech:
   timer_cancel: Таймер вимкнено.
   timer_pause: Таймер на паузі.
   list_add: 'Додано до списку: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Вилучено зі списку: {item}.'
+  list_complete: 'Позначено виконаним: {item}.'
   done: 'Готово: {name}.'
   light_suffix: ' світло'
   area_light: світло {loc}

@@ -72,6 +72,14 @@
     "lock_v": ["užrakink"]
   },
   "speech": {
+    "list_remove": "Pašalinta iš sąrašo: {item}.",
+    "list_complete": "Pažymėta kaip atlikta: {item}.",
+    "turn_on_scene": "{target}: paleista.",
+    "group_on": "{names}: įjungta.",
+    "group_off": "{names}: išjungta.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Laikmatis veikia.",
     "timer_cancel": "Laikmatis atšauktas.",
     "timer_pause": "Laikmatis pristabdytas.",

@@ -82,6 +82,14 @@
     "add": ["lägg"]
   },
   "speech": {
+    "list_remove": "{item} är borttaget från listan.",
+    "list_complete": "{item} är avbockat på listan.",
+    "turn_on_scene": "{target} är startat.",
+    "group_on": "{names} är på.",
+    "group_off": "{names} är av.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timern är igång.",
     "timer_cancel": "Timern är av.",
     "timer_pause": "Timern är pausad.",

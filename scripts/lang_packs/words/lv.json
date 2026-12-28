@@ -73,6 +73,14 @@
     "on": ["iededz"]
   },
   "speech": {
+    "list_remove": "Izņēmu no saraksta: {item}.",
+    "list_complete": "Atzīmēju kā izdarītu: {item}.",
+    "turn_on_scene": "Palaidu: {target}.",
+    "group_on": "Ieslēdzu: {names}.",
+    "group_off": "Izslēdzu: {names}.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Taimeris darbojas.",
     "timer_cancel": "Taimeris ir atcelts.",
     "timer_pause": "Taimeris ir pauzēts.",

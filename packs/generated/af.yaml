@@ -194,22 +194,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' of '
   and_join: ' en '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} is aan.'
+  group_off: '{names} is af.'
   turn_on: '{target} is aan.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} is begin.'
   turn_off: '{target} is af.'
   toggle: '{target} is omgeskakel.'
   cover_open: '{target} is oopgemaak.'
   cover_close: '{target} is toegemaak.'
   lock: '{target} is gesluit.'
   unlock: '{target} is oopgesluit.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} is helderder.'
   light_step_down: '{target} is dowwer.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target} is {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: Verhitting
   cool_noun: Lugversorging
   get_temp: Die temperatuur {loc}.
@@ -232,8 +232,8 @@ speech:
   timer_cancel: Die tydhouer is af.
   timer_pause: Die tydhouer is onderbreek.
   list_add: '{item} is op die lys.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: '{item} is van die lys af.'
+  list_complete: '{item} is afgemerk.'
   done: 'Klaar: {name}.'
   light_suffix: ' lig'
   area_light: die lig {loc}

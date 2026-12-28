@@ -194,22 +194,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' czy '
   and_join: ' i '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names}: włączono.'
+  group_off: '{names}: wyłączono.'
   turn_on: '{target}: włączono.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target}: uruchomiono.'
   turn_off: '{target}: wyłączono.'
   toggle: '{target}: przełączono.'
   cover_open: '{target}: otwarto.'
   cover_close: '{target}: zamknięto.'
   lock: '{target}: zablokowano.'
   unlock: '{target}: odblokowano.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: jaśniej.'
   light_step_down: '{target}: ciemniej.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: ogrzewanie
   cool_noun: klimatyzacja
   get_temp: Temperatura {loc}.
@@ -232,8 +232,8 @@ speech:
   timer_cancel: Minutnik wyłączony.
   timer_pause: Minutnik wstrzymany.
   list_add: 'Dodano do listy: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Usunięto z listy: {item}.'
+  list_complete: 'Odhaczono na liście: {item}.'
   done: 'Gotowe: {name}.'
   light_suffix: ' światło'
   area_light: światło {loc}

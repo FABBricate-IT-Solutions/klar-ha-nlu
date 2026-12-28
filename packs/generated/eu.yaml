@@ -175,22 +175,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' edo '
   and_join: ' eta '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} piztuta daude.'
+  group_off: '{names} itzalita daude.'
   turn_on: '{target} piztuta dago.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} abiarazi dut.'
   turn_off: '{target} itzalita dago.'
   toggle: '{target} aldatu da.'
   cover_open: '{target} irekita dago.'
   cover_close: '{target} itxita dago.'
   lock: '{target} giltzatuta dago.'
   unlock: '{target} desblokeatuta dago.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target} argiago dago.'
   light_step_down: '{target} ilunago dago.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: berogailua
   cool_noun: aire girotua
   get_temp: Tenperatura {loc}.
@@ -213,8 +213,8 @@ speech:
   timer_cancel: Tenporizadorea bertan behera geratu da.
   timer_pause: Tenporizadorea pausatuta dago.
   list_add: 'Zerrendara gehitu dut: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Zerrendatik kendu dut: {item}.'
+  list_complete: 'Zerrendan eginda markatu dut: {item}.'
   done: 'Eginda: {name}.'
   light_suffix: ' argia'
   area_light: argia {loc}

@@ -81,6 +81,14 @@
     "lock_v": ["lås"]
   },
   "speech": {
+    "list_remove": "{item} er fjernet fra listen.",
+    "list_complete": "{item} er krydset af på listen.",
+    "turn_on_scene": "{target} er startet.",
+    "group_on": "{names} er tændt.",
+    "group_off": "{names} er slukket.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Timeren kører.",
     "timer_cancel": "Timeren er slukket.",
     "timer_pause": "Timeren er sat på pause.",

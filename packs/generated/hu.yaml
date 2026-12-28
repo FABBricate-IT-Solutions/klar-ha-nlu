@@ -208,22 +208,22 @@ speech:
   clarify: '{names}?'
   clarify_or: ' vagy '
   and_join: ' és '
-  group_on: '{names}.'
-  group_off: '{names}.'
+  group_on: '{names} be van kapcsolva.'
+  group_off: '{names} ki van kapcsolva.'
   turn_on: '{target} be van kapcsolva.'
-  turn_on_scene: '{target}.'
+  turn_on_scene: '{target} elindítva.'
   turn_off: '{target} ki van kapcsolva.'
   toggle: '{target} átkapcsolva.'
   cover_open: '{target} kinyitva.'
   cover_close: '{target} becsukva.'
   lock: '{target} kulcsra zárva.'
   unlock: '{target}: a zár nyitva.'
-  light_set: '{target} {n}%'
+  light_set: '{target}: {n}%.'
   light_step_up: '{target}: fényesebb.'
   light_step_down: '{target}: halványabb.'
-  set_position: '{target} {n}%'
+  set_position: '{target}: {n}%.'
   light_color: '{target}: {color}.'
-  climate_set: '{noun} {target} {n} {unit}'
+  climate_set: '{noun} {target}: {n} {unit}.'
   heat_noun: fűtés
   cool_noun: klíma
   get_temp: A hőmérséklet {loc}.
@@ -246,8 +246,8 @@ speech:
   timer_cancel: Az időzítő leállt.
   timer_pause: Az időzítő szünetel.
   list_add: 'Felkerült a listára: {item}.'
-  list_remove: '{item}'
-  list_complete: '{item}'
+  list_remove: 'Lekerült a listáról: {item}.'
+  list_complete: 'Kipipálva a listán: {item}.'
   done: 'Kész: {name}.'
   light_suffix: ' villany'
   area_light: villany {loc}

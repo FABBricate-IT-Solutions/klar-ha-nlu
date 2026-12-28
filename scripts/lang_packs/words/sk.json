@@ -72,6 +72,14 @@
     "on": ["rozsviet"]
   },
   "speech": {
+    "list_remove": "Odstránené zo zoznamu: {item}.",
+    "list_complete": "Odškrtnuté na zozname: {item}.",
+    "turn_on_scene": "{target}: spustené.",
+    "group_on": "{names}: zapnuté.",
+    "group_off": "{names}: vypnuté.",
+    "light_set": "{target}: {n}%.",
+    "set_position": "{target}: {n}%.",
+    "climate_set": "{noun} {target}: {n} {unit}.",
     "timer_start": "Časovač beží.",
     "timer_cancel": "Časovač je vypnutý.",
     "timer_pause": "Časovač je pozastavený.",
