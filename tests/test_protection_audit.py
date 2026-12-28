@@ -5,8 +5,11 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import io
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -121,6 +124,55 @@ class CompareTests(unittest.TestCase):
         tag["exclude"] = []
         drifts = audit.compare_protection(self.desired, live)
         self.assertTrue(any("Protect version tags" in line for line in drifts))
+
+    def test_skipped_immutable_still_audits_rulesets(self) -> None:
+        live = copy.deepcopy(self.desired)
+        live["immutable_releases"] = None
+        self.assertEqual(audit.compare_protection(self.desired, live), [])
+
+        tag = next(item for item in live["rulesets"] if item["name"] == "Protect version tags")
+        tag["exclude"] = []
+        drifts = audit.compare_protection(self.desired, live)
+        self.assertTrue(any("Protect version tags" in line for line in drifts))
+
+    def test_fetch_live_skips_immutable_on_403_unless_required(self) -> None:
+        ruleset = {
+            "id": 1,
+            "name": "Protect version tags",
+            "target": "tag",
+            "enforcement": "active",
+            "conditions": {
+                "ref_name": {
+                    "include": ["refs/tags/20*", "refs/tags/v*"],
+                    "exclude": ["refs/tags/*-staging.*"],
+                }
+            },
+            "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}, {"type": "update"}],
+        }
+
+        def fake_api_get(path: str, _token: str):
+            if path.endswith("/rulesets"):
+                return [{"id": 1}]
+            if path.endswith("/rulesets/1"):
+                return ruleset
+            if path.endswith("/immutable-releases"):
+                raise urllib.error.HTTPError(path, 403, "Forbidden", {}, io.BytesIO(b"{}"))
+            raise AssertionError(f"unexpected path: {path}")
+
+        with mock.patch.object(audit, "api_get", side_effect=fake_api_get):
+            live = audit.fetch_live("owner", "repo", "tok")
+            self.assertIsNone(live["immutable_releases"])
+            self.assertEqual(len(live["rulesets"]), 1)
+            with self.assertRaises(urllib.error.HTTPError):
+                audit.fetch_live("owner", "repo", "tok", require_immutable=True)
+
+    def test_fetch_live_still_fails_when_rulesets_return_403(self) -> None:
+        def fake_api_get(path: str, _token: str):
+            raise urllib.error.HTTPError(path, 403, "Forbidden", {}, io.BytesIO(b"{}"))
+
+        with mock.patch.object(audit, "api_get", side_effect=fake_api_get):
+            with self.assertRaises(urllib.error.HTTPError):
+                audit.fetch_live("owner", "repo", "tok")
 
 
 class WorkflowTests(unittest.TestCase):
