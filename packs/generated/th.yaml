@@ -61,6 +61,12 @@ verbs:
   - Timer
 - - น้ําเงิน
   - Color
+- - ปลด
+  - Unlock
+- - ปลดล็อก
+  - Unlock
+- - ปลดล็อค
+  - Unlock
 - - ปานกลาง
   - Dim
 - - ปิด
@@ -78,6 +84,8 @@ verbs:
 - - ลด
   - Lower
 - - ล็อก
+  - Lock
+- - ล็อค
   - Lock
 - - ส้ม
   - Color
@@ -651,7 +659,9 @@ answers:
   - chai
   'no':
   - ไม่
-  cancel: []
+  cancel:
+  - ยกเลิก
+  - ลบ
 household:
   teach:
   - 'เรียกอันนี้ว่า '

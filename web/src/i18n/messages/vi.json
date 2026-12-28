@@ -152,7 +152,7 @@
   "score": "Điểm",
   "noIntent": "Không ý định",
   "loading": "Đang tải Klar...",
-  "nluRag": "Ngữ cảnh nhà khi trượt",
+  "nluRag": "Ngữ cảnh nhà khi không hiểu",
   "nluRagHint": "Tắt mặc định. Chỉ lát đã khớp, không bao giờ công cụ Assist.",
   "confirmRisky": "Xác nhận thao tác rủi ro",
   "confirmRiskyHint": "Bật: khóa, đóng rèm và lệnh rủi ro lớn hoặc cả phòng hỏi trước một lần. Tắt: chạy ngay.",
@@ -533,6 +533,6 @@
   "houseDevices": "Thiết bị",
   "houseMap": "Ánh xạ",
   "matchedRule": "Quy tắc",
-  "ragMode": "Ngữ cảnh nhà khi trượt",
+  "ragMode": "Ngữ cảnh nhà khi không hiểu",
   "sentences": "Cụm từ"
 }

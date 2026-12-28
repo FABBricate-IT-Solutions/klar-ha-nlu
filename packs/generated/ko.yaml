@@ -77,6 +77,12 @@ verbs:
   - Lock
 - - 잠가
   - Lock
+- - 잠가줘
+  - Lock
+- - 잠궈
+  - Lock
+- - 잠궈줘
+  - Lock
 - - 장면
   - Scene
 - - 재생
@@ -103,8 +109,16 @@ verbs:
   - Color
 - - 퍼센트
   - Percent
+- - 풀어줘
+  - Unlock
 - - 하양
   - Color
+- - 해제
+  - Unlock
+- - 해제해
+  - Unlock
+- - 해제해줘
+  - Unlock
 talk:
   fillers:
   - 을
@@ -657,7 +671,12 @@ answers:
   - 네
   'no':
   - 아니요
-  cancel: []
+  cancel:
+  - 취소
+  - 취소해
+  - 취소해줘
+  - 중지
+  - 멈춰
 household:
   teach: []
   explain:

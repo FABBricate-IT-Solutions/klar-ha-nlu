@@ -4,8 +4,8 @@
     entity_id: fan.family_fan
     state: 'on'
   sentences:
-  - vifte stuefam skru
-  - skru vifte stuefam
+  - vifte stuefam tenn
+  - tenn vifte stuefam
 - name: fan.family_fan_off
   conditions:
   - type: action
@@ -29,8 +29,8 @@
     entity_id: fan.master_fan
     state: 'on'
   sentences:
-  - vifte soverommaster skru
-  - skru vifte soverommaster
+  - vifte soverommaster tenn
+  - tenn vifte soverommaster
 - name: fan.master_fan_off
   conditions:
   - type: action
@@ -54,8 +54,8 @@
     entity_id: fan.bedroom2_fan
     state: 'on'
   sentences:
-  - vifte soverom2 skru
-  - skru vifte soverom2
+  - vifte soverom2 tenn
+  - tenn vifte soverom2
 - name: fan.bedroom2_fan_off
   conditions:
   - type: action

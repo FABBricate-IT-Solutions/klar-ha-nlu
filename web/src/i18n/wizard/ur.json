@@ -36,7 +36,7 @@
   "missLead": "Assist چیٹ، اصلاح اور ٹرینر یہ OpenAI موافق اینڈ پوائنٹ بانٹتے ہیں۔ کوئی Home Assistant LLM انضمام نہیں۔",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "عمل کرے، وضاحت مانگے یا انکار کرے۔ لیب پائپ لائن دکھاتی ہے۔",
-  "missSliceTitle": "چوک پر گھر کا سیاق",
+  "missSliceTitle": "سمجھ نہ آنے پر گھر کا سیاق",
   "missSliceBody": "اختیاری۔ پہلے سے ملے ہوئے نام، کمرے اور آخری باری۔ نہ ایمبیڈنگز، نہ دستاویزی اشاریہ، نہ Assist اوزار۔ بطور ڈیفالٹ بند۔",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist چیٹ، اصلاح اور ٹرینر Settings میں رہتے ہیں، Home Assistant گفتگو انضمام میں نہیں۔",

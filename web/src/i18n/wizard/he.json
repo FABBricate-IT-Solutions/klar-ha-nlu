@@ -36,7 +36,7 @@
   "missLead": "צ'אט Assist, ליטוש והמאמן חולקים נקודת קצה תואמת OpenAI. אין שילוב LLM של Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "ביצוע, בירור או דחייה. המעבדה מציגה את צינור העיבוד.",
-  "missSliceTitle": "הקשר הבית בהחטאה",
+  "missSliceTitle": "הקשר הבית כשלא הובן",
   "missSliceBody": "אופציונלי. שמות וחדרים שכבר זוהו והתור האחרון. בלי embeddings, בלי אינדקס מסמכים, בלי כלי Assist. כבוי כברירת מחדל.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "צ'אט Assist, ליטוש והמאמן חיים ב-Settings, לא באינטגרציית שיחה של Home Assistant.",

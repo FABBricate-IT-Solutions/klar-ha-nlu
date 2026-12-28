@@ -97,8 +97,10 @@
   "everyday": {
     "pause": ["pauzē"],
     "add": ["pievieno"],
-    "lock_v": ["aizslēdz"],
-    "on": ["iededz"]
+    "lock_v": ["aizslēdz", "aizslēgt"],
+    "on": ["iededz", "ieslēgt"],
+    "unlock": ["atslēdz", "atslēgt"],
+    "off": ["izslēgt"]
   },
   "speech": {
     "list_remove": "Izņēmu no saraksta: {item}.",

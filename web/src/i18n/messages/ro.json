@@ -152,7 +152,7 @@
   "score": "Scor",
   "noIntent": "Fără intenție",
   "loading": "Se încarcă Klar...",
-  "nluRag": "Contextul casei la un miss",
+  "nluRag": "Contextul casei când nu se înțelege",
   "nluRagHint": "Dezactivat implicit. Doar fragmentul potrivit, niciodată uneltele Assist.",
   "confirmRisky": "Confirmă acțiunile riscante",
   "confirmRiskyHint": "Pornit: yale, închiderea jaluzelelor și comenzi riscante mari sau pe toată camera întreabă mai întâi. Oprit: se execută imediat.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispozitive",
   "houseMap": "Mapare",
   "matchedRule": "Regulă",
-  "ragMode": "Contextul casei la un miss",
+  "ragMode": "Contextul casei când nu se înțelege",
   "sentences": "Fraze"
 }

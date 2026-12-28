@@ -95,6 +95,12 @@
       "one": ["um", "uma"]
     }
   },
+  "everyday": {
+    "unlock": ["destranca", "destrancar", "destranque", "desbloqueia"],
+    "lock_v": ["trancar", "tranque", "bloqueia"],
+    "on": ["ligar", "ligue", "acender", "acenda"],
+    "off": ["desligar", "desligue", "apagar", "apague"]
+  },
   "speech": {
     "list_remove": "Retirei {item} da lista.",
     "list_complete": "Marquei {item} na lista.",

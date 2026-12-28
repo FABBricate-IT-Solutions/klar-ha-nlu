@@ -131,7 +131,9 @@
   },
   "everyday": {
     "off": ["बुझा"],
-    "lock_v": ["लॉक"]
+    "lock_v": ["लॉक"],
+    "unlock": ["अनलॉक"],
+    "unlock_particles": ["अन"]
   },
   "speech": {
     "timer_start": "टाइमर चल रहा है।",

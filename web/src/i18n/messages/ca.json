@@ -152,7 +152,7 @@
   "score": "Puntuació",
   "noIntent": "Sense intenció",
   "loading": "S'està carregant Klar...",
-  "nluRag": "Context de la casa en un miss",
+  "nluRag": "Context de la casa si no s’entén",
   "nluRagHint": "Desactivat per defecte. Només el fragment coincident, mai les eines d'Assist.",
   "confirmRisky": "Confirmar accions de risc",
   "confirmRiskyHint": "Activat: panys, tancar persianes i ordres arriscades grans o de tota l’habitació pregunten primer. Desactivat: s’executen de seguida.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispositius",
   "houseMap": "Assignació",
   "matchedRule": "Regla",
-  "ragMode": "Context de la casa en un miss",
+  "ragMode": "Context de la casa si no s’entén",
   "sentences": "Frases"
 }

@@ -2,6 +2,7 @@
 use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
+    ("accendere", VerbKind::On),
     ("accendi", VerbKind::On),
     ("active", VerbKind::On),
     ("aggiungi", VerbKind::Add),
@@ -15,6 +16,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("bianco", VerbKind::Color),
     ("biancocaldo", VerbKind::Color),
     ("blocca", VerbKind::Lock),
+    ("bloccare", VerbKind::Lock),
     ("blu", VerbKind::Color),
     ("chiudi", VerbKind::Close),
     ("come", VerbKind::Query),
@@ -37,7 +39,10 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("rosa", VerbKind::Color),
     ("rossa", VerbKind::Color),
     ("rosso", VerbKind::Color),
+    ("sblocca", VerbKind::Unlock),
+    ("sbloccare", VerbKind::Unlock),
     ("scena", VerbKind::Scene),
+    ("spegnere", VerbKind::Off),
     ("spegni", VerbKind::Off),
     ("stato", VerbKind::Query),
     ("stazione", VerbKind::Dock),

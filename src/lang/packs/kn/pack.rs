@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["tere", "ತೆರೆ", "ತೆರೆಯಿರಿ"],
         close_words: &["muchchu", "ಮುಚ್ಚು"],
         roll_close: &["ಮುಚ್ಚು"],
-        unlock_follow: &["ಆರಿಸು", "ತೆರೆ"],
+        unlock_follow: &["ಅನ್", "ತೆರೆ"],
         cover_open_follow: &["ತೆರೆ"],
         garage_lock_block: &["biga", "ಬೀಗ"],
         on_words: &["hachchu", "ಹಚ್ಚು"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["ಆರಿಸು", "ಹಚ್ಚು"],
         replay_off: &["ಆರಿಸು"],
         sensor_words: &["sensor"],
-        lock_verbs: &["biga", "ಬೀಗ", "ಲಾಕ್"],
+        lock_verbs: &["biga", "ಅನ್ಲಾಕ್", "ಬೀಗ", "ಲಾಕ್"],
         entry_words: &["pravesha"],
         oven: &["oven"],
         laundry_timer: &["ogeyuva"],
@@ -280,7 +280,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "ಇಂದು {weekday}, {date}.",
         no_weather: "ಹವಾಮಾನದ ಮಾಹಿತಿ ಸಿಗುತ್ತಿಲ್ಲ.",
     },
-    answers: Answers { yes: &["haudu", "ಹೌದು"], no: &["ಇಲ್ಲ"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["haudu", "ಹೌದು"], no: &["ಇಲ್ಲ"], cancel: &["ನಿಲ್ಲಿಸಿ", "ರದ್ದು"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

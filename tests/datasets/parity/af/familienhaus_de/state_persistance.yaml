@@ -96,7 +96,7 @@ state_persistance/device_fan_family_fan::fan_family_fan_turn_off:
   - doof waaier sitkamerfam
 state_persistance/device_fan_family_fan::fan_family_fan_turn_on:
 - - wat waaier sitkamerfam
-  - skakel waaier sitkamerfam
+  - aan waaier sitkamerfam
 state_persistance/device_light_entryway_light::light_entryway_light_persistance_brightness:
 - - wat lig ingang
   - '12'
@@ -105,7 +105,7 @@ state_persistance/device_light_entryway_light::light_entryway_light_turn_off:
   - doof lig ingang
 state_persistance/device_light_entryway_light::light_entryway_light_turn_on:
 - - wat lig ingang
-  - skakel lig ingang
+  - aan lig ingang
 state_persistance/device_lock_front_door::lock_front_door_lock:
 - - wat slot ingang
   - slot slot ingang
@@ -126,7 +126,7 @@ state_persistance/device_media_player_family_tv::media_player_family_tv_turn_off
   - doof tv sitkamerfam
 state_persistance/device_media_player_family_tv::media_player_family_tv_turn_on:
 - - wat tv sitkamerfam
-  - skakel tv sitkamerfam
+  - aan tv sitkamerfam
 state_persistance/device_media_player_living_tv::media_player_living_tv_persistance_volume_level:
 - - wat tv sitkamer
   - ' 21'
@@ -135,4 +135,4 @@ state_persistance/device_media_player_living_tv::media_player_living_tv_turn_off
   - doof tv sitkamer
 state_persistance/device_media_player_living_tv::media_player_living_tv_turn_on:
 - - wat tv sitkamer
-  - skakel tv sitkamer
+  - aan tv sitkamer

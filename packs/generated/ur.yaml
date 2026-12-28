@@ -11,6 +11,8 @@ script: Arab
 verbs:
 - - اسٹیشن
   - Dock
+- - انلاک
+  - Unlock
 - - بند
   - 'Off'
 - - بندکرو
@@ -597,7 +599,8 @@ answers:
   - ٹھیک
   'no':
   - نہیں
-  cancel: []
+  cancel:
+  - منسوخ
 household:
   teach: []
   explain:

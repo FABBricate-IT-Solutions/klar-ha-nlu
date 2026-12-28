@@ -152,7 +152,7 @@
   "score": "Punkti",
   "noIntent": "Nav nolūka",
   "loading": "Ielādē Klar...",
-  "nluRag": "Mājas konteksts pie miss",
+  "nluRag": "Mājas konteksts, ja nav saprasts",
   "nluRagHint": "Pēc noklusējuma izslēgts. Tikai atpazītais fragments, nekad Assist rīki.",
   "confirmRisky": "Apstiprināt riskantas darbības",
   "confirmRiskyHint": "Ieslēgts: slēdzenes, žalūziju aizvēršana un lielas vai visā telpā riskantas komandas vispirms vaicā. Izslēgts: tās izpildās uzreiz.",
@@ -533,6 +533,6 @@
   "houseDevices": "Ierīces",
   "houseMap": "Kartēšana",
   "matchedRule": "Noteikums",
-  "ragMode": "Mājas konteksts pie miss",
+  "ragMode": "Mājas konteksts, ja nav saprasts",
   "sentences": "Frāzes"
 }

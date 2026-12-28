@@ -57,7 +57,11 @@ verbs:
   - Set
 - - next
   - Next
+- - odemknete
+  - Unlock
 - - odemkni
+  - Unlock
+- - odemknout
   - Unlock
 - - oranzova
   - Color
@@ -105,13 +109,25 @@ verbs:
   - Dim
 - - ventilator
   - FanNoun
+- - vypnete
+  - 'Off'
 - - vypni
+  - 'Off'
+- - vypnout
   - 'Off'
 - - vysavac
   - VacuumNoun
+- - zamknete
+  - Lock
 - - zamkni
   - Lock
+- - zamknout
+  - Lock
+- - zapnete
+  - 'On'
 - - zapni
+  - 'On'
+- - zapnout
   - 'On'
 - - zavri
   - Close
@@ -656,7 +672,12 @@ answers:
   - ok
   'no':
   - ne
-  cancel: []
+  cancel:
+  - zrus
+  - zrusit
+  - zastav
+  - ukonci
+  - smaz
 household:
   teach:
   - 'rikej tomu '

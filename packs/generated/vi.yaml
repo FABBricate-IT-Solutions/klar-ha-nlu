@@ -611,7 +611,9 @@ answers:
   - co
   'no':
   - khong
-  cancel: []
+  cancel:
+  - huy
+  - xoa
 household:
   teach:
   - 'goi cai nay la '

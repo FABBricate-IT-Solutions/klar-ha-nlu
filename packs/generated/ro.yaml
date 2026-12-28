@@ -23,6 +23,8 @@ verbs:
   - Color
 - - aprinde
   - 'On'
+- - aprindeti
+  - 'On'
 - - aspirator
   - VacuumNoun
 - - atenueaza
@@ -39,8 +41,12 @@ verbs:
   - Timer
 - - cum
   - Query
+- - deblocheaza
+  - Unlock
 - - deschide
   - Open
+- - descuie
+  - Unlock
 - - galben
   - Color
 - - galbena
@@ -67,11 +73,15 @@ verbs:
   - Next
 - - opreste
   - 'Off'
+- - opriti
+  - 'Off'
 - - pauza
   - Pause
 - - play
   - Play
 - - porneste
+  - 'On'
+- - porniti
   - 'On'
 - - portocaliu
   - Color
@@ -94,6 +104,8 @@ verbs:
 - - statie
   - Dock
 - - stinge
+  - 'Off'
+- - stingeti
   - 'Off'
 - - temporizator
   - Timer
@@ -805,7 +817,10 @@ answers:
   - ok
   'no':
   - nu
-  cancel: []
+  cancel:
+  - anuleaza
+  - sterge
+  - renunta
 household:
   teach:
   - 'numeste asta '

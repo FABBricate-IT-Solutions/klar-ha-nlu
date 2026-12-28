@@ -152,7 +152,7 @@
   "score": "スコア",
   "noIntent": "意図なし",
   "loading": "Klar を読み込み中...",
-  "nluRag": "外れ時の家の文脈",
+  "nluRag": "理解できなかったときの家の文脈",
   "nluRagHint": "既定はオフ。一致した断片のみ、Assist ツールは使いません。",
   "confirmRisky": "危険な操作を確認",
   "confirmRiskyHint": "オン：錠、カバーを閉じる操作、広い／部屋全体の危険な命令は先に一度確認します。オフ：すぐ実行します。",
@@ -533,6 +533,6 @@
   "houseDevices": "機器",
   "houseMap": "対応",
   "matchedRule": "ルール",
-  "ragMode": "外れ時の家の文脈",
+  "ragMode": "理解できなかったときの家の文脈",
   "sentences": "フレーズ"
 }

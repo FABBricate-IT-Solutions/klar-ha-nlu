@@ -37,23 +37,23 @@ devices/fan_bedroom2_fan::fan_bedroom2_fan_set_fan_speed:
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_off:
 - doof waaier slaapkamer2
 devices/fan_bedroom2_fan::fan_bedroom2_fan_turn_on:
-- skakel waaier slaapkamer2
+- aan waaier slaapkamer2
 devices/fan_family_fan::fan_family_fan_set_fan_speed:
 - stel waaier sitkamerfam 63
 devices/fan_family_fan::fan_family_fan_turn_off:
 - doof waaier sitkamerfam
 devices/fan_family_fan::fan_family_fan_turn_on:
-- skakel waaier sitkamerfam
+- aan waaier sitkamerfam
 devices/fan_master_fan::fan_master_fan_set_fan_speed:
 - stel waaier slaapkamermaster 28
 devices/fan_master_fan::fan_master_fan_turn_off:
 - doof waaier slaapkamermaster
 devices/fan_master_fan::fan_master_fan_turn_on:
-- skakel waaier slaapkamermaster
+- aan waaier slaapkamermaster
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_off:
 - doof waaier slaapkamermaster then doof eiland kombuis
 devices/fan_master_fan_and_light_kitchen_island::fan_master_fan_and_light_kitchen_island_turn_on:
-- skakel waaier slaapkamermaster then skakel eiland kombuis
+- aan waaier slaapkamermaster then aan eiland kombuis
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_brightness:
 - stel plafon slaapkamer2 94
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
@@ -61,7 +61,7 @@ devices/light_bedroom2_ceiling::light_bedroom2_ceiling_change_color:
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_off:
 - doof plafon slaapkamer2
 devices/light_bedroom2_ceiling::light_bedroom2_ceiling_turn_on:
-- skakel plafon slaapkamer2
+- aan plafon slaapkamer2
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_brightness:
 - stel plafon slaapkamer3 36
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
@@ -69,7 +69,7 @@ devices/light_bedroom3_ceiling::light_bedroom3_ceiling_change_color:
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_off:
 - doof plafon slaapkamer3
 devices/light_bedroom3_ceiling::light_bedroom3_ceiling_turn_on:
-- skakel plafon slaapkamer3
+- aan plafon slaapkamer3
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_brightness:
 - stel plafon slaapkamer4 60
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
@@ -77,7 +77,7 @@ devices/light_bedroom4_ceiling::light_bedroom4_ceiling_change_color:
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_off:
 - doof plafon slaapkamer4
 devices/light_bedroom4_ceiling::light_bedroom4_ceiling_turn_on:
-- skakel plafon slaapkamer4
+- aan plafon slaapkamer4
 devices/light_dining_pendant::light_dining_pendant_change_brightness:
 - stel lig sitkamerfamess 21
 devices/light_dining_pendant::light_dining_pendant_change_color:
@@ -85,7 +85,7 @@ devices/light_dining_pendant::light_dining_pendant_change_color:
 devices/light_dining_pendant::light_dining_pendant_turn_off:
 - doof lig sitkamerfamess
 devices/light_dining_pendant::light_dining_pendant_turn_on:
-- skakel lig sitkamerfamess
+- aan lig sitkamerfamess
 devices/light_entryway_light::light_entryway_light_change_brightness:
 - stel lig ingang 88
 devices/light_entryway_light::light_entryway_light_change_color:
@@ -93,7 +93,7 @@ devices/light_entryway_light::light_entryway_light_change_color:
 devices/light_entryway_light::light_entryway_light_turn_off:
 - doof lig ingang
 devices/light_entryway_light::light_entryway_light_turn_on:
-- skakel lig ingang
+- aan lig ingang
 devices/light_family_ceiling::light_family_ceiling_change_brightness:
 - stel plafon sitkamerfam 98
 devices/light_family_ceiling::light_family_ceiling_change_color:
@@ -101,7 +101,7 @@ devices/light_family_ceiling::light_family_ceiling_change_color:
 devices/light_family_ceiling::light_family_ceiling_turn_off:
 - doof plafon sitkamerfam
 devices/light_family_ceiling::light_family_ceiling_turn_on:
-- skakel plafon sitkamerfam
+- aan plafon sitkamerfam
 devices/light_garage_light::light_garage_light_change_brightness:
 - stel lig garage 76
 devices/light_garage_light::light_garage_light_change_color:
@@ -109,7 +109,7 @@ devices/light_garage_light::light_garage_light_change_color:
 devices/light_garage_light::light_garage_light_turn_off:
 - doof lig garage
 devices/light_garage_light::light_garage_light_turn_on:
-- skakel lig garage
+- aan lig garage
 devices/light_hallway_light::light_hallway_light_change_brightness:
 - stel lig inganggang 11
 devices/light_hallway_light::light_hallway_light_change_color:
@@ -117,7 +117,7 @@ devices/light_hallway_light::light_hallway_light_change_color:
 devices/light_hallway_light::light_hallway_light_turn_off:
 - doof lig inganggang
 devices/light_hallway_light::light_hallway_light_turn_on:
-- skakel lig inganggang
+- aan lig inganggang
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_brightness:
 - stel plafon kombuis 25
 devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
@@ -125,7 +125,7 @@ devices/light_kitchen_ceiling::light_kitchen_ceiling_change_color:
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_off:
 - doof plafon kombuis
 devices/light_kitchen_ceiling::light_kitchen_ceiling_turn_on:
-- skakel plafon kombuis
+- aan plafon kombuis
 devices/light_kitchen_island::light_kitchen_island_change_brightness:
 - stel eiland kombuis 99
 devices/light_kitchen_island::light_kitchen_island_change_color:
@@ -133,7 +133,7 @@ devices/light_kitchen_island::light_kitchen_island_change_color:
 devices/light_kitchen_island::light_kitchen_island_turn_off:
 - doof eiland kombuis
 devices/light_kitchen_island::light_kitchen_island_turn_on:
-- skakel eiland kombuis
+- aan eiland kombuis
 devices/light_laundry_light::light_laundry_light_change_brightness:
 - stel lig waskamer 18
 devices/light_laundry_light::light_laundry_light_change_color:
@@ -141,7 +141,7 @@ devices/light_laundry_light::light_laundry_light_change_color:
 devices/light_laundry_light::light_laundry_light_turn_off:
 - doof lig waskamer
 devices/light_laundry_light::light_laundry_light_turn_on:
-- skakel lig waskamer
+- aan lig waskamer
 devices/light_living_ceiling::light_living_ceiling_change_brightness:
 - stel plafon sitkamer 72
 devices/light_living_ceiling::light_living_ceiling_change_color:
@@ -149,7 +149,7 @@ devices/light_living_ceiling::light_living_ceiling_change_color:
 devices/light_living_ceiling::light_living_ceiling_turn_off:
 - doof plafon sitkamer
 devices/light_living_ceiling::light_living_ceiling_turn_on:
-- skakel plafon sitkamer
+- aan plafon sitkamer
 devices/light_living_lamp::light_living_lamp_change_brightness:
 - stel lamp sitkamer 72
 devices/light_living_lamp::light_living_lamp_change_color:
@@ -157,7 +157,7 @@ devices/light_living_lamp::light_living_lamp_change_color:
 devices/light_living_lamp::light_living_lamp_turn_off:
 - doof lamp sitkamer
 devices/light_living_lamp::light_living_lamp_turn_on:
-- skakel lamp sitkamer
+- aan lamp sitkamer
 devices/light_main_bath_light::light_main_bath_light_change_brightness:
 - stel lig main bath 85
 devices/light_main_bath_light::light_main_bath_light_change_color:
@@ -165,7 +165,7 @@ devices/light_main_bath_light::light_main_bath_light_change_color:
 devices/light_main_bath_light::light_main_bath_light_turn_off:
 - doof lig main bath
 devices/light_main_bath_light::light_main_bath_light_turn_on:
-- skakel lig main bath
+- aan lig main bath
 devices/light_master_bath_light::light_master_bath_light_change_brightness:
 - stel lig badmaster 18
 devices/light_master_bath_light::light_master_bath_light_change_color:
@@ -173,7 +173,7 @@ devices/light_master_bath_light::light_master_bath_light_change_color:
 devices/light_master_bath_light::light_master_bath_light_turn_off:
 - doof lig badmaster
 devices/light_master_bath_light::light_master_bath_light_turn_on:
-- skakel lig badmaster
+- aan lig badmaster
 devices/light_master_bedside_right::light_master_bedside_right_change_brightness:
 - stel nagus right slaapkamermaster 25
 devices/light_master_bedside_right::light_master_bedside_right_change_color:
@@ -181,7 +181,7 @@ devices/light_master_bedside_right::light_master_bedside_right_change_color:
 devices/light_master_bedside_right::light_master_bedside_right_turn_off:
 - doof nagus right slaapkamermaster
 devices/light_master_bedside_right::light_master_bedside_right_turn_on:
-- skakel nagus right slaapkamermaster
+- aan nagus right slaapkamermaster
 devices/light_master_ceiling::light_master_ceiling_change_brightness:
 - stel plafon slaapkamermaster 77
 devices/light_master_ceiling::light_master_ceiling_change_color:
@@ -189,7 +189,7 @@ devices/light_master_ceiling::light_master_ceiling_change_color:
 devices/light_master_ceiling::light_master_ceiling_turn_off:
 - doof plafon slaapkamermaster
 devices/light_master_ceiling::light_master_ceiling_turn_on:
-- skakel plafon slaapkamermaster
+- aan plafon slaapkamermaster
 devices/light_master_ensuite::light_master_ensuite_change_brightness:
 - stel ankleide slaapkamermaster 55
 devices/light_master_ensuite::light_master_ensuite_change_color:
@@ -197,7 +197,7 @@ devices/light_master_ensuite::light_master_ensuite_change_color:
 devices/light_master_ensuite::light_master_ensuite_turn_off:
 - doof ankleide slaapkamermaster
 devices/light_master_ensuite::light_master_ensuite_turn_on:
-- skakel ankleide slaapkamermaster
+- aan ankleide slaapkamermaster
 devices/light_powder_room_light::light_powder_room_light_change_brightness:
 - stel lig toilet 22
 devices/light_powder_room_light::light_powder_room_light_change_color:
@@ -205,7 +205,7 @@ devices/light_powder_room_light::light_powder_room_light_change_color:
 devices/light_powder_room_light::light_powder_room_light_turn_off:
 - doof lig toilet
 devices/light_powder_room_light::light_powder_room_light_turn_on:
-- skakel lig toilet
+- aan lig toilet
 devices/lock_front_door::lock_front_door_lock:
 - slot slot ingang
 devices/lock_front_door::lock_front_door_unlock:
@@ -215,40 +215,40 @@ devices/lock_garage_entry::lock_garage_entry_lock:
 devices/lock_garage_entry::lock_garage_entry_unlock:
 - oop slot garage
 devices/media_player_family_tv::media_player_family_tv_mute:
-- skakel tv sitkamerfam
+- aan tv sitkamerfam
 devices/media_player_family_tv::media_player_family_tv_pause:
 - pause tv sitkamerfam
 devices/media_player_family_tv::media_player_family_tv_turn_off:
 - doof tv sitkamerfam
 devices/media_player_family_tv::media_player_family_tv_turn_on:
-- skakel tv sitkamerfam
+- aan tv sitkamerfam
 devices/media_player_family_tv::media_player_family_tv_unmute:
-- skakel tv sitkamerfam
+- aan tv sitkamerfam
 devices/media_player_family_tv::media_player_family_tv_unpause:
-- skakel tv sitkamerfam
+- aan tv sitkamerfam
 devices/media_player_living_tv::media_player_living_tv_mute:
-- skakel tv sitkamer
+- aan tv sitkamer
 devices/media_player_living_tv::media_player_living_tv_pause:
 - pause tv sitkamer
 devices/media_player_living_tv::media_player_living_tv_turn_off:
 - doof tv sitkamer
 devices/media_player_living_tv::media_player_living_tv_turn_on:
-- skakel tv sitkamer
+- aan tv sitkamer
 devices/media_player_living_tv::media_player_living_tv_unmute:
-- skakel tv sitkamer
+- aan tv sitkamer
 devices/media_player_living_tv::media_player_living_tv_unpause:
-- skakel tv sitkamer
+- aan tv sitkamer
 devices/scenes::dinner_time:
-- stel lig sitkamerfamess 90 then skakel plafon kombuis then stel eiland kombuis 80
+- stel lig sitkamerfamess 90 then aan plafon kombuis then stel eiland kombuis 80
 devices/scenes::good_morning:
-- skakel plafon kombuis then stel lig sitkamerfamess 100 then oop gordyn sitkamer
-  then oop gordyn slaapkamermaster
+- aan plafon kombuis then stel lig sitkamerfamess 100 then oop gordyn sitkamer then
+  oop gordyn slaapkamermaster
 devices/scenes::kids_bedtime:
 - doof plafon slaapkamer2 then doof plafon slaapkamer3 then doof plafon slaapkamer4
   then stel lig inganggang 15
 devices/scenes::movie_night:
-- doof plafon sitkamer then stel lamp sitkamer 20 then skakel tv sitkamer then toe
-  gordyn sitkamer
+- doof plafon sitkamer then stel lamp sitkamer 20 then aan tv sitkamer then toe gordyn
+  sitkamer
 devices/scripts::good_night:
 - doof plafon sitkamer then doof lamp sitkamer then doof lig sitkamerfamess then doof
   plafon kombuis then doof eiland kombuis then doof plafon sitkamerfam then doof lig
@@ -261,12 +261,12 @@ devices/scripts::leaving_home:
 devices/switch_dishwasher::switch_dishwasher_turn_off:
 - doof skottelgoed
 devices/switch_dishwasher::switch_dishwasher_turn_on:
-- skakel skottelgoed
+- aan skottelgoed
 devices/switch_dryer::switch_dryer_turn_off:
 - doof dryer
 devices/switch_dryer::switch_dryer_turn_on:
-- skakel dryer
+- aan dryer
 devices/switch_washing_machine::switch_washing_machine_turn_off:
 - doof wasmasjien
 devices/switch_washing_machine::switch_washing_machine_turn_on:
-- skakel wasmasjien
+- aan wasmasjien

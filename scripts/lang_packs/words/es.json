@@ -95,6 +95,12 @@
       "seconds": ["segundo"]
     }
   },
+  "everyday": {
+    "unlock": ["desbloquea", "desbloquear", "desbloquee"],
+    "lock_v": ["bloquear", "bloquee"],
+    "on": ["encender", "encienda"],
+    "off": ["apagar", "apague"]
+  },
   "speech": {
     "list_remove": "He quitado {item} de la lista.",
     "list_complete": "He marcado {item} en la lista.",

@@ -37,7 +37,9 @@ fn anything_more_than_an_answer_is_no_answer() {
 fn a_generated_language_answers_with_the_words_it_has() {
     assert_eq!(read("fr", "oui"), Some(Answer::Yes));
     assert_eq!(read("fr", "non"), Some(Answer::No));
-    assert_eq!(read("fr", "annuler"), None, "no checked cancel list for French");
+    assert_eq!(read("fr", "annule"), Some(Answer::No));
+    assert_eq!(read("fr", "annuler"), Some(Answer::No));
+    assert_eq!(read("pt", "apaga"), None, "switching off is a command, not a no");
     assert_eq!(read("ja", "はい"), Some(Answer::Yes));
     assert_eq!(read("ja", "いいえ"), Some(Answer::No));
 }

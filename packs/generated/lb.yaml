@@ -11,6 +11,8 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - aus
+  - 'Off'
 - - black
   - Color
 - - blo
@@ -30,7 +32,7 @@ verbs:
 - - lescht
   - List
 - - maach
-  - 'On'
+  - Switch
 - - maachaus
   - 'Off'
 - - mettel
@@ -62,7 +64,7 @@ verbs:
 - - rout
   - Color
 - - schalt
-  - 'On'
+  - Switch
 - - schlass
   - Lock
 - - schwaarz
@@ -83,6 +85,8 @@ verbs:
   - Scene
 - - timer
   - Timer
+- - un
+  - 'On'
 - - ventilator
   - FanNoun
 - - verringer
@@ -110,9 +114,9 @@ talk:
   - d
   - am
   action_keep:
-  - maach
-  - schalt
+  - un
   - maachaus
+  - aus
   - opmaachen
   - zoumaachen
   conjunctions:
@@ -768,7 +772,11 @@ answers:
   - jo
   'no':
   - nee
-  cancel: []
+  cancel:
+  - annuléier
+  - ofbriechen
+  - stopp
+  - läsch
 household:
   teach:
   - 'nenn dat '

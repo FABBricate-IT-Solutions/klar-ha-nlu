@@ -4,8 +4,8 @@
     entity_id: vacuum.robot
     state: 'on'
   sentences:
-  - maach staubsauger
-  - staubsauger maach
+  - un staubsauger
+  - staubsauger un
 - name: vacuum_dock
   conditions:
   - type: action

@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "No intent",
   "loading": "Loading Klar...",
-  "nluRag": "House context on miss",
+  "nluRag": "House context when not understood",
   "nluRagHint": "Off by default. Matched slice only, never Assist tools.",
   "confirmRisky": "Confirm risky actions",
   "confirmRiskyHint": "On: locks, closing covers, and large or room-wide risky commands ask once first. Off: they run immediately.",
@@ -533,6 +533,6 @@
   "houseDevices": "Devices",
   "houseMap": "Mapping",
   "matchedRule": "Rule",
-  "ragMode": "House context on miss",
+  "ragMode": "House context when not understood",
   "sentences": "Phrases"
 }

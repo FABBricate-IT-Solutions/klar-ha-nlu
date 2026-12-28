@@ -1,6 +1,6 @@
 - name: light_on
   sentences:
-    - maach luucht wunnen
+    - un luucht wunnen
   nlu_expect:
     intents:
       - intent: HassTurnOn

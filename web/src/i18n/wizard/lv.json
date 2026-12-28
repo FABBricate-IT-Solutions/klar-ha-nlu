@@ -36,7 +36,7 @@
   "missLead": "Assist tērzēšana, pilnveide un treneris dalās šajā OpenAI saderīgajā galapunktā. Nav Home Assistant LLM integrācijas.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Izpildīt, precizēt vai noraidīt. Laboratorija parāda konveijeru.",
-  "missSliceTitle": "Mājas konteksts pie miss",
+  "missSliceTitle": "Mājas konteksts, ja nav saprasts",
   "missSliceBody": "Neobligāti. Jau atpazītie nosaukumi, telpas, pēdējais gājiens. Bez embeddings, bez dokumentu indeksa, bez Assist rīkiem. Pēc noklusējuma izslēgts.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist tērzēšana, pilnveide un treneris dzīvo Settings, nevis Home Assistant sarunu integrācijā.",

@@ -144,9 +144,14 @@ fn bind_domain_with(action: Action, tokens: &[String], number: Option<i32>, doma
     if matches!(action, Action::On | Action::Off | Action::Lock)
         && !has_cover_noun(tokens)
         && (domain == Some("lock") || cat.any(tokens, cat.lock_nouns()))
-        && (cat.any(tokens, cat.unlock_follow()) || cat.any(tokens, cat.open_words()))
     {
-        return Action::Unlock;
+        if cat.any(tokens, cat.unlock_follow()) || cat.any(tokens, cat.open_words()) {
+            return Action::Unlock;
+        }
+        // "Close the front door" locks it. Switching a lock off would open it instead.
+        if matches!(action, Action::Off) && cat.any(tokens, cat.close_words()) {
+            return Action::Lock;
+        }
     }
     let cover_follow = matches!(action, Action::On | Action::Off) || (session_follow && matches!(action, Action::GetState));
     if cover_follow && domain == Some("cover") && !light_noun && number.is_none() {

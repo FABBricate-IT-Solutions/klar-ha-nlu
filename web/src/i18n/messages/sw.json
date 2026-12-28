@@ -152,7 +152,7 @@
   "score": "Alama",
   "noIntent": "Hakuna nia",
   "loading": "Klar inapakia...",
-  "nluRag": "Muktadha wa nyumba wakati wa kukosa",
+  "nluRag": "Muktadha wa nyumba isipoeleweka",
   "nluRagHint": "Imezimwa kwa chaguo-msingi. Kipande kilicholingana tu, kamwe zana za Assist.",
   "confirmRisky": "Thibitisha vitendo hatari",
   "confirmRiskyHint": "Washa: kufuli, kufunga pazia, na amri hatari kubwa au za chumba kizima huuliza mara moja kwanza. Zima: zinatekelezwa mara moja.",
@@ -533,6 +533,6 @@
   "houseDevices": "Vifaa",
   "houseMap": "Ramani",
   "matchedRule": "Sheria",
-  "ragMode": "Muktadha wa nyumba wakati wa kukosa",
+  "ragMode": "Muktadha wa nyumba isipoeleweka",
   "sentences": "Sentensi"
 }

@@ -36,7 +36,7 @@
   "missLead": "Obrolan Assist, penghalusan, dan pelatih berbagi endpoint kompatibel OpenAI ini. Tidak ada integrasi LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Jalankan, minta kejelasan, atau tolak. Uji menampilkan pipeline.",
-  "missSliceTitle": "Konteks rumah saat miss",
+  "missSliceTitle": "Konteks rumah saat tidak dipahami",
   "missSliceBody": "Opsional. Nama dan ruangan yang sudah cocok, serta giliran terakhir. Tanpa embedding, tanpa indeks dokumen, tanpa alat Assist. Nonaktif secara bawaan.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Obrolan Assist, penghalusan, dan pelatih hidup di Settings, bukan di integrasi percakapan Home Assistant.",

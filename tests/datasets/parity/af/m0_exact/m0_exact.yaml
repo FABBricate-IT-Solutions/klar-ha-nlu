@@ -1,9 +1,9 @@
 m0_exact/representative::exact_clarify:
-- skakel almal lig sitkamer
+- aan almal lig sitkamer
 m0_exact/representative::exact_list_complete_from_setup:
 - done bread aufgabenliste
 m0_exact/representative::exact_multi_intent:
-- skakel plafon slaapkamer3 then doof lig ingang
+- aan plafon slaapkamer3 then doof lig ingang
 m0_exact/representative::exact_reject:
 - temperatuur france
 m0_exact/representative::exact_shopping_list:
@@ -12,8 +12,8 @@ m0_exact/representative::exact_state_persistence:
 - - wat lig ingang
   - '12'
 m0_exact/representative::exact_timer:
-- skakel timer oven 2 min
+- aan timer oven 2 min
 m0_exact/representative::exact_timer_resume_preserves_duration:
-- skakel timer oven
+- aan timer oven
 m0_exact/representative::exact_todo_list:
 - add apples aufgabenliste

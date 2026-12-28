@@ -6,6 +6,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("اضافه", VerbKind::Add),
     ("ایستگاه", VerbKind::Dock),
     ("باز", VerbKind::Open),
+    ("ببند", VerbKind::Close),
     ("بسته", VerbKind::Close),
     ("بنفش", VerbKind::Color),
     ("بگذار", VerbKind::Set),

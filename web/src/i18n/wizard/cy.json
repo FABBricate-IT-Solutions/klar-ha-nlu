@@ -36,7 +36,7 @@
   "missLead": "Mae sgwrs Assist, mireinio a’r hyfforddwr yn rhannu’r pwynt terfyn cydnaws OpenAI hwn. Dim integreiddiad LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Gweithredu, gofyn am eglurhad neu wrthod. Mae'r Labordy yn dangos y biblinell.",
-  "missSliceTitle": "Cyd-destun y tŷ ar fethiant",
+  "missSliceTitle": "Cyd-destun y tŷ pan na ddeellir",
   "missSliceBody": "Dewisol. Enwau ac ystafelloedd sydd eisoes wedi'u cyfateb, y tro diwethaf. Dim embeddings, dim mynegai dogfennau, dim offer Assist. I ffwrdd yn ddiofyn.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Mae sgwrs Assist, mireinio a’r hyfforddwr yn byw yn Settings, nid mewn integreiddiad sgwrs Home Assistant.",

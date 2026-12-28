@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Ni intenta",
   "loading": "Nalaganje Klar...",
-  "nluRag": "Kontekst hiše ob miss",
+  "nluRag": "Kontekst hiše, ko ni razumljeno",
   "nluRagHint": "Privzeto izklopljeno. Samo ujemajoči se del, nikoli orodja Assist.",
   "confirmRisky": "Potrdi tvegana dejanja",
   "confirmRiskyHint": "Vklopljeno: ključavnice, zapiranje senčil in veliki ali celoprostorski tvegani ukazi najprej vprašajo. Izklopljeno: se izvedejo takoj.",
@@ -533,6 +533,6 @@
   "houseDevices": "Naprave",
   "houseMap": "Preslikava",
   "matchedRule": "Pravilo",
-  "ragMode": "Kontekst hiše ob miss",
+  "ragMode": "Kontekst hiše, ko ni razumljeno",
   "sentences": "Fraze"
 }

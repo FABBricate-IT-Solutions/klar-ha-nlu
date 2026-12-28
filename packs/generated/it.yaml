@@ -9,6 +9,8 @@ extends: it
 native: Italiano
 script: Latn
 verbs:
+- - accendere
+  - 'On'
 - - accendi
   - 'On'
 - - active
@@ -34,6 +36,8 @@ verbs:
 - - biancocaldo
   - Color
 - - blocca
+  - Lock
+- - bloccare
   - Lock
 - - blu
   - Color
@@ -79,8 +83,14 @@ verbs:
   - Color
 - - rosso
   - Color
+- - sblocca
+  - Unlock
+- - sbloccare
+  - Unlock
 - - scena
   - Scene
+- - spegnere
+  - 'Off'
 - - spegni
   - 'Off'
 - - stato
@@ -794,7 +804,14 @@ answers:
   - ok
   'no':
   - 'no'
-  cancel: []
+  cancel:
+  - annulla
+  - annullare
+  - cancella
+  - ferma
+  - fermare
+  - interrompi
+  - elimina
 household:
   teach:
   - 'chiamalo '

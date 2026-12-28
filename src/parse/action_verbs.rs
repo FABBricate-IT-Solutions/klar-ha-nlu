@@ -28,10 +28,13 @@ pub(super) fn open_door_action(tokens: &[String]) -> Option<Action> {
 }
 
 pub(super) fn off_action(tokens: &[String]) -> Option<Action> {
-    if catalog().any(tokens, catalog().lock_nouns()) {
-        Some(Action::Unlock)
-    } else {
+    let cat = &catalog();
+    if !cat.any(tokens, cat.lock_nouns()) {
         Some(Action::Off)
+    } else if cat.any(tokens, cat.close_words()) {
+        Some(Action::Lock)
+    } else {
+        Some(Action::Unlock)
     }
 }
 

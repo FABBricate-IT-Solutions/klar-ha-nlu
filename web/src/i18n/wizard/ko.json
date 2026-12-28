@@ -36,7 +36,7 @@
   "missLead": "Assist 채팅, 다듬기, 트레이너가 이 OpenAI 호환 엔드포인트를 공유합니다. Home Assistant LLM 통합은 없습니다.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "실행하거나, 되묻거나, 거절합니다. 랩에서 파이프라인을 볼 수 있습니다.",
-  "missSliceTitle": "놓쳤을 때 집 맥락",
+  "missSliceTitle": "이해하지 못했을 때 집 맥락",
   "missSliceBody": "선택 사항. 이미 일치한 이름, 방, 직전 대화만 전달합니다. 임베딩, 문서 색인, Assist 도구는 쓰지 않습니다. 기본값은 꺼짐입니다.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist 채팅, 다듬기, 트레이너는 Settings에 있으며 Home Assistant 대화 통합에 있지 않습니다.",

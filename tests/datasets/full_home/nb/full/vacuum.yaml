@@ -4,8 +4,8 @@
     entity_id: vacuum.robot
     state: 'on'
   sentences:
-  - skru stovsuger
-  - stovsuger skru
+  - tenn stovsuger
+  - stovsuger tenn
 - name: vacuum_dock
   conditions:
   - type: action

@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Žádný intent",
   "loading": "Načítání Klar...",
-  "nluRag": "Kontext domu při miss",
+  "nluRag": "Kontext domu při neporozumění",
   "nluRagHint": "Ve výchozím stavu vypnuto. Jen shodný úsek, nikdy nástroje Assist.",
   "confirmRisky": "Potvrzovat rizikové akce",
   "confirmRiskyHint": "Zapnuto: zámky, zavírání žaluzií a velké nebo celomístnostní rizikové příkazy se nejdřív zeptají. Vypnuto: spustí se hned.",
@@ -533,6 +533,6 @@
   "houseDevices": "Zařízení",
   "houseMap": "Mapování",
   "matchedRule": "Pravidlo",
-  "ragMode": "Kontext domu při miss",
+  "ragMode": "Kontext domu při neporozumění",
   "sentences": "Fráze"
 }

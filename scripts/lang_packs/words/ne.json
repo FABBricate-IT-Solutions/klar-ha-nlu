@@ -115,7 +115,10 @@
   },
   "everyday": {
     "add": ["थप"],
-    "on": ["अन"]
+    "on": ["अन"],
+    "lock_v": ["लक"],
+    "unlock": ["अनलक"],
+    "unlock_particles": ["अन"]
   },
   "colors": [
     ["रातो", "red"],

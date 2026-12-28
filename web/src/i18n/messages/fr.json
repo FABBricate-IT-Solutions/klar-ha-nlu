@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Aucune intention",
   "loading": "Chargement de Klar...",
-  "nluRag": "Contexte maison en cas d’échec",
+  "nluRag": "Contexte maison en cas d’incompréhension",
   "nluRagHint": "Désactivé par défaut. Uniquement l'extrait correspondant, jamais les outils Assist.",
   "confirmRisky": "Confirmer les actions risquées",
   "confirmRiskyHint": "Activé : serrures, fermeture de volets et commandes risquées larges ou pour toute une pièce demandent d’abord confirmation. Désactivé : elles s’exécutent tout de suite.",
@@ -533,6 +533,6 @@
   "houseDevices": "Appareils",
   "houseMap": "Affectation",
   "matchedRule": "Règle",
-  "ragMode": "Contexte maison en cas d’échec",
+  "ragMode": "Contexte maison en cas d’incompréhension",
   "sentences": "Phrases"
 }

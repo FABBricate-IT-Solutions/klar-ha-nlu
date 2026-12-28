@@ -36,7 +36,7 @@
   "missLead": "Assist チャット、リファイン、トレーナーはこの OpenAI 互換エンドポイントを共有します。Home Assistant の LLM 統合は不要です。",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "実行、聞き返し、または拒否。ラボでパイプラインを確認できます。",
-  "missSliceTitle": "外れ時の家の文脈",
+  "missSliceTitle": "理解できなかったときの家の文脈",
   "missSliceBody": "任意。一致済みの名前、部屋、直前のやり取りだけを渡します。埋め込み、文書インデックス、Assist ツールは使いません。既定はオフです。",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist チャット、リファイン、トレーナーは Settings にあり、Home Assistant の会話統合にはありません。",

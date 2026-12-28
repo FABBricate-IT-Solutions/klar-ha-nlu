@@ -36,7 +36,7 @@
   "missLead": "Assist चैट, परिष्करण और प्रशिक्षक यह OpenAI-संगत एंडपॉइंट साझा करते हैं। कोई Home Assistant LLM एकीकरण नहीं।",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "चलाना, पूछना या अस्वीकार करना। प्रयोगशाला में पाइपलाइन दिखती है।",
-  "missSliceTitle": "चूक पर घर का संदर्भ",
+  "missSliceTitle": "समझ न आने पर घर का संदर्भ",
   "missSliceBody": "वैकल्पिक। पहले से मेल खाए नाम, कमरे और पिछली बात। कोई एम्बेडिंग, दस्तावेज़ सूचकांक या Assist उपकरण नहीं। सामान्यतः बंद।",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist चैट, परिष्करण और प्रशिक्षक Settings में रहते हैं, Home Assistant बातचीत एकीकरण में नहीं।",

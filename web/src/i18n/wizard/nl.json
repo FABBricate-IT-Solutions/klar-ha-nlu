@@ -36,7 +36,7 @@
   "missLead": "Assist-chat, verfijning en de trainer delen dit OpenAI-compatibele endpoint. Geen Home Assistant-LLM-integratie.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Uitvoeren, navragen of afwijzen. Lab toont de pipeline.",
-  "missSliceTitle": "Huiscontext bij een miss",
+  "missSliceTitle": "Huiscontext als het niet is begrepen",
   "missSliceBody": "Optioneel. Al herkende namen, ruimtes, laatste beurt. Geen embeddings, geen documentindex, geen Assist-tools. Standaard uit.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-chat, verfijning en de trainer staan in Settings, niet in een Home Assistant-conversatie-integratie.",

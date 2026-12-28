@@ -7,8 +7,8 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - skakel sitkamer plafon en sitkamer lamp
-  - sitkamer plafon en sitkamer lamp skakel
+  - aan sitkamer plafon en sitkamer lamp
+  - sitkamer plafon en sitkamer lamp aan
 - name: and_light.living_ceiling_light.living_lamp_off
   conditions:
   - type: action
@@ -29,8 +29,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skakel kombuis plafon en kombuis eiland
-  - kombuis plafon en kombuis eiland skakel
+  - aan kombuis plafon en kombuis eiland
+  - kombuis plafon en kombuis eiland aan
 - name: and_light.kitchen_ceiling_light.kitchen_island_off
   conditions:
   - type: action
@@ -51,8 +51,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skakel sitkamer plafon en kombuis eiland
-  - sitkamer plafon en kombuis eiland skakel
+  - aan sitkamer plafon en kombuis eiland
+  - sitkamer plafon en kombuis eiland aan
 - name: and_light.living_ceiling_light.kitchen_island_off
   conditions:
   - type: action
@@ -73,8 +73,8 @@
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - skakel office plafon en hallway lig
-  - office plafon en hallway lig skakel
+  - aan office plafon en hallway lig
+  - office plafon en hallway lig aan
 - name: and_light.office_ceiling_light.hallway_light_off
   conditions:
   - type: action
@@ -95,8 +95,8 @@
     entity_id: light.garage_light
     state: 'on'
   sentences:
-  - skakel garden lig en garage lig
-  - garden lig en garage lig skakel
+  - aan garden lig en garage lig
+  - garden lig en garage lig aan
 - name: and_light.garden_light.garage_light_off
   conditions:
   - type: action
@@ -117,8 +117,8 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - skakel slaapkamermaster plafon en slaapkamermaster nagus
-  - slaapkamermaster plafon en slaapkamermaster nagus skakel
+  - aan slaapkamermaster plafon en slaapkamermaster nagus
+  - slaapkamermaster plafon en slaapkamermaster nagus aan
 - name: and_light.master_ceiling_light.master_bedside_left_off
   conditions:
   - type: action
@@ -139,8 +139,8 @@
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - skakel sitkamerfam plafon en sitkamerfamess lig
-  - sitkamerfam plafon en sitkamerfamess lig skakel
+  - aan sitkamerfam plafon en sitkamerfamess lig
+  - sitkamerfam plafon en sitkamerfamess lig aan
 - name: and_light.family_ceiling_light.dining_pendant_off
   conditions:
   - type: action
@@ -161,8 +161,8 @@
     entity_id: light.laundry_light
     state: 'on'
   sentences:
-  - skakel basement lig en waskamer lig
-  - basement lig en waskamer lig skakel
+  - aan basement lig en waskamer lig
+  - basement lig en waskamer lig aan
 - name: and_light.basement_light.laundry_light_off
   conditions:
   - type: action
@@ -183,8 +183,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skakel slaapkamermaster waaier en kombuis eiland
-  - slaapkamermaster waaier en kombuis eiland skakel
+  - aan slaapkamermaster waaier en kombuis eiland
+  - slaapkamermaster waaier en kombuis eiland aan
 - name: and_cover.living_blinds_light.living_ceiling_on
   conditions:
   - type: action
@@ -194,8 +194,8 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - skakel sitkamer gordyn en sitkamer plafon
-  - sitkamer gordyn en sitkamer plafon skakel
+  - aan sitkamer gordyn en sitkamer plafon
+  - sitkamer gordyn en sitkamer plafon aan
 - name: and_switch.washing_machine_switch.dryer_on
   conditions:
   - type: action
@@ -205,8 +205,8 @@
     entity_id: switch.dryer
     state: 'on'
   sentences:
-  - skakel waskamer wasmasjien en waskamer dryer
-  - waskamer wasmasjien en waskamer dryer skakel
+  - aan waskamer wasmasjien en waskamer dryer
+  - waskamer wasmasjien en waskamer dryer aan
 - name: off_living_kitchen
   conditions:
   - type: action
@@ -304,8 +304,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig office en hallway en garage
-  - lig office hallway en garage skakel
+  - aan lig office en hallway en garage
+  - lig office hallway en garage aan
 - name: off_garden_basement_laundry
   conditions:
   - type: action
@@ -780,8 +780,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig behalwe kombuis
-  - almal lig skakel behalwe kombuis
+  - aan almal lig behalwe kombuis
+  - almal lig aan behalwe kombuis
   forbid:
   - kitchen
 - name: all_on_except_office
@@ -855,8 +855,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig behalwe office
-  - almal lig skakel behalwe office
+  - aan almal lig behalwe office
+  - almal lig aan behalwe office
   forbid:
   - office
 - name: all_on_except_garden
@@ -930,8 +930,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig behalwe garden
-  - almal lig skakel behalwe garden
+  - aan almal lig behalwe garden
+  - almal lig aan behalwe garden
   forbid:
   - garden
 - name: all_on_except_living
@@ -1005,8 +1005,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig behalwe sitkamer
-  - almal lig skakel behalwe sitkamer
+  - aan almal lig behalwe sitkamer
+  - almal lig aan behalwe sitkamer
   forbid:
   - living
 - name: all_on_except_garage
@@ -1080,8 +1080,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig behalwe garage
-  - almal lig skakel behalwe garage
+  - aan almal lig behalwe garage
+  - almal lig aan behalwe garage
   forbid:
   - garage
 - name: except_in_kitchen_island
@@ -1178,8 +1178,8 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - skakel almal lig behalwe eiland kombuis
-  - almal lig skakel behalwe eiland kombuis
+  - aan almal lig behalwe eiland kombuis
+  - almal lig aan behalwe eiland kombuis
   forbid:
   - light.kitchen_island
 - name: except_kitchen_office
@@ -1628,5 +1628,5 @@
     entity_id: light.powder_room_light
     state: 'off'
   sentences:
-  - skakel film en doof lig toilet
-  - doof lig toilet en skakel film
+  - aan film en doof lig toilet
+  - doof lig toilet en aan film

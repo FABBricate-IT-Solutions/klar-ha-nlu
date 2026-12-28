@@ -36,7 +36,7 @@
   "missLead": "Assist զրույցը, մշակումը և մարզիչը կիսում են այս OpenAI համատեղելի վերջնակետը։ Home Assistant LLM ինտեգրում չկա։",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Կատարել, ճշտել կամ մերժել։ Լաբորատորիան ցույց է տալիս մշակման շղթան։",
-  "missSliceTitle": "Տան համատեքստ վրիպման ժամանակ",
+  "missSliceTitle": "Տան համատեքստ չհասկանալու դեպքում",
   "missSliceBody": "Ըստ ցանկության։ Արդեն համընկած անուններ, սենյակներ և վերջին հերթը։ Առանց embedding-ների, փաստաթղթերի ինդեքսի և Assist գործիքների։ Լռելյայն անջատված է։",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist զրույցը, մշակումը և մարզիչը ապրում են Settings-ում, ոչ Home Assistant խոսակցական ինտեգրման մեջ։",

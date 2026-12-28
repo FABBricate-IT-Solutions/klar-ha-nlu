@@ -746,7 +746,13 @@ answers:
   - daccord
   'no':
   - non
-  cancel: []
+  cancel:
+  - annule
+  - annuler
+  - arrete
+  - arreter
+  - stoppe
+  - supprime
 household:
   teach:
   - 'appelle ca '
@@ -761,8 +767,6 @@ household:
   - pourquoi as tu arrete
   undo:
   - annule ca
-  - annule
-  - reviens en arriere
   - defais ca
   - annule la derniere action
   - annule ce que tu as fait

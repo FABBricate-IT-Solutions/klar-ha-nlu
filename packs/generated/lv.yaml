@@ -13,12 +13,18 @@ verbs:
   - 'On'
 - - aizsledz
   - Lock
+- - aizslegt
+  - Lock
 - - aizver
   - Close
 - - aptumso
   - Dim
 - - atskanot
   - Play
+- - atsledz
+  - Unlock
+- - atslegt
+  - Unlock
 - - atver
   - Open
 - - balta
@@ -43,9 +49,13 @@ verbs:
   - 'On'
 - - iesledz
   - 'On'
+- - ieslegt
+  - 'On'
 - - iestati
   - Set
 - - izsledz
+  - 'Off'
+- - izslegt
   - 'Off'
 - - kas
   - Query
@@ -143,6 +153,7 @@ talk:
   - iesledz
   - iededz
   - izsledz
+  - izslēgt
   - atver
   - aizver
   conjunctions:
@@ -651,7 +662,13 @@ answers:
   - ja
   'no':
   - ne
-  cancel: []
+  cancel:
+  - atcel
+  - atcelt
+  - aptur
+  - apturi
+  - izdzes
+  - partrauc
 household:
   teach:
   - 'to sauc '

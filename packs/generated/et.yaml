@@ -43,6 +43,8 @@ verbs:
   - Switch
 - - lukk
   - Lock
+- - lukust
+  - Unlock
 - - lukusta
   - Lock
 - - lulita
@@ -654,7 +656,10 @@ answers:
   - jah
   'no':
   - ei
-  cancel: []
+  cancel:
+  - tühista
+  - katkesta
+  - lopeta
 household:
   teach:
   - 'pane sellele nimeks '

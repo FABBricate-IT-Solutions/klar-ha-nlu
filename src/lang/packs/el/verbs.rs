@@ -3,6 +3,7 @@ use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("αναψε", VerbKind::On),
+    ("αναψτε", VerbKind::On),
     ("ανεμιστηρας", VerbKind::FanNoun),
     ("ανοιξε", VerbKind::Open),
     ("ασπρο", VerbKind::Color),
@@ -11,6 +12,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("ζεστολευκο", VerbKind::Color),
     ("κιτρινο", VerbKind::Color),
     ("κλειδωσε", VerbKind::Lock),
+    ("κλειδωστε", VerbKind::Lock),
     ("κλεισε", VerbKind::Close),
     ("κοκκινο", VerbKind::Color),
     ("λιστα", VerbKind::List),
@@ -20,6 +22,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("μοβ", VerbKind::Color),
     ("μπλε", VerbKind::Color),
     ("ξεκλειδωσε", VerbKind::Unlock),
+    ("ξεκλειδωστε", VerbKind::Unlock),
     ("παιξε", VerbKind::Play),
     ("παυσε", VerbKind::Pause),
     ("παυση", VerbKind::Pause),
@@ -29,6 +32,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("πως", VerbKind::Query),
     ("ροζ", VerbKind::Color),
     ("σβησε", VerbKind::Off),
+    ("σβηστε", VerbKind::Off),
     ("σκηνη", VerbKind::Scene),
     ("σκοτεινα", VerbKind::Dim),
     ("σκουπα", VerbKind::VacuumNoun),

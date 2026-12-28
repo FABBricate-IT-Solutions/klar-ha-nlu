@@ -11,6 +11,8 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - aflaestu
+  - Unlock
 - - appelsinugult
   - Color
 - - appelsinugulur
@@ -802,7 +804,12 @@ answers:
   - ja
   'no':
   - nei
-  cancel: []
+  cancel:
+  - hættu
+  - hætta
+  - stöðvaðu
+  - eyddu
+  - afturkalla
 household:
   teach:
   - 'kalladu thetta '

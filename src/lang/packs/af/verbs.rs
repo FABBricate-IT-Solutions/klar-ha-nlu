@@ -2,6 +2,7 @@
 use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
+    ("aan", VerbKind::On),
     ("active", VerbKind::On),
     ("blou", VerbKind::Color),
     ("dim", VerbKind::Dim),
@@ -14,6 +15,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("medium", VerbKind::Dim),
     ("next", VerbKind::Next),
     ("onderbreek", VerbKind::Pause),
+    ("ontsluit", VerbKind::Unlock),
     ("oop", VerbKind::Open),
     ("oranje", VerbKind::Color),
     ("pers", VerbKind::Color),
@@ -22,8 +24,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("play", VerbKind::Play),
     ("pouseer", VerbKind::Pause),
     ("rooi", VerbKind::Color),
-    ("sit", VerbKind::On),
-    ("skakel", VerbKind::On),
+    ("sit", VerbKind::Switch),
+    ("skakel", VerbKind::Switch),
     ("slot", VerbKind::Lock),
     ("sluit", VerbKind::Lock),
     ("speel", VerbKind::Play),

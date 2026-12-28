@@ -17,6 +17,8 @@ verbs:
   - Dock
 - - باز
   - Open
+- - ببند
+  - Close
 - - بسته
   - Close
 - - بنفش
@@ -597,7 +599,9 @@ answers:
   - باشه
   'no':
   - خیر
-  cancel: []
+  cancel:
+  - لغو
+  - حذف
 household:
   teach:
   - 'اسم این را بگذار '
