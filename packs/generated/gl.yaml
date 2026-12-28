@@ -341,6 +341,11 @@ speech:
     - treboada
   - - windy-variant
     - ventoso
+  calendar_today: hoxe
+  calendar_tomorrow: mañá
+  calendar_all_day: todo o día
+  calendar_at_hour: ás {h}
+  calendar_at_minute: ás {h}:{mm}
 numbers:
 - - cero
   - 0

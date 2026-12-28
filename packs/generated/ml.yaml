@@ -398,6 +398,11 @@ speech:
     - ഇടിമിന്നൽ
   - - windy-variant
     - കാറ്റ്
+  calendar_today: ഇന്ന്
+  calendar_tomorrow: നാളെ
+  calendar_all_day: ദിവസം മുഴുവൻ
+  calendar_at_hour: '{h}:{mm}ന്'
+  calendar_at_minute: '{h}:{mm}ന്'
 numbers:
 - - poojyam
   - 0

@@ -357,6 +357,11 @@ speech:
     - äike
   - - windy-variant
     - tuuline
+  calendar_today: täna
+  calendar_tomorrow: homme
+  calendar_all_day: kogu päev
+  calendar_at_hour: kell {h}:{mm}
+  calendar_at_minute: kell {h}:{mm}
 numbers:
 - - 'null'
   - 0

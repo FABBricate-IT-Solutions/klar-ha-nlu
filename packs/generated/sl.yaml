@@ -351,6 +351,11 @@ speech:
     - nevihta
   - - windy-variant
     - vetrovno
+  calendar_today: danes
+  calendar_tomorrow: jutri
+  calendar_all_day: cel dan
+  calendar_at_hour: ob {h}:{mm}
+  calendar_at_minute: ob {h}:{mm}
 numbers:
 - - nic
   - 0

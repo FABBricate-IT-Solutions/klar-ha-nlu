@@ -15,6 +15,8 @@ _EMPTY = json.loads((Path(__file__).with_name("empty_place.json")).read_text(enc
 _STATUS = json.loads((Path(__file__).with_name("status_words.json")).read_text(encoding="utf-8"))
 # Whole sentences per locale. Colon forms avoid case and gender errors around names.
 _SENTENCES = json.loads((Path(__file__).with_name("sentences.json")).read_text(encoding="utf-8"))
+# When a calendar event starts: today, tomorrow, all day, and the time of day.
+_CALENDAR = json.loads((Path(__file__).with_name("calendar_words.json")).read_text(encoding="utf-8"))
 _TRADITIONAL = str.maketrans(
     "设为灯盏开关华没传处这闭调队户门动烟雾报状个",
     "設為燈盞開關華沒傳處這閉調隊戶門動煙霧報狀個",
@@ -446,6 +448,7 @@ def apply_speech_frames(code: str, speech: dict, core: dict) -> dict:
         "queue_empty": frames["queue_empty"],
         "empty_place": _EMPTY.get(code) or _EMPTY.get(code.split("-")[0]) or frames.get("empty_place") or "—",
         "states": _states_for(code),
+        **{f"calendar_{key}": words for key, words in _CALENDAR[code].items()},
     }
     # Prefer climate_set with {unit} when the locale already has a natural set line.
     climate = speech.get("climate_set") or ""

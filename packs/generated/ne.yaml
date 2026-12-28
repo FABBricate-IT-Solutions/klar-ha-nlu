@@ -388,6 +388,11 @@ speech:
     - चट्याङसहित वर्षा
   - - windy-variant
     - हावा
+  calendar_today: आज
+  calendar_tomorrow: भोली
+  calendar_all_day: दिनभरि
+  calendar_at_hour: '{h}:{mm} बजे'
+  calendar_at_minute: '{h}:{mm} बजे'
 numbers:
 - - shunya
   - 0

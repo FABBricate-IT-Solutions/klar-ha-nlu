@@ -379,6 +379,11 @@ speech:
     - trovoada
   - - windy-variant
     - ventoso
+  calendar_today: hoje
+  calendar_tomorrow: amanhã
+  calendar_all_day: o dia todo
+  calendar_at_hour: às {h}
+  calendar_at_minute: às {h}:{mm}
 numbers:
 - - zero
   - 0

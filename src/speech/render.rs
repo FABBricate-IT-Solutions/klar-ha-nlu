@@ -4,6 +4,7 @@ use crate::lang::{LangId, Speech};
 use crate::types::{SpeechEntity, SpeechRenderOut, SpeechSnapshot};
 use crate::units::{speak_temp, TempScale};
 
+use super::calendar_when::spoken_start;
 use super::render_climate::{climate_query, floor_temps};
 use super::render_media::{media_action, media_status};
 use super::render_place::{color_word, empty_place, slot};
@@ -261,9 +262,9 @@ fn calendar_speech(snap: &SpeechSnapshot, speech: Speech) -> String {
     match snap.intent.name.as_str() {
         "KlarNoMusicPlayer" => speech.no_music_player.to_string(),
         "KlarGetCalendarEvents" => calendar_line(snap, speech),
-        "KlarCreateCalendarEvent" => fill_named(speech.calendar_created, snap),
-        "KlarDeleteCalendarEvent" => fill_named(speech.calendar_deleted, snap),
-        "KlarMoveCalendarEvent" => fill_named(speech.calendar_moved, snap),
+        "KlarCreateCalendarEvent" => fill_named(speech.calendar_created, snap, speech),
+        "KlarDeleteCalendarEvent" => fill_named(speech.calendar_deleted, snap, speech),
+        "KlarMoveCalendarEvent" => fill_named(speech.calendar_moved, snap, speech),
         _ => calendar_line(snap, speech),
     }
 }
@@ -275,14 +276,21 @@ fn calendar_line(snap: &SpeechSnapshot, speech: Speech) -> String {
     let items = snap
         .calendar_events
         .iter()
-        .map(|event| if event.start.is_empty() { event.summary.clone() } else { format!("{} {}", event.summary, event.start) })
+        .map(|event| {
+            if event.start.is_empty() {
+                event.summary.clone()
+            } else {
+                format!("{} {}", event.summary, spoken_start(&event.start, &snap.now, &snap.language, speech))
+            }
+        })
         .collect::<Vec<_>>()
         .join(". ");
     speech.calendar_list.replace("{items}", &items)
 }
 
-fn fill_named(template: &str, snap: &SpeechSnapshot) -> String {
-    template.replace("{summary}", slot(snap, "summary").unwrap_or("")).replace("{when}", slot(snap, "when").unwrap_or(""))
+fn fill_named(template: &str, snap: &SpeechSnapshot, speech: Speech) -> String {
+    let when = spoken_start(slot(snap, "when").unwrap_or(""), &snap.now, &snap.language, speech);
+    template.replace("{when}", &when).replace("{summary}", slot(snap, "summary").unwrap_or(""))
 }
 
 fn pretty_where(snap: &SpeechSnapshot, speech: Speech) -> Target {

@@ -353,6 +353,11 @@ speech:
     - búrky
   - - windy-variant
     - veterno
+  calendar_today: dnes
+  calendar_tomorrow: zajtra
+  calendar_all_day: celý deň
+  calendar_at_hour: o {h}:{mm}
+  calendar_at_minute: o {h}:{mm}
 numbers:
 - - nula
   - 0

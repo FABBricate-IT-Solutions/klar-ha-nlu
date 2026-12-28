@@ -378,6 +378,11 @@ speech:
     - tormenta
   - - windy-variant
     - ventoso
+  calendar_today: hoy
+  calendar_tomorrow: mañana
+  calendar_all_day: todo el día
+  calendar_at_hour: a las {h}
+  calendar_at_minute: a las {h}:{mm}
 numbers:
 - - cero
   - 0

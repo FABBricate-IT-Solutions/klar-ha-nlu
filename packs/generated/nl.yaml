@@ -475,6 +475,11 @@ speech:
     - onweer
   - - windy-variant
     - winderig
+  calendar_today: vandaag
+  calendar_tomorrow: morgen
+  calendar_all_day: de hele dag
+  calendar_at_hour: om {h} uur
+  calendar_at_minute: om {h}:{mm}
 numbers:
 - - nul
   - 0

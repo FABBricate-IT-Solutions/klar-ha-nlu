@@ -364,6 +364,11 @@ speech:
     - ukkosta
   - - windy-variant
     - tuulista
+  calendar_today: tänään
+  calendar_tomorrow: huomenna
+  calendar_all_day: koko päivän
+  calendar_at_hour: klo {h}:{mm}
+  calendar_at_minute: klo {h}:{mm}
 numbers:
 - - nolla
   - 0

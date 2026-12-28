@@ -396,6 +396,11 @@ speech:
     - ಗುಡುಗು ಮಿಂಚು
   - - windy-variant
     - ಗಾಳಿ
+  calendar_today: ಇಂದು
+  calendar_tomorrow: ನಾಳೆ
+  calendar_all_day: ಇಡೀ ದಿನ
+  calendar_at_hour: '{h}:{mm}ಕ್ಕೆ'
+  calendar_at_minute: '{h}:{mm}ಕ್ಕೆ'
 numbers:
 - - sonne
   - 0

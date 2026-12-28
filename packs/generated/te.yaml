@@ -393,6 +393,11 @@ speech:
     - ఉరుములు మెరుపులు
   - - windy-variant
     - గాలి
+  calendar_today: ఈరోజు
+  calendar_tomorrow: రేపు
+  calendar_all_day: రోజంతా
+  calendar_at_hour: '{h}:{mm}కి'
+  calendar_at_minute: '{h}:{mm}కి'
 numbers:
 - - sunna
   - 0

@@ -393,6 +393,11 @@ speech:
     - พายุฝนฟ้าคะนอง
   - - windy-variant
     - ลมแรง
+  calendar_today: วันนี้
+  calendar_tomorrow: พรุ่งนี้
+  calendar_all_day: ทั้งวัน
+  calendar_at_hour: เวลา {h} น.
+  calendar_at_minute: เวลา {h}:{mm} น.
 numbers:
 - - ศูนย์
   - 0

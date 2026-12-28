@@ -342,6 +342,11 @@ speech:
     - ribut petir
   - - windy-variant
     - berangin
+  calendar_today: hari ini
+  calendar_tomorrow: esok
+  calendar_all_day: sehari penuh
+  calendar_at_hour: pukul {h}:{mm}
+  calendar_at_minute: pukul {h}:{mm}
 numbers:
 - - kosong
   - 0
