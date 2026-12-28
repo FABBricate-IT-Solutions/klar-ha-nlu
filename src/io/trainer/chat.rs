@@ -1,14 +1,15 @@
 //! Trainer chat streams through the engine LLM client, then runs tools with consent.
 
+use super::apply::{dispatch, preview_write, write_summary};
+use super::consent::{ConsentDecision, PendingWrite, TrainerConsentHub};
+use super::{context_stub, load_context, TrainerPageContext, TrainerQuery};
 use crate::io::auth::writes_allowed;
 use crate::io::llm::json_event;
 use crate::io::state::AppState;
-use crate::io::trainer::{context_stub, load_context, TrainerQuery};
-use crate::io::trainer_apply::{dispatch, preview_write, write_summary};
-use crate::io::trainer_consent::{ConsentDecision, PendingWrite, TrainerConsentHub};
 use crate::llm::{
-    chat_stream_turn, ensure_reply_choices, history_messages, is_write_tool, openai_tools_for, parse_text_tools, system_prompt,
-    tool_allowed_for_layer, ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmEndpoint, TrainerTurn, MAX_MESSAGE_CHARS,
+    chat_stream_turn, history_messages, is_write_tool, openai_tools_for, parse_text_tools, resolve_reply_choices, strip_lotse_marks,
+    system_prompt, tool_allowed_for_layer, ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmEndpoint, TrainerTurn,
+    MAX_MESSAGE_CHARS,
 };
 use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -32,6 +33,8 @@ pub struct TrainerChatIn {
     pub language: Option<String>,
     #[serde(default)]
     pub history: Vec<TrainerTurn>,
+    #[serde(default)]
+    pub context: Option<TrainerPageContext>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -55,7 +58,7 @@ pub async fn trainer_chat(
     let endpoint = state.llm.lock().await.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
     let ctx = load_context(&state, &TrainerQuery { layer: body.layer.clone(), language: body.language.clone() }).await?;
     let settings = state.settings.lock().await.clone();
-    let stub = context_stub(&ctx, &settings.languages);
+    let stub = context_stub(&ctx, &settings.languages, body.context.as_ref());
     let layer = ctx.layer.clone();
     let reply_language = ctx.language.clone();
     let mut messages = vec![ChatMessage::new("system", system_prompt(&layer, &stub, &reply_language))];
@@ -130,11 +133,12 @@ async fn run_loop(
         }
         let (prose, calls) = merge_calls(turn);
         if calls.is_empty() {
-            let extra = ensure_reply_choices(&endpoint, &prose, &reply_language).await;
-            if !extra.is_empty() {
-                let _ = tx.send(Ok(json_event(&ChatEvent::Delta { text: extra.clone() })));
+            let choices = resolve_reply_choices(&endpoint, &prose, &reply_language).await;
+            if !choices.is_empty() {
+                let _ = tx.send(Ok(json_event(&ChatEvent::Choices { choices })));
             }
-            let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: format!("{prose}{extra}") })));
+            let clean = strip_lotse_marks(&prose);
+            let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: clean })));
             return;
         }
         messages.push(ChatMessage::assistant_tools(prose, calls.clone()));

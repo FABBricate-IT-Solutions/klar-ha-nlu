@@ -1,26 +1,25 @@
-//! Trainer context and validate. Chat completions live in `crate::llm`.
+//! Shared proposal validation for both the HTTP route and the Lotse `validate_proposal` tool.
 
-use crate::home::gaps::leftover;
 use crate::home::overlay::load_overlay;
 use crate::io::auth::reads_allowed;
 use crate::io::house_regression::{self, RegressionImpact, RunConfig};
 use crate::io::limits::{MAX_PARSE_CHARS, MAX_PROPOSAL_CUSTOM, MAX_PROPOSAL_MATCH_CONTROLS, MAX_PROPOSAL_UTTERANCES};
 use crate::io::state::AppState;
+use crate::io::trainer::{pin_language, reads::with_view};
 use crate::lang::{catalog_for, validate_custom, validate_language, LanguageOverlay};
 use crate::nlu::{parse_with_controls, safety_decide_policies};
-use crate::parse::{match_catalog, match_control_warnings, sanitize_match_controls};
+use crate::parse::{match_control_warnings, sanitize_match_controls};
 use crate::session::Session;
 use crate::types::{
-    govern_safety_seeds, sanitize_rules, AreaRec, CustomSentence, EntityRec, FloorRec, HomeGraph, Intent, IntentPlan, MatchCatalogRow,
-    MatchControl, ParseDecision, PolicyEffect, PolicyRule, Settings, SpeechBank, MAX_POLICY_RULES,
+    sanitize_rules, CustomSentence, HomeGraph, Intent, IntentPlan, MatchControl, ParseDecision, PolicyEffect, PolicyRule, Settings,
+    SpeechBank, MAX_POLICY_RULES,
 };
-use axum::extract::{ConnectInfo, Query, State};
+use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::Json;
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 
-const PROMPT_VERSION: &str = "2";
 const SMOKES: &[(&str, &str)] = &[
     ("de", "licht wohnzimmer an"),
     ("en", "turn on the living room light"),
@@ -31,48 +30,6 @@ const SMOKES: &[(&str, &str)] = &[
     ("de-CH", "mach liecht wohnzimmer"),
     ("zh-CN", "打开 灯 客厅"),
 ];
-
-#[derive(Debug, Deserialize)]
-pub struct TrainerQuery {
-    pub layer: Option<String>,
-    pub language: Option<String>,
-}
-
-#[derive(Debug, Serialize)]
-pub struct TrainerContext {
-    pub language: String,
-    pub layer: String,
-    pub prompt_version: String,
-    pub graph: GraphOut,
-    pub gaps: Vec<String>,
-    pub matches: Vec<MatchCatalogRow>,
-    pub seeds: Vec<PolicyRule>,
-    pub overlays: OverlaysOut,
-    pub schema: SchemaOut,
-}
-
-#[derive(Debug, Serialize)]
-pub struct GraphOut {
-    pub areas: Vec<AreaRec>,
-    pub floors: Vec<FloorRec>,
-    pub entities: Vec<EntityRec>,
-}
-
-#[derive(Debug, Serialize)]
-pub struct OverlaysOut {
-    pub policies: Vec<PolicyRule>,
-    pub match_controls: Vec<MatchControl>,
-    pub language: LanguageOverlay,
-}
-
-#[derive(Debug, Serialize)]
-pub struct SchemaOut {
-    pub effects: Vec<&'static str>,
-    pub when_fields: Vec<&'static str>,
-    pub max_rules: usize,
-    pub seed_ids: Vec<String>,
-    pub match_ids: Vec<String>,
-}
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ProposalIn {
@@ -112,41 +69,6 @@ pub struct ValidateOut {
     pub regression: RegressionImpact,
 }
 
-pub async fn trainer_context(
-    State(state): State<AppState>,
-    ConnectInfo(peer): ConnectInfo<SocketAddr>,
-    headers: HeaderMap,
-    Query(query): Query<TrainerQuery>,
-) -> Result<Json<TrainerContext>, StatusCode> {
-    if !reads_allowed(Some(peer), &headers, &state.token) {
-        return Err(StatusCode::UNAUTHORIZED);
-    }
-    Ok(Json(load_context(&state, &query).await?))
-}
-
-pub async fn load_context(state: &AppState, query: &TrainerQuery) -> Result<TrainerContext, StatusCode> {
-    let settings = state.settings.lock().await.clone();
-    let language = pin_language(query.language.as_deref(), &settings).map_err(|_| StatusCode::BAD_REQUEST)?;
-    let home = state.home.snapshot().await;
-    let catalog = catalog_for(std::slice::from_ref(&language));
-    let overlay = load_overlay(&state.data_dir);
-    Ok(TrainerContext {
-        language,
-        layer: query.layer.clone().unwrap_or_else(|| "all".into()),
-        prompt_version: PROMPT_VERSION.into(),
-        graph: GraphOut { areas: home.areas.clone(), floors: home.floors.clone(), entities: home.entities.clone() },
-        gaps: leftover(&home, &catalog).into_iter().map(|entity| entity.entity_id).collect(),
-        matches: match_catalog(),
-        seeds: govern_safety_seeds().to_vec(),
-        overlays: OverlaysOut {
-            policies: state.policies.lock().await.clone(),
-            match_controls: state.match_controls.lock().await.clone(),
-            language: overlay.language,
-        },
-        schema: schema_out(),
-    })
-}
-
 pub async fn validate_proposal(
     State(state): State<AppState>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
@@ -161,6 +83,22 @@ pub async fn validate_proposal(
     }
     let settings = state.settings.lock().await.clone();
     let language = pin_language(body.language.as_deref(), &settings).map_err(|_| StatusCode::BAD_REQUEST)?;
+    Ok(Json(evaluate_proposal(&state, &settings, &language, &body).await))
+}
+
+pub async fn validate_args(state: &AppState, args: &serde_json::Value) -> Result<serde_json::Value, String> {
+    let proposal: ProposalIn = serde_json::from_value(args.clone()).map_err(|_| "invalid proposal")?;
+    if !proposal_within_limits(&proposal) {
+        return Err("proposal exceeds size limits".into());
+    }
+    let settings = state.settings.lock().await.clone();
+    let language =
+        proposal.language.clone().or_else(|| settings.languages.first().cloned()).unwrap_or_else(|| settings.default_pack().to_string());
+    let out = evaluate_proposal(state, &settings, &language, &proposal).await;
+    serde_json::to_value(out).map(|value| with_view("validate", value)).map_err(|_| "validate encode".into())
+}
+
+async fn evaluate_proposal(state: &AppState, settings: &Settings, language: &str, body: &ProposalIn) -> ValidateOut {
     let home = state.home.snapshot().await;
     let current_house = state.policies.lock().await.clone();
     let current_match = state.match_controls.lock().await.clone();
@@ -169,14 +107,14 @@ pub async fn validate_proposal(
     let match_controls = body.match_controls.clone().unwrap_or_else(|| current_match.clone());
     let speech_bank = state.speech_bank.lock().await.clone();
     let overlay = match body.language_overlay.clone() {
-        Some(language) => language,
+        Some(language_overlay) => language_overlay,
         None => load_overlay(&state.data_dir).language,
     };
     let custom = body.custom.clone().unwrap_or_else(|| current_custom.clone());
     let mut out = validate(
         &home,
-        &settings,
-        &language,
+        settings,
+        language,
         body.layer.as_deref().unwrap_or("all"),
         house.clone(),
         match_controls.clone(),
@@ -188,7 +126,7 @@ pub async fn validate_proposal(
     if out.ok {
         let wrong_cases = state.wrong_cases.load();
         let mut pinned = settings.clone();
-        pinned.languages = vec![language];
+        pinned.languages = vec![language.to_string()];
         let before = RunConfig {
             settings: &pinned,
             house: &current_house,
@@ -200,7 +138,7 @@ pub async fn validate_proposal(
             RunConfig { settings: &pinned, house: &house, match_controls: &match_controls, custom: &custom, speech_bank: &speech_bank };
         out.regression = house_regression::trainer_impact(&wrong_cases, &before, &after);
     }
-    Ok(Json(out))
+    out
 }
 
 fn proposal_within_limits(body: &ProposalIn) -> bool {
@@ -210,56 +148,6 @@ fn proposal_within_limits(body: &ProposalIn) -> bool {
         && body.policies.as_ref().is_none_or(|rows| rows.len() <= MAX_POLICY_RULES)
         && body.match_controls.as_ref().is_none_or(|rows| rows.len() <= MAX_PROPOSAL_MATCH_CONTROLS)
         && body.custom.as_ref().is_none_or(|rows| rows.len() <= MAX_PROPOSAL_CUSTOM)
-}
-
-pub async fn validate_args(state: &AppState, args: &serde_json::Value) -> Result<serde_json::Value, String> {
-    let proposal: ProposalIn = serde_json::from_value(args.clone()).map_err(|_| "invalid proposal")?;
-    if !proposal_within_limits(&proposal) {
-        return Err("proposal exceeds size limits".into());
-    }
-    let settings = state.settings.lock().await.clone();
-    let language =
-        proposal.language.clone().or_else(|| settings.languages.first().cloned()).unwrap_or_else(|| settings.default_pack().to_string());
-    let home = state.home.snapshot().await;
-    let current_house = state.policies.lock().await.clone();
-    let current_match = state.match_controls.lock().await.clone();
-    let current_custom = state.custom.lock().await.clone();
-    let house = proposal.policies.clone().unwrap_or_else(|| current_house.clone());
-    let match_controls = proposal.match_controls.clone().unwrap_or_else(|| current_match.clone());
-    let overlay = match proposal.language_overlay.clone() {
-        Some(language) => language,
-        None => load_overlay(&state.data_dir).language,
-    };
-    let custom = proposal.custom.clone().unwrap_or_else(|| current_custom.clone());
-    let speech_bank = state.speech_bank.lock().await.clone();
-    let mut out = validate(
-        &home,
-        &settings,
-        &language,
-        proposal.layer.as_deref().unwrap_or("all"),
-        house.clone(),
-        match_controls.clone(),
-        overlay,
-        &speech_bank,
-        proposal.utterances.as_deref().unwrap_or(&[]),
-        &custom,
-    );
-    if out.ok {
-        let wrong_cases = state.wrong_cases.load();
-        let mut pinned = settings.clone();
-        pinned.languages = vec![language];
-        let before = RunConfig {
-            settings: &pinned,
-            house: &current_house,
-            match_controls: &current_match,
-            custom: &current_custom,
-            speech_bank: &speech_bank,
-        };
-        let after =
-            RunConfig { settings: &pinned, house: &house, match_controls: &match_controls, custom: &custom, speech_bank: &speech_bank };
-        out.regression = house_regression::trainer_impact(&wrong_cases, &before, &after);
-    }
-    serde_json::to_value(out).map(|value| crate::io::trainer_reads::with_view("validate", value)).map_err(|_| "validate encode".into())
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -307,42 +195,6 @@ pub fn validate(
         Vec::new()
     };
     ValidateOut { ok: errors.is_empty(), errors, warnings, dry_run, regression: RegressionImpact::default() }
-}
-
-pub fn context_stub(ctx: &TrainerContext, languages: &[String]) -> String {
-    serde_json::json!({
-        "prompt_version": ctx.prompt_version,
-        "languages": languages,
-        "reply_language": ctx.language,
-        "layer": ctx.layer,
-        "schema": ctx.schema,
-        "gap_count": ctx.gaps.len(),
-        "policy_count": ctx.overlays.policies.len(),
-        "match_overlay_count": ctx.overlays.match_controls.len(),
-    })
-    .to_string()
-}
-
-fn schema_out() -> SchemaOut {
-    SchemaOut {
-        effects: vec!["confirm", "block", "allow", "prefer_entity", "prefer_area", "reply", "script", "template", "llm"],
-        when_fields: vec!["intent", "domain", "area", "entity_id", "floor", "name", "phrase", "area_wide"],
-        max_rules: MAX_POLICY_RULES,
-        seed_ids: govern_safety_seeds().iter().map(|rule| rule.id.clone()).collect(),
-        match_ids: match_catalog().into_iter().map(|row| row.id).collect(),
-    }
-}
-
-fn pin_language(requested: Option<&str>, settings: &Settings) -> Result<String, &'static str> {
-    let code = requested
-        .filter(|item| !item.is_empty())
-        .map(ToString::to_string)
-        .or_else(|| settings.languages.first().cloned())
-        .unwrap_or_else(|| settings.default_pack().to_string());
-    if crate::lang::LangId::from_code(&code).is_none() && crate::lang::LangId::from_tag(&code).is_none() {
-        return Err("unknown language");
-    }
-    Ok(code)
 }
 
 fn layer_includes(layer: &str, name: &str) -> bool {
@@ -473,7 +325,3 @@ fn plan_rows(home: &HomeGraph, settings: &Settings, house: &[PolicyRule], speech
 fn decision_label(decision: &ParseDecision) -> String {
     decision.type_name().into()
 }
-
-#[cfg(test)]
-#[path = "trainer_tests.rs"]
-mod tests;

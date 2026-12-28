@@ -137,6 +137,9 @@ pub enum ChatEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         slots: Option<std::collections::BTreeMap<String, String>>,
     },
+    Choices {
+        choices: Vec<String>,
+    },
 }
 
 #[derive(Debug, Error)]

@@ -1,9 +1,10 @@
 //! Read-only Lotse tools. Each payload carries a `view` the operator UI renders.
 
+use super::args::arg_str;
 use crate::home::gaps::leftover;
+use crate::io::health;
 use crate::io::limits::MAX_PARSE_CHARS;
 use crate::io::state::AppState;
-use crate::io::trainer_args::arg_str;
 use crate::lang::bound_catalog;
 use crate::nlu::parse_with_controls;
 use serde_json::{json, Value};
@@ -156,6 +157,56 @@ pub async fn list_phrases(state: &AppState) -> Result<Value, String> {
     let custom = state.custom.lock().await.clone();
     let phrases: Vec<Value> = custom.into_iter().take(32).map(|row| json!({"phrase": row.phrase, "intent": row.intent})).collect();
     Ok(with_view("phrases", json!({ "phrases": phrases })))
+}
+
+pub async fn get_health(state: &AppState) -> Result<Value, String> {
+    let snap = health::snapshot(state).await;
+    let settings = state.settings.lock().await.clone();
+    let home = state.home.snapshot().await;
+    let leftover_count = leftover(&home, &bound_catalog(&settings)).len();
+    let turns = state.journal.list();
+    let mut execute = 0usize;
+    let mut confirm = 0usize;
+    let mut clarify = 0usize;
+    let mut reject = 0usize;
+    let mut chat = 0usize;
+    for turn in &turns {
+        match turn.decision.as_str() {
+            "execute" => execute += 1,
+            "confirm" => confirm += 1,
+            "clarify" => clarify += 1,
+            "reject" => reject += 1,
+            "chat" => chat += 1,
+            _ => {}
+        }
+    }
+    Ok(with_view(
+        "health",
+        json!({
+            "ok": snap.ok,
+            "version": snap.version,
+            "sha": snap.sha,
+            "home_source": snap.home.source,
+            "home_age_secs": snap.home.age_secs,
+            "entities": home.entities.len(),
+            "areas": home.areas.len(),
+            "floors": home.floors.len(),
+            "leftover": leftover_count,
+            "overlay_status": snap.overlay.status,
+            "wyoming_listening": snap.wyoming.listening,
+            "llm_configured": snap.llm.configured,
+            "llm_model": snap.llm.model,
+            "languages": settings.languages,
+            "journal_total": turns.len(),
+            "journal_decisions": {
+                "execute": execute,
+                "confirm": confirm,
+                "clarify": clarify,
+                "reject": reject,
+                "chat": chat,
+            },
+        }),
+    ))
 }
 
 #[cfg(test)]

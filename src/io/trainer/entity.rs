@@ -1,12 +1,12 @@
 //! Lotse entity reads and writes: flags, alias replace, gaps with suggested rooms.
 
+use super::args::{arg_bool, arg_str, string_list};
+use super::reads::with_view;
 use crate::home::assignment::suggested_area;
 use crate::home::expose::assist_visible;
 use crate::home::gaps::leftover;
 use crate::home::overlay::apply_overlay;
 use crate::io::state::{save_failed, AppState};
-use crate::io::trainer_args::{arg_bool, arg_str, string_list};
-use crate::io::trainer_reads::with_view;
 use crate::lang::bound_catalog;
 use crate::types::EntityRec;
 use serde_json::{json, Value};
@@ -65,23 +65,41 @@ pub async fn list_gaps(state: &AppState, args: &Value) -> Result<Value, String> 
     let catalog = &bound_catalog(&settings);
     let offset = args.get("offset").and_then(Value::as_u64).unwrap_or(0) as usize;
     let limit = args.get("limit").and_then(Value::as_u64).map(|value| value as usize).unwrap_or(DEFAULT_GAP_LIMIT).clamp(1, MAX_GAP_LIMIT);
-    let all: Vec<Value> = leftover(&home, catalog)
-        .into_iter()
-        .map(|entity| {
-            let reason = if entity.area.is_none() { "missing_area" } else { "weak_name" };
-            let suggested = suggested_area(&entity, &home);
-            json!({
-                "entity_id": entity.entity_id,
-                "name": entity.name,
-                "area": entity.area,
-                "reason": reason,
-                "exposed": assist_visible(&entity, &home),
-                "suggested_area": suggested.as_ref().map(|row| row.area_id.clone()),
-                "suggested_name": suggested.as_ref().map(|row| row.name.clone()),
-                "suggested_score": suggested.as_ref().map(|row| row.score),
-            })
-        })
-        .collect();
+    let reason_filter = args.get("reason").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
+    let domain_filter = args.get("domain").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
+    let mut missing_area_count = 0usize;
+    let mut weak_name_count = 0usize;
+    let mut all = Vec::new();
+    for entity in leftover(&home, catalog) {
+        let reason = if entity.area.is_none() { "missing_area" } else { "weak_name" };
+        if reason == "missing_area" {
+            missing_area_count += 1;
+        } else {
+            weak_name_count += 1;
+        }
+        if let Some(want) = reason_filter {
+            if !reason.eq_ignore_ascii_case(want) {
+                continue;
+            }
+        }
+        if let Some(dom) = domain_filter {
+            if !entity.domain.eq_ignore_ascii_case(dom) {
+                continue;
+            }
+        }
+        let suggested = suggested_area(&entity, &home);
+        all.push(json!({
+            "entity_id": entity.entity_id,
+            "name": entity.name,
+            "domain": entity.domain,
+            "area": entity.area,
+            "reason": reason,
+            "exposed": assist_visible(&entity, &home),
+            "suggested_area": suggested.as_ref().map(|row| row.area_id.clone()),
+            "suggested_name": suggested.as_ref().map(|row| row.name.clone()),
+            "suggested_score": suggested.as_ref().map(|row| row.score),
+        }));
+    }
     let total = all.len();
     let gaps: Vec<Value> = all.into_iter().skip(offset).take(limit).collect();
     let next_offset = offset.saturating_add(gaps.len());
@@ -92,6 +110,8 @@ pub async fn list_gaps(state: &AppState, args: &Value) -> Result<Value, String> 
             "offset": offset,
             "limit": limit,
             "total": total,
+            "missing_area_count": missing_area_count,
+            "weak_name_count": weak_name_count,
             "next_offset": if next_offset < total { Some(next_offset) } else { None::<usize> },
         }),
     ))
@@ -314,7 +334,7 @@ mod tests {
         let last = list_gaps(&state, &json!({"offset": last_offset, "limit": 40})).await.unwrap();
         assert_eq!(last["gaps"].as_array().unwrap().len(), total - last_offset);
         assert!(last["next_offset"].is_null());
-        let clipped = crate::io::trainer_chat::clip_tool_result("g".repeat(crate::llm::MAX_MESSAGE_CHARS + 1));
+        let clipped = crate::io::trainer::chat::clip_tool_result("g".repeat(crate::llm::MAX_MESSAGE_CHARS + 1));
         assert!(clipped.chars().count() <= crate::llm::MAX_MESSAGE_CHARS / 2);
         // Unpaged dump of 600+ gaps would blow the message budget (R-14).
         let dump = list_gaps(&state, &json!({"offset": 0, "limit": 80})).await.unwrap();

@@ -49,7 +49,7 @@
 
 .house-split .graph-canvas,
 .house-split .card {
-  border-radius: 0;
+  border-radius: 10px;
 }
 
 .house-canvas.graph-canvas {
@@ -89,16 +89,18 @@
   min-width: 0;
   max-width: 100%;
   min-height: 44px;
-  padding: 8px;
+  padding: 9px 10px;
   color: var(--text);
   background: var(--surface-2);
-  border-radius: 0;
+  border-radius: 8px;
   touch-action: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .house-device-dot {
   width: 10px;
   height: 10px;
+  border-radius: 999px;
   flex: 0 0 10px;
   margin-top: 5px;
 }

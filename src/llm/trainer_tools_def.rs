@@ -35,14 +35,21 @@ pub fn openai_tools() -> Vec<Value> {
         ),
         tool(
             "list_gaps",
-            "Entities that still need mapping. reason is missing_area or weak_name. suggested_area is a hint. Paginated: offset + limit (default 40, max 80). Assign rooms with apply_area, not apply_aliases.",
+            "Entities that still need mapping. reason is missing_area or weak_name. Filter optionally by reason or domain. suggested_area is a hint. Paginated: offset + limit (default 40, max 80). Assign rooms with apply_area, not apply_aliases.",
             object(
                 &[
                     ("offset", json!({"type": "integer", "description": "Skip this many gaps. Default 0."})),
                     ("limit", json!({"type": "integer", "description": "Page size. Default 40, max 80."})),
+                    ("reason", str_prop("Optional filter: missing_area or weak_name")),
+                    ("domain", str_prop("Optional HA domain filter, e.g. light, switch, climate, cover")),
                 ],
                 &[],
             ),
+        ),
+        tool(
+            "get_health",
+            "Live engine diagnostics: version, Home Assistant sync status/age, entity/area/floor/gap counts, overlay status, Wyoming listener, LLM status, and recent journal decision counts.",
+            json!({"type": "object", "properties": {}}),
         ),
         tool(
             "explain_klar",

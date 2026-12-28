@@ -281,6 +281,12 @@ export type TrainerConsent = {
   summary: string;
   validate: TrainerValidateOut;
 };
+export type TrainerPageContext = {
+  tab?: string;
+  subview?: string;
+  entity_id?: string;
+};
+
 export type TrainerChatEvent =
   | { type: "delta"; text: string }
   | { type: "done"; text: string }
@@ -296,7 +302,8 @@ export type TrainerChatEvent =
       text?: string | null;
       intent?: string | null;
       slots?: Record<string, string> | null;
-    };
+    }
+  | { type: "choices"; choices: string[] };
 
 export type ConversationTurn = {
   conversation_id: string;

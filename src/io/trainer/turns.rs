@@ -1,8 +1,8 @@
 //! Assist journal for Lotse: last N, date/time window, query, or all (capped).
 
+use super::reads::with_view;
 use crate::io::conversations::ConversationTurn;
 use crate::io::state::AppState;
-use crate::io::trainer_reads::with_view;
 use serde_json::{json, Value};
 
 const MAX_OUT: usize = 80;

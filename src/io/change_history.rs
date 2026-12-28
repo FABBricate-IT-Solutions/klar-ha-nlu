@@ -89,7 +89,7 @@ async fn rollback_settings(
     let revision = select_settings(&overlay.settings_history, body.hash.as_deref()).ok_or(StatusCode::NOT_FOUND)?;
     let current = state.settings.lock().await.clone();
     let mut next = crate::lang::check_settings(revision.settings, &current).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
-    next.time_zone = crate::io::trainer_settings::checked_time_zone(&next.time_zone).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
+    next.time_zone = crate::io::trainer::checked_time_zone(&next.time_zone).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     save_settings(&state, next.clone(), format!("rollback {}", revision.hash))?;
     *state.settings.lock().await = next.clone();
     Ok(Json(next))

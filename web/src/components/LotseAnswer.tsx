@@ -1,5 +1,5 @@
-import { LotseView, parseLotseViewKind, type LotseViewSpec } from "./LotseView";
-import { TrainerMarkdown } from "./TrainerMarkdown";
+import { LotseView, parseLotseViewKind, type LotseViewActions, type LotseViewSpec } from "./lotse/LotseView";
+import { LotseMarkdown } from "./lotse/LotseMarkdown";
 import type { Messages } from "../i18n";
 
 const VIEW_MARK = "LOTSE_VIEW:";
@@ -167,13 +167,21 @@ export function lotseQuickChips(args: {
   return replies.length > 0 ? replies : lotseFallbackChips(text, args.t);
 }
 
-export function LotseAnswer({ text, t }: { text: string; t: Messages }) {
+export function LotseAnswer({
+  text,
+  t,
+  actions,
+}: {
+  text: string;
+  t: Messages;
+  actions?: LotseViewActions;
+}) {
   const { prose, views } = splitLotseBlocks(text);
   return (
     <>
-      {prose ? <TrainerMarkdown text={prose} /> : null}
+      {prose ? <LotseMarkdown text={prose} locale={actions?.locale} /> : null}
       {views.map((spec, index) => (
-        <LotseView key={`${spec.kind}-${index}`} spec={spec} t={t} />
+        <LotseView key={`${spec.kind}-${index}`} spec={spec} t={t} actions={actions} />
       ))}
     </>
   );
