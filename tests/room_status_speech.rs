@@ -1,5 +1,6 @@
 //! What Klar says about the state of a room, across packs.
 
+use klar_nlu::lang::LangId;
 use klar_nlu::speech::render_snapshot;
 use klar_nlu::types::SpeechSnapshot;
 use serde_json::{json, Value};
@@ -84,4 +85,59 @@ fn the_room_sensor_beats_the_thermostat() {
 fn brightness_and_plain_readings_are_spoken_as_numbers() {
     let rows = [classed("sensor.lux", "Helligkeit", "40.0", "illuminance"), entity("sensor.co2", "CO2", "612.0")];
     assert_eq!(spoken("de", "Flur", &rows), "Im Flur 40 Lux, CO2 612.");
+}
+
+#[test]
+fn facts_follow_a_fixed_order() {
+    let mut heating = entity("climate.wz", "Heizung", "heat");
+    heating["attributes"] = json!({"current_temperature": 22.0});
+    let rows = [
+        entity("vacuum.r2d2", "R2D2", "paused"),
+        classed("sensor.lux", "Helligkeit", "40", "illuminance"),
+        heating,
+        classed("binary_sensor.occ", "Präsenz", "on", "occupancy"),
+        classed("switch.plug", "Stecker", "off", "outlet"),
+        entity("light.wohnzimmer", "Wohnzimmer Licht", "on"),
+    ];
+    assert_eq!(
+        spoken("de", "Wohnzimmer", &rows),
+        "Im Wohnzimmer Licht an, Stecker aus, jemand da, 22 Grad, 40 Lux, R2D2 pausiert, Heizung heizt."
+    );
+}
+
+#[test]
+fn a_reading_replaces_its_sensor_and_an_idle_thermostat() {
+    let mut idle = entity("climate.ac", "Schlafzimmer Klima", "off");
+    idle["attributes"] = json!({"current_temperature": 25.5});
+    let rows = [entity("light.kugel", "Kugel", "on"), entity("light.decke", "Schlafzimmer Licht", "on"), idle];
+    let sensor = classed("sensor.temp", "Heizung Temperatur", "23", "temperature");
+    let rows: Vec<Value> = rows.into_iter().chain([sensor]).collect();
+    assert_eq!(spoken("de", "Schlafzimmer", &rows), "Im Schlafzimmer Kugel an, Licht an, 23 Grad.");
+}
+
+#[test]
+fn internal_devices_are_not_spoken() {
+    let rows = [entity("sensor.satellite1_temperature", "Satellite1 Temperature", "40"), entity("fan.flur", "Lüfter", "on")];
+    assert_eq!(spoken("de", "Flur", &rows), "Im Flur Lüfter an.");
+}
+
+#[test]
+fn every_device_of_a_full_room_is_spoken() {
+    let rows: Vec<Value> = (0..6).map(|index| entity(&format!("vacuum.bot{index}"), &format!("Bot{index}"), "docked")).collect();
+    let line = spoken("de", "Flur", &rows);
+    for index in 0..6 {
+        assert!(line.contains(&format!("Bot{index} an der Station")), "{line}");
+    }
+}
+
+#[test]
+fn every_pack_speaks_a_room_status() {
+    let rows = [entity("vacuum.bot", "Bot", "fan_only"), entity("cover.rollo", "Rollo", "opening")];
+    for id in LangId::all() {
+        let line = spoken(id.code(), "Flur", &rows);
+        assert!(line.contains("Bot ") && line.contains("Rollo "), "{}: {line}", id.code());
+        assert!(!line.contains("fan_only"), "{}: {line}", id.code());
+        let english = matches!(id.code(), "en" | "en-GB");
+        assert_eq!(line.contains("opening"), english, "{}: {line}", id.code());
+    }
 }

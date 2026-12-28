@@ -79,82 +79,6 @@ SAY: dict[str, Row] = {
     "mn": ("{when} {summary} байна.", "Би {summary}-г {when} нэмсэн.", "{summary} устгасан.", "{summary} одоо {when}.", "Ойрын үед юу ч алга.", "өнөөдөр", "маргааш", "өдөржин", "{time} цагт", "24"),
 }
 
-# instruction, events heading — system prompt for calendar-query LLM
-LLM: dict[str, tuple[str, str]] = {
-    "de": ("Der Nutzer fragt nach seinem Kalender. Formuliere die folgenden Termine natürlich und knapp. Erfinde keine Termine. Wenn die Liste leer ist, sag das klar. Steuere keine Geräte.", "Termine"),
-    "de-CH": ("De Nutzer fragt nach sim Kalender. Sag d folgende Termin natürlich und churz. Erfind kei Termin. Wenn d Liste leer isch, säg das klar. Stüür kei Grät.", "Termin"),
-    "de-AT": ("Der Nutzer fragt nach seinem Kalender. Formuliere die folgenden Termine natürlich und knapp. Erfinde keine Termine. Wenn die Liste leer ist, sag das klar. Steuere keine Geräte.", "Termine"),
-    "en": ("The user is asking about their calendar. Say the following events naturally and briefly. Do not invent events. If the list is empty, say so clearly. Do not control devices.", "Events"),
-    "en-GB": ("The user is asking about their calendar. Say the following events naturally and briefly. Do not invent events. If the list is empty, say so clearly. Do not control devices.", "Events"),
-    "fr": ("L'utilisateur demande son agenda. Dis les événements suivants naturellement et brièvement. N'invente aucun événement. Si la liste est vide, dis-le clairement. Ne commande aucun appareil.", "Événements"),
-    "nl": ("De gebruiker vraagt naar de agenda. Zeg de volgende afspraken natuurlijk en kort. Verzin geen afspraken. Als de lijst leeg is, zeg dat duidelijk. Bedien geen apparaten.", "Afspraken"),
-    "es": ("El usuario pregunta por su calendario. Di los siguientes eventos con naturalidad y brevedad. No inventes eventos. Si la lista está vacía, dilo claro. No controles dispositivos.", "Eventos"),
-    "it": ("L'utente chiede del calendario. Di' i seguenti eventi in modo naturale e breve. Non inventare eventi. Se l'elenco è vuoto, dillo chiaramente. Non controllare dispositivi.", "Eventi"),
-    "pt": ("O utilizador pergunta pelo calendário. Diz os seguintes eventos de forma natural e breve. Não inventes eventos. Se a lista estiver vazia, diz-lo claramente. Não controles aparelhos.", "Eventos"),
-    "pt-BR": ("O usuário pergunta pelo calendário. Diga os eventos a seguir de forma natural e breve. Não invente eventos. Se a lista estiver vazia, diga isso claramente. Não controle aparelhos.", "Eventos"),
-    "ca": ("L'usuari pregunta pel calendari. Digues els esdeveniments següents de manera natural i breu. No t'inventis res. Si la llista és buida, digues-ho clar. No controlis aparells.", "Esdeveniments"),
-    "ro": ("Utilizatorul întreabă de calendar. Spune următoarele evenimente natural și scurt. Nu inventa evenimente. Dacă lista e goală, spune-o clar. Nu controla dispozitive.", "Evenimente"),
-    "da": ("Brugeren spørger til kalenderen. Sig de følgende aftaler naturligt og kort. Find ikke på aftaler. Hvis listen er tom, så sig det tydeligt. Styr ingen enheder.", "Aftaler"),
-    "nb": ("Brukeren spør om kalenderen. Si de følgende avtalene naturlig og kort. Ikke finn på avtaler. Hvis listen er tom, si det tydelig. Ikke styr enheter.", "Avtaler"),
-    "sv": ("Användaren frågar om kalendern. Säg följande händelser naturligt och kort. Hitta inte på händelser. Om listan är tom, säg det tydligt. Styr inga enheter.", "Händelser"),
-    "fi": ("Käyttäjä kysyy kalenterista. Kerro seuraavat tapahtumat luonnollisesti ja lyhyesti. Älä keksi tapahtumia. Jos lista on tyhjä, sano se selvästi. Älä ohjaa laitteita.", "Tapahtumat"),
-    "af": ("Die gebruiker vra oor die kalender. Sê die volgende afsprake natuurlik en kort. Moenie afsprake versin nie. As die lys leeg is, sê dit duidelik. Moenie toestelle beheer nie.", "Afsprake"),
-    "cs": ("Uživatel se ptá na kalendář. Řekni následující události přirozeně a stručně. Nevymýšlej události. Je-li seznam prázdný, řekni to jasně. Neovládej zařízení.", "Události"),
-    "sk": ("Používateľ sa pýta na kalendár. Povedz nasledujúce udalosti prirodzene a stručne. Nevymýšľaj udalosti. Ak je zoznam prázdny, povedz to jasne. Neovládaj zariadenia.", "Udalosti"),
-    "pl": ("Użytkownik pyta o kalendarz. Powiedz następujące wydarzenia naturalnie i krótko. Nie zmyślaj wydarzeń. Jeśli lista jest pusta, powiedz to jasno. Nie steruj urządzeniami.", "Wydarzenia"),
-    "hu": ("A felhasználó a naptáráról kérdez. Mondd el a következő eseményeket természetesen és röviden. Ne találj ki eseményeket. Ha a lista üres, mondd el világosan. Ne irányíts eszközöket.", "Események"),
-    "hr": ("Korisnik pita za kalendar. Reci sljedeće događaje prirodno i kratko. Ne izmišljaj događaje. Ako je popis prazan, reci to jasno. Ne upravljaj uređajima.", "Događaji"),
-    "sl": ("Uporabnik sprašuje o koledarju. Povej naslednje dogodke naravno in na kratko. Ne izmišljaj dogodkov. Če je seznam prazen, to jasno povej. Ne upravljaj naprav.", "Dogodki"),
-    "bg": ("Потребителят пита за календара. Кажи следващите събития естествено и кратко. Не измисляй събития. Ако списъкът е празен, кажи го ясно. Не управлявай устройства.", "Събития"),
-    "el": ("Ο χρήστης ρωτά για το ημερολόγιο. Πες τα παρακάτω γεγονότα φυσικά και σύντομα. Μην επινοείς γεγονότα. Αν η λίστα είναι άδεια, πες το καθαρά. Μην ελέγχεις συσκευές.", "Γεγονότα"),
-    "sr": ("Корисник пита за календар. Реци следеће догађаје природно и кратко. Не измишљај догађаје. Ако је списак празан, реци то јасно. Не управљај уређајима.", "Догађаји"),
-    "sr-Latn": ("Korisnik pita za kalendar. Reci sledeće događaje prirodno i kratko. Ne izmišljaj događaje. Ako je spisak prazan, reci to jasno. Ne upravljaj uređajima.", "Događaji"),
-    "uk": ("Користувач питає про календар. Скажи наступні події природно і коротко. Не вигадуй подій. Якщо список порожній, скажи це чітко. Не керуй пристроями.", "Події"),
-    "zh-CN": ("用户在问日历。用自然、简短的话念出下面的日程。不要编造日程。如果列表是空的，就直接说没有。不要控制设备。", "日程"),
-    "zh-TW": ("使用者在問日曆。用自然、簡短的話唸出下面的行程。不要編造行程。如果清單是空的，就直接說沒有。不要控制裝置。", "行程"),
-    "zh-HK": ("用戶喺問日曆。用自然、簡短嘅話講下面嘅行程。唔好捏造行程。如果清單係空，就直認冇。唔好控制裝置。", "行程"),
-    "ar": ("يسأل المستخدم عن تقويمه. قل المواعيد التالية بشكل طبيعي ومختصر. لا تخترع مواعيد. إذا كانت القائمة فارغة فقل ذلك بوضوح. لا تتحكم في الأجهزة.", "المواعيد"),
-    "he": ("המשתמש שואל על היומן. אמור את האירועים הבאים באופן טבעי וקצר. אל תמציא אירועים. אם הרשימה ריקה, אמור זאת בבירור. אל תשלוט במכשירים.", "אירועים"),
-    "fa": ("کاربر از تقویمش می‌پرسد. رویدادهای زیر را طبیعی و کوتاه بگو. رویدادی نساز. اگر فهرست خالی است واضح بگو. دستگاه‌ها را کنترل نکن.", "رویدادها"),
-    "ur": ("صارف اپنے کیلنڈر کے بارے میں پوچھ رہا ہے۔ درج ذیل تقریبات قدرتی اور مختصر کہو۔ کوئی تقریب مت بناؤ۔ اگر فہرست خالی ہو تو واضح کہو۔ آلات مت چلاؤ۔", "تقریبات"),
-    "tr": ("Kullanıcı takvimini soruyor. Aşağıdaki etkinlikleri doğal ve kısa söyle. Etkinlik uydurma. Liste boşsa bunu açık söyle. Cihazları kontrol etme.", "Etkinlikler"),
-    "th": ("ผู้ใช้ถามเรื่องปฏิทิน พูดนัดต่อไปนี้อย่างเป็นธรรมชาติและสั้น อย่าแต่งนัด ถ้าไม่มีนัดให้พูดชัด อย่าควบคุมอุปกรณ์", "นัดหมาย"),
-    "ko": ("사용자가 일정을 묻습니다. 아래 일정을 자연스럽고 짧게 말하세요. 일정을 지어내지 마세요. 목록이 비어 있으면 분명히 말하세요. 기기를 제어하지 마세요.", "일정"),
-    "ja": ("利用者はカレンダーを聞いています。次の予定を自然に、短く話してください。予定を作らないでください。一覧が空なら、はっきりそう言ってください。機器は操作しないでください。", "予定"),
-    "cy": ("Mae'r defnyddiwr yn gofyn am y calendr. Dywedwch y digwyddiadau canlynol yn naturiol ac yn fyr. Peidiwch â dyfeisio digwyddiadau. Os yw'r rhestr yn wag, dywedwch hynny'n glir. Peidiwch â rheoli dyfeisiau.", "Digwyddiadau"),
-    "et": ("Kasutaja küsib kalendri kohta. Ütle järgmised sündmused loomulikult ja lühidalt. Ära leiuta sündmusi. Kui nimekiri on tühi, ütle seda selgelt. Ära juhi seadmeid.", "Sündmused"),
-    "eu": ("Erabiltzaileak egutegia galdetzen du. Esan hurrengo gertaerak era naturalean eta labur. Ez asmatu gertaerarik. Zerrenda hutsik badago, esan argi. Ez kontrolatu gailurik.", "Gertaerak"),
-    "ga": ("Tá an t-úsáideoir ag fiafraí faoin bhféilire. Abair na himeachtaí seo a leanas go nádúrtha agus go gairid. Ná cum imeachtaí. Más folamh an liosta, abair é sin go soiléir. Ná rialaigh gléasanna.", "Imeachtaí"),
-    "gl": ("O usuario pregunta polo calendario. Di os seguintes eventos con naturalidade e brevedade. Non inventes eventos. Se a lista está baleira, dilo claro. Non controles aparellos.", "Eventos"),
-    "is": ("Notandinn spyr um dagatalið. Segðu eftirfarandi atburði eðlilega og stutt. Ekki búa til atburði. Ef listinn er tómur, segðu það skýrt. Ekki stjórna tækjum.", "Atburðir"),
-    "lb": ("De Benotzer freet no sengem Kalenner. So déi folgend Terminer natierlech a kuerz. Erfann keng Terminer. Wann d'Lëscht eidel ass, so dat kloer. Stéier keng Apparater.", "Terminer"),
-    "kw": ("An devnydhyer a wovyn orth y galender. Lavar an hwarvosow a sew yn naturel hag yn kott. Na vriw hwarvosow. Mars yw gwag an rol, lavar henna yn kler. Na rewle devisys.", "Hwarvosow"),
-    "lt": ("Naudotojas klausia apie kalendorių. Pasakyk šiuos įvykius natūraliai ir trumpai. Neišgalvok įvykių. Jei sąrašas tuščias, pasakyk tai aiškiai. Nevaldyk įrenginių.", "Įvykiai"),
-    "lv": ("Lietotājs jautā par kalendāru. Pasaki šos notikumus dabiski un īsi. Neizdomā notikumus. Ja saraksts ir tukšs, pasaki to skaidri. Nestūrē ierīces.", "Notikumi"),
-    "id": ("Pengguna bertanya tentang kalender. Sampaikan acara berikut secara alami dan singkat. Jangan mengarang acara. Jika daftar kosong, katakan dengan jelas. Jangan kendalikan perangkat.", "Acara"),
-    "ms": ("Pengguna bertanya tentang kalendar. Sebut acara berikut secara semula jadi dan ringkas. Jangan cipta acara. Jika senarai kosong, sebut dengan jelas. Jangan kawal peranti.", "Acara"),
-    "sw": ("Mtumiaji anauliza kuhusu kalenda. Sema matukio yafuatayo kwa asili na ufupi. Usibuni matukio. Orodha ikiwa tupu, sema wazi. Usidhibiti vifaa.", "Matukio"),
-    "vi": ("Người dùng hỏi về lịch. Nói các sự kiện sau một cách tự nhiên và ngắn. Đừng bịa sự kiện. Nếu danh sách trống, nói rõ. Đừng điều khiển thiết bị.", "Sự kiện"),
-    "hi": ("उपयोगकर्ता अपने कैलेंडर के बारे में पूछ रहा है। नीचे दिए कार्यक्रम स्वाभाविक और संक्षेप में कहो। कोई कार्यक्रम मत गढ़ो। सूची खाली हो तो साफ़ कहो। उपकरण मत चलाओ।", "कार्यक्रम"),
-    "bn": ("ব্যবহারকারী ক্যালেন্ডার নিয়ে জিজ্ঞাসা করছে। নিচের অনুষ্ঠানগুলো স্বাভাবিক ও সংক্ষেপে বলো। অনুষ্ঠান বানিও না। তালিকা খালি হলে স্পষ্ট করে বলো। যন্ত্র চালাবে না।", "অনুষ্ঠান"),
-    "gu": ("વપરાકર્તા કેલેન્ડર વિશે પૂછે છે. નીચે ઘટનાઓ સ્વાભાવિક અને ટૂંકામા કહો. ઘટના ઘડશો નહી. યાદી ખાલી હોય તો સ્પષ્ટ કહો. ઉપકરણો ચલાવશો નહી.", "ઘટનાઓ"),
-    "kn": ("ಬಳಕೆದಾರ ಕ್ಯಾಲೆಂಡರ ಕುರಿತು ಇದ್ದಾರೆ. ಕೆಳಗಿನ ಘಟನೆಗಳನ್ನು ಸಹಜವಾಗಿ, ಚಿಕ್ಕದಾಗಿ ಹೇಳಿ. ಘಟನೆ ಕಲ್પಿಸಬೇಡಿ. ಪಟ್ಟಿ ಖಾಲಿ ಇದ್ದರೆ ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿ. ಸಾಧನಗಳನ್ನು ನಿಯಂತ್ರಿಸಬೇಡಿ.", "ಘಟನೆಗಳು"),
-    "ml": ("ഉപയോക്താവ് കലണ്ടറിനെക്കുറിച്ച് ചോദിക്കുന്നു. താഴെയുള്ള ഇവന്റുകൾ സ്വാഭാവികമായും ചുരുക്കിയും പറയുക. ഇവന്റ് ഉണ്ടാക്കരുത്. ലിസ്റ്റ് ശൂന്യമെങ്കിൽ വ്യക്തമായി പറയുക. ഉപകരണങ്ങൾ നിയന്ത്രിക്കരുത്.", "ഇവന്റുകൾ"),
-    "mr": ("वापरकर्ता दिनदर्शिकेबद्दल विचारतो. खालील कार्यक्रम नैसर्गिक व थोडक्यात सांगा. कार्यक्रम रचू नका. यादी रिकामी असेल तर स्पष्ट सांगा. उपकरणे चालवू नका.", "कार्यक्रम"),
-    "ta": ("பயனர் நாட்காட்டி பற்றி கேட்கிறார். பின்வரும் நிகழ்வுகளை இயல்பாகவும் சுருக்கமாகவும் சொல்லுங்கள். நிகழ்வை உருவாக்க வேண்டாம். பட்டியல் காலியாக இருந்தால் தெளிவாகச் சொல்லுங்கள். சாதனங்களைக் கட்டுப்படுத்த வேண்டாம்.", "நிகழ்வுகள்"),
-    "te": ("వాడకుడు క్యాలెండర్ గురించి అడుగుతున్నారు. కింది సంఘటనాలను సహజంగా, సంక్షిప్తంగా చెప్పండి. సంఘటనాలను కల్పించవద్దు. జాబితా ఖాళిగా ఉంటే స్పష్టంగా చెప్పండి. పరికరాలను నియంత్రించవద్దు.", "సంఘటనాలు"),
-    "pa": ("ਵਰਤੋਂ ਅਪਣੇ ਕੈਲੰਡਰ ਬਾਰੇ ਪੁੱਛ ਰਿਹਾ ਹੈ. ਹੇਠਲੀਆਂ ਘਟਨਾਵਾਂ ਕੁਦਰਤੀ ਤੇ ਛੋਟੀਆਂ ਦੱਸੋ. ਘਟਨਾ ਨਾ ਘੜੋ. ਸੂਚੀ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਸਾਫ ਦੱਸੋ. ਜੰਤਰ ਨਾ ਚਲਾਓ.", "ਘਟਨਾਵਾਂ"),
-    "ne": ("प्रयोगकर्ताले पात्रोबारे सोध्दै छ। तलका कार्यक्रम स्वाभाविक र छोटो भन्नुहोस्। कार्यक्रम नबनाउनुहोस्। सूची खाली भए स्पष्ट भन्नुहोस्। उपकरण नचलाउनुहोस्।", "कार्यक्रम"),
-    "hy": ("Օգտատերը հարցնում է օրացույցի մասին։ Հաջորդ իրադարձությունները ասա բնական ու կարճ։ Իրադարձություններ մի հորինիր։ Եթե ցուցակը դատարկ էՌ ասա հստակ։ Սարքեր մի կառավարիր։", "Իրադարձություններ"),
-    "ka": ("მომხმარებელი კალენდარს ეკითხება. თქვი შემდეგი მოვლენები ბუნებრივად და მოკლედ. ნუ მოიგონებ მოვლენებს. თუ სია ცარიელია, თქვი მკაფიოდ. ნუ მართავ მოწყობილობებს.", "მოვლენები"),
-    "mn": ("Хэрэглэгч хуанлигаа асууж байна. Дараах үйл явдлуудыг байгалийн, товч хэл. Үйл явдал зохиож болохгүй. Жагсаалт хоосон бол тодорхой хэл. Төхөөрөмж бүү удирд.", "Үйл явдал"),
-}
-
-
-def llm_copy(pack: str) -> tuple[str, str]:
-    return LLM.get(pack) or LLM["en"]
-
-
 _KEYS = ("calendar_item", "calendar_created", "calendar_deleted", "calendar_moved", "calendar_empty", "calendar_today", "calendar_tomorrow", "calendar_all_day", "calendar_at")
 
 
@@ -163,12 +87,6 @@ def templates(pack: str) -> dict[str, str]:
     out = {key: row[index] for index, key in enumerate(_KEYS)}
     out["calendar_clock"] = row[9]
     return out
-
-
-def overlay(pack: str, base: dict[str, str]) -> dict[str, str]:
-    merged = dict(base)
-    merged.update(templates(pack))
-    return merged
 
 
 def fill(pack: str, key: str, **slots: str) -> str:
@@ -300,36 +218,6 @@ def when_label(start: datetime | date, all_day: bool, pack: str, hass: Any) -> s
         stamp = stamp.astimezone(zone)
     at = fill(pack, "calendar_at", time=clock(stamp, pack))
     return f"{day_word} {at}".strip()
-
-
-def event_line(event: dict[str, Any], pack: str, hass: Any) -> str:
-    summary = str(event.get("summary") or event.get("title") or "").strip()
-    start = _as_start(event)
-    if start is None:
-        return summary
-    all_day = is_all_day(event, start)
-    when = when_label(start, all_day, pack, hass)
-    if not summary:
-        return when
-    return fill(pack, "calendar_item", summary=summary, when=when)
-
-
-def _sort_key(event: dict[str, Any]) -> tuple[int, str]:
-    start = _as_start(event)
-    if start is None:
-        return (1, "")
-    if isinstance(start, datetime):
-        stamp = start if start.tzinfo is not None else start.replace(tzinfo=ZoneInfo("UTC"))
-        return (0, stamp.astimezone(ZoneInfo("UTC")).isoformat())
-    return (0, f"{start.isoformat()}T00:00:00+00:00")
-
-
-def list_speech(events: list[dict[str, Any]], pack: str, hass: Any) -> str:
-    if not events:
-        return fill(pack, "calendar_empty")
-    ordered = sorted(events, key=_sort_key)
-    lines = [event_line(event, pack, hass) for event in ordered[:8]]
-    return ". ".join(line.rstrip(".") for line in lines if line) + "."
 
 
 def when_from_bounds(start: datetime, all_day: bool, pack: str, hass: Any) -> str:
