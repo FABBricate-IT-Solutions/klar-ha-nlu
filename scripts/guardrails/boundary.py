@@ -6,6 +6,9 @@ is platform glue. The cheapest place to leak that logic back is a `re.compile` i
 every call into `re` (or `regex`) in the integration must be on a short allowlist with a kind
 and a reason. The allowance is a ceiling that can only go down: a new site fails, and so does
 an allowance larger than the sites that remain.
+
+The integration as a whole has a line budget that works the same way. It says nothing about
+one file; it keeps logic from drifting back into Python a few lines at a time.
 """
 
 from __future__ import annotations
@@ -46,11 +49,29 @@ def regex_sites(source: str) -> list[int]:
     return sorted(lines)
 
 
+def check_budget(section: dict[str, Any], base: Path) -> list[str]:
+    """The integration's Python stays within its budget, and the budget follows when it shrinks."""
+    budget, slack = section["line_budget"], section["line_slack"]
+    total = sum(len(path.read_text(encoding="utf-8").splitlines()) for path in base.glob("*.py"))
+    if total > budget:
+        return [
+            f"{section['root']} has {total} lines of Python, the budget is {budget}. The integration is platform glue "
+            f"({ADR}): move product logic into the Rust engine. If the new lines are glue that Home Assistant needs, "
+            "raise boundary.line_budget in scripts/guardrails.toml and say why in the pull request."
+        ]
+    if total < budget - slack:
+        return [
+            f"{section['root']} has shrunk to {total} lines of Python, the budget is still {budget}. "
+            f"Lower boundary.line_budget in scripts/guardrails.toml to about {total + slack // 2}."
+        ]
+    return []
+
+
 def check(config: dict[str, Any], root: Path = ROOT) -> list[str]:
     section = config["boundary"]
     base = root / section["root"]
     allowed: dict[str, dict[str, Any]] = {}
-    problems: list[str] = []
+    problems = check_budget(section, base)
     for entry in section.get("allow", []):
         name = require_text(entry, "file", "boundary.allow")
         require_text(entry, "reason", f"boundary.allow {name}")
