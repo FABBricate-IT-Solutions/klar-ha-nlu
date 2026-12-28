@@ -5,8 +5,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig ingang
-  - lig ingang skakel
+  - aan lig ingang
+  - lig ingang aan
 - name: lights_entryway_off
   conditions:
   - type: action
@@ -23,8 +23,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig sitkamer
-  - lig sitkamer skakel
+  - aan lig sitkamer
+  - lig sitkamer aan
 - name: lights_living_off
   conditions:
   - type: action
@@ -41,8 +41,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig sitkamerfamess
-  - lig sitkamerfamess skakel
+  - aan lig sitkamerfamess
+  - lig sitkamerfamess aan
 - name: lights_dining_off
   conditions:
   - type: action
@@ -59,8 +59,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig kombuis
-  - lig kombuis skakel
+  - aan lig kombuis
+  - lig kombuis aan
 - name: lights_kitchen_off
   conditions:
   - type: action
@@ -77,8 +77,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig sitkamerfam
-  - lig sitkamerfam skakel
+  - aan lig sitkamerfam
+  - lig sitkamerfam aan
 - name: lights_family_room_off
   conditions:
   - type: action
@@ -95,8 +95,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig waskamer
-  - lig waskamer skakel
+  - aan lig waskamer
+  - lig waskamer aan
 - name: lights_laundry_off
   conditions:
   - type: action
@@ -113,8 +113,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig toilet
-  - lig toilet skakel
+  - aan lig toilet
+  - lig toilet aan
 - name: lights_powder_room_off
   conditions:
   - type: action
@@ -131,8 +131,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig garage
-  - lig garage skakel
+  - aan lig garage
+  - lig garage aan
 - name: lights_garage_off
   conditions:
   - type: action
@@ -149,8 +149,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig office
-  - lig office skakel
+  - aan lig office
+  - lig office aan
 - name: lights_office_off
   conditions:
   - type: action
@@ -167,8 +167,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig garden
-  - lig garden skakel
+  - aan lig garden
+  - lig garden aan
 - name: lights_garden_off
   conditions:
   - type: action
@@ -185,8 +185,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig slaapkamermaster
-  - lig slaapkamermaster skakel
+  - aan lig slaapkamermaster
+  - lig slaapkamermaster aan
 - name: lights_master_bedroom_off
   conditions:
   - type: action
@@ -203,8 +203,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig slaapkamer2
-  - lig slaapkamer2 skakel
+  - aan lig slaapkamer2
+  - lig slaapkamer2 aan
 - name: lights_bedroom_2_off
   conditions:
   - type: action
@@ -221,8 +221,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig slaapkamer3
-  - lig slaapkamer3 skakel
+  - aan lig slaapkamer3
+  - lig slaapkamer3 aan
 - name: lights_bedroom_3_off
   conditions:
   - type: action
@@ -239,8 +239,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig slaapkamer4
-  - lig slaapkamer4 skakel
+  - aan lig slaapkamer4
+  - lig slaapkamer4 aan
 - name: lights_bedroom_4_off
   conditions:
   - type: action
@@ -257,8 +257,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig badmaster
-  - lig badmaster skakel
+  - aan lig badmaster
+  - lig badmaster aan
 - name: lights_master_bath_off
   conditions:
   - type: action
@@ -275,8 +275,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig main bath
-  - lig main bath skakel
+  - aan lig main bath
+  - lig main bath aan
 - name: lights_main_bath_off
   conditions:
   - type: action
@@ -293,8 +293,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig hallway
-  - lig hallway skakel
+  - aan lig hallway
+  - lig hallway aan
 - name: lights_hallway_off
   conditions:
   - type: action
@@ -311,8 +311,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel lig basement
-  - lig basement skakel
+  - aan lig basement
+  - lig basement aan
 - name: lights_basement_off
   conditions:
   - type: action
@@ -328,8 +328,8 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - skakel plafon sitkamer
-  - plafon sitkamer skakel
+  - aan plafon sitkamer
+  - plafon sitkamer aan
 - name: light.living_ceiling_off
   conditions:
   - type: action
@@ -398,8 +398,8 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - skakel lamp sitkamer
-  - lamp sitkamer skakel
+  - aan lamp sitkamer
+  - lamp sitkamer aan
 - name: light.living_lamp_off
   conditions:
   - type: action
@@ -468,8 +468,8 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - skakel plafon kombuis
-  - plafon kombuis skakel
+  - aan plafon kombuis
+  - plafon kombuis aan
 - name: light.kitchen_ceiling_off
   conditions:
   - type: action
@@ -538,8 +538,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skakel eiland kombuis
-  - eiland kombuis skakel
+  - aan eiland kombuis
+  - eiland kombuis aan
 - name: light.kitchen_island_off
   conditions:
   - type: action
@@ -608,8 +608,8 @@
     entity_id: light.master_ceiling
     state: 'on'
   sentences:
-  - skakel plafon slaapkamermaster
-  - plafon slaapkamermaster skakel
+  - aan plafon slaapkamermaster
+  - plafon slaapkamermaster aan
 - name: light.master_ceiling_off
   conditions:
   - type: action
@@ -678,8 +678,8 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - skakel nagus slaapkamermaster
-  - nagus slaapkamermaster skakel
+  - aan nagus slaapkamermaster
+  - nagus slaapkamermaster aan
 - name: light.master_bedside_left_off
   conditions:
   - type: action
@@ -748,8 +748,8 @@
     entity_id: light.office_ceiling
     state: 'on'
   sentences:
-  - skakel plafon office
-  - plafon office skakel
+  - aan plafon office
+  - plafon office aan
 - name: light.office_ceiling_off
   conditions:
   - type: action
@@ -818,8 +818,8 @@
     entity_id: light.garden
     state: 'on'
   sentences:
-  - skakel lig garden
-  - lig garden skakel
+  - aan lig garden
+  - lig garden aan
 - name: light.garden_off
   conditions:
   - type: action
@@ -888,8 +888,8 @@
     entity_id: light.basement
     state: 'on'
   sentences:
-  - skakel lig basement
-  - lig basement skakel
+  - aan lig basement
+  - lig basement aan
 - name: light.basement_off
   conditions:
   - type: action
@@ -958,8 +958,8 @@
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - skakel lig hallway
-  - lig hallway skakel
+  - aan lig hallway
+  - lig hallway aan
 - name: light.hallway_light_off
   conditions:
   - type: action
@@ -1028,8 +1028,8 @@
     entity_id: light.family_ceiling
     state: 'on'
   sentences:
-  - skakel plafon sitkamerfam
-  - plafon sitkamerfam skakel
+  - aan plafon sitkamerfam
+  - plafon sitkamerfam aan
 - name: light.family_ceiling_off
   conditions:
   - type: action
@@ -1098,8 +1098,8 @@
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - skakel lig sitkamerfamess
-  - lig sitkamerfamess skakel
+  - aan lig sitkamerfamess
+  - lig sitkamerfamess aan
 - name: light.dining_pendant_off
   conditions:
   - type: action
@@ -1168,8 +1168,8 @@
     entity_id: light.garage_light
     state: 'on'
   sentences:
-  - skakel lig garage
-  - lig garage skakel
+  - aan lig garage
+  - lig garage aan
 - name: light.garage_light_off
   conditions:
   - type: action
@@ -1238,8 +1238,8 @@
     entity_id: light.bedroom2_ceiling
     state: 'on'
   sentences:
-  - skakel plafon slaapkamer2
-  - plafon slaapkamer2 skakel
+  - aan plafon slaapkamer2
+  - plafon slaapkamer2 aan
 - name: light.bedroom2_ceiling_off
   conditions:
   - type: action
@@ -1308,8 +1308,8 @@
     entity_id: light.bedroom3_ceiling
     state: 'on'
   sentences:
-  - skakel plafon slaapkamer3
-  - plafon slaapkamer3 skakel
+  - aan plafon slaapkamer3
+  - plafon slaapkamer3 aan
 - name: light.bedroom3_ceiling_off
   conditions:
   - type: action
@@ -1378,8 +1378,8 @@
     entity_id: light.bedroom4_ceiling
     state: 'on'
   sentences:
-  - skakel plafon slaapkamer4
-  - plafon slaapkamer4 skakel
+  - aan plafon slaapkamer4
+  - plafon slaapkamer4 aan
 - name: light.bedroom4_ceiling_off
   conditions:
   - type: action
@@ -1448,8 +1448,8 @@
     entity_id: light.entryway_light
     state: 'on'
   sentences:
-  - skakel lig ingang
-  - lig ingang skakel
+  - aan lig ingang
+  - lig ingang aan
 - name: light.entryway_light_off
   conditions:
   - type: action
@@ -1518,8 +1518,8 @@
     entity_id: light.laundry_light
     state: 'on'
   sentences:
-  - skakel lig waskamer
-  - lig waskamer skakel
+  - aan lig waskamer
+  - lig waskamer aan
 - name: light.laundry_light_off
   conditions:
   - type: action
@@ -1588,8 +1588,8 @@
     entity_id: light.main_bath_light
     state: 'on'
   sentences:
-  - skakel lig main bath
-  - lig main bath skakel
+  - aan lig main bath
+  - lig main bath aan
 - name: light.main_bath_light_off
   conditions:
   - type: action
@@ -1658,8 +1658,8 @@
     entity_id: light.powder_room_light
     state: 'on'
   sentences:
-  - skakel lig toilet
-  - lig toilet skakel
+  - aan lig toilet
+  - lig toilet aan
 - name: light.powder_room_light_off
   conditions:
   - type: action
@@ -1728,8 +1728,8 @@
     entity_id: light.master_ensuite
     state: 'on'
   sentences:
-  - skakel ensuite slaapkamermaster
-  - ensuite slaapkamermaster skakel
+  - aan ensuite slaapkamermaster
+  - ensuite slaapkamermaster aan
 - name: light.master_ensuite_off
   conditions:
   - type: action
@@ -1798,8 +1798,8 @@
     entity_id: light.master_bedside_right
     state: 'on'
   sentences:
-  - skakel nagus slaapkamermaster
-  - nagus slaapkamermaster skakel
+  - aan nagus slaapkamermaster
+  - nagus slaapkamermaster aan
 - name: light.master_bedside_right_off
   conditions:
   - type: action
@@ -1868,8 +1868,8 @@
     entity_id: light.master_bath_light
     state: 'on'
   sentences:
-  - skakel lig badmaster
-  - lig badmaster skakel
+  - aan lig badmaster
+  - lig badmaster aan
 - name: light.master_bath_light_off
   conditions:
   - type: action
@@ -3480,8 +3480,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig onderste
-  - lig onderste skakel
+  - aan almal lig onderste
+  - lig onderste aan
 - name: floor_ground_off
   conditions:
   - type: action
@@ -3496,8 +3496,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig boonste
-  - lig boonste skakel
+  - aan almal lig boonste
+  - lig boonste aan
 - name: floor_upper_off
   conditions:
   - type: action
@@ -3512,8 +3512,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skakel almal lig basement
-  - lig basement skakel
+  - aan almal lig basement
+  - lig basement aan
 - name: floor_basement_off
   conditions:
   - type: action
@@ -4578,29 +4578,29 @@
     entity_id: light.basement
     state: 'on'
   sentences:
-  - skakel lig basement
-  - lig basement skakel
+  - aan lig basement
+  - lig basement aan
 - name: light.hallway_light_on_extra
   conditions:
   - type: action
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - skakel lig hallway
-  - lig hallway skakel
+  - aan lig hallway
+  - lig hallway aan
 - name: light.family_ceiling_on_extra
   conditions:
   - type: action
     entity_id: light.family_ceiling
     state: 'on'
   sentences:
-  - skakel plafon sitkamerfam
-  - plafon sitkamerfam skakel
+  - aan plafon sitkamerfam
+  - plafon sitkamerfam aan
 - name: light.dining_pendant_on_extra
   conditions:
   - type: action
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - skakel lig sitkamerfamess
-  - lig sitkamerfamess skakel
+  - aan lig sitkamerfamess
+  - lig sitkamerfamess aan

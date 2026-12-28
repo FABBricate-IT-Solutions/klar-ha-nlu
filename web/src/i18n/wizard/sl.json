@@ -36,7 +36,7 @@
   "missLead": "Assist klepet, izboljšava in trener delijo to OpenAI-združljivo končno točko. Ni Home Assistant LLM integracije.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Izvede, vpraša za pojasnilo ali zavrne. Lab prikaže pipeline.",
-  "missSliceTitle": "Kontekst hiše ob miss",
+  "missSliceTitle": "Kontekst hiše, ko ni razumljeno",
   "missSliceBody": "Izbirno. Že prepoznana imena, prostori in zadnja izjava. Brez embeddingov, kazala dokumentov in orodij Assist. Privzeto izklopljeno.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist klepet, izboljšava in trener živijo v Settings, ne v Home Assistant pogovorni integraciji.",

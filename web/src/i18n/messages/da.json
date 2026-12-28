@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Ingen hensigt",
   "loading": "Indlæser Klar...",
-  "nluRag": "Huskontekst ved miss",
+  "nluRag": "Huskontekst, når noget ikke forstås",
   "nluRagHint": "Fra som standard. Kun det matchede udsnit, aldrig Assist-værktøjer.",
   "confirmRisky": "Bekræft risikable handlinger",
   "confirmRiskyHint": "Til: låse, lukning af persienner og store eller rumbredte risikable kommandoer spørger først én gang. Fra: de kører med det samme.",
@@ -533,6 +533,6 @@
   "houseDevices": "Enheder",
   "houseMap": "Tilknytning",
   "matchedRule": "Regel",
-  "ragMode": "Huskontekst ved miss",
+  "ragMode": "Huskontekst, når noget ikke forstås",
   "sentences": "Sætninger"
 }

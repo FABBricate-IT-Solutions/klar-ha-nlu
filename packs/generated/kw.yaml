@@ -12,6 +12,8 @@ verbs:
   - 'On'
 - - alhwedh
   - Lock
+- - alhwedha
+  - Lock
 - - black
   - Color
 - - blou
@@ -20,6 +22,8 @@ verbs:
   - Color
 - - degea
   - Close
+- - dialhwedha
+  - Unlock
 - - diffyg
   - 'Off'
 - - du
@@ -613,7 +617,10 @@ answers:
   - ya
   'no':
   - na
-  cancel: []
+  cancel:
+  - dileu
+  - stoppya
+  - hedhi
 household:
   teach:
   - 'galw hemma '
@@ -628,11 +635,16 @@ household:
   - py eur yw
   - py dermyn
   date:
+  - py dydhyas yw
+  - py dedhyas yw
   - pyth yw an dydhyas
   - pyth yw an dedhyas
   - py dydhyas yw hedhyw
   - py dedhyas yw hedhyw
   weekday:
+  - py dydh yw
+  - py jydh yw
+  - py dydh yw hedhyw
   - py jydh
   - py dydh
   today: []

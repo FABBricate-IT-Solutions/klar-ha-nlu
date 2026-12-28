@@ -36,7 +36,7 @@
   "missLead": "Sembang Assist, penambahbaikan dan jurulatih berkongsi titik hujung serasi OpenAI ini. Tiada integrasi LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Laksana, minta penjelasan, atau tolak. Makmal menunjukkan pipeline.",
-  "missSliceTitle": "Konteks rumah semasa miss",
+  "missSliceTitle": "Konteks rumah apabila tidak difahami",
   "missSliceBody": "Pilihan. Nama dan bilik yang sudah sepadan, serta giliran terakhir. Tiada embedding, tiada indeks dokumen, tiada alat Assist. Dimatikan secara lalai.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Sembang Assist, penambahbaikan dan jurulatih tinggal dalam Settings, bukan dalam integrasi perbualan Home Assistant.",

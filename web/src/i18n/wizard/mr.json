@@ -36,7 +36,7 @@
   "missLead": "Assist चॅट, परिष्करण आणि प्रशिक्षक हा OpenAI-सुसंगत एंडपॉइंट वाटतात. Home Assistant LLM एकत्रीकरण नाही.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "चालवणे, विचारणे किंवा नाकारणे. प्रयोगशाळेत पाइपलाइन दिसते.",
-  "missSliceTitle": "चुकीवर घराचा संदर्भ",
+  "missSliceTitle": "न समजल्यास घराचा संदर्भ",
   "missSliceBody": "ऐच्छिक. आधीच जुळलेली नावे, खोल्या आणि मागील संवाद. एम्बेडिंग, दस्तऐवज सूची किंवा Assist साधने नाहीत. मुळात बंद.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist चॅट, परिष्करण आणि प्रशिक्षक Settings मध्ये राहतात, Home Assistant संभाषण एकत्रीकरणात नाही.",

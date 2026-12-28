@@ -36,7 +36,7 @@
   "missLead": "Comhroinneann comhrá Assist, mionchoigeartú agus an traenálaí an críochphointe comhoiriúnach OpenAI seo. Gan comhtháthú LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Rith, iarr soiléiriú nó diúltaigh. Taispeánann an tSaotharlann an phíblíne.",
-  "missSliceTitle": "Comhthéacs an tí ar chailleadh",
+  "missSliceTitle": "Comhthéacs an tí nuair nach dtuigtear",
   "missSliceBody": "Roghnach. Ainmneacha agus seomraí atá meaitseáilte cheana, an casadh deireanach. Gan embeddings, gan innéacs doiciméad, gan uirlisí Assist. As de réir réamhshocraithe.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Maireann comhrá Assist, mionchoigeartú agus an traenálaí i Settings, ní i gcomhtháthú comhrá Home Assistant.",

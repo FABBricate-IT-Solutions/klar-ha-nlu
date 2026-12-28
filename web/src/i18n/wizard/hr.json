@@ -36,7 +36,7 @@
   "missLead": "Assist chat, dorada i trener dijele ovaj OpenAI-kompatibilan endpoint. Nema Home Assistant LLM integracije.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Izvršava, traži pojašnjenje ili odbija. Lab prikazuje pipeline.",
-  "missSliceTitle": "Kontekst kuće pri missu",
+  "missSliceTitle": "Kontekst kuće kad nije razumljivo",
   "missSliceBody": "Neobavezno. Već prepoznati nazivi, prostorije i zadnja izjava. Bez embeddinga, indeksa dokumenata i alata Assist. Zadano isključeno.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist chat, dorada i trener žive u Settings, ne u Home Assistant integraciji razgovora.",

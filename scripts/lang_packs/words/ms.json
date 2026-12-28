@@ -247,7 +247,7 @@
     "weather": ["cuaca bagaimana", "cuaca"],
     "explain": ["apa yang kau dengar", "kenapa berhenti"],
     "greet": ["halo", "hai"],
-    "thanks": ["terimakasih", "thanks", "tq"],
+    "thanks": ["terima kasih", "terimakasih", "thanks", "tq"],
     "date": ["berapa hari bulan", "hari ini berapa hari bulan", "apa tarikh hari ini", "apakah tarikh hari ini", "tarikh hari ini"],
     "undo": ["buat asal", "batalkan yang tadi", "kembalikan seperti asal"],
     "teach": ["panggil ini ", "namakan ini ", "gelar ini "],

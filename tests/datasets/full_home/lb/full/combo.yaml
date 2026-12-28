@@ -7,8 +7,8 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - maach wunnen decken an wunnen lamp
-  - wunnen decken an wunnen lamp maach
+  - un wunnen decken an wunnen lamp
+  - wunnen decken an wunnen lamp un
 - name: and_light.living_ceiling_light.living_lamp_off
   conditions:
   - type: action
@@ -29,8 +29,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - maach kichen decken an kichen eiland
-  - kichen decken an kichen eiland maach
+  - un kichen decken an kichen eiland
+  - kichen decken an kichen eiland un
 - name: and_light.kitchen_ceiling_light.kitchen_island_off
   conditions:
   - type: action
@@ -51,8 +51,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - maach wunnen decken an kichen eiland
-  - wunnen decken an kichen eiland maach
+  - un wunnen decken an kichen eiland
+  - wunnen decken an kichen eiland un
 - name: and_light.living_ceiling_light.kitchen_island_off
   conditions:
   - type: action
@@ -73,8 +73,8 @@
     entity_id: light.hallway_light
     state: 'on'
   sentences:
-  - maach office decken an hallway luucht
-  - office decken an hallway luucht maach
+  - un office decken an hallway luucht
+  - office decken an hallway luucht un
 - name: and_light.office_ceiling_light.hallway_light_off
   conditions:
   - type: action
@@ -95,8 +95,8 @@
     entity_id: light.garage_light
     state: 'on'
   sentences:
-  - maach garden luucht an garage luucht
-  - garden luucht an garage luucht maach
+  - un garden luucht an garage luucht
+  - garden luucht an garage luucht un
 - name: and_light.garden_light.garage_light_off
   conditions:
   - type: action
@@ -117,8 +117,8 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - maach schlofzëmmermaster decken an schlofzëmmermaster nuettsdesch
-  - schlofzëmmermaster decken an schlofzëmmermaster nuettsdesch maach
+  - un schlofzëmmermaster decken an schlofzëmmermaster nuettsdesch
+  - schlofzëmmermaster decken an schlofzëmmermaster nuettsdesch un
 - name: and_light.master_ceiling_light.master_bedside_left_off
   conditions:
   - type: action
@@ -139,8 +139,8 @@
     entity_id: light.dining_pendant
     state: 'on'
   sentences:
-  - maach wunnsall decken an wunnsalless luucht
-  - wunnsall decken an wunnsalless luucht maach
+  - un wunnsall decken an wunnsalless luucht
+  - wunnsall decken an wunnsalless luucht un
 - name: and_light.family_ceiling_light.dining_pendant_off
   conditions:
   - type: action
@@ -161,8 +161,8 @@
     entity_id: light.laundry_light
     state: 'on'
   sentences:
-  - maach basement luucht an waschraum luucht
-  - basement luucht an waschraum luucht maach
+  - un basement luucht an waschraum luucht
+  - basement luucht an waschraum luucht un
 - name: and_light.basement_light.laundry_light_off
   conditions:
   - type: action
@@ -183,8 +183,8 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - maach schlofzëmmermaster ventilator an kichen eiland
-  - schlofzëmmermaster ventilator an kichen eiland maach
+  - un schlofzëmmermaster ventilator an kichen eiland
+  - schlofzëmmermaster ventilator an kichen eiland un
 - name: and_cover.living_blinds_light.living_ceiling_on
   conditions:
   - type: action
@@ -194,8 +194,8 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - maach wunnen riddo an wunnen decken
-  - wunnen riddo an wunnen decken maach
+  - un wunnen riddo an wunnen decken
+  - wunnen riddo an wunnen decken un
 - name: and_switch.washing_machine_switch.dryer_on
   conditions:
   - type: action
@@ -205,8 +205,8 @@
     entity_id: switch.dryer
     state: 'on'
   sentences:
-  - maach waschraum waschmaschinn an waschraum dryer
-  - waschraum waschmaschinn an waschraum dryer maach
+  - un waschraum waschmaschinn an waschraum dryer
+  - waschraum waschmaschinn an waschraum dryer un
 - name: off_living_kitchen
   conditions:
   - type: action
@@ -304,8 +304,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach luucht office an hallway an garage
-  - luucht office hallway an garage maach
+  - un luucht office an hallway an garage
+  - luucht office hallway an garage un
 - name: off_garden_basement_laundry
   conditions:
   - type: action
@@ -780,8 +780,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht ausser kichen
-  - all luucht maach ausser kichen
+  - un all luucht ausser kichen
+  - all luucht un ausser kichen
   forbid:
   - kitchen
 - name: all_on_except_office
@@ -855,8 +855,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht ausser office
-  - all luucht maach ausser office
+  - un all luucht ausser office
+  - all luucht un ausser office
   forbid:
   - office
 - name: all_on_except_garden
@@ -930,8 +930,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht ausser garden
-  - all luucht maach ausser garden
+  - un all luucht ausser garden
+  - all luucht un ausser garden
   forbid:
   - garden
 - name: all_on_except_living
@@ -1005,8 +1005,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht ausser wunnen
-  - all luucht maach ausser wunnen
+  - un all luucht ausser wunnen
+  - all luucht un ausser wunnen
   forbid:
   - living
 - name: all_on_except_garage
@@ -1080,8 +1080,8 @@
     domain: light
     state: 'on'
   sentences:
-  - maach all luucht ausser garage
-  - all luucht maach ausser garage
+  - un all luucht ausser garage
+  - all luucht un ausser garage
   forbid:
   - garage
 - name: except_in_kitchen_island
@@ -1178,8 +1178,8 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - maach all luucht ausser eiland kichen
-  - all luucht maach ausser eiland kichen
+  - un all luucht ausser eiland kichen
+  - all luucht un ausser eiland kichen
   forbid:
   - light.kitchen_island
 - name: except_kitchen_office
@@ -1628,5 +1628,5 @@
     entity_id: light.powder_room_light
     state: 'off'
   sentences:
-  - maach film an maachaus luucht toilette
-  - maachaus luucht toilette an maach film
+  - un film an maachaus luucht toilette
+  - maachaus luucht toilette an un film

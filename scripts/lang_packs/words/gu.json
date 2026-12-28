@@ -115,7 +115,10 @@
   "everyday": {
     "pause": ["થોભાવો"],
     "add": ["ઉમેરો"],
-    "lock_v": ["લોક"]
+    "lock_v": ["લોક"],
+    "unlock": ["અનલોક"],
+    "unlock_particles": ["અન"],
+    "close_also": ["બંધ"]
   },
   "colors": [
     ["લાલ", "red"],

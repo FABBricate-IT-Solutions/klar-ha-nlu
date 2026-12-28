@@ -80,7 +80,9 @@
     "or_join": " po "
   },
   "everyday": {
-    "pause": ["powes"]
+    "pause": ["powes"],
+    "lock_v": ["alhwedha"],
+    "unlock": ["dialhwedha"]
   },
   "speech": {
     "light_suffix": "golow ",
@@ -242,12 +244,12 @@
   },
   "household": {
     "clock": ["py eur yw", "py dermyn"],
-    "weekday": ["py jydh", "py dydh"],
+    "weekday": ["py dydh yw", "py jydh yw", "py dydh yw hedhyw", "py jydh", "py dydh"],
     "weather": ["py awel", "awel"],
     "explain": ["pyth a glewsys", "prag y hedhys"],
     "greet": ["dydh da", "lowena"],
-    "thanks": ["meurras"],
-    "date": ["pyth yw an dydhyas", "pyth yw an dedhyas", "py dydhyas yw hedhyw", "py dedhyas yw hedhyw"],
+    "thanks": ["meur ras", "meurras"],
+    "date": ["py dydhyas yw", "py dedhyas yw", "pyth yw an dydhyas", "pyth yw an dedhyas", "py dydhyas yw hedhyw", "py dedhyas yw hedhyw"],
     "undo": ["diswra henna", "gwra diswul henna"],
     "teach": ["galw hemma ", "galw henna "],
     "heard_nothing": "Ny glewis vy travyth hwath.",

@@ -36,7 +36,7 @@
   "missLead": "Assist చాట్, మెరుగుదల, శిక్షకుడు ఈ OpenAI-అనుకూల ఎండ్‌పాయింట్ పంచుకుంటారు. Home Assistant LLM ఏకీకరణ లేదు.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "అమలు చేస్తుంది, స్పష్టత అడుగుతుంది లేదా తిరస్కరిస్తుంది. ప్రయోగశాల పైప్‌లైన్‌ను చూపిస్తుంది.",
-  "missSliceTitle": "తప్పినప్పుడు ఇంటి సందర్భం",
+  "missSliceTitle": "అర్థం కానప్పుడు ఇంటి సందర్భం",
   "missSliceBody": "ఐచ్ఛికం. ఇప్పటికే సరిపోలిన పేర్లు, గదులు, చివరి సంభాషణ మలుపు. ఎంబెడింగ్‌లు, పత్రాల సూచిక, Assist సాధనాలు ఉండవు. డిఫాల్ట్‌గా ఆఫ్.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist చాట్, మెరుగుదల, శిక్షకుడు Settingsలో ఉంటారు, Home Assistant సంభాషణ ఏకీకరణలో కాదు.",

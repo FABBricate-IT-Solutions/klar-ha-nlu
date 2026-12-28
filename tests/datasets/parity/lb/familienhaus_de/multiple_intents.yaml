@@ -1,33 +1,33 @@
 multiple_intents/multiple_intents::multi_0:
-- maachaus luucht toilette then maach szen good_morning
+- maachaus luucht toilette then un szen good_morning
 multiple_intents/multiple_intents::multi_1:
-- wat spuelmaschinn then maach szen leaving_home
+- wat spuelmaschinn then un szen leaving_home
 multiple_intents/multiple_intents::multi_10:
 - stell ventilator schlofzëmmer2 50 then wat riddo schlofzëmmer2 then wat riddo schlofzëmmermaster
 multiple_intents/multiple_intents::multi_12:
-- maachaus nuettsdesch left schlofzëmmermaster then maach all luucht waschraum
+- maachaus nuettsdesch left schlofzëmmermaster then un all luucht waschraum
 multiple_intents/multiple_intents::multi_14:
 - maachaus all luucht kichen then wat luucht entradagang
 multiple_intents/multiple_intents::multi_15:
 - wat riddo schlofzëmmer2 then maachaus all luucht kichen
 multiple_intents/multiple_intents::multi_16:
-- maach decken kichen then wat luucht entradagang
+- un decken kichen then wat luucht entradagang
 multiple_intents/multiple_intents::multi_18:
 - maachaus ventilator wunnsall then stell eiland kichen 20
 multiple_intents/multiple_intents::multi_19:
-- wat ventilator schlofzëmmer2 then maach luucht waschraum
+- wat ventilator schlofzëmmer2 then un luucht waschraum
 multiple_intents/multiple_intents::multi_2:
 - wat luucht garage then zoumaachen riddo wunnen
 multiple_intents/multiple_intents::multi_3:
 - wat heizung wunnen then maachaus decken wunnen
 multiple_intents/multiple_intents::multi_4:
-- zoumaachen riddo schlofzëmmer3 then zoumaachen riddo garage then maach decken schlofzëmmer2
+- zoumaachen riddo schlofzëmmer3 then zoumaachen riddo garage then un decken schlofzëmmer2
 multiple_intents/multiple_intents::multi_5:
 - maachaus luucht wunnsalless then stell ventilator schlofzëmmer2 50
 multiple_intents/multiple_intents::multi_6:
-- maach decken schlofzëmmer3 then maachaus luucht entrada
+- un decken schlofzëmmer3 then maachaus luucht entrada
 multiple_intents/multiple_intents::multi_7:
-- maach szen movie_night then maachaus spuelmaschinn
+- un szen movie_night then maachaus spuelmaschinn
 multiple_intents/multiple_intents::multi_8:
 - opmaachen schlass garage then wat luucht garage
 multiple_intents/multiple_intents::multi_9:

@@ -23,6 +23,8 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("tun", VerbKind::Dock),
     ("zhamachap", VerbKind::Timer),
     ("անջատիր", VerbKind::Off),
+    ("ապակողպել", VerbKind::Unlock),
+    ("ապակողպիր", VerbKind::Unlock),
     ("ավելացրու", VerbKind::Add),
     ("բացիր", VerbKind::Open),
     ("դադար", VerbKind::Pause),

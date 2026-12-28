@@ -108,8 +108,10 @@
   },
   "everyday": {
     "pause": ["pozastav"],
-    "on": ["rozsviť"],
-    "off": ["zhasni"]
+    "on": ["rozsviť", "zapněte", "zapnout"],
+    "off": ["zhasni", "vypněte", "vypnout"],
+    "unlock": ["odemkněte", "odemknout", "odemkni"],
+    "lock_v": ["zamkněte", "zamknout"]
   },
   "speech": {
     "list_remove": "Odebráno ze seznamu: {item}.",

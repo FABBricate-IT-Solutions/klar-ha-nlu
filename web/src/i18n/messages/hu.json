@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Nincs intent",
   "loading": "Klar betöltése...",
-  "nluRag": "Háztartási kontextus missnél",
+  "nluRag": "Háztartási kontextus, ha nem érthető",
   "nluRagHint": "Alapból ki. Csak az illeszkedő szelet, soha Assist-eszközök.",
   "confirmRisky": "Kockázatos műveletek megerősítése",
   "confirmRiskyHint": "Be: zárak, redőnyzárás és nagy vagy szobaszintű kockázatos parancsok először rákérdeznek. Ki: azonnal lefutnak.",
@@ -533,6 +533,6 @@
   "houseDevices": "Eszközök",
   "houseMap": "Leképezés",
   "matchedRule": "Szabály",
-  "ragMode": "Háztartási kontextus missnél",
+  "ragMode": "Háztartási kontextus, ha nem érthető",
   "sentences": "Mondatok"
 }

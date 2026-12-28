@@ -152,7 +152,7 @@
   "score": "Telling",
   "noIntent": "Geen intent",
   "loading": "Klar laai...",
-  "nluRag": "Huiskonteks by ’n miss",
+  "nluRag": "Huiskonteks wanneer nie verstaan nie",
   "nluRagHint": "Verstek af. Slegs die ooreenstemmende stuk, nooit Assist-nutsgoed nie.",
   "confirmRisky": "Bevestig riskante aksies",
   "confirmRiskyHint": "Aan: slotte, toemaak van rolluike en groot of kamervye riskante bevele vra eers een keer. Af: hulle loop dadelik.",
@@ -533,6 +533,6 @@
   "houseDevices": "Toestelle",
   "houseMap": "Kartering",
   "matchedRule": "Reël",
-  "ragMode": "Huiskonteks by ’n miss",
+  "ragMode": "Huiskonteks wanneer nie verstaan nie",
   "sentences": "Frases"
 }

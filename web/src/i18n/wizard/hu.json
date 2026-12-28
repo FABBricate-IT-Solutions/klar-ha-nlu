@@ -36,7 +36,7 @@
   "missLead": "Az Assist csevegés, a csiszolás és a tréner osztozik ezen az OpenAI-kompatibilis végponton. Nincs Home Assistant LLM integráció.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Végrehajtás, visszakérdezés vagy elutasítás. A Labor megmutatja a pipeline-t.",
-  "missSliceTitle": "Háztartási kontextus missnél",
+  "missSliceTitle": "Háztartási kontextus, ha nem érthető",
   "missSliceBody": "Nem kötelező. A már felismert nevek, szobák és az utolsó forduló. Nincs embedding, dokumentumindex vagy Assist eszköz. Alapból kikapcsolva.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Az Assist csevegés, a csiszolás és a tréner a Settingsben él, nem egy Home Assistant beszélgetési integrációban.",

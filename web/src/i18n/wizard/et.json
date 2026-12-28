@@ -36,7 +36,7 @@
   "missLead": "Assist-vestlus, lihvimine ja treener jagavad seda OpenAI-ühilduvat otspunkti. Pole Home Assistant LLM-integratsiooni.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Täida, küsi täpsustust või keeldu. Labor näitab töötlusahelat.",
-  "missSliceTitle": "Maja kontekst missi korral",
+  "missSliceTitle": "Maja kontekst, kui ei saadud aru",
   "missSliceBody": "Valikuline. Juba sobitunud nimed, ruumid ja viimane voor. Ilma manustusvektorite, dokumendiindeksi ja Assist-tööriistadeta. Vaikimisi väljas.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist-vestlus, lihvimine ja treener elavad Settingsis, mitte Home Assistant vestlusintegratsioonis.",

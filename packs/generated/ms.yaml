@@ -612,7 +612,12 @@ answers:
   - ya
   'no':
   - tidak
-  cancel: []
+  cancel:
+  - batalkan
+  - batal
+  - hentikan
+  - henti
+  - padam
 household:
   teach:
   - 'panggil ini '

@@ -3,6 +3,7 @@ use crate::lang::verbs::VerbKind;
 
 pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("active", VerbKind::On),
+    ("aus", VerbKind::Off),
     ("black", VerbKind::Color),
     ("blo", VerbKind::Color),
     ("blue", VerbKind::Color),
@@ -12,7 +13,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("green", VerbKind::Color),
     ("greng", VerbKind::Color),
     ("lescht", VerbKind::List),
-    ("maach", VerbKind::On),
+    ("maach", VerbKind::Switch),
     ("maachaus", VerbKind::Off),
     ("mettel", VerbKind::Dim),
     ("mof", VerbKind::Color),
@@ -28,7 +29,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("red", VerbKind::Color),
     ("rosa", VerbKind::Color),
     ("rout", VerbKind::Color),
-    ("schalt", VerbKind::On),
+    ("schalt", VerbKind::Switch),
     ("schlass", VerbKind::Lock),
     ("schwaarz", VerbKind::Color),
     ("setz", VerbKind::Add),
@@ -39,6 +40,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("stell", VerbKind::Set),
     ("szen", VerbKind::Scene),
     ("timer", VerbKind::Timer),
+    ("un", VerbKind::On),
     ("ventilator", VerbKind::FanNoun),
     ("verringer", VerbKind::Lower),
     ("violett", VerbKind::Color),

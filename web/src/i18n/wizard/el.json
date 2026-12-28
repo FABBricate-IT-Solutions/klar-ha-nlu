@@ -36,7 +36,7 @@
   "missLead": "Η συνομιλία Assist, το φινίρισμα και ο εκπαιδευτής μοιράζονται αυτό το συμβατό με OpenAI endpoint. Χωρίς ενσωμάτωση LLM Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Εκτέλεση, διευκρίνιση ή απόρριψη. Το Εργαστήριο δείχνει το pipeline.",
-  "missSliceTitle": "Πλαίσιο σπιτιού σε αστοχία",
+  "missSliceTitle": "Πλαίσιο σπιτιού όταν δεν γίνεται κατανοητό",
   "missSliceBody": "Προαιρετικό. Ονόματα και δωμάτια που έχουν ήδη ταιριάξει, η τελευταία σειρά της συνομιλίας. Χωρίς embeddings, χωρίς ευρετήριο εγγράφων, χωρίς εργαλεία Assist. Ανενεργό από προεπιλογή.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Η συνομιλία Assist, το φινίρισμα και ο εκπαιδευτής ζουν στα Settings, όχι σε ενσωμάτωση συνομιλίας Home Assistant.",

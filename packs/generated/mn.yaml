@@ -69,6 +69,8 @@ verbs:
   - Open
 - - сэнс
   - FanNoun
+- - таил
+  - Unlock
 - - таимер
   - Timer
 - - таимерыг
@@ -79,6 +81,8 @@ verbs:
   - VacuumNoun
 - - тохируул
   - Set
+- - түгж
+  - Lock
 - - түгжээ
   - Lock
 - - улаан
@@ -646,7 +650,10 @@ answers:
   - tiim
   'no':
   - үгүи
-  cancel: []
+  cancel:
+  - цуцал
+  - цуцлах
+  - устга
 household:
   teach: []
   explain:

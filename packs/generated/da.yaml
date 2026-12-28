@@ -53,6 +53,8 @@ verbs:
   - Dim
 - - next
   - Next
+- - oplas
+  - Unlock
 - - orange
   - Color
 - - pink
@@ -71,7 +73,11 @@ verbs:
   - Set
 - - scene
   - Scene
+- - sla
+  - Switch
 - - sluk
+  - 'Off'
+- - slukke
   - 'Off'
 - - sort
   - Color
@@ -82,6 +88,8 @@ verbs:
 - - stoevsuger
   - VacuumNoun
 - - taend
+  - 'On'
+- - taende
   - 'On'
 - - tilfoj
   - Add
@@ -100,13 +108,16 @@ talk:
   - i
   action_keep:
   - taend
+  - tænde
   - sluk
+  - slukke
   - aabn
   - luk
   conjunctions:
   - og
   - then
   particles:
+  - fra
   - sluk
   affirm:
   - ja
@@ -760,7 +771,11 @@ answers:
   - ok
   'no':
   - nej
-  cancel: []
+  cancel:
+  - annuller
+  - afbryd
+  - stop
+  - slet
 household:
   teach:
   - 'kald det her '

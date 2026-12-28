@@ -5,7 +5,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stue
+  - tenn lys stue
 - name: lights_living_off
   conditions:
   - type: action
@@ -21,7 +21,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys kjokken
+  - tenn lys kjokken
 - name: lights_kitchen_off
   conditions:
   - type: action
@@ -37,7 +37,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys garage
+  - tenn lys garage
 - name: lights_garage_off
   conditions:
   - type: action
@@ -53,7 +53,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys office
+  - tenn lys office
 - name: lights_office_off
   conditions:
   - type: action
@@ -69,7 +69,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys garden
+  - tenn lys garden
 - name: lights_garden_off
   conditions:
   - type: action
@@ -85,7 +85,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverommaster
+  - tenn lys soverommaster
 - name: lights_master_bedroom_off
   conditions:
   - type: action
@@ -101,7 +101,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys hallway
+  - tenn lys hallway
 - name: lights_hallway_off
   conditions:
   - type: action
@@ -117,7 +117,7 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys basement
+  - tenn lys basement
 - name: lights_basement_off
   conditions:
   - type: action
@@ -132,7 +132,7 @@
     entity_id: light.living_ceiling
     state: 'on'
   sentences:
-  - skru tak stue
+  - tenn tak stue
 - name: light.living_ceiling_off
   conditions:
   - type: action
@@ -154,7 +154,7 @@
     entity_id: light.living_lamp
     state: 'on'
   sentences:
-  - skru lamp stue
+  - tenn lamp stue
 - name: light.living_lamp_off
   conditions:
   - type: action
@@ -168,7 +168,7 @@
     entity_id: light.kitchen_ceiling
     state: 'on'
   sentences:
-  - skru tak kjokken
+  - tenn tak kjokken
 - name: light.kitchen_ceiling_off
   conditions:
   - type: action
@@ -182,7 +182,7 @@
     entity_id: light.kitchen_island
     state: 'on'
   sentences:
-  - skru oy kjokken
+  - tenn oy kjokken
 - name: light.kitchen_island_off
   conditions:
   - type: action
@@ -196,7 +196,7 @@
     entity_id: light.master_ceiling
     state: 'on'
   sentences:
-  - skru tak soverommaster
+  - tenn tak soverommaster
 - name: light.master_ceiling_off
   conditions:
   - type: action
@@ -210,7 +210,7 @@
     entity_id: light.master_bedside_left
     state: 'on'
   sentences:
-  - skru nattbord soverommaster
+  - tenn nattbord soverommaster
 - name: light.master_bedside_left_off
   conditions:
   - type: action
@@ -224,7 +224,7 @@
     entity_id: light.office_ceiling
     state: 'on'
   sentences:
-  - skru tak office
+  - tenn tak office
 - name: light.office_ceiling_off
   conditions:
   - type: action
@@ -238,7 +238,7 @@
     entity_id: light.garden
     state: 'on'
   sentences:
-  - skru lys garden
+  - tenn lys garden
 - name: light.garden_off
   conditions:
   - type: action

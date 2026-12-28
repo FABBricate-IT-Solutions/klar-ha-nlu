@@ -152,7 +152,7 @@
   "score": "Pontuação",
   "noIntent": "Sem intenção",
   "loading": "Carregando o Klar...",
-  "nluRag": "Contexto da casa na falha",
+  "nluRag": "Contexto da casa quando não entender",
   "nluRagHint": "Desligado por padrão. Só o trecho correspondente, nunca as ferramentas do Assist.",
   "confirmRisky": "Confirmar ações arriscadas",
   "confirmRiskyHint": "Ligado: fechaduras, fechar persianas e comandos arriscados grandes ou do cômodo inteiro perguntam primeiro. Desligado: executam na hora.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispositivos",
   "houseMap": "Mapeamento",
   "matchedRule": "Regra",
-  "ragMode": "Contexto da casa na falha",
+  "ragMode": "Contexto da casa quando não entender",
   "sentences": "Frases"
 }

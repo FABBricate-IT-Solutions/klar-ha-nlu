@@ -116,7 +116,10 @@
   "everyday": {
     "add": ["যোগ"],
     "on": ["চালু"],
-    "open": ["খোলো"]
+    "open": ["খোলো"],
+    "lock_v": ["লক"],
+    "unlock": ["আনলক"],
+    "unlock_particles": ["আন"]
   },
   "colors": [
     ["লাল", "red"],

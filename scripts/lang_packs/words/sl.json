@@ -90,8 +90,10 @@
   },
   "everyday": {
     "pause": ["ustavi"],
-    "lock_v": ["zakleni"],
-    "on": ["vklopi"]
+    "lock_v": ["zakleni", "zaklenite"],
+    "on": ["vklopi"],
+    "unlock": ["odkleni", "odklenite"],
+    "off": ["izklopi"]
   },
   "speech": {
     "list_remove": "Odstranjeno s seznama: {item}.",

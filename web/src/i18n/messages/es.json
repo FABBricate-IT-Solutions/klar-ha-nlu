@@ -152,7 +152,7 @@
   "score": "Puntuación",
   "noIntent": "Sin intención",
   "loading": "Cargando Klar...",
-  "nluRag": "Contexto de la casa al fallar",
+  "nluRag": "Contexto de la casa si no se entiende",
   "nluRagHint": "Desactivado por defecto. Solo el fragmento coincidente, nunca las herramientas de Assist.",
   "confirmRisky": "Confirmar acciones de riesgo",
   "confirmRiskyHint": "Activado: cerraduras, cierre de persianas y órdenes arriesgadas grandes o de toda la habitación preguntan primero. Desactivado: se ejecutan al momento.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispositivos",
   "houseMap": "Asignación",
   "matchedRule": "Regla",
-  "ragMode": "Contexto de la casa al fallar",
+  "ragMode": "Contexto de la casa si no se entiende",
   "sentences": "Frases"
 }

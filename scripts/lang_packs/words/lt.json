@@ -95,7 +95,10 @@
   "everyday": {
     "pause": ["sustabdyk", "pristabdyk"],
     "add": ["pridėk"],
-    "lock_v": ["užrakink"]
+    "lock_v": ["užrakink", "užrakinti"],
+    "unlock": ["atrakink", "atrakinti"],
+    "on": ["įjungti"],
+    "off": ["išjungti"]
   },
   "speech": {
     "list_remove": "Pašalinta iš sąrašo: {item}.",

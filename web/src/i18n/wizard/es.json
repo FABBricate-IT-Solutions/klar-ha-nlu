@@ -36,7 +36,7 @@
   "missLead": "El chat Assist, refine y el trainer comparten este endpoint compatible con OpenAI. Sin integración LLM de Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Ejecuta, pide una aclaración o rechaza. Laboratorio muestra el pipeline.",
-  "missSliceTitle": "Contexto de la casa al fallar",
+  "missSliceTitle": "Contexto de la casa si no se entiende",
   "missSliceBody": "Opcional. Nombres y estancias que ya coinciden y el último turno. Sin embeddings, índice de documentos ni herramientas Assist. Desactivado por defecto.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "El chat Assist, refine y el trainer viven en Settings, no en una integración de conversación de Home Assistant.",

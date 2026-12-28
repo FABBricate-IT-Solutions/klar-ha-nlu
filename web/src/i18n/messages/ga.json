@@ -152,7 +152,7 @@
   "score": "Scór",
   "noIntent": "Gan intent",
   "loading": "Klar á lódáil...",
-  "nluRag": "Comhthéacs an tí ar chailleadh",
+  "nluRag": "Comhthéacs an tí nuair nach dtuigtear",
   "nluRagHint": "As de réir réamhshocraithe. An slisne meaitseáilte amháin, ná huirlisí Assist choíche.",
   "confirmRisky": "Deimhnigh gníomhartha contúirteacha",
   "confirmRiskyHint": "Ar siúl: glais, dúnadh dallóg agus orduithe contúirteacha móra nó ar fud an tseomra a fhiafraíonn ar dtús. As: ritheann siad láithreach.",
@@ -533,6 +533,6 @@
   "houseDevices": "Gléasanna",
   "houseMap": "Mapáil",
   "matchedRule": "Riail",
-  "ragMode": "Comhthéacs an tí ar chailleadh",
+  "ragMode": "Comhthéacs an tí nuair nach dtuigtear",
   "sentences": "Frásaí"
 }

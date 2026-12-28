@@ -22,6 +22,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("vadhuneandharu", VerbKind::Dim),
     ("yadi", VerbKind::List),
     ("અટકાવો", VerbKind::Pause),
+    ("અનલોક", VerbKind::Unlock),
     ("ઉમેરો", VerbKind::Add),
     ("કાળો", VerbKind::Color),
     ("ખોલો", VerbKind::Open),

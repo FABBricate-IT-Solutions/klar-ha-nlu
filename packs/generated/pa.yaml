@@ -48,6 +48,8 @@ verbs:
   - Dim
 - - zyada
   - Dim
+- - ਅਨਲਾਕ
+  - Unlock
 - - ਕਾਲਾ
   - Color
 - - ਕੀ
@@ -645,7 +647,8 @@ answers:
   - haan
   'no':
   - ਨਹੀਂ
-  cancel: []
+  cancel:
+  - ਰੱਦ
 household:
   teach: []
   explain:

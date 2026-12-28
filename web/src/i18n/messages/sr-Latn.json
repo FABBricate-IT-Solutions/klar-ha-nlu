@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Nema intent-a",
   "loading": "Učitavanje Klar...",
-  "nluRag": "Kontekst kuće pri miss",
+  "nluRag": "Kontekst kuće kad nije razumljivo",
   "nluRagHint": "Podrazumevano isključeno. Samo podudarni odsečak, nikad alati Assist.",
   "confirmRisky": "Potvrdi rizične radnje",
   "confirmRiskyHint": "Uklj.: brave, zatvaranje roletni i velike ili celosobne rizične naredbe prvo pitaju. Isklj.: izvršavaju se odmah.",
@@ -533,6 +533,6 @@
   "houseDevices": "Uređaji",
   "houseMap": "Mapiranje",
   "matchedRule": "Pravilo",
-  "ragMode": "Kontekst kuće pri miss",
+  "ragMode": "Kontekst kuće kad nije razumljivo",
   "sentences": "Fraze"
 }

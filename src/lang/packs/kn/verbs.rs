@@ -22,6 +22,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("tagisu", VerbKind::Lower),
     ("tere", VerbKind::Open),
     ("timer", VerbKind::Timer),
+    ("ಅನ್ಲಾಕ್", VerbKind::Unlock),
     ("ಆನ್", VerbKind::On),
     ("ಆಫ್", VerbKind::Off),
     ("ಆಯಿತು", VerbKind::ListComplete),

@@ -36,7 +36,7 @@
   "missLead": "Assist txata, refine eta trainerrek OpenAI-bateragarri den endpoint hau partekatzen dute. Ez dago Home Assistant LLM integraziorik.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Exekutatu, argitu edo ukatu. Laborategiak pipeline-a erakusten du.",
-  "missSliceTitle": "Etxeko testuingurua huts egitean",
+  "missSliceTitle": "Etxeko testuingurua ulertzen ez denean",
   "missSliceBody": "Aukerakoa. Dagoeneko bat datozen izenak, gelak eta azken txanda. Embedding-ik, dokumentu-indizerik eta Assist tresnarik gabe. Lehenespenez itzalita.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist txata, refine eta trainera Settings-en bizi dira, ez Home Assistant elkarrizketa-integrazio batean.",

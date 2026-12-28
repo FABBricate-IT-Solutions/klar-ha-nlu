@@ -9,8 +9,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stue og kjokken
-  - lys stue og kjokken skru
+  - tenn lys stue og kjokken
+  - lys stue og kjokken tenn
 - name: multi_off_lock
   conditions:
   - type: action
@@ -34,8 +34,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys kjokken og stuefamess
-  - lys kjokken og stuefamess skru
+  - tenn lys kjokken og stuefamess
+  - lys kjokken og stuefamess tenn
 - name: multi_office_hallway
   conditions:
   - type: action
@@ -47,8 +47,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys office og hallway
-  - lys office og hallway skru
+  - tenn lys office og hallway
+  - lys office og hallway tenn
 - name: multi_garage_garden
   conditions:
   - type: action
@@ -60,8 +60,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys garage og garden
-  - lys garage og garden skru
+  - tenn lys garage og garden
+  - lys garage og garden tenn
 - name: multi_master_bedroom_main_bath
   conditions:
   - type: action
@@ -73,8 +73,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverommaster og main bath
-  - lys soverommaster og main bath skru
+  - tenn lys soverommaster og main bath
+  - lys soverommaster og main bath tenn
 - name: multi_family_room_living
   conditions:
   - type: action
@@ -86,8 +86,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stuefam og stue
-  - lys stuefam og stue skru
+  - tenn lys stuefam og stue
+  - lys stuefam og stue tenn
 - name: multi_basement_garden
   conditions:
   - type: action
@@ -99,8 +99,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys basement og garden
-  - lys basement og garden skru
+  - tenn lys basement og garden
+  - lys basement og garden tenn
 - name: multi_hallway_office
   conditions:
   - type: action
@@ -112,8 +112,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys hallway og office
-  - lys hallway og office skru
+  - tenn lys hallway og office
+  - lys hallway og office tenn
 - name: multi_dining_kitchen
   conditions:
   - type: action
@@ -125,8 +125,8 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys stuefamess og kjokken
-  - lys stuefamess og kjokken skru
+  - tenn lys stuefamess og kjokken
+  - lys stuefamess og kjokken tenn
 - name: multi_bedroom_2_bedroom_3
   conditions:
   - type: action
@@ -138,5 +138,5 @@
     domain: light
     state: 'on'
   sentences:
-  - skru lys soverom2 og soverom3
-  - lys soverom2 og soverom3 skru
+  - tenn lys soverom2 og soverom3
+  - lys soverom2 og soverom3 tenn

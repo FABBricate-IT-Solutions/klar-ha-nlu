@@ -47,6 +47,8 @@ verbs:
   - List
 - - timer
   - Timer
+- - আনলক
+  - Unlock
 - - কমলা
   - Color
 - - কালো
@@ -89,6 +91,8 @@ verbs:
   - Color
 - - যোগ
   - Add
+- - লক
+  - Lock
 - - লাল
   - Color
 - - সবুজ
@@ -639,7 +643,9 @@ answers:
   - hyan
   'no':
   - না
-  cancel: []
+  cancel:
+  - বাতিল
+  - মুছে
 household:
   teach: []
   explain:

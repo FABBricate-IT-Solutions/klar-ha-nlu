@@ -99,9 +99,10 @@
   "everyday": {
     "pause": ["pauziraj"],
     "add": ["dodaj"],
-    "lock_v": ["zaključaj"],
+    "lock_v": ["zaključaj", "zaključajte"],
     "on": ["upali"],
-    "off": ["ugasi"]
+    "off": ["ugasi"],
+    "unlock": ["otključaj", "otključajte"]
   },
   "speech": {
     "light_suffix": "svetlo ",

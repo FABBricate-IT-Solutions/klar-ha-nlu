@@ -152,7 +152,7 @@
   "score": "Tulemus",
   "noIntent": "Kavatsust pole",
   "loading": "Laadin Klar...",
-  "nluRag": "Maja kontekst missi korral",
+  "nluRag": "Maja kontekst, kui ei saadud aru",
   "nluRagHint": "Vaikimisi väljas. Ainult vastav lõik, mitte kunagi Assist tööriistad.",
   "confirmRisky": "Kinnita riskantsed toimingud",
   "confirmRiskyHint": "Sees: lukud, katete sulgemine ja suured või toaülesed riskantsed käsud küsivad enne korra. Väljas: need käivituvad kohe.",
@@ -533,6 +533,6 @@
   "houseDevices": "Seadmed",
   "houseMap": "Vastendus",
   "matchedRule": "Reegel",
-  "ragMode": "Maja kontekst missi korral",
+  "ragMode": "Maja kontekst, kui ei saadud aru",
   "sentences": "Laused"
 }

@@ -4,8 +4,8 @@
     entity_id: vacuum.robot
     state: 'on'
   sentences:
-  - skakel stofsuier
-  - stofsuier skakel
+  - aan stofsuier
+  - stofsuier aan
 - name: vacuum_dock
   conditions:
   - type: action

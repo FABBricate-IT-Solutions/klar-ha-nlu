@@ -1,21 +1,21 @@
 timers/timers::abstract_start:
-- maach timer abstract 45 min
+- un timer abstract 45 min
 timers/timers::abstract_start_hours_minutes:
-- maach timer abstract 20 min
+- un timer abstract 20 min
 timers/timers::abstract_start_seconds:
-- maach timer abstract 45 sec
+- un timer abstract 45 sec
 timers/timers::cancel_all_timers:
 - maachaus all timer
 timers/timers::timer_laundry_cancel:
 - maachaus timer laundry
 timers/timers::timer_laundry_decrease:
-- maach timer laundry 5 min
+- un timer laundry 5 min
 timers/timers::timer_laundry_increase:
-- maach timer laundry 16 min
+- un timer laundry 16 min
 timers/timers::timer_laundry_pause:
 - pause timer laundry
 timers/timers::timer_laundry_start:
-- maach timer laundry 90 sec
+- un timer laundry 90 sec
 timers/timers::timer_laundry_status:
 - wat timer laundry
 timers/timers::timer_laundry_unpause:
@@ -23,13 +23,13 @@ timers/timers::timer_laundry_unpause:
 timers/timers::timer_oven_cancel:
 - maachaus timer oven
 timers/timers::timer_oven_decrease:
-- maach timer oven 44 min
+- un timer oven 44 min
 timers/timers::timer_oven_increase:
-- maach timer oven 30 min
+- un timer oven 30 min
 timers/timers::timer_oven_pause:
 - pause timer oven
 timers/timers::timer_oven_start:
-- maach timer oven 2 min
+- un timer oven 2 min
 timers/timers::timer_oven_status:
 - wat timer oven
 timers/timers::timer_oven_unpause:

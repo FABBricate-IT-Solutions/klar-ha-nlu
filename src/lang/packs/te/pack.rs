@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["theruvu", "తెరువు"],
         close_words: &["mooyi", "మూయి"],
         roll_close: &["మూయి"],
-        unlock_follow: &["ఆర్పు", "తెరువు"],
+        unlock_follow: &["అన్", "తెరువు"],
         cover_open_follow: &["తెరువు"],
         garage_lock_block: &["talam", "తాళం"],
         on_words: &["veliginchu", "వెలిగించు"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["ఆర్పు", "వెలిగించు"],
         replay_off: &["ఆర్పు"],
         sensor_words: &["sensor"],
-        lock_verbs: &["talam", "తాళం", "లాక్"],
+        lock_verbs: &["talam", "అన్లాక్", "తాళం", "లాక్"],
         entry_words: &["pravesham"],
         oven: &["oven"],
         laundry_timer: &["laundry"],
@@ -280,7 +280,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "ఈరోజు {weekday}, {date}.",
         no_weather: "వాతావరణ సమాచారం ఏదీ కనిపించడం లేదు.",
     },
-    answers: Answers { yes: &["avunu", "అవును"], no: &["కాదు"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["avunu", "అవును"], no: &["కాదు"], cancel: &["ఆపండి", "రద్దు"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

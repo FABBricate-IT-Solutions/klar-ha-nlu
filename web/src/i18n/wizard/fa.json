@@ -36,7 +36,7 @@
   "missLead": "گفتگوی Assist، پرداخت و مربی این نقطه پایانی سازگار با OpenAI را شریک‌اند. یکپارچگی LLM هوم اسیستنت نیست.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "اجرا، پرسش برای روشن شدن، یا رد. آزمایشگاه خط پردازش را نشان می‌دهد.",
-  "missSliceTitle": "بافت خانه هنگام خطا",
+  "missSliceTitle": "بافت خانه هنگام متوجه نشدن",
   "missSliceBody": "اختیاری. نام‌ها و اتاق‌های تطبیق‌یافته و آخرین نوبت. بدون embedding، نمایهٔ اسناد یا ابزار Assist. به‌طور پیش‌فرض خاموش.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "گفتگوی Assist، پرداخت و مربی در Settings زندگی می‌کنند، نه در یکپارچگی گفتگوی Home Assistant.",

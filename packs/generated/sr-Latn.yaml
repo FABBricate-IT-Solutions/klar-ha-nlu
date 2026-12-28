@@ -62,6 +62,10 @@ verbs:
   - Next
 - - orange
   - Color
+- - otkljucaj
+  - Unlock
+- - otkljucajte
+  - Unlock
 - - otvori
   - Open
 - - pauziraj
@@ -129,6 +133,8 @@ verbs:
 - - yellow
   - Color
 - - zakljucaj
+  - Lock
+- - zakljucajte
   - Lock
 - - zatvori
   - Close
@@ -667,7 +673,12 @@ answers:
   - ok
   'no':
   - ne
-  cancel: []
+  cancel:
+  - otkazi
+  - ponisti
+  - prekini
+  - zaustavi
+  - obrisi
 household:
   teach:
   - 'nazovi to '

@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["khol", "খোল", "খোলো"],
         close_words: &["bondho", "বন্ধ"],
         roll_close: &["বন্ধ"],
-        unlock_follow: &["খোল", "নিভাও"],
+        unlock_follow: &["আন", "খোল"],
         cover_open_follow: &["খোল"],
         garage_lock_block: &["tala", "তালা"],
         on_words: &["jalao", "জ্বালাও"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["জ্বালাও", "নিভাও"],
         replay_off: &["নিভাও"],
         sensor_words: &["sensor"],
-        lock_verbs: &["tala", "তালা"],
+        lock_verbs: &["tala", "আনলক", "তালা", "লক"],
         entry_words: &["prabesh"],
         oven: &["oven"],
         laundry_timer: &["dhoa"],
@@ -280,7 +280,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "আজ {weekday}, {date}।",
         no_weather: "আবহাওয়ার কোনো তথ্য পাচ্ছি না।",
     },
-    answers: Answers { yes: &["hyan", "হ্যাঁ"], no: &["না"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["hyan", "হ্যাঁ"], no: &["না"], cancel: &["বাতিল", "মুছে"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

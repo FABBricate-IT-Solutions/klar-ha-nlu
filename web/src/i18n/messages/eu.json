@@ -152,7 +152,7 @@
   "score": "Puntuazioa",
   "noIntent": "Intentik ez",
   "loading": "Klar kargatzen...",
-  "nluRag": "Etxeko testuingurua huts egitean",
+  "nluRag": "Etxeko testuingurua ulertzen ez denean",
   "nluRagHint": "Itzalita lehenetsita. Bat datorren zatia soilik, inoiz ez Assist tresnak.",
   "confirmRisky": "Berretsi ekintza arriskutsuak",
   "confirmRiskyHint": "Aktibatuta: sarrailak, persiana ixtea eta agindu arriskutsu handiak edo gela osokoak lehenik galdetzen dute. Desaktibatuta: berehala exekutatzen dira.",
@@ -533,6 +533,6 @@
   "houseDevices": "Gailuak",
   "houseMap": "Esleipena",
   "matchedRule": "Araua",
-  "ragMode": "Etxeko testuingurua huts egitean",
+  "ragMode": "Etxeko testuingurua ulertzen ez denean",
   "sentences": "Esamoldeak"
 }

@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["thurakku", "തുറക്കൂ", "തുറക്ക്"],
         close_words: &["adaykku", "അടയ്ക്ക്"],
         roll_close: &["അടയ്ക്ക്"],
-        unlock_follow: &["അണയ്ക്ക്", "തുറക്ക്"],
+        unlock_follow: &["അൺ", "തുറക്ക്"],
         cover_open_follow: &["തുറക്ക്"],
         garage_lock_block: &["poott", "പൂട്ട്"],
         on_words: &["ഓൺ", "തെളി"],
@@ -97,7 +97,7 @@ pub const PACK: LanguagePack = LanguagePack {
         replay_on_off: &["അണയ്ക്ക്", "തെളി"],
         replay_off: &["അണയ്ക്ക്"],
         sensor_words: &["sensor"],
-        lock_verbs: &["poott", "പൂട്ടൂ", "പൂട്ട്"],
+        lock_verbs: &["poott", "അൺലോക്ക്", "പൂട്ടൂ", "പൂട്ട്", "ലോക്ക്"],
         entry_words: &["praveshanam"],
         oven: &["oven"],
         laundry_timer: &["alakku"],
@@ -280,7 +280,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "ഇന്ന് {weekday}, {date}.",
         no_weather: "കാലാവസ്ഥാ വിവരങ്ങളൊന്നും കാണുന്നില്ല.",
     },
-    answers: Answers { yes: &["athe", "അതെ"], no: &["ഇല്ല"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["athe", "അതെ"], no: &["ഇല്ല"], cancel: &["നിർത്തുക", "റദ്ദാക്കുക", "റദ്ദാക്കൂ"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

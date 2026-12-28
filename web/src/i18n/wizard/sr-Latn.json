@@ -36,7 +36,7 @@
   "missLead": "Assist ćaskanje, doteravanje i trener dele ovaj OpenAI-kompatibilan endpoint. Nema Home Assistant LLM integracije.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Izvrši, zatraži pojašnjenje ili odbij. Lab prikazuje pipeline.",
-  "missSliceTitle": "Kontekst kuće pri miss",
+  "missSliceTitle": "Kontekst kuće kad nije razumljivo",
   "missSliceBody": "Opciono. Već podudarena imena, prostorije, poslednji korak razgovora. Bez embedding-a, bez indeksa dokumenata, bez alata Assist. Podrazumevano isključeno.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist ćaskanje, doteravanje i trener žive u Settings, ne u Home Assistant integraciji razgovora.",

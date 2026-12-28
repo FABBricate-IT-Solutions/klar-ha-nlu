@@ -15,7 +15,7 @@
   "lexicon": {
     "native": "Norsk Bokmål",
     "variants": ["nb", "nb-NO", "no", "nn", "no-NO"],
-    "on": ["skru"],
+    "on": ["tenn"],
     "off": ["slaa"],
     "open": ["apne"],
     "close": ["lukk"],
@@ -32,7 +32,7 @@
     "fan": ["vifte"],
     "vacuum": ["stovsuger"],
     "scene": ["scene"],
-    "fillers": ["det", "en", "i"],
+    "fillers": ["det", "en", "i", "på"],
     "and": ["og"],
     "or": ["eller"],
     "yes": ["ja", "ok"],
@@ -87,7 +87,6 @@
       ["lilla", "purple"]
     ],
     "extra_w": {
-      "on_particles": ["pa"],
       "off_particles": ["av"]
     },
     "and_join": " og ",
@@ -95,7 +94,10 @@
   },
   "everyday": {
     "add": ["legg"],
-    "lock_v": ["lås"]
+    "lock_v": ["lås"],
+    "off": ["slukk"],
+    "switch_verbs": ["slå", "skru"],
+    "unlock_particles": ["opp"]
   },
   "speech": {
     "list_remove": "{item} er fjernet fra listen.",

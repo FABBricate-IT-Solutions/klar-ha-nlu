@@ -1,23 +1,23 @@
 devices/geraete::deckenlampe_aus:
 - maachaus decken schlofzëmmer
 devices/geraete::device_arbeitszimmer_an:
-- maach luucht office
+- un luucht office
 devices/geraete::device_esszimmer_an:
-- maach luucht wunnsalless
+- un luucht wunnsalless
 devices/geraete::device_kuche_kuche_an:
-- maach luucht kichen
+- un luucht kichen
 devices/geraete::device_wohnzimmer_an:
-- maach luucht wunnen
+- un luucht wunnen
 devices/geraete::filmabend:
-- maach szen filmabend
+- un szen filmabend
 devices/geraete::kugel_an:
-- maach kugel
+- un kugel
 devices/geraete::luefter_50:
 - stell ventilator office 50
 devices/geraete::pc_an:
-- maach pc
+- un pc
 devices/geraete::r2d2_saugen:
-- maach staubsauger wunnen
+- un staubsauger wunnen
 devices/geraete::rollo_zu:
 - zoumaachen riddo wunnen
 devices/geraete::spuelmaschine_aus:
@@ -25,11 +25,11 @@ devices/geraete::spuelmaschine_aus:
 devices/geraete::tuer_abschliessen:
 - schlass schlass entrada
 devices/geraete::waschmaschine_an:
-- maach waschmaschinn
+- un waschmaschinn
 devices/klima::klima_schlaf_21:
 - stell ac schlofzëmmer 21
 devices/spoken::deckenlampe_an:
-- maach decken schlofzëmmer
+- un decken schlofzëmmer
 devices/spoken::kugel_aus:
 - maachaus kugel
 devices/spoken::luefter_aus:
@@ -37,16 +37,16 @@ devices/spoken::luefter_aus:
 devices/spoken::rollo_auf:
 - opmaachen riddo wunnen
 devices/spoken::trockner_an:
-- maach dryer
+- un dryer
 devices/spoken::tv_aus:
 - maachaus tv
 devices/spoken_more::decke_aus_casual:
 - maachaus decken schlofzëmmer
 devices/spoken_more::kugel_casual:
-- maach kugel
+- un kugel
 devices/spoken_more::pc_aus:
 - maachaus pc
 devices/spoken_more::spuelmaschine_an:
-- maach spuelmaschinn
+- un spuelmaschinn
 devices/spoken_more::waschmaschine_aus:
 - maachaus waschmaschinn

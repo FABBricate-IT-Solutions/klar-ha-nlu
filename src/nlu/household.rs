@@ -3,7 +3,7 @@
 use crate::home::expose::assist_visible;
 use crate::lang::Household;
 use crate::parse::normalize::fold_umlaut;
-use crate::parse::normalize::umlaut_eq;
+use crate::parse::normalize::{is_script_unit, umlaut_eq};
 use crate::session::LastHeard;
 use crate::types::{Intent, RejectReason};
 
@@ -108,7 +108,22 @@ fn taught_name(context: &ParseContext<'_>, said: &[String]) -> Option<String> {
     let cat = context.catalog.as_ref();
     let rest = cat.household_phrases(|pack| pack.household.teach).find_map(|prefix| after_prefix(said, prefix, cat))?;
     let named = rest.first().is_some_and(|word| !cat.article_one().contains(word.as_str()));
-    named.then(|| rest.join(" "))
+    named.then(|| join_name(rest))
+}
+
+/// The name as it was written: Chinese, Japanese and Thai have no spaces between the
+/// characters the tokenizer splits, "客厅灯" must not come back as "客 厅 灯".
+fn join_name(words: &[String]) -> String {
+    let unspaced = |c: char| is_script_unit(c) && !('\u{AC00}'..='\u{D7AF}').contains(&c);
+    let mut name = String::new();
+    for word in words {
+        let glued = name.chars().last().is_some_and(unspaced) && word.chars().next().is_some_and(unspaced);
+        if !name.is_empty() && !glued {
+            name.push(' ');
+        }
+        name.push_str(word);
+    }
+    name
 }
 
 fn match_routine(context: &ParseContext<'_>, said: &[String]) -> Option<Draft> {

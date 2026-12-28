@@ -9,7 +9,7 @@ area/bedroom_2_fans::bedroom_2_fans_set_fan_speed:
 area/bedroom_2_fans::bedroom_2_fans_turn_off:
 - maachaus ventilator schlofzëmmer2
 area/bedroom_2_fans::bedroom_2_fans_turn_on:
-- maach ventilator schlofzëmmer2
+- un ventilator schlofzëmmer2
 area/bedroom_2_lights::bedroom_2_lights_change_brightness:
 - stell all luucht schlofzëmmer2 65
 area/bedroom_2_lights::bedroom_2_lights_change_color:
@@ -17,7 +17,7 @@ area/bedroom_2_lights::bedroom_2_lights_change_color:
 area/bedroom_2_lights::bedroom_2_lights_turn_off:
 - maachaus all luucht schlofzëmmer2
 area/bedroom_2_lights::bedroom_2_lights_turn_on:
-- maach all luucht schlofzëmmer2
+- un all luucht schlofzëmmer2
 area/bedroom_3_covers::bedroom_3_covers_close:
 - zoumaachen riddo schlofzëmmer3
 area/bedroom_3_covers::bedroom_3_covers_open:
@@ -31,7 +31,7 @@ area/bedroom_3_lights::bedroom_3_lights_change_color:
 area/bedroom_3_lights::bedroom_3_lights_turn_off:
 - maachaus all luucht schlofzëmmer3
 area/bedroom_3_lights::bedroom_3_lights_turn_on:
-- maach all luucht schlofzëmmer3
+- un all luucht schlofzëmmer3
 area/bedroom_4_lights::bedroom_4_lights_change_brightness:
 - stell all luucht schlofzëmmer4 69
 area/bedroom_4_lights::bedroom_4_lights_change_color:
@@ -39,7 +39,7 @@ area/bedroom_4_lights::bedroom_4_lights_change_color:
 area/bedroom_4_lights::bedroom_4_lights_turn_off:
 - maachaus all luucht schlofzëmmer4
 area/bedroom_4_lights::bedroom_4_lights_turn_on:
-- maach all luucht schlofzëmmer4
+- un all luucht schlofzëmmer4
 area/dining_lights::dining_lights_change_brightness:
 - stell all luucht wunnsalless 54
 area/dining_lights::dining_lights_change_color:
@@ -47,7 +47,7 @@ area/dining_lights::dining_lights_change_color:
 area/dining_lights::dining_lights_turn_off:
 - maachaus all luucht wunnsalless
 area/dining_lights::dining_lights_turn_on:
-- maach all luucht wunnsalless
+- un all luucht wunnsalless
 area/entryway_lights::entryway_lights_change_brightness:
 - stell all luucht entrada 72
 area/entryway_lights::entryway_lights_change_color:
@@ -55,7 +55,7 @@ area/entryway_lights::entryway_lights_change_color:
 area/entryway_lights::entryway_lights_turn_off:
 - maachaus all luucht entrada
 area/entryway_lights::entryway_lights_turn_on:
-- maach all luucht entrada
+- un all luucht entrada
 area/entryway_locks::entryway_locks_lock:
 - schlass schlass entrada
 area/entryway_locks::entryway_locks_unlock:
@@ -67,13 +67,13 @@ area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_change_color
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_off:
 - maachaus all luucht wunnsall then maachaus all luucht kichen
 area/family_room_and_kitchen_lights::family_room_and_kitchen_lights_turn_on:
-- maach all luucht wunnsall then maach all luucht kichen
+- un all luucht wunnsall then un all luucht kichen
 area/family_room_fans::family_room_fans_set_fan_speed:
 - stell ventilator wunnsall 32
 area/family_room_fans::family_room_fans_turn_off:
 - maachaus ventilator wunnsall
 area/family_room_fans::family_room_fans_turn_on:
-- maach ventilator wunnsall
+- un ventilator wunnsall
 area/family_room_lights::family_room_lights_change_brightness:
 - stell all luucht wunnsall 44
 area/family_room_lights::family_room_lights_change_color:
@@ -81,7 +81,7 @@ area/family_room_lights::family_room_lights_change_color:
 area/family_room_lights::family_room_lights_turn_off:
 - maachaus all luucht wunnsall
 area/family_room_lights::family_room_lights_turn_on:
-- maach all luucht wunnsall
+- un all luucht wunnsall
 area/garage_covers::garage_covers_close:
 - zoumaachen riddo garage
 area/garage_covers::garage_covers_open:
@@ -95,7 +95,7 @@ area/garage_lights::garage_lights_change_color:
 area/garage_lights::garage_lights_turn_off:
 - maachaus all luucht garage
 area/garage_lights::garage_lights_turn_on:
-- maach all luucht garage
+- un all luucht garage
 area/garage_locks::garage_locks_lock:
 - schlass schlass garage
 area/garage_locks::garage_locks_unlock:
@@ -107,7 +107,7 @@ area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_change_color
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_off:
 - maachaus all luucht entradagang then maachaus all luucht toilette
 area/hallway_and_powder_room_lights::hallway_and_powder_room_lights_turn_on:
-- maach all luucht entradagang then maach all luucht toilette
+- un all luucht entradagang then un all luucht toilette
 area/hallway_lights::hallway_lights_change_brightness:
 - stell all luucht entradagang 61
 area/hallway_lights::hallway_lights_change_color:
@@ -115,7 +115,7 @@ area/hallway_lights::hallway_lights_change_color:
 area/hallway_lights::hallway_lights_turn_off:
 - maachaus all luucht entradagang
 area/hallway_lights::hallway_lights_turn_on:
-- maach all luucht entradagang
+- un all luucht entradagang
 area/kitchen_lights::kitchen_lights_change_brightness:
 - stell all luucht kichen 45
 area/kitchen_lights::kitchen_lights_change_color:
@@ -123,11 +123,11 @@ area/kitchen_lights::kitchen_lights_change_color:
 area/kitchen_lights::kitchen_lights_turn_off:
 - maachaus all luucht kichen
 area/kitchen_lights::kitchen_lights_turn_on:
-- maach all luucht kichen
+- un all luucht kichen
 area/kitchen_switchs::kitchen_switchs_turn_off:
 - maachaus all apparat kichen
 area/kitchen_switchs::kitchen_switchs_turn_on:
-- maach all apparat kichen
+- un all apparat kichen
 area/laundry_lights::laundry_lights_change_brightness:
 - stell all luucht waschraum 62
 area/laundry_lights::laundry_lights_change_color:
@@ -135,11 +135,11 @@ area/laundry_lights::laundry_lights_change_color:
 area/laundry_lights::laundry_lights_turn_off:
 - maachaus all luucht waschraum
 area/laundry_lights::laundry_lights_turn_on:
-- maach all luucht waschraum
+- un all luucht waschraum
 area/laundry_switchs::laundry_switchs_turn_off:
 - maachaus all apparat waschraum
 area/laundry_switchs::laundry_switchs_turn_on:
-- maach all apparat waschraum
+- un all apparat waschraum
 area/living_climates::living_climates_set_temperature:
 - stell heizung wunnen 20
 area/living_covers::living_covers_close:
@@ -155,7 +155,7 @@ area/living_lights::living_lights_change_color:
 area/living_lights::living_lights_turn_off:
 - maachaus all luucht wunnen
 area/living_lights::living_lights_turn_on:
-- maach all luucht wunnen
+- un all luucht wunnen
 area/main_bath_lights::main_bath_lights_change_brightness:
 - stell all luucht main bath 73
 area/main_bath_lights::main_bath_lights_change_color:
@@ -163,11 +163,11 @@ area/main_bath_lights::main_bath_lights_change_color:
 area/main_bath_lights::main_bath_lights_turn_off:
 - maachaus all luucht main bath
 area/main_bath_lights::main_bath_lights_turn_on:
-- maach all luucht main bath
+- un all luucht main bath
 area/main_bath_switchs::main_bath_switchs_turn_off:
 - maachaus all apparat main bath
 area/main_bath_switchs::main_bath_switchs_turn_on:
-- maach all apparat main bath
+- un all apparat main bath
 area/master_bath_lights::master_bath_lights_change_brightness:
 - stell all luucht bademaster 60
 area/master_bath_lights::master_bath_lights_change_color:
@@ -175,11 +175,11 @@ area/master_bath_lights::master_bath_lights_change_color:
 area/master_bath_lights::master_bath_lights_turn_off:
 - maachaus all luucht bademaster
 area/master_bath_lights::master_bath_lights_turn_on:
-- maach all luucht bademaster
+- un all luucht bademaster
 area/master_bath_switchs::master_bath_switchs_turn_off:
 - maachaus all apparat bademaster
 area/master_bath_switchs::master_bath_switchs_turn_on:
-- maach all apparat bademaster
+- un all apparat bademaster
 area/master_bedroom_and_living_climates::master_bedroom_and_living_climates_set_temperature:
 - stell heizung schlofzëmmermaster 20 then stell heizung wunnen 20
 area/master_bedroom_and_living_covers::master_bedroom_and_living_covers_close:
@@ -195,7 +195,7 @@ area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_change_c
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_off:
 - maachaus all luucht schlofzëmmermaster then maachaus all luucht wunnen
 area/master_bedroom_and_living_lights::master_bedroom_and_living_lights_turn_on:
-- maach all luucht schlofzëmmermaster then maach all luucht wunnen
+- un all luucht schlofzëmmermaster then un all luucht wunnen
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_brightness:
 - stell all luucht schlofzëmmermaster 57 then stell all luucht main bath 57
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_change_color:
@@ -203,7 +203,7 @@ area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_ch
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_off:
 - maachaus all luucht schlofzëmmermaster then maachaus all luucht main bath
 area/master_bedroom_and_main_bath_lights::master_bedroom_and_main_bath_lights_turn_on:
-- maach all luucht schlofzëmmermaster then maach all luucht main bath
+- un all luucht schlofzëmmermaster then un all luucht main bath
 area/master_bedroom_climates::master_bedroom_climates_set_temperature:
 - stell heizung schlofzëmmermaster 20
 area/master_bedroom_covers::master_bedroom_covers_close:
@@ -217,7 +217,7 @@ area/master_bedroom_fans::master_bedroom_fans_set_fan_speed:
 area/master_bedroom_fans::master_bedroom_fans_turn_off:
 - maachaus ventilator schlofzëmmermaster
 area/master_bedroom_fans::master_bedroom_fans_turn_on:
-- maach ventilator schlofzëmmermaster
+- un ventilator schlofzëmmermaster
 area/master_bedroom_lights::master_bedroom_lights_change_brightness:
 - stell all luucht schlofzëmmermaster 73
 area/master_bedroom_lights::master_bedroom_lights_change_color:
@@ -225,7 +225,7 @@ area/master_bedroom_lights::master_bedroom_lights_change_color:
 area/master_bedroom_lights::master_bedroom_lights_turn_off:
 - maachaus all luucht schlofzëmmermaster
 area/master_bedroom_lights::master_bedroom_lights_turn_on:
-- maach all luucht schlofzëmmermaster
+- un all luucht schlofzëmmermaster
 area/powder_room_lights::powder_room_lights_change_brightness:
 - stell all luucht toilette 52
 area/powder_room_lights::powder_room_lights_change_color:
@@ -233,7 +233,7 @@ area/powder_room_lights::powder_room_lights_change_color:
 area/powder_room_lights::powder_room_lights_turn_off:
 - maachaus all luucht toilette
 area/powder_room_lights::powder_room_lights_turn_on:
-- maach all luucht toilette
+- un all luucht toilette
 area/spoken_lights::spoken_bedroom_inflection:
 - stell all luucht schlofzëmmermaster red
 area/spoken_lights::spoken_except_island:

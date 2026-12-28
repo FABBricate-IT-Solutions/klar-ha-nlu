@@ -9,6 +9,8 @@ extends: af
 native: Afrikaans
 script: Latn
 verbs:
+- - aan
+  - 'On'
 - - active
   - 'On'
 - - blou
@@ -33,6 +35,8 @@ verbs:
   - Next
 - - onderbreek
   - Pause
+- - ontsluit
+  - Unlock
 - - oop
   - Open
 - - oranje
@@ -50,9 +54,9 @@ verbs:
 - - rooi
   - Color
 - - sit
-  - 'On'
+  - Switch
 - - skakel
-  - 'On'
+  - Switch
 - - slot
   - Lock
 - - sluit
@@ -95,8 +99,7 @@ talk:
   - n
   - in
   action_keep:
-  - skakel
-  - sit
+  - aan
   - doof
   - oop
   - toe
@@ -106,7 +109,6 @@ talk:
   particles:
   - aan
   - af
-  - sit
   - doof
   affirm:
   - ja
@@ -759,7 +761,11 @@ answers:
   - ok
   'no':
   - nee
-  cancel: []
+  cancel:
+  - kanselleer
+  - stop
+  - staak
+  - verwyder
 household:
   teach:
   - 'noem dit '

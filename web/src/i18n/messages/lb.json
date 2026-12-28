@@ -152,7 +152,7 @@
   "score": "Score",
   "noIntent": "Kee Intent",
   "loading": "Klar lued...",
-  "nluRag": "Hauskontext bei engem Miss",
+  "nluRag": "Hauskontext, wann net verstanen",
   "nluRagHint": "Standard aus. Nëmmen de gematchten Ausschnëtt, keng Assist-Geschir.",
   "confirmRisky": "Riskant Aktiounen bestätegen",
   "confirmRiskyHint": "Un: Schlässer, zoumaachend Rolllied an grouss oder raumwäit riskant Befehler froen éischt eemol. Aus: si lafen direkt.",
@@ -533,6 +533,6 @@
   "houseDevices": "Apparater",
   "houseMap": "Zouuerdnung",
   "matchedRule": "Reegel",
-  "ragMode": "Hauskontext bei engem Miss",
+  "ragMode": "Hauskontext, wann net verstanen",
   "sentences": "Sätz"
 }

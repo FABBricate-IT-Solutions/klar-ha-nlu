@@ -84,7 +84,7 @@ pub const PACK: LanguagePack = LanguagePack {
         open_words: &["افتح"],
         close_words: &["اغلق"],
         roll_close: &["اغلق"],
-        unlock_follow: &["اطفي", "افتح"],
+        unlock_follow: &["افتح"],
         cover_open_follow: &["افتح"],
         garage_lock_block: &["قفل"],
         on_words: &["شغل"],
@@ -262,7 +262,9 @@ pub const PACK: LanguagePack = LanguagePack {
         today_ok: "اليوم هو {weekday}، {date}.",
         no_weather: "لا أجد بيانات للطقس.",
     },
-    answers: Answers { yes: &["حسنا", "نعم"], no: &["لا"], cancel: &[], ask: "", actions: &[], many: "" },
+    answers: Answers {
+        yes: &["حسنا", "نعم"], no: &["لا"], cancel: &["احذف", "الغ", "الغاء", "الغي"], ask: "", actions: &[], many: ""
+    },
     speech: SPEECH,
     morphology: PackMorphology::EMPTY,
     mood: MOOD,

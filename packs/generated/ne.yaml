@@ -51,6 +51,8 @@ verbs:
   - Timer
 - - अन
   - 'On'
+- - अनलक
+  - Unlock
 - - कालो
   - Color
 - - कुचो
@@ -91,6 +93,8 @@ verbs:
   - Color
 - - रोक
   - Pause
+- - लक
+  - Lock
 - - सुन्तला
   - Color
 - - सूची
@@ -641,7 +645,8 @@ answers:
   - ho
   'no':
   - होइन
-  cancel: []
+  cancel:
+  - रद्द
 household:
   teach: []
   explain:

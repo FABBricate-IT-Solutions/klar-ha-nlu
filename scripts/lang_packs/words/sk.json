@@ -97,8 +97,10 @@
   "everyday": {
     "pause": ["pozastav"],
     "add": ["pridaj"],
-    "lock_v": ["zamkni"],
-    "on": ["rozsviet"]
+    "lock_v": ["zamkni", "zamknite", "zamknúť"],
+    "on": ["rozsviet", "zapnite", "zapnúť"],
+    "unlock": ["odomkni", "odomknite", "odomknúť"],
+    "off": ["vypnite", "vypnúť"]
   },
   "speech": {
     "light_suffix": "svetlo ",

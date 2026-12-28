@@ -36,7 +36,7 @@
   "missLead": "Assist চ্যাট, পরিমার্জন ও প্রশিক্ষক এই OpenAI-সামঞ্জস্যপূর্ণ এন্ডপয়েন্ট ভাগ করে। Home Assistant LLM ইন্টিগ্রেশন নেই।",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "চালানো, জিজ্ঞেস করা বা প্রত্যাখ্যান। পরীক্ষাগারে পাইপলাইন দেখা যায়।",
-  "missSliceTitle": "চুকে ঘরের প্রসঙ্গ",
+  "missSliceTitle": "না বুঝলে ঘরের প্রসঙ্গ",
   "missSliceBody": "ঐচ্ছিক। আগেই মিলে যাওয়া নাম, ঘর ও শেষ কথা। এমবেডিং, নথির সূচি বা Assist সরঞ্জাম নেই। শুরুতে বন্ধ।",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist চ্যাট, পরিমার্জন ও প্রশিক্ষক Settings-এ থাকে, Home Assistant কথোপকথন ইন্টিগ্রেশনে নয়।",

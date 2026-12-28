@@ -36,7 +36,7 @@
   "missLead": "Gumzo la Assist, uboreshaji na mkufunzi hushiriki sehemu hii inayolingana na OpenAI. Hakuna muunganisho wa LLM wa Home Assistant.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Tekeleza, uliza ufafanuzi, au kataa. Maabara huonyesha pipeline.",
-  "missSliceTitle": "Muktadha wa nyumba wakati wa kukosa",
+  "missSliceTitle": "Muktadha wa nyumba isipoeleweka",
   "missSliceBody": "Si lazima. Majina na vyumba vilivyokwisha kulingana, zamu ya mwisho. Hakuna embeddings, hakuna faharasa ya hati, hakuna zana za Assist. Imezimwa kwa chaguo-msingi.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Gumzo la Assist, uboreshaji na mkufunzi wanaishi Settings, si katika muunganisho wa mazungumzo wa Home Assistant.",

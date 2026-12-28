@@ -152,7 +152,7 @@
   "score": "Poeng",
   "noIntent": "Ingen intensjon",
   "loading": "Laster Klar...",
-  "nluRag": "Huskontekst ved miss",
+  "nluRag": "Huskontekst når noe ikke forstås",
   "nluRagHint": "Av som standard. Bare det gjenkjente utsnittet, aldri Assist-verktøy.",
   "confirmRisky": "Bekreft risikable handlinger",
   "confirmRiskyHint": "På: låser, lukking av persienner og store eller romvide risikable kommandoer spør først én gang. Av: de kjører med en gang.",
@@ -533,6 +533,6 @@
   "houseDevices": "Enheter",
   "houseMap": "Tilordning",
   "matchedRule": "Regel",
-  "ragMode": "Huskontekst ved miss",
+  "ragMode": "Huskontekst når noe ikke forstås",
   "sentences": "Setninger"
 }

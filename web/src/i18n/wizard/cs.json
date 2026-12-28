@@ -36,7 +36,7 @@
   "missLead": "Assist chat, vylepšení a trenér sdílejí tento OpenAI-kompatibilní endpoint. Žádná Home Assistant LLM integrace.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "Provede, doptá se, nebo odmítne. Labor ukáže pipeline.",
-  "missSliceTitle": "Kontext domu při miss",
+  "missSliceTitle": "Kontext domu při neporozumění",
   "missSliceBody": "Volitelné. Už rozpoznané názvy, místnosti a poslední replika. Bez embeddingů, indexu dokumentů a nástrojů Assist. Ve výchozím stavu vypnuto.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist chat, vylepšení a trenér žijí v Settings, ne v Home Assistant konverzační integraci.",

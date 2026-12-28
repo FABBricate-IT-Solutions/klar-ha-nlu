@@ -36,7 +36,7 @@
   "missLead": "Assist ચેટ, પરિષ્કરણ અને તાલીમકાર આ OpenAI-સુસંગત એન્ડપોઇન્ટ વહેંચે છે. Home Assistant LLM એકીકરણ નથી.",
   "missEngineTitle": "Klar engine",
   "missEngineBody": "ચલાવવું, પૂછવું કે નકારવું. પ્રયોગશાળામાં પાઇપલાઇન દેખાય છે.",
-  "missSliceTitle": "ચૂક પર ઘરનો સંદર્ભ",
+  "missSliceTitle": "ન સમજાય ત્યારે ઘરનો સંદર્ભ",
   "missSliceBody": "વૈકલ્પિક. પહેલેથી મેળ ખાધેલાં નામ, ઓરડા અને છેલ્લી વાત. એમ્બેડિંગ, દસ્તાવેજ સૂચિ કે Assist સાધનો નહીં. શરૂઆતમાં બંધ.",
   "missLlmTitle": "Engine LLM",
   "missLlmBody": "Assist ચેટ, પરિષ્કરણ અને તાલીમકાર Settings માં રહે છે, Home Assistant વાતચીત એકીકરણમાં નહીં.",

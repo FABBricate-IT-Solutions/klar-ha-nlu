@@ -125,7 +125,7 @@ export const wizardDe: WizardMessages = {
   missLead: "Assist-Chat, Refine und Trainer nutzen denselben OpenAI-kompatiblen Endpunkt. Keine HA-LLM-Integration.",
   missEngineTitle: "Klar-Engine",
   missEngineBody: "Ausführen, nachfragen, ablehnen. Labor zeigt die Pipeline.",
-  missSliceTitle: "Hauskontext bei einem Miss",
+  missSliceTitle: "Hauskontext, wenn nicht verstanden",
   missSliceBody:
     "Optional. Schon gematchte Namen, Räume, letzter Zug. Keine Embeddings, kein Dokumentindex, keine Assist-Tools. Standard aus.",
   missLlmTitle: "Engine-LLM",
@@ -213,7 +213,7 @@ export const wizardEn: WizardMessages = {
   missLead: "Assist chat, refine, and the trainer share this OpenAI-compatible endpoint. No Home Assistant LLM integration.",
   missEngineTitle: "Klar engine",
   missEngineBody: "Execute, clarify, or reject. Lab shows the pipeline.",
-  missSliceTitle: "House context on miss",
+  missSliceTitle: "House context when not understood",
   missSliceBody:
     "Optional. Already-matched names, rooms, last turn. No embeddings, no document index, no Assist tools. Default off.",
   missLlmTitle: "Engine LLM",

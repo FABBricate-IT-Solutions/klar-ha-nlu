@@ -152,7 +152,7 @@
   "score": "Puntuación",
   "noIntent": "Sen intención",
   "loading": "Cargando Klar...",
-  "nluRag": "Contexto da casa nun miss",
+  "nluRag": "Contexto da casa se non se entende",
   "nluRagHint": "Desactivado por defecto. Só o anaco coincidente, nunca as ferramentas de Assist.",
   "confirmRisky": "Confirmar accións de risco",
   "confirmRiskyHint": "Activado: pechaduras, peche de persianas e ordes arriscadas grandes ou de toda a estancia preguntan primeiro. Desactivado: execútanse de seguida.",
@@ -533,6 +533,6 @@
   "houseDevices": "Dispositivos",
   "houseMap": "Asignación",
   "matchedRule": "Regra",
-  "ragMode": "Contexto da casa nun miss",
+  "ragMode": "Contexto da casa se non se entende",
   "sentences": "Frases"
 }
