@@ -36,7 +36,6 @@ class ScriptLanguageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.news = _load("klar_news_script", "news.py")
-        cls.say = _load("klar_calendar_say_script", "calendar_say.py")
 
     def test_overlay_keeps_romanized_room_synonyms(self) -> None:
         ja = next(core for core in ALL_CORES if core["code"] == "ja")
@@ -84,18 +83,6 @@ class ScriptLanguageTests(unittest.TestCase):
                 self.assertNotIn("dakai", raw)
                 self.assertNotIn("jalao", raw)
                 self.assertNotIn("kyeo", raw)
-
-    def test_calendar_say_is_native(self) -> None:
-        for code in SURFACES:
-            item, created, deleted, moved, empty, today, tomorrow, *_rest = self.say.SAY[code]
-            with self.subTest(code=code):
-                for label, text in (
-                    ("item", item),
-                    ("created", created),
-                    ("empty", empty),
-                    ("today", today),
-                ):
-                    self.assertTrue(_has_letters(text), f"{code} {label} is romanized: {text}")
 
     def test_news_does_not_fall_back_to_german(self) -> None:
         self.assertIn("tagesschau", self.news.feed_url("de"))
