@@ -55,6 +55,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
+| `POST` | `/api/v2/llm/probe` | Write | Live latency, voice-grade and think-tag trap probe for an LLM endpoint. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
 | `GET` | `/api/v2/llm/voice` | Read | Personality preview (flavor + refine prompt). |
 | `POST` | `/api/v2/lookup` | Read | Opt-in Wikidata/Wikipedia factual lookup (`web_lookup`). |
