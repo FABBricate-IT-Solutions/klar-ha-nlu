@@ -6,6 +6,59 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.1...2026.12.2) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **speech:** stop speaking English sentences in 51 languages([f061b31](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f061b31ba59b9d055f98652ac6be9c5a2961b6c8))
+
+- **speech:** say the room status in the words of each language([e799c89](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e799c89f9dfc051a9264f3eec30b6316d7e85951))
+
+- **release:** do not count the landed release as a change([a6867d6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a6867d6a3935a8b257da23d53db61eb56b9ac660))
+
+
+### Documentation
+
+- say what the gate profile measures([a82e008](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a82e008ac31b00fafa06910d1958e15cc756c00c))
+
+
+### Features
+
+- **llm:** add a system prompt that replaces the packed voice in Assist answers([217a74a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/217a74a38da60c5c61ff60c3c83fb39c1393b214))
+
+
+### Miscellaneous
+
+- promote staging into main([c079d96](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c079d96104f65f889e77784ce763a24318e2b6ca))
+
+- merge main([353c680](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/353c6802d6fa68424ba1c6b4b43e929ddb83227c))
+
+- merge staging([79b9fca](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/79b9fcae7cfe5dac8ac4f7c7488697f9da4c065a))
+
+- merge the staging dependency updates([48a2b21](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/48a2b2109d922aadf83c7e270d90da5cdb4338c4))
+
+- merge main 2026.12.1 and its dependency updates([4f4faf2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4f4faf275fd5ad66ab827e47e325e582e59b5fbc))
+
+
+### Performance
+
+- build for speed, use mimalloc and guard parse time([687d03c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/687d03c812f95f58cb4a0653a4f3b8e4663dba9f))
+
+- **parse:** split sentence and room names less often([ed2920d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ed2920daee40460a81d5b32038c4b0f3436d573f))
+
+- **parse:** share folded names between sentences([4e541a5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4e541a508826b0f9b7035e8445b6cdcc42b052cd))
+
+- **parse:** read names, scenes and targets once per sentence([8a2ad2a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8a2ad2a00ed6245b094678d0644cd551c3f1cd02))
+
+- **parse:** fold and compare words without spare allocations([f418915](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f41891579467f1b6d801a74ae8dd3d34d4a7e1c2))
+
+
+### Refactor
+
+- remove the Python room and calendar speech nothing calls([b47dbd2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b47dbd20e15285692a3c4660ebec02012dd27ebb))
+
 ## [2026.12.1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.0...2026.12.1) - 2026-12-28
 
 
