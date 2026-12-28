@@ -180,7 +180,7 @@ speech:
   correction: حسنًا، سأتجاهل الجملة الأخيرة.
   clarify: '{names}?'
   clarify_or: ' أو '
-  and_join: ' و '
+  and_join: ' و'
   group_on: تم تشغيل {names}.
   group_off: تم إطفاء {names}.
   turn_on: تم تشغيل {target}.
@@ -222,7 +222,7 @@ speech:
   list_remove: تمت إزالة {item} من القائمة.
   list_complete: تم إنجاز {item} في القائمة.
   done: 'تم: {name}.'
-  light_suffix: ' ضوء'
+  light_suffix: 'ضوء '
   area_light: الضوء {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

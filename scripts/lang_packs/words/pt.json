@@ -110,7 +110,7 @@
     "cool_noun": "Ar condicionado",
     "loc_home": "em casa",
     "fan_set": "Ventoinha a {n} por cento.",
-    "light_suffix": " luz",
+    "light_suffix": "a luz ",
     "area_light": "a luz {loc}",
     "or_home": "o aparelho",
     "jarvis": ["Claro, senhor. ", "Já faço. ", ""],

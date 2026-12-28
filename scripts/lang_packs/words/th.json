@@ -137,7 +137,7 @@
     "cool_noun": "แอร์",
     "loc_home": "ที่บ้าน",
     "fan_set": "พัดลมอยู่ที่ {n} เปอร์เซ็นต์",
-    "light_suffix": " ไฟ",
+    "light_suffix": "ไฟ ",
     "area_light": "ไฟ {loc}",
     "or_home": "อุปกรณ์",
     "jarvis": ["ครับท่าน ", "ทันที ", ""],

@@ -178,6 +178,15 @@ impl Speech {
         }
     }
 
+    /// A light named after its room gets the word for light: behind the name, or in front of it when `light_suffix` ends on a space.
+    pub fn light_name(self, name: &str) -> String {
+        if self.light_suffix.ends_with(' ') {
+            format!("{}{name}", self.light_suffix)
+        } else {
+            format!("{name}{}", self.light_suffix)
+        }
+    }
+
     pub fn entity_line(self, target: &str, ha_state: &str) -> String {
         if target.trim().is_empty() && ha_state.trim().is_empty() {
             return String::new();

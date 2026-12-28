@@ -84,6 +84,7 @@
     ["лилав", "purple"]
   ],
   "speech": {
+    "light_suffix": "светлина ",
     "list_remove": "Премахнато от списъка: {item}.",
     "list_complete": "Отметнато в списъка: {item}.",
     "turn_on_scene": "{target}: стартирано.",

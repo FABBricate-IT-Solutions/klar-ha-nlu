@@ -81,7 +81,7 @@ pub(super) const SPEECH: Speech = Speech {
     calendar_at_minute: "o {h}:{mm}",
     no_music_player: "Nie je dostupný žiadny prehrávač hudby.",
     done: "Hotovo: {name}.",
-    light_suffix: " svetlo",
+    light_suffix: "svetlo ",
     light_noun: "svetlo",
     lights_on: "zapnuté svetlá: {n}",
     lights_off: "vypnuté svetlá: {n}",

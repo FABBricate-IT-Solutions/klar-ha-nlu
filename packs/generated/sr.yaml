@@ -226,7 +226,7 @@ speech:
   list_remove: 'Уклоњено са списка: {item}.'
   list_complete: 'Означено као завршено: {item}.'
   done: 'Готово: {name}.'
-  light_suffix: ' светло'
+  light_suffix: 'светло '
   area_light: светло {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

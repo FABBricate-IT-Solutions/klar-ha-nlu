@@ -227,7 +227,7 @@ speech:
   list_remove: 'Odstranjeno s seznama: {item}.'
   list_complete: 'Odkljukano na seznamu: {item}.'
   done: 'Opravljeno: {name}.'
-  light_suffix: ' luč'
+  light_suffix: 'luč '
   area_light: luč {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

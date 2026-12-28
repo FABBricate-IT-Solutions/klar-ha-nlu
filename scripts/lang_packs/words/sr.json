@@ -85,6 +85,7 @@
     ["љубичаста", "purple"]
   ],
   "speech": {
+    "light_suffix": "светло ",
     "list_remove": "Уклоњено са списка: {item}.",
     "list_complete": "Означено као завршено: {item}.",
     "turn_on_scene": "{target}: покренуто.",

@@ -70,6 +70,7 @@
     "on": ["hidupkan"]
   },
   "speech": {
+    "light_suffix": "lampu ",
     "list_remove": "{item} sudah dihapus dari daftar.",
     "list_complete": "{item} sudah dicentang di daftar.",
     "turn_on_scene": "{target} sudah dijalankan.",

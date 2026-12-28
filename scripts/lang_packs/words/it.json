@@ -108,7 +108,7 @@
     "cool_noun": "Aria condizionata",
     "loc_home": "in casa",
     "fan_set": "Velocità del ventilatore: {n} per cento.",
-    "light_suffix": " luce",
+    "light_suffix": "la luce ",
     "area_light": "la luce {loc}",
     "or_home": "il dispositivo",
     "jarvis": ["Certo, signore. ", "Subito. ", ""],

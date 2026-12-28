@@ -127,7 +127,7 @@
     "media_volume": "Głośność jest ustawiona.",
     "list_add": "Dodano do listy: {item}.",
     "done": "Gotowe: {name}.",
-    "light_suffix": " światło",
+    "light_suffix": "światło ",
     "area_light": "światło {loc}",
     "or_home": "urządzenie",
     "timer_how_long": "Na jak długo?"

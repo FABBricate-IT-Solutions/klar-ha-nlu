@@ -74,6 +74,7 @@
     "on": ["pasang"]
   },
   "speech": {
+    "light_suffix": "lampu ",
     "list_remove": "{item} sudah dibuang dari senarai.",
     "list_complete": "{item} sudah ditanda selesai.",
     "turn_on_scene": "{target} sudah dimulakan.",

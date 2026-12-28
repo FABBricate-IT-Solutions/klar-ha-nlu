@@ -116,7 +116,7 @@
     "media_volume": "Đã chỉnh âm lượng.",
     "list_add": "Đã thêm {item} vào danh sách.",
     "done": "Đã xong: {name}.",
-    "light_suffix": " đèn",
+    "light_suffix": "đèn ",
     "area_light": "đèn {loc}",
     "or_home": "thiết bị",
     "presence_no": "không có người"

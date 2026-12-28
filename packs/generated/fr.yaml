@@ -338,6 +338,7 @@ nouns:
   - tele
   - pc
 speech:
+  light_suffix: ' lumière'
   unknown: Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.
   need_on: Que dois-je allumer ?
   need_off: Que dois-je éteindre ?
@@ -387,7 +388,6 @@ speech:
   list_remove: J'ai retiré {item} de la liste.
   list_complete: J'ai coché {item} sur la liste.
   done: 'C''est fait : {name}.'
-  light_suffix: ' lumière'
   area_light: la lumière {loc}
   loc_in: dans le {room}
   loc_in_der: dans la {room}

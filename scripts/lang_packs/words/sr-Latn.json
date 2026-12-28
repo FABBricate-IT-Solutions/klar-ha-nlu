@@ -73,6 +73,7 @@
     "off": ["ugasi"]
   },
   "speech": {
+    "light_suffix": "svetlo ",
     "list_remove": "Uklonjeno sa spiska: {item}.",
     "list_complete": "Označeno kao završeno: {item}.",
     "turn_on_scene": "{target}: pokrenuto.",

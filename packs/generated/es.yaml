@@ -251,7 +251,7 @@ speech:
   list_remove: He quitado {item} de la lista.
   list_complete: He marcado {item} en la lista.
   done: 'Hecho: {name}.'
-  light_suffix: ' luz'
+  light_suffix: 'la luz '
   area_light: la luz {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

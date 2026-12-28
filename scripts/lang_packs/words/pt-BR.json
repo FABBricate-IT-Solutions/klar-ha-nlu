@@ -97,6 +97,7 @@
     }
   },
   "speech": {
+    "light_suffix": "a luz ",
     "list_remove": "Tirei {item} da lista.",
     "list_complete": "Marquei {item} na lista.",
     "turn_on_scene": "Ativei {target}.",

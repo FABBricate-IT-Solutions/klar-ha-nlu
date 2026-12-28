@@ -72,6 +72,7 @@
     "on": ["rozsviet"]
   },
   "speech": {
+    "light_suffix": "svetlo ",
     "list_remove": "Odstránené zo zoznamu: {item}.",
     "list_complete": "Odškrtnuté na zozname: {item}.",
     "turn_on_scene": "{target}: spustené.",

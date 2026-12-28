@@ -69,6 +69,7 @@
     "pause": ["powes"]
   },
   "speech": {
+    "light_suffix": "golow ",
     "list_remove": "{item} yw removys dhyworth an rol.",
     "list_complete": "{item} yw gwrys war an rol.",
     "turn_on_scene": "{target} yw dallethys.",

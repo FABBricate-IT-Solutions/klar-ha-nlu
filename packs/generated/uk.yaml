@@ -220,7 +220,7 @@ speech:
   list_remove: 'Вилучено зі списку: {item}.'
   list_complete: 'Позначено виконаним: {item}.'
   done: 'Готово: {name}.'
-  light_suffix: ' світло'
+  light_suffix: 'світло '
   area_light: світло {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'

@@ -269,7 +269,7 @@ speech:
   list_remove: ลบ {item} ออกจากรายการแล้ว
   list_complete: ทำเครื่องหมาย {item} ในรายการว่าเสร็จแล้ว
   done: 'เรียบร้อย: {name}'
-  light_suffix: ' ไฟ'
+  light_suffix: 'ไฟ '
   area_light: ไฟ {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
