@@ -230,15 +230,6 @@ def empty_personality() -> list[list[str]]:
     return [[] for _ in PERSONALITY_KEYS]
 
 
-def triples(*rows: object) -> list[list[str]]:
-    normalized = [normalize_variants(row) for row in rows]
-    if len(normalized) > len(PERSONALITY_KEYS):
-        raise ValueError(f"personality needs at most {len(PERSONALITY_KEYS)} rows")
-    while len(normalized) < len(PERSONALITY_KEYS):
-        normalized.append([])
-    return normalized
-
-
 def _yes_prefix(yes) -> str:
     word = ""
     if isinstance(yes, (list, tuple)) and yes:
@@ -269,50 +260,6 @@ def localize_jarvis(personality, yes=None, confirm=None) -> list[list[str]]:
     right_away = (fuer[0] if fuer else "") or of_course
     rows[idx] = [of_course, right_away, ""]
     return rows
-
-
-def spoken_home(
-    correction: str,
-    turn_on: str,
-    turn_off: str,
-    toggle: str,
-    get_temp: str,
-    get_state: str,
-    pause: str,
-    play: str,
-    nxt: str,
-    prev: str,
-    mute: str,
-    unmute: str,
-    volume: str,
-    list_add: str,
-    need_which: str | None = None,
-    list_remove: str | None = None,
-    list_complete: str | None = None,
-) -> dict[str, str]:
-    data = {
-        "correction": correction,
-        "turn_on": turn_on,
-        "turn_off": turn_off,
-        "toggle": toggle,
-        "get_temp": get_temp,
-        "get_state": get_state,
-        "media_pause": pause,
-        "media_play": play,
-        "media_next": nxt,
-        "media_previous": prev,
-        "media_mute": mute,
-        "media_unmute": unmute,
-        "media_volume": volume,
-        "list_add": list_add,
-    }
-    if need_which:
-        data["need_which"] = need_which
-    if list_remove:
-        data["list_remove"] = list_remove
-    if list_complete:
-        data["list_complete"] = list_complete
-    return data
 
 
 def normalize_variants(raw: object) -> list[str]:

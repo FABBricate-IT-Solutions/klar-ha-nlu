@@ -7,47 +7,14 @@ same word lists from those Rust files, so the two never drift apart.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
-from lang_packs.news_flow_asia import ASIA
-from lang_packs.news_flow_indic import INDIC
-from lang_packs.news_flow_mena import MENA
-from lang_packs.news_flow_north import NORTH
-from lang_packs.news_flow_slavic import SLAVIC
-from lang_packs.news_flow_west import WEST
+from lang_packs.news_row import row as news_row
 from lang_packs.news_row import words
+from lang_packs.words import table
 
 _PACKS = Path(__file__).resolve().parents[2] / "src" / "lang" / "packs"
-_GERMAN = (
-    "Was gibt es heute für Nachrichten?",
-    "Erzähl mir mehr über die Schulen",
-    "Was ist an den Schulen passiert?",
-    "Gib mir dazu alle aktuellen Nachrichten",
-    "Sportnachrichten",
-    "Nachrichten über Tesla",
-)
-_ENGLISH = (
-    "What's in the news today?",
-    "Tell me more about the schools",
-    "What happened at the schools?",
-    "Give me all the current news about that",
-    "sports news",
-    "news about Tesla",
-)
-_SWISS = (
-    "Was git es hüt für Nachrichte?",
-    "Verzell mer meh über d Schuele",
-    "Was isch a de Schuele passiert?",
-    "Gib mer dezue alli aktuelle Nachrichte",
-    "Sportnachrichte",
-    "Nachrichte über Tesla",
-)
-
-# Hand-written packs: only the sentences of the generated regression test live here.
-HAND: dict[str, dict] = {
-    "de": {"say": _GERMAN, "want": ("sport", "tesla")},
-    "en": {"say": _ENGLISH, "want": ("sports", "tesla")},
-}
 
 
 def _strings(block: str) -> list[str]:
@@ -80,33 +47,21 @@ def hand_nudge(code: str) -> str:
     return _strings(re.search(r"\bnudge: (\".*?\"),\n", source).group(1))[0]
 
 
-def _regional(code: str, say: tuple[str, ...], want: tuple[str, str], open_topic: bool, **extra: str) -> dict:
-    base = _hand(code)
+def _regional(parent: str, say: Sequence[str], want: Sequence[str], open: bool, **extra: str) -> dict:
+    base = _hand(parent)
     for key, text in extra.items():
         base[key] = base.get(key, []) + words(text)
-    return {**base, "news": base.get("news", []), "say": say, "want": want, "open": open_topic}
+    return {**base, "news": base.get("news", []), "say": say, "want": want, "open": open}
 
 
-FLOW: dict[str, dict] = {
-    **WEST,
-    **NORTH,
-    **SLAVIC,
-    **ASIA,
-    **INDIC,
-    **MENA,
-    "de-AT": _regional("de", _GERMAN, ("sport", "tesla"), True),
-    "de-CH": _regional(
-        "de",
-        _SWISS,
-        ("sport", "tesla"),
-        False,
-        news="nachrichte neuigkeite nöiigkeite meldige schlagzile",
-        follow="meh dezue dadezue erschti zweiti dritti letschti wiiter",
-        story="meldig",
-        glue="git gits isch hüt verzell mer alli aktuelli wott möcht lose ghöre säg a d",
-    ),
-    "en-GB": _regional("en", _ENGLISH, ("sports", "tesla"), True),
-}
+def _flow(row: dict) -> dict:
+    return _regional(**row) if "parent" in row else news_row(**row)
+
+
+_ROWS = table("news_follow")
+# Hand-written packs: only the sentences of the generated regression test live in words/.
+HAND = {code: row for code, row in _ROWS.items() if code in {"de", "en"}}
+FLOW = {code: _flow(row) for code, row in _ROWS.items() if code not in HAND}
 
 
 def weak_status(status: list[str]) -> list[str]:
