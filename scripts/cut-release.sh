@@ -52,6 +52,8 @@ dependency_only_since_last_stable() {
   local count=0
   while IFS= read -r subject; do
     [[ -z "$subject" ]] && continue
+    # The tag sits on the release branch, so the merge that lands it comes after the tag.
+    [[ -n "$(release_from_message "$subject")" ]] && continue
     count=$((count + 1))
     if ! is_dependency_subject "$subject"; then
       return 1

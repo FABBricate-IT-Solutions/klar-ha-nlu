@@ -1,6 +1,6 @@
 [package]
 name = "klar-nlu"
-version = "2026.12.0"
+version = "2026.12.1"
 edition = "2021"
 rust-version = "1.100"
 description = "Deterministic NLU for Home Assistant — 67 languages, Assist alternative"
@@ -44,7 +44,7 @@ tower-http = { version = "0.7.0", features = ["fs", "timeout", "compression-gzip
 # default-features pulls xattr → rustix; we only need plain ustar for settings backup.
 tar = { version = "0.4", default-features = false }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
-jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
 parking_lot = "0.13"
 # The images are static musl builds, and the musl allocator takes one lock for all threads.
 mimalloc = { version = "0.1", default-features = false }

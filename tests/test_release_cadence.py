@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -78,6 +79,39 @@ class EmptyReleaseExitTests(unittest.TestCase):
             script,
             r'already exists — nothing to release" >&2\n\s*exit 1',
         )
+
+
+class DependencyOnlyTests(unittest.TestCase):
+    """Dependency updates after a release must not cut the next one."""
+
+    LANDED = "Merge pull request #567 from org/chore/release-2026.12.1"
+
+    def dependency_only(self, *subjects: str) -> bool:
+        script = (ROOT / "scripts" / "cut-release.sh").read_text(encoding="utf-8")
+        functions = script.rsplit('main "$@"', 1)[0]
+        with tempfile.TemporaryDirectory() as repo:
+            git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+            subprocess.run([*git, "init", "-q"], cwd=repo, check=True)
+            subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "release"], cwd=repo, check=True)
+            subprocess.run([*git, "tag", "--no-sign", "2026.12.1"], cwd=repo, check=True)
+            for subject in subjects:
+                subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", subject], cwd=repo, check=True)
+            proc = subprocess.run(
+                ["bash", "-c", functions + "\ndependency_only_since_last_stable"],
+                cwd=repo,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(proc.stderr, "")
+        return proc.returncode == 0
+
+    def test_landed_release_does_not_count_as_a_change(self) -> None:
+        self.assertTrue(self.dependency_only(self.LANDED, "ci: merge the open dependency updates (#570)"))
+
+    def test_a_promotion_still_cuts_a_release(self) -> None:
+        promotion = "Merge pull request #571 from org/release/promote-staging"
+        self.assertFalse(self.dependency_only(self.LANDED, "ci: bump x", promotion))
 
 
 class StagingDispatchGuardTests(unittest.TestCase):
