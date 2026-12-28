@@ -136,7 +136,8 @@ fn place_folds(home: &HomeGraph) -> HashSet<String> {
 
 fn push_custom_anchors(custom: &[CustomSentence], catalog: &Catalog, out: &mut Vec<Candidate>, seen: &mut HashSet<String>) {
     for row in custom {
-        for token in tokenize_phrase(&row.phrase) {
+        let literal = crate::parse::pattern::strip_pattern_placeholders(&row.phrase);
+        for token in tokenize_phrase(&literal) {
             if token.chars().count() < 5 {
                 continue;
             }

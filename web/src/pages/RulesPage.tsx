@@ -4,9 +4,10 @@ import { Guide } from "../components/Guide";
 import { HouseLane } from "../components/HouseLane";
 import { LexiconLane } from "../components/LexiconLane";
 import { MatchLane } from "../components/MatchLane";
-import { PolicyPath, type PolicyLane } from "../components/PolicyPath";
+import { PolicyEvaluatorCard } from "../components/PolicyEvaluatorCard";
+import { type PolicyLane } from "../components/PolicyPath";
 import { useHouseCatalog } from "../components/SearchSelect";
-import { fill, type Messages } from "../i18n";
+import { type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
 import { bakeVariants, pruneSpeechBank } from "../speechBank";
 import type { EvaluateOut, Locale, MatchCatalogRow, MatchControl, PolicyRule, RulesView, SpeechBank } from "../types";
@@ -18,6 +19,11 @@ const ChangeHistoryCard = lazy(async () => {
   return { default: mod.ChangeHistoryCard };
 });
 
+const SignalRailStudio = lazy(async () => {
+  const mod = await import("../components/signal-rail/SignalRailStudio");
+  return { default: mod.SignalRailStudio };
+});
+
 // App must scope any chrome hero (Speichern / Regel) to rules_view === "policies".
 
 const fallbackIntents = ["HassTurnOn", "HassTurnOff", "HassToggle", "HassLightSet", "HassGetState", "HassClimateSetTemperature"];
@@ -25,14 +31,8 @@ const fallbackIntents = ["HassTurnOn", "HassTurnOff", "HassToggle", "HassLightSe
 const LANES: PolicyLane[] = ["match", "language", "house"];
 
 function newRule(): PolicyRule {
-  return {
-    id: `rule-${Date.now().toString(36)}`,
-    // Disabled until the operator fills a when clause (U-09).
-    enabled: false,
-    label: "",
-    when: {},
-    effect: "confirm",
-  };
+  // Disabled until the operator fills a when clause (U-09).
+  return { id: `rule-${Date.now().toString(36)}`, enabled: false, label: "", when: {}, effect: "confirm" };
 }
 
 function whenIsEmpty(when: PolicyRule["when"]): boolean {
@@ -41,31 +41,19 @@ function whenIsEmpty(when: PolicyRule["when"]): boolean {
 
 function rulesHint(t: Messages, view: RulesView): string {
   switch (view) {
-    case "routines":
-      return t.rulesRoutinesHint;
-    case "sentences":
-      return t.rulesSentencesHint;
-    case "policies":
-      return t.rulesPoliciesHint;
-    default: {
-      const _never: never = view;
-      return _never;
-    }
+    case "routines": return t.rulesRoutinesHint;
+    case "sentences": return t.rulesSentencesHint;
+    case "policies": return t.rulesPoliciesHint;
+    default: { const _never: never = view; return _never; }
   }
 }
 
 function laneTitle(t: Messages, lane: PolicyLane): string {
   switch (lane) {
-    case "match":
-      return t.laneMatch;
-    case "language":
-      return t.laneLanguage;
-    case "house":
-      return t.laneHouse;
-    default: {
-      const _never: never = lane;
-      return _never;
-    }
+    case "match": return t.laneMatch;
+    case "language": return t.laneLanguage;
+    case "house": return t.laneHouse;
+    default: { const _never: never = lane; return _never; }
   }
 }
 
@@ -95,6 +83,7 @@ export function RulesPage({
   const [selected, setSelected] = useState(0);
   const [utterance, setUtterance] = useState("");
   const [evalOut, setEvalOut] = useState<EvaluateOut | null>(null);
+  const [evalBusy, setEvalBusy] = useState(false);
   const [previewHits, setPreviewHits] = useState<{ matched: number; scanned: number; with_text: number } | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -219,13 +208,20 @@ export function RulesPage({
     setSelected(to);
   };
 
-  const evaluate = async () => {
-    setEvalOut(await api.evaluatePolicies({
-      text: utterance,
-      language: languages.length === 1 ? languages[0] : undefined,
-      policies: rules,
-      match_controls: matchControls,
-    }));
+  const evaluate = async (overrideText?: string) => {
+    const text = (overrideText ?? utterance).trim();
+    if (!text) return;
+    setEvalBusy(true);
+    try {
+      setEvalOut(await api.evaluatePolicies({
+        text,
+        language: languages.length === 1 ? languages[0] : undefined,
+        policies: rules,
+        match_controls: matchControls,
+      }));
+    } finally {
+      setEvalBusy(false);
+    }
   };
 
   const previewAgainstJournal = async () => {
@@ -349,6 +345,25 @@ export function RulesPage({
       )}
       {view === "policies" && (
         <>
+          <Suspense fallback={null}>
+            <SignalRailStudio
+              locale={locale}
+              catalog={catalog}
+              controls={matchControls}
+              selectedMatch={selectedMatch}
+              customCount={overlay?.custom?.length ?? 0}
+              houseCount={rules.length}
+              evalText={utterance}
+              evalOut={evalOut}
+              evalBusy={evalBusy}
+              onEvalTextChange={setUtterance}
+              onRunEval={(text) => { void evaluate(text); }}
+              onSelectMatch={setSelectedMatch}
+              onChangeControls={setMatchControls}
+              onSelectLane={selectLane}
+              onOpenPatterns={() => setView("sentences")}
+            />
+          </Suspense>
           <Guide
             title={t.priority}
             steps={[
@@ -449,33 +464,18 @@ export function RulesPage({
               />
             </div>
           </section>
-          <div className="card policy-evaluate" id="klar-policy-eval">
-            <h2>{t.evaluator}</h2>
-            <p className="muted">{t.evaluatorHint}</p>
-            <div className="row">
-              <input value={utterance} onChange={(ev) => setUtterance(ev.target.value)} placeholder={t.command} />
-              <button className="primary" type="button" onClick={evaluate}>{t.analyze}</button>
-            </div>
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="secondary" type="button" disabled={!current || previewBusy} onClick={() => void previewAgainstJournal()}>
-                {t.previewRuleTurns}
-              </button>
-            </div>
-            {previewHits ? (
-              <p className="muted" style={{ marginTop: 8 }} role="status">
-                {fill(t.previewRuleTurnsResult, {
-                  n: String(previewHits.matched),
-                  total: String(previewHits.scanned),
-                  text: String(previewHits.with_text),
-                })}
-              </p>
-            ) : null}
-            <div className="policy-evaluate-path">
-              <PolicyPath t={t} trace={evalOut?.outcome.policy_trace} onSelect={selectLane} />
-            </div>
-            {evalOut?.warnings?.length ? <p className="muted">{t.matchDisableWarning}</p> : null}
-            {evalOut ? <p className="muted" style={{ marginTop: 12 }}>{evalOut.speech_variant || evalOut.outcome.speech}</p> : null}
-          </div>
+          <PolicyEvaluatorCard
+            t={t}
+            utterance={utterance}
+            onUtteranceChange={setUtterance}
+            onEvaluate={() => { void evaluate(); }}
+            canPreview={Boolean(current)}
+            previewBusy={previewBusy}
+            previewHits={previewHits}
+            onPreview={() => { void previewAgainstJournal(); }}
+            evalOut={evalOut}
+            onSelectLane={selectLane}
+          />
           {rulesLoaded ? (
             <Suspense fallback={null}>
               <ChangeHistoryCard t={t} kind="policies" onRestored={() => { void loadPolicies(); }} />

@@ -55,12 +55,14 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |
+| `POST` | `/api/v2/llm/probe` | Write | Live-Latenz-, Voice-Grade- und Think-Tag-Test für einen LLM-Endpunkt. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-eigenes Refine fertiger NLU-Sprache. |
 | `GET` | `/api/v2/llm/voice` | Read | Persönlichkeits-Vorschau (Flavor + Refine-Prompt). |
 | `POST` | `/api/v2/lookup` | Read | Opt-in Fakten-Lookup über Wikidata/Wikipedia (`web_lookup`). |
 | `POST` | `/api/v2/lookup/ground` | Read | Prüft, ob eine LLM-Antwort in den Lookup-Fakten belegt ist. |
 | `POST` | `/api/v2/news/compose` | Read | Baut die gesprochene Nachrichten-Antwort mit Fallback und Rückfrage. |
 | `POST` | `/api/v2/news/prepare` | Read | Opt-in Nachrichten-Abruf oder Artikel-Vorlesen (`news_briefing`). |
+| `POST` | `/api/v2/onboarding/interview` | Read | Deterministische Offline-Onboarding-Interview-Engine und Präferenz-Extraktion. |
 | `POST` | `/api/v2/parse` | Read | V2-Parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Policy-Bundle der Rules-Registerkarte. |
 | `POST` | `/api/v2/policies` | Write | Policy-Bundle der Rules-Registerkarte. |

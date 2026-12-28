@@ -1466,3 +1466,424 @@ input.klar-cmd-input {
   color: var(--muted-foreground);
   background: var(--bg);
 }
+
+/* ── Milestone 2: Visual Signal-Rail Studio & No-Code Pattern Builder ── */
+.klar-rail-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 82%, var(--brand) 18%);
+  background:
+    radial-gradient(640px 240px at 0% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 62%),
+    radial-gradient(520px 220px at 100% 0%, color-mix(in srgb, var(--cyan) 8%, transparent), transparent 64%),
+    var(--surface);
+  box-shadow: 0 10px 28px color-mix(in srgb, #000 14%, transparent);
+}
+
+.klar-rail-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.klar-rail-node {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+button.klar-rail-node:hover {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  transform: translateY(-1px);
+}
+
+.klar-rail-node.is-lit {
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--line));
+}
+
+.klar-rail-node.is-winner {
+  border-color: color-mix(in srgb, var(--high) 65%, var(--line));
+  background: color-mix(in srgb, var(--high) 8%, var(--surface-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--high) 24%, transparent);
+}
+
+.klar-rail-step {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.klar-rail-arrow {
+  align-self: center;
+  color: var(--muted-foreground);
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.klar-matcher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 8px;
+}
+
+.klar-matcher-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  border-inline-start-width: 3px;
+  background: var(--surface-2);
+  transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.klar-matcher-card.phase-specialists { border-inline-start-color: var(--cyan); }
+.klar-matcher-card.phase-scenes { border-inline-start-color: var(--brand); }
+.klar-matcher-card.phase-rooms { border-inline-start-color: var(--high); }
+.klar-matcher-card.phase-grounding { border-inline-start-color: #9b87f5; }
+.klar-matcher-card.phase-session { border-inline-start-color: var(--medium); }
+
+.klar-matcher-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+  transform: translateY(-1px);
+}
+
+.klar-matcher-card.is-selected {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+.klar-matcher-card.is-winner {
+  border-color: color-mix(in srgb, var(--high) 70%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface-2));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--high) 26%, transparent);
+}
+
+.klar-matcher-card.is-discarded {
+  border-color: color-mix(in srgb, var(--medium) 45%, var(--line));
+}
+
+.klar-matcher-card.is-off {
+  opacity: 0.52;
+}
+
+.klar-matcher-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.klar-matcher-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.klar-icon-micro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.klar-icon-micro:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--text);
+}
+
+.klar-icon-micro.is-on {
+  color: var(--high);
+  border-color: color-mix(in srgb, var(--high) 42%, var(--line));
+}
+
+.klar-icon-micro:disabled {
+  opacity: 0.35;
+}
+
+.klar-builder-canvas {
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--brand) 38%, var(--line));
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+}
+
+.klar-pchain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.klar-pblock,
+.klar-pblock-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.klar-pblock-add:hover {
+  transform: translateY(-1px);
+}
+
+.klar-pblock.is-verb,
+.klar-pblock-add.is-verb {
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+  color: var(--text);
+}
+
+.klar-pblock.is-slot,
+.klar-pblock-add.is-slot {
+  background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--cyan) 44%, var(--line));
+  color: var(--text);
+}
+
+.klar-pblock.is-value,
+.klar-pblock-add.is-value {
+  background: color-mix(in srgb, var(--high) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--high) 44%, var(--line));
+  color: var(--text);
+}
+
+.klar-pblock.is-literal {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.klar-pblock-arg {
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.klar-pblock-select {
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 10px;
+  font-family: var(--mono);
+}
+
+.klar-pblock-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: 2px;
+}
+
+.klar-pblock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
+.klar-pblock-btn:hover {
+  background: color-mix(in srgb, var(--brand) 28%, transparent);
+}
+
+.klar-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .klar-palette-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.klar-palette-group {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-rule-row {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Milestone 3: NLU-First & Fast No-Thinking Voice-LLM Studio ── */
+.klar-voice-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.klar-voice-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+.klar-voice-tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .klar-voice-tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
+.klar-voice-tier {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-voice-tier.is-primary {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface-2));
+}
+
+.klar-voice-guard {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-voice-guard.is-safe {
+  border-color: color-mix(in srgb, var(--high) 52%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface-2));
+}
+
+.klar-voice-guard.is-warn {
+  border-color: color-mix(in srgb, var(--medium) 55%, var(--line));
+  background: color-mix(in srgb, var(--medium) 12%, var(--surface-2));
+}
+
+.klar-voice-presets {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-voice-preset {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+}
+
+.klar-voice-preset:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+  transform: translateY(-1px);
+}
+
+.klar-voice-preset.is-active {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+}
+
+.klar-voice-probe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px dashed var(--line);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+
+.klar-voice-probe-result {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.klar-voice-probe-result.is-instant,
+.klar-voice-probe-result.is-fast {
+  border-color: color-mix(in srgb, var(--high) 52%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface));
+}
+
+.klar-voice-probe-result.is-slow {
+  border-color: color-mix(in srgb, var(--medium) 52%, var(--line));
+  background: color-mix(in srgb, var(--medium) 10%, var(--surface));
+}
+
+.klar-voice-probe-result.is-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+

@@ -50,6 +50,8 @@ pub fn validate_custom(custom: &[CustomSentence]) -> Vec<OverlayIssue> {
         let chars = row.phrase.trim().chars().count();
         if !(MIN_PHRASE..=MAX_PHRASE).contains(&chars) {
             issues.push(OverlayIssue { path: format!("custom.{index}.phrase"), message: "phrase must be 4–200 characters".into() });
+        } else if let Err(err) = crate::parse::pattern::validate_pattern_phrase(&row.phrase) {
+            issues.push(OverlayIssue { path: format!("custom.{index}.phrase"), message: err });
         }
         if !known_intent(&row.intent) {
             issues.push(OverlayIssue { path: format!("custom.{index}.intent"), message: format!("unknown intent {}", row.intent) });

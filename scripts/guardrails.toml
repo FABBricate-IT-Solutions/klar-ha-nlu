@@ -139,6 +139,18 @@ owner = "operator-ui"
 kind = "table"
 job = "English operator UI strings."
 
+[[responsibility.module]]
+path = "src/io/onboarding.rs"
+owner = "engine"
+kind = "logic"
+job = "Evaluate the deterministic offline onboarding interview state machine and preference extractor."
+
+[[responsibility.module]]
+path = "web/src/types.ts"
+owner = "operator-ui"
+kind = "logic"
+job = "Shared operator UI API and domain TypeScript types."
+
 [focus]
 # Non-core areas are frozen: their defaults stay off and a fix or feature that mostly touches
 # frozen paths needs a `Frozen-area: <reason>` trailer. `commits` enforces it on a

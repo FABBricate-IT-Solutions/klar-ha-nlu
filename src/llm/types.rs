@@ -77,6 +77,7 @@ pub struct CompletionTurn {
     pub text: String,
     pub tool_calls: Vec<ToolCall>,
     pub usage: Option<TokenUsage>,
+    pub leaked_think_tag: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -158,6 +159,8 @@ pub enum LlmError {
     Transport,
     #[error("llm response")]
     Response,
+    #[error("llm filled reasoning_content with empty content (disable thinking or pick a fast voice model)")]
+    ThinkingTrap,
     #[error("llm stream too large")]
     TooLarge,
 }
@@ -253,6 +256,7 @@ pub struct ThinkingExtras {
     pub chat_template_kwargs: Option<ChatTemplateKwargs>,
     pub reasoning_effort: Option<&'static str>,
     pub thinking: Option<AnthropicThinking>,
+    pub think: Option<bool>,
     pub extra_body: Option<serde_json::Value>,
 }
 
@@ -273,6 +277,8 @@ pub struct UpstreamChat<'a> {
     pub reasoning_effort: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub thinking: Option<AnthropicThinking>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub think: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_body: Option<serde_json::Value>,
 }
@@ -308,6 +314,10 @@ pub struct UpstreamMessage {
     pub content: Option<serde_json::Value>,
     #[serde(default)]
     pub tool_calls: Option<Vec<UpstreamToolCall>>,
+    #[serde(default)]
+    pub reasoning_content: Option<String>,
+    #[serde(default)]
+    pub reasoning: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -339,6 +349,11 @@ impl UpstreamMessage {
             }
             _ => String::new(),
         }
+    }
+
+    pub fn has_reasoning(&self) -> bool {
+        self.reasoning_content.as_deref().is_some_and(|s| !s.trim().is_empty())
+            || self.reasoning.as_deref().is_some_and(|s| !s.trim().is_empty())
     }
 
     pub fn tool_calls(&self) -> Vec<ToolCall> {

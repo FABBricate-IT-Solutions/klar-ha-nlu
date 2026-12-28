@@ -162,3 +162,19 @@ async fn stream_aborts_after_16_mib() {
     assert!(matches!(err, LlmError::TooLarge), "{err:?}");
     handle.abort();
 }
+
+#[tokio::test]
+async fn stream_strips_split_think_tags_when_thinking_is_off() {
+    let (base, handle) = serve(vec!["<thi".into(), "nk>internal</th".into(), "ink>\\nHallo!".into()], true).await;
+    let endpoint = LlmEndpoint::from_parts(&base, "", "test-model").unwrap();
+    let mut seen = String::new();
+    let text = chat_stream(&endpoint, request("hi"), |delta| {
+        seen.push_str(delta);
+        true
+    })
+    .await
+    .unwrap();
+    assert_eq!(text, "Hallo!");
+    assert_eq!(seen, "Hallo!");
+    handle.abort();
+}

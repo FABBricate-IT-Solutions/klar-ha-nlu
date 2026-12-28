@@ -55,12 +55,14 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
+| `POST` | `/api/v2/llm/probe` | Write | Live latency, voice-grade and think-tag trap probe for an LLM endpoint. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
 | `GET` | `/api/v2/llm/voice` | Read | Personality preview (flavor + refine prompt). |
 | `POST` | `/api/v2/lookup` | Read | Opt-in Wikidata/Wikipedia factual lookup (`web_lookup`). |
 | `POST` | `/api/v2/lookup/ground` | Read | Check whether an LLM reply stays grounded in lookup facts. |
 | `POST` | `/api/v2/news/compose` | Read | Compose spoken news briefing reply with fallback and language nudge. |
 | `POST` | `/api/v2/news/prepare` | Read | Opt-in news briefing feed fetch or story read-aloud (`news_briefing`). |
+| `POST` | `/api/v2/onboarding/interview` | Read | Deterministic offline onboarding interview state machine and preference extractor. |
 | `POST` | `/api/v2/parse` | Read | V2 parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Rules tab policy bundle. |
 | `POST` | `/api/v2/policies` | Write | Rules tab policy bundle. |

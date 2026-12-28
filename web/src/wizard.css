@@ -35,6 +35,161 @@
   overflow-wrap: anywhere;
 }
 
+.wizard-panel.is-dual {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: min(1060px, 100%);
+  max-height: min(90dvh, 860px);
+}
+
+.onboarding-mobile-tabs { display: none; gap: 8px; margin-bottom: 12px; }
+.onboarding-mobile-tabs button { flex: 1 1 0; min-height: 40px; }
+
+.onboarding-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  gap: 20px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.onboarding-controls-col,
+.onboarding-chat {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.onboarding-controls-col { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+
+.onboarding-chat {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.onboarding-chat-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.onboarding-chat-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.onboarding-engine-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.onboarding-engine-dot.is-rust { background: var(--high); box-shadow: 0 0 0 3px color-mix(in srgb, var(--high) 22%, transparent); }
+.onboarding-engine-dot.is-dual { background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 24%, transparent); }
+
+.onboarding-engine-badge {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onboarding-engine-toggle { margin-left: auto; font-size: 11px; padding: 3px 8px; min-height: 26px; flex-shrink: 0; }
+.onboarding-chat-sub { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+
+.onboarding-home-chips,
+.onboarding-choices,
+.onboarding-applied-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.onboarding-home-chip,
+.onboarding-applied-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted-foreground);
+}
+
+.onboarding-home-chip strong { color: var(--text); font-weight: 600; }
+
+.onboarding-applied-row { margin-top: 6px; }
+.onboarding-applied-pill {
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in srgb, var(--high) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--high) 42%, var(--line));
+}
+
+.onboarding-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+.onboarding-bubble {
+  max-width: 94%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.onboarding-bubble.is-lotse { align-self: flex-start; }
+.onboarding-bubble.is-user {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+}
+
+.onboarding-bubble-text { margin: 0; white-space: pre-wrap; }
+
+.onboarding-choice-chip {
+  font-size: 12px;
+  padding: 6px 10px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.onboarding-choice-chip:hover:not(:disabled) {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+}
+
+.onboarding-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.onboarding-input-row input { min-width: 0; font-size: 14px; padding: 8px 10px; }
+.onboarding-input-row button { min-height: 38px; padding: 0 14px; }
+
+@media (max-width: 860px) {
+  .wizard-panel.is-dual { width: min(640px, 100%); }
+  .onboarding-mobile-tabs { display: flex; }
+  .onboarding-split { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .onboarding-split.is-mobile-controls .onboarding-chat,
+  .onboarding-split.is-mobile-chat .onboarding-controls-col { display: none; }
+}
+
 .wizard-scroll {
   min-height: 0;
   overflow: hidden;

@@ -22,6 +22,7 @@ pub(crate) mod mood;
 pub(crate) mod news;
 pub mod normalize;
 pub mod numbers;
+pub mod pattern;
 pub(crate) mod policy;
 pub(crate) mod quantity;
 pub mod resolve;

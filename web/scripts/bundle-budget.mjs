@@ -24,8 +24,10 @@ const BUDGET = {
   // structured choices/health/tool/consent cards, desktop topbar nav, and semantic decision badges.
   // 4380/1510 JS + 150/26 CSS: Next-gen telemetry correlation suite + global Cmd+K palette (both lazy-loaded
   // off first paint — entry stays well under 500 kB gzip) and atmospheric hero/KPI/correlation surface styles.
-  js: { raw: 4380 * KB, gzip: 1510 * KB },
-  css: { raw: 150 * KB, gzip: 26 * KB },
+  // 4420/1525 JS + 162/27 CSS: Milestone 2 visual Signal-Rail Studio & Pattern Builder + Milestone 4
+  // Dual-Engine Lotse Conversational Onboarding split-pane styles (gzip CSS stays under 27 kB).
+  js: { raw: 4420 * KB, gzip: 1525 * KB },
+  css: { raw: 162 * KB, gzip: 27 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

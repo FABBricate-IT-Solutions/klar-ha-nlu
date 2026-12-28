@@ -293,6 +293,19 @@ export type LlmPublic = {
   source?: string;
 };
 export type LlmModels = { models: string[] };
+export type LlmVoiceGrade = "instant" | "fast" | "slow" | "error";
+export type LlmProbeOutcome = {
+  ok: boolean;
+  latency_ms: number;
+  voice_grade: LlmVoiceGrade;
+  model: string;
+  provider: string;
+  enable_thinking: boolean;
+  leaked_think_tag: boolean;
+  empty_reasoning_trap: boolean;
+  reply_preview: string;
+  error?: string;
+};
 export type RefineOutcome = { type: string; text: string; accepted: boolean };
 export type TrainerConsent = {
   call_id: string;
@@ -476,4 +489,39 @@ export type ApplyRow = {
 export type Gaps = {
   leftover: Entity[];
   rooms: Area[];
+};
+
+export type OnboardingHomeSummary = {
+  areas: number;
+  entities: number;
+  leftover: number;
+};
+
+export type OnboardingChoice = {
+  id: string;
+  label: string;
+  message: string;
+};
+
+export type OnboardingPatch = {
+  locale?: string;
+  theme?: Theme;
+  unit_system?: UnitSystem;
+  confirm_risky_actions?: boolean;
+  personality?: string;
+  quiet_ack?: boolean;
+  refine_speech?: boolean;
+  mode?: Mode;
+  llm_preset?: "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
+};
+
+export type OnboardingInterviewOut = {
+  engine: "rust_deterministic" | "dual_ready";
+  llm_configured: boolean;
+  home_summary: OnboardingHomeSummary;
+  reply: string;
+  next_step: number;
+  complete: boolean;
+  choices: OnboardingChoice[];
+  patch: OnboardingPatch;
 };

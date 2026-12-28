@@ -1,12 +1,20 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { api, type CustomRule, type LangExplain } from "../api";
+import { DecisionBadge } from "../components/DecisionBadge";
 import { SearchSelect, useHouseCatalog, withCurrent } from "../components/SearchSelect";
 import { sentencesEmpty } from "../components/SetupHint";
+import { PatternBlockChain } from "../components/signal-rail/PatternBlocks";
+import { signalRailCopy } from "../components/signal-rail/signalRailCopy";
 import { TEACH_HEARD_KEY, TEACH_INTENT_KEY } from "../components/TeachFromMiss";
 import { assistParseLanguage, type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
 import type { Locale } from "../types";
 import { useLangOverlay } from "../useLangOverlay";
+
+const PatternBuilder = lazy(async () => {
+  const mod = await import("../components/signal-rail/PatternBuilder");
+  return { default: mod.PatternBuilder };
+});
 
 const fallbackIntents = ["HassTurnOn", "HassTurnOff", "HassToggle", "HassLightSet", "HassGetState", "HassClimateSetTemperature"];
 
@@ -32,11 +40,13 @@ export function CustomPage({
   const [entityId, setEntityId] = useState("");
   const [summary, setSummary] = useState("");
   const [previewText, setPreviewText] = useState("");
+  const [simLang, setSimLang] = useState("");
   const [explain, setExplain] = useState<LangExplain | null>(null);
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonBody, setJsonBody] = useState("[]");
   const [jsonDirty, setJsonDirty] = useState(false);
   const { entityOptions } = useHouseCatalog();
+  const sCopy = signalRailCopy(locale);
 
   useEffect(() => {
     hold(jsonMode && jsonDirty);
@@ -118,10 +128,21 @@ export function CustomPage({
 
   const runPreview = async () => {
     const text = previewText.trim() || phrase.trim();
-    // Explain follows the Assist language, not the chrome locale (U-14).
-    const assistLanguage = assistParseLanguage(languages ?? [], locale) || locale;
-    const out = await api.explainLang({ text, language: assistLanguage, custom: rules });
-    setExplain(out);
+    if (!text) return;
+    // Explain follows the chosen simulator language or Assist language, not the chrome locale (U-14).
+    const assistLanguage = simLang || assistParseLanguage(languages ?? [], locale) || locale;
+    const draftSlots: Record<string, string> = {};
+    if (entityId.trim()) draftSlots.entity_id = entityId.trim();
+    if (summary.trim()) draftSlots.summary = summary.trim();
+    const draftCustom = phrase.trim().length >= 4 && !rules.some((row) => row.phrase === phrase.trim())
+      ? [...rules, { phrase: phrase.trim(), intent, slots: draftSlots }]
+      : rules;
+    try {
+      const out = await api.explainLang({ text, language: assistLanguage, custom: draftCustom });
+      setExplain(out);
+    } catch (err) {
+      setStatus(saveFailMessage(t, err));
+    }
   };
 
   const rollback = async (hash?: string) => {
@@ -159,54 +180,109 @@ export function CustomPage({
           style={{ minHeight: 320 }}
         />
       ) : (
-        <section className="grid two">
-          <div className="card">
-            <label>{t.guideSentencesPhrase}</label>
-            <input value={phrase} onChange={(ev) => setPhrase(ev.target.value)} />
-            <label>{t.guideSentencesIntent}</label>
-            <select value={intent} onChange={(ev) => setIntent(ev.target.value)}>
-              {intents.map((name) => <option key={name} value={name}>{name}</option>)}
-            </select>
-            <label>{t.entityId}</label>
-            <SearchSelect
-              value={entityId}
-              options={withCurrent(entityOptions, entityId)}
-              onChange={setEntityId}
-              placeholder="light.living_room"
+        <>
+          <Suspense fallback={null}>
+            <PatternBuilder
+              locale={locale}
+              phrase={phrase}
+              onPhraseChange={setPhrase}
+              onPickPreset={(nextPhrase, nextIntent) => {
+                setPhrase(nextPhrase);
+                if (intents.includes(nextIntent)) setIntent(nextIntent);
+              }}
             />
-            <label>{t.slots}</label>
-            <input value={summary} onChange={(ev) => setSummary(ev.target.value)} placeholder="summary" />
-          </div>
-          <div className="card">
-            <label>{t.guideSentencesTest}</label>
-            <input value={previewText} onChange={(ev) => setPreviewText(ev.target.value)} placeholder={phrase || t.command} />
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="secondary" onClick={runPreview}>{t.explainRule}</button>
-              <button className="ghost" onClick={() => rollback()}>{t.rollback}</button>
+          </Suspense>
+          <section className="grid two">
+            <div className="card klar-surface-card">
+              <label>{t.guideSentencesPhrase}</label>
+              <input value={phrase} onChange={(ev) => setPhrase(ev.target.value)} />
+              <label>{t.guideSentencesIntent}</label>
+              <select value={intent} onChange={(ev) => setIntent(ev.target.value)}>
+                {intents.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <label>{t.entityId}</label>
+              <SearchSelect
+                value={entityId}
+                options={withCurrent(entityOptions, entityId)}
+                onChange={setEntityId}
+                placeholder="light.living_room"
+              />
+              <label>{t.slots}</label>
+              <input value={summary} onChange={(ev) => setSummary(ev.target.value)} placeholder="summary" />
             </div>
-            {explain && (
-              <p className="muted" style={{ marginTop: 12 }}>
-                {explain.speech}
-                {explain.reply ? ` · ${explain.reply}` : ""}
-              </p>
-            )}
-          </div>
-        </section>
+            <div className="card klar-surface-card">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label className="m-0">{t.guideSentencesTest}</label>
+                <div className="klar-segmented" role="group" aria-label={sCopy.simTitle}>
+                  {(["", "de", "en", "fr", "es"] as const).map((code) => (
+                    <button
+                      key={code || "auto"}
+                      type="button"
+                      className={simLang === code ? "is-active" : ""}
+                      onClick={() => setSimLang(code)}
+                    >
+                      {code ? code.toUpperCase() : "AUTO"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input value={previewText} onChange={(ev) => setPreviewText(ev.target.value)} placeholder={sCopy.simPlaceholder} />
+              <div className="row" style={{ marginTop: 12 }}>
+                <button className="secondary" type="button" onClick={runPreview}>{t.explainRule}</button>
+                <button className="ghost" type="button" onClick={() => rollback()}>{t.rollback}</button>
+              </div>
+              {explain ? (
+                <div className="klar-hero-result mt-3" data-band={explain.decision} role="status">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <DecisionBadge decision={explain.decision} />
+                    <span className="chip">{explain.language.toUpperCase()}</span>
+                    {explain.policy_trace?.match?.id ? <span className="chip intent">{explain.policy_trace.match.id}</span> : null}
+                    <span className="mono text-[11px]">{Math.round(explain.confidence * 100)}%</span>
+                  </div>
+                  <p className="text-sm font-medium m-0 mt-1.5">
+                    {explain.speech}
+                    {explain.reply ? ` · ${explain.reply}` : ""}
+                  </p>
+                  {explain.evidence?.length ? (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {explain.evidence.slice(0, 4).map((ev) => (
+                        <span key={ev} className="chip text-[11px]">{ev}</span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        </>
       )}
-      <section className="card" style={{ marginTop: 16 }}>
+      <section className="card klar-surface-card" style={{ marginTop: 16 }}>
         {offline && <p className="muted">{t.engineOffline}</p>}
         {!offline && rules.length === 0 && (
           <p className="muted">{sentencesEmpty(t)}</p>
         )}
-        {rules.map((rule, index) => (
-          <div className="list-row" key={`${rule.phrase}-${index}`} style={{ marginTop: 8 }}>
-            <strong>{rule.phrase}</strong>
-            <span className="chip">{rule.intent}</span>
-            {rule.slots.entity_id && <span className="chip">{rule.slots.entity_id}</span>}
-            {rule.slots.summary && <span className="chip">{rule.slots.summary}</span>}
-            <button className="ghost danger" onClick={() => remove(index)}>{t.deleteSelected}</button>
-          </div>
-        ))}
+        {rules.map((rule, index) => {
+          const isPattern = rule.phrase.includes("{");
+          return (
+            <div className="list-row klar-rule-row" key={`${rule.phrase}-${index}`} style={{ marginTop: 8 }}>
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                {isPattern ? (
+                  <PatternBlockChain phrase={rule.phrase} locale={locale} />
+                ) : (
+                  <strong>{rule.phrase}</strong>
+                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="chip">{isPattern ? sCopy.patternBadge : sCopy.literalBadge}</span>
+                  <span className="chip intent">{rule.intent}</span>
+                  {rule.slots.entity_id && <span className="chip slot-chip">{rule.slots.entity_id}</span>}
+                  {rule.slots.summary && <span className="chip slot-chip">{rule.slots.summary}</span>}
+                  {isPattern ? <span className="mono text-[11px] text-muted-foreground">{rule.phrase}</span> : null}
+                </div>
+              </div>
+              <button className="ghost danger" type="button" onClick={() => remove(index)}>{t.deleteSelected}</button>
+            </div>
+          );
+        })}
       </section>
       {history.length > 0 && (
         <section className="card" style={{ marginTop: 16 }}>

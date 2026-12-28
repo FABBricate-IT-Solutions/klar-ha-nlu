@@ -120,6 +120,16 @@ pub fn delta_text(data: &str) -> Option<String> {
     }
 }
 
+pub fn delta_has_reasoning(data: &str) -> bool {
+    if data == "[DONE]" {
+        return false;
+    }
+    let Ok(chunk) = serde_json::from_str::<super::types::UpstreamCompletion>(data) else {
+        return false;
+    };
+    chunk.choices.first().and_then(|choice| choice.delta.as_ref()).is_some_and(super::types::UpstreamMessage::has_reasoning)
+}
+
 pub fn delta_tool_calls(data: &str) -> Option<Vec<super::types::UpstreamToolCall>> {
     if data == "[DONE]" {
         return None;
