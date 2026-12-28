@@ -234,35 +234,35 @@ speech:
   calendar_which: Su kien nao?
   calendar_no_uid: Khong id.
   timer_how_long: Bao lâu?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: đèn
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'đèn bật: {n}'
+  lights_off: 'đèn tắt: {n}'
   unit_c: độ
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Nhắc nhở: {task}.'
   presence_yes: có người
   presence_no: trống
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: không có.'
+  list_none_state: '{kind} {state}: không có.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Cửa sổ
+  kind_door: Cửa ra vào
+  kind_motion: Cảm biến chuyển động
+  kind_smoke: Báo khói
+  state_open: đang mở
+  state_closed: đang đóng
+  media_volume_set: '{target}: âm lượng {n} phần trăm.'
+  media_volume_up: '{target}: to hơn.'
+  media_volume_down: '{target}: nhỏ hơn.'
+  media_volume_query: Âm lượng {n} phần trăm.
+  media_playing: 'Đang phát: {title}.'
+  media_playing_by: 'Đang phát: {title}, {artist}.'
+  queue_empty: Danh sách chờ trống.
   empty_place: Không có thiết bị.
   states:
   - - 'on'
@@ -270,17 +270,17 @@ speech:
   - - 'off'
     - tắt
   - - unavailable
-    - unavailable
+    - không khả dụng
   - - unknown
-    - unknown
+    - không rõ
   - - open
-    - open
+    - đang mở
   - - closed
-    - closed
+    - đang đóng
   - - locked
-    - locked
+    - đã khóa
   - - unlocked
-    - unlocked
+    - chưa khóa
   - - playing
     - đang phát
   - - paused

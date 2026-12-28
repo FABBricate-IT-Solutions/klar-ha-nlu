@@ -229,35 +229,35 @@ speech:
   calendar_which: Tukio lipi?
   calendar_no_uid: Hakuna id.
   timer_how_long: Muda gani?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: taa
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'taa washa: {n}'
+  lights_off: 'taa zima: {n}'
   unit_c: digrii
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Kikumbusho: {task}.'
   presence_yes: kuna mtu
   presence_no: tupu
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: hakuna.'
+  list_none_state: '{kind} {state}: hakuna.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Madirisha
+  kind_door: Milango
+  kind_motion: Vihisi mwendo
+  kind_smoke: Vihisi moshi
+  state_open: yaliyo wazi
+  state_closed: yaliyofungwa
+  media_volume_set: '{target}: sauti asilimia {n}.'
+  media_volume_up: '{target}: sauti imeongezwa.'
+  media_volume_down: '{target}: sauti imepunguzwa.'
+  media_volume_query: Sauti asilimia {n}.
+  media_playing: 'Inacheza: {title}.'
+  media_playing_by: 'Inacheza: {title}, {artist}.'
+  queue_empty: Foleni ni tupu.
   empty_place: Hakuna vifaa.
   states:
   - - 'on'
@@ -265,17 +265,17 @@ speech:
   - - 'off'
     - zima
   - - unavailable
-    - unavailable
+    - haipatikani
   - - unknown
-    - unknown
+    - haijulikani
   - - open
-    - open
+    - imefunguliwa
   - - closed
-    - closed
+    - imefungwa
   - - locked
-    - locked
+    - imefungwa kwa ufunguo
   - - unlocked
-    - unlocked
+    - haijafungwa kwa ufunguo
   - - playing
     - inacheza
   - - paused

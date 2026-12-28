@@ -272,35 +272,35 @@ speech:
   calendar_which: Qual evento?
   calendar_no_uid: Sem identificador.
   timer_how_long: Quanto tempo?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: luz
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'luz acesa: {n}'
+  lights_off: 'luz apagada: {n}'
   unit_c: graus
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Lembrete: {task}.'
   presence_yes: ocupado
   presence_no: vazio
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: nenhuma.'
+  list_none_state: '{kind} {state}: nenhuma.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Janelas
+  kind_door: Portas
+  kind_motion: Sensores de movimento
+  kind_smoke: Detetores de fumo
+  state_open: abertas
+  state_closed: fechadas
+  media_volume_set: '{target}: volume {n} por cento.'
+  media_volume_up: '{target}: mais alto.'
+  media_volume_down: '{target}: mais baixo.'
+  media_volume_query: Volume {n} por cento.
+  media_playing: 'A tocar: {title}.'
+  media_playing_by: 'A tocar: {title}, {artist}.'
+  queue_empty: A fila está vazia.
   empty_place: Nenhum aparelho.
   states:
   - - 'on'
@@ -308,9 +308,9 @@ speech:
   - - 'off'
     - apagada
   - - open
-    - abierto
+    - aberto
   - - closed
-    - cerrado
+    - fechado
   - - playing
     - a tocar
   - - paused
@@ -339,6 +339,14 @@ speech:
     - a abrir
   - - closing
     - a fechar
+  - - locked
+    - trancado
+  - - unlocked
+    - destrancado
+  - - unavailable
+    - indisponível
+  - - unknown
+    - desconhecido
 numbers:
 - - zero
   - 0

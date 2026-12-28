@@ -249,35 +249,35 @@ speech:
   calendar_which: Ktore wydarzenie?
   calendar_no_uid: Bez id.
   timer_how_long: Jak długo?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: światło
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'światło włączone: {n}'
+  lights_off: 'światło wyłączone: {n}'
   unit_c: stopni
   lux: '{n} luksów'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Przypomnienie: {task}.'
   presence_yes: zajęte
   presence_no: pusto
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: brak.'
+  list_none_state: '{kind} {state}: brak.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Okna
+  kind_door: Drzwi
+  kind_motion: Czujniki ruchu
+  kind_smoke: Czujniki dymu
+  state_open: otwarte
+  state_closed: zamknięte
+  media_volume_set: '{target}: głośność {n} procent.'
+  media_volume_up: '{target}: głośniej.'
+  media_volume_down: '{target}: ciszej.'
+  media_volume_query: Głośność {n} procent.
+  media_playing: 'Gra: {title}.'
+  media_playing_by: 'Gra: {title}, {artist}.'
+  queue_empty: Kolejka jest pusta.
   empty_place: Brak urządzeń.
   states:
   - - 'on'
@@ -285,17 +285,17 @@ speech:
   - - 'off'
     - wyłączone
   - - unavailable
-    - unavailable
+    - niedostępne
   - - unknown
-    - unknown
+    - nieznane
   - - open
-    - open
+    - otwarte
   - - closed
-    - closed
+    - zamknięte
   - - locked
-    - locked
+    - zamknięte na klucz
   - - unlocked
-    - unlocked
+    - otwarte kluczem
   - - playing
     - odtwarza
   - - paused

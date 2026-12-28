@@ -246,35 +246,35 @@ speech:
   calendar_which: Ktora udalost?
   calendar_no_uid: Bez id.
   timer_how_long: Ako dlho?
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: svetlo
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'svetlo zapnuté: {n}'
+  lights_off: 'svetlo vypnuté: {n}'
   unit_c: stupňov
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  reminder: 'Pripomienka: {task}.'
   presence_yes: obsadené
   presence_no: prázdne
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: žiadne.'
+  list_none_state: '{kind} {state}: žiadne.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Okná
+  kind_door: Dvere
+  kind_motion: Pohybové senzory
+  kind_smoke: Dymové hlásiče
+  state_open: otvorené
+  state_closed: zatvorené
+  media_volume_set: '{target}: hlasitosť {n} percent.'
+  media_volume_up: '{target}: hlasnejšie.'
+  media_volume_down: '{target}: tichšie.'
+  media_volume_query: Hlasitosť {n} percent.
+  media_playing: 'Hrá: {title}.'
+  media_playing_by: 'Hrá: {title}, {artist}.'
+  queue_empty: Poradie je prázdne.
   empty_place: Žiadne zariadenia.
   states:
   - - 'on'
@@ -282,17 +282,17 @@ speech:
   - - 'off'
     - vypnuté
   - - unavailable
-    - unavailable
+    - nedostupné
   - - unknown
-    - unknown
+    - neznáme
   - - open
-    - open
+    - otvorené
   - - closed
-    - closed
+    - zatvorené
   - - locked
-    - locked
+    - zamknuté
   - - unlocked
-    - unlocked
+    - odomknuté
   - - playing
     - hrá
   - - paused

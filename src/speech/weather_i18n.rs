@@ -325,7 +325,9 @@ pub(super) fn unit_word(pack: &str, system: UnitSystem) -> &'static str {
 pub(super) fn locale_temp(temp: String, pack: &str) -> String {
     match pack.split(['-', '_']).next().unwrap_or(pack) {
         "de" | "fr" | "nl" | "es" | "it" | "pt" | "pl" | "cs" | "sk" | "hu" | "da" | "nb" | "sv" | "fi" | "tr" | "ro" | "hr" | "sl"
-        | "af" | "ca" | "lb" => temp.replace('.', ","),
+        | "af" | "ca" | "lb" | "gl" | "eu" | "bg" | "el" | "sr" | "uk" | "et" | "lt" | "lv" | "is" | "id" | "vi" | "hy" | "ka" | "mn" => {
+            temp.replace('.', ",")
+        }
         _ => temp,
     }
 }

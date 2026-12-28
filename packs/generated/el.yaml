@@ -237,35 +237,35 @@ speech:
   calendar_which: Ποιο γεγονος?
   calendar_no_uid: Χωρις id.
   timer_how_long: Πόσο ώρα;
-  entity_state: '{target} is {state}.'
-  climate_at: '{target} is at {n} {unit}.'
-  temp_reading: '{target} is {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: φως
-  lights_on: '{n} lights on'
-  lights_off: '{n} lights off'
+  lights_on: 'φως αναμμένο: {n}'
+  lights_off: 'φως σβηστό: {n}'
   unit_c: βαθμοί
   lux: '{n} lux'
-  unit_f: Fahrenheit
-  reminder: 'Reminder: {task}.'
+  unit_f: Φαρενάιτ
+  reminder: 'Υπενθύμιση: {task}.'
   presence_yes: κατειλημμένο
   presence_no: άδειο
-  list_none_found: No {kind} sensors were found.
-  list_none_state: No windows are {state}.
-  list_state: 'These windows are {state}: {names}.'
-  list_all: 'Window sensors: {names}.'
-  kind_window: window
-  kind_door: door
-  kind_motion: motion
-  kind_smoke: smoke
-  state_open: open
-  state_closed: closed
-  media_volume_set: '{target} volume is set to {n} percent.'
-  media_volume_up: '{target} volume was raised.'
-  media_volume_down: '{target} volume was lowered.'
-  media_volume_query: Volume is {n} percent.
-  media_playing: Playing {title}.
-  media_playing_by: Playing {title} by {artist}.
-  queue_empty: The queue is empty.
+  list_none_found: '{kind}: κανένα.'
+  list_none_state: '{kind} {state}: κανένα.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Παράθυρα
+  kind_door: Πόρτες
+  kind_motion: Αισθητήρες κίνησης
+  kind_smoke: Ανιχνευτές καπνού
+  state_open: ανοιχτά
+  state_closed: κλειστά
+  media_volume_set: '{target}: ένταση {n} τοις εκατό.'
+  media_volume_up: '{target}: πιο δυνατά.'
+  media_volume_down: '{target}: πιο χαμηλά.'
+  media_volume_query: Ένταση {n} τοις εκατό.
+  media_playing: 'Παίζει: {title}.'
+  media_playing_by: 'Παίζει: {title}, {artist}.'
+  queue_empty: Η ουρά είναι άδεια.
   empty_place: Κανένα συσκευή.
   states:
   - - 'on'
@@ -273,17 +273,17 @@ speech:
   - - 'off'
     - σβηστό
   - - unavailable
-    - unavailable
+    - μη διαθέσιμο
   - - unknown
-    - unknown
+    - άγνωστο
   - - open
-    - open
+    - ανοιχτό
   - - closed
-    - closed
+    - κλειστό
   - - locked
-    - locked
+    - κλειδωμένο
   - - unlocked
-    - unlocked
+    - ξεκλείδωτο
   - - playing
     - παίζει
   - - paused

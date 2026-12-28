@@ -141,3 +141,63 @@ fn every_pack_speaks_a_room_status() {
         assert_eq!(line.contains("opening"), english, "{}: {line}", id.code());
     }
 }
+
+#[test]
+fn decimals_follow_the_language() {
+    let rows = [classed("sensor.t", "Temperatur", "22.8", "temperature")];
+    for (language, wanted) in [("de", "22,8"), ("fr", "22,8"), ("uk", "22,8"), ("en", "22.8"), ("ja", "22.8")] {
+        let line = spoken(language, "Flur", &rows);
+        assert!(line.contains(wanted), "{language}: {line}");
+    }
+}
+
+/// Media, list, reminder and state sentences once fell back to English in 51 packs.
+#[test]
+fn no_pack_borrows_english_sentences() {
+    let english = LangId::En.pack().speech;
+    for id in LangId::all().iter().filter(|id| !id.code().starts_with("en")) {
+        let speech = id.pack().speech;
+        for (own, borrowed) in [
+            (speech.media_volume_set, english.media_volume_set),
+            (speech.media_volume_up, english.media_volume_up),
+            (speech.media_volume_down, english.media_volume_down),
+            (speech.media_volume_query, english.media_volume_query),
+            (speech.media_playing, english.media_playing),
+            (speech.media_playing_by, english.media_playing_by),
+            (speech.queue_empty, english.queue_empty),
+            (speech.reminder, english.reminder),
+            (speech.lights_on, english.lights_on),
+            (speech.lights_off, english.lights_off),
+            (speech.list_none_found, english.list_none_found),
+            (speech.list_none_state, english.list_none_state),
+            (speech.list_state, english.list_state),
+            (speech.list_all, english.list_all),
+        ] {
+            assert_ne!(own, borrowed, "{}", id.code());
+        }
+        for state in ["unlocked", "unavailable", "unknown"] {
+            assert_ne!(speech.state_word(state), state, "{}", id.code());
+        }
+    }
+}
+
+#[test]
+fn every_sentence_keeps_its_slots() {
+    for id in LangId::all() {
+        let speech = id.pack().speech;
+        for (line, slots) in [
+            (speech.media_volume_set, &["{target}", "{n}"][..]),
+            (speech.media_volume_query, &["{n}"]),
+            (speech.media_playing_by, &["{title}", "{artist}"]),
+            (speech.reminder, &["{task}"]),
+            (speech.entity_state, &["{target}", "{state}"]),
+            (speech.climate_at, &["{target}", "{n}", "{unit}"]),
+            (speech.list_state, &["{state}", "{names}"]),
+            (speech.lights_on, &["{n}"]),
+        ] {
+            for slot in slots {
+                assert!(line.contains(slot), "{}: {line}", id.code());
+            }
+        }
+    }
+}

@@ -247,35 +247,35 @@ speech:
   calendar_which: Wee Termin?
   calendar_no_uid: Keng id.
   timer_how_long: Wéi laang?
-  entity_state: '{target} ist {state}.'
-  climate_at: '{target} auf {n} {unit}.'
-  temp_reading: '{target} {n} {unit}.'
+  entity_state: '{target}: {state}.'
+  climate_at: '{target}: {n} {unit}.'
+  temp_reading: '{target}: {n} {unit}.'
   light_noun: Luucht
-  lights_on: '{n} Lichter an'
-  lights_off: '{n} Lichter aus'
+  lights_on: 'Luucht un: {n}'
+  lights_off: 'Luucht aus: {n}'
   unit_c: Grad
   lux: '{n} Lux'
   unit_f: Fahrenheit
-  reminder: 'Erinnerung: {task}.'
+  reminder: 'Erënnerung: {task}.'
   presence_yes: een do
   presence_no: keen do
-  list_none_found: Es wurden keine {kind} gefunden.
-  list_none_state: Es sind keine Fenster {state}.
-  list_state: 'Diese Fenster sind {state}: {names}.'
-  list_all: 'Fenstersensoren: {names}.'
-  kind_window: Fenstersensoren
-  kind_door: Türsensoren
-  kind_motion: Bewegungsmelder
+  list_none_found: '{kind}: keng.'
+  list_none_state: '{kind} {state}: keng.'
+  list_state: '{kind} {state}: {names}.'
+  list_all: '{kind}: {names}.'
+  kind_window: Fënsteren
+  kind_door: Dieren
+  kind_motion: Beweegungsmelder
   kind_smoke: Rauchmelder
-  state_open: offen
-  state_closed: geschlossen
-  media_volume_set: Die Lautstärke von {target} ist auf {n} Prozent.
-  media_volume_up: Die Lautstärke von {target} wurde erhöht.
-  media_volume_down: Die Lautstärke von {target} wurde verringert.
-  media_volume_query: Lautstärke ist {n} Prozent.
-  media_playing: Ich spiele {title}.
-  media_playing_by: Ich spiele {title} von {artist}.
-  queue_empty: Die Warteschlange ist leer.
+  state_open: op
+  state_closed: zou
+  media_volume_set: '{target}: Lautstäerkt {n} Prozent.'
+  media_volume_up: '{target}: méi haart.'
+  media_volume_down: '{target}: méi lues.'
+  media_volume_query: Lautstäerkt {n} Prozent.
+  media_playing: 'Et leeft: {title}.'
+  media_playing_by: 'Et leeft: {title}, {artist}.'
+  queue_empty: D'Waardeschlaang ass eidel.
   empty_place: Keng Geräter.
   states:
   - - 'on'
@@ -283,17 +283,17 @@ speech:
   - - 'off'
     - aus
   - - unavailable
-    - nicht da
+    - net do
   - - unknown
-    - unbekannt
+    - onbekannt
   - - open
-    - offen
+    - op
   - - closed
-    - zu
+    - zou
   - - locked
-    - zu
+    - gespaart
   - - unlocked
-    - offen
+    - net gespaart
   - - playing
     - spillt
   - - paused

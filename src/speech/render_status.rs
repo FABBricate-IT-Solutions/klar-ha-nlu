@@ -5,6 +5,7 @@ use crate::types::{SpeechEntity, SpeechSnapshot, UnitSystem};
 
 use super::render_climate::area_temp_fact;
 use super::render_place::{empty_place, slot};
+use super::weather_i18n::locale_temp;
 
 const PRESENCE: &[&str] = &[
     "occupancy",
@@ -74,7 +75,7 @@ pub(super) fn place_status(snap: &SpeechSnapshot, entities: &[&SpeechEntity], sp
 
 fn area_status(area: &str, entities: &[&SpeechEntity], speech: Speech, pack: &str, unit_system: UnitSystem) -> String {
     let pretty = speech.room_name(&fold(area)).map_or_else(|| preserve(area), str::to_string);
-    let facts = area_facts(&[&pretty, area], entities, speech, unit_system);
+    let facts = area_facts(&[&pretty, area], entities, speech, pack, unit_system);
     if facts.is_empty() {
         return String::new();
     }
@@ -89,7 +90,7 @@ fn area_status(area: &str, entities: &[&SpeechEntity], speech: Speech, pack: &st
     }
 }
 
-fn area_facts(area: &[&str], entities: &[&SpeechEntity], speech: Speech, unit_system: UnitSystem) -> Vec<String> {
+fn area_facts(area: &[&str], entities: &[&SpeechEntity], speech: Speech, pack: &str, unit_system: UnitSystem) -> Vec<String> {
     let lights: Vec<_> = entities.iter().copied().filter(|entity| entity.domain == "light").collect();
     let sockets: Vec<_> = entities.iter().copied().filter(|entity| class_of(entity) == "outlet").collect();
     let presence: Vec<_> = entities.iter().copied().filter(|entity| is_presence(entity)).collect();
@@ -106,7 +107,7 @@ fn area_facts(area: &[&str], entities: &[&SpeechEntity], speech: Speech, unit_sy
             }
             continue;
         }
-        facts.push(clause(&label, entity, speech));
+        facts.push(clause(&label, entity, speech, pack));
     }
     if generic_on {
         facts.push(format!("{} {}", speech.light_noun, speech.state_word("on")));
@@ -116,14 +117,14 @@ fn area_facts(area: &[&str], entities: &[&SpeechEntity], speech: Speech, unit_sy
     for entity in &sockets {
         let label = device_label(entity, area, speech);
         if !label.is_empty() {
-            facts.push(clause(&label, entity, speech));
+            facts.push(clause(&label, entity, speech, pack));
         }
     }
     if !presence.is_empty() {
         let occupied = presence.iter().any(|entity| is_on(entity));
         facts.push(if occupied { speech.presence_yes.into() } else { speech.presence_no.into() });
     }
-    let temp = area_temp_fact(entities, unit_system, speech);
+    let temp = area_temp_fact(entities, unit_system, speech, pack);
     let have_temp = temp.is_some();
     facts.extend(temp);
     let lux = entities.iter().filter(|entity| class_of(entity) == "illuminance").find_map(|entity| entity.state.parse::<f64>().ok());
@@ -147,7 +148,7 @@ fn area_facts(area: &[&str], entities: &[&SpeechEntity], speech: Speech, unit_sy
         if label.is_empty() {
             continue;
         }
-        facts.push(clause(&label, entity, speech));
+        facts.push(clause(&label, entity, speech, pack));
     }
     facts
 }
@@ -195,15 +196,15 @@ fn generic_light(label: &str, speech: Speech) -> bool {
         || fold(label) == fold(speech.light_noun)
 }
 
-fn clause(name: &str, entity: &SpeechEntity, speech: Speech) -> String {
-    format!("{name} {}", spoken_state(&entity.state, speech)).trim().to_string()
+fn clause(name: &str, entity: &SpeechEntity, speech: Speech, pack: &str) -> String {
+    format!("{name} {}", spoken_state(&entity.state, speech, pack)).trim().to_string()
 }
 
 /// A reading with at most one decimal, or the pack's word for the state.
-fn spoken_state(raw: &str, speech: Speech) -> String {
+fn spoken_state(raw: &str, speech: Speech, pack: &str) -> String {
     if let Ok(number) = raw.parse::<f64>() {
         let text = format!("{number:.1}");
-        return text.strip_suffix(".0").map_or_else(|| text.clone(), str::to_string);
+        return locale_temp(text.strip_suffix(".0").unwrap_or(&text).to_string(), pack);
     }
     let key = raw.to_lowercase().replace('-', "_");
     let key = match key.as_str() {

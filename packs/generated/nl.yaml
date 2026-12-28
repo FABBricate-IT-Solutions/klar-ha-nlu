@@ -435,6 +435,14 @@ speech:
     - opent
   - - closing
     - sluit
+  - - unavailable
+    - niet beschikbaar
+  - - unknown
+    - onbekend
+  - - locked
+    - op slot
+  - - unlocked
+    - van het slot
 numbers:
 - - nul
   - 0

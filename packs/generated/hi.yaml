@@ -353,6 +353,14 @@ speech:
     - खुल रहा
   - - closing
     - बंद हो रहा
+  - - unavailable
+    - उपलब्ध नहीं
+  - - unknown
+    - अज्ञात
+  - - locked
+    - ताला बंद
+  - - unlocked
+    - ताला खुला
 numbers:
 - - शून्य
   - 0
