@@ -61,7 +61,7 @@
   "unitsTitle": "Vienetai",
   "unitsLead": "Ištartos ir išanalizuotos temperatūros. Šviesos ir laikmačiai lieka tokie patys.",
   "restTitle": "Namų nustatymai",
-  "restLead": "Jie lieka variklyje. Home Assistant Configure jų nereikia.",
+  "restLead": "Jie lieka variklyje. Home Assistant „Konfigūruoti“ jų nereikia.",
   "tutorialTitle": "Kaip naudoti Klar",
   "llmSkip": "Palikite tuščią, kad baigtumėte be LLM."
 }

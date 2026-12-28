@@ -61,7 +61,7 @@
   "unitsTitle": "Vienības",
   "unitsLead": "Izrunātās un analizētās temperatūras. Gaismas un taimeri paliek kā ir.",
   "restTitle": "Mājas iestatījumi",
-  "restLead": "Tie paliek uz dzinēja. Home Assistant Configure tie nav vajadzīgi.",
+  "restLead": "Tie paliek uz dzinēja. Home Assistant “Konfigurēt” tie nav vajadzīgi.",
   "tutorialTitle": "Klar lietošana",
   "llmSkip": "Atstājiet tukšu, lai pabeigtu bez LLM."
 }

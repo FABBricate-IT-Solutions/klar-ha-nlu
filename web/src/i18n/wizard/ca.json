@@ -61,7 +61,7 @@
   "unitsTitle": "Unitats",
   "unitsLead": "Temperatures parlades i analitzades. Llums i temporitzadors es queden igual.",
   "restTitle": "Paràmetres de la casa",
-  "restLead": "Es queden al motor. Home Assistant Configure no els necessita.",
+  "restLead": "Es queden al motor. Home Assistant «Configura» no els necessita.",
   "tutorialTitle": "Fer servir Klar",
   "llmSkip": "Deixeu-ho buit per acabar sense LLM."
 }

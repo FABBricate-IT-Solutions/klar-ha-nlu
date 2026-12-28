@@ -61,7 +61,7 @@
   "unitsTitle": "Unități",
   "unitsLead": "Temperaturi vorbite și analizate. Luminile și cronometrele rămân la fel.",
   "restTitle": "Setări casă",
-  "restLead": "Rămân pe motor. Home Assistant Configure nu le necesită.",
+  "restLead": "Rămân pe motor. Home Assistant „Configurare” nu le necesită.",
   "tutorialTitle": "Folosirea Klar",
   "llmSkip": "Lăsați gol pentru a termina fără LLM."
 }

@@ -61,7 +61,7 @@
   "unitsTitle": "Unidades",
   "unitsLead": "Temperaturas habladas y analizadas. Luces y temporizadores no cambian.",
   "restTitle": "Ajustes de la casa",
-  "restLead": "Permanecen en el motor. Home Assistant Configure no los necesita.",
+  "restLead": "Permanecen en el motor. Home Assistant «Configurar» no los necesita.",
   "tutorialTitle": "Usar Klar",
   "llmSkip": "Déjalo vacío para terminar sin LLM."
 }
