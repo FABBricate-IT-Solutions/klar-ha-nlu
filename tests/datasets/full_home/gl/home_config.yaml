@@ -301,13 +301,12 @@ devices:
   - calefaccion
 - id: climate.master_ac
   area_id: master_bedroom
-  name: calefaccion cuartomaster
+  name: ac cuartomaster
   aliases:
-  - calefaccion cuartomaster
-  - calefaccion
+  - ac cuartomaster
   - ac
   tags:
-  - calefaccion
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: salafam ventilador

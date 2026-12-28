@@ -25,7 +25,7 @@ Per-locale **datasets** (Wohn+Family+m0+m2 overlays): `python3 scripts/parity/ge
 
 Two checks CI runs that you can run before pushing:
 
-- `bash scripts/check_generated.sh` runs every generator and fails when a file in the tree changes, translations included. Change the generator source, not its output.
+- `bash scripts/check_generated.sh` runs every generator and fails when a file in the tree changes. Change the generator source, not its output.
 - `bash scripts/lint_ci.sh` lints the workflows and shell scripts (actionlint, zizmor, shellcheck; needs `uv`). `python3 scripts/check_links.py` checks the links between the Markdown files.
 
 Workflows pin every action by commit SHA with the release in a trailing comment. Tests take scratch directories from `tempfile` (`TestDir` in unit tests), never a fixed name under `/tmp`.
@@ -41,7 +41,7 @@ The **Stale** workflow looks only at issues with that label. After 90 days witho
 `python3 scripts/check_guardrails.py` runs in CI (job `guardrails`). Its data is `scripts/guardrails.toml`.
 
 - **Module responsibility.** Above 500 lines a hand-written module needs an entry with its owner and the one job it does. There is no failure at 499 versus 501, so never move lines only to get under a number. Split when the entry would need "and" for a second, unrelated job; a logic module past 1000 lines must be split along those jobs. Generated files and tests are exempt.
-- **ADR 0003 boundary.** No new regex in `custom_components/klar_nlu/`. Reading what a person said belongs in the Rust engine ([ADR 0003](docs/architecture/adr-0003-python-rust-boundary.en.md)). The few regexes that remain are listed per file with a kind and a ceiling; a ceiling only goes down.
+- **ADR 0003 boundary.** No new regex in `custom_components/klar_nlu/`. Reading what a person said belongs in the Rust engine ([ADR 0003](docs/architecture/adr-0003-python-rust-boundary.en.md)). The few regexes that remain are listed per file with a kind and a ceiling; a ceiling only goes down. The integration's Python also has a line budget for all files together (`line_budget`): raising it needs a reason in the pull request, and it is lowered when the code shrinks.
 - **Focus.** The news briefing, Wikipedia answers, personality few-shots and the custom-voice interview are frozen non-core areas. They ship off by default and are owned in `.github/CODEOWNERS`. A `fix` or `feat` commit that mostly changes them needs a `Frozen-area: security|data-loss|regression|legal` trailer. The share of fixes that went to news and LLM paths is printed by `python3 scripts/check_guardrails.py share` and should stay below 5 %.
 
 ## Language packs
@@ -49,6 +49,7 @@ The **Stale** workflow looks only at issues with that label. After 90 days witho
 - Hand-written reference: `src/lang/packs/de/`, `src/lang/packs/en/`
 - Generated locales: compiled under `src/lang/packs/{code}/` via `scripts/lang_packs/generate.py`, data form under `packs/generated/{code}.yaml`
 - Phrase corrections: **one file** `packs/assist/{code}.yaml` — see [Fix a phrase in three steps](docs/en/fix-phrase.md) / [Phrase in drei Schritten](docs/fix-phrase.md). Use `klar lang new-case`.
+- Texts of the web UI, the setup wizard and the integration: edit `web/src/i18n/{messages,wizard}/{code}.json` and `custom_components/klar_nlu/translations/{code}.json` directly. `python3 scripts/ui_texts.py` checks keys and placeholders; `--fix` adds new keys to every language in English
 - Do not hand-edit generated Rust under `src/lang/packs/` (except de/en)
 - Russian (`ru`) is not shipped
 

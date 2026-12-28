@@ -260,10 +260,10 @@ nouns:
   - terebi
   - pc
 speech:
-  unknown: 聞き取れませんでした。例えば、どのライトを点けるか教えてください。
-  need_on: 何をつけますか
-  need_off: 何をけしますか
-  need_which: 何をつけますか
+  unknown: すみません、聞き取れませんでした。
+  need_on: 何をつけますか？
+  need_off: 何を消しますか？
+  need_which: どの機器のことか教えてください。
   correction: わかりました、最後の文は取り消します。
   clarify: '{names}?'
   clarify_or: か
@@ -273,20 +273,20 @@ speech:
   turn_on: '{target}はついています。'
   turn_on_scene: '{target}.'
   turn_off: '{target}は消えています。'
-  toggle: '{target}が切り替わります。'
-  cover_open: 開けて {target}.
-  cover_close: 閉めて {target}.
-  lock: 鍵 {target}.
-  unlock: 開けて {target}.
+  toggle: '{target}を切り替えました。'
+  cover_open: '{target}を開けました。'
+  cover_close: '{target}を閉めました。'
+  lock: '{target}を施錠しました。'
+  unlock: '{target}を解錠しました。'
   light_set: '{target} {n}%'
-  light_step_up: '{target}はついています。'
-  light_step_down: '{target}はついています。'
+  light_step_up: '{target}を明るくしました。'
+  light_step_down: '{target}を暗くしました。'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}を{color}にしました。'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: 暖房
   cool_noun: エアコン
-  get_temp: 温度{loc}。
+  get_temp: '{loc}の温度です。'
   get_state: '{target}を確認しています。'
   media_pause: 再生を一時停止しました。
   media_play: 再生を再開しました。
@@ -295,11 +295,11 @@ speech:
   media_mute: 消音しました。
   media_unmute: 消音を解除しました。
   media_volume: 音量を設定しました。
-  media_search: 何を再生しますか？
+  media_search: 再生を始めました。
   media_transfer: 音楽を移しました。
   media_favorite: お気に入りに追加しました。
   fan_set: 扇風機は{n}パーセントです。
-  vacuum_start: '{target}が掃除しています。'
+  vacuum_start: '{target}が掃除を始めました。'
   vacuum_dock: '{target}が充電台に戻ります。'
   vacuum_default: 掃除機
   timer_start: タイマーを開始しました。
@@ -308,7 +308,7 @@ speech:
   list_add: リストに追加しました。
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'はい: {name}.'
+  done: '{name}、完了しました。'
   light_suffix: の電気
   area_light: '{loc}のライト'
   loc_in: '{room}'
@@ -318,45 +318,45 @@ speech:
   confirm: 本当に実行しますか？
   calendar_list: '{items}'
   calendar_empty: 予定はありません。
-  calendar_none: カレンダーがありません。
+  calendar_none: 利用できるカレンダーがありません。
   calendar_created: '{summary} {when}。'
-  calendar_need_title: タイトルは？
-  calendar_need_when: いつ？
-  calendar_readonly: 読み取り専用です。
-  no_music_player: プレーヤーがありません。
-  calendar_deleted: 削除しました。
+  calendar_need_title: 予定のタイトルは何にしますか？
+  calendar_need_when: 予定はいつですか？
+  calendar_readonly: このカレンダーは変更できません。
+  no_music_player: 利用できる音楽プレーヤーがありません。
+  calendar_deleted: 予定を削除しました。
   calendar_moved: '{summary} {when}。'
-  calendar_which: どの予定？
-  calendar_no_uid: 識別子がありません。
-  timer_how_long: どのくらい？
-  entity_state: '{target}は{state}。'
-  climate_at: '{target}は{n}{unit}。'
+  calendar_which: どの予定ですか？
+  calendar_no_uid: この予定には識別子がありません。
+  timer_how_long: どのくらいの長さにしますか？
+  entity_state: '{target}の状態は{state}です。'
+  climate_at: '{target}は{n}{unit}です。'
+  lights_on: ライトが{n}個ついています
+  lights_off: ライトが{n}個消えています
+  unit_f: 度
+  list_none_found: '{kind}センサーが見つかりませんでした。'
+  list_none_state: '{state}{kind}はありません。'
+  list_state: '{state}{kind}は、{names}です。'
+  kind_motion: モーション
+  kind_smoke: 煙
+  state_open: 開いている
+  state_closed: 閉まっている
+  media_volume_set: '{target}の音量は{n}パーセントです。'
+  media_volume_query: 音量は{n}パーセントです。
+  media_playing: '{title}を再生しています。'
+  media_playing_by: '{artist}の{title}を再生しています。'
   temp_reading: '{target} {n}{unit}。'
   light_noun: 照明
-  lights_on: ライト{n}個オン
-  lights_off: ライト{n}個オフ
   unit_c: 度
   lux: '{n}ルクス'
-  unit_f: 華氏
   reminder: 'リマインダー: {task}。'
   presence_yes: 在室
   presence_no: 不在
-  list_none_found: '{kind}センサーがありません。'
-  list_none_state: '{kind}は{state}ではありません。'
-  list_state: '{kind}が{state}: {names}。'
   list_all: '{kind}: {names}.'
   kind_window: 窓
   kind_door: ドア
-  kind_motion: 人感センサー
-  kind_smoke: 火災報知器
-  state_open: 開
-  state_closed: 閉
-  media_volume_set: '{target}の音量は{n}パーセント。'
   media_volume_up: '{target}の音量を上げました。'
   media_volume_down: '{target}の音量を下げました。'
-  media_volume_query: 音量は{n}パーセント。
-  media_playing: '{title}を再生中。'
-  media_playing_by: '{artist}の{title}を再生中。'
   queue_empty: キューは空です。
   empty_place: 機器はありません。
   states:
@@ -404,6 +404,43 @@ speech:
     - 利用不可
   - - unknown
     - 不明
+  - - cloudy
+    - 曇り
+  - - partlycloudy
+    - 晴れ時々曇り
+  - - fog
+    - 霧
+  - - hail
+    - ひょう
+  - - lightning
+    - 雷雨
+  - - pouring
+    - 大雨
+  - - rainy
+    - 雨
+  - - snowy
+    - 雪
+  - - snowy-rainy
+    - みぞれ
+  - - sunny
+    - 晴れ
+  - - windy
+    - 強風
+  - - clear
+    - 快晴
+  - - exceptional
+    - 異常気象
+  - - clear-night
+    - 快晴
+  - - lightning-rainy
+    - 雷雨
+  - - windy-variant
+    - 強風
+  calendar_today: 今日
+  calendar_tomorrow: 明日
+  calendar_all_day: 終日
+  calendar_at_hour: '{h}時'
+  calendar_at_minute: '{h}時{m}分'
 numbers:
 - - ゼロ
   - 0
@@ -637,11 +674,20 @@ household:
   explain:
   - 何を聞いた
   - なぜ止めた
-  undo: []
+  undo:
+  - 元に戻して
+  - 今のを元に戻して
+  - さっきのを元に戻して
+  - 今のなしにして
   clock:
   - 何時
   - 今何時
-  date: []
+  date:
+  - 今日は何日
+  - 今日何日
+  - 今日は何月何日
+  - 今日の日付は
+  - 今日の日付
   weekday:
   - 何曜日
   - 今日は何曜日

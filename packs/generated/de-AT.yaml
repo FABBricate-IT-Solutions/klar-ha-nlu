@@ -53,10 +53,10 @@ nouns:
   named_device:
   - luster
 speech:
-  unknown: Des hob i ned verstanden. Sags ma zum Beispiel, welches Licht an soll.
+  unknown: Des hab i ned verstanden. Sag mir zum Beispiel, welches Licht an soll.
   need_on: Was soll ich einschalten?
   need_off: Was soll ich ausschalten?
-  need_which: Was soll ich einschalten?
+  need_which: Welches Gerät meinst du?
   correction: Passt, den letzten Satz lass i weg.
   clarify: '{names}?'
   clarify_or: ' oder '
@@ -67,15 +67,15 @@ speech:
   turn_on_scene: '{target}.'
   turn_off: '{target} is aus.'
   toggle: '{target} wechselt.'
-  cover_open: oeffne {target}.
-  cover_close: schliesse {target}.
-  lock: schloss {target}.
-  unlock: oeffne {target}.
+  cover_open: '{target} is offen.'
+  cover_close: '{target} is zu.'
+  lock: '{target} is zugesperrt.'
+  unlock: '{target} is aufgesperrt.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} is an.'
-  light_step_down: '{target} is an.'
+  light_step_up: '{target} is heller.'
+  light_step_down: '{target} is dunkler.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} is {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: Heizung
   cool_noun: Klimaanlage
@@ -88,9 +88,9 @@ speech:
   media_mute: Ton is aus.
   media_unmute: Ton is an.
   media_volume: Lautstärke steht.
-  media_search: Was soll i abspielen?
+  media_search: Wiedergabe is gestartet.
   media_transfer: Musik is verschoben.
-  media_favorite: Zu den Favoriten dazua.
+  media_favorite: Zu den Favoriten hinzugefügt.
   fan_set: Ventilator auf {n} Prozent.
   vacuum_start: '{target} saugt jetzt.'
   vacuum_dock: '{target} fahrt zur Station.'
@@ -101,8 +101,8 @@ speech:
   list_add: '{item} auf die Liste gesetzt.'
   list_remove: '{item} von der Liste entfernt.'
   list_complete: '{item} abgehakt.'
-  done: 'ja: {name}.'
-  light_suffix: ' licht'
+  done: 'Erledigt: {name}.'
+  light_suffix: ' Licht'
   area_light: Licht {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
@@ -111,16 +111,16 @@ speech:
   confirm: Soll ich das wirklich tun?
   calendar_list: '{items}'
   calendar_empty: Keine Termine.
-  calendar_none: Kein Kalender.
+  calendar_none: Kein Kalender verfügbar.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Wie soll er heissen?
-  calendar_need_when: Wann?
-  calendar_readonly: Nur lesen.
-  no_music_player: Kein Musikspieler.
+  calendar_need_title: Wie soll der Termin heißen?
+  calendar_need_when: Wann is der Termin?
+  calendar_readonly: Der Kalender lässt sich nicht ändern.
+  no_music_player: Kein Musikspieler verfügbar.
   calendar_deleted: Termin gelöscht.
   calendar_moved: '{summary} {when}.'
   calendar_which: Welcher Termin?
-  calendar_no_uid: Keine Kennung.
+  calendar_no_uid: Der Termin hat keine Kennung.
   timer_how_long: Wie lange?
   entity_state: '{target} ist {state}.'
   climate_at: '{target} auf {n} {unit}.'
@@ -207,6 +207,33 @@ speech:
     - öffnet
   - - closing
     - schließt
+  - - clear-night
+    - klar
+  - - exceptional
+    - ungewöhnlich
+  - - fog
+    - neblig
+  - - hail
+    - Hagel
+  - - lightning
+    - Gewitter
+  - - lightning-rainy
+    - Gewitter mit Regen
+  - - pouring
+    - Starkregen
+  - - snowy
+    - Schnee
+  - - snowy-rainy
+    - Schneeregen
+  - - windy
+    - windig
+  - - windy-variant
+    - stürmisch
+  calendar_today: heute
+  calendar_tomorrow: morgen
+  calendar_all_day: den ganzen Tag
+  calendar_at_hour: um {h} Uhr
+  calendar_at_minute: um {h}:{mm} Uhr
 numbers:
 - - zwanzig und eins
   - 21

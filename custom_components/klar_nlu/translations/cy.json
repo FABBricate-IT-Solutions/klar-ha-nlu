@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "Rhaid i’r URL fod yn http(s) heb enw defnyddiwr.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Ni atebodd Klar ar yr URL hwnnw. Gwiriwch yr Ap neu'r URL."
     },
     "abort": {
       "already_configured": "Mae Klar NLU eisoes wedi’i osod",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Cysylltiad Klar wedi'i ddiweddaru"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Sianel rhyddhau"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Ap neu beiriant mewnol. Gallwch newid unrhyw bryd. Klar engine yw teitl bar ochr y peiriant mewnol, ac nid yw wedi'i restru dan Apiau.",
           "token": "Yr un tocyn ag yn ap Klar.",
           "assist_filter": "Ymlaen: dim ond beth mae Assist yn ei weld. I ffwrdd: endidau cudd hefyd.",
           "channel": "Unrhyw bryd. Mae Staging yn pwyntio at Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Nid yw proses Klar ynghlwm yn rhedeg. Ail-lwythwch Klar NLU yn Gosodiadau → Dyfeisiau a gwasanaethau."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Fersiynau Klar ddim yn cyfateb",
+      "description": "Mae integreiddiad {integration} yn siarad â pheiriant {engine}. Diweddarwch y ddau i'r un CalVer; mae Assist yn dal i ateb, ond gall nodweddion fod yn anghyson."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Gwrthodwyd cysoni cartref Klar",
+      "description": "Methodd Home Assistant ag anfon graff y cartref (HTTP {status}). Gwiriwch docyn ysgrifennu Klar a logiau'r peiriant."
     }
   }
 }

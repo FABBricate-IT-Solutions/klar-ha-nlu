@@ -178,10 +178,10 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Dat hunn ech net verstan. So zum Beispill, wei eng Luucht un soll.
-  need_on: Wat uschalten?
-  need_off: Wat ausschalten?
-  need_which: Wat uschalten?
+  unknown: Dat hunn ech net verstanen. So zum Beispill, wéi eng Luucht ugoe soll.
+  need_on: Wat soll ech uschalten?
+  need_off: Wat soll ech ausschalten?
+  need_which: Wéi e Gerät mengs du?
   correction: Okay, de leschte Saz loossen ech ewech.
   clarify: '{names}?'
   clarify_or: ' oder '
@@ -191,76 +191,76 @@ speech:
   turn_on: '{target} ass un.'
   turn_on_scene: '{target}.'
   turn_off: '{target} ass aus.'
-  toggle: '{target} wiesselt.'
-  cover_open: opmaachen {target}.
-  cover_close: zoumaachen {target}.
-  lock: schlass {target}.
-  unlock: opmaachen {target}.
+  toggle: '{target} ass ëmgeschalt.'
+  cover_open: '{target} ass op.'
+  cover_close: '{target} ass zou.'
+  lock: '{target} ass zougespaart.'
+  unlock: '{target} ass opgespaart.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} ass un.'
-  light_step_down: '{target} ass un.'
+  light_step_up: '{target} ass méi hell.'
+  light_step_down: '{target} ass méi däischter.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} ass {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: Heizung
   cool_noun: Klimaanlag
-  get_temp: D Temperatur {loc}.
+  get_temp: D'Temperatur {loc}.
   get_state: Ech kucken no {target}.
-  media_pause: Ofspilung ass pauseiert.
-  media_play: Ofspilung leeft weider.
-  media_next: Nachsten Titel.
-  media_previous: Viregten Titel.
-  media_mute: Toun ass aus.
-  media_unmute: Toun ass un.
-  media_volume: D Lautstaerkt ass gesat.
-  media_search: Wat soll ech ofspillen?
-  media_transfer: Musek ass geréckelt.
-  media_favorite: Bei d Favoritten derbäi.
-  fan_set: Ventilator op {n} Prozent.
+  media_pause: '{target} ass pauséiert.'
+  media_play: '{target} spillt weider.'
+  media_next: Nächsten Titel.
+  media_previous: Den Titel virdrun.
+  media_mute: Den Toun ass aus.
+  media_unmute: Den Toun ass un.
+  media_volume: D'Lautstäerkt ass agestallt.
+  media_search: Et leeft elo.
+  media_transfer: D'Musek gouf transferéiert.
+  media_favorite: Bei d'Favoritten derbäigesat.
+  fan_set: De Ventilator ass op {n} Prozent.
   vacuum_start: '{target} saugt elo.'
-  vacuum_dock: '{target} fiert op d Statioun.'
+  vacuum_dock: '{target} fiert op d''Statioun.'
   vacuum_default: De Staubsauger
-  timer_start: Timer leeft.
-  timer_cancel: Timer ass aus.
-  timer_pause: Timer ass pauséiert.
-  list_add: Steet op der Lescht.
+  timer_start: Den Timer leeft.
+  timer_cancel: Den Timer ass aus.
+  timer_pause: Den Timer ass pauséiert.
+  list_add: '{item} steet op der Lëscht.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'jo: {name}.'
-  light_suffix: ' luucht'
-  area_light: luucht {loc}
+  done: 'Fäerdeg: {name}.'
+  light_suffix: ' Luucht'
+  area_light: d'Luucht {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: doheem
-  or_home: dir
-  confirm: Wierklech?
+  or_home: d'Gerät
+  confirm: Soll ech dat wierklech maachen?
   calendar_list: '{items}'
-  calendar_empty: Dat hunn ech net verstan.
-  calendar_none: Dat hunn ech net verstan.
+  calendar_empty: Et stinn keng Terminer un.
+  calendar_none: Et ass kee Kalenner disponibel.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Dat hunn ech net verstan.
-  calendar_need_when: Dat hunn ech net verstan.
-  calendar_readonly: Dat hunn ech net verstan.
-  no_music_player: Dat hunn ech net verstan.
-  calendar_deleted: Geläscht.
+  calendar_need_title: Wéi soll den Termin heeschen?
+  calendar_need_when: Wéini ass den Termin?
+  calendar_readonly: Dëse Kalenner kann net geännert ginn.
+  no_music_player: Et ass kee Museksspiller disponibel.
+  calendar_deleted: Den Termin ass geläscht.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Wee Termin?
-  calendar_no_uid: Keng id.
+  calendar_which: Wéi een Termin?
+  calendar_no_uid: Dësen Termin huet keng ID.
   timer_how_long: Wéi laang?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: Luucht
-  lights_on: 'Luucht un: {n}'
-  lights_off: 'Luucht aus: {n}'
+  lights_on: '{n} Luuchten un'
+  lights_off: '{n} Luuchten aus'
   unit_c: Grad
   lux: '{n} Lux'
   unit_f: Fahrenheit
   reminder: 'Erënnerung: {task}.'
   presence_yes: een do
   presence_no: keen do
-  list_none_found: '{kind}: keng.'
-  list_none_state: '{kind} {state}: keng.'
+  list_none_found: Et goufe keng {kind} fonnt.
+  list_none_state: Et sinn keng {kind} {state}.
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Fënsteren
@@ -270,8 +270,8 @@ speech:
   state_open: op
   state_closed: zou
   media_volume_set: '{target}: Lautstäerkt {n} Prozent.'
-  media_volume_up: '{target}: méi haart.'
-  media_volume_down: '{target}: méi lues.'
+  media_volume_up: '{target} spillt méi haart.'
+  media_volume_down: '{target} spillt méi lues.'
   media_volume_query: Lautstäerkt {n} Prozent.
   media_playing: 'Et leeft: {title}.'
   media_playing_by: 'Et leeft: {title}, {artist}.'
@@ -305,15 +305,15 @@ speech:
   - - cool
     - killt
   - - cloudy
-    - bewölkt
+    - bedeckt
   - - partlycloudy
-    - teilweise bewölkt
+    - deelweis bedeckt
   - - rainy
-    - regnerisch
+    - reenereg
   - - sunny
-    - sonnig
+    - sonneg
   - - clear
-    - klar
+    - kloer
   - - docked
     - op der Statioun
   - - cleaning
@@ -332,6 +332,33 @@ speech:
     - mécht op
   - - closing
     - mécht zou
+  - - fog
+    - Niwwel
+  - - hail
+    - Hagel
+  - - lightning
+    - Donnerwieder
+  - - pouring
+    - staarke Reen
+  - - snowy
+    - Schnéi
+  - - snowy-rainy
+    - Schnéireen
+  - - windy
+    - wandeg
+  - - exceptional
+    - ongewéinlecht Wieder
+  - - clear-night
+    - kloer
+  - - lightning-rainy
+    - Donnerwieder
+  - - windy-variant
+    - wandeg
+  calendar_today: haut
+  calendar_tomorrow: muer
+  calendar_all_day: de ganzen Dag
+  calendar_at_hour: um {h} Uhr
+  calendar_at_minute: um {h}:{mm} Uhr
 numbers:
 - - 'null'
   - 0
@@ -702,18 +729,28 @@ answers:
   - nee
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'nenn dat '
+  - 'nenn et '
+  - 'dat heescht '
   explain:
   - wat hues de héieren
   - firwat hues de gestoppt
-  undo: []
+  undo:
+  - huel dat zréck
   clock:
   - wéi spéit
   - wéi vill auer
-  date: []
+  date:
+  - wéi en datum ass haut
+  - wéi en datum hu mir
+  - wat ass den datum
+  - de wéivillten ass haut
   weekday:
   - wéi en dag
   - wéi e wochendag
+  - wéi en dag ass haut
+  - wat fir en dag ass haut
   today: []
   weather:
   - wéi ass d wetter

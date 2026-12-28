@@ -217,105 +217,105 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: समझ नहीं आया। जैसे बताओ कौन सी बत्ती जलानी है।
-  need_on: क्या जलाना है?
-  need_off: क्या बुझाना है?
-  need_which: क्या जलाना है?
+  unknown: यह मुझे समझ नहीं आया।
+  need_on: क्या चालू करूँ?
+  need_off: क्या बंद करूँ?
+  need_which: बताओ, तुम्हारा मतलब किस उपकरण से है?
   correction: ठीक है, आखिरी वाक्य छोड़ रहा हूँ।
   clarify: '{names}?'
   clarify_or: ' या '
   and_join: ' और '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} जल रहा है।'
+  turn_on: '{target} चालू है।'
   turn_on_scene: '{target}.'
   turn_off: '{target} बंद है।'
-  toggle: '{target} बदल रहा है।'
-  cover_open: खोलो {target}.
-  cover_close: बंद {target}.
-  lock: ताला {target}.
-  unlock: खोलो {target}.
+  toggle: '{target}: स्थिति बदल दी गई है।'
+  cover_open: '{target}: खोल दिया गया है।'
+  cover_close: '{target} अब बंद है।'
+  lock: '{target} अब लॉक है।'
+  unlock: '{target} अब अनलॉक है।'
   light_set: '{target} {n}%'
-  light_step_up: '{target} जल रहा है।'
-  light_step_down: '{target} जल रहा है।'
+  light_step_up: '{target}: रोशनी बढ़ा दी गई है।'
+  light_step_down: '{target}: रोशनी कम कर दी गई है।'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: रंग अब {color} है।'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: गर्मी
+  heat_noun: हीटर
   cool_noun: एसी
-  get_temp: तापमान {loc}।
+  get_temp: '{loc} तापमान।'
   get_state: मैं {target} देख रहा हूँ।
-  media_pause: चलाना रुक गया।
-  media_play: चलाना जारी है।
-  media_next: अगला गाना।
-  media_previous: पिछला गाना।
+  media_pause: प्लेबैक रोक दिया गया है।
+  media_play: प्लेबैक फिर से चल रहा है।
+  media_next: अगला गाना चल रहा है।
+  media_previous: पिछला गाना चल रहा है।
   media_mute: आवाज़ बंद है।
   media_unmute: आवाज़ चालू है।
-  media_volume: आवाज़ सेट है।
-  media_search: क्या चलाना है?
-  media_transfer: संगीत स्थानांतरित हुआ।
-  media_favorite: पसंदीदा में जोड़ा।
-  fan_set: पंखा {n} प्रतिशत।
-  vacuum_start: '{target} साफ कर रहा है।'
-  vacuum_dock: '{target} आधार पर जा रहा है।'
-  vacuum_default: झाड़ू
+  media_volume: आवाज़ सेट हो गई है।
+  media_search: प्लेबैक शुरू हो गया है।
+  media_transfer: संगीत दूसरे प्लेयर पर भेजा जा रहा है।
+  media_favorite: गाना पसंदीदा में जोड़ दिया गया है।
+  fan_set: पंखा {n} प्रतिशत पर है।
+  vacuum_start: '{target}: सफ़ाई शुरू हो गई है।'
+  vacuum_dock: '{target}: चार्जिंग स्टेशन पर वापसी हो रही है।'
+  vacuum_default: वैक्यूम क्लीनर
   timer_start: टाइमर चल रहा है।
   timer_cancel: टाइमर बंद हो गया।
-  timer_pause: टाइमर रुक गया।
-  list_add: सूची में है।
+  timer_pause: टाइमर पॉज़ कर दिया गया है।
+  list_add: '{item} अब सूची में है।'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'हाँ: {name}.'
-  light_suffix: ' बत्ती'
-  area_light: बत्ती {loc}
+  done: 'हो गया: {name}।'
+  light_suffix: ' लाइट'
+  area_light: '{loc} लाइट'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: घर में
   or_home: उपकरण
-  confirm: सच में?
+  confirm: क्या मैं सच में यह कर दूँ?
   calendar_list: '{items}'
-  calendar_empty: कोई अपॉइंटमेंट नहीं।
-  calendar_none: कोई कैलेंडर नहीं।
+  calendar_empty: आगे कोई इवेंट नहीं है।
+  calendar_none: कोई कैलेंडर उपलब्ध नहीं है।
   calendar_created: '{summary} {when}.'
-  calendar_need_title: क्या शीर्षक?
-  calendar_need_when: कब?
-  calendar_readonly: केवल पढ़ने के लिए।
-  no_music_player: कोई प्लेयर नहीं।
-  calendar_deleted: हटा दिया।
+  calendar_need_title: इवेंट का नाम क्या रखूँ?
+  calendar_need_when: इवेंट कब है?
+  calendar_readonly: यह कैलेंडर बदला नहीं जा सकता।
+  no_music_player: कोई म्यूज़िक प्लेयर उपलब्ध नहीं है।
+  calendar_deleted: इवेंट हटा दिया गया है।
   calendar_moved: '{summary} {when}.'
   calendar_which: कौन सा इवेंट?
-  calendar_no_uid: पहचान नहीं।
-  timer_how_long: कितनी देर?
+  calendar_no_uid: इस इवेंट की कोई पहचान संख्या नहीं है।
+  timer_how_long: कितनी देर के लिए?
+  climate_at: '{target} {n} {unit} पर है।'
+  light_noun: लाइट
+  reminder: 'रिमाइंडर: {task}।'
+  list_none_found: '{kind}: कुछ नहीं मिला।'
+  list_none_state: '{kind}: कोई भी {state} नहीं है।'
+  list_state: 'ये {kind} {state} हैं: {names}।'
+  state_open: खुली हालत में
+  media_volume_set: '{target}: वॉल्यूम {n} प्रतिशत है।'
+  media_volume_up: '{target}: वॉल्यूम बढ़ा दिया गया है।'
+  media_volume_down: '{target}: वॉल्यूम कम कर दिया गया है।'
+  media_volume_query: वॉल्यूम {n} प्रतिशत है।
   entity_state: '{target} {state} है।'
-  climate_at: '{target} {n} {unit} पर।'
   temp_reading: '{target} {n} {unit}।'
-  light_noun: बत्ती
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
   unit_c: डिग्री
   lux: '{n} लक्स'
   unit_f: फ़ारेनहाइट
-  reminder: 'याद दिलाना: {task}।'
   presence_yes: कोई है
   presence_no: खाली
-  list_none_found: कोई {kind} सेंसर नहीं।
-  list_none_state: कोई {kind} {state} नहीं।
-  list_state: 'ये {kind} {state}: {names}।'
   list_all: '{kind}: {names}.'
   kind_window: खिड़कियाँ
   kind_door: दरवाज़े
   kind_motion: मोशन सेंसर
   kind_smoke: स्मोक अलार्म
-  state_open: खुले
   state_closed: बंद
-  media_volume_set: '{target} वॉल्यूम {n} प्रतिशत।'
-  media_volume_up: '{target} वॉल्यूम बढ़ाया।'
-  media_volume_down: '{target} वॉल्यूम घटाया।'
-  media_volume_query: वॉल्यूम {n} प्रतिशत।
   media_playing: '{title} चल रहा है।'
   media_playing_by: '{artist} का {title} चल रहा है।'
   queue_empty: कतार खाली है।
-  empty_place: कोई उपकरण नहीं.
+  empty_place: कोई उपकरण नहीं है।
   states:
   - - 'on'
     - चालू
@@ -361,6 +361,43 @@ speech:
     - ताला बंद
   - - unlocked
     - ताला खुला
+  - - cloudy
+    - बादल
+  - - partlycloudy
+    - आंशिक बादल
+  - - fog
+    - कोहरा
+  - - hail
+    - ओले
+  - - lightning
+    - गरज के साथ तूफ़ान
+  - - pouring
+    - मूसलाधार बारिश
+  - - rainy
+    - बारिश
+  - - snowy
+    - बर्फ़बारी
+  - - snowy-rainy
+    - बारिश और बर्फ़
+  - - sunny
+    - धूप
+  - - windy
+    - तेज़ हवा
+  - - clear
+    - साफ़
+  - - exceptional
+    - असामान्य मौसम
+  - - clear-night
+    - साफ़
+  - - lightning-rainy
+    - गरज के साथ तूफ़ान
+  - - windy-variant
+    - तेज़ हवा
+  calendar_today: आज
+  calendar_tomorrow: कल
+  calendar_all_day: पूरे दिन
+  calendar_at_hour: '{h}:{mm} बजे'
+  calendar_at_minute: '{h}:{mm} बजे'
 numbers:
 - - शून्य
   - 0
@@ -592,11 +629,20 @@ household:
   explain:
   - क्या सुना
   - क्यों रुके
-  undo: []
+  undo:
+  - इसे वापस लो
+  - इसे पहले जैसा कर दो
+  - इसे पहले जैसा करो
+  - अनडू करो
   clock:
   - क्या समय है
   - अब कितने बजे
-  date: []
+  date:
+  - आज क्या तारीख है
+  - आज की तारीख क्या है
+  - आज कौन सी तारीख है
+  - आज कितनी तारीख है
+  - तारीख क्या है
   weekday:
   - कौन सा दिन
   - आज कौन सा दिन

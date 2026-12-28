@@ -19,6 +19,8 @@ verbs:
   - Color
 - - casovnik
   - Timer
+- - casovnika
+  - Timer
 - - green
   - Color
 - - kaj
@@ -147,6 +149,7 @@ nouns:
   - vrata
   timer_nouns:
   - casovnik
+  - časovnika
   list_nouns:
   - seznam
   calendar_nouns:
@@ -175,97 +178,97 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Nisem razumel. Reci na primer, katero luc prizgati.
-  need_on: Kaj prizgati?
-  need_off: Kaj ugasniti?
-  need_which: Kaj prizgati?
+  unknown: Nisem razumel. Reci na primer, katero luč naj prižgem.
+  need_on: Kaj naj vklopim?
+  need_off: Kaj naj izklopim?
+  need_which: Povej mi, katero napravo misliš.
   correction: V redu, zadnji stavek izpustim.
   clarify: '{names}?'
   clarify_or: ' ali '
   and_join: ' in '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} je prizgan.'
+  turn_on: '{target}: vklopljeno.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} je ugasnjen.'
-  toggle: '{target} se preklaplja.'
-  cover_open: odpri {target}.
-  cover_close: zapri {target}.
-  lock: kljucavnica {target}.
-  unlock: odpri {target}.
+  turn_off: '{target}: izklopljeno.'
+  toggle: '{target}: preklopljeno.'
+  cover_open: '{target}: odprto.'
+  cover_close: '{target}: zaprto.'
+  lock: '{target}: zaklenjeno.'
+  unlock: '{target}: odklenjeno.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} je prizgan.'
-  light_step_down: '{target} je prizgan.'
+  light_step_up: '{target}: svetleje.'
+  light_step_down: '{target}: temneje.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: ogrevanje
   cool_noun: klima
   get_temp: Temperatura {loc}.
-  get_state: Preverjam {target}.
-  media_pause: Predvajanje je zaustavljeno.
-  media_play: Predvajanje tece naprej.
+  get_state: 'Preverjam: {target}.'
+  media_pause: Predvajanje je začasno ustavljeno.
+  media_play: Predvajanje se nadaljuje.
   media_next: Naslednja skladba.
-  media_previous: Prejsnja skladba.
+  media_previous: Prejšnja skladba.
   media_mute: Zvok je izklopljen.
   media_unmute: Zvok je vklopljen.
   media_volume: Glasnost je nastavljena.
-  media_search: Kaj naj predvajam?
+  media_search: Predvajanje se je začelo.
   media_transfer: Glasba prestavljena.
   media_favorite: Dodano med priljubljene.
-  fan_set: Ventilator na {n} odstotkov.
+  fan_set: Ventilator je nastavljen na {n} odstotkov.
   vacuum_start: '{target} sesa.'
-  vacuum_dock: '{target} gre na postajo.'
+  vacuum_dock: '{target} se vrača na polnilno postajo.'
   vacuum_default: Sesalnik
   timer_start: Časovnik teče.
-  timer_cancel: Časovnik je ugasnjen.
-  timer_pause: Časovnik je pavziran.
-  list_add: Je na seznamu.
+  timer_cancel: Časovnik je izklopljen.
+  timer_pause: Časovnik je začasno ustavljen.
+  list_add: 'Dodano na seznam: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'da: {name}.'
-  light_suffix: ' luc'
-  area_light: luc {loc}
+  done: 'Opravljeno: {name}.'
+  light_suffix: ' luč'
+  area_light: luč {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: doma
-  or_home: vrata
-  confirm: Naj res naredim?
+  or_home: naprava
+  confirm: Naj to res naredim?
   calendar_list: '{items}'
-  calendar_empty: Ni dogodkov.
-  calendar_none: Ni koledarja.
+  calendar_empty: Ni prihajajočih dogodkov.
+  calendar_none: Na voljo ni nobenega koledarja.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Kaksen naslov?
-  calendar_need_when: Kdaj?
-  calendar_readonly: Samo branje.
-  no_music_player: Ni predvajalnika.
-  calendar_deleted: Izbrisano.
+  calendar_need_title: Kako naj se dogodek imenuje?
+  calendar_need_when: Kdaj je dogodek?
+  calendar_readonly: Tega koledarja ni mogoče spreminjati.
+  no_music_player: Na voljo ni nobenega predvajalnika glasbe.
+  calendar_deleted: Dogodek je izbrisan.
   calendar_moved: '{summary} {when}.'
   calendar_which: Kateri dogodek?
-  calendar_no_uid: Ni id.
-  timer_how_long: Kako dolgo?
+  calendar_no_uid: Ta dogodek nima identifikatorja.
+  timer_how_long: Za koliko časa?
+  lux: '{n} luksov'
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luč
-  lights_on: 'luč prižgano: {n}'
-  lights_off: 'luč ugasnjeno: {n}'
+  lights_on: 'prižgane luči: {n}'
+  lights_off: 'ugasnjene luči: {n}'
   unit_c: stopinj
-  lux: '{n} lux'
-  unit_f: Fahrenheit
+  unit_f: stopinj Fahrenheita
   reminder: 'Opomnik: {task}.'
   presence_yes: zasedeno
   presence_no: prazno
-  list_none_found: '{kind}: nobeno.'
-  list_none_state: '{kind} {state}: nobeno.'
+  list_none_found: '{kind}: ni zadetkov.'
+  list_none_state: '{kind}: nič ni {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Okna
   kind_door: Vrata
   kind_motion: Senzorji gibanja
   kind_smoke: Detektorji dima
-  state_open: odprta
-  state_closed: zaprta
+  state_open: odprto
+  state_closed: zaprto
   media_volume_set: '{target}: glasnost {n} odstotkov.'
   media_volume_up: '{target}: glasneje.'
   media_volume_down: '{target}: tišje.'
@@ -302,15 +305,15 @@ speech:
   - - cool
     - hladi
   - - cloudy
-    - cloudy
+    - oblačno
   - - partlycloudy
-    - partly cloudy
+    - delno oblačno
   - - rainy
-    - rainy
+    - deževno
   - - sunny
-    - sunny
+    - sončno
   - - clear
-    - clear
+    - jasno
   - - docked
     - na postaji
   - - cleaning
@@ -329,6 +332,33 @@ speech:
     - odpira
   - - closing
     - zapira
+  - - fog
+    - megla
+  - - hail
+    - toča
+  - - lightning
+    - nevihta
+  - - pouring
+    - močan dež
+  - - snowy
+    - sneg
+  - - snowy-rainy
+    - dež s snegom
+  - - windy
+    - vetrovno
+  - - exceptional
+    - nenavadno vreme
+  - - clear-night
+    - jasno
+  - - lightning-rainy
+    - nevihta
+  - - windy-variant
+    - vetrovno
+  calendar_today: danes
+  calendar_tomorrow: jutri
+  calendar_all_day: cel dan
+  calendar_at_hour: ob {h}:{mm}
+  calendar_at_minute: ob {h}:{mm}
 numbers:
 - - nic
   - 0
@@ -556,15 +586,25 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'poimenuj to '
+  - 'imenuj to '
   explain:
   - kaj si slišal
   - zakaj si ustavil
-  undo: []
+  undo:
+  - razveljavi to
+  - razveljavi zadnje dejanje
+  - vrni kot je bilo
   clock:
   - koliko je ura
   - katera ura
-  date: []
+  date:
+  - kateri datum je
+  - kateri datum je danes
+  - kateri je danes datum
+  - katerega smo danes
+  - katerega smo
   weekday:
   - kateri dan
   - kaksen dan

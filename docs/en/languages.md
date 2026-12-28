@@ -63,7 +63,9 @@ klar lang import-hassil --from path/to/hassil --into /data --language de --dry-r
 - `packs/assist/{code}.yaml` — phrase corrections (one file; [fix-phrase](fix-phrase.md); `klar lang new-case`)
 - `src/lang/packs/{code}/` — compiled tables (de/en hand-written; others generated — do not hand-edit)
 - `src/lang/registry.rs` — compiled ids, `from_code`, `pack()`, `GET /api/v2/languages`
+- `scripts/lang_packs/words/{code}.json` — every word and sentence of a generated locale in one file. Change it here, then run `generate.py` and `cargo fmt --all`; `notes` are hints for people
 - `scripts/lang_packs/` — generator (HassIL harvest is bootstrap only). Do not run `generate.py` in pre-commit.
+- `web/src/i18n/{messages,wizard}/{code}.json`, `custom_components/klar_nlu/translations/{code}.json` — texts of the web UI, the setup wizard and the integration. Edit them directly, one file per language; `python3 scripts/ui_texts.py` checks keys and placeholders, `--fix` adds new keys in English
 
 A generated pack may enter the binary when those fields are filled and the representative suite executes.
 
@@ -95,23 +97,15 @@ An explicit short list such as `["de", "en"]` still merges those packs for unpin
 
 `de-AT`, `de-CH`, `en-GB` and `pt-BR` are regional packs. Their registry row names a `parent` (`de`, `en`, `pt`), and the catalog binds the regional pack on top of that parent: the parent's words are read first, the regional pack adds its own and wins a shared key. Replies and household texts stay regional. `GET /api/v2/languages` lists the `parent` of each locale.
 
-A regional pack holds only what the region says differently. In `scripts/lang_packs` that is `like` (a regional word and the standard word it stands for: `"aa": "an"`; the generator writes it into every parent list that holds the standard word, with the same verb class) and `add` (words with no single standard counterpart, by pack path). The generator refuses a regional word the parent already knows.
+A regional pack holds only what the region says differently. In `scripts/lang_packs/words/{code}.json` that is `lexicon.like` (a regional word and the standard word it stands for: `"aa": "an"`; the generator writes it into every parent list that holds the standard word, with the same verb class) and `add` (words with no single standard counterpart, by pack path). The generator refuses a regional word the parent already knows.
 
 A regional pack has no sentences of its own. `tests/regional_overlays.rs`, the parity matrix and the full-home tiers run the parent's sentences under the regional code and expect the same decisions.
 
 `parse()` binds `Settings.languages`; helpers read `catalog()`. New engine fields belong on `LanguagePack` and in the existing `extend_sets!` merge.
 
-## Layout
-
-- `packs/generated/{code}.yaml` — generated pack as data (read/diff; do not hand-edit)
-- `packs/assist/{code}.yaml` — phrase corrections (one file; [fix-phrase](fix-phrase.md); `klar lang new-case`)
-- `src/lang/packs/{code}/` — compiled tables (de/en hand-written; others generated — do not hand-edit)
-- `src/lang/registry.rs` — compiled ids, `from_code`, `pack()`, `GET /api/v2/languages`
-- `scripts/lang_packs/` — generator (HassIL harvest is bootstrap only). Do not run `generate.py` in pre-commit.
-
 ## Adding a pack
 
-1. Add a compact lexicon in `scripts/lang_packs/`. Prefer target-language words; `scripts/lang_packs/pack_lint.py` fails when chat/speech fields still carry English filler stubs.
+1. Add a compact lexicon as `scripts/lang_packs/words/{code}.json`, best starting from a related language. Prefer target-language words; `scripts/lang_packs/pack_lint.py` fails when chat/speech fields still carry English filler stubs.
 2. Run `python3 scripts/lang_packs/generate.py` (writes data under `packs/generated/` and compiled Rust).
 3. Review the generated data YAML. Do not add `match LangId` arms in `src/parse/`.
 4. Existing suites must stay green; add the same assist/parity smoke for the new locale.
@@ -180,8 +174,7 @@ The Dutch pack supports separated particles (`doe … uit`, `schakel … aan`),
 joined verbs (`uitdoen`, `aandoen`, `uitschakelen`, `inschakelen`), polite modal
 requests, and plural `lampen`/`lichten`. These are lexical rules shared across
 rooms and devices, not stored sentence matches. The source lexicon is
-`scripts/lang_packs/lexicons_west.py`; regenerate only the Dutch pack when
-changing it.
+`scripts/lang_packs/words/nl.json`.
 
 Window questions such as `Welke ramen staan er open?` produce a read-only
 `HassGetState` query with `domain: binary_sensor`, `device_class: window`,

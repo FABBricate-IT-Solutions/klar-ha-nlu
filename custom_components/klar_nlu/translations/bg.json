@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL трябва да е http(s) без потребител.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar не отговори на този URL. Провери приложението или URL адреса."
     },
     "abort": {
       "already_configured": "Klar NLU вече е настроено",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Връзката с Klar е обновена"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Канал за издание"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Приложение или вграден двигател. Можеш да превключиш по всяко време. Вграденият двигател се показва в страничната лента като Klar engine и не е в списъка с приложения.",
           "token": "Същият токен като в приложението Klar.",
           "assist_filter": "Вкл.: само каквото вижда Assist. Изкл.: и скрити обекти.",
           "channel": "По всяко време. Staging сочи към Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Включеният процес Klar не работи. Презаредете Klar NLU в Настройки → Устройства и услуги."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Несъответствие на версиите на Klar",
+      "description": "Интеграция {integration} работи с двигател {engine}. Обнови и двете до една и съща версия CalVer; Assist продължава да отговаря, но някои функции може да се разминават."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Синхронизирането на дома с Klar е отхвърлено",
+      "description": "Home Assistant не можа да изпрати графа на дома (HTTP {status}). Провери токена за запис на Klar и логовете на двигателя."
     }
   }
 }

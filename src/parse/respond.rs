@@ -106,7 +106,7 @@ fn describe(intent: &Intent, home: Option<&HomeGraph>) -> String {
     let where_ = spoken_where(intent, home);
     let area = spoken_area(intent, home);
     let target = or_home(&where_);
-    let fill = |template: &str| template.replace("{target}", &target).replace("{loc}", &loc(area, home)).replace("{name}", &intent.name);
+    let fill = |template: &str| template.replace("{target}", &target).replace("{loc}", &loc(area, home)).replace("{name}", &target);
     let domain = intent_domain(intent);
     match intent.name.as_str() {
         "HassTurnOn" if looks_started(intent.slot("entity_id").unwrap_or("")) => fill(pack.turn_on_scene),
@@ -138,12 +138,12 @@ fn describe(intent: &Intent, home: Option<&HomeGraph>) -> String {
         "HassClimateGetTemperature" => fill(pack.get_temp),
         "HassGetState" if intent.slot("device_class") == Some("temperature") => fill(pack.get_temp),
         "HassGetState" => fill(pack.get_state),
-        "HassMediaPause" => pack.media_pause.to_string(),
-        "HassMediaUnpause" => pack.media_play.to_string(),
-        "HassMediaNext" => pack.media_next.to_string(),
-        "HassMediaPrevious" => pack.media_previous.to_string(),
-        "HassMediaPlayerMute" => pack.media_mute.to_string(),
-        "HassMediaPlayerUnmute" => pack.media_unmute.to_string(),
+        "HassMediaPause" => fill(pack.media_pause),
+        "HassMediaUnpause" => fill(pack.media_play),
+        "HassMediaNext" => fill(pack.media_next),
+        "HassMediaPrevious" => fill(pack.media_previous),
+        "HassMediaPlayerMute" => fill(pack.media_mute),
+        "HassMediaPlayerUnmute" => fill(pack.media_unmute),
         "HassSetVolume" | "HassSetVolumeRelative" => pack.media_volume.to_string(),
         "HassMediaSearchAndPlay" | "MassPlayMedia" => pack.media_search.to_string(),
         "MassTransferQueue" => pack.media_transfer.to_string(),
@@ -176,7 +176,7 @@ fn describe(intent: &Intent, home: Option<&HomeGraph>) -> String {
         "SetReminderRelative" | "SetReminderAbsolute" | "SetReminderDaypart" => {
             pack.reminder.replace("{task}", intent.slot("task").unwrap_or("reminder"))
         }
-        other => pack.done.replace("{name}", other),
+        _ => fill(pack.done),
     }
 }
 fn light_set_speech(intent: &Intent, fill: &dyn Fn(&str) -> String) -> String {

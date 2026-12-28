@@ -167,86 +167,86 @@ nouns:
   - teledu
   - pc
 speech:
-  unknown: Do ddeallais i ddim. Dywedwch pa olau i'w droi ymlaen, er enghraifft.
-  need_on: Beth i droi ymlaen?
-  need_off: Beth i ddiffodd?
-  need_which: Beth i droi ymlaen?
-  correction: Iawn, rwy'n gollwng y frawddeg olaf.
+  unknown: Wnes i ddim deall hynny.
+  need_on: Beth ddylwn i ei droi ymlaen?
+  need_off: Beth ddylwn i ei ddiffodd?
+  need_which: Dywedwch wrtha i pa ddyfais rydych chi'n ei golygu.
+  correction: Iawn, fe wna i anghofio'r frawddeg olaf.
   clarify: '{names}?'
   clarify_or: ' neu '
   and_join: ' a '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} yn ymlaen.'
+  turn_on: Mae {target} ymlaen.
   turn_on_scene: '{target}.'
-  turn_off: '{target} yn diffodd.'
-  toggle: '{target} yn newid.'
-  cover_open: agor {target}.
-  cover_close: cau {target}.
-  lock: clo {target}.
-  unlock: agor {target}.
+  turn_off: Mae {target} i ffwrdd.
+  toggle: Mae {target} wedi newid.
+  cover_open: Mae {target} ar agor.
+  cover_close: Mae {target} ar gau.
+  lock: Mae {target} ar glo.
+  unlock: Datglowyd {target}.
   light_set: '{target} {n}%'
-  light_step_up: '{target} yn ymlaen.'
-  light_step_down: '{target} yn ymlaen.'
+  light_step_up: Mae {target} yn fwy llachar.
+  light_step_down: Mae {target} yn llai llachar.
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: gwres
   cool_noun: aerdymheru
   get_temp: Y tymheredd {loc}.
   get_state: Rwy'n edrych ar {target}.
-  media_pause: Mae'r chwarae wedi seibio.
-  media_play: Mae'r chwarae yn parhau.
-  media_next: Y trac nesaf.
-  media_previous: Y trac blaenorol.
-  media_mute: Sain wedi'i dawelu.
-  media_unmute: Sain yn ol.
+  media_pause: Mae {target} ar saib.
+  media_play: Mae {target} yn chwarae eto.
+  media_next: Mae'r trac nesaf yn chwarae.
+  media_previous: Mae'r trac blaenorol yn chwarae.
+  media_mute: Mae'r sain i ffwrdd.
+  media_unmute: Mae'r sain yn ôl.
   media_volume: Mae'r sain wedi'i gosod.
-  media_search: Beth ddylwn i chwarae?
+  media_search: Mae'r chwarae wedi dechrau.
   media_transfer: Symudwyd y gerddoriaeth.
-  media_favorite: Ychwanegwyd at ffefrynnau.
-  fan_set: Gwyntyll ar {n} y cant.
-  vacuum_start: '{target} yn sugno.'
-  vacuum_dock: '{target} yn mynd i''r orsaf.'
-  vacuum_default: Y sugnwr
+  media_favorite: Ychwanegwyd y trac at eich ffefrynnau.
+  fan_set: Mae'r ffan ar {n} y cant.
+  vacuum_start: Mae {target} wedi dechrau glanhau.
+  vacuum_dock: Mae {target} yn mynd yn ôl i'r orsaf wefru.
+  vacuum_default: Y sugnwr llwch
   timer_start: Mae'r amserydd yn rhedeg.
   timer_cancel: Mae'r amserydd wedi'i ganslo.
-  timer_pause: Mae'r amserydd ar seibiant.
-  list_add: Ar y rhestr.
+  timer_pause: Mae'r amserydd ar saib.
+  list_add: Mae {item} ar y rhestr.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ie: {name}.'
+  done: 'Wedi''i wneud: {name}.'
   light_suffix: ' golau'
   area_light: golau {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: gartref
-  or_home: drws
-  confirm: Wir?
+  or_home: y ddyfais
+  confirm: Ydych chi wir eisiau i mi wneud hynny?
   calendar_list: '{items}'
-  calendar_empty: Do ddeallais i ddim.
-  calendar_none: Do ddeallais i ddim.
+  calendar_empty: Does dim digwyddiadau i ddod.
+  calendar_none: Does dim calendr ar gael.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Do ddeallais i ddim.
-  calendar_need_when: Do ddeallais i ddim.
-  calendar_readonly: Do ddeallais i ddim.
-  no_music_player: Do ddeallais i ddim.
-  calendar_deleted: Wedi dileu.
+  calendar_need_title: Beth yw enw'r digwyddiad?
+  calendar_need_when: Pryd mae'r digwyddiad?
+  calendar_readonly: Does dim modd newid y calendr hwnnw.
+  no_music_player: Does dim chwaraewr cerddoriaeth ar gael.
+  calendar_deleted: Mae'r digwyddiad wedi'i ddileu.
   calendar_moved: '{summary} {when}.'
   calendar_which: Pa ddigwyddiad?
-  calendar_no_uid: Dim id.
-  timer_how_long: Am faint?
+  calendar_no_uid: Does gan y digwyddiad hwnnw ddim dynodwr.
+  timer_how_long: Am faint o amser?
+  presence_yes: rhywun yno
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: golau
-  lights_on: 'golau ymlaen: {n}'
-  lights_off: 'golau i ffwrdd: {n}'
+  lights_on: '{n} golau ymlaen'
+  lights_off: '{n} golau i ffwrdd'
   unit_c: gradd
   lux: '{n} lwcs'
   unit_f: Fahrenheit
   reminder: 'Nodyn atgoffa: {task}.'
-  presence_yes: meddiannwyd
   presence_no: gwag
   list_none_found: '{kind}: dim un.'
   list_none_state: '{kind} {state}: dim un.'
@@ -258,12 +258,12 @@ speech:
   kind_smoke: Larymau mwg
   state_open: ar agor
   state_closed: ar gau
-  media_volume_set: '{target}: sain {n} y cant.'
-  media_volume_up: '{target}: yn uwch.'
-  media_volume_down: '{target}: yn is.'
-  media_volume_query: Sain {n} y cant.
+  media_volume_set: Mae sain {target} ar {n} y cant.
+  media_volume_up: Mae sain {target} yn uwch.
+  media_volume_down: Mae sain {target} yn is.
+  media_volume_query: Mae'r sain ar {n} y cant.
   media_playing: 'Yn chwarae: {title}.'
-  media_playing_by: 'Yn chwarae: {title}, {artist}.'
+  media_playing_by: 'Yn chwarae: {title} gan {artist}.'
   queue_empty: Mae'r ciw yn wag.
   empty_place: Dim dyfeisiau.
   states:
@@ -294,15 +294,15 @@ speech:
   - - cool
     - yn oeri
   - - cloudy
-    - cloudy
+    - cymylog
   - - partlycloudy
-    - partly cloudy
+    - rhannol gymylog
   - - rainy
-    - rainy
+    - glawog
   - - sunny
-    - sunny
+    - heulog
   - - clear
-    - clear
+    - clir
   - - docked
     - yn y orsaf
   - - cleaning
@@ -321,6 +321,33 @@ speech:
     - yn agor
   - - closing
     - yn cau
+  - - fog
+    - niwl
+  - - hail
+    - cenllysg
+  - - lightning
+    - storm fellt
+  - - pouring
+    - glaw trwm
+  - - snowy
+    - eira
+  - - snowy-rainy
+    - eirlaw
+  - - windy
+    - gwyntog
+  - - exceptional
+    - tywydd anarferol
+  - - clear-night
+    - clir
+  - - lightning-rainy
+    - storm fellt
+  - - windy-variant
+    - gwyntog
+  calendar_today: heddiw
+  calendar_tomorrow: yfory
+  calendar_all_day: drwy'r dydd
+  calendar_at_hour: am {h}:{mm}
+  calendar_at_minute: am {h}:{mm}
 numbers:
 - - dim
   - 0
@@ -547,15 +574,26 @@ answers:
   - na
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'galwa hwn yn '
+  - 'galwch hwn yn '
+  - 'enwa hwn yn '
   explain:
   - beth glywaist ti
   - pam wnaethost ti stopio
-  undo: []
+  undo:
+  - dadwna hynny
+  - dadwnewch hynny
+  - dadwneud hynny
+  - tynna hynny yn ol
   clock:
   - faint o'r gloch
   - pa amser
-  date: []
+  date:
+  - beth yw dyddiad heddiw
+  - beth ywr dyddiad
+  - pa ddyddiad yw hi
+  - pa ddyddiad yw heddiw
   weekday:
   - pa ddiwrnod
   - pa ddydd

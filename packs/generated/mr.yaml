@@ -219,11 +219,11 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: कळले नाही।
-  need_on: काय चालू?
-  need_off: काय बंद?
-  need_which: काय चालू?
-  correction: ठीक, शेवटचे वाक्य सोडतो.
+  unknown: मला ते समजले नाही.
+  need_on: काय चालू करू?
+  need_off: काय बंद करू?
+  need_which: कोणते उपकरण म्हणायचे आहे ते सांगा.
+  correction: ठीक आहे, शेवटचे वाक्य सोडून देतो.
   clarify: '{names}?'
   clarify_or: ' किंवा '
   and_join: ' आणि '
@@ -232,92 +232,92 @@ speech:
   turn_on: '{target} चालू आहे.'
   turn_on_scene: '{target}.'
   turn_off: '{target} बंद आहे.'
-  toggle: '{target} बदलते.'
-  cover_open: उघड {target}.
-  cover_close: बंदकर {target}.
-  lock: कुलूप {target}.
-  unlock: उघड {target}.
+  toggle: '{target}: स्थिती बदलली आहे.'
+  cover_open: '{target}: उघडले आहे.'
+  cover_close: '{target} आता बंद आहे.'
+  lock: '{target} आता लॉक आहे.'
+  unlock: '{target} आता अनलॉक आहे.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} चालू आहे.'
-  light_step_down: '{target} चालू आहे.'
+  light_step_up: '{target}: प्रकाश वाढवला आहे.'
+  light_step_down: '{target}: प्रकाश कमी केला आहे.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: रंग आता {color} आहे.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: उष्णता
+  heat_noun: हीटर
   cool_noun: एसी
-  get_temp: तापमान {loc}.
-  get_state: मी {target} बघतो.
-  media_pause: Playback thambale.
-  media_play: Playback suru aahe.
-  media_next: Pudhcha gaana.
-  media_previous: Magcha gaana.
-  media_mute: Aawaj band.
-  media_unmute: Aawaj chalu.
-  media_volume: Aawaj set aahe.
-  media_search: काय चालवायचे?
-  media_transfer: संगीत हलवले.
-  media_favorite: आवडीत जोडले.
-  fan_set: पंखा {n} टक्के.
-  vacuum_start: '{target} साफ करत आहे.'
-  vacuum_dock: '{target} पायावर जात आहे.'
-  vacuum_default: झाडू
+  get_temp: '{loc} तापमान.'
+  get_state: मी {target} तपासत आहे.
+  media_pause: प्लेबॅक थांबवला आहे.
+  media_play: प्लेबॅक पुन्हा सुरू आहे.
+  media_next: पुढचे गाणे सुरू आहे.
+  media_previous: मागचे गाणे सुरू आहे.
+  media_mute: आवाज बंद आहे.
+  media_unmute: आवाज चालू आहे.
+  media_volume: आवाज सेट केला आहे.
+  media_search: प्लेबॅक सुरू झाला आहे.
+  media_transfer: संगीत दुसऱ्या प्लेयरवर हलवत आहे.
+  media_favorite: गाणे आवडत्या यादीत जोडले आहे.
+  fan_set: पंखा {n} टक्क्यांवर आहे.
+  vacuum_start: '{target} साफसफाई करत आहे.'
+  vacuum_dock: '{target} चार्जिंग स्टेशनकडे जात आहे.'
+  vacuum_default: व्हॅक्यूम क्लीनर
   timer_start: टाइमर चालू आहे.
   timer_cancel: टाइमर बंद झाला.
-  timer_pause: टाइमर थांबला.
-  list_add: यादीवर आहे.
+  timer_pause: टाइमर पॉज केला आहे.
+  list_add: '{item} आता यादीत आहे.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'हो: {name}.'
+  done: 'झाले: {name}.'
   light_suffix: ' दिवा'
-  area_light: दिवा {loc}
+  area_light: '{loc} दिवा'
   loc_in: '{room}'
   loc_in_der: '{room}'
-  loc_home: घरी
+  loc_home: घरात
   or_home: उपकरण
-  confirm: खरंच?
+  confirm: हे खरंच करू का?
   calendar_list: '{items}'
-  calendar_empty: भेट नाही.
-  calendar_none: दिनदर्शिका नाही.
+  calendar_empty: पुढे कोणतेही कार्यक्रम नाहीत.
+  calendar_none: कोणतेही कॅलेंडर उपलब्ध नाही.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: काय शीर्षक?
-  calendar_need_when: कधी?
-  calendar_readonly: फक्त वाचण्यासाठी.
-  no_music_player: प्लेयर नाही.
-  calendar_deleted: काढले.
+  calendar_need_title: कार्यक्रमाचे नाव काय ठेवू?
+  calendar_need_when: कार्यक्रम कधी आहे?
+  calendar_readonly: हे कॅलेंडर बदलता येत नाही.
+  no_music_player: कोणताही म्युझिक प्लेयर उपलब्ध नाही.
+  calendar_deleted: कार्यक्रम काढून टाकला आहे.
   calendar_moved: '{summary} {when}.'
-  calendar_which: कोणती भेट?
-  calendar_no_uid: ओळख नाही.
+  calendar_which: कोणता कार्यक्रम?
+  calendar_no_uid: या कार्यक्रमाला ओळख क्रमांक नाही.
   timer_how_long: किती वेळ?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: दिवा
-  lights_on: 'दिवा चालू: {n}'
-  lights_off: 'दिवा बंद: {n}'
+  lights_on: 'चालू दिवे: {n}'
+  lights_off: 'बंद दिवे: {n}'
   unit_c: अंश
   lux: '{n} लक्स'
   unit_f: फॅरनहाइट
   reminder: 'आठवण: {task}.'
   presence_yes: कोणीतरी आहे
   presence_no: रिकामे
-  list_none_found: '{kind}: एकही नाही.'
-  list_none_state: '{kind} {state}: एकही नाही.'
+  list_none_found: '{kind}: काहीही सापडले नाही.'
+  list_none_state: '{kind}: एकही {state} नाही.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: खिडक्या
   kind_door: दारे
   kind_motion: मोशन सेन्सर
-  kind_smoke: धूर सेन्सर
-  state_open: उघड्या
+  kind_smoke: धुराचे सेन्सर
+  state_open: उघड्या स्थितीत
   state_closed: बंद
-  media_volume_set: '{target}: आवाज {n} टक्के.'
+  media_volume_set: '{target}: आवाज {n} टक्के आहे.'
   media_volume_up: '{target}: आवाज वाढवला.'
   media_volume_down: '{target}: आवाज कमी केला.'
-  media_volume_query: आवाज {n} टक्के.
+  media_volume_query: आवाज {n} टक्के आहे.
   media_playing: 'वाजत आहे: {title}.'
   media_playing_by: 'वाजत आहे: {title}, {artist}.'
   queue_empty: रांग रिकामी आहे.
-  empty_place: साधने नाहीत.
+  empty_place: कोणतीही उपकरणे नाहीत.
   states:
   - - 'on'
     - चालू
@@ -363,6 +363,43 @@ speech:
     - उपलब्ध नाही
   - - unknown
     - अज्ञात
+  - - cloudy
+    - ढगाळ
+  - - partlycloudy
+    - अंशतः ढगाळ
+  - - fog
+    - धुके
+  - - hail
+    - गारपीट
+  - - lightning
+    - गडगडाटी वादळ
+  - - pouring
+    - मुसळधार पाऊस
+  - - rainy
+    - पाऊस
+  - - snowy
+    - बर्फवृष्टी
+  - - snowy-rainy
+    - पाऊस आणि बर्फ
+  - - sunny
+    - ऊन
+  - - windy
+    - जोरदार वारा
+  - - clear
+    - निरभ्र आकाश
+  - - exceptional
+    - असामान्य हवामान
+  - - clear-night
+    - निरभ्र आकाश
+  - - lightning-rainy
+    - गडगडाटी वादळ
+  - - windy-variant
+    - जोरदार वारा
+  calendar_today: आज
+  calendar_tomorrow: उद्या
+  calendar_all_day: दिवसभर
+  calendar_at_hour: '{h}:{mm} वाजता'
+  calendar_at_minute: '{h}:{mm} वाजता'
 numbers:
 - - shunya
   - 0
@@ -594,11 +631,20 @@ household:
   explain:
   - काय ऐकले
   - का थांबलात
-  undo: []
+  undo:
+  - ते पूर्ववत करा
+  - हे पूर्ववत करा
+  - ते पूर्ववत कर
+  - ते पहिल्यासारखे करा
   clock:
   - किती वाजले
   - वेळ काय आहे
-  date: []
+  date:
+  - आज तारीख काय आहे
+  - आजची तारीख काय आहे
+  - आज कोणती तारीख आहे
+  - आज किती तारीख आहे
+  - तारीख काय आहे
   weekday:
   - कोणता दिवस
   - आज कोणता दिवस

@@ -301,13 +301,12 @@ devices:
   - hiti
 - id: climate.master_ac
   area_id: master_bedroom
-  name: hiti svefnherbergimaster
+  name: ac svefnherbergimaster
   aliases:
-  - hiti svefnherbergimaster
-  - hiti
+  - ac svefnherbergimaster
   - ac
   tags:
-  - hiti
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: stofafam viftu

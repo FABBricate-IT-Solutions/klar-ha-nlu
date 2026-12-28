@@ -301,13 +301,12 @@ devices:
   - dieuhoa
 - id: climate.master_ac
   area_id: master_bedroom
-  name: dieuhoa phongngumaster
+  name: ac phongngumaster
   aliases:
-  - dieuhoa phongngumaster
-  - dieuhoa
+  - ac phongngumaster
   - ac
   tags:
-  - dieuhoa
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: phonggiadinh quat

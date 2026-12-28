@@ -301,13 +301,12 @@ devices:
   - sildymas
 - id: climate.master_ac
   area_id: master_bedroom
-  name: sildymas miegamasismaster
+  name: ac miegamasismaster
   aliases:
-  - sildymas miegamasismaster
-  - sildymas
+  - ac miegamasismaster
   - ac
   tags:
-  - sildymas
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: svetainefam ventiliatorius

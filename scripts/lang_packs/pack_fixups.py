@@ -97,7 +97,9 @@ def ensure_action_speech(speech: dict, w: dict) -> None:
             speech[field] = speech.get("turn_on") or _dot("{target}")
 
 
-def scrub_chat(chat: dict, w: dict, greets: list[str]) -> None:
+def scrub_chat(code: str, chat: dict, w: dict, greets: list[str]) -> None:
+    if thanks := household_for(code).get("thanks"):
+        chat["thanks"] = list(thanks)
     on_verbs = set(w.get("on") or [])
     if greets:
         chat["greet"] = greets

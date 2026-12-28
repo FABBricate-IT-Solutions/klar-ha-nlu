@@ -65,8 +65,14 @@ verbs:
   - Query
 - - tajmer
   - Timer
+- - tajmera
+  - Timer
 - - tamnije
   - Dim
+- - timer
+  - Timer
+- - timera
+  - Timer
 - - toplabijela
   - Color
 - - ugasi
@@ -152,6 +158,9 @@ nouns:
   - vrata
   timer_nouns:
   - tajmer
+  - timer
+  - timera
+  - tajmera
   list_nouns:
   - lista
   calendar_nouns:
@@ -180,104 +189,104 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Nisam razumio. Reci na primjer koje svjetlo upaliti.
-  need_on: Sto upaliti?
-  need_off: Sto ugasiti?
-  need_which: Sto upaliti?
-  correction: U redu, zadnju recenicu preskacem.
+  unknown: Nisam razumio. Reci, na primjer, koje svjetlo da upalim.
+  need_on: Što da uključim?
+  need_off: Što da isključim?
+  need_which: Reci mi na koji uređaj misliš.
+  correction: U redu, zadnju rečenicu preskačem.
   clarify: '{names}?'
   clarify_or: ' ili '
   and_join: ' i '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} je upaljen.'
+  turn_on: '{target}: uključeno.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} je ugasen.'
-  toggle: '{target} se prebacuje.'
-  cover_open: otvori {target}.
-  cover_close: zatvori {target}.
-  lock: brava {target}.
-  unlock: otvori {target}.
+  turn_off: '{target}: isključeno.'
+  toggle: '{target}: prebačeno.'
+  cover_open: '{target}: otvoreno.'
+  cover_close: '{target}: zatvoreno.'
+  lock: '{target}: zaključano.'
+  unlock: '{target}: otključano.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} je upaljen.'
-  light_step_down: '{target} je upaljen.'
+  light_step_up: '{target}: svjetlije.'
+  light_step_down: '{target}: tamnije.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: grijanje
   cool_noun: klima
   get_temp: Temperatura {loc}.
-  get_state: Gledam {target}.
+  get_state: 'Provjeravam: {target}.'
   media_pause: Reprodukcija je pauzirana.
   media_play: Reprodukcija se nastavlja.
-  media_next: Sljedeca pjesma.
+  media_next: Sljedeća pjesma.
   media_previous: Prethodna pjesma.
-  media_mute: Zvuk je ugasen.
-  media_unmute: Zvuk je upaljen.
+  media_mute: Zvuk je isključen.
+  media_unmute: Zvuk je uključen.
   media_volume: Glasnoća je postavljena.
-  media_search: Što da pustim?
+  media_search: Reprodukcija je pokrenuta.
   media_transfer: Glazba je premještena.
   media_favorite: Dodano u favorite.
-  fan_set: Ventilator na {n} posto.
+  fan_set: Ventilator je na {n} posto.
   vacuum_start: '{target} usisava.'
-  vacuum_dock: '{target} ide na stanicu.'
+  vacuum_dock: '{target} se vraća na stanicu za punjenje.'
   vacuum_default: Usisavač
-  timer_start: Timer radi.
-  timer_cancel: Timer je ugašen.
+  timer_start: Timer je pokrenut.
+  timer_cancel: Timer je isključen.
   timer_pause: Timer je pauziran.
-  list_add: Na je popisu.
+  list_add: 'Dodano na popis: {item}.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'da: {name}.'
+  done: 'Gotovo: {name}.'
   light_suffix: ' svjetlo'
   area_light: svjetlo {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: kod kuće
-  or_home: vrata
-  confirm: Trebam li to stvarno?
+  or_home: uređaj
+  confirm: Trebam li to stvarno učiniti?
   calendar_list: '{items}'
-  calendar_empty: Nema dogadaja.
-  calendar_none: Nema kalendara.
+  calendar_empty: Nema nadolazećih događaja.
+  calendar_none: Nema dostupnog kalendara.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Koji naslov?
-  calendar_need_when: Kada?
-  calendar_readonly: Samo citanje.
-  no_music_player: Nema sviraca.
-  calendar_deleted: Obrisano.
+  calendar_need_title: Kako da nazovem događaj?
+  calendar_need_when: Kada je događaj?
+  calendar_readonly: Taj kalendar nije moguće mijenjati.
+  no_music_player: Nema dostupnog uređaja za glazbu.
+  calendar_deleted: Događaj je obrisan.
   calendar_moved: '{summary} {when}.'
-  calendar_which: Koji dogadaj?
-  calendar_no_uid: Nema id.
+  calendar_which: Koji događaj?
+  calendar_no_uid: Taj događaj nema identifikator.
+  lux: '{n} luksa'
   timer_how_long: Koliko dugo?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: svjetlo
-  lights_on: 'svjetlo uključeno: {n}'
-  lights_off: 'svjetlo isključeno: {n}'
+  lights_on: 'uključena svjetla: {n}'
+  lights_off: 'isključena svjetla: {n}'
   unit_c: stupnjeva
-  lux: '{n} lux'
-  unit_f: Fahrenheit
+  unit_f: stupnjeva Fahrenheita
   reminder: 'Podsjetnik: {task}.'
   presence_yes: zauzeto
   presence_no: prazno
-  list_none_found: '{kind}: nijedan.'
-  list_none_state: '{kind} {state}: nijedan.'
+  list_none_found: '{kind}: ništa nije pronađeno.'
+  list_none_state: '{kind}: ništa nije {state}.'
   list_state: '{kind} {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Prozori
   kind_door: Vrata
   kind_motion: Senzori pokreta
   kind_smoke: Detektori dima
-  state_open: otvoreni
-  state_closed: zatvoreni
+  state_open: otvoreno
+  state_closed: zatvoreno
   media_volume_set: '{target}: glasnoća {n} posto.'
   media_volume_up: '{target}: glasnije.'
   media_volume_down: '{target}: tiše.'
   media_volume_query: Glasnoća {n} posto.
   media_playing: 'Svira: {title}.'
   media_playing_by: 'Svira: {title}, {artist}.'
-  queue_empty: Red je prazan.
+  queue_empty: Red za reprodukciju je prazan.
   empty_place: Nema uređaja.
   states:
   - - 'on'
@@ -307,15 +316,15 @@ speech:
   - - cool
     - hladi
   - - cloudy
-    - cloudy
+    - oblačno
   - - partlycloudy
-    - partly cloudy
+    - djelomično oblačno
   - - rainy
-    - rainy
+    - kišovito
   - - sunny
-    - sunny
+    - sunčano
   - - clear
-    - clear
+    - vedro
   - - docked
     - na stanici
   - - cleaning
@@ -334,6 +343,33 @@ speech:
     - otvara
   - - closing
     - zatvara
+  - - fog
+    - magla
+  - - hail
+    - tuča
+  - - lightning
+    - grmljavina
+  - - pouring
+    - jaka kiša
+  - - snowy
+    - snijeg
+  - - snowy-rainy
+    - susnježica
+  - - windy
+    - vjetrovito
+  - - exceptional
+    - neobično vrijeme
+  - - clear-night
+    - vedro
+  - - lightning-rainy
+    - grmljavina
+  - - windy-variant
+    - vjetrovito
+  calendar_today: danas
+  calendar_tomorrow: sutra
+  calendar_all_day: cijeli dan
+  calendar_at_hour: u {h}:{mm}
+  calendar_at_minute: u {h}:{mm}
 numbers:
 - - nula
   - 0
@@ -561,15 +597,27 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'nazovi to '
+  - 'nazovi ovo '
+  - 'zovi to '
+  - 'zovi ovo '
   explain:
   - sto si cuo
   - zasto si stao
-  undo: []
+  undo:
+  - ponisti to
+  - ponisti zadnju radnju
+  - vrati to natrag
+  - vrati kako je bilo
   clock:
   - koliko je sati
   - koje je vrijeme
-  date: []
+  date:
+  - koji je datum
+  - koji je danas datum
+  - koji je datum danas
+  - koji datum je danas
   weekday:
   - koji dan
   - koji je dan

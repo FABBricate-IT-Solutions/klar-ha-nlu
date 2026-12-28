@@ -54,7 +54,7 @@ def expand(core: dict) -> dict:
     ensure_action_speech(speech, w)
     speech = apply_speech_frames(core["code"], speech, core)
     chat = dict(core["chat"])
-    scrub_chat(chat, w, greets)
+    scrub_chat(core["code"], chat, w, greets)
     apply_news(core["code"], chat)
     colors = resolve_colors(core)
     and_words = list(w.get("and") or [])
@@ -282,7 +282,7 @@ def expand(core: dict) -> dict:
             "list_down": lst,
             "chores": unique(lst[-1:]),
             "weak_scene": w["fillers"][:3],
-            "timer_cancel": unique(off[:1] + w.get("stop", [])),
+            "timer_cancel": unique(off[:1] + w.get("stop", []) + w["timer_cancel"]),
             "timer_pause": unique(list(w.get("pause") or []) + ["hold", "halt"]),
             "timer_add": w.get("add", []),
             "timer_remove": unique(list(w.get("decrease") or []) + ["minus"]),

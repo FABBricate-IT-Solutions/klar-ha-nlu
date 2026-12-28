@@ -3,386 +3,386 @@ pub(super) const ROWS: &[(&str, &str, &str)] = &[
     (
         "es",
         "default",
-        "X esta encendido. → X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → La temperatura Y.",
     ),
     (
         "es",
         "butler",
-        "X esta encendido. → Muy bien. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Muy bien. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Muy bien. La temperatura Y.",
     ),
     (
         "es",
         "locker",
-        "X esta encendido. → Hecho. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Hecho. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Hecho. La temperatura Y.",
     ),
     (
         "es",
         "fuersorglich",
-        "X esta encendido. → Ahora mismo. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Ahora mismo. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Ahora mismo. La temperatura Y.",
     ),
     (
         "es",
         "party",
-        "X esta encendido. → Vamos. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Vamos. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Vamos. La temperatura Y.",
     ),
     (
         "es",
         "grantig",
-        "X esta encendido. → Bueno. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Bueno. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Bueno. La temperatura Y.",
     ),
     (
         "es",
         "sarkastisch",
-        "X esta encendido. → Claro. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Claro. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Claro. La temperatura Y.",
     ),
     (
         "es",
         "pirat",
-        "X esta encendido. → Aye. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Aye. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Aye. La temperatura Y.",
     ),
     (
         "es",
         "hippie",
-        "X esta encendido. → Tranqui. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Tranqui. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Tranqui. La temperatura Y.",
     ),
     (
         "es",
         "gollum",
-        "X esta encendido. → Si. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Si. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Si. La temperatura Y.",
     ),
     (
         "es",
         "jarvis",
-        "X esta encendido. → Claro, señor. X esta encendido.
-X esta apagado. → X esta apagado.
+        "He encendido X. → Claro, señor. He encendido X.
+He apagado X. → He apagado X.
 La temperatura Y. → Claro, señor. La temperatura Y.",
     ),
     (
         "nb",
         "default",
-        "X er pa. → X er pa.
+        "X er på. → X er på.
 X er av. → X er av.
 Temperaturen Y. → Temperaturen Y.",
     ),
     (
         "nb",
         "butler",
-        "X er pa. → Godt. X er pa.
+        "X er på. → Godt. X er på.
 X er av. → X er av.
 Temperaturen Y. → Godt. Temperaturen Y.",
     ),
     (
         "nb",
         "locker",
-        "X er pa. → Greit. X er pa.
+        "X er på. → Greit. X er på.
 X er av. → X er av.
 Temperaturen Y. → Greit. Temperaturen Y.",
     ),
     (
         "nb",
         "fuersorglich",
-        "X er pa. → Gjor det med en gang. X er pa.
+        "X er på. → Gjor det med en gang. X er på.
 X er av. → X er av.
 Temperaturen Y. → Gjor det med en gang. Temperaturen Y.",
     ),
     (
         "nb",
         "party",
-        "X er pa. → Da kjorer vi. X er pa.
+        "X er på. → Da kjorer vi. X er på.
 X er av. → X er av.
 Temperaturen Y. → Da kjorer vi. Temperaturen Y.",
     ),
     (
         "nb",
         "grantig",
-        "X er pa. → Na vel. X er pa.
+        "X er på. → Na vel. X er på.
 X er av. → X er av.
 Temperaturen Y. → Na vel. Temperaturen Y.",
     ),
     (
         "nb",
         "sarkastisch",
-        "X er pa. → Selvsagt. X er pa.
+        "X er på. → Selvsagt. X er på.
 X er av. → X er av.
 Temperaturen Y. → Selvsagt. Temperaturen Y.",
     ),
     (
         "nb",
         "pirat",
-        "X er pa. → Aye. X er pa.
+        "X er på. → Aye. X er på.
 X er av. → X er av.
 Temperaturen Y. → Aye. Temperaturen Y.",
     ),
     (
         "nb",
         "hippie",
-        "X er pa. → Chill. X er pa.
+        "X er på. → Chill. X er på.
 X er av. → X er av.
 Temperaturen Y. → Chill. Temperaturen Y.",
     ),
     (
         "nb",
         "gollum",
-        "X er pa. → Ja. X er pa.
+        "X er på. → Ja. X er på.
 X er av. → X er av.
 Temperaturen Y. → Ja. Temperaturen Y.",
     ),
     (
         "nb",
         "jarvis",
-        "X er pa. → Selvsagt, sir. X er pa.
+        "X er på. → Selvsagt, sir. X er på.
 X er av. → X er av.
 Temperaturen Y. → Selvsagt, sir. Temperaturen Y.",
     ),
     (
         "pt-BR",
         "default",
-        "X esta ligado. → X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → A temperatura Y.",
     ),
     (
         "pt-BR",
         "butler",
-        "X esta ligado. → Muito bem. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Muito bem. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Muito bem. A temperatura Y.",
     ),
     (
         "pt-BR",
         "locker",
-        "X esta ligado. → Feito. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Feito. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Feito. A temperatura Y.",
     ),
     (
         "pt-BR",
         "fuersorglich",
-        "X esta ligado. → Ja faco. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Ja faco. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Ja faco. A temperatura Y.",
     ),
     (
         "pt-BR",
         "party",
-        "X esta ligado. → Bora. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Bora. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Bora. A temperatura Y.",
     ),
     (
         "pt-BR",
         "grantig",
-        "X esta ligado. → Tudo bem. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Tudo bem. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Tudo bem. A temperatura Y.",
     ),
     (
         "pt-BR",
         "sarkastisch",
-        "X esta ligado. → Claro. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Claro. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Claro. A temperatura Y.",
     ),
     (
         "pt-BR",
         "pirat",
-        "X esta ligado. → Aye. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Aye. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Aye. A temperatura Y.",
     ),
     (
         "pt-BR",
         "hippie",
-        "X esta ligado. → De boa. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → De boa. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → De boa. A temperatura Y.",
     ),
     (
         "pt-BR",
         "gollum",
-        "X esta ligado. → Sim. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Sim. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Sim. A temperatura Y.",
     ),
     (
         "pt-BR",
         "jarvis",
-        "X esta ligado. → Claro, senhor. X esta ligado.
-X esta desligado. → X esta desligado.
+        "Liguei X. → Claro, senhor. Liguei X.
+Desliguei X. → Desliguei X.
 A temperatura Y. → Claro, senhor. A temperatura Y.",
     ),
     (
         "hr",
         "default",
-        "X je upaljen. → X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Temperatura Y.",
     ),
     (
         "hr",
         "butler",
-        "X je upaljen. → Vrlo dobro. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Vrlo dobro. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Vrlo dobro. Temperatura Y.",
     ),
     (
         "hr",
         "locker",
-        "X je upaljen. → U redu. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → U redu. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → U redu. Temperatura Y.",
     ),
     (
         "hr",
         "fuersorglich",
-        "X je upaljen. → Odmah to radim. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Odmah to radim. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Odmah to radim. Temperatura Y.",
     ),
     (
         "hr",
         "party",
-        "X je upaljen. → Idemo. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Idemo. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Idemo. Temperatura Y.",
     ),
     (
         "hr",
         "grantig",
-        "X je upaljen. → Dobro. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Dobro. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Dobro. Temperatura Y.",
     ),
     (
         "hr",
         "sarkastisch",
-        "X je upaljen. → Naravno. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Naravno. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Naravno. Temperatura Y.",
     ),
     (
         "hr",
         "pirat",
-        "X je upaljen. → Aye. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Aye. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Aye. Temperatura Y.",
     ),
     (
         "hr",
         "hippie",
-        "X je upaljen. → Opusteno. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Opusteno. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Opusteno. Temperatura Y.",
     ),
     (
         "hr",
         "gollum",
-        "X je upaljen. → Da. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Da. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Da. Temperatura Y.",
     ),
     (
         "hr",
         "jarvis",
-        "X je upaljen. → Naravno, gospodine. X je upaljen.
-X je ugasen. → X je ugasen.
+        "X: uključeno. → Naravno, gospodine. X: uključeno.
+X: isključeno. → X: isključeno.
 Temperatura Y. → Naravno, gospodine. Temperatura Y.",
     ),
     (
         "uk",
         "default",
-        "X увімкнено. → X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Температура Y.",
     ),
     (
         "uk",
         "butler",
-        "X увімкнено. → Дуже добре. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Дуже добре. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Дуже добре. Температура Y.",
     ),
     (
         "uk",
         "locker",
-        "X увімкнено. → Гаразд. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Гаразд. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Гаразд. Температура Y.",
     ),
     (
         "uk",
         "fuersorglich",
-        "X увімкнено. → Зроблю зараз. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Зроблю зараз. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Зроблю зараз. Температура Y.",
     ),
     (
         "uk",
         "party",
-        "X увімкнено. → Ходімо. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Ходімо. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Ходімо. Температура Y.",
     ),
     (
         "uk",
         "grantig",
-        "X увімкнено. → Ну добре. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Ну добре. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Ну добре. Температура Y.",
     ),
     (
         "uk",
         "sarkastisch",
-        "X увімкнено. → Звісно. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Звісно. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Звісно. Температура Y.",
     ),
     (
         "uk",
         "pirat",
-        "X увімкнено. → Aye. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Aye. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Aye. Температура Y.",
     ),
     (
         "uk",
         "hippie",
-        "X увімкнено. → Спокійно. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Спокійно. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Спокійно. Температура Y.",
     ),
     (
         "uk",
         "gollum",
-        "X увімкнено. → Так. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Так. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Так. Температура Y.",
     ),
     (
         "uk",
         "jarvis",
-        "X увімкнено. → Звичайно, сер. X увімкнено.
-X вимкнено. → X вимкнено.
+        "X: увімкнено. → Звичайно, сер. X: увімкнено.
+X: вимкнено. → X: вимкнено.
 Температура Y. → Звичайно, сер. Температура Y.",
     ),
     (
@@ -465,78 +465,78 @@ X خاموش است. → X خاموش است.
     (
         "cy",
         "default",
-        "X yn ymlaen. → X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Y tymheredd Y.",
     ),
     (
         "cy",
         "butler",
-        "X yn ymlaen. → Iawn. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Iawn. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Iawn. Y tymheredd Y.",
     ),
     (
         "cy",
         "locker",
-        "X yn ymlaen. → Wedi dal. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Wedi dal. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Wedi dal. Y tymheredd Y.",
     ),
     (
         "cy",
         "fuersorglich",
-        "X yn ymlaen. → Gwnaf hynny nawr. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Gwnaf hynny nawr. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Gwnaf hynny nawr. Y tymheredd Y.",
     ),
     (
         "cy",
         "party",
-        "X yn ymlaen. → Ymlaen a ni. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Ymlaen a ni. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Ymlaen a ni. Y tymheredd Y.",
     ),
     (
         "cy",
         "grantig",
-        "X yn ymlaen. → Iawn te. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Iawn te. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Iawn te. Y tymheredd Y.",
     ),
     (
         "cy",
         "sarkastisch",
-        "X yn ymlaen. → Wrth gwrs. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Wrth gwrs. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Wrth gwrs. Y tymheredd Y.",
     ),
     (
         "cy",
         "pirat",
-        "X yn ymlaen. → Aye. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Aye. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Aye. Y tymheredd Y.",
     ),
     (
         "cy",
         "hippie",
-        "X yn ymlaen. → Hawdd. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Hawdd. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Hawdd. Y tymheredd Y.",
     ),
     (
         "cy",
         "gollum",
-        "X yn ymlaen. → Ie. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Ie. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Ie. Y tymheredd Y.",
     ),
     (
         "cy",
         "jarvis",
-        "X yn ymlaen. → Wrth gwrs, syr. X yn ymlaen.
-X yn diffodd. → X yn diffodd.
+        "Mae X ymlaen. → Wrth gwrs, syr. Mae X ymlaen.
+Mae X i ffwrdd. → Mae X i ffwrdd.
 Y tymheredd Y. → Wrth gwrs, syr. Y tymheredd Y.",
     ),
     (
@@ -544,231 +544,231 @@ Y tymheredd Y. → Wrth gwrs, syr. Y tymheredd Y.",
         "default",
         "X ass un. → X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → D Temperatur Y.",
+D'Temperatur Y. → D'Temperatur Y.",
     ),
     (
         "lb",
         "butler",
         "X ass un. → Ganz gutt. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Ganz gutt. D Temperatur Y.",
+D'Temperatur Y. → Ganz gutt. D'Temperatur Y.",
     ),
     (
         "lb",
         "locker",
         "X ass un. → Geet. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Geet. D Temperatur Y.",
+D'Temperatur Y. → Geet. D'Temperatur Y.",
     ),
     (
         "lb",
         "fuersorglich",
         "X ass un. → Machen ech direkt. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Machen ech direkt. D Temperatur Y.",
+D'Temperatur Y. → Machen ech direkt. D'Temperatur Y.",
     ),
     (
         "lb",
         "party",
         "X ass un. → Loosst eis. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Loosst eis. D Temperatur Y.",
+D'Temperatur Y. → Loosst eis. D'Temperatur Y.",
     ),
     (
         "lb",
         "grantig",
         "X ass un. → Schon gutt. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Schon gutt. D Temperatur Y.",
+D'Temperatur Y. → Schon gutt. D'Temperatur Y.",
     ),
     (
         "lb",
         "sarkastisch",
         "X ass un. → Natierlech. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Natierlech. D Temperatur Y.",
+D'Temperatur Y. → Natierlech. D'Temperatur Y.",
     ),
     (
         "lb",
         "pirat",
         "X ass un. → Aye. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Aye. D Temperatur Y.",
+D'Temperatur Y. → Aye. D'Temperatur Y.",
     ),
     (
         "lb",
         "hippie",
         "X ass un. → Easy. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Easy. D Temperatur Y.",
+D'Temperatur Y. → Easy. D'Temperatur Y.",
     ),
     (
         "lb",
         "gollum",
         "X ass un. → Jo. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Jo. D Temperatur Y.",
+D'Temperatur Y. → Jo. D'Temperatur Y.",
     ),
     (
         "lb",
         "jarvis",
         "X ass un. → Natierlech, Här. X ass un.
 X ass aus. → X ass aus.
-D Temperatur Y. → Natierlech, Här. D Temperatur Y.",
+D'Temperatur Y. → Natierlech, Här. D'Temperatur Y.",
     ),
     (
         "sw",
         "default",
-        "X imewashwa. → X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Joto Y.",
+        "Nimewasha X. → Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Halijoto Y.",
     ),
     (
         "sw",
         "butler",
-        "X imewashwa. → Vizuri. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Vizuri. Joto Y.",
+        "Nimewasha X. → Vizuri. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Vizuri. Halijoto Y.",
     ),
     (
         "sw",
         "locker",
-        "X imewashwa. → Sawa. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Sawa. Joto Y.",
+        "Nimewasha X. → Sawa. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Sawa. Halijoto Y.",
     ),
     (
         "sw",
         "fuersorglich",
-        "X imewashwa. → Nafanya sasa. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Nafanya sasa. Joto Y.",
+        "Nimewasha X. → Nafanya sasa. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Nafanya sasa. Halijoto Y.",
     ),
     (
         "sw",
         "party",
-        "X imewashwa. → Twende. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Twende. Joto Y.",
+        "Nimewasha X. → Twende. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Twende. Halijoto Y.",
     ),
     (
         "sw",
         "grantig",
-        "X imewashwa. → Sawa basi. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Sawa basi. Joto Y.",
+        "Nimewasha X. → Sawa basi. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Sawa basi. Halijoto Y.",
     ),
     (
         "sw",
         "sarkastisch",
-        "X imewashwa. → Bila shaka. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Bila shaka. Joto Y.",
+        "Nimewasha X. → Bila shaka. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Bila shaka. Halijoto Y.",
     ),
     (
         "sw",
         "pirat",
-        "X imewashwa. → Aye. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Aye. Joto Y.",
+        "Nimewasha X. → Aye. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Aye. Halijoto Y.",
     ),
     (
         "sw",
         "hippie",
-        "X imewashwa. → Poa. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Poa. Joto Y.",
+        "Nimewasha X. → Poa. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Poa. Halijoto Y.",
     ),
     (
         "sw",
         "gollum",
-        "X imewashwa. → Ndiyo. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Ndiyo. Joto Y.",
+        "Nimewasha X. → Ndiyo. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Ndiyo. Halijoto Y.",
     ),
     (
         "sw",
         "jarvis",
-        "X imewashwa. → Bila shaka, bwana. X imewashwa.
-X imezimwa. → X imezimwa.
-Joto Y. → Bila shaka, bwana. Joto Y.",
+        "Nimewasha X. → Bila shaka, bwana. Nimewasha X.
+Nimezima X. → Nimezima X.
+Halijoto Y. → Bila shaka, bwana. Halijoto Y.",
     ),
     (
         "ml",
         "default",
-        "X തെളിഞ്ഞു. → X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → താപനില Y.",
+        "X ഓണാണ്. → X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → Y താപനില.",
     ),
     (
         "ml",
         "butler",
-        "X തെളിഞ്ഞു. → നന്നായി. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → നന്നായി. താപനില Y.",
+        "X ഓണാണ്. → നന്നായി. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → നന്നായി. Y താപനില.",
     ),
     (
         "ml",
         "locker",
-        "X തെളിഞ്ഞു. → മനസിലായി. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → മനസിലായി. താപനില Y.",
+        "X ഓണാണ്. → മനസിലായി. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → മനസിലായി. Y താപനില.",
     ),
     (
         "ml",
         "fuersorglich",
-        "X തെളിഞ്ഞു. → ഇപ്പോൾ ചെയ്യുന്നു. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → ഇപ്പോൾ ചെയ്യുന്നു. താപനില Y.",
+        "X ഓണാണ്. → ഇപ്പോൾ ചെയ്യുന്നു. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → ഇപ്പോൾ ചെയ്യുന്നു. Y താപനില.",
     ),
     (
         "ml",
         "party",
-        "X തെളിഞ്ഞു. → പോകാം. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → പോകാം. താപനില Y.",
+        "X ഓണാണ്. → പോകാം. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → പോകാം. Y താപനില.",
     ),
     (
         "ml",
         "grantig",
-        "X തെളിഞ്ഞു. → ശരി. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → ശരി. താപനില Y.",
+        "X ഓണാണ്. → ശരി. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → ശരി. Y താപനില.",
     ),
     (
         "ml",
         "sarkastisch",
-        "X തെളിഞ്ഞു. → തീർച്ചയായി. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → തീർച്ചയായി. താപനില Y.",
+        "X ഓണാണ്. → തീർച്ചയായി. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → തീർച്ചയായി. Y താപനില.",
     ),
     (
         "ml",
         "pirat",
-        "X തെളിഞ്ഞു. → Aye. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → Aye. താപനില Y.",
+        "X ഓണാണ്. → Aye. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → Aye. Y താപനില.",
     ),
     (
         "ml",
         "hippie",
-        "X തെളിഞ്ഞു. → ശാന്തം. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → ശാന്തം. താപനില Y.",
+        "X ഓണാണ്. → ശാന്തം. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → ശാന്തം. Y താപനില.",
     ),
     (
         "ml",
         "gollum",
-        "X തെളിഞ്ഞു. → അതെ. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → അതെ. താപനില Y.",
+        "X ഓണാണ്. → അതെ. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → അതെ. Y താപനില.",
     ),
     (
         "ml",
         "jarvis",
-        "X തെളിഞ്ഞു. → അതെ, സർ. X തെളിഞ്ഞു.
-X അണഞ്ഞു. → X അണഞ്ഞു.
-താപനില Y. → അതെ, സർ. താപനില Y.",
+        "X ഓണാണ്. → അതെ, സർ. X ഓണാണ്.
+X ഓഫാണ്. → X ഓഫാണ്.
+Y താപനില. → അതെ, സർ. Y താപനില.",
     ),
     (
         "hy",

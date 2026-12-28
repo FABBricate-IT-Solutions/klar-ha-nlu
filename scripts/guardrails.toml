@@ -5,6 +5,10 @@
 
 [boundary]
 root = "custom_components/klar_nlu"
+# Lines of Python in the integration, all files together (blank lines and comments included). Raising it
+# needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
+line_budget = 12100
+line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
 #   output    text the engine or an LLM produced             token   a search query, not a command
@@ -104,48 +108,6 @@ path = "custom_components/klar_nlu/news.py"
 owner = "ha-glue"
 kind = "logic"
 job = "News briefing fetch and story reading (frozen non-core area)."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/_build_native.py"
-owner = "tooling"
-kind = "logic"
-job = "Build native_surfaces.json and native_calendar.json from code points."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/ha_ui_europe.py"
-owner = "language-data"
-kind = "table"
-job = "Home Assistant UI copy for European locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/lanes_west.py"
-owner = "language-data"
-kind = "table"
-job = "Lane chrome copy for West European locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/settings_east.py"
-owner = "language-data"
-kind = "table"
-job = "Settings, LLM and trainer chrome copy for East Asian and Middle Eastern locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/settings_script.py"
-owner = "language-data"
-kind = "table"
-job = "Settings, LLM and trainer chrome copy for non-Latin-script locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/settings_west.py"
-owner = "language-data"
-kind = "table"
-job = "Settings, LLM and trainer chrome copy for West European locales."
-
-[[responsibility.module]]
-path = "scripts/lang_packs/web_ui_keys.py"
-owner = "language-data"
-kind = "table"
-job = "Operator UI field map and aliases for the chrome catalogs."
 
 [[responsibility.module]]
 path = "src/io/bundle.rs"

@@ -42,6 +42,6 @@ Pack-Korrektur berührt **eine** Datei: `packs/assist/{code}.yaml`.
 | `packs/assist/{code}.yaml` | Phrase-Korrekturen — **eine Datei je Locale**; der Generator überschreibt sie nie |
 | `packs/generated/{code}.yaml` | Generiertes Pack als Daten (lesen/diffen); wird neu geschrieben; nicht von Hand ändern |
 | `src/lang/packs/{mod}/` | Kompilierte Engine-Tabellen aus dem Generator — nicht von Hand ändern |
-| `scripts/lang_packs/` | Lexikon-Quelle für eine **neue** Locale oder einen Bulk-Refresh |
+| `scripts/lang_packs/words/{code}.json` | Lexikon-Quelle für eine **neue** Locale oder einen Bulk-Refresh |
 
 Deutsch und Englisch bleiben handgeschrieben unter `src/lang/packs/de/` und `…/en/`.

@@ -163,3 +163,19 @@ fn p28_floor_scopes_shared_room_names() {
     assert_only("en", &graph, "turn on the bathroom light on the ground floor", &["light.bathroom_gf"]);
     assert_only("en", &graph, "turn on the bathroom light upstairs", &["light.bathroom_up"]);
 }
+
+/// Two thermostats whose names hold the same words in another order: the one named acts, even
+/// when the other is the preferred thermostat.
+#[test]
+fn a_named_thermostat_wins_over_the_preferred_one_with_the_same_words() {
+    let mut graph = home(
+        vec![area("bedroom", "Bedroom")],
+        vec![ent("climate.radiator", "Heating Bedroom", "bedroom"), ent("climate.split", "Bedroom Heating", "bedroom")],
+        &[],
+    );
+    for preferred in ["climate.radiator", "climate.split"] {
+        graph.policy.preferred_climate = Some(preferred.into());
+        assert_only("en", &graph, "set heating bedroom to 21 degrees", &["climate.radiator"]);
+        assert_only("en", &graph, "set bedroom heating to 21 degrees", &["climate.split"]);
+    }
+}

@@ -419,8 +419,10 @@ def all_lexes() -> list[dict]:
         if core["code"] in {"fr", "cs", "ja"}:
             lex["play"] = "play"
         climate = words.get("climate") or []
+        # With one word for heating and cooling, the air conditioner keeps its own name "ac". Otherwise
+        # the same sentence would have to mean two devices of the same room.
         if climate:
-            lex["ac"] = climate[-1]
+            lex["ac"] = climate[-1] if climate[-1] != lex.get("climate") else "ac"
         media_words = words.get("media") or []
         skip_media = {"tv", "tele", "televize", "terebi", "dianshi", "tibi", "thiwi", "televizors", "media", "volume"}
         for cand in media_words:

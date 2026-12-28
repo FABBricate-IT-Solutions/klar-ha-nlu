@@ -36,6 +36,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("taend", VerbKind::On),
     ("tilfoj", VerbKind::Add),
     ("timer", VerbKind::Timer),
+    ("timeren", VerbKind::Timer),
     ("varmhvid", VerbKind::Color),
     ("ventilator", VerbKind::FanNoun),
 ];

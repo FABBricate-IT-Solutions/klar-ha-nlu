@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL peab olema http(s) ilma kasutajanimega.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar ei vastanud sellel URL-il. Kontrolli rakendust või URL-i."
     },
     "abort": {
       "already_configured": "Klar NLU on juba seadistatud",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klari ühendus on uuendatud"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Väljalaskekanal"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Rakendus või kaasapandud mootor. Saad igal ajal vahetada. Kaasapandud mootori nimi külgribal on Klar engine ja seda ei ole rakenduste loendis.",
           "token": "Sama tõend mis Klar rakenduses.",
           "assist_filter": "Sees: ainult see, mida Assist näeb. Väljas: ka peidetud olemid.",
           "channel": "Igal ajal. Staging osutab Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Kaasasolev Klar protsess ei tööta. Laadi Klar NLU uuesti jaotisest Seaded → Seadmed ja teenused."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klari versioonid ei ühti",
+      "description": "Integratsioon {integration} suhtleb mootoriga {engine}. Uuenda mõlemad samale CalVer-versioonile; Assist vastab edasi, kuid funktsioonid võivad erineda."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klari kodu sünkroonimine lükati tagasi",
+      "description": "Home Assistant ei saanud kodu graafi saata (HTTP {status}). Kontrolli Klari kirjutamistõendit ja mootori logisid."
     }
   }
 }

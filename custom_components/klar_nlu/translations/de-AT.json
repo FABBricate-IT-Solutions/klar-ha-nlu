@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL muss http(s) sein, ohne Benutzername.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar hat unter dieser URL nicht geantwortet. App oder URL prüfen."
     },
     "abort": {
       "already_configured": "Klar NLU ist bereits eingerichtet",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar-Verbindung aktualisiert"
     }
   },
   "options": {
@@ -130,12 +130,12 @@
       "description": "Der mitgelieferte Klar-Prozess läuft nicht. Lade Klar NLU unter Einstellungen → Geräte und Dienste neu."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-Versionsmix",
+      "description": "Integration {integration} spricht mit Engine {engine}. Beide auf dieselbe CalVer bringen; Assist antwortet weiter, Funktionen können abweichen."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-Homesync abgelehnt",
+      "description": "Home Assistant konnte den Home-Graph nicht senden (HTTP {status}). Write-Token und Engine-Logs prüfen."
     }
   }
 }

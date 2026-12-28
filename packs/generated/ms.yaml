@@ -166,81 +166,82 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: Saya tidak faham. Contohnya beritahu lampu mana nak dihidupkan.
-  need_on: Hidupkan apa?
-  need_off: Matikan apa?
-  need_which: Hidupkan apa?
+  unknown: Maaf, saya tidak faham.
+  need_on: Apa yang perlu saya hidupkan?
+  need_off: Apa yang perlu saya matikan?
+  need_which: Beritahu saya peranti mana yang anda maksudkan.
   correction: Baik, saya tinggalkan ayat terakhir.
   clarify: '{names}?'
   clarify_or: ' atau '
   and_join: ' dan '
   group_on: '{names}.'
   group_off: '{names}.'
-  turn_on: '{target} hidup.'
+  turn_on: '{target} sudah dihidupkan.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} mati.'
-  toggle: '{target} bertukar.'
-  cover_open: buka {target}.
-  cover_close: tutup {target}.
-  lock: kuncikan {target}.
-  unlock: buka {target}.
+  turn_off: '{target} sudah dimatikan.'
+  toggle: Status {target} sudah ditukar.
+  cover_open: '{target} sudah dibuka.'
+  cover_close: '{target} sudah ditutup.'
+  lock: '{target} sudah dikunci.'
+  unlock: Kunci {target} sudah dibuka.
   light_set: '{target} {n}%'
-  light_step_up: '{target} hidup.'
-  light_step_down: '{target} hidup.'
+  light_step_up: '{target} lebih terang.'
+  light_step_down: '{target} lebih malap.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} berwarna {color}.'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: pemanasan
+  heat_noun: pemanas
   cool_noun: penyaman udara
   get_temp: Suhu {loc}.
-  get_state: Saya semak {target}.
-  media_pause: Mainan dijeda.
-  media_play: Mainan diteruskan.
-  media_next: Lagu seterusnya.
-  media_previous: Lagu sebelumnya.
+  get_state: Saya sedang menyemak {target}.
+  media_pause: '{target} dijeda.'
+  media_play: Main balik {target} disambung semula.
+  media_next: Lagu seterusnya sedang dimainkan.
+  media_previous: Lagu sebelumnya sedang dimainkan.
   media_mute: Bunyi dimatikan.
   media_unmute: Bunyi dihidupkan.
   media_volume: Kelantangan sudah ditetapkan.
-  media_search: Apa yang saya mainkan?
+  media_search: Main balik sudah bermula.
   media_transfer: Muzik dipindahkan.
-  media_favorite: Ditambah ke kegemaran.
-  fan_set: Kipas {n} peratus.
-  vacuum_start: '{target} sedang menghisap.'
-  vacuum_dock: '{target} kembali ke pangkalan.'
+  media_favorite: Lagu ditambah ke senarai kegemaran.
+  fan_set: Kipas ditetapkan pada {n} peratus.
+  vacuum_start: '{target} sudah mula memvakum.'
+  vacuum_dock: '{target} kembali ke stesen pengecas.'
   vacuum_default: Penyedut habuk
   timer_start: Pemasa berjalan.
   timer_cancel: Pemasa dibatalkan.
   timer_pause: Pemasa dijeda.
-  list_add: Ada dalam senarai.
+  list_add: '{item} sudah ditambah ke senarai.'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ya: {name}.'
+  done: 'Selesai: {name}.'
   light_suffix: ' lampu'
   area_light: lampu {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: di rumah
-  or_home: pintu
-  confirm: Betul?
+  or_home: peranti
+  confirm: Betulkah anda mahu saya lakukannya?
   calendar_list: '{items}'
-  calendar_empty: Saya tidak faham.
-  calendar_none: Saya tidak faham.
+  calendar_empty: Tiada acara akan datang.
+  calendar_none: Tiada kalendar tersedia.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Saya tidak faham.
-  calendar_need_when: Saya tidak faham.
-  calendar_readonly: Saya tidak faham.
-  no_music_player: Saya tidak faham.
-  calendar_deleted: Dipadam.
+  calendar_need_title: Apakah nama acara itu?
+  calendar_need_when: Bilakah acara itu?
+  calendar_readonly: Kalendar itu tidak boleh diubah.
+  no_music_player: Tiada pemain muzik tersedia.
+  calendar_deleted: Acara sudah dipadam.
   calendar_moved: '{summary} {when}.'
   calendar_which: Acara yang mana?
-  calendar_no_uid: Tiada id.
+  calendar_no_uid: Acara itu tiada pengecam.
+  calendar_all_day: sepanjang hari
   timer_how_long: Berapa lama?
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lampu
-  lights_on: 'lampu hidup: {n}'
-  lights_off: 'lampu mati: {n}'
+  lights_on: '{n} lampu hidup'
+  lights_off: '{n} lampu mati'
   unit_c: darjah
   lux: '{n} lux'
   unit_f: Fahrenheit
@@ -257,12 +258,12 @@ speech:
   kind_smoke: Pengesan asap
   state_open: terbuka
   state_closed: tertutup
-  media_volume_set: '{target}: kelantangan {n} peratus.'
-  media_volume_up: '{target}: lebih kuat.'
-  media_volume_down: '{target}: lebih perlahan.'
+  media_volume_set: Kelantangan {target} ditetapkan pada {n} peratus.
+  media_volume_up: Kelantangan {target} dinaikkan.
+  media_volume_down: Kelantangan {target} diturunkan.
   media_volume_query: Kelantangan {n} peratus.
   media_playing: 'Memainkan: {title}.'
-  media_playing_by: 'Memainkan: {title}, {artist}.'
+  media_playing_by: 'Memainkan: {title} oleh {artist}.'
   queue_empty: Baris gilir kosong.
   empty_place: Tiada peranti.
   states:
@@ -293,15 +294,15 @@ speech:
   - - cool
     - menyejukkan
   - - cloudy
-    - cloudy
+    - mendung
   - - partlycloudy
-    - partly cloudy
+    - separa mendung
   - - rainy
-    - rainy
+    - hujan
   - - sunny
-    - sunny
+    - cerah
   - - clear
-    - clear
+    - langit cerah
   - - docked
     - di stesen
   - - cleaning
@@ -320,6 +321,32 @@ speech:
     - membuka
   - - closing
     - menutup
+  - - fog
+    - berkabus
+  - - hail
+    - hujan batu
+  - - lightning
+    - ribut petir
+  - - pouring
+    - hujan lebat
+  - - snowy
+    - bersalji
+  - - snowy-rainy
+    - hujan bercampur salji
+  - - windy
+    - berangin
+  - - exceptional
+    - cuaca luar biasa
+  - - clear-night
+    - langit cerah
+  - - lightning-rainy
+    - ribut petir
+  - - windy-variant
+    - berangin
+  calendar_today: hari ini
+  calendar_tomorrow: esok
+  calendar_at_hour: pukul {h}:{mm}
+  calendar_at_minute: pukul {h}:{mm}
 numbers:
 - - kosong
   - 0
@@ -546,15 +573,26 @@ answers:
   - tidak
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'panggil ini '
+  - 'namakan ini '
+  - 'gelar ini '
   explain:
   - apa yang kau dengar
   - kenapa berhenti
-  undo: []
+  undo:
+  - buat asal
+  - batalkan yang tadi
+  - kembalikan seperti asal
   clock:
   - pukul berapa
   - jam berapa
-  date: []
+  date:
+  - berapa hari bulan
+  - hari ini berapa hari bulan
+  - apa tarikh hari ini
+  - apakah tarikh hari ini
+  - tarikh hari ini
   weekday:
   - hari apa
   - hari apakah

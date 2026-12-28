@@ -216,11 +216,11 @@ nouns:
   - tv
   - pc
 speech:
-  unknown: ਸਮਝ ਨਹੀਂ ਆਇਆ।
-  need_on: ਕੀ ਚਾਲੂ?
-  need_off: ਕੀ ਬੰਦ?
-  need_which: ਕੀ ਚਾਲੂ?
-  correction: ਠੀਕ, ਆਖਰੀ ਵਾਕ ਛੱਡਦਾ ਹਾਂ।
+  unknown: ਮੈਨੂੰ ਇਹ ਸਮਝ ਨਹੀਂ ਆਇਆ।
+  need_on: ਕੀ ਚਾਲੂ ਕਰਾਂ?
+  need_off: ਕੀ ਬੰਦ ਕਰਾਂ?
+  need_which: ਦੱਸੋ, ਤੁਹਾਡਾ ਮਤਲਬ ਕਿਹੜੇ ਉਪਕਰਣ ਤੋਂ ਹੈ?
+  correction: ਠੀਕ ਹੈ, ਆਖਰੀ ਵਾਕ ਛੱਡ ਦਿੰਦਾ ਹਾਂ।
   clarify: '{names}?'
   clarify_or: ' ਜਾਂ '
   and_join: ' ਅਤੇ '
@@ -229,92 +229,92 @@ speech:
   turn_on: '{target} ਚਾਲੂ ਹੈ।'
   turn_on_scene: '{target}.'
   turn_off: '{target} ਬੰਦ ਹੈ।'
-  toggle: '{target} ਬਦਲਦਾ ਹੈ।'
-  cover_open: ਖੋਲ੍ਹ {target}.
-  cover_close: ਬੰਦਕਰ {target}.
-  lock: ਤਾਲਾ {target}.
-  unlock: ਖੋਲ੍ਹ {target}.
+  toggle: '{target}: ਹਾਲਤ ਬਦਲ ਦਿੱਤੀ ਗਈ ਹੈ।'
+  cover_open: '{target}: ਖੋਲ੍ਹ ਦਿੱਤਾ ਗਿਆ ਹੈ।'
+  cover_close: '{target} ਹੁਣ ਬੰਦ ਹੈ।'
+  lock: '{target} ਹੁਣ ਲਾਕ ਹੈ।'
+  unlock: '{target} ਹੁਣ ਅਨਲਾਕ ਹੈ।'
   light_set: '{target} {n}%'
-  light_step_up: '{target} ਚਾਲੂ ਹੈ।'
-  light_step_down: '{target} ਚਾਲੂ ਹੈ।'
+  light_step_up: '{target}: ਰੋਸ਼ਨੀ ਵਧਾ ਦਿੱਤੀ ਗਈ ਹੈ।'
+  light_step_down: '{target}: ਰੋਸ਼ਨੀ ਘਟਾ ਦਿੱਤੀ ਗਈ ਹੈ।'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target}: ਰੰਗ ਹੁਣ {color} ਹੈ।'
   climate_set: '{noun} {target} {n} {unit}'
-  heat_noun: ਗਰਮੀ
+  heat_noun: ਹੀਟਰ
   cool_noun: ਏਸੀ
-  get_temp: ਤਾਪਮਾਨ {loc}।
+  get_temp: '{loc} ਤਾਪਮਾਨ।'
   get_state: ਮੈਂ {target} ਵੇਖ ਰਿਹਾ ਹਾਂ।
-  media_pause: Playback rukia.
-  media_play: Playback chalu hai.
-  media_next: Agla gaana.
-  media_previous: Pichla gaana.
-  media_mute: Aawaz band.
-  media_unmute: Aawaz chalu.
-  media_volume: Aawaz set hai.
-  media_search: ਕੀ ਚਲਾਵਾਂ?
-  media_transfer: ਸੰਗੀਤ ਭੇਜਿਆ।
-  media_favorite: ਪਸੰਦੀਦਾ ਵਿੱਚ ਜੋੜਿਆ।
-  fan_set: ਪੱਖਾ {n} ਫੀਸਦ।
-  vacuum_start: '{target} ਸਾਫ਼ ਕਰ ਰਿਹਾ ਹੈ।'
-  vacuum_dock: '{target} ਅੱਡੇ ਵੱਲ ਜਾ ਰਿਹਾ ਹੈ।'
-  vacuum_default: ਝਾੜੂ
+  media_pause: ਪਲੇਬੈਕ ਰੋਕ ਦਿੱਤਾ ਗਿਆ ਹੈ।
+  media_play: ਪਲੇਬੈਕ ਮੁੜ ਚੱਲ ਰਿਹਾ ਹੈ।
+  media_next: ਅਗਲਾ ਗਾਣਾ ਚੱਲ ਰਿਹਾ ਹੈ।
+  media_previous: ਪਿਛਲਾ ਗਾਣਾ ਚੱਲ ਰਿਹਾ ਹੈ।
+  media_mute: ਆਵਾਜ਼ ਬੰਦ ਹੈ।
+  media_unmute: ਆਵਾਜ਼ ਚਾਲੂ ਹੈ।
+  media_volume: ਆਵਾਜ਼ ਸੈੱਟ ਹੋ ਗਈ ਹੈ।
+  media_search: ਪਲੇਬੈਕ ਸ਼ੁਰੂ ਹੋ ਗਿਆ ਹੈ।
+  media_transfer: ਸੰਗੀਤ ਦੂਜੇ ਪਲੇਅਰ ਉੱਤੇ ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ।
+  media_favorite: ਗਾਣਾ ਪਸੰਦੀਦਾ ਵਿੱਚ ਜੋੜ ਦਿੱਤਾ ਗਿਆ ਹੈ।
+  fan_set: ਪੱਖਾ {n} ਪ੍ਰਤੀਸ਼ਤ ਉੱਤੇ ਹੈ।
+  vacuum_start: '{target}: ਸਫ਼ਾਈ ਸ਼ੁਰੂ ਹੋ ਗਈ ਹੈ।'
+  vacuum_dock: '{target}: ਚਾਰਜਿੰਗ ਸਟੇਸ਼ਨ ਵੱਲ ਵਾਪਸੀ ਹੋ ਰਹੀ ਹੈ।'
+  vacuum_default: ਵੈਕਿਊਮ ਕਲੀਨਰ
   timer_start: ਟਾਈਮਰ ਚੱਲ ਰਿਹਾ ਹੈ।
   timer_cancel: ਟਾਈਮਰ ਬੰਦ ਹੋ ਗਿਆ।
-  timer_pause: ਟਾਈਮਰ ਰੁਕ ਗਿਆ।
-  list_add: ਸੂਚੀ ਤੇ ਹੈ।
+  timer_pause: ਟਾਈਮਰ ਪੌਜ਼ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।
+  list_add: '{item} ਹੁਣ ਸੂਚੀ ਵਿੱਚ ਹੈ।'
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ਹਾਂ: {name}.'
-  light_suffix: ' ਰੋਸ਼ਨੀ'
-  area_light: ਰੋਸ਼ਨੀ {loc}
+  done: 'ਹੋ ਗਿਆ: {name}।'
+  light_suffix: ' ਲਾਈਟ'
+  area_light: '{loc} ਲਾਈਟ'
   loc_in: '{room}'
   loc_in_der: '{room}'
   loc_home: ਘਰ ਵਿੱਚ
   or_home: ਉਪਕਰਣ
-  confirm: ਸੱਚਮੁੱਚ?
+  confirm: ਕੀ ਮੈਂ ਸੱਚਮੁੱਚ ਇਹ ਕਰ ਦਿਆਂ?
   calendar_list: '{items}'
-  calendar_empty: ਕੋਈ ਮੁਲਾਕਾਤ ਨਹੀਂ।
-  calendar_none: ਕੋਈ ਕੈਲੰਡਰ ਨਹੀਂ।
+  calendar_empty: ਅੱਗੇ ਕੋਈ ਇਵੈਂਟ ਨਹੀਂ ਹੈ।
+  calendar_none: ਕੋਈ ਕੈਲੰਡਰ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।
   calendar_created: '{summary} {when}.'
-  calendar_need_title: ਕੀ ਸਿਰਲੇਖ?
-  calendar_need_when: ਕਦੋਂ?
-  calendar_readonly: ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ।
-  no_music_player: ਕੋਈ ਪਲੇਅਰ ਨਹੀਂ।
-  calendar_deleted: ਮਿਟਾ ਦਿੱਤਾ।
+  calendar_need_title: ਇਵੈਂਟ ਦਾ ਨਾਮ ਕੀ ਰੱਖਾਂ?
+  calendar_need_when: ਇਵੈਂਟ ਕਦੋਂ ਹੈ?
+  calendar_readonly: ਇਹ ਕੈਲੰਡਰ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।
+  no_music_player: ਕੋਈ ਮਿਊਜ਼ਿਕ ਪਲੇਅਰ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।
+  calendar_deleted: ਇਵੈਂਟ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।
   calendar_moved: '{summary} {when}.'
-  calendar_which: ਕਿਹੜੀ ਘਟਨਾ?
-  calendar_no_uid: ਪਛਾਣ ਨਹੀਂ।
+  calendar_which: ਕਿਹੜਾ ਇਵੈਂਟ?
+  calendar_no_uid: ਇਸ ਇਵੈਂਟ ਦਾ ਕੋਈ ਪਛਾਣ ਨੰਬਰ ਨਹੀਂ ਹੈ।
+  light_noun: ਲਾਈਟ
   timer_how_long: ਕਿੰਨਾ ਚਿਰ?
   entity_state: '{target}: {state}।'
   climate_at: '{target}: {n} {unit}।'
   temp_reading: '{target}: {n} {unit}।'
-  light_noun: ਰੋਸ਼ਨੀ
-  lights_on: 'ਰੋਸ਼ਨੀ ਚਾਲੂ: {n}'
-  lights_off: 'ਰੋਸ਼ਨੀ ਬੰਦ: {n}'
+  lights_on: 'ਲਾਈਟਾਂ ਚਾਲੂ: {n}'
+  lights_off: 'ਲਾਈਟਾਂ ਬੰਦ: {n}'
   unit_c: ਡਿਗਰੀ
   lux: '{n} ਲਕਸ'
   unit_f: ਫਾਰਨਹੀਟ
-  reminder: 'ਯਾਦ ਦਹਾਨੀ: {task}।'
+  reminder: 'ਰਿਮਾਈਂਡਰ: {task}।'
   presence_yes: ਕੋਈ ਹੈ
   presence_no: ਖਾਲੀ
-  list_none_found: '{kind}: ਕੋਈ ਨਹੀਂ।'
-  list_none_state: '{kind} {state}: ਕੋਈ ਨਹੀਂ।'
+  list_none_found: '{kind}: ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।'
+  list_none_state: '{kind}: ਕੋਈ ਵੀ {state} ਨਹੀਂ ਹੈ।'
   list_state: '{kind} {state}: {names}।'
   list_all: '{kind}: {names}।'
   kind_window: ਖਿੜਕੀਆਂ
   kind_door: ਦਰਵਾਜ਼ੇ
   kind_motion: ਮੋਸ਼ਨ ਸੈਂਸਰ
   kind_smoke: ਧੂੰਏਂ ਦੇ ਸੈਂਸਰ
-  state_open: ਖੁੱਲ੍ਹੀਆਂ
+  state_open: ਖੁੱਲ੍ਹੀ ਹਾਲਤ ਵਿੱਚ
   state_closed: ਬੰਦ
-  media_volume_set: '{target}: ਆਵਾਜ਼ {n} ਪ੍ਰਤੀਸ਼ਤ।'
-  media_volume_up: '{target}: ਆਵਾਜ਼ ਵਧਾਈ।'
-  media_volume_down: '{target}: ਆਵਾਜ਼ ਘਟਾਈ।'
-  media_volume_query: ਆਵਾਜ਼ {n} ਪ੍ਰਤੀਸ਼ਤ।
+  media_volume_set: '{target}: ਆਵਾਜ਼ {n} ਪ੍ਰਤੀਸ਼ਤ ਹੈ।'
+  media_volume_up: '{target}: ਆਵਾਜ਼ ਵਧਾ ਦਿੱਤੀ ਗਈ ਹੈ।'
+  media_volume_down: '{target}: ਆਵਾਜ਼ ਘਟਾ ਦਿੱਤੀ ਗਈ ਹੈ।'
+  media_volume_query: ਆਵਾਜ਼ {n} ਪ੍ਰਤੀਸ਼ਤ ਹੈ।
   media_playing: 'ਚੱਲ ਰਿਹਾ ਹੈ: {title}।'
   media_playing_by: 'ਚੱਲ ਰਿਹਾ ਹੈ: {title}, {artist}।'
   queue_empty: ਕਤਾਰ ਖਾਲੀ ਹੈ।
-  empty_place: ਕੋਈ ਯੰਤਰ ਨਹੀਂ.
+  empty_place: ਕੋਈ ਉਪਕਰਣ ਨਹੀਂ ਹੈ।
   states:
   - - 'on'
     - ਚਾਲੂ
@@ -360,6 +360,43 @@ speech:
     - ਉਪਲਬਧ ਨਹੀਂ
   - - unknown
     - ਅਣਜਾਣ
+  - - cloudy
+    - ਬੱਦਲਵਾਈ
+  - - partlycloudy
+    - ਅੰਸ਼ਕ ਬੱਦਲਵਾਈ
+  - - fog
+    - ਧੁੰਦ
+  - - hail
+    - ਗੜੇ
+  - - lightning
+    - ਗਰਜ ਚਮਕ
+  - - pouring
+    - ਭਾਰੀ ਮੀਂਹ
+  - - rainy
+    - ਮੀਂਹ
+  - - snowy
+    - ਬਰਫ਼ਬਾਰੀ
+  - - snowy-rainy
+    - ਮੀਂਹ ਅਤੇ ਬਰਫ਼
+  - - sunny
+    - ਧੁੱਪ
+  - - windy
+    - ਤੇਜ਼ ਹਵਾ
+  - - clear
+    - ਸਾਫ਼ ਅਸਮਾਨ
+  - - exceptional
+    - ਅਸਾਧਾਰਨ ਮੌਸਮ
+  - - clear-night
+    - ਸਾਫ਼ ਅਸਮਾਨ
+  - - lightning-rainy
+    - ਗਰਜ ਚਮਕ
+  - - windy-variant
+    - ਤੇਜ਼ ਹਵਾ
+  calendar_today: ਅੱਜ
+  calendar_tomorrow: ਕੱਲ੍ਹ
+  calendar_all_day: ਸਾਰਾ ਦਿਨ
+  calendar_at_hour: '{h}:{mm} ਵਜੇ'
+  calendar_at_minute: '{h}:{mm} ਵਜੇ'
 numbers:
 - - sifar
   - 0
@@ -591,11 +628,20 @@ household:
   explain:
   - ਕੀ ਸੁਣਿਆ
   - ਕਿਉਂ ਰੁਕੇ
-  undo: []
+  undo:
+  - ਇਸ ਨੂੰ ਵਾਪਸ ਲਓ
+  - ਇਸ ਨੂੰ ਪਹਿਲਾਂ ਵਰਗਾ ਕਰ ਦਿਓ
+  - ਇਸਨੂੰ ਪਹਿਲਾਂ ਵਰਗਾ ਕਰ ਦਿਓ
+  - ਅਨਡੂ ਕਰੋ
   clock:
   - ਕਿੰਨੇ ਵਜੇ
   - ਸਮਾਂ ਕੀ ਹੈ
-  date: []
+  date:
+  - ਅੱਜ ਕੀ ਤਾਰੀਖ ਹੈ
+  - ਅੱਜ ਦੀ ਤਾਰੀਖ ਕੀ ਹੈ
+  - ਅੱਜ ਕਿਹੜੀ ਤਾਰੀਖ ਹੈ
+  - ਅੱਜ ਕੀ ਤਰੀਕ ਹੈ
+  - ਅੱਜ ਕਿੰਨੀ ਤਰੀਕ ਹੈ
   weekday:
   - ਕਿਹੜਾ ਦਿਨ
   - ਅੱਜ ਕਿਹੜਾ ਦਿਨ

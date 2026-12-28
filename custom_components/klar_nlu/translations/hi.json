@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) होना चाहिए, बिना उपयोगकर्ता नाम।",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "उस URL पर Klar से जवाब नहीं मिला। ऐप या URL जाँचें।"
     },
     "abort": {
       "already_configured": "Klar NLU पहले से सेट है",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar कनेक्शन अपडेट हो गया"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "रिलीज़ चैनल"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "ऐप या अंतर्निहित इंजन। कभी भी बदलें। अंतर्निहित इंजन साइडबार में Klar engine नाम से दिखता है और ऐप्स की सूची में नहीं होता।",
           "token": "Klar ऐप जैसा ही टोकन।",
           "assist_filter": "चालू: केवल जो Assist देखे। बंद: छिपी इकाइयाँ भी।",
           "channel": "कभी भी। Staging Klar NLU (Staging) की ओर है।"
@@ -130,12 +130,12 @@
       "description": "बंडल Klar प्रक्रिया नहीं चल रही। सेटिंग्स → डिवाइस और सेवाएँ से Klar NLU फिर लोड करें।"
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar के संस्करण मेल नहीं खाते",
+      "description": "इंटीग्रेशन {integration} इंजन {engine} से जुड़ा है। दोनों को एक ही CalVer पर अपडेट करें; Assist जवाब देता रहेगा, पर सुविधाओं में अंतर हो सकता है।"
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar में घर का सिंक अस्वीकृत",
+      "description": "Home Assistant घर का आलेख नहीं भेज सका (HTTP {status})। Klar का लेखन टोकन और इंजन के लॉग जाँचें।"
     }
   }
 }

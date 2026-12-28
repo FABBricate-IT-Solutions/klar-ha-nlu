@@ -66,6 +66,8 @@ verbs:
   - VacuumNoun
 - - termyn
   - Timer
+- - termynell
+  - Timer
 - - tewldir
   - Dim
 - - tre
@@ -132,6 +134,7 @@ nouns:
   - daras
   timer_nouns:
   - termyn
+  - termynell
   list_nouns:
   - rol
   calendar_nouns:
@@ -160,11 +163,11 @@ nouns:
   - pellwolok
   - pc
 speech:
-  unknown: Ny gonvedhis. Lever un golow dhe enowi, rag ensampel.
-  need_on: Pandra enowi?
-  need_off: Pandra dhiffygi?
-  need_which: Pandra enowi?
-  correction: Da lowr, an lavar diwettha a wraff vy gasa.
+  unknown: Ny gonvedhis vy henna.
+  need_on: Pandr'a dalvia dhymm enowi?
+  need_off: Pandr'a dalvia dhymm difeudhi?
+  need_which: Lavar dhymm py devis eus yn dha vrys.
+  correction: Da lowr, my a wra ankevi an lavar diwettha.
   clarify: '{names}?'
   clarify_or: ' po '
   and_join: ' ha '
@@ -172,74 +175,74 @@ speech:
   group_off: '{names}.'
   turn_on: '{target} yw enowys.'
   turn_on_scene: '{target}.'
-  turn_off: '{target} yw difygys.'
-  toggle: '{target} a janj.'
-  cover_open: igeri {target}.
-  cover_close: degea {target}.
-  lock: alhwedh {target}.
-  unlock: igeri {target}.
+  turn_off: '{target} yw difeudhys.'
+  toggle: '{target} yw chanjys.'
+  cover_open: '{target} yw igerys.'
+  cover_close: '{target} yw degeys.'
+  lock: '{target} yw alhwedhys.'
+  unlock: '{target} yw dialhwedhys.'
   light_set: '{target} {n}%'
-  light_step_up: '{target} yw enowys.'
-  light_step_down: '{target} yw enowys.'
+  light_step_up: '{target} yw splanna.'
+  light_step_down: '{target} yw tewlla.'
   set_position: '{target} {n}%'
-  light_color: '{target} {color}'
+  light_color: '{target} yw {color}.'
   climate_set: '{noun} {target} {n} {unit}'
   heat_noun: tommder
   cool_noun: ayr oer
   get_temp: An tempredh {loc}.
   get_state: Yth esov ow mires orth {target}.
-  media_pause: An seni yw pausys.
-  media_play: An seni a bes.
-  media_next: An kerdh nessa.
-  media_previous: An kerdh kyns.
-  media_mute: Son yw difygys.
-  media_unmute: Son yw enowys.
-  media_volume: An lev yw settys.
-  media_search: Pandra wovyn vy seni?
-  media_transfer: An ilewydh yw gwayys.
-  media_favorite: Keworrys dhe'n gwella.
-  fan_set: Gwynsellen dhe {n} kansran.
-  vacuum_start: '{target} yw ow sugna.'
-  vacuum_dock: '{target} yw ow mos dhe''n savla.'
-  vacuum_default: An sugner
-  timer_start: Yn termyn yw ow kerdhes.
-  timer_cancel: Y termyn yw hedhyes.
-  timer_pause: Y termyn yw pausys.
-  list_add: War an rol.
+  media_pause: Yma {target} ow powes.
+  media_play: Yma {target} ow seni arta.
+  media_next: Yma'n nessa kan ow seni.
+  media_previous: Yma'n gan kyns ow seni.
+  media_mute: An son yw difeudhys.
+  media_unmute: Yma son arta.
+  media_volume: Nivel an son yw settys.
+  media_search: An ilow re dhallathas.
+  media_transfer: Yma'n ilow ow kwaya.
+  media_favorite: An gan yw keworrys dhe'n re yw gwella genes.
+  fan_set: Yma'n wynsell orth {n} kansran.
+  vacuum_start: '{target} re dhallathas glanhe.'
+  vacuum_dock: Yma {target} ow mos dhe'n savla.
+  vacuum_default: An skubell sugna
+  timer_start: Yma'n termyn ow resek.
+  timer_cancel: An termyn yw hedhys.
+  timer_pause: Yma'n termyn ow powes.
+  list_add: Yma {item} war an rol.
   list_remove: '{item}'
   list_complete: '{item}'
-  done: 'ya: {name}.'
+  done: 'Gwrys: {name}.'
   light_suffix: ' golow'
   area_light: golow {loc}
   loc_in: '{room}'
   loc_in_der: '{room}'
-  loc_home: dhe dre
-  or_home: daras
-  confirm: Yn hwir?
+  loc_home: yn tre
+  or_home: an devis
+  confirm: A dalvia dhymm gul henna yn hwir?
   calendar_list: '{items}'
-  calendar_empty: Ny gonvedhis.
-  calendar_none: Ny gonvedhis.
+  calendar_empty: Nyns eus hwarvosow ow tos.
+  calendar_none: Nyns eus kalender kavadow.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Ny gonvedhis.
-  calendar_need_when: Ny gonvedhis.
-  calendar_readonly: Ny gonvedhis.
-  no_music_player: Ny gonvedhis.
-  calendar_deleted: Diles.
+  calendar_need_title: Pyth yw hanow an hwarvos?
+  calendar_need_when: P'eur fydh an hwarvos?
+  calendar_readonly: Ny yllir chanjya an kalender na.
+  no_music_player: Nyns eus jynn ilow kavadow.
+  calendar_deleted: An hwarvos yw dileys.
   calendar_moved: '{summary} {when}.'
   calendar_which: Py hwarvos?
-  calendar_no_uid: Heb id.
-  timer_how_long: Pys termyn?
+  calendar_no_uid: Nyns eus kod dhe'n hwarvos na.
+  timer_how_long: Pes termyn?
+  presence_yes: nebonan ena
   entity_state: '{target}: {state}.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: golow
-  lights_on: 'golow yn: {n}'
-  lights_off: 'golow mes: {n}'
+  lights_on: '{n} golow enowys'
+  lights_off: '{n} golow difeudhys'
   unit_c: gradh
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Kovheans: {task}.'
-  presence_yes: prenys
   presence_no: gwag
   list_none_found: '{kind}: nagonan.'
   list_none_state: '{kind} {state}: nagonan.'
@@ -252,13 +255,13 @@ speech:
   state_open: ygor
   state_closed: degeys
   media_volume_set: '{target}: son {n} kansran.'
-  media_volume_up: '{target}: ughella.'
-  media_volume_down: '{target}: isella.'
-  media_volume_query: Son {n} kansran.
-  media_playing: 'Ow kwari: {title}.'
-  media_playing_by: 'Ow kwari: {title}, {artist}.'
+  media_volume_up: '{target}: son ughella.'
+  media_volume_down: '{target}: son isella.'
+  media_volume_query: Yma'n son orth {n} kansran.
+  media_playing: 'Ow seni: {title}.'
+  media_playing_by: 'Ow seni: {title} gans {artist}.'
   queue_empty: Gwag yw an lost.
-  empty_place: Ny vyjy.
+  empty_place: Nyns eus devisyow.
   states:
   - - 'on'
     - yn
@@ -287,15 +290,15 @@ speech:
   - - cool
     - ow yeynhe
   - - cloudy
-    - cloudy
+    - kommolek
   - - partlycloudy
-    - partly cloudy
+    - kommolek yn rann
   - - rainy
-    - rainy
+    - glawek
   - - sunny
-    - sunny
+    - howlek
   - - clear
-    - clear
+    - kler
   - - docked
     - dhe'n orsav
   - - cleaning
@@ -314,6 +317,33 @@ speech:
     - ow ygeri
   - - closing
     - ow degea
+  - - fog
+    - niwl
+  - - hail
+    - keser
+  - - lightning
+    - taranow
+  - - pouring
+    - glaw poos
+  - - snowy
+    - ergh
+  - - snowy-rainy
+    - erghlaw
+  - - windy
+    - gwynsek
+  - - exceptional
+    - kewer anusadow
+  - - clear-night
+    - kler
+  - - lightning-rainy
+    - taranow
+  - - windy-variant
+    - gwynsek
+  calendar_today: hedhyw
+  calendar_tomorrow: avorow
+  calendar_all_day: dres an jydh
+  calendar_at_hour: dhe {h}:{mm}
+  calendar_at_minute: dhe {h}:{mm}
 numbers:
 - - mann
   - 0
@@ -540,15 +570,23 @@ answers:
   - na
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'galw hemma '
+  - 'galw henna '
   explain:
   - pyth a glewsys
   - prag y hedhys
-  undo: []
+  undo:
+  - diswra henna
+  - gwra diswul henna
   clock:
   - py eur yw
   - py dermyn
-  date: []
+  date:
+  - pyth yw an dydhyas
+  - pyth yw an dedhyas
+  - py dydhyas yw hedhyw
+  - py dedhyas yw hedhyw
   weekday:
   - py jydh
   - py dydh

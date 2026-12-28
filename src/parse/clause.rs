@@ -417,7 +417,10 @@ fn light_rooms_clarify(ctx: &Clause) -> Option<ClauseOut> {
 }
 
 fn fallback_temp(ctx: &Clause) -> Option<ClauseOut> {
-    matches!(ctx.action, Action::SetTemp).then(|| {
+    // The preferred thermostat only stands in when none was named. Next to a named one it would
+    // tie whenever both names hold the same words ("heating bedroom", "bedroom heating").
+    let named = ctx.resolved.entities.iter().any(|entity| entity.domain == "climate");
+    (matches!(ctx.action, Action::SetTemp) && !named).then(|| {
         let hits = climates_of_kind(ctx.home, ctx.tokens);
         let intent = if hits.len() == 1 {
             fill_intent(ctx.action, ctx.tokens, ctx.number, Some(&hits[0]), None, Some("climate"))

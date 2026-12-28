@@ -6,11 +6,16 @@
 //! never matches inside a longer sentence and never inside a word.
 
 use crate::lang::Catalog;
-use crate::parse::normalize::{fold_umlaut, tokenize};
+use crate::parse::normalize::{fold_umlaut, tokenize, umlaut_eq};
 
 /// Words of an utterance or a pack phrase, folded the same way on both sides.
 pub(super) fn words(text: &str) -> Vec<String> {
     tokenize(&fold_umlaut(text.trim()).replace(['\'', '’', '`'], ""))
+}
+
+/// Many packs write their phrases without marks ("bugun"), while spoken "bugün" folds to "buguen".
+fn same_words(said: &[String], phrase: &[String]) -> bool {
+    said.len() == phrase.len() && said.iter().zip(phrase).all(|(said, wanted)| umlaut_eq(said, wanted))
 }
 
 /// Which extra words an utterance may carry around a phrase.
@@ -39,7 +44,7 @@ fn consume(utterance: &[String], phrase: &[String], catalog: &Catalog, slack: Sl
     let mut wanted = phrase.iter().peekable();
     wanted.peek()?;
     for (at, word) in utterance.iter().enumerate() {
-        if wanted.peek().is_some_and(|next| *next == word) {
+        if wanted.peek().is_some_and(|next| umlaut_eq(next, word)) {
             wanted.next();
             if wanted.peek().is_none() {
                 return Some(at + 1);
@@ -54,7 +59,7 @@ fn consume(utterance: &[String], phrase: &[String], catalog: &Catalog, slack: Sl
 /// The whole utterance is this phrase.
 pub(super) fn is_phrase(utterance: &[String], phrase: &str, catalog: &Catalog, slack: Slack) -> bool {
     let phrase = words(phrase);
-    utterance == phrase.as_slice()
+    same_words(utterance, &phrase)
         || consume(utterance, &phrase, catalog, slack)
             .is_some_and(|end| utterance[end..].iter().all(|word| ignorable(word, catalog, slack)))
 }
@@ -71,7 +76,7 @@ pub(super) fn after_prefix<'a>(utterance: &'a [String], phrase: &str, catalog: &
 /// The phrase stands somewhere in the utterance as whole words.
 pub(super) fn has_words(utterance: &[String], phrase: &str) -> bool {
     let phrase = words(phrase);
-    !phrase.is_empty() && utterance.windows(phrase.len()).any(|window| window == phrase.as_slice())
+    !phrase.is_empty() && utterance.windows(phrase.len()).any(|window| same_words(window, &phrase))
 }
 
 #[cfg(test)]
@@ -81,6 +86,13 @@ mod tests {
 
     fn hit(lang: &str, text: &str, phrase: &str, slack: Slack) -> bool {
         is_phrase(&words(text), phrase, &catalog_for(&[lang.into()]), slack)
+    }
+
+    #[test]
+    fn a_phrase_without_marks_matches_the_real_spelling() {
+        assert!(hit("tr", "bugün hangi gün", "bugun hangi gun", Slack::Question));
+        assert!(hit("sv", "vilket datum är det", "vilket datum ar det", Slack::Question));
+        assert!(!hit("tr", "bugün hangi güneş", "bugun hangi gun", Slack::Question));
     }
 
     #[test]

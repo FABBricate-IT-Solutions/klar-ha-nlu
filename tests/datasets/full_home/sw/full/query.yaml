@@ -115,8 +115,8 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - nini joto chumbakulalamaster
-  - nini chumbakulalamaster joto
+  - nini ac chumbakulalamaster
+  - nini chumbakulalamaster ac
 - name: query_media_player.family_tv
   conditions:
   - type: query

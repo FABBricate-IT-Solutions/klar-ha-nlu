@@ -341,7 +341,7 @@ speech:
   unknown: Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.
   need_on: Que dois-je allumer ?
   need_off: Que dois-je éteindre ?
-  need_which: Dis-moi quel appareil tu veux.
+  need_which: Dis-moi de quel appareil tu parles.
   correction: D'accord, j'oublie la dernière phrase.
   clarify: Tu veux dire {names} ?
   clarify_or: ' ou '
@@ -349,19 +349,19 @@ speech:
   group_on: J'ai allumé {names}.
   group_off: J'ai éteint {names}.
   turn_on: J'ai allumé {target}.
-  turn_on_scene: Je lance {target}.
+  turn_on_scene: J'ai lancé {target}.
   turn_off: J'ai éteint {target}.
   toggle: J'ai basculé {target}.
-  cover_open: J'ouvre {target}.
-  cover_close: Je ferme {target}.
-  lock: Je verrouille {target}.
-  unlock: Je déverrouille {target}.
+  cover_open: J'ai ouvert {target}.
+  cover_close: J'ai fermé {target}.
+  lock: J'ai verrouillé {target}.
+  unlock: J'ai déverrouillé {target}.
   light_set: '{target} est à {n} pour cent.'
-  light_step_up: J'ai allumé {target}.
-  light_step_down: J'ai allumé {target}.
+  light_step_up: '{target} : luminosité augmentée.'
+  light_step_down: '{target} : luminosité réduite.'
   set_position: '{target} est à {n} pour cent.'
   light_color: '{target} passe en {color}.'
-  climate_set: '{noun} {target} à {n} degrés {unit}.'
+  climate_set: '{noun} {target} à {n} {unit}.'
   heat_noun: Chauffage
   cool_noun: Climatisation
   get_temp: La température {loc}.
@@ -373,19 +373,19 @@ speech:
   media_mute: Son coupé.
   media_unmute: Son réactivé.
   media_volume: Volume réglé.
-  media_search: Que dois-je jouer ?
-  media_transfer: Musique déplacée.
+  media_search: Lecture lancée.
+  media_transfer: Musique transférée.
   media_favorite: Titre ajouté aux favoris.
   fan_set: Ventilateur à {n} pour cent.
-  vacuum_start: '{target} aspire.'
+  vacuum_start: '{target} a commencé le nettoyage.'
   vacuum_dock: '{target} rentre à la base.'
   vacuum_default: L'aspirateur
   timer_start: Minuteur lancé.
   timer_cancel: Minuteur arrêté.
   timer_pause: Minuteur en pause.
-  list_add: Ajouté à la liste.
-  list_remove: 'C''est fait : {item}.'
-  list_complete: 'C''est fait : {item}.'
+  list_add: J'ai ajouté {item} à la liste.
+  list_remove: J'ai retiré {item} de la liste.
+  list_complete: J'ai coché {item} sur la liste.
   done: 'C''est fait : {name}.'
   light_suffix: ' lumière'
   area_light: la lumière {loc}
@@ -393,19 +393,22 @@ speech:
   loc_in_der: dans la {room}
   loc_home: dans la maison
   or_home: l'appareil
-  confirm: Je dois vraiment le faire ?
+  confirm: Tu veux vraiment que je le fasse ?
   calendar_list: '{items}'
-  calendar_empty: Aucun rendez-vous.
-  calendar_none: Pas de calendrier.
+  calendar_empty: Aucun rendez-vous à venir.
+  calendar_none: Aucun calendrier disponible.
   calendar_created: '{summary} {when}.'
-  calendar_need_title: Quel titre ?
-  calendar_need_when: Quand ?
-  calendar_readonly: Calendrier en lecture seule.
-  no_music_player: Pas de lecteur musique.
-  calendar_deleted: Rendez-vous supprime.
+  calendar_need_title: Quel titre pour le rendez-vous ?
+  calendar_need_when: Quand a lieu le rendez-vous ?
+  calendar_readonly: Ce calendrier ne peut pas être modifié.
+  no_music_player: Aucun lecteur de musique disponible.
+  calendar_deleted: Rendez-vous supprimé.
   calendar_moved: '{summary} {when}.'
   calendar_which: Quel rendez-vous ?
-  calendar_no_uid: Pas d identifiant.
+  calendar_no_uid: Ce rendez-vous n'a pas d'identifiant.
+  reminder: 'Rappel : {task}.'
+  list_state: 'Ces {kind} sont {state} : {names}.'
+  queue_empty: La file d'attente est vide.
   timer_how_long: Combien de temps ?
   entity_state: '{target} est {state}.'
   climate_at: '{target} est à {n} {unit}.'
@@ -416,12 +419,10 @@ speech:
   unit_c: degrés
   lux: '{n} lux'
   unit_f: Fahrenheit
-  reminder: 'Rappel: {task}.'
   presence_yes: occupé
   presence_no: vide
   list_none_found: '{kind} : aucun capteur trouvé.'
   list_none_state: '{kind} {state} : aucune.'
-  list_state: 'Ces {kind} sont {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: fenêtres
   kind_door: portes
@@ -435,7 +436,6 @@ speech:
   media_volume_query: Le volume est à {n} pour cent.
   media_playing: Je joue {title}.
   media_playing_by: Je joue {title} de {artist}.
-  queue_empty: La file est vide.
   empty_place: Aucun appareil.
   states:
   - - 'on'
@@ -482,6 +482,43 @@ speech:
     - indisponible
   - - unknown
     - inconnu
+  - - cloudy
+    - nuageux
+  - - partlycloudy
+    - partiellement nuageux
+  - - fog
+    - brouillard
+  - - hail
+    - grêle
+  - - lightning
+    - orage
+  - - pouring
+    - forte pluie
+  - - rainy
+    - pluvieux
+  - - snowy
+    - neige
+  - - snowy-rainy
+    - neige fondue
+  - - sunny
+    - ensoleillé
+  - - windy
+    - venteux
+  - - clear
+    - clair
+  - - exceptional
+    - conditions exceptionnelles
+  - - clear-night
+    - clair
+  - - lightning-rainy
+    - orage
+  - - windy-variant
+    - venteux
+  calendar_today: aujourd'hui
+  calendar_tomorrow: demain
+  calendar_all_day: toute la journée
+  calendar_at_hour: à {h} heures
+  calendar_at_minute: à {h} h {mm}
 numbers:
 - - zero
   - 0
@@ -697,6 +734,9 @@ household:
   - annule ca
   - annule
   - reviens en arriere
+  - defais ca
+  - annule la derniere action
+  - annule ce que tu as fait
   clock:
   - quelle heure
   - quelle heure est il
@@ -710,6 +750,9 @@ household:
   - quel jour
   - quel jour sommes
   - quel jour est il
+  - quel jour on est
+  - quel jour sommes nous
+  - on est quel jour de la semaine
   today:
   - on est quel jour
   weather:

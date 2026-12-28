@@ -15,6 +15,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("اغمق", VerbKind::Dim),
     ("افتح", VerbKind::Open),
     ("اقفل", VerbKind::Lock),
+    ("الموقت", VerbKind::Timer),
     ("انقص", VerbKind::Lower),
     ("اوقف", VerbKind::Pause),
     ("ايش", VerbKind::Query),

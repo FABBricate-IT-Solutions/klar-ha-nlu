@@ -23,7 +23,6 @@ cases:
   - text: "Cuir an solas ar siúl sa seomra suite"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Socraigh solas an tseomra suite go 50 faoin gcéad"
     expect: "LightSet@living:brightness=50"
     kind: execute
@@ -39,21 +38,18 @@ cases:
   - text: "An bhfuil solas na cistine ar siúl?"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Cad é an teocht sa seomra suite?"
     expect: "GetTemp@living"
     kind: execute
   - text: "Socraigh amadóir ar feadh cúig nóiméad"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Cuir bainne leis an liosta siopadóireachta"
     expect: "ListAdd:item=bainne"
     kind: execute
   - text: "Cuir an ceol ar sos"
     expect: "MediaPause"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Cuir an doras tosaigh faoi ghlas"
     expect: "CONFIRM"
     kind: confirm
