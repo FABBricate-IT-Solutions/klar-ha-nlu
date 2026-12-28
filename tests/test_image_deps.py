@@ -29,14 +29,14 @@ class EntrypointOptionsTests(unittest.TestCase):
 
 
 class DockerfileHardeningTests(unittest.TestCase):
-    """V-13: scratch/non-root, labels, binary healthcheck."""
+    """V-13: scratch, labels, binary healthcheck. Root, because the Supervisor owns /data (#595)."""
 
-    def test_both_dockerfiles_are_scratch_non_root(self) -> None:
+    def test_both_dockerfiles_are_scratch_and_can_write_add_on_data(self) -> None:
         for rel in ("Dockerfile", "docker/Dockerfile"):
             text = (ROOT / rel).read_text(encoding="utf-8")
             with self.subTest(file=rel):
                 self.assertIsNotNone(re.search(r"(?m)^FROM scratch\s*$", text), text)
-                self.assertIn("USER 65532:65532", text)
+                self.assertIsNone(re.search(r"(?m)^USER\b", text), "a non-root image cannot start as an add-on")
                 self.assertIn("org.opencontainers.image.title", text)
                 self.assertIn("HEALTHCHECK", text)
                 self.assertIn('CMD ["/usr/local/bin/klar", "healthcheck"', text)
