@@ -181,14 +181,42 @@ export function App() {
     };
     const timer = window.setInterval(tick, 15_000);
     const ctrl = new AbortController();
-    api.journalLive((event) => {
-      setJournalLive(true);
-      setJournal((prev) => mergeJournalTurn(Array.isArray(prev) ? prev : [], event.turn));
-    }, ctrl.signal).catch(() => {
-      setJournalLive(false);
-    });
+    let reconnectTimer: number | null = null;
+    let attempt = 0;
+    let hadDisconnect = false;
+
+    const connectLive = () => {
+      if (ctrl.signal.aborted) return;
+      api
+        .journalLive((event) => {
+          attempt = 0;
+          setJournalLive(true);
+          if (hadDisconnect) {
+            hadDisconnect = false;
+            api.conversations().then(setJournal).catch(() => undefined);
+          }
+          setJournal((prev) => mergeJournalTurn(Array.isArray(prev) ? prev : [], event.turn));
+        }, ctrl.signal)
+        .then(() => {
+          if (ctrl.signal.aborted) return;
+          hadDisconnect = true;
+          setJournalLive(false);
+          const delay = Math.min(15_000, 1000 * Math.pow(2, attempt++));
+          reconnectTimer = window.setTimeout(connectLive, delay);
+        })
+        .catch(() => {
+          if (ctrl.signal.aborted) return;
+          hadDisconnect = true;
+          setJournalLive(false);
+          const delay = Math.min(15_000, 1000 * Math.pow(2, attempt++));
+          reconnectTimer = window.setTimeout(connectLive, delay);
+        });
+    };
+
+    connectLive();
     return () => {
       window.clearInterval(timer);
+      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
       ctrl.abort();
     };
   }, [booted]);

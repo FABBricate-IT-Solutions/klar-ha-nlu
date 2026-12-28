@@ -2,7 +2,7 @@ use crate::home::paths::{read_to_string_confined, write_atomic_confined};
 use crate::home::registry::keep_domain;
 use crate::home::registry_yaml::{drop_borrowed_area_names, merge_area_aliases, merge_floor_aliases};
 use crate::home::roles::expand_entity_tags;
-use crate::types::{AreaRec, EntityRec, FloorRec, HomeGraph};
+use crate::types::{AreaRec, EntityRec, EntityState, FloorRec, HomeGraph};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -83,6 +83,12 @@ pub struct SnapshotEntity {
     /// The user's device class, or the integration's when the user set none.
     #[serde(default)]
     pub device_class: Option<String>,
+    /// Optional live state pushed by Home Assistant sync (e.g. "heat", "on", "21.8").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    /// Optional compact scalar live attributes (temperature, current_temperature, brightness, …).
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub attributes: HashMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -193,6 +199,14 @@ pub fn ingest(mut snapshot: HomeSnapshot) -> Result<HomeGraph, SnapshotError> {
         .iter()
         .filter_map(|entity| Some((entity.entity_id.clone(), clean(entity.device_class.as_deref())?.to_lowercase())))
         .collect();
+    let states: HashMap<String, EntityState> = snapshot
+        .entities
+        .iter()
+        .filter_map(|entity| {
+            let state = entity.state.as_deref().map(str::trim).filter(|s| !s.is_empty())?;
+            Some((entity.entity_id.clone(), EntityState { state: state.to_string(), attributes: entity.attributes.clone() }))
+        })
+        .collect();
     let entities = snapshot
         .entities
         .into_iter()
@@ -219,7 +233,7 @@ pub fn ingest(mut snapshot: HomeSnapshot) -> Result<HomeGraph, SnapshotError> {
         .collect();
     let assist = snapshot.assist.map(|ids| ids.into_iter().collect());
     let registered_intents = snapshot.registered_intents.into_iter().filter(|name| !name.is_empty() && name.len() <= 64).take(64).collect();
-    let mut graph = HomeGraph { entities, areas, floors, assist, registered_intents, device_classes, ..HomeGraph::default() };
+    let mut graph = HomeGraph { entities, areas, floors, assist, registered_intents, device_classes, states, ..HomeGraph::default() };
     crate::home::labels::rebuild_label_index(&mut graph);
     Ok(graph)
 }
@@ -300,7 +314,44 @@ fn sanitize_entity(mut entity: SnapshotEntity) -> Result<SnapshotEntity, Snapsho
     optional_id(entity.device_class.as_deref(), "entity device_class")?;
     entity.aliases = sanitize_aliases(entity.aliases);
     entity.labels = sanitize_aliases(entity.labels);
+    entity.state = entity.state.and_then(|raw| {
+        let cleaned: String = raw.chars().filter(|ch| !ch.is_control()).take(64).collect();
+        let trimmed = cleaned.trim();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    });
+    entity.attributes = sanitize_attributes(entity.attributes);
     Ok(entity)
+}
+
+fn sanitize_attributes(raw: HashMap<String, serde_json::Value>) -> HashMap<String, serde_json::Value> {
+    raw.into_iter()
+        .filter_map(|(key, val)| {
+            let k: String = key.chars().filter(|ch| !ch.is_control()).take(48).collect();
+            let k = k.trim().to_string();
+            if k.is_empty() {
+                return None;
+            }
+            let clean_val = match val {
+                serde_json::Value::Bool(b) => serde_json::Value::Bool(b),
+                serde_json::Value::Number(n) => serde_json::Value::Number(n),
+                serde_json::Value::String(s) => {
+                    let s: String = s.chars().filter(|ch| !ch.is_control()).take(96).collect();
+                    let s = s.trim().to_string();
+                    if s.is_empty() {
+                        return None;
+                    }
+                    serde_json::Value::String(s)
+                }
+                _ => return None,
+            };
+            Some((k, clean_val))
+        })
+        .take(12)
+        .collect()
 }
 
 fn sanitize_device(device: SnapshotDevice) -> Result<SnapshotDevice, SnapshotError> {

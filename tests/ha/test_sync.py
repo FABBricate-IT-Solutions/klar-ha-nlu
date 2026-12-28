@@ -354,6 +354,56 @@ class SyncTests(unittest.TestCase):
         self.assertIn("conversation.klar_nlu", kept)
         self.assertLessEqual(len(snapshot["entities"]), sync._ENTITY_CAP)
 
+    def test_snapshot_includes_compact_live_state_and_attributes(self) -> None:
+        states = {
+            "climate.wohnzimmer": SimpleNamespace(
+                state="heat",
+                attributes={
+                    "current_temperature": 21.5,
+                    "temperature": 22.0,
+                    "hvac_action": "heating",
+                    "entity_picture": "/secret/ignored.png",
+                    "nested": {"drop": True},
+                },
+            ),
+        }
+        hass = SimpleNamespace(
+            states=SimpleNamespace(
+                get=lambda eid: states.get(eid),
+                async_all=lambda: [],
+            )
+        )
+        entity = SimpleNamespace(
+            entity_id="climate.wohnzimmer",
+            name="Heizung Wohnzimmer",
+            original_name=None,
+            has_entity_name=True,
+            area_id="living",
+            device_id=None,
+            platform="homematic",
+            aliases=[],
+            labels=[],
+            disabled_by=None,
+        )
+        sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(entity))
+        sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+        sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+        sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+        sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+        snapshot = sync.HomeGraphSync(
+            hass,
+            SimpleNamespace(options={"assist_filter": True}, data={}),
+            "http://127.0.0.1:10520",
+            None,
+        ).build_snapshot()
+        row = snapshot["entities"][0]
+        self.assertEqual(row["state"], "heat")
+        self.assertEqual(row["attributes"]["current_temperature"], 21.5)
+        self.assertEqual(row["attributes"]["temperature"], 22.0)
+        self.assertEqual(row["attributes"]["hvac_action"], "heating")
+        self.assertNotIn("entity_picture", row["attributes"])
+        self.assertNotIn("nested", row["attributes"])
+
 
 if __name__ == "__main__":
     unittest.main()

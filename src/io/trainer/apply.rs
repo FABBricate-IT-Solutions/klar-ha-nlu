@@ -28,7 +28,16 @@ pub async fn dispatch(state: &AppState, name: &str, args: &Value) -> Result<Valu
         "list_speech" => trainer_house::list_speech(state).await,
         "list_gaps" => trainer_entity::list_gaps(state, args).await,
         "validate_proposal" => validate_args(state, args).await,
-        "explain_klar" => trainer_reads::explain_klar(args),
+        "explain_klar" => {
+            let mut localized = args.clone();
+            if localized.get("language").and_then(Value::as_str).is_none_or(|s| s.trim().is_empty()) {
+                let fallback = state.settings.lock().await.languages.first().cloned().unwrap_or_else(|| "en".into());
+                if let Some(obj) = localized.as_object_mut() {
+                    obj.insert("language".into(), json!(fallback));
+                }
+            }
+            trainer_reads::explain_klar(&localized)
+        }
         "try_sentence" => trainer_reads::try_sentence(state, args).await,
         "list_areas" => trainer_reads::list_areas(state).await,
         "list_floors" => trainer_reads::list_floors(state).await,

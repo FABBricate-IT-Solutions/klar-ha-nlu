@@ -251,6 +251,55 @@ def _keep_synced_entity(entity_id: str, assist_ids: set[str]) -> bool:
     return domain in _KEEP_DOMAINS or _assist_priority(entity_id, assist_ids)
 
 
+_LIVE_STATE_ATTRS = (
+    "current_temperature",
+    "temperature",
+    "target_temp_low",
+    "target_temp_high",
+    "hvac_action",
+    "hvac_mode",
+    "brightness",
+    "color_temp_kelvin",
+    "unit_of_measurement",
+    "current_position",
+    "current_tilt_position",
+    "humidity",
+    "current_humidity",
+    "battery_level",
+    "media_title",
+    "volume_level",
+    "is_volume_muted",
+    "percentage",
+    "preset_mode",
+)
+
+
+def _attach_live_state(record: dict[str, Any], state_obj: Any) -> None:
+    if state_obj is None:
+        return
+    raw_state = getattr(state_obj, "state", None)
+    if isinstance(raw_state, str) and raw_state.strip():
+        record["state"] = _cap(raw_state.strip(), 64)
+    attrs = getattr(state_obj, "attributes", None)
+    if not isinstance(attrs, dict):
+        return
+    compact: dict[str, Any] = {}
+    for key in _LIVE_STATE_ATTRS:
+        if len(compact) >= 12:
+            break
+        val = attrs.get(key)
+        if val is None:
+            continue
+        if isinstance(val, bool):
+            compact[key] = val
+        elif isinstance(val, (int, float)):
+            compact[key] = round(val, 2) if isinstance(val, float) else val
+        elif isinstance(val, str) and val.strip():
+            compact[key] = _cap(val.strip(), 96)
+    if compact:
+        record["attributes"] = compact
+
+
 def _state_entity(state: Any) -> dict[str, Any]:
     entity_id = _cap(str(getattr(state, "entity_id", "") or ""), _ID_CAP)
     attrs = getattr(state, "attributes", None) or {}
@@ -270,6 +319,7 @@ def _state_entity(state: Any) -> dict[str, Any]:
     device_class = attrs.get("device_class")
     if isinstance(device_class, str) and device_class:
         record["device_class"] = _cap(device_class, _ID_CAP)
+    _attach_live_state(record, state)
     return record
 
 
@@ -288,8 +338,9 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
             if extra and extra != name and extra not in aliases and len(aliases) < _ALIAS_CAP:
                 aliases.append(extra)
     area = _opt(getattr(entry, "area_id", None), _ID_CAP) or _opt(_device_area(hass, getattr(entry, "device_id", None)), _ID_CAP)
+    entity_id = _cap(getattr(entry, "entity_id", ""), _ID_CAP)
     record = {
-        "entity_id": _cap(getattr(entry, "entity_id", ""), _ID_CAP),
+        "entity_id": entity_id,
         "name": name,
         "original_name": _opt(getattr(entry, "original_name", None), _NAME_CAP),
         "has_entity_name": bool(getattr(entry, "has_entity_name", False)),
@@ -305,6 +356,13 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
     device_class = getattr(entry, "device_class", None) or getattr(entry, "original_device_class", None)
     if isinstance(device_class, str) and device_class:
         record["device_class"] = _cap(device_class, _ID_CAP)
+    states = getattr(hass, "states", None)
+    getter = getattr(states, "get", None) if states is not None else None
+    if callable(getter) and entity_id:
+        try:
+            _attach_live_state(record, getter(entity_id))
+        except Exception:  # noqa: BLE001 — state lookup is best-effort
+            pass
     return record
 
 

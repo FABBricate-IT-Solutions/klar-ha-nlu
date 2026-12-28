@@ -26,6 +26,71 @@ fn domain_synonym(token: &str) -> Option<&'static str> {
     }
 }
 
+const COMPOUND_DOMAIN_SUFFIXES: &[(&str, &str)] = &[
+    ("beleuchtung", "light"),
+    ("thermostat", "climate"),
+    ("rollladen", "cover"),
+    ("lautsprecher", "media_player"),
+    ("staubsauger", "vacuum"),
+    ("steckdosen", "switch"),
+    ("steckdose", "switch"),
+    ("ventilator", "fan"),
+    ("fernseher", "media_player"),
+    ("heizungen", "climate"),
+    ("jalousien", "cover"),
+    ("jalousie", "cover"),
+    ("schalter", "switch"),
+    ("sensoren", "sensor"),
+    ("heizung", "climate"),
+    ("lichter", "light"),
+    ("vorhang", "cover"),
+    ("markise", "cover"),
+    ("leuchte", "light"),
+    ("schloss", "lock"),
+    ("luefter", "fan"),
+    ("lüfter", "fan"),
+    ("sensor", "sensor"),
+    ("lampen", "light"),
+    ("lights", "light"),
+    ("rollos", "cover"),
+    ("licht", "light"),
+    ("lampe", "light"),
+    ("light", "light"),
+    ("rollo", "cover"),
+    ("klima", "climate"),
+    ("musik", "media_player"),
+    ("media", "media_player"),
+    ("fan", "fan"),
+    ("tv", "media_player"),
+];
+
+fn fold_compact(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.to_lowercase().chars() {
+        match ch {
+            'ä' => out.push_str("ae"),
+            'ö' => out.push_str("oe"),
+            'ü' => out.push_str("ue"),
+            'ß' => out.push_str("ss"),
+            c if c.is_alphanumeric() => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
+fn split_compound_token(tok: &str) -> Option<(&str, &'static str)> {
+    for &(suffix, domain) in COMPOUND_DOMAIN_SUFFIXES {
+        if let Some(stem) = tok.strip_suffix(suffix) {
+            let trimmed = stem.trim_end_matches(['-', '_', 's', 'n']);
+            if trimmed.chars().count() >= 2 {
+                return Some((trimmed, domain));
+            }
+        }
+    }
+    None
+}
+
 pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, String> {
     let raw_q = args.get("q").or_else(|| args.get("query")).and_then(Value::as_str).unwrap_or("").trim().to_lowercase();
     let area_filter = args.get("area").and_then(Value::as_str).map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty());
@@ -35,11 +100,14 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
         .map(|s| s.trim().to_lowercase())
         .filter(|s| !s.is_empty())
         .map(|d| domain_synonym(&d).map(String::from).unwrap_or(d));
-    if raw_q.is_empty() && area_filter.is_none() && domain_filter.is_none() {
-        return Err("missing q, area, or domain".into());
+    let assist_only =
+        arg_bool(args, "assist_only").or_else(|| arg_bool(args, "exposed_only")).or_else(|| arg_bool(args, "exposed")).unwrap_or(false);
+    if raw_q.is_empty() && area_filter.is_none() && domain_filter.is_none() && !assist_only {
+        return Err("missing q, area, domain, or assist_only".into());
     }
     let home = state.home.snapshot().await;
     let resolved_area_id: Option<String> = area_filter.as_ref().map(|needle| {
+        let needle_compact = fold_compact(needle);
         home.areas
             .iter()
             .find(|a| {
@@ -47,11 +115,13 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
                     || a.name.to_lowercase() == *needle
                     || a.aliases.iter().any(|al| al.to_lowercase() == *needle)
                     || a.name.to_lowercase().contains(needle.as_str())
+                    || (!needle_compact.is_empty() && fold_compact(&a.name) == needle_compact)
             })
             .map(|a| a.area_id.to_lowercase())
             .unwrap_or_else(|| needle.clone())
     });
 
+    let raw_q_compact = fold_compact(&raw_q);
     let query_tokens: Vec<&str> = raw_q
         .split(|c: char| !c.is_alphanumeric() && c != '.' && c != '_')
         .filter(|t| !t.is_empty() && !matches!(*t, "im" | "in" | "der" | "die" | "das" | "den" | "dem" | "the"))
@@ -61,6 +131,10 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
         .entities
         .iter()
         .filter(|entity| {
+            let exposed = assist_visible(entity, &home);
+            if assist_only && !exposed {
+                return false;
+            }
             let area_rec = entity.area.as_deref().and_then(|aid| home.areas.iter().find(|a| a.area_id == aid));
             if let Some(want_area) = resolved_area_id.as_deref() {
                 let entity_area_ok = entity.area.as_deref().is_some_and(|a| a.to_lowercase() == want_area)
@@ -82,11 +156,22 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
             let dom_low = entity.domain.to_lowercase();
             let area_id_low = entity.area.as_deref().unwrap_or("").to_lowercase();
             let area_name_low = area_rec.map(|a| a.name.to_lowercase()).unwrap_or_default();
+            let name_compact = fold_compact(&name_low);
+            let id_compact = fold_compact(&id_low);
+            let area_compact = fold_compact(&area_name_low);
+            let area_plus_name_compact = format!("{area_compact}{name_compact}");
+
             if id_low.contains(&raw_q)
                 || name_low.contains(&raw_q)
                 || area_id_low.contains(&raw_q)
                 || area_name_low.contains(&raw_q)
-                || entity.aliases.iter().any(|alias| alias.to_lowercase().contains(&raw_q))
+                || (!raw_q_compact.is_empty()
+                    && (name_compact.contains(&raw_q_compact)
+                        || id_compact.contains(&raw_q_compact)
+                        || area_plus_name_compact.contains(&raw_q_compact)))
+                || entity.aliases.iter().any(|alias| {
+                    alias.to_lowercase().contains(&raw_q) || (!raw_q_compact.is_empty() && fold_compact(alias).contains(&raw_q_compact))
+                })
                 || area_rec.is_some_and(|a| a.aliases.iter().any(|al| al.to_lowercase().contains(&raw_q)))
             {
                 return true;
@@ -94,16 +179,32 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
             if query_tokens.is_empty() {
                 return false;
             }
-            query_tokens.iter().all(|tok| {
+            let matches_single_tok = |tok: &str| {
+                let tok_compact = fold_compact(tok);
                 let dom_match = domain_synonym(tok).is_some_and(|syn| dom_low == syn);
                 dom_match
-                    || dom_low == *tok
+                    || dom_low == tok
                     || id_low.contains(tok)
                     || name_low.contains(tok)
                     || area_id_low.contains(tok)
                     || area_name_low.contains(tok)
-                    || entity.aliases.iter().any(|alias| alias.to_lowercase().contains(tok))
+                    || (!tok_compact.is_empty()
+                        && (name_compact.contains(&tok_compact)
+                            || id_compact.contains(&tok_compact)
+                            || area_compact.contains(&tok_compact)))
+                    || entity.aliases.iter().any(|alias| {
+                        alias.to_lowercase().contains(tok) || (!tok_compact.is_empty() && fold_compact(alias).contains(&tok_compact))
+                    })
                     || area_rec.is_some_and(|a| a.aliases.iter().any(|al| al.to_lowercase().contains(tok)))
+            };
+            query_tokens.iter().all(|tok| {
+                if matches_single_tok(tok) {
+                    return true;
+                }
+                if let Some((stem, dom)) = split_compound_token(tok) {
+                    return dom_low == dom && matches_single_tok(stem);
+                }
+                false
             })
         })
         .map(|entity| (entity, assist_visible(entity, &home)))
@@ -113,7 +214,8 @@ pub async fn search_house(state: &AppState, args: &Value) -> Result<Value, Strin
     matched_entities.sort_by(|(a, a_exp), (b, b_exp)| b_exp.cmp(a_exp).then_with(|| a.entity_id.cmp(&b.entity_id)));
     let total_entities = matched_entities.len();
     let exposed_count = matched_entities.iter().filter(|(_, exp)| *exp).count();
-    let entities: Vec<Value> = matched_entities.into_iter().take(24).map(|(entity, _)| entity_card(entity, &home)).collect();
+    let cap = if assist_only { 48 } else { 24 };
+    let entities: Vec<Value> = matched_entities.into_iter().take(cap).map(|(entity, _)| entity_card(entity, &home)).collect();
 
     let area_query = area_filter.as_deref().unwrap_or(&raw_q);
     let areas: Vec<Value> = if area_query.is_empty() {
@@ -265,7 +367,8 @@ pub async fn apply_entity(state: &AppState, args: &Value) -> Result<Value, Strin
 
 fn entity_card(entity: &EntityRec, home: &crate::types::HomeGraph) -> Value {
     let suggested = suggested_area(entity, home);
-    json!({
+    let live = home.entity_state(&entity.entity_id);
+    let mut card = json!({
         "entity_id": entity.entity_id,
         "name": entity.name,
         "area": entity.area,
@@ -277,7 +380,15 @@ fn entity_card(entity: &EntityRec, home: &crate::types::HomeGraph) -> Value {
         "nlu_ignore": entity.tags.iter().any(|tag| tag == "nlu_ignore"),
         "suggested_area": suggested.as_ref().map(|row| row.area_id.clone()),
         "suggested_name": suggested.as_ref().map(|row| row.name.clone()),
-    })
+        "state_available": live.is_some(),
+    });
+    if let (Some(live), Some(obj)) = (live, card.as_object_mut()) {
+        obj.insert("state".into(), json!(live.state));
+        if !live.attributes.is_empty() {
+            obj.insert("attributes".into(), json!(live.attributes));
+        }
+    }
+    card
 }
 
 struct EntityChange {
@@ -496,5 +607,14 @@ mod tests {
         let by_area_only = search_house(&state, &json!({"area": "Wohnzimmer"})).await.unwrap();
         let first_exposed = by_area_only["entities"].as_array().unwrap()[0]["exposed"].as_bool().unwrap();
         assert!(first_exposed, "exposed entities must sort before non-exposed diagnostics");
+
+        // Report #3: German compound queries like "wohnzimmerlicht" find lights in Wohnzimmer.
+        let by_compound = search_house(&state, &json!({"q": "wohnzimmerlicht"})).await.unwrap();
+        let compound_ids: Vec<&str> = by_compound["entities"].as_array().unwrap().iter().filter_map(|e| e["entity_id"].as_str()).collect();
+        assert!(compound_ids.contains(&"light.deckenlampe_x"), "expected compound wohnzimmerlicht to match, got {compound_ids:?}");
+
+        // Report #6: assist_only returns only exposed entities.
+        let assist_only = search_house(&state, &json!({"assist_only": true})).await.unwrap();
+        assert!(assist_only["entities"].as_array().unwrap().iter().all(|e| e["exposed"] == true));
     }
 }

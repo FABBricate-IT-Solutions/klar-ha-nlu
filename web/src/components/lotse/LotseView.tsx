@@ -209,6 +209,21 @@ export function LotseView({
       );
     case "entity": {
       const id = textOf(payload, "entity_id");
+      const domain = textOf(payload, "domain");
+      const liveState = textOf(payload, "state");
+      const attrs = payload.attributes && typeof payload.attributes === "object" && !Array.isArray(payload.attributes)
+        ? (payload.attributes as Record<string, unknown>)
+        : null;
+      const liveBadges: string[] = [];
+      if (liveState) liveBadges.push(liveState);
+      if (attrs) {
+        if (attrs.current_temperature != null) liveBadges.push(`${attrs.current_temperature} °C`);
+        if (attrs.temperature != null) liveBadges.push(`→ ${attrs.temperature} °C`);
+        if (typeof attrs.brightness === "number") liveBadges.push(`${Math.round((attrs.brightness / 255) * 100)}%`);
+        if (attrs.unit_of_measurement && attrs.current_temperature == null && attrs.temperature == null && liveBadges.length === 1) {
+          liveBadges[0] = `${liveState} ${attrs.unit_of_measurement}`;
+        }
+      }
       return (
         <Panel
           title={textOf(payload, "name") || t.entities}
@@ -222,11 +237,12 @@ export function LotseView({
         >
           {id ? <p className="mono text-xs text-muted-foreground">{id}</p> : null}
           <div className="flex flex-wrap gap-1.5">
+            {liveBadges.length > 0 ? <span className="chip on">{liveBadges.join(" · ")}</span> : null}
             {textOf(payload, "area") ? <span className="chip">{textOf(payload, "area")}</span> : <span className="chip">{t.unmapped}</span>}
             {textOf(payload, "suggested_name") ? <span className="chip on">{textOf(payload, "suggested_name")}</span> : null}
             <Flag on={flagOn(payload.exposed)} label={t.assistVisible} />
-            <Flag on={flagOn(payload.preferred)} label={t.preferred} />
-            <Flag on={flagOn(payload.nlu_ignore)} label={t.nluIgnore} />
+            {domain === "light" || flagOn(payload.preferred) ? <Flag on={flagOn(payload.preferred)} label={t.preferred} /> : null}
+            {flagOn(payload.nlu_ignore) ? <Flag on label={t.nluIgnore} /> : null}
           </div>
           {asStrings(payload.tags).length > 0 ? <Chips items={asStrings(payload.tags)} /> : null}
           {asStrings(payload.aliases).length > 0 ? <Chips items={asStrings(payload.aliases)} hot /> : null}
@@ -277,6 +293,9 @@ export function LotseView({
         <div className="grid grid-cols-2 gap-2">
           <Kpi value={textOf(payload, "leftover") || "0"} label={t.coverageOpen} hot={Number(textOf(payload, "leftover") || "0") > 0} />
           <Kpi value={textOf(payload, "entities") || "0"} label={t.houseDevices} />
+          {payload.assist_exposed != null ? (
+            <Kpi value={textOf(payload, "assist_exposed")} label={t.assistVisible} />
+          ) : null}
           <Kpi value={textOf(payload, "areas") || "0"} label={t.rooms} />
           <Kpi value={textOf(payload, "floors") || "0"} label={t.floors} />
         </div>
@@ -306,16 +325,27 @@ export function LotseView({
       return <Panel title={t.custom}><Rows rows={asRows(payload.phrases)} primary="phrase" secondary="intent" /></Panel>;
     case "turns": {
       const turns = asRows(payload.turns);
+      const totalMatched = Number(payload.total_matched ?? turns.length);
       if (turns.length === 0) return <Panel title={t.conversations}><p className="muted">—</p></Panel>;
       return (
-        <Panel title={t.conversations}>
+        <Panel
+          title={t.conversations}
+          right={totalMatched > turns.length ? <span className="caption">{turns.length} / {totalMatched}</span> : null}
+        >
           <ul className="trainer-card-list">
-            {turns.slice(0, 12).map((row, index) => (
-              <li className="list-row" key={`${textOf(row, "id") || index}`}>
-                <span className="min-w-0 truncate">{textOf(row, "utterance") || textOf(row, "label") || "—"}</span>
-                <DecisionBadge decision={textOf(row, "decision")} />
-              </li>
-            ))}
+            {turns.slice(0, 12).map((row, index) => {
+              const when = textOf(row, "when").slice(11, 19);
+              const primary = textOf(row, "text") || textOf(row, "utterance") || textOf(row, "label") || "—";
+              return (
+                <li className="list-row" key={`${textOf(row, "ts_ms") || textOf(row, "id") || index}`}>
+                  <span className="min-w-0 truncate">
+                    {when ? <code className="mono text-xs text-muted-foreground mr-1.5">{when}</code> : null}
+                    {primary}
+                  </span>
+                  <DecisionBadge decision={textOf(row, "decision")} />
+                </li>
+              );
+            })}
           </ul>
         </Panel>
       );
