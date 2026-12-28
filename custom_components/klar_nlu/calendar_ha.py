@@ -1,4 +1,4 @@
-"""Native calendar list/create/delete/move and pack-local speech."""
+"""Native calendar list/create/delete/move and the values its spoken lines need."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 try:
-    from . import calendar_entity, calendar_say, calendar_session
+    from . import calendar_entity, calendar_session, calendar_start
 except ImportError:
     import calendar_entity  # type: ignore[no-redef]
-    import calendar_say  # type: ignore[no-redef]
     import calendar_session  # type: ignore[no-redef]
+    import calendar_start  # type: ignore[no-redef]
 
 try:
     from .speech_render import try_engine_speech
@@ -172,7 +172,7 @@ async def _speak_naming(
     """
     names = None
     if 0 < len(events) <= MAX_NAMED:
-        names = await _speak(hass, pack, _LISTING, calendar_events=[_event_snapshot(row, pack, hass) for row in events])
+        names = await _speak(hass, pack, _LISTING, calendar_events=[_event_snapshot(row, hass) for row in events])
     if names and names[-1] not in ".!?。":
         names += "."  # the engine joins listed events with ". " and leaves the end open
     said = await _speak(hass, pack, item, extra_slots=extra_slots)
@@ -216,7 +216,7 @@ async def _list(
         start, end, _ = bounds
     events, records = await calendar_entity.collect(hass, targets, start, end)
     calendar_session.remember(conversation_id, records)
-    snapshot = [_event_snapshot(event, pack, hass) for event in events]
+    snapshot = [_event_snapshot(event, hass) for event in events]
     return True, await _speak(hass, pack, item, calendar_events=snapshot), None
 
 
@@ -283,7 +283,7 @@ async def _move(
     data.update({key: hit[key] for key in ("description", "location") if hit.get(key)})
     if not await calendar_entity.move_event(hass, hit, data, start, end, all_day):
         return True, await _speak(hass, pack, item, extra_slots=[{"name": "cue", "value": "readonly"}]), None
-    when = calendar_say.when_from_bounds(start, all_day, pack, hass)
+    when = calendar_start.spoken_value(start, all_day, hass)
     return True, await _speak(
         hass,
         pack,
@@ -321,7 +321,7 @@ async def _create(
         return True, await _speak(hass, pack, item, extra_slots=[{"name": "cue", "value": "readonly"}]), None
     _, records = await calendar_entity.collect(hass, writable[:1])
     calendar_session.remember(conversation_id, records)
-    when = calendar_say.when_from_bounds(start, all_day, pack, hass)
+    when = calendar_start.spoken_value(start, all_day, hass)
     return True, await _speak(
         hass,
         pack,
@@ -330,13 +330,9 @@ async def _create(
     ), None
 
 
-def _event_snapshot(event: dict[str, Any], pack: str, hass: HomeAssistant) -> dict[str, str]:
+def _event_snapshot(event: dict[str, Any], hass: HomeAssistant) -> dict[str, str]:
     summary = str(event.get("summary") or event.get("title") or "").strip()
-    start = calendar_say._as_start(event)
-    if start is None:
-        return {"summary": summary, "start": ""}
-    when = calendar_say.when_label(start, calendar_say.is_all_day(event, start), pack, hass)
-    return {"summary": summary, "start": when}
+    return {"summary": summary, "start": calendar_start.event_start(event, hass)}
 
 
 def _event_data(summary: str, start: datetime, end: datetime, all_day: bool) -> dict[str, str]:
