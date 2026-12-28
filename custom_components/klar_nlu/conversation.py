@@ -61,7 +61,7 @@ from .const import (
 from .engine import async_refresh_engine_settings, async_sync_time_zone, cached_engine_settings
 from .engine_http import SchemaError, post_parse
 from .lang_select import advertised_languages, default_pack, enabled_packs, resolve_pack, speak_tag
-from .lookup import grounded, lookup_facts, lookup_instruction, lookup_miss, source_speech
+from .lookup import ground_lookup_reply, lookup_answer_context, lookup_miss
 from .contracts import executable_intents
 from .executor import execute_plan
 from .undo_priors import stamp_then_execute
@@ -85,20 +85,7 @@ from .rag_tools import (
 )
 from .assist_tools import stream_assist_with_ha_tools
 from .engine_llm import EngineAssistMissing, stream_engine_assist
-from .news import (
-    asked_for_more,
-    bare_topic,
-    collect_headlines,
-    collect_stories,
-    compose_speech,
-    load_article,
-    nudge,
-    pick_story,
-    resolve_story,
-    spoken_headlines,
-    spoken_story,
-    wants_read,
-)
+from .news import compose_news_briefing, prepare_news_briefing
 from .policy_actions import (
     continues_after_reject,
     hit_and_payload,
@@ -340,7 +327,7 @@ class KlarConversationEntity(ConversationEntity):
 
         if payload.get("briefing"):
             if chat and self._news_briefing():
-                topic = bare_topic(str(payload.get("news_topic") or "").strip())
+                topic = str(payload.get("news_topic") or "").strip()
                 briefing = await self._briefing(
                     user_input, chat_log, pack, engine_speech, conversation_id, topic
                 )
@@ -577,9 +564,11 @@ class KlarConversationEntity(ConversationEntity):
         pack: str,
         conversation_id: str | None,
     ) -> ConversationResult:
-        facts = await lookup_facts(self.hass, pack, user_input.text)
+        ctx = await lookup_answer_context(self.hass, pack, user_input.text, url=self._url, token=self._token())
+        facts = [str(item) for item in (ctx or {}).get("facts") or [] if isinstance(item, str) and item.strip()]
         if not facts:
-            return await self._spoken(user_input, chat_log, pack, lookup_miss(pack), conversation_id, False, "chat")
+            miss = str((ctx or {}).get("miss") or "") or lookup_miss(pack)
+            return await self._spoken(user_input, chat_log, pack, miss, conversation_id, False, "chat")
         # Do not stream the draft. _spoken emits the final sentence, and a second
         # stream makes the satellite say the fact twice.
         fallback = await self._fallback(
@@ -588,14 +577,16 @@ class KlarConversationEntity(ConversationEntity):
             pack,
             True,
             publish=False,
-            extra_system=lookup_instruction(pack, facts),
+            extra_system=str((ctx or {}).get("instruction") or ""),
             conversation_id=conversation_id,
         )
         llm = _speech_from_result(fallback) if fallback is not None else ""
-        if not grounded(user_input.text, llm, "\n".join(facts)):
-            llm = source_speech(facts)
-        self._note_llm_turn(user_input, llm)
-        return await self._spoken(user_input, chat_log, pack, llm, conversation_id, False, "chat")
+        checked = await ground_lookup_reply(
+            self.hass, user_input.text, llm, facts, url=self._url, token=self._token()
+        )
+        spoken = checked if checked else str((ctx or {}).get("source_speech") or "") or " ".join(facts)
+        self._note_llm_turn(user_input, spoken)
+        return await self._spoken(user_input, chat_log, pack, spoken, conversation_id, False, "chat")
 
     async def _briefing(
         self,
@@ -606,36 +597,33 @@ class KlarConversationEntity(ConversationEntity):
         conversation_id: str | None,
         topic: str = "",
     ) -> ConversationResult | None:
-        extra = getattr(user_input, "extra_system_prompt", None)
-        extra_s = extra if isinstance(extra, str) else None
-        if topic:
-            note = f"Thema: {topic}." if pack == "de" or pack.startswith("de-") else f"Topic: {topic}."
-            extra_s = f"{note}\n{extra_s}" if extra_s else note
         utterance = getattr(user_input, "text", "") or ""
         earlier = " ".join(user for user, _answer in self._llm_turns(self._llm_session_id(user_input)))
-        feeds = self._engine_settings().get("news_feeds")
-        if wants_read(utterance):
-            story = await resolve_story(self.hass, pack, "", feeds, utterance, earlier)
-            if story is not None:
-                spoken = spoken_story(story, await load_article(self.hass, story.get("link", "")))
+        prepared = await prepare_news_briefing(
+            self.hass,
+            pack,
+            utterance=utterance,
+            earlier=earlier,
+            intro=intro,
+            topic=topic,
+            url=self._url,
+            token=self._token(),
+        )
+        if prepared is not None and prepared.get("action") == "read":
+            spoken = str(prepared.get("speech") or "").strip()
+            if spoken:
                 self._note_llm_turn(user_input, spoken)
                 # One pipeline reply. A separate satellite announce of the intro ends the
                 # voice run, and listening again stops the article before it finishes.
                 return await self._spoken(user_input, chat_log, pack, spoken, conversation_id, False, "chat")
-        if intro:
-            kind = "news"
-            headlines = await collect_headlines(self.hass, pack, topic, feeds)
-        else:
-            kind = "news_follow"
-            stories = await collect_stories(self.hass, pack, topic, feeds)
-            matched = pick_story(utterance, stories)
-            if matched is not None:
-                headlines = [spoken_story(matched)[:600]]
-            else:
-                # Headline plus the feed's own summary: enough for the model to answer in any language.
-                headlines = [spoken_story(item)[:300] for item in stories[:5] if item.get("title")]
-                if not headlines:
-                    headlines = await collect_headlines(self.hass, pack, topic, feeds)
+        clean_topic = str((prepared or {}).get("topic") or "").strip()
+        extra = getattr(user_input, "extra_system_prompt", None)
+        extra_s = extra if isinstance(extra, str) else None
+        if clean_topic:
+            note = f"Thema: {clean_topic}." if pack == "de" or pack.startswith("de-") else f"Topic: {clean_topic}."
+            extra_s = f"{note}\n{extra_s}" if extra_s else note
+        kind = str((prepared or {}).get("kind") or ("news" if intro else "news_follow"))
+        headlines = [str(item) for item in (prepared or {}).get("headlines") or [] if isinstance(item, str) and item.strip()]
         result = await self._fallback(
             user_input,
             chat_log,
@@ -648,10 +636,16 @@ class KlarConversationEntity(ConversationEntity):
             conversation_id=conversation_id,
         )
         llm = _speech_from_result(result) if result is not None else ""
-        if not llm and headlines:
-            llm = spoken_headlines(headlines)
-        extra_nudge = nudge(pack) if intro and not asked_for_more(llm) else ""
-        spoken = compose_speech(intro, llm, extra_nudge, False) or intro or _cue(_DONE, pack, "OK")
+        composed = await compose_news_briefing(
+            self.hass,
+            pack,
+            intro=intro,
+            llm=llm,
+            headlines=headlines,
+            url=self._url,
+            token=self._token(),
+        )
+        spoken = (composed or "").strip() or intro or _cue(_DONE, pack, "OK")
         self._note_llm_turn(user_input, spoken)
         return await self._spoken(user_input, chat_log, pack, spoken, conversation_id, False, "chat")
 

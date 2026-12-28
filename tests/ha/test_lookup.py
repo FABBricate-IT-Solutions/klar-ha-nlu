@@ -1,123 +1,106 @@
 #!/usr/bin/env python3
-"""Factual questions are answered from a fetched source, not model memory."""
+"""Home Assistant glue tests for the engine-backed factual lookup client."""
 
 from __future__ import annotations
 
-import importlib.util
+import asyncio
+import importlib
+import sys
+import types
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PATH = ROOT / "custom_components" / "klar_nlu" / "lookup.py"
-SPEC = importlib.util.spec_from_file_location("klar_lookup_test", PATH)
-if SPEC is None or SPEC.loader is None:
-    raise RuntimeError(f"cannot load {PATH}")
-lookup = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(lookup)
-
-SOURCE = "Präsident der Vereinigten Staaten. Der Amtsinhaber ist Donald Trump."
+PKG_DIR = ROOT / "custom_components" / "klar_nlu"
 
 
-class LookupTests(unittest.TestCase):
-    def test_query_uses_the_question(self) -> None:
-        self.assertEqual(lookup.lookup_query("  Wer   ist der Präsident der USA? "), "Wer ist der Präsident der USA?")
-        self.assertEqual(lookup.wiki_lang("de-AT"), "de")
-        url = lookup.search_url("de", "Wer ist der Präsident der USA")
-        self.assertTrue(url.startswith("https://de.wikipedia.org/w/api.php?"))
-        self.assertIn("Pr%C3%A4sident", url)
-        self.assertIn("srlimit=5", url)
-        self.assertTrue(lookup.extract_url("en", "President of the United States").startswith("https://en.wikipedia.org/"))
+def _load_lookup():
+    if "custom_components" not in sys.modules:
+        cc = types.ModuleType("custom_components")
+        cc.__path__ = [str(ROOT / "custom_components")]  # type: ignore[attr-defined]
+        sys.modules["custom_components"] = cc
+    if "custom_components.klar_nlu" not in sys.modules:
+        pkg = types.ModuleType("custom_components.klar_nlu")
+        pkg.__path__ = [str(PKG_DIR)]  # type: ignore[attr-defined]
+        sys.modules["custom_components.klar_nlu"] = pkg
+    return importlib.import_module("custom_components.klar_nlu.lookup")
 
-    def test_parsers_keep_the_intro(self) -> None:
-        title = lookup.search_title({"query": {"search": [{"title": "Präsident der Vereinigten Staaten"}]}})
-        self.assertEqual(title, "Präsident der Vereinigten Staaten")
-        skipped = lookup.search_title(
-            {"query": {"search": [{"title": "Liste der Präsidenten der Vereinigten Staaten"}, {"title": title}]}}
-        )
-        self.assertEqual(skipped, title)
-        self.assertEqual(lookup.search_title({"query": {"search": []}}), "")
-        intro = lookup.intro_text({"query": {"pages": {"1": {"extract": "Der Amtsinhaber ist Donald Trump."}}}})
-        self.assertIn("Donald Trump", intro)
-        self.assertEqual(lookup.intro_text({"query": {"pages": {"-1": {"missing": ""}}}}), "")
 
-    def test_ungrounded_or_echoed_answers_are_rejected(self) -> None:
-        asked = "Wer ist der Präsident der USA"
-        self.assertTrue(lookup.echoes_question(asked, "Wer ist der Präsident der USA?"))
-        self.assertFalse(lookup.grounded(asked, "Wer ist der Präsident der USA?", SOURCE))
-        self.assertFalse(lookup.grounded(asked, "Der Präsident ist Joe Biden.", SOURCE))
-        self.assertTrue(lookup.grounded(asked, "Der Amtsinhaber ist Donald Trump.", SOURCE))
-        self.assertFalse(lookup.grounded("Wie viele Einwohner hat Deutschland?", "Deutschland hat 99 Millionen Einwohner.", "etwa 83 Millionen"))
+lookup = _load_lookup()
 
-    def test_missing_source_is_a_short_reply(self) -> None:
+
+class _FakeResponse:
+    def __init__(self, status: int, payload: object) -> None:
+        self.status = status
+        self._payload = payload
+
+    async def __aenter__(self) -> _FakeResponse:
+        return self
+
+    async def __aexit__(self, *_args: object) -> None:
+        return None
+
+    def raise_for_status(self) -> None:
+        if self.status >= 400:
+            raise RuntimeError(f"HTTP {self.status}")
+
+    async def json(self) -> object:
+        return self._payload
+
+
+class _FakeSession:
+    def __init__(self, responses: list[_FakeResponse]) -> None:
+        self._responses = list(responses)
+        self.calls: list[tuple[str, dict[str, object]]] = []
+
+    def post(self, url: str, *, json: dict[str, object], **_kwargs: object) -> _FakeResponse:
+        self.calls.append((url, json))
+        return self._responses.pop(0)
+
+
+class LookupClientTests(unittest.TestCase):
+    def test_fallback_miss_matches_pack(self) -> None:
         self.assertEqual(lookup.lookup_miss("de"), "Dazu habe ich keine aktuelle Quelle.")
-        self.assertIn("kein eigenes Wissen", lookup.lookup_instruction("de", [SOURCE]))
-        self.assertTrue(lookup.source_speech([SOURCE]).startswith("Präsident"))
+        self.assertEqual(lookup.lookup_miss("de-AT"), "Dazu habe ich keine aktuelle Quelle.")
+        self.assertEqual(lookup.lookup_miss("fr"), "Je n'ai pas de source à jour pour ça.")
+        self.assertEqual(lookup.lookup_miss("en"), "I don't have a current source for that.")
 
-    def test_country_facts_come_from_wikidata(self) -> None:
-        self.assertEqual(lookup.fact_kind("Wie groß ist Deutschland?"), "area")
-        self.assertEqual(lookup.fact_kind("wie gross ist deutschland"), "area")
-        self.assertEqual(lookup.fact_kind("Wer ist der Präsident von Deutschland?"), "head")
-        self.assertEqual(lookup.fact_subject("Wer ist der Präsident von Deutschland?", "head"), "deutschland")
-        self.assertEqual(lookup.fact_subject("Wie viele Einwohner hat Deutschland?", "population"), "deutschland")
-        self.assertEqual(lookup.fact_kind("How big is France?"), "area")
-        self.assertEqual(lookup.fact_subject("How big is France?", "area"), "france")
-        self.assertEqual(lookup.fact_subject("Wer ist der Bundeskanzler?", "government"), "deutschland")
-        self.assertEqual(lookup.fact_subject("wie groß ist denn deutschland", "area"), "deutschland")
-        search = {
-            "search": [
-                {"id": "Q1299", "description": "song by Rammstein"},
-                {"id": "Q183", "description": "country in Central Europe"},
-                {"id": "Q7318", "description": "Germany from 1933 to 1945"},
+    def test_lookup_and_ground_call_engine_routes(self) -> None:
+        fact = "Die Hauptstadt von Deutschland ist Berlin."
+        session = _FakeSession(
+            [
+                _FakeResponse(
+                    200,
+                    {"facts": [fact], "instruction": "Nur Quelle.", "miss": "Keine Quelle.", "source_speech": fact},
+                ),
+                _FakeResponse(200, {"grounded": False, "speech": fact}),
             ]
-        }
-        self.assertEqual(lookup.pick_country(search), "Q183")
-        self.assertEqual(
-            lookup.pick_country({"search": [{"id": "Q980", "description": "federated state in the south of Germany"}, {"id": "Q183", "description": "country in Central Europe"}]}),
-            "Q183",
         )
-        self.assertEqual(lookup.pick_country({"search": [{"id": "Q980", "description": "federated state in the south of Germany"}]}), "Q980")
-        self.assertEqual(
-            lookup.entity_label({"entities": {"Q22686": {"labels": {"mul": {"value": "Donald Trump"}}}}}, "Q22686", "de"),
-            "Donald Trump",
+        ctx = asyncio.run(
+            lookup.lookup_answer_context(None, "de", "Was ist die Hauptstadt von Deutschland?", url="http://127.0.0.1:10520", session=session)
         )
-        self.assertEqual(lookup.spoken_number("83467117", "de"), "83,5 Millionen")
-        self.assertEqual(lookup.spoken_number("357588", "de"), "357588")
-        claims = {
-            "claims": {
-                "P1082": [
-                    {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+70945000", "unit": "1"}}}},
-                    {"rank": "preferred", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+83467117", "unit": "1"}}}},
-                ],
-                "P2046": [
-                    {"rank": "preferred", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+357587.77", "unit": "km"}}}},
-                ],
-                "P35": [
-                    {"rank": "preferred", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q76658"}}}},
-                ],
-            }
-        }
-        self.assertEqual(lookup.plain_amount(lookup.preferred_value(claims, "P1082")), "83467117")
-        self.assertEqual(lookup.plain_amount(lookup.preferred_value(claims, "P2046")), "357588")
-        labels = {"entities": {"Q183": {"labels": {"de": {"value": "Deutschland"}}}, "Q76658": {"labels": {"de": {"value": "Frank-Walter Steinmeier"}}}}}
-        self.assertEqual(
-            lookup.measure_sentence("de", "area", lookup.entity_label(labels, "Q183", "de"), "357588"),
-            "Deutschland hat eine Fläche von 357588 Quadratkilometern.",
+        self.assertIsNotNone(ctx)
+        assert ctx is not None
+        self.assertEqual(ctx["facts"], [fact])
+        self.assertEqual(session.calls[0][0], "http://127.0.0.1:10520/api/v2/lookup")
+
+        spoken = asyncio.run(
+            lookup.ground_lookup_reply(
+                None,
+                "Was ist die Hauptstadt von Deutschland?",
+                "München.",
+                [fact],
+                url="http://127.0.0.1:10520",
+                session=session,
+            )
         )
-        self.assertEqual(
-            lookup.office_sentence("de", "head", "Deutschland", lookup.entity_label(labels, "Q76658", "de")),
-            "Staatsoberhaupt von Deutschland ist Frank-Walter Steinmeier.",
-        )
-        self.assertIn("P2046", lookup.wikidata_claims_url("Q183", "P2046"))
-        ranked = lookup.search_title(
-            {"query": {"search": [{"title": "Vincent Gross"}, {"title": "Deutschland"}]}},
-            "wie gross ist deutschland",
-        )
-        self.assertEqual(ranked, "Deutschland")
-        priced = lookup.search_title(
-            {"query": {"search": [{"title": "Großer Preis von Deutschland"}, {"title": "Deutschland"}]}},
-            "wie groß ist denn deutschland",
-        )
-        self.assertEqual(priced, "Deutschland")
+        self.assertEqual(spoken, fact)
+        self.assertEqual(session.calls[1][0], "http://127.0.0.1:10520/api/v2/lookup/ground")
+
+    def test_disabled_engine_route_returns_none(self) -> None:
+        session = _FakeSession([_FakeResponse(403, {})])
+        ctx = asyncio.run(lookup.lookup_answer_context(None, "de", "Test?", url="http://127.0.0.1:10520", session=session))
+        self.assertIsNone(ctx)
 
     def test_conversation_looks_up_before_the_model(self) -> None:
         src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(encoding="utf-8")
@@ -126,11 +109,9 @@ class LookupTests(unittest.TestCase):
         self.assertIn("self._web_lookup()", block)
         self.assertIn("return await self._sourced_answer", block)
         body = src[src.index("async def _sourced_answer") : src.index("async def _briefing")]
-        self.assertIn("lookup_facts", body)
+        self.assertIn("lookup_answer_context", body)
         self.assertIn("publish=False", body)
-        self.assertIn("lookup_instruction", body)
-        self.assertIn("grounded", body)
-        self.assertIn("source_speech", body)
+        self.assertIn("ground_lookup_reply", body)
 
     def test_web_lookup_and_news_briefing_default_off(self) -> None:
         settings = (ROOT / "src" / "types" / "settings.rs").read_text(encoding="utf-8")

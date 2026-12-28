@@ -55,6 +55,8 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::policies::routes())
         .merge(crate::io::change_history::routes())
         .merge(crate::io::undo_priors::routes())
+        .merge(crate::io::lookup::routes())
+        .merge(crate::io::news::routes())
         .layer(DefaultBodyLimit::max(16 * 1024))
         .merge(crate::io::home_sync::routes(state.clone()))
         .merge(crate::io::backup::routes(state.clone()))
