@@ -10,7 +10,6 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("canh", VerbKind::Scene),
     ("danhsach", VerbKind::List),
     ("dat", VerbKind::Set),
-    ("do", VerbKind::Color),
     ("dong", VerbKind::Close),
     ("duong", VerbKind::Color),
     ("gi", VerbKind::Query),

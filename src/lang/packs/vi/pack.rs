@@ -192,7 +192,6 @@ pub const PACK: LanguagePack = LanguagePack {
             ("white", "white"),
             ("purple", "purple"),
             ("trangam", "warmwhite"),
-            ("do", "red"),
             ("vang", "yellow"),
             ("cam", "orange"),
             ("hong", "pink"),
