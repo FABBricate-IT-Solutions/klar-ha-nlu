@@ -156,7 +156,16 @@ export function RulesPage({
   useEffect(() => {
     const onLotse = (event: Event) => {
       const tool = (event as CustomEvent<{ tool?: string }>).detail?.tool;
-      if (tool && tool !== "apply_house" && tool !== "apply_match" && tool !== "apply_language") return;
+      if (
+        tool &&
+        tool !== "apply_house" &&
+        tool !== "apply_match" &&
+        tool !== "apply_lexicon" &&
+        tool !== "apply_phrases" &&
+        tool !== "apply_speech"
+      ) {
+        return;
+      }
       void loadPolicies().then(() => setStatus(t.rulesReloaded));
       api.langOverlay().then(setOverlay).catch(() => undefined);
     };

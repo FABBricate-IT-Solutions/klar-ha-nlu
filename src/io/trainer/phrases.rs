@@ -44,7 +44,16 @@ async fn merge_phrases(state: &AppState, args: &Value) -> Result<Vec<CustomSente
 }
 
 fn parse_add(args: &Value) -> Result<Vec<CustomSentence>, String> {
-    let Some(rows) = args.get("add").and_then(Value::as_array) else {
+    let single_vec;
+    let rows: &[Value] = if let Some(arr) = args.get("add").and_then(Value::as_array) {
+        arr
+    } else if let Some(obj) = args.get("add").and_then(Value::as_object) {
+        single_vec = vec![Value::Object(obj.clone())];
+        &single_vec
+    } else if args.get("phrase").and_then(Value::as_str).is_some() {
+        single_vec = vec![args.clone()];
+        &single_vec
+    } else {
         return Ok(Vec::new());
     };
     rows.iter()
@@ -58,7 +67,15 @@ fn parse_add(args: &Value) -> Result<Vec<CustomSentence>, String> {
                 .and_then(Value::as_object)
                 .map(|map| {
                     map.iter()
-                        .filter_map(|(key, value)| value.as_str().map(|item| (key.clone(), item.to_string())))
+                        .filter_map(|(key, value)| {
+                            let text = match value {
+                                Value::String(s) => s.trim().to_string(),
+                                Value::Number(n) => n.to_string(),
+                                Value::Bool(b) => b.to_string(),
+                                _ => return None,
+                            };
+                            if text.is_empty() { None } else { Some((key.clone(), text)) }
+                        })
                         .collect::<HashMap<_, _>>()
                 })
                 .unwrap_or_default();
@@ -112,5 +129,21 @@ mod tests {
         assert_eq!(bad["ok"], false);
         let unknown = preview_phrases(&state, &json!({"add":[{"phrase":"mach den kaffee","intent":"NoSuchIntent"}]})).await.unwrap();
         assert_eq!(unknown["ok"], false);
+    }
+
+    #[tokio::test]
+    async fn apply_phrases_accepts_top_level_and_single_object_and_nocode_pattern() {
+        let (_scratch, state) = state("tolerant");
+        apply_phrases(
+            &state,
+            &json!({"phrase": "kino|filmabend {area} {number:brightness}", "intent": "HassLightSet", "slots": {"brightness": 20}}),
+        )
+        .await
+        .unwrap();
+        let custom = state.custom.lock().await.clone();
+        assert_eq!(custom.len(), 1);
+        assert_eq!(custom[0].phrase, "kino|filmabend {area} {number:brightness}");
+        assert_eq!(custom[0].intent, "HassLightSet");
+        assert_eq!(custom[0].slots.get("brightness").map(String::as_str), Some("20"));
     }
 }

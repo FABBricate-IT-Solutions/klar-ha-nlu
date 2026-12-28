@@ -59,8 +59,8 @@ pub async fn preview_write(state: &AppState, name: &str, args: &Value) -> Result
         }
         "apply_phrases" => trainer_phrases::preview_phrases(state, args).await,
         "apply_match" => {
-            let mut body = args.clone();
-            body["layer"] = json!("match");
+            let controls = normalized_match_controls(state, args).await?;
+            let body = json!({ "layer": "match", "match_controls": controls });
             validate_args(state, &body).await
         }
         "apply_house" => trainer_house::preview_house(state, args).await,
@@ -99,11 +99,23 @@ pub fn write_summary(name: &str, args: &Value) -> String {
             format!("lexicon {path} {}", parts.join(" ")).trim().to_string()
         }
         "apply_phrases" => {
-            let added: Vec<String> = args
-                .get("add")
-                .and_then(Value::as_array)
-                .map(|rows| rows.iter().filter_map(|r| r.get("phrase").and_then(Value::as_str).map(String::from)).collect())
-                .unwrap_or_default();
+            let mut added: Vec<String> = match args.get("add") {
+                Some(Value::Array(rows)) => rows
+                    .iter()
+                    .filter_map(|r| r.get("phrase").and_then(Value::as_str).map(String::from))
+                    .collect(),
+                Some(Value::Object(obj)) => obj
+                    .get("phrase")
+                    .and_then(Value::as_str)
+                    .map(|p| vec![p.to_string()])
+                    .unwrap_or_default(),
+                _ => Vec::new(),
+            };
+            if added.is_empty() {
+                if let Some(p) = args.get("phrase").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
+                    added.push(p.to_string());
+                }
+            }
             let removed = string_list(args, "remove");
             let mut parts = Vec::new();
             if !added.is_empty() {
@@ -119,11 +131,23 @@ pub fn write_summary(name: &str, args: &Value) -> String {
             }
         }
         "apply_match" => {
-            let ids: Vec<String> = args
-                .get("match_controls")
-                .and_then(Value::as_array)
-                .map(|rows| rows.iter().filter_map(|r| r.get("id").and_then(Value::as_str).map(String::from)).collect())
-                .unwrap_or_default();
+            let mut ids: Vec<String> = match args.get("match_controls") {
+                Some(Value::Array(rows)) => rows
+                    .iter()
+                    .filter_map(|r| r.get("id").and_then(Value::as_str).map(String::from))
+                    .collect(),
+                Some(Value::Object(obj)) => obj
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .map(|id| vec![id.to_string()])
+                    .unwrap_or_default(),
+                _ => Vec::new(),
+            };
+            if ids.is_empty() {
+                if let Some(id) = args.get("id").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
+                    ids.push(id.to_string());
+                }
+            }
             if ids.is_empty() {
                 "match ×0".into()
             } else {
@@ -131,21 +155,23 @@ pub fn write_summary(name: &str, args: &Value) -> String {
             }
         }
         "apply_house" => {
-            let upsert: Vec<String> = args
-                .get("policies")
-                .and_then(Value::as_array)
-                .map(|rows| {
-                    rows.iter()
-                        .filter_map(|r| {
-                            r.get("label")
-                                .and_then(Value::as_str)
-                                .filter(|s| !s.is_empty())
-                                .or_else(|| r.get("id").and_then(Value::as_str))
-                                .map(String::from)
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
+            let policy_label = |r: &Value| {
+                r.get("label")
+                    .and_then(Value::as_str)
+                    .filter(|s| !s.is_empty())
+                    .or_else(|| r.get("id").and_then(Value::as_str))
+                    .map(String::from)
+            };
+            let mut upsert: Vec<String> = match args.get("policies").or_else(|| args.get("policy")) {
+                Some(Value::Array(rows)) => rows.iter().filter_map(policy_label).collect(),
+                Some(row @ Value::Object(_)) => policy_label(row).into_iter().collect(),
+                _ => Vec::new(),
+            };
+            if upsert.is_empty() && (args.get("effect").is_some() || args.get("id").is_some()) {
+                if let Some(lbl) = policy_label(args) {
+                    upsert.push(lbl);
+                }
+            }
             let removed = string_list(args, "remove");
             let mut parts = Vec::new();
             if !upsert.is_empty() {
@@ -262,7 +288,10 @@ async fn apply_lexicon(state: &AppState, args: &Value) -> Result<Value, String> 
 }
 
 async fn lexicon_proposal(state: &AppState, args: &Value) -> Result<Value, String> {
-    let language = arg_str(args, "language")?;
+    let language = match args.get("language").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+        Some(lang) => lang.to_string(),
+        None => state.settings.lock().await.languages.first().cloned().unwrap_or_else(|| "de".into()),
+    };
     let overlay = merged_lexicon(state, args).await?;
     Ok(json!({"layer": "language", "language": language, "language_overlay": overlay}))
 }
@@ -289,14 +318,38 @@ async fn merged_lexicon(state: &AppState, args: &Value) -> Result<LanguageOverla
     Ok(overlay)
 }
 
+async fn normalized_match_controls(state: &AppState, args: &Value) -> Result<Vec<MatchControl>, String> {
+    let raw_rows: Vec<Value> = if let Some(arr) = args.get("match_controls").and_then(Value::as_array) {
+        arr.clone()
+    } else if let Some(obj) = args.get("match_controls").and_then(Value::as_object) {
+        vec![Value::Object(obj.clone())]
+    } else if args.get("id").and_then(Value::as_str).is_some() {
+        vec![args.clone()]
+    } else {
+        return Err("match_controls required".into());
+    };
+    let current = state.match_controls.lock().await.clone();
+    let mut out = Vec::with_capacity(raw_rows.len());
+    for mut row in raw_rows {
+        if let Some(obj) = row.as_object_mut() {
+            if !obj.contains_key("enabled") {
+                let id = obj.get("id").and_then(Value::as_str).unwrap_or("");
+                let existing = current.iter().find(|c| c.id == id).map(|c| c.enabled).unwrap_or(true);
+                obj.insert("enabled".into(), json!(existing));
+            }
+        }
+        let parsed: MatchControl = serde_json::from_value(row).map_err(|_| "invalid match_controls")?;
+        out.push(parsed);
+    }
+    sanitize_match_controls(out)
+}
+
 async fn apply_match(state: &AppState, args: &Value) -> Result<Value, String> {
     let preview = preview_write(state, "apply_match", args).await?;
     if preview.get("ok") != Some(&json!(true)) {
         return Err(preview.to_string());
     }
-    let incoming: Vec<MatchControl> =
-        serde_json::from_value(args.get("match_controls").cloned().unwrap_or(json!([]))).map_err(|_| "invalid match_controls")?;
-    let incoming = sanitize_match_controls(incoming)?;
+    let incoming = normalized_match_controls(state, args).await?;
     let merged = {
         let mut current = state.match_controls.lock().await.clone();
         for row in incoming {

@@ -97,8 +97,17 @@ async fn run_loop(
     tx: UnboundedSender<Result<axum::response::sse::Event, Infallible>>,
     reply_language: String,
 ) {
+    let user_prompt = messages
+        .iter()
+        .rev()
+        .find(|m| m.role == "user")
+        .map(|m| m.content.clone())
+        .unwrap_or_default();
     let (yolo, allowed) = state.trainer_consent.snapshot(&session).await;
     let _ = tx.send(Ok(json_event(&ChatEvent::Session { yolo, allowed })));
+    let mut used_tools = false;
+    let mut nudged = false;
+    let mut outcome = ToolOutcome::default();
     for _ in 0..MAX_ROUNDS {
         if tx.is_closed() {
             state.trainer_consent.deny_pending(&session).await;
@@ -112,12 +121,24 @@ async fn run_loop(
             tools: Some(openai_tools_for(&layer)),
             tool_choice: None,
         };
+        let mut filter = LotseStreamFilter::default();
         let turn = match chat_stream_turn(&endpoint, request, |delta| {
-            tx.send(Ok(json_event(&ChatEvent::Delta { text: delta.to_string() }))).is_ok()
+            let visible = filter.push(delta);
+            if visible.is_empty() {
+                true
+            } else {
+                tx.send(Ok(json_event(&ChatEvent::Delta { text: visible }))).is_ok()
+            }
         })
         .await
         {
-            Ok(turn) => turn,
+            Ok(turn) => {
+                let tail = filter.finish();
+                if !tail.is_empty() {
+                    let _ = tx.send(Ok(json_event(&ChatEvent::Delta { text: tail })));
+                }
+                turn
+            }
             Err(err) => {
                 if tx.is_closed() {
                     state.trainer_consent.deny_pending(&session).await;
@@ -133,14 +154,27 @@ async fn run_loop(
         }
         let (prose, calls) = merge_calls(turn);
         if calls.is_empty() {
+            if !used_tools && !nudged && should_nudge_action(&user_prompt, &prose) {
+                nudged = true;
+                messages.push(ChatMessage::new("assistant", prose));
+                messages.push(ChatMessage::new(
+                    "user",
+                    "Do not just announce or ask for context before checking — call the right tool right now (e.g. try_sentence, list_areas, list_matchers, list_seeds, apply_phrases, apply_lexicon, apply_house, apply_match, apply_ui). After the tool finishes, write one short final answer without repeating your earlier message.",
+                ));
+                continue;
+            }
             let choices = resolve_reply_choices(&endpoint, &prose, &reply_language).await;
             if !choices.is_empty() {
                 let _ = tx.send(Ok(json_event(&ChatEvent::Choices { choices })));
             }
-            let clean = strip_lotse_marks(&prose);
+            let mut clean = strip_lotse_marks(&prose);
+            if clean.is_empty() && used_tools {
+                clean = fallback_after_tools(&outcome, &reply_language);
+            }
             let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: clean })));
             return;
         }
+        used_tools = true;
         messages.push(ChatMessage::assistant_tools(prose, calls.clone()));
         for call in calls {
             if tx.is_closed() {
@@ -148,10 +182,212 @@ async fn run_loop(
                 return;
             }
             let result = handle_call(&state, &session, &layer, &tx, &call).await;
+            let parsed_args = serde_json::from_str(&call.function.arguments).unwrap_or(serde_json::json!({}));
+            let summary = is_write_tool(&call.function.name).then(|| write_summary(&call.function.name, &parsed_args));
+            outcome.record(&call.function.name, summary, &result);
             messages.push(ChatMessage::tool(&call.id, result));
         }
     }
-    let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: String::new() })));
+    let clean = if used_tools { fallback_after_tools(&outcome, &reply_language) } else { String::new() };
+    let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: clean })));
+}
+
+#[derive(Default)]
+struct ToolOutcome {
+    any_denied: bool,
+    any_written: bool,
+    any_error: bool,
+    written_summaries: Vec<String>,
+}
+
+impl ToolOutcome {
+    fn record(&mut self, name: &str, summary: Option<String>, result: &str) {
+        if let Ok(val) = serde_json::from_str::<serde_json::Value>(result) {
+            if val.get("error").and_then(|v| v.as_str()) == Some("denied") {
+                self.any_denied = true;
+                return;
+            }
+            if val.get("error").is_some() || val.get("ok") == Some(&serde_json::Value::Bool(false)) {
+                self.any_error = true;
+                return;
+            }
+        }
+        if is_write_tool(name) {
+            self.any_written = true;
+            if let Some(s) = summary.filter(|s| !s.trim().is_empty()) {
+                self.written_summaries.push(s);
+            }
+        }
+    }
+}
+
+fn fallback_after_tools(outcome: &ToolOutcome, reply_language: &str) -> String {
+    let de = reply_language.to_lowercase().starts_with("de");
+    if outcome.any_denied {
+        return if de {
+            "Alles klar — ich habe nichts geändert. Sag mir einfach Bescheid, wenn ich etwas anderes vorschlagen soll.".into()
+        } else {
+            "Understood — nothing was changed. Let me know if you want a different proposal.".into()
+        };
+    }
+    if outcome.any_written {
+        if !outcome.written_summaries.is_empty() {
+            let detail = outcome.written_summaries.join(" · ");
+            return if de {
+                format!("Erledigt — gespeichert: `{detail}`.")
+            } else {
+                format!("Done — saved: `{detail}`.")
+            };
+        }
+        return if de {
+            "Erledigt — die Änderung ist gespeichert.".into()
+        } else {
+            "Done — the change has been saved.".into()
+        };
+    }
+    if outcome.any_error {
+        return if de {
+            "Die Aktion konnte nicht ausgeführt werden — schau dir den Hinweis oben an und sag mir gern, wie wir es anpassen sollen.".into()
+        } else {
+            "That action could not be completed — check the error details above and let me know how you would like to adjust it.".into()
+        };
+    }
+    String::new()
+}
+
+/// Filters protocol lines (`LOTSE_CHOICES:`, `LOTSE_VIEW:`, `TRAINER_TOOL:`) out of live deltas
+/// so raw marker syntax never flashes in the chat UI while streaming.
+#[derive(Default)]
+struct LotseStreamFilter {
+    line_buf: String,
+    at_line_start: bool,
+    suppress_line: bool,
+    initialized: bool,
+}
+
+const MARKER_PREFIXES: &[&str] = &["LOTSE_CHOICES:", "LOTSE_VIEW:", "TRAINER_TOOL:"];
+
+impl LotseStreamFilter {
+    fn push(&mut self, chunk: &str) -> String {
+        if !self.initialized {
+            self.at_line_start = true;
+            self.initialized = true;
+        }
+        let mut out = String::new();
+        for ch in chunk.chars() {
+            if self.suppress_line {
+                if ch == '\n' {
+                    self.suppress_line = false;
+                    self.at_line_start = true;
+                }
+                continue;
+            }
+            if !self.at_line_start {
+                out.push(ch);
+                if ch == '\n' {
+                    self.at_line_start = true;
+                }
+                continue;
+            }
+            self.line_buf.push(ch);
+            let trimmed = self.line_buf.trim_start();
+            if MARKER_PREFIXES.iter().any(|p| trimmed.starts_with(p)) {
+                self.line_buf.clear();
+                if ch == '\n' {
+                    self.at_line_start = true;
+                } else {
+                    self.suppress_line = true;
+                    self.at_line_start = false;
+                }
+                continue;
+            }
+            let could_be_marker = trimmed.is_empty() || MARKER_PREFIXES.iter().any(|p| p.starts_with(trimmed));
+            if !could_be_marker || ch == '\n' {
+                out.push_str(&self.line_buf);
+                self.line_buf.clear();
+                self.at_line_start = ch == '\n';
+            }
+        }
+        out
+    }
+
+    fn finish(&mut self) -> String {
+        if self.suppress_line {
+            self.line_buf.clear();
+            return String::new();
+        }
+        let trimmed = self.line_buf.trim_start();
+        if MARKER_PREFIXES.iter().any(|p| trimmed.starts_with(p)) {
+            self.line_buf.clear();
+            return String::new();
+        }
+        std::mem::take(&mut self.line_buf)
+    }
+}
+
+fn should_nudge_action(user_prompt: &str, prose: &str) -> bool {
+    let p_low = prose.to_lowercase();
+    let mentioned_tool = [
+        "apply_house",
+        "apply_phrases",
+        "apply_lexicon",
+        "apply_match",
+        "apply_area",
+        "apply_aliases",
+        "apply_entity",
+        "apply_ui",
+        "apply_engine",
+        "apply_speech",
+        "try_sentence",
+    ]
+    .iter()
+    .any(|name| p_low.contains(name));
+    if mentioned_tool {
+        return true;
+    }
+    let u_low = user_prompt.to_lowercase();
+    let user_asked_action = [
+        "erstell",
+        "leg ",
+        "lege ",
+        "füg",
+        "fueg",
+        "hinzufüg",
+        "hinzufueg",
+        "speicher",
+        "aktivier",
+        "deaktivier",
+        "schalt",
+        "stell ",
+        "stelle ",
+        "warum funktioniert",
+        "warum geht",
+        "teste ",
+        "test ",
+        "add ",
+        "create ",
+        "disable ",
+        "enable ",
+    ]
+    .iter()
+    .any(|kw| u_low.contains(kw));
+    if !user_asked_action {
+        return false;
+    }
+    let deferred = [
+        "ich werde",
+        "benötige ich mehr kontext",
+        "brauche ich mehr kontext",
+        "wird über",
+        "kann ich für dich",
+        "kann ich das hinzufügen",
+        "i will add",
+        "i will create",
+        "i need more context",
+    ]
+    .iter()
+    .any(|kw| p_low.contains(kw));
+    deferred
 }
 
 fn merge_calls(turn: CompletionTurn) -> (String, Vec<crate::llm::ToolCall>) {
@@ -298,5 +534,43 @@ mod tests {
         }
         .sanitize()
         .is_ok());
+    }
+
+    #[test]
+    fn stream_filter_hides_protocol_lines_across_chunks() {
+        let mut f = LotseStreamFilter::default();
+        let chunks = [
+            "Hallo ",
+            "Welt!\nLOTSE_",
+            "CHOICES: [\"Ja\",\"Nein\"]\n",
+            "Noch eine ",
+            "Zeile.\nLOTSE_VIEW: health {}\nTRAINER_TOOL: list_gaps {}",
+        ];
+        let mut out = String::new();
+        for c in chunks {
+            out.push_str(&f.push(c));
+        }
+        out.push_str(&f.finish());
+        assert_eq!(out, "Hallo Welt!\nNoch eine Zeile.\n");
+    }
+
+    #[test]
+    fn nudge_and_fallback_cover_announcements_and_denials() {
+        assert!(should_nudge_action(
+            "Erstelle eine Hausregel für Rollos",
+            "Dies wird über `apply_house` geschehen."
+        ));
+        assert!(should_nudge_action(
+            "Warum funktioniert der Satz nicht?",
+            "Dafür benötige ich mehr Kontext."
+        ));
+        assert!(!should_nudge_action("Was ist Klar NLU?", "Klar NLU ist eine deterministische NLU."));
+
+        let denied = ToolOutcome { any_denied: true, ..Default::default() };
+        assert!(fallback_after_tools(&denied, "de").contains("nichts geändert"));
+        assert!(fallback_after_tools(&denied, "en").contains("nothing was changed"));
+
+        let written = ToolOutcome { any_written: true, ..Default::default() };
+        assert!(fallback_after_tools(&written, "de").contains("gespeichert"));
     }
 }

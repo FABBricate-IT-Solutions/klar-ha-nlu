@@ -111,25 +111,25 @@ pub fn openai_tools() -> Vec<Value> {
         ),
         tool(
             "apply_lexicon",
-            "Merge add/remove on a known lexicon path (slang tokens). Not custom household sentences — those are apply_phrases. Needs consent.",
+            "Add or remove slang/synonym words in a lexicon set path (e.g. nouns.media_nouns for TV/Glotze, nouns.light_nouns for light/Funzel, nouns.curtain_nouns for blinds, nouns.fan_nouns, nouns.door_nouns, cues.on_words, cues.off_words, cues.open_words, cues.close_words). Call immediately when asked to add slang. Not custom sentences — those are apply_phrases. Needs consent.",
             object(
                 &[
-                    ("language", str_prop("Assist pack from settings.languages")),
-                    ("path", str_prop("SET_KEYS path")),
+                    ("language", str_prop("Assist pack from settings.languages, e.g. de or en (defaults to first configured pack)")),
+                    ("path", str_prop("SET_KEYS path, e.g. nouns.media_nouns, nouns.light_nouns, nouns.curtain_nouns, cues.on_words")),
                     ("add", json!({"type": "array", "items": {"type": "string"}})),
                     ("remove", json!({"type": "array", "items": {"type": "string"}})),
                 ],
-                &["language", "path"],
+                &["path"],
             ),
         ),
         tool(
             "apply_phrases",
-            "Add or remove custom household sentences (phrase → known intent). Not lexicon slang. Needs consent.",
+            "Add or remove No-Code 67-language concept/slot patterns or literal household phrases mapped to a real HA intent (HassTurnOn, HassTurnOff, HassToggle, HassLightSet, HassGetState, HassClimateSetTemperature, HassSetPosition, HassMediaPause, HassSetVolume, HassTimerSet, …). Patterns support {verb:on|off|toggle|open|close|up|down|set|query}, {area}, {floor}, {entity}, {domain}, {number}, {number:brightness}, {number:temperature}, {color}, {any}, and synonym groups like kino|filmabend. Example: {\"add\":[{\"phrase\":\"kino|filmabend {area} {number:brightness}\",\"intent\":\"HassLightSet\"}]}. Call immediately when asked to create a No-Code rule. Needs consent.",
             object(
                 &[
                     (
                         "add",
-                        json!({"type": "array", "items": {"type": "object", "required": ["phrase", "intent"], "properties": {"phrase": {"type": "string"}, "intent": {"type": "string"}, "slots": {"type": "object"}}}}),
+                        json!({"type": "array", "items": {"type": "object", "required": ["phrase", "intent"], "properties": {"phrase": {"type": "string", "description": "Literal phrase or 67-lang pattern using {verb:...}, {area}, {domain}, {number:brightness}, {color}, syn1|syn2"}, "intent": {"type": "string", "description": "Valid HA intent, e.g. HassLightSet, HassTurnOn, HassTurnOff, HassClimateSetTemperature"}, "slots": {"type": "object", "description": "Optional fixed slots like entity_id"}}}}),
                     ),
                     ("remove", json!({"type": "array", "items": {"type": "string"}, "description": "Exact phrases to drop"})),
                 ],
@@ -138,8 +138,25 @@ pub fn openai_tools() -> Vec<Value> {
         ),
         tool(
             "apply_match",
-            "Merge enable/precedence for known matcher ids. Not govern seeds — those are list_seeds / apply_house. Needs consent.",
-            object(&[("match_controls", json!({"type": "array"}))], &["match_controls"]),
+            "Enable/disable or change precedence (lower number = earlier, e.g. P0 before P12) for compiled matcher ids (area_command, grounded_entities, media, timer, …). Call immediately when asked to change matcher priority or toggle a matcher. Not govern seeds — those use list_seeds / apply_house. Needs consent.",
+            object(
+                &[(
+                    "match_controls",
+                    json!({
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["id"],
+                            "properties": {
+                                "id": {"type": "string", "description": "Compiled matcher id, e.g. area_command, grounded_entities, media"},
+                                "enabled": {"type": "boolean"},
+                                "precedence": {"type": "integer", "minimum": 0, "description": "Lower runs earlier (P0 first)"}
+                            }
+                        }
+                    }),
+                )],
+                &["match_controls"],
+            ),
         ),
         apply_house_tool(),
         tool(
@@ -236,7 +253,7 @@ pub fn openai_tools() -> Vec<Value> {
 fn apply_house_tool() -> Value {
     tool(
         "apply_house",
-        "Upsert house PolicyRule rows by id, or remove overlay ids. Does not assign rooms — use apply_area. Seed enabled:false turns a seed off; remove lets the compiled seed return. Not apply_match. Needs consent. when.floor is a floor_id. template/reply/script/llm require payload.",
+        "Upsert house PolicyRule rows by id, or remove overlay ids. Call immediately when asked to create/change/disable a house policy or safety seed (e.g. confirm/block/allow/prefer_entity/prefer_area/reply/script/template/llm for a domain/area/entity/intent). Does not assign rooms — use apply_area. Seed enabled:false turns a seed off; remove lets the compiled seed return. Example: {\"policies\":[{\"id\":\"confirm-living-covers\",\"label\":\"Rollos Wohnzimmer bestätigen\",\"enabled\":true,\"when\":{\"domain\":\"cover\",\"area\":\"wohnzimmer\"},\"effect\":\"confirm\"}]}. Needs consent.",
         object(
             &[
                 (
@@ -247,15 +264,15 @@ fn apply_house_tool() -> Value {
                             "type": "object",
                             "required": ["id", "effect"],
                             "properties": {
-                                "id": {"type": "string"},
-                                "enabled": {"type": "boolean"},
-                                "label": {"type": "string"},
+                                "id": {"type": "string", "description": "Unique slug id (or existing seed id to override/disable)"},
+                                "enabled": {"type": "boolean", "description": "Default true; false disables a rule or seed"},
+                                "label": {"type": "string", "description": "Short human-readable label"},
                                 "when": {
                                     "type": "object",
                                     "properties": {
                                         "intent": {"type": "string"},
-                                        "domain": {"type": "string"},
-                                        "area": {"type": "string", "description": "area_id from list_areas"},
+                                        "domain": {"type": "string", "description": "HA domain, e.g. cover, lock, light, switch, media_player"},
+                                        "area": {"type": "string", "description": "area_id from list_areas (or room name)"},
                                         "entity_id": {"type": "string"},
                                         "floor": {"type": "string", "description": "floor_id from list_floors"},
                                         "name": {"type": "string"},

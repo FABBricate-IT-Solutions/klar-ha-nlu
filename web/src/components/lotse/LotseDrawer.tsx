@@ -71,6 +71,7 @@ export function LotseDrawer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const genRef = useRef(0);
+  const sendingRef = useRef(false);
   const pendingPromptRef = useRef<string | null>(null);
 
   const copy = lotseCopy(language);
@@ -119,6 +120,7 @@ export function LotseDrawer({
     abortRef.current?.abort();
     abortRef.current = null;
     genRef.current += 1;
+    sendingRef.current = false;
     setBusy(false);
     setLines((prev) => {
       const next = [...prev];
@@ -134,6 +136,7 @@ export function LotseDrawer({
     abortRef.current?.abort();
     abortRef.current = null;
     genRef.current += 1;
+    sendingRef.current = false;
     setLines([]);
     setConsent(null);
     setResult(null);
@@ -146,7 +149,8 @@ export function LotseDrawer({
 
   const send = useCallback(async (text?: string) => {
     const message = (text ?? draft).trim();
-    if (!message || busy) return;
+    if (!message || busy || sendingRef.current) return;
+    sendingRef.current = true;
     const openText = unansweredAssistant(lines);
     const open = lotseReplyChoices(openText);
     const offered = serverChoices.length > 0 ? serverChoices : open.length > 0 ? open : lotseFallbackChips(openText, t);
@@ -216,6 +220,7 @@ export function LotseDrawer({
       }
     } finally {
       if (genRef.current === gen) {
+        sendingRef.current = false;
         setBusy(false);
       }
     }
@@ -225,7 +230,13 @@ export function LotseDrawer({
     const onAsk = (ev: Event) => {
       const prompt = (ev as CustomEvent<{ prompt?: string }>).detail?.prompt?.trim();
       if (!prompt) return;
-      if (endpoint?.configured && !busy) {
+      // Consume sessionStorage copy immediately so the active/busy effect never re-sends the same prompt.
+      try {
+        window.sessionStorage.removeItem(LOTSE_PENDING_PROMPT_KEY);
+      } catch {
+        /* ignore */
+      }
+      if (endpoint?.configured && !busy && !sendingRef.current) {
         void send(prompt);
       } else {
         pendingPromptRef.current = prompt;
@@ -236,7 +247,7 @@ export function LotseDrawer({
   }, [busy, endpoint?.configured, send]);
 
   useEffect(() => {
-    if (!active || !endpoint?.configured || busy) return;
+    if (!active || !endpoint?.configured || busy || sendingRef.current) return;
     let queued = pendingPromptRef.current;
     pendingPromptRef.current = null;
     if (!queued) {

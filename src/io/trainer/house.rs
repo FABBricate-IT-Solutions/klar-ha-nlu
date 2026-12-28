@@ -5,7 +5,7 @@ use super::reads::with_view;
 use super::validate::validate_args;
 use crate::io::state::AppState;
 use crate::types::{
-    govern_safety_seeds, sanitize_rules, sanitize_speech_bank, MatchControl, PolicyHit, PolicyRule, SpeechBank, SpeechBankEntry,
+    govern_safety_seeds, sanitize_rules, sanitize_speech_bank, AreaRec, MatchControl, PolicyHit, PolicyRule, SpeechBank, SpeechBankEntry,
     SpeechVariant,
 };
 use serde_json::{json, Value};
@@ -74,9 +74,14 @@ pub async fn apply_speech(state: &AppState, args: &Value) -> Result<Value, Strin
 }
 
 async fn merge_house(state: &AppState, args: &Value) -> Result<Vec<PolicyRule>, String> {
-    let incoming: Vec<PolicyRule> =
-        serde_json::from_value(args.get("policies").cloned().unwrap_or(json!([]))).map_err(|_| "invalid policies")?;
-    let incoming = if incoming.is_empty() { Vec::new() } else { sanitize_rules(incoming)? };
+    let raw_rows = extract_policy_rows(args);
+    let home = state.home.snapshot().await;
+    let seeds = govern_safety_seeds();
+    let mut normalized = Vec::with_capacity(raw_rows.len());
+    for (idx, row) in raw_rows.into_iter().enumerate() {
+        normalized.push(normalize_policy_row(row, idx, &home.areas, seeds)?);
+    }
+    let incoming = if normalized.is_empty() { Vec::new() } else { sanitize_rules(normalized)? };
     let remove = string_list(args, "remove");
     if incoming.is_empty() && remove.is_empty() {
         return Err("policies or remove required".into());
@@ -91,6 +96,76 @@ async fn merge_house(state: &AppState, args: &Value) -> Result<Vec<PolicyRule>, 
     }
     current.retain(|rule| !remove.iter().any(|id| id == &rule.id));
     Ok(current)
+}
+
+fn extract_policy_rows(args: &Value) -> Vec<Value> {
+    if let Some(arr) = args.get("policies").and_then(Value::as_array) {
+        return arr.clone();
+    }
+    if let Some(obj) = args.get("policies").and_then(Value::as_object) {
+        return vec![Value::Object(obj.clone())];
+    }
+    if let Some(obj) = args.get("policy").and_then(Value::as_object) {
+        return vec![Value::Object(obj.clone())];
+    }
+    if args.get("effect").is_some() || args.get("id").is_some() {
+        return vec![args.clone()];
+    }
+    Vec::new()
+}
+
+fn normalize_policy_row(
+    mut row: Value,
+    idx: usize,
+    areas: &[AreaRec],
+    seeds: &[PolicyRule],
+) -> Result<PolicyRule, String> {
+    if let Some(obj) = row.as_object_mut() {
+        if let Some(id) = obj.get("id").and_then(Value::as_str) {
+            if let Some(seed) = seeds.iter().find(|s| s.id == id) {
+                obj.entry("effect").or_insert_with(|| json!(PolicyHit::from_effect(seed.effect).as_str()));
+                obj.entry("label").or_insert_with(|| json!(seed.label));
+                if !obj.contains_key("when") {
+                    if let Ok(when_val) = serde_json::to_value(&seed.when) {
+                        obj.insert("when".into(), when_val);
+                    }
+                }
+            }
+        } else {
+            let base = obj.get("label").and_then(Value::as_str).unwrap_or("house-rule");
+            let mut slug = String::new();
+            let mut prev_dash = false;
+            for ch in base.to_lowercase().chars() {
+                match ch {
+                    'ä' => { slug.push_str("ae"); prev_dash = false; }
+                    'ö' => { slug.push_str("oe"); prev_dash = false; }
+                    'ü' => { slug.push_str("ue"); prev_dash = false; }
+                    'ß' => { slug.push_str("ss"); prev_dash = false; }
+                    c if c.is_ascii_alphanumeric() => { slug.push(c); prev_dash = false; }
+                    _ if !prev_dash && !slug.is_empty() => { slug.push('-'); prev_dash = true; }
+                    _ => {}
+                }
+            }
+            let slug: String = slug.trim_matches('-').chars().take(40).collect();
+            let id = if slug.is_empty() { format!("rule-{}", idx + 1) } else { format!("rule-{slug}") };
+            obj.insert("id".into(), json!(id));
+        }
+        if let Some(area_str) = obj.get("when").and_then(|w| w.get("area")).and_then(Value::as_str).map(str::to_string) {
+            if !areas.iter().any(|a| a.area_id == area_str) {
+                let needle = area_str.trim().to_lowercase();
+                if let Some(found) = areas.iter().find(|a| {
+                    a.area_id.to_lowercase() == needle
+                        || a.name.to_lowercase() == needle
+                        || a.aliases.iter().any(|al| al.to_lowercase() == needle)
+                }) {
+                    if let Some(when_obj) = obj.get_mut("when").and_then(Value::as_object_mut) {
+                        when_obj.insert("area".into(), json!(found.area_id));
+                    }
+                }
+            }
+        }
+    }
+    serde_json::from_value(row).map_err(|_| "invalid policies".to_string())
 }
 
 async fn merge_speech(state: &AppState, args: &Value) -> Result<SpeechBank, String> {
@@ -217,5 +292,27 @@ mod tests {
         let listed = list_speech(&state).await.unwrap();
         assert_eq!(listed["entries"][0]["rule_id"], "guest-block");
         assert_eq!(listed["entries"][0]["variants"][0]["text"], "Gastmodus.");
+    }
+
+    #[tokio::test]
+    async fn apply_house_normalizes_single_policy_area_name_and_seed_toggle() {
+        let (_scratch, state) = state("tolerant");
+        // Top-level policy with human room name ("Wohnzimmer") instead of area_id and no explicit id
+        apply_house(
+            &state,
+            &json!({"label": "Rollos Wohnzimmer bestätigen", "when": {"domain": "cover", "area": "Wohnzimmer"}, "effect": "confirm"}),
+        )
+        .await
+        .unwrap();
+        let rules = state.policies.lock().await.clone();
+        assert_eq!(rules.len(), 1);
+        assert_eq!(rules[0].id, "rule-rollos-wohnzimmer-bestaetigen");
+        assert_eq!(rules[0].when.area.as_deref(), Some("wohnzimmer"));
+
+        // Seed disable with just id + enabled:false (missing effect/label/when auto-filled from seed)
+        apply_house(&state, &json!({"policies": [{"id": SEED_CONFIRM_LOCK, "enabled": false}]})).await.unwrap();
+        let seeds = list_seeds(&state).await.unwrap();
+        let lock = seeds["seeds"].as_array().unwrap().iter().find(|row| row["id"] == SEED_CONFIRM_LOCK).unwrap();
+        assert_eq!(lock["enabled"], false);
     }
 }
