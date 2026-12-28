@@ -71,7 +71,8 @@ button { cursor: pointer; }
   display: grid;
   grid-template-columns: 1fr;
   background:
-    radial-gradient(900px 420px at 0% 0%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 58%),
+    radial-gradient(880px 420px at 0% 0%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 58%),
+    radial-gradient(640px 360px at 100% 0%, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 56%),
     var(--bg);
 }
 .app-main {
@@ -215,26 +216,33 @@ h3 { font-size: 13px; color: var(--muted-foreground); font-weight: 500; }
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 16px;
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .card.hot { border-color: var(--brand); }
-.kpi .value { font-size: 36px; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
+.kpi .value { font-size: 36px; line-height: 1; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .kpi .label { color: var(--muted-foreground); margin-top: 8px; }
 .primary {
   border: 0;
-  border-radius: 8px;
-  padding: 10px 14px;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-weight: 500;
   color: var(--primary-foreground);
   background: var(--primary);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
 }
+.primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.primary:active:not(:disabled) { transform: translateY(0); }
 .secondary {
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 13px;
+  border-radius: 9px;
+  padding: 9px 14px;
   color: var(--text);
   background: var(--surface-2);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.secondary:hover:not(:disabled) { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); transform: translateY(-1px); }
 .danger { color: var(--danger); }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .subnav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
@@ -362,6 +370,11 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
   border-radius: 999px;
   background: var(--high);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--high) 26%, transparent);
+  animation: klarLivePulse 2.4s ease-in-out infinite;
+}
+@keyframes klarLivePulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--high) 28%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--high) 10%, transparent); }
 }
 .caption { color: var(--muted-foreground); font-size: 12px; margin-top: 8px; }
 .timeline { display: flex; flex-direction: column; gap: 0; }

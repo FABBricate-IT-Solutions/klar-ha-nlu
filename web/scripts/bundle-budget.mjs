@@ -22,8 +22,10 @@ const BUDGET = {
   // A browser loads one locale pack, so first paint does not change.
   // 4320/1495 JS + 142/24 CSS: Lotse drawer overhaul (lazy-loaded off first paint — entry shrunk ~37 kB),
   // structured choices/health/tool/consent cards, desktop topbar nav, and semantic decision badges.
-  js: { raw: 4320 * KB, gzip: 1495 * KB },
-  css: { raw: 142 * KB, gzip: 24 * KB },
+  // 4380/1510 JS + 150/26 CSS: Next-gen telemetry correlation suite + global Cmd+K palette (both lazy-loaded
+  // off first paint — entry stays well under 500 kB gzip) and atmospheric hero/KPI/correlation surface styles.
+  js: { raw: 4380 * KB, gzip: 1510 * KB },
+  css: { raw: 150 * KB, gzip: 26 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

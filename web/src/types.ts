@@ -9,8 +9,27 @@ import {
   type RejectReason,
   type UnitSystem,
 } from "./generated/contract";
+import type {
+  ConfidencePoint,
+  CorrelationBucket,
+  HourlyBucket,
+  LatencyBucket,
+  LatencySummary,
+} from "./telemetryTypes";
 
-export type { LanguageTier, Mode, PolicyEffect, RefineBand, RejectReason, UnitSystem };
+export type {
+  ConfidencePoint,
+  CorrelationBucket,
+  HourlyBucket,
+  LanguageTier,
+  LatencyBucket,
+  LatencySummary,
+  Mode,
+  PolicyEffect,
+  RefineBand,
+  RejectReason,
+  UnitSystem,
+};
 export { LANGUAGE_TIERS, POLICY_EFFECTS };
 export const REFINE_BANDS: RefineBand[] = [...GENERATED_REFINE_BANDS];
 
@@ -395,6 +414,12 @@ export type ResultWindow = {
   top_rejections: RejectionCount[];
   repeats_within_30s: number;
   matcher_hit_rates: MatcherHitRate[];
+  nlu_autonomy_rate?: number;
+  latency_us?: LatencySummary;
+  by_domain?: CorrelationBucket[];
+  by_area?: CorrelationBucket[];
+  confidence_points?: ConfidencePoint[];
+  hourly_activity?: HourlyBucket[];
 };
 
 export type LlmWindow = {
