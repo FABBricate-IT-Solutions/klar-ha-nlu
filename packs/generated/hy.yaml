@@ -343,15 +343,15 @@ speech:
   - - cool
     - սառեցնում
   - - cloudy
-    - cloudy
+    - ամպամած
   - - partlycloudy
-    - partly cloudy
+    - մասամբ ամպամած
   - - rainy
-    - rainy
+    - անձրևոտ
   - - sunny
-    - sunny
+    - արևոտ
   - - clear
-    - clear
+    - պարզ
   - - docked
     - կայանում
   - - cleaning
@@ -370,6 +370,28 @@ speech:
     - բացվում է
   - - closing
     - փակվում է
+  - - fog
+    - մառախուղ
+  - - hail
+    - կարկուտ
+  - - lightning
+    - ամպրոպ
+  - - pouring
+    - հորդառատ անձրև
+  - - snowy
+    - ձյուն
+  - - snowy-rainy
+    - ձնախառն անձրև
+  - - windy
+    - քամոտ
+  - - exceptional
+    - անսովոր եղանակ
+  - - clear-night
+    - պարզ
+  - - lightning-rainy
+    - ամպրոպ
+  - - windy-variant
+    - քամոտ
 numbers:
 - - zro
   - 0

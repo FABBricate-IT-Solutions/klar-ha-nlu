@@ -295,15 +295,15 @@ speech:
   - - cool
     - šaldo
   - - cloudy
-    - cloudy
+    - debesuota
   - - partlycloudy
-    - partly cloudy
+    - mažai debesuota
   - - rainy
-    - rainy
+    - lietinga
   - - sunny
-    - sunny
+    - saulėta
   - - clear
-    - clear
+    - giedra
   - - docked
     - stotyje
   - - cleaning
@@ -322,6 +322,28 @@ speech:
     - atidaro
   - - closing
     - uždaro
+  - - fog
+    - rūkas
+  - - hail
+    - kruša
+  - - lightning
+    - perkūnija
+  - - pouring
+    - liūtis
+  - - snowy
+    - sniegas
+  - - snowy-rainy
+    - šlapdriba
+  - - windy
+    - vėjuota
+  - - exceptional
+    - neįprastas oras
+  - - clear-night
+    - giedra
+  - - lightning-rainy
+    - perkūnija
+  - - windy-variant
+    - vėjuota
 numbers:
 - - nulis
   - 0

@@ -309,6 +309,38 @@ speech:
     - non dispoñible
   - - unknown
     - descoñecido
+  - - cloudy
+    - anubrado
+  - - partlycloudy
+    - parcialmente anubrado
+  - - fog
+    - néboa
+  - - hail
+    - sarabia
+  - - lightning
+    - treboada
+  - - pouring
+    - choiva intensa
+  - - rainy
+    - chuvioso
+  - - snowy
+    - neve
+  - - snowy-rainy
+    - auganeve
+  - - sunny
+    - solleiro
+  - - windy
+    - ventoso
+  - - clear
+    - despexado
+  - - exceptional
+    - tempo excepcional
+  - - clear-night
+    - despexado
+  - - lightning-rainy
+    - treboada
+  - - windy-variant
+    - ventoso
 numbers:
 - - cero
   - 0

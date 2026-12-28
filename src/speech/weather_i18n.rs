@@ -1,6 +1,6 @@
-//! Localized weather frames, day names, units, and condition words.
+//! Localized weather frames and day names. Units and condition words come from the pack.
 
-use crate::types::UnitSystem;
+use crate::lang::Speech;
 
 /// now, today, tomorrow, rain_yes, rain_no, umbrella_yes, umbrella_no
 #[rustfmt::skip]
@@ -137,130 +137,18 @@ const DAYS: &[(&str, [&str; 8])] = &[
     ("sw", ["Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi", "Jumapili", "Wikendi hii"]),
     ("th", ["วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์", "วันอาทิตย์", "สุดสัปดาห์นี้"]),
     ("ur", ["پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار", "اس ہفتے کے آخر"]),
-];
-
-const COND: &[(&str, &[(&str, &str)])] = &[
-    (
-        "de",
-        &[
-            ("clear-night", "klar"),
-            ("cloudy", "bewölkt"),
-            ("exceptional", "ungewöhnlich"),
-            ("fog", "neblig"),
-            ("hail", "Hagel"),
-            ("lightning", "Gewitter"),
-            ("lightning-rainy", "Gewitter mit Regen"),
-            ("partlycloudy", "teilweise bewölkt"),
-            ("pouring", "Starkregen"),
-            ("rainy", "regnerisch"),
-            ("snowy", "Schnee"),
-            ("snowy-rainy", "Schneeregen"),
-            ("sunny", "sonnig"),
-            ("windy", "windig"),
-            ("windy-variant", "stürmisch"),
-            ("clear", "klar"),
-        ],
-    ),
-    (
-        "fr",
-        &[
-            ("cloudy", "nuageux"),
-            ("partlycloudy", "partiellement nuageux"),
-            ("rainy", "pluvieux"),
-            ("pouring", "forte pluie"),
-            ("sunny", "ensoleillé"),
-            ("snowy", "neige"),
-            ("fog", "brouillard"),
-            ("windy", "venteux"),
-            ("clear", "clair"),
-        ],
-    ),
-    (
-        "nl",
-        &[
-            ("cloudy", "bewolkt"),
-            ("partlycloudy", "licht bewolkt"),
-            ("rainy", "regenachtig"),
-            ("sunny", "zonnig"),
-            ("snowy", "sneeuw"),
-            ("fog", "mistig"),
-            ("windy", "winderig"),
-            ("clear", "helder"),
-        ],
-    ),
-    (
-        "es",
-        &[
-            ("cloudy", "nublado"),
-            ("partlycloudy", "parcialmente nublado"),
-            ("rainy", "lluvioso"),
-            ("sunny", "soleado"),
-            ("snowy", "nieve"),
-            ("fog", "niebla"),
-            ("windy", "ventoso"),
-            ("clear", "despejado"),
-        ],
-    ),
-    (
-        "it",
-        &[
-            ("cloudy", "nuvoloso"),
-            ("partlycloudy", "parzialmente nuvoloso"),
-            ("rainy", "piovoso"),
-            ("sunny", "soleggiato"),
-            ("snowy", "neve"),
-            ("fog", "nebbia"),
-            ("windy", "ventoso"),
-            ("clear", "sereno"),
-        ],
-    ),
-    (
-        "pt",
-        &[
-            ("cloudy", "nublado"),
-            ("partlycloudy", "parcialmente nublado"),
-            ("rainy", "chuvoso"),
-            ("sunny", "ensolarado"),
-            ("snowy", "neve"),
-            ("fog", "nevoeiro"),
-            ("clear", "limpo"),
-        ],
-    ),
-    (
-        "pl",
-        &[
-            ("cloudy", "pochmurno"),
-            ("rainy", "deszczowo"),
-            ("sunny", "słonecznie"),
-            ("snowy", "śnieg"),
-            ("fog", "mgła"),
-            ("clear", "bezchmurnie"),
-        ],
-    ),
-    ("zh-CN", &[("cloudy", "多云"), ("rainy", "有雨"), ("sunny", "晴"), ("snowy", "雪"), ("fog", "雾"), ("clear", "晴")]),
-    ("ja", &[("cloudy", "曇り"), ("rainy", "雨"), ("sunny", "晴れ"), ("snowy", "雪"), ("fog", "霧"), ("clear", "快晴")]),
-    ("ko", &[("cloudy", "흐림"), ("rainy", "비"), ("sunny", "맑음"), ("snowy", "눈"), ("clear", "맑음")]),
-    ("ar", &[("cloudy", "غائم"), ("rainy", "ممطر"), ("sunny", "مشمس"), ("clear", "صاف")]),
-    ("hi", &[("cloudy", "बादल"), ("rainy", "बारिश"), ("sunny", "धूप"), ("clear", "साफ़")]),
-];
-
-const EN_COND: &[(&str, &str)] = &[
-    ("clear-night", "clear"),
-    ("cloudy", "cloudy"),
-    ("exceptional", "unusual"),
-    ("fog", "foggy"),
-    ("hail", "hail"),
-    ("lightning", "thunderstorms"),
-    ("lightning-rainy", "thunderstorms"),
-    ("partlycloudy", "partly cloudy"),
-    ("pouring", "pouring rain"),
-    ("rainy", "rainy"),
-    ("snowy", "snow"),
-    ("snowy-rainy", "sleet"),
-    ("sunny", "sunny"),
-    ("windy", "windy"),
-    ("windy-variant", "windy"),
-    ("clear", "clear"),
+    ("kw", ["Dy' Lun", "Dy' Meurth", "Dy' Mergher", "Dy' Yow", "Dy' Gwener", "Dy' Sadorn", "Dy' Sul", "An bennseythun ma"]),
+    ("gu", ["સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર", "રવિવાર", "આ સપ્તાહાંતે"]),
+    ("kn", ["ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ", "ಭಾನುವಾರ", "ಈ ವಾರಾಂತ್ಯ"]),
+    ("ml", ["തിങ്കളാഴ്ച", "ചൊവ്വാഴ്ച", "ബുധനാഴ്ച", "വ്യാഴാഴ്ച", "വെള്ളിയാഴ്ച", "ശനിയാഴ്ച", "ഞായറാഴ്ച", "ഈ വാരാന്ത്യം"]),
+    ("mr", ["सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार", "या शनिवार-रविवारी"]),
+    ("ta", ["திங்கட்கிழமை", "செவ்வாய்க்கிழமை", "புதன்கிழமை", "வியாழக்கிழமை", "வெள்ளிக்கிழமை", "சனிக்கிழமை", "ஞாயிற்றுக்கிழமை", "இந்த வார இறுதியில்"]),
+    ("te", ["సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం", "ఆదివారం", "ఈ వారాంతం"]),
+    ("pa", ["ਸੋਮਵਾਰ", "ਮੰਗਲਵਾਰ", "ਬੁੱਧਵਾਰ", "ਵੀਰਵਾਰ", "ਸ਼ੁੱਕਰਵਾਰ", "ਸ਼ਨੀਵਾਰ", "ਐਤਵਾਰ", "ਇਸ ਹਫ਼ਤੇ ਦੇ ਅੰਤ"]),
+    ("ne", ["सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार", "आइतबार", "यो सप्ताहन्त"]),
+    ("hy", ["Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի", "Ուրբաթ", "Շաբաթ", "Կիրակի", "Այս շաբաթավերջին"]),
+    ("ka", ["ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი", "კვირა", "ამ შაბათ-კვირას"]),
+    ("mn", ["Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба", "Ням", "Энэ амралтын өдрүүдэд"]),
 ];
 
 pub(super) fn frames_for(pack: &str) -> [&'static str; 7] {
@@ -282,44 +170,8 @@ pub(super) fn weekday_label(pack: &str, key: &str) -> Option<String> {
     lookup(DAYS, pack).or_else(|| lookup(DAYS, "en")).map(|row| row[idx].to_string())
 }
 
-pub(super) fn speak_condition(raw: &str, pack: &str) -> String {
-    if raw.is_empty() {
-        return String::new();
-    }
-    if let Some((_, spoken)) = cond_row(pack).and_then(|row| row.iter().find(|(name, _)| *name == raw)) {
-        return (*spoken).to_string();
-    }
-    EN_COND.iter().find(|(name, _)| *name == raw).map(|(_, spoken)| (*spoken).to_string()).unwrap_or_else(|| raw.replace('-', " "))
-}
-
-pub(super) fn unit_word(pack: &str, system: UnitSystem) -> &'static str {
-    if matches!(system, UnitSystem::Imperial) {
-        return "Fahrenheit";
-    }
-    match pack.split(['-', '_']).next().unwrap_or(pack) {
-        "de" | "lb" => "Grad",
-        "fr" => "degrés",
-        "nl" | "af" => "graden",
-        "es" | "ca" | "gl" => "grados",
-        "it" => "gradi",
-        "pt" => "graus",
-        "pl" => "stopni",
-        "cs" | "sk" => "stupňů",
-        "da" | "nb" | "sv" => "grader",
-        "fi" | "et" => "astetta",
-        "hu" => "fok",
-        "tr" => "derece",
-        "ar" => "درجة",
-        "he" => "מעלות",
-        "hi" | "mr" | "ne" => "डिग्री",
-        "zh" | "ja" | "ko" => "度",
-        "vi" => "độ",
-        "id" | "ms" => "derajat",
-        "th" => "องศา",
-        "uk" | "bg" | "sr" => "градусів",
-        "el" => "βαθμοί",
-        _ => "degrees",
-    }
+pub(super) fn speak_condition(raw: &str, speech: Speech) -> String {
+    speech.state_word(raw).replace('-', " ")
 }
 
 pub(super) fn locale_temp(temp: String, pack: &str) -> String {
@@ -330,16 +182,6 @@ pub(super) fn locale_temp(temp: String, pack: &str) -> String {
         }
         _ => temp,
     }
-}
-
-fn cond_row(pack: &str) -> Option<&'static [(&'static str, &'static str)]> {
-    COND.iter()
-        .find(|(code, _)| *code == pack)
-        .or_else(|| {
-            let base = pack.split(['-', '_']).next().unwrap_or(pack);
-            COND.iter().find(|(code, _)| *code == base)
-        })
-        .map(|(_, row)| *row)
 }
 
 fn lookup<T: Copy>(table: &[(&str, T)], pack: &str) -> Option<T> {
@@ -356,6 +198,7 @@ fn lookup<T: Copy>(table: &[(&str, T)], pack: &str) -> Option<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::lang::LangId;
 
     #[test]
     fn every_pack_has_own_frames() {
@@ -373,9 +216,41 @@ mod tests {
     fn dutch_and_japanese_are_not_english() {
         assert!(frames_for("nl")[3].contains("regen"));
         assert!(frames_for("ja")[3].contains("雨"));
-        assert_eq!(speak_condition("cloudy", "ja"), "曇り");
         assert_eq!(weekday_label("nl", "mon").as_deref(), Some("Maandag"));
         assert_eq!(weekday_label("th", "mon").as_deref(), Some("วันจันทร์"));
         assert_eq!(weekday_label("sw", "weekend").as_deref(), Some("Wikendi hii"));
+    }
+
+    /// Conditions, weekdays and degrees were English in most packs without their own row.
+    #[test]
+    fn weather_words_are_not_borrowed() {
+        const CONDITIONS: &[&str] = &[
+            "clear-night",
+            "cloudy",
+            "exceptional",
+            "fog",
+            "hail",
+            "lightning",
+            "lightning-rainy",
+            "partlycloudy",
+            "pouring",
+            "rainy",
+            "snowy",
+            "snowy-rainy",
+            "sunny",
+            "windy",
+            "windy-variant",
+        ];
+        let english = LangId::En.pack().speech;
+        for id in LangId::all().iter().filter(|id| !id.code().starts_with("en")) {
+            let speech = id.pack().speech;
+            for raw in CONDITIONS {
+                let spoken = speak_condition(raw, speech);
+                assert_ne!(spoken, *raw, "{} {raw}", id.code());
+                assert!(raw == &"hail" || spoken != speak_condition(raw, english), "{} {raw}: {spoken}", id.code());
+            }
+            assert_ne!(speech.unit_c, english.unit_c, "{}", id.code());
+            assert_ne!(weekday_label(id.code(), "mon").as_deref(), Some("Monday"), "{}", id.code());
+        }
     }
 }

@@ -315,15 +315,15 @@ speech:
   - - cool
     - jäähdyttää
   - - cloudy
-    - cloudy
+    - pilvistä
   - - partlycloudy
-    - partly cloudy
+    - puolipilvistä
   - - rainy
-    - rainy
+    - sateista
   - - sunny
-    - sunny
+    - aurinkoista
   - - clear
-    - clear
+    - selkeää
   - - docked
     - asemalla
   - - cleaning
@@ -342,6 +342,28 @@ speech:
     - avautuu
   - - closing
     - sulkeutuu
+  - - fog
+    - sumuista
+  - - hail
+    - raekuuroja
+  - - lightning
+    - ukkosta
+  - - pouring
+    - rankkasadetta
+  - - snowy
+    - lumisadetta
+  - - snowy-rainy
+    - räntäsadetta
+  - - windy
+    - tuulista
+  - - exceptional
+    - poikkeuksellinen sää
+  - - clear-night
+    - selkeää
+  - - lightning-rainy
+    - ukkosta
+  - - windy-variant
+    - tuulista
 numbers:
 - - nolla
   - 0

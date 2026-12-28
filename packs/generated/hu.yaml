@@ -318,15 +318,15 @@ speech:
   - - cool
     - hűt
   - - cloudy
-    - cloudy
+    - felhős
   - - partlycloudy
-    - partly cloudy
+    - részben felhős
   - - rainy
-    - rainy
+    - esős
   - - sunny
-    - sunny
+    - napos
   - - clear
-    - clear
+    - derült
   - - docked
     - az állomáson
   - - cleaning
@@ -345,6 +345,28 @@ speech:
     - nyílik
   - - closing
     - zárul
+  - - fog
+    - köd
+  - - hail
+    - jégeső
+  - - lightning
+    - zivatar
+  - - pouring
+    - felhőszakadás
+  - - snowy
+    - havazás
+  - - snowy-rainy
+    - havas eső
+  - - windy
+    - szeles
+  - - exceptional
+    - rendkívüli időjárás
+  - - clear-night
+    - derült
+  - - lightning-rainy
+    - zivatar
+  - - windy-variant
+    - szeles
 numbers:
 - - nulla
   - 0

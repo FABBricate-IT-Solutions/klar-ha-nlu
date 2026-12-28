@@ -295,15 +295,15 @@ speech:
   - - cool
     - охолоджує
   - - cloudy
-    - cloudy
+    - хмарно
   - - partlycloudy
-    - partly cloudy
+    - мінлива хмарність
   - - rainy
-    - rainy
+    - дощ
   - - sunny
-    - sunny
+    - сонячно
   - - clear
-    - clear
+    - ясно
   - - docked
     - на станції
   - - cleaning
@@ -322,6 +322,28 @@ speech:
     - відчиняє
   - - closing
     - зачиняє
+  - - fog
+    - туман
+  - - hail
+    - град
+  - - lightning
+    - гроза
+  - - pouring
+    - злива
+  - - snowy
+    - сніг
+  - - snowy-rainy
+    - мокрий сніг
+  - - windy
+    - вітряно
+  - - exceptional
+    - незвична погода
+  - - clear-night
+    - ясно
+  - - lightning-rainy
+    - гроза
+  - - windy-variant
+    - вітряно
 numbers:
 - - нуль
   - 0

@@ -301,15 +301,15 @@ speech:
   - - cool
     - køler
   - - cloudy
-    - cloudy
+    - overskyet
   - - partlycloudy
-    - partly cloudy
+    - delvist skyet
   - - rainy
-    - rainy
+    - regnfuldt
   - - sunny
-    - sunny
+    - solrigt
   - - clear
-    - clear
+    - klart
   - - docked
     - ved stationen
   - - cleaning
@@ -328,6 +328,28 @@ speech:
     - åbner
   - - closing
     - lukker
+  - - fog
+    - tåget
+  - - hail
+    - hagl
+  - - lightning
+    - tordenvejr
+  - - pouring
+    - kraftig regn
+  - - snowy
+    - sne
+  - - snowy-rainy
+    - slud
+  - - windy
+    - blæsende
+  - - exceptional
+    - usædvanligt vejr
+  - - clear-night
+    - klart
+  - - lightning-rainy
+    - tordenvejr
+  - - windy-variant
+    - blæsende
 numbers:
 - - nul
   - 0

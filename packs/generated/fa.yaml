@@ -312,6 +312,38 @@ speech:
     - در دسترس نیست
   - - unknown
     - نامشخص
+  - - cloudy
+    - ابری
+  - - partlycloudy
+    - نیمه‌ابری
+  - - fog
+    - مه
+  - - hail
+    - تگرگ
+  - - lightning
+    - رعد و برق
+  - - pouring
+    - باران شدید
+  - - rainy
+    - بارانی
+  - - snowy
+    - برف
+  - - snowy-rainy
+    - برف و باران
+  - - sunny
+    - آفتابی
+  - - windy
+    - بادی
+  - - clear
+    - صاف
+  - - exceptional
+    - هوای غیرعادی
+  - - clear-night
+    - صاف
+  - - lightning-rainy
+    - رعد و برق
+  - - windy-variant
+    - بادی
 numbers:
 - - صفر
   - 0

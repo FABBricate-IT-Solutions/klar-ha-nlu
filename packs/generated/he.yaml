@@ -328,6 +328,38 @@ speech:
     - נעול
   - - unlocked
     - לא נעול
+  - - cloudy
+    - מעונן
+  - - partlycloudy
+    - מעונן חלקית
+  - - fog
+    - ערפל
+  - - hail
+    - ברד
+  - - lightning
+    - סופת רעמים
+  - - pouring
+    - גשם כבד
+  - - rainy
+    - גשום
+  - - snowy
+    - שלג
+  - - snowy-rainy
+    - גשם ושלג
+  - - sunny
+    - שטוף שמש
+  - - windy
+    - סוער
+  - - clear
+    - בהיר
+  - - exceptional
+    - מזג אוויר חריג
+  - - clear-night
+    - בהיר
+  - - lightning-rainy
+    - סופת רעמים
+  - - windy-variant
+    - סוער
 numbers:
 - - אפס
   - 0

@@ -293,15 +293,15 @@ speech:
   - - cool
     - kælir
   - - cloudy
-    - cloudy
+    - skýjað
   - - partlycloudy
-    - partly cloudy
+    - hálfskýjað
   - - rainy
-    - rainy
+    - rigning
   - - sunny
-    - sunny
+    - sólskin
   - - clear
-    - clear
+    - heiðskírt
   - - docked
     - við stöðina
   - - cleaning
@@ -320,6 +320,28 @@ speech:
     - opnast
   - - closing
     - lokast
+  - - fog
+    - þoka
+  - - hail
+    - haglél
+  - - lightning
+    - þrumuveður
+  - - pouring
+    - úrhelli
+  - - snowy
+    - snjókoma
+  - - snowy-rainy
+    - slydda
+  - - windy
+    - hvasst
+  - - exceptional
+    - óvenjulegt veður
+  - - clear-night
+    - heiðskírt
+  - - lightning-rainy
+    - þrumuveður
+  - - windy-variant
+    - hvasst
 numbers:
 - - 'null'
   - 0

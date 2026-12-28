@@ -294,15 +294,15 @@ speech:
   - - cool
     - yn oeri
   - - cloudy
-    - cloudy
+    - cymylog
   - - partlycloudy
-    - partly cloudy
+    - rhannol gymylog
   - - rainy
-    - rainy
+    - glawog
   - - sunny
-    - sunny
+    - heulog
   - - clear
-    - clear
+    - clir
   - - docked
     - yn y orsaf
   - - cleaning
@@ -321,6 +321,28 @@ speech:
     - yn agor
   - - closing
     - yn cau
+  - - fog
+    - niwl
+  - - hail
+    - cenllysg
+  - - lightning
+    - storm fellt
+  - - pouring
+    - glaw trwm
+  - - snowy
+    - eira
+  - - snowy-rainy
+    - eirlaw
+  - - windy
+    - gwyntog
+  - - exceptional
+    - tywydd anarferol
+  - - clear-night
+    - clir
+  - - lightning-rainy
+    - storm fellt
+  - - windy-variant
+    - gwyntog
 numbers:
 - - dim
   - 0

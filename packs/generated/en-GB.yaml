@@ -207,6 +207,28 @@ speech:
     - opening
   - - closing
     - closing
+  - - clear-night
+    - clear
+  - - exceptional
+    - unusual
+  - - fog
+    - foggy
+  - - hail
+    - hail
+  - - lightning
+    - thunderstorms
+  - - lightning-rainy
+    - thunderstorms
+  - - pouring
+    - pouring rain
+  - - snowy
+    - snow
+  - - snowy-rainy
+    - sleet
+  - - windy
+    - windy
+  - - windy-variant
+    - windy
 numbers:
 - - twenty and one
   - 21

@@ -356,6 +356,38 @@ speech:
     - ઉપલબ્ધ નથી
   - - unknown
     - અજ્ઞાત
+  - - cloudy
+    - વાદળછાયું
+  - - partlycloudy
+    - આંશિક વાદળછાયું
+  - - fog
+    - ધુમ્મસ
+  - - hail
+    - કરા
+  - - lightning
+    - ગાજવીજ
+  - - pouring
+    - ભારે વરસાદ
+  - - rainy
+    - વરસાદ
+  - - snowy
+    - હિમવર્ષા
+  - - snowy-rainy
+    - વરસાદ અને બરફ
+  - - sunny
+    - તડકો
+  - - windy
+    - પવન
+  - - clear
+    - સ્વચ્છ આકાશ
+  - - exceptional
+    - અસામાન્ય હવામાન
+  - - clear-night
+    - સ્વચ્છ આકાશ
+  - - lightning-rainy
+    - ગાજવીજ
+  - - windy-variant
+    - પવન
 numbers:
 - - shunya
   - 0

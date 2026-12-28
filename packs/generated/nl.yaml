@@ -443,6 +443,38 @@ speech:
     - op slot
   - - unlocked
     - van het slot
+  - - cloudy
+    - bewolkt
+  - - partlycloudy
+    - licht bewolkt
+  - - fog
+    - mistig
+  - - hail
+    - hagel
+  - - lightning
+    - onweer
+  - - pouring
+    - stortregen
+  - - rainy
+    - regenachtig
+  - - snowy
+    - sneeuw
+  - - snowy-rainy
+    - natte sneeuw
+  - - sunny
+    - zonnig
+  - - windy
+    - winderig
+  - - clear
+    - helder
+  - - exceptional
+    - uitzonderlijk weer
+  - - clear-night
+    - helder
+  - - lightning-rainy
+    - onweer
+  - - windy-variant
+    - winderig
 numbers:
 - - nul
   - 0

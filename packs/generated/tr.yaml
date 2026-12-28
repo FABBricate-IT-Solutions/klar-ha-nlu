@@ -304,15 +304,15 @@ speech:
   - - cool
     - soğutuyor
   - - cloudy
-    - cloudy
+    - bulutlu
   - - partlycloudy
-    - partly cloudy
+    - parçalı bulutlu
   - - rainy
-    - rainy
+    - yağmurlu
   - - sunny
-    - sunny
+    - güneşli
   - - clear
-    - clear
+    - açık
   - - docked
     - istasyonda
   - - cleaning
@@ -331,6 +331,28 @@ speech:
     - açılıyor
   - - closing
     - kapanıyor
+  - - fog
+    - sisli
+  - - hail
+    - dolu
+  - - lightning
+    - gök gürültülü fırtına
+  - - pouring
+    - sağanak yağış
+  - - snowy
+    - karlı
+  - - snowy-rainy
+    - karla karışık yağmur
+  - - windy
+    - rüzgarlı
+  - - exceptional
+    - olağan dışı hava
+  - - clear-night
+    - açık
+  - - lightning-rainy
+    - gök gürültülü fırtına
+  - - windy-variant
+    - rüzgarlı
 numbers:
 - - sifir
   - 0

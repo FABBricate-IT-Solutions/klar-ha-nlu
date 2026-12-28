@@ -343,6 +343,38 @@ speech:
     - no disponible
   - - unknown
     - desconegut
+  - - cloudy
+    - ennuvolat
+  - - partlycloudy
+    - parcialment ennuvolat
+  - - fog
+    - boira
+  - - hail
+    - calamarsa
+  - - lightning
+    - tempesta
+  - - pouring
+    - pluja intensa
+  - - rainy
+    - plujós
+  - - snowy
+    - neu
+  - - snowy-rainy
+    - aiguaneu
+  - - sunny
+    - assolellat
+  - - windy
+    - ventós
+  - - clear
+    - serè
+  - - exceptional
+    - temps excepcional
+  - - clear-night
+    - serè
+  - - lightning-rainy
+    - tempesta
+  - - windy-variant
+    - ventós
 numbers:
 - - zero
   - 0

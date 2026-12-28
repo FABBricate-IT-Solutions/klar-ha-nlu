@@ -292,15 +292,15 @@ speech:
   - - cool
     - làm mát
   - - cloudy
-    - cloudy
+    - nhiều mây
   - - partlycloudy
-    - partly cloudy
+    - có mây rải rác
   - - rainy
-    - rainy
+    - có mưa
   - - sunny
-    - sunny
+    - nắng
   - - clear
-    - clear
+    - trời quang
   - - docked
     - ở đế
   - - cleaning
@@ -319,6 +319,28 @@ speech:
     - đang mở
   - - closing
     - đang đóng
+  - - fog
+    - sương mù
+  - - hail
+    - mưa đá
+  - - lightning
+    - giông bão
+  - - pouring
+    - mưa to
+  - - snowy
+    - có tuyết
+  - - snowy-rainy
+    - mưa tuyết
+  - - windy
+    - có gió
+  - - exceptional
+    - thời tiết bất thường
+  - - clear-night
+    - trời quang
+  - - lightning-rainy
+    - giông bão
+  - - windy-variant
+    - có gió
 numbers:
 - - khong
   - 0
