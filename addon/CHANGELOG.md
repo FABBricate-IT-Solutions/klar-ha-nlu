@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.2...2026.12.3) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **parse:** a named thermostat wins over the preferred one([6e05668](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6e05668a805c2f731234fa62ddf9a832c4432522))
+
+- **speech:** satisfy clippy 1.100 in the calendar clock([d2f106a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d2f106a88b7162b625591fb08f496617302621b6))
+
+- **speech:** speak weather conditions and weekdays in every language([02a770b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/02a770b18ffccd69002e30699bc71a8b5f980663))
+
+
+### Features
+
+- **speech:** let the engine say when a calendar event starts([fa021f4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fa021f47b981fe0f00aae74a677557b9278bdcb2))
+
+
+### Miscellaneous
+
+- bring main into the promotion([03648a6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/03648a6fcb634c0779fc1c7eb3b7108687b06c4d))
+
+- promote staging into main([910062b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/910062b0dbb788d4aa01c522fc9d9034ad1523d5))
+
+
+### Refactor
+
+- **i18n:** make the shipped UI text files the source([03ac5d4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/03ac5d462bc14d6ccc32b31fcf7a55e0cc014c16))
+
 ## [2026.12.2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.1...2026.12.2) - 2026-12-28
 
 
