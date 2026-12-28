@@ -1,8 +1,7 @@
-# Pre-built musl binary + UI. Final stage is scratch (no OS, non-root).
+# Pre-built musl binary + UI. Final stage is scratch (no OS).
 # Build context is the `docker/` directory after CI copies klar, UI, notices.
 FROM alpine:3.25 AS dirs
-RUN mkdir -p /out/data /out/config \
-    && chown -R 65532:65532 /out/data /out/config
+RUN mkdir -p /out/data /out/config
 
 FROM scratch
 
@@ -10,14 +9,14 @@ COPY klar /usr/local/bin/klar
 COPY LICENSE /usr/share/doc/klar/LICENSE
 COPY THIRD_PARTY /usr/share/doc/klar/THIRD_PARTY
 COPY ui /usr/share/klar/ui
-COPY --chown=65532:65532 --from=dirs /out/data /data
-COPY --chown=65532:65532 --from=dirs /out/config /config
+COPY --from=dirs /out/data /data
+COPY --from=dirs /out/config /config
 
 # Hand freed memory back at once: a burst of sentences must not keep a small host's RAM.
 ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
 
-# Distroless/nonroot uid; volume mounts supply /config and /data at runtime.
-USER 65532:65532
+# No USER: the Supervisor creates /data (and options.json, mode 0600) as root, and /config holds
+# files only root can read. A non-root image cannot start as an add-on (#595).
 
 EXPOSE 10500 10520
 

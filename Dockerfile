@@ -26,21 +26,21 @@ RUN cargo build --release --locked --target x86_64-unknown-linux-musl \
     && python3 scripts/third-party-notices.py > THIRD_PARTY
 
 FROM alpine:3.25 AS dirs
-RUN mkdir -p /out/data /out/config \
-    && chown -R 65532:65532 /out/data /out/config
+RUN mkdir -p /out/data /out/config
 
 FROM scratch
 COPY --from=build /src/target/x86_64-unknown-linux-musl/release/klar /usr/local/bin/klar
 COPY --from=build /src/THIRD_PARTY /usr/share/doc/klar/THIRD_PARTY
 COPY --from=ui /ui/dist /usr/share/klar/ui
 COPY LICENSE /usr/share/doc/klar/LICENSE
-COPY --chown=65532:65532 --from=dirs /out/data /data
-COPY --chown=65532:65532 --from=dirs /out/config /config
+COPY --from=dirs /out/data /data
+COPY --from=dirs /out/config /config
 
 # Hand freed memory back at once: a burst of sentences must not keep a small host's RAM.
 ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
 
-USER 65532:65532
+# No USER: the Supervisor creates /data (and options.json, mode 0600) as root, and /config holds
+# files only root can read. A non-root image cannot start as an add-on (#595).
 
 EXPOSE 10500 10520
 
