@@ -258,15 +258,15 @@ speech:
   reminder: 'Priminimas: {task}.'
   presence_no: tuščia
   list_none_found: '{kind}: nėra.'
-  list_none_state: '{kind} {state}: nėra.'
-  list_state: '{kind} {state}: {names}.'
+  list_none_state: '{kind}, {state}: nėra.'
+  list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: langai
   kind_door: durys
   kind_motion: judesio jutikliai
   kind_smoke: dūmų detektoriai
-  state_open: atidaryti
-  state_closed: uždaryti
+  state_open: atidaryta
+  state_closed: uždaryta
   media_volume_set: '{target}: garsumas {n} procentų.'
   media_volume_up: '{target}: garsiau.'
   media_volume_down: '{target}: tyliau.'
