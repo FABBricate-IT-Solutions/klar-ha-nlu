@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "Το URL πρέπει να είναι http(s) χωρίς όνομα χρήστη.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Το Klar δεν απάντησε σε αυτό το URL. Έλεγξε την εφαρμογή ή το URL."
     },
     "abort": {
       "already_configured": "Το Klar NLU είναι ήδη ρυθμισμένο",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Η σύνδεση του Klar ενημερώθηκε"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Κανάλι έκδοσης"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Εφαρμογή ή ενσωματωμένη μηχανή. Αλλάζει όποτε θέλεις. Η ενσωματωμένη μηχανή εμφανίζεται στην πλαϊνή γραμμή ως Klar engine και δεν υπάρχει στις Εφαρμογές.",
           "token": "Το ίδιο διακριτικό με την εφαρμογή Klar.",
           "assist_filter": "Ενεργό: μόνο όσα βλέπει το Assist. Ανενεργό: και κρυφές οντότητες.",
           "channel": "Οποτεδήποτε. Το Staging δείχνει στο Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Η ενσωματωμένη διεργασία Klar δεν τρέχει. Επαναφορτώστε το Klar NLU στις Ρυθμίσεις → Συσκευές και υπηρεσίες."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Ασυμφωνία εκδόσεων Klar",
+      "description": "Η ενσωμάτωση {integration} επικοινωνεί με τη μηχανή {engine}. Ενημέρωσε και τις δύο στο ίδιο CalVer. Το Assist συνεχίζει να απαντά, αλλά ορισμένες λειτουργίες μπορεί να διαφέρουν."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Ο συγχρονισμός σπιτιού του Klar απορρίφθηκε",
+      "description": "Το Home Assistant δεν μπόρεσε να στείλει το γράφημα σπιτιού (HTTP {status}). Έλεγξε το διακριτικό εγγραφής του Klar και τα αρχεία καταγραφής της μηχανής."
     }
   }
 }

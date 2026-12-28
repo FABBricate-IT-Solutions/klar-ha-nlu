@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL має бути http(s) без імені користувача.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar не відповів за цією URL-адресою. Перевір застосунок або URL."
     },
     "abort": {
       "already_configured": "Klar NLU уже налаштовано",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "З’єднання з Klar оновлено"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Канал випуску"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Застосунок або вбудований рушій. Перемкнути можна будь-коли. Вбудований рушій має на бічній панелі назву Klar engine і не входить до списку застосунків.",
           "token": "Той самий токен, що в застосунку Klar.",
           "assist_filter": "Увімкнено: лише те, що бачить Assist. Вимкнено: також приховані сутності.",
           "channel": "Будь-коли. Staging вказує на Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Вбудований процес Klar не запущено. Перезавантажте Klar NLU у Налаштування → Пристрої та служби."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Невідповідність версій Klar",
+      "description": "Інтеграція {integration} працює з рушієм {engine}. Онови обидва до однакової версії CalVer; Assist і далі відповідає, але функції можуть відрізнятися."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Синхронізацію дому з Klar відхилено",
+      "description": "Home Assistant не зміг надіслати граф дому (HTTP {status}). Перевір токен запису Klar і журнали рушія."
     }
   }
 }

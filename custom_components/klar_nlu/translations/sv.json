@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL måste vara http(s) utan användarnamn.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar svarade inte på den URL:en. Kontrollera appen eller URL:en."
     },
     "abort": {
       "already_configured": "Klar NLU är redan konfigurerad",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar-anslutningen uppdaterad"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Utgivningskanal"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App eller medföljande motor. Byt när som helst. Den medföljande motorn heter Klar engine i sidofältet och visas inte under Appar.",
           "token": "Samma token som i Klar-appen.",
           "assist_filter": "På: bara det Assist får se. Av: även dolda enheter.",
           "channel": "När som helst. Staging pekar på Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Den medföljande Klar-processen körs inte. Ladda om Klar NLU under Inställningar → Enheter och tjänster."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-versionerna stämmer inte överens",
+      "description": "Integration {integration} pratar med motor {engine}. Uppdatera båda till samma CalVer; Assist svarar fortfarande, men funktioner kan skilja sig åt."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-hussynkronisering avvisad",
+      "description": "Home Assistant kunde inte skicka husgrafen (HTTP {status}). Kontrollera Klar-skrivtoken och motorns loggar."
     }
   }
 }

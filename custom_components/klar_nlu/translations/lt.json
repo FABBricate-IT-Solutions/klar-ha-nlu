@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL turi būti http(s) be naudotojo vardo.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar šiuo URL neatsakė. Patikrinkite programą arba URL."
     },
     "abort": {
       "already_configured": "Klar NLU jau sukonfigūruotas",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar ryšys atnaujintas"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Leidimo kanalas"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Programa arba integruotas variklis. Perjungti galima bet kada. Integruoto variklio šoninė juosta vadinasi Klar engine ir nerodoma tarp programų.",
           "token": "Tas pats raktas kaip Klar programoje.",
           "assist_filter": "Įjungta: tik tai, ką mato Assist. Išjungta: ir paslėpti objektai.",
           "channel": "Bet kada. Staging nurodo Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Pridedamas Klar procesas neveikia. Įkelkite Klar NLU iš naujo: Nuostatos → Įrenginiai ir paslaugos."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar versijos nesutampa",
+      "description": "Integracija {integration} bendrauja su varikliu {engine}. Atnaujinkite abu iki tos pačios CalVer; Assist ir toliau atsako, bet funkcijos gali nesutapti."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar namų sinchronizavimas atmestas",
+      "description": "Home Assistant nepavyko išsiųsti namų grafo (HTTP {status}). Patikrinkite Klar rašymo raktą ir variklio žurnalus."
     }
   }
 }

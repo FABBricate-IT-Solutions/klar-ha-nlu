@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL はユーザー情報なしの http(s) である必要があります。",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "この URL で Klar が応答しませんでした。アプリまたは URL を確認してください。"
     },
     "abort": {
       "already_configured": "Klar NLU はすでに設定されています",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar の接続を更新しました"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "リリースチャネル"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "アプリか同梱エンジンかを選びます。いつでも切り替えられます。同梱エンジンのサイドバー名は Klar engine で、アプリの一覧には表示されません。",
           "token": "Klar アプリと同じトークンです。",
           "assist_filter": "オン：Assist が見えるものだけ。オフ：非表示も含む。",
           "channel": "いつでも変更できます。Staging は Klar NLU（Staging）を指します。"
@@ -130,12 +130,12 @@
       "description": "同梱の Klar プロセスが動いていません。設定 → デバイスとサービスで Klar NLU を再読み込みしてください。"
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar のバージョンが一致しません",
+      "description": "連携 {integration} がエンジン {engine} と通信しています。両方を同じ CalVer に更新してください。Assist は引き続き応答しますが、機能に食い違いが出ることがあります。"
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar への家の同期が拒否されました",
+      "description": "Home Assistant がホームグラフを送信できませんでした（HTTP {status}）。Klar の書き込みトークンとエンジンのログを確認してください。"
     }
   }
 }
