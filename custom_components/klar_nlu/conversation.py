@@ -103,7 +103,7 @@ from .refine import (
 )
 from .quiet import play_chime, quiet_ack_applies
 from .sensor import remember_turn
-from .speech import finish_clock_speech
+from .speech import carry_personality_prefix, finish_clock_speech
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -412,7 +412,7 @@ class KlarConversationEntity(ConversationEntity):
                 intents, engine_speech
             )
             if executed.get("speech") and not keep_reminder:
-                speech = str(executed["speech"])
+                speech = carry_personality_prefix(engine_speech, str(executed["speech"]), self._personality(), pack)
             if executed.get("outcome") == "error":
                 decision_type = "error"
             else:
