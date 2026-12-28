@@ -225,7 +225,29 @@
     "weekday": ["cen la e", "cad e an la"],
     "weather": ["cen chuma ata ar an aimsir", "aimsir"],
     "explain": ["cad a chuala tu", "cen fath ar stop tu"],
-    "greet": ["dia duit", "haigh"]
+    "greet": ["dia duit", "haigh"],
+    "thanks": ["buiochas", "grma"],
+    "date": ["cen data e", "cad e an data", "cen data ata ann", "cen data ata ann inniu", "cad e data an lae inniu"],
+    "undo": ["cealaigh e sin", "tarraing siar e sin", "cuir ar ais mar a bhi se"],
+    "heard_nothing": "Níor chuala mé aon rud fós.",
+    "heard": "Chuala mé: {text}.",
+    "executed": " Curtha i gcrích: {names}.",
+    "asked_risky": " Chuir mé ceist ar dtús mar go bhfuil riosca ag baint leis an ngníomh.",
+    "unclear_device": " Ní raibh a fhios agam cén gléas a bhí i gceist agat.",
+    "stopped": " Stop mé ({reason})",
+    "no_match": "gan aon mheaitseáil",
+    "was_chat": " Comhrá a bhí ansin, ní ordú do ghléas.",
+    "decision": " Cinneadh: {decision}.",
+    "in_area": " Áit: {area}.",
+    "nothing_undo": "Níl aon rud le cealú.",
+    "teach_invalid": "Níl an t-ainm sin bailí.",
+    "teach_ok": "Ceart go leor. Tabharfaidh mé {alias} air.",
+    "clock_ok": "Tá sé {time}.",
+    "clock_missing": "Níl an t-am ar fáil faoi láthair.",
+    "date_ok": "{weekday}, {date}, atá ann inniu.",
+    "weekday_ok": "{weekday} atá ann inniu.",
+    "today_ok": "{weekday}, {date}, atá ann inniu.",
+    "no_weather": "Ní fheicim aon eolas faoin aimsir."
   },
   "except": ["ach", "seachas"],
   "floors": {
@@ -307,5 +329,13 @@
       "Tabhair dom an nuacht reatha go léir faoi sin", "nuacht spóirt", "nuacht faoi Tesla"
     ],
     "want": ["spórt", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Dé Luain", "Dé Máirt", "Dé Céadaoin", "Déardaoin", "Dé hAoine", "Dé Sathairn", "Dé Domhnaigh"],
+    "months": [
+      "Eanáir", "Feabhra", "Márta", "Aibreán", "Bealtaine", "Meitheamh", "Iúil", "Lúnasa", "Meán Fómhair", "Deireadh Fómhair",
+      "Samhain", "Nollaig"
+    ],
+    "pattern": "{d} {month} {y}"
   }
 }

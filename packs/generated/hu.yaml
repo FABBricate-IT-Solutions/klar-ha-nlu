@@ -599,15 +599,26 @@ answers:
   - nem
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'legyen a neve '
+  - 'a neve legyen '
+  - 'ennek a neve '
   explain:
   - mit hallottal
   - miert alltal le
-  undo: []
+  undo:
+  - vond vissza
+  - vond vissza ezt
+  - csinald vissza
   clock:
   - mennyi az ido
   - hány óra
-  date: []
+  date:
+  - hanyadika van
+  - hanyadika van ma
+  - mi a mai datum
+  - mi a datum
+  - milyen datum van ma
   weekday:
   - milyen nap
   - melyik nap

@@ -235,7 +235,30 @@
     "weekday": ["mika paiva", "mika viikonpaiva"],
     "weather": ["millainen saa", "saa"],
     "explain": ["mita kuulit", "miksi pysahdyit"],
-    "greet": ["hei", "moi"]
+    "greet": ["hei", "moi"],
+    "thanks": ["kiitos", "kiitoksia", "kiitti"],
+    "date": ["mika paivamaara on", "mika paivamaara tanaan on", "mika on taman paivan paivamaara", "monesko paiva tanaan on"],
+    "undo": ["kumoa se", "kumoa tuo", "kumoa viimeisin toiminto"],
+    "teach": ["anna talle nimeksi ", "taman nimi on "],
+    "heard_nothing": "En ole vielä kuullut mitään.",
+    "heard": "Kuulin: {text}.",
+    "executed": " Suoritin: {names}.",
+    "asked_risky": " Kysyin ensin, koska toiminto on riskialtis.",
+    "unclear_device": " En tiennyt, mitä laitetta tarkoitit.",
+    "stopped": " Pysähdyin ({reason})",
+    "no_match": "ei osumaa",
+    "was_chat": " Se oli juttelua, ei laitekomento.",
+    "decision": " Päätös: {decision}.",
+    "in_area": " Paikka: {area}.",
+    "nothing_undo": "Ei ole mitään kumottavaa.",
+    "teach_invalid": "Tuo nimi ei kelpaa.",
+    "teach_ok": "Selvä, sen nimi on nyt {alias}.",
+    "clock_ok": "Kello on {time}.",
+    "clock_missing": "Kellonaika ei ole juuri nyt saatavilla.",
+    "date_ok": "Tänään on {weekday}, {date}.",
+    "weekday_ok": "Tänään on {weekday}.",
+    "today_ok": "Tänään on {weekday}, {date}.",
+    "no_weather": "En löydä säätietoja."
   },
   "except": ["paitsi", "ilman"],
   "floors": {
@@ -317,5 +340,13 @@
       "Anna kaikki ajankohtaiset uutiset siitä", "urheilu-uutiset", "uutisia aiheesta Tesla"
     ],
     "want": ["urheilu", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"],
+    "months": [
+      "tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta",
+      "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"
+    ],
+    "pattern": "{d}. {month} {y}"
   }
 }

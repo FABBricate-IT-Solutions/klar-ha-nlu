@@ -221,7 +221,30 @@
     "weekday": ["siku gani", "ni siku gani"],
     "weather": ["hali ya hewa", "hali ya anga"],
     "explain": ["ulisikia nini", "kwa nini ulisimama"],
-    "greet": ["habari", "jambo"]
+    "greet": ["habari", "jambo"],
+    "thanks": ["asante", "ahsante", "asanteni", "shukrani"],
+    "date": ["tarehe ngapi", "leo ni tarehe ngapi", "leo tarehe ngapi", "ni tarehe gani", "tarehe ya leo ni ngapi"],
+    "undo": ["tendua hiyo", "tengua hiyo", "rudisha kama ilivyokuwa"],
+    "teach": ["kiite ", "iite ", "kipe jina la ", "ipe jina la "],
+    "heard_nothing": "Bado sijasikia chochote.",
+    "heard": "Nimesikia: {text}.",
+    "executed": " Nimetekeleza: {names}.",
+    "asked_risky": " Niliuliza kwanza kwa sababu kitendo hicho kina hatari.",
+    "unclear_device": " Sikujua ulimaanisha kifaa gani.",
+    "stopped": " Nilisimama ({reason})",
+    "no_match": "hakuna kinacholingana",
+    "was_chat": " Hayo yalikuwa mazungumzo, si amri ya kifaa.",
+    "decision": " Uamuzi: {decision}.",
+    "in_area": " Katika {area}.",
+    "nothing_undo": "Hakuna cha kutendua.",
+    "teach_invalid": "Jina hilo halifai.",
+    "teach_ok": "Sawa. Nitakiita {alias}.",
+    "clock_ok": "Sasa ni saa {time}.",
+    "clock_missing": "Saa haipatikani kwa sasa.",
+    "date_ok": "Leo ni {weekday}, tarehe {date}.",
+    "weekday_ok": "Leo ni {weekday}.",
+    "today_ok": "Leo ni {weekday}, tarehe {date}.",
+    "no_weather": "Sioni taarifa za hali ya hewa."
   },
   "except": ["isipokuwa", "bila"],
   "floors": {
@@ -301,5 +324,10 @@
       "Nipe habari zote za sasa kuhusu hilo", "habari za michezo", "habari kuhusu Tesla"
     ],
     "want": ["michezo", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi", "Jumapili"],
+    "months": ["Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"],
+    "pattern": "{d} {month} {y}"
   }
 }

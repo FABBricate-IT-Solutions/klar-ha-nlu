@@ -230,7 +230,30 @@
     "weekday": ["watter dag", "watter weekdag"],
     "weather": ["hoe is die weer", "weer"],
     "explain": ["wat het jy gehoor", "hoekom gestop"],
-    "greet": ["hallo", "hi"]
+    "greet": ["hallo", "hi"],
+    "thanks": ["dankie"],
+    "date": ["watter datum is dit", "wat is die datum", "wat is vandag se datum", "watter datum is dit vandag"],
+    "undo": ["maak dit ongedaan", "maak dit weer ongedaan", "neem dit terug"],
+    "teach": ["noem dit ", "dit heet "],
+    "heard_nothing": "Ek het nog niks gehoor nie.",
+    "heard": "Ek het gehoor: {text}.",
+    "executed": " Uitgevoer: {names}.",
+    "asked_risky": " Ek het eers gevra, want die aksie is riskant.",
+    "unclear_device": " Ek het nie geweet watter toestel jy bedoel nie.",
+    "stopped": " Ek het gestop ({reason})",
+    "no_match": "geen treffer",
+    "was_chat": " Dit was 'n geselsie, nie 'n opdrag vir 'n toestel nie.",
+    "decision": " Besluit: {decision}.",
+    "in_area": " In die vertrek {area}.",
+    "nothing_undo": "Daar is niks om ongedaan te maak nie.",
+    "teach_invalid": "Daardie naam is nie geldig nie.",
+    "teach_ok": "Goed. Ek noem dit {alias}.",
+    "clock_ok": "Dit is {time}.",
+    "clock_missing": "Die tyd is nie nou beskikbaar nie.",
+    "date_ok": "Vandag is dit {weekday}, {date}.",
+    "weekday_ok": "Vandag is dit {weekday}.",
+    "today_ok": "Vandag is dit {weekday}, {date}.",
+    "no_weather": "Ek sien geen weerdata nie."
   },
   "except": ["behalwe", "sonder"],
   "floors": {
@@ -310,5 +333,10 @@
       "Gee my al die huidige nuus daaroor", "sportnuus", "nuus oor Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrydag", "Saterdag", "Sondag"],
+    "months": ["Januarie", "Februarie", "Maart", "April", "Mei", "Junie", "Julie", "Augustus", "September", "Oktober", "November", "Desember"],
+    "pattern": "{d} {month} {y}"
   }
 }

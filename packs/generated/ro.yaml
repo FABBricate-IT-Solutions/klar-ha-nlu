@@ -769,15 +769,26 @@ answers:
   - nu
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'numeste asta '
+  - 'numeste-l '
+  - 'asta se numeste '
   explain:
   - ce ai auzit
   - de ce te-ai oprit
-  undo: []
+  undo:
+  - anuleaza asta
+  - anuleaza ultima actiune
+  - anuleaza ce ai facut
   clock:
   - ce ora
   - cat este ceasul
-  date: []
+  date:
+  - ce data este
+  - ce data este azi
+  - ce data e azi
+  - care este data
+  - in ce data suntem
   weekday:
   - ce zi
   - ce zi este

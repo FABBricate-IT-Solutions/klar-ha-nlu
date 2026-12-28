@@ -573,15 +573,25 @@ answers:
   - ez
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'deitu honi '
+  - 'deitu horri '
   explain:
   - zer entzun duzu
   - zergatik gelditu zara
-  undo: []
+  undo:
+  - desegin hori
+  - desegin azkena
+  - desegin azken ekintza
   clock:
   - zer ordu da
   - zenbat dira
-  date: []
+  date:
+  - zein da gaurko data
+  - zer data da gaur
+  - zer data da
+  - hilak zenbat ditu gaur
+  - hilak zenbat ditu
   weekday:
   - zer egun
   - zein egun

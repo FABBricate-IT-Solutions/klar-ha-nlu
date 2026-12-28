@@ -771,15 +771,26 @@ answers:
   - nao
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'chama a isto '
+  - 'chama-lhe '
+  - 'isto chama-se '
   explain:
   - o que ouviste
   - porque paraste
-  undo: []
+  undo:
+  - desfaz isso
+  - desfaz a ultima acao
+  - desfaz o que fizeste
   clock:
   - que horas
   - que horas sao
-  date: []
+  date:
+  - que data e hoje
+  - qual e a data
+  - qual e a data de hoje
+  - em que data estamos
+  - a quantos estamos
   weekday:
   - que dia
   - que dia e

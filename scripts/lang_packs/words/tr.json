@@ -225,7 +225,29 @@
     "weekday": ["hangi gun", "bugun hangi gun"],
     "weather": ["hava nasil", "hava durumu"],
     "explain": ["ne duydun", "neden durdun"],
-    "greet": ["merhaba", "selam"]
+    "greet": ["merhaba", "selam"],
+    "thanks": ["tesekkurler", "tesekkur", "sagol", "sagolun"],
+    "date": ["bugunun tarihi ne", "bugunun tarihi nedir", "bugun tarih ne", "bugun ayin kaci", "tarih nedir"],
+    "undo": ["bunu geri al", "geri al", "son islemi geri al"],
+    "heard_nothing": "Henüz bir şey duymadım.",
+    "heard": "Şunu duydum: {text}.",
+    "executed": " Yapılan işlem: {names}.",
+    "asked_risky": " Önce sordum, çünkü bu işlem riskli.",
+    "unclear_device": " Hangi cihazı kastettiğini anlayamadım.",
+    "stopped": " Durdum ({reason})",
+    "no_match": "eşleşme yok",
+    "was_chat": " Bu bir sohbetti, cihaz komutu değildi.",
+    "decision": " Karar: {decision}.",
+    "in_area": " Yer: {area}.",
+    "nothing_undo": "Geri alınacak bir şey yok.",
+    "teach_invalid": "Bu ad geçerli değil.",
+    "teach_ok": "Tamam, bunun adı artık {alias}.",
+    "clock_ok": "Saat {time}.",
+    "clock_missing": "Saat bilgisi şu anda alınamıyor.",
+    "date_ok": "Bugün {weekday}, {date}.",
+    "weekday_ok": "Bugün {weekday}.",
+    "today_ok": "Bugün {weekday}, {date}.",
+    "no_weather": "Hava durumu bilgisi bulamıyorum."
   },
   "except": ["haric", "disinda"],
   "floors": {
@@ -305,5 +327,10 @@
       "Bununla ilgili tüm güncel haberleri ver", "spor haberleri", "Tesla hakkında haberler"
     ],
     "want": ["spor", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
+    "months": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+    "pattern": "{d} {month} {y}"
   }
 }

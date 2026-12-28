@@ -729,15 +729,23 @@ answers:
   - nee
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'nenn dat '
+  - 'nenn et '
+  - 'dat heescht '
   explain:
   - wat hues de héieren
   - firwat hues de gestoppt
-  undo: []
+  undo:
+  - huel dat zréck
   clock:
   - wéi spéit
   - wéi vill auer
-  date: []
+  date:
+  - wéi en datum ass haut
+  - wéi en datum hu mir
+  - wat ass den datum
+  - de wéivillten ass haut
   weekday:
   - wéi en dag
   - wéi e wochendag

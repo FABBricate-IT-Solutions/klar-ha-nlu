@@ -574,15 +574,26 @@ answers:
   - na
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'galwa hwn yn '
+  - 'galwch hwn yn '
+  - 'enwa hwn yn '
   explain:
   - beth glywaist ti
   - pam wnaethost ti stopio
-  undo: []
+  undo:
+  - dadwna hynny
+  - dadwnewch hynny
+  - dadwneud hynny
+  - tynna hynny yn ol
   clock:
   - faint o'r gloch
   - pa amser
-  date: []
+  date:
+  - beth yw dyddiad heddiw
+  - beth ywr dyddiad
+  - pa ddyddiad yw hi
+  - pa ddyddiad yw heddiw
   weekday:
   - pa ddiwrnod
   - pa ddydd

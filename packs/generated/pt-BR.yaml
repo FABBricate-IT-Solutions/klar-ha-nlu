@@ -622,13 +622,19 @@ answers:
   'no': []
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'chama isso de '
+  - 'chame isso de '
+  - 'isso se chama '
   explain:
   - o que voce ouviu
   - por que parou
-  undo: []
+  undo:
+  - desfaca isso
+  - desfaz o que voce fez
   clock: []
-  date: []
+  date:
+  - qual a data de hoje
   weekday:
   - que dia da semana
   - qual o dia

@@ -346,13 +346,29 @@
     "explain": ["quas tu entendu", "quest ce que tu as entendu", "quas tu compris", "pourquoi tu tes arrete", "qu as tu entendu", "pourquoi as tu arrete"],
     "greet": ["bonjour", "salut", "coucou", "bonsoir"],
     "teach": ["appelle ca ", "appelle ceci ", "nomme ca "],
-    "undo": ["annule ca", "annule", "reviens en arriere"],
+    "undo": ["annule ca", "annule", "reviens en arriere", "defais ca", "annule la derniere action", "annule ce que tu as fait"],
     "clock_skip": ["minuteur", "minuterie", "reveil", "alarme"],
     "date": ["quelle date", "c est quelle date"],
     "today": ["on est quel jour"],
-    "date_ok": "Nous sommes {weekday}, {date}.",
+    "date_ok": "Nous sommes le {weekday} {date}.",
     "weekday_ok": "Nous sommes {weekday}.",
-    "today_ok": "Nous sommes {weekday}, {date}."
+    "today_ok": "Nous sommes le {weekday} {date}.",
+    "heard_nothing": "Je n'ai encore rien entendu.",
+    "heard": "J'ai entendu : {text}.",
+    "executed": " Exécuté : {names}.",
+    "asked_risky": " Je t'ai demandé confirmation, car l'action est risquée.",
+    "unclear_device": " Je ne savais pas de quel appareil tu parlais.",
+    "stopped": " Je me suis arrêté ({reason})",
+    "no_match": "aucune correspondance",
+    "was_chat": " C'était de la conversation, pas une commande pour un appareil.",
+    "decision": " Décision : {decision}.",
+    "in_area": " Pièce : {area}.",
+    "nothing_undo": "Il n'y a rien à annuler.",
+    "teach_invalid": "Ce nom n'est pas valide.",
+    "teach_ok": "D'accord. Je l'appellerai {alias}.",
+    "clock_ok": "Il est {time}.",
+    "clock_missing": "L'heure n'est pas disponible pour le moment.",
+    "no_weather": "Je ne vois aucune information météo."
   },
   "except": ["sauf", "excepte"],
   "floors": {
@@ -437,5 +453,10 @@
       "Donne-moi toutes les actualités à ce sujet", "actualités sportives", "actualités sur Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+    "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    "pattern": "{d} {month} {y}"
   }
 }

@@ -393,7 +393,7 @@ def pack(
         ),
         euro_chat(
             [on0],
-            [confirm],
+            [],
             [on0],
             [on0],
             ["news"],

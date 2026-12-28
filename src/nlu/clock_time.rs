@@ -6,6 +6,7 @@ use jiff::tz::TimeZone;
 use jiff::Timestamp;
 
 use super::context::ParseContext;
+use super::date_names::{DateNames, DATE_NAMES};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct LocalStamp {
@@ -55,29 +56,35 @@ fn german_family(pack: &str) -> bool {
     pack == "de" || pack.starts_with("de-") || pack.starts_with("de_")
 }
 
+fn names_for(pack: &str) -> Option<&'static DateNames> {
+    DATE_NAMES.iter().find(|row| row.code.eq_ignore_ascii_case(pack))
+}
+
 fn weekday_name(pack: &str, date: Date) -> &'static str {
-    // jiff weekday: Monday = 1 … Sunday = 7
-    let mon0 = (date.weekday().to_monday_one_offset() as u8).wrapping_sub(1);
+    let mon0 = usize::from(date.weekday().to_monday_zero_offset().unsigned_abs());
     if german_family(pack) {
-        ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"][mon0 as usize]
+        ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"][mon0]
+    } else if let Some(names) = names_for(pack) {
+        names.weekdays[mon0]
     } else {
-        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][mon0 as usize]
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][mon0]
     }
 }
 
 fn date_text(pack: &str, date: Date) -> String {
     let day = date.day() as u8;
-    let month = date.month() as u8;
+    let month0 = usize::from(date.month().unsigned_abs()) - 1;
     let year = date.year();
     if german_family(pack) {
         let month_name =
-            ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
-                [(month - 1) as usize];
+            ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][month0];
         format!("{day}. {month_name} {year}")
+    } else if let Some(names) = names_for(pack) {
+        names.pattern.replace("{d}", &day.to_string()).replace("{month}", names.months[month0]).replace("{y}", &year.to_string())
     } else {
         let month_name =
             ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-                [(month - 1) as usize];
+                [month0];
         format!("{month_name} {}, {year}", ordinal(day))
     }
 }
@@ -128,5 +135,17 @@ mod tests {
         let stamp = stamp_at(1_795_435_500, "Europe/Berlin", "en").expect("stamp");
         assert_eq!(stamp.weekday, "Monday");
         assert!(stamp.date.contains("November"), "{}", stamp.date);
+    }
+
+    #[test]
+    fn every_pack_names_the_day_and_month_in_its_own_language() {
+        let say = |pack| stamp_at(1_795_435_500, "Europe/Berlin", pack).map(|stamp| (stamp.weekday, stamp.date)).expect("stamp");
+        assert_eq!(say("es"), ("lunes".into(), "23 de noviembre de 2026".into()));
+        assert_eq!(say("pl"), ("poniedziałek".into(), "23 listopada 2026".into()));
+        assert_eq!(say("ja"), ("月曜日".into(), "2026年11月23日".into()));
+        for id in crate::lang::LangId::all().iter().filter(|id| !id.code().starts_with("en")) {
+            let (weekday, date) = say(id.code());
+            assert!(weekday != "Monday" && !date.contains("November 23"), "{}: {weekday} {date}", id.code());
+        }
     }
 }

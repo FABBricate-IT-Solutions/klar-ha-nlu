@@ -734,6 +734,9 @@ household:
   - annule ca
   - annule
   - reviens en arriere
+  - defais ca
+  - annule la derniere action
+  - annule ce que tu as fait
   clock:
   - quelle heure
   - quelle heure est il

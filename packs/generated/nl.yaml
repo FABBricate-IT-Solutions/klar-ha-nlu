@@ -851,11 +851,19 @@ answers:
   - nee
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'noem dit '
+  - 'noem dat '
+  - 'noem het '
+  - 'dit heet '
   explain:
   - wat heb je gehoord
   - waarom gestopt
-  undo: []
+  undo:
+  - maak dat ongedaan
+  - maak het ongedaan
+  - maak dit ongedaan
+  - neem dat terug
   clock:
   - hoe laat
   - hoe laat is het

@@ -226,7 +226,30 @@
     "weekday": ["milyen nap", "melyik nap"],
     "weather": ["milyen az ido", "idojaras"],
     "explain": ["mit hallottal", "miert alltal le"],
-    "greet": ["szia", "jo napot"]
+    "greet": ["szia", "jo napot"],
+    "thanks": ["koszonom", "koszi", "koszonjuk"],
+    "date": ["hanyadika van", "hanyadika van ma", "mi a mai datum", "mi a datum", "milyen datum van ma"],
+    "undo": ["vond vissza", "vond vissza ezt", "csinald vissza"],
+    "teach": ["legyen a neve ", "a neve legyen ", "ennek a neve "],
+    "heard_nothing": "Még nem hallottam semmit.",
+    "heard": "Ezt hallottam: {text}.",
+    "executed": " Végrehajtva: {names}.",
+    "asked_risky": " Előbb rákérdeztem, mert a művelet kockázatos.",
+    "unclear_device": " Nem tudtam, melyik eszközre gondolsz.",
+    "stopped": " Megálltam ({reason})",
+    "no_match": "nincs találat",
+    "was_chat": " Ez csak beszélgetés volt, nem eszközparancs.",
+    "decision": " Döntés: {decision}.",
+    "in_area": " Helyiség: {area}.",
+    "nothing_undo": "Nincs mit visszavonni.",
+    "teach_invalid": "Ez a név nem érvényes.",
+    "teach_ok": "Rendben, a neve mostantól {alias}.",
+    "clock_ok": "Most {time} van.",
+    "clock_missing": "A pontos idő most nem érhető el.",
+    "date_ok": "Ma {weekday} van, {date}.",
+    "weekday_ok": "Ma {weekday} van.",
+    "today_ok": "Ma {weekday} van, {date}.",
+    "no_weather": "Nem találok időjárási adatokat."
   },
   "except": ["kiveve", "nelkul"],
   "floors": {
@@ -307,5 +330,10 @@
       "sporthírek", "Teslával kapcsolatos hírek"
     ],
     "want": ["sport", "teslaval"]
+  },
+  "dates": {
+    "weekdays": ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"],
+    "months": ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"],
+    "pattern": "{y}. {month} {d}"
   }
 }

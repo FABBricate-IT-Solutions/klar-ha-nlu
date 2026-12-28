@@ -588,15 +588,24 @@ answers:
   - ei
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'pane sellele nimeks '
+  - 'selle nimi on '
   explain:
   - mida sa kuulsid
   - miks sa peatusid
-  undo: []
+  undo:
+  - vota see tagasi
+  - vota tagasi
+  - tuhista viimane tegevus
   clock:
   - mis kell on
   - kui palju on kell
-  date: []
+  date:
+  - mis kuupaev on
+  - mis kuupaev tana on
+  - mis on tanane kuupaev
+  - mitmes kuupaev tana on
   weekday:
   - mis paev
   - mis nadalapaev

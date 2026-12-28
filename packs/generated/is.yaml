@@ -717,15 +717,24 @@ answers:
   - nei
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'kalladu thetta '
+  - 'nefndu thetta '
   explain:
   - hvad heyrdir thu
   - af hverju stoppadir thu
-  undo: []
+  undo:
+  - afturkalladu thetta
+  - afturkalla thetta
+  - taktu thetta til baka
   clock:
   - hvad er klukkan
   - hvada timi
-  date: []
+  date:
+  - hvada dagsetning er i dag
+  - hvada dagsetning er
+  - hver er dagsetningin
+  - hvada manadardagur er i dag
   weekday:
   - hvada dagur
   - hvad er dagurinn

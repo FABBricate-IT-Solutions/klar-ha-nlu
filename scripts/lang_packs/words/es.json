@@ -250,7 +250,30 @@
     "weekday": ["que dia", "que dia es"],
     "weather": ["que tiempo", "el tiempo"],
     "explain": ["que has oido", "por que paraste"],
-    "greet": ["hola", "buenas"]
+    "greet": ["hola", "buenas"],
+    "thanks": ["gracias"],
+    "date": ["que fecha es", "que fecha es hoy", "cual es la fecha", "a que fecha estamos", "a cuantos estamos"],
+    "undo": ["deshaz eso", "deshazlo", "deshaz lo ultimo"],
+    "teach": ["llama a esto ", "llamalo ", "esto se llama "],
+    "heard_nothing": "Todavía no he oído nada.",
+    "heard": "He oído: {text}.",
+    "executed": " Ejecutado: {names}.",
+    "asked_risky": " Te he pedido confirmación porque la acción es arriesgada.",
+    "unclear_device": " No sabía a qué aparato te referías.",
+    "stopped": " Me he detenido ({reason})",
+    "no_match": "ninguna coincidencia",
+    "was_chat": " Eso era conversación, no una orden para un aparato.",
+    "decision": " Decisión: {decision}.",
+    "in_area": " En {area}.",
+    "nothing_undo": "No hay nada que deshacer.",
+    "teach_invalid": "Ese nombre no es válido.",
+    "teach_ok": "Vale. Lo llamaré {alias}.",
+    "clock_ok": "Son las {time}.",
+    "clock_missing": "La hora no está disponible ahora mismo.",
+    "date_ok": "Hoy es {weekday}, {date}.",
+    "weekday_ok": "Hoy es {weekday}.",
+    "today_ok": "Hoy es {weekday}, {date}.",
+    "no_weather": "No veo información del tiempo."
   },
   "except": ["excepto", "salvo"],
   "floors": {
@@ -331,5 +354,10 @@
       "Dame todas las noticias actuales sobre eso", "noticias de deportes", "noticias sobre Tesla"
     ],
     "want": ["deportes", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
+    "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    "pattern": "{d} de {month} de {y}"
   }
 }

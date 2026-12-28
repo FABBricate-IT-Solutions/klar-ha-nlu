@@ -588,15 +588,27 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'nazovi to '
+  - 'nazovi ovo '
+  - 'zovi to '
+  - 'zovi ovo '
   explain:
   - sto si cuo
   - zasto si stao
-  undo: []
+  undo:
+  - ponisti to
+  - ponisti zadnju radnju
+  - vrati to natrag
+  - vrati kako je bilo
   clock:
   - koliko je sati
   - koje je vrijeme
-  date: []
+  date:
+  - koji je datum
+  - koji je danas datum
+  - koji je datum danas
+  - koji datum je danas
   weekday:
   - koji dan
   - koji je dan

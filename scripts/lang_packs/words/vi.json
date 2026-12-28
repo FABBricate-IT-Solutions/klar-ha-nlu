@@ -228,7 +228,30 @@
     "weekday": ["thu may", "hom nay thu may"],
     "weather": ["thoi tiet the nao", "thoi tiet"],
     "explain": ["ban da nghe gi", "tai sao dung"],
-    "greet": ["xin chao", "chao"]
+    "greet": ["xin chao", "chao"],
+    "thanks": ["thanks", "camon"],
+    "date": ["hom nay ngay may", "hom nay la ngay may", "hom nay ngay bao nhieu", "hom nay la ngay bao nhieu"],
+    "undo": ["hoan tac", "hoan tac viec do", "rut lai lenh vua roi", "tra lai nhu cu"],
+    "teach": ["goi cai nay la ", "goi no la ", "goi thiet bi nay la "],
+    "heard_nothing": "Tôi chưa nghe thấy gì cả.",
+    "heard": "Tôi nghe được: {text}.",
+    "executed": " Đã thực hiện: {names}.",
+    "asked_risky": " Tôi hỏi trước vì thao tác này có rủi ro.",
+    "unclear_device": " Tôi không biết bạn muốn nói thiết bị nào.",
+    "stopped": " Tôi đã dừng lại ({reason})",
+    "no_match": "không có kết quả khớp",
+    "was_chat": " Đó là trò chuyện, không phải lệnh cho thiết bị.",
+    "decision": " Quyết định: {decision}.",
+    "in_area": " Ở {area}.",
+    "nothing_undo": "Không có gì để hoàn tác.",
+    "teach_invalid": "Tên đó không hợp lệ.",
+    "teach_ok": "Được rồi. Tôi sẽ gọi thiết bị đó là {alias}.",
+    "clock_ok": "Bây giờ là {time}.",
+    "clock_missing": "Hiện tại tôi không xem được giờ.",
+    "date_ok": "Hôm nay là {weekday}, {date}.",
+    "weekday_ok": "Hôm nay là {weekday}.",
+    "today_ok": "Hôm nay là {weekday}, {date}.",
+    "no_weather": "Tôi không thấy thông tin thời tiết nào."
   },
   "except": ["tru", "ngoai"],
   "floors": {
@@ -308,5 +331,10 @@
       "Cho tôi tất cả tin tức mới nhất về chuyện đó", "tin tức thể thao", "tin tức về Tesla"
     ],
     "want": ["thể thao", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"],
+    "months": ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"],
+    "pattern": "{d} {month}, {y}"
   }
 }

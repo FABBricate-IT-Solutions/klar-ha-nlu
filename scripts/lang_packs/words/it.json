@@ -250,9 +250,28 @@
     "greet": ["ciao", "salve"],
     "date": ["che data", "qual e la data"],
     "today": ["che giorno e oggi"],
-    "date_ok": "Oggi e {weekday}, {date}.",
-    "weekday_ok": "Oggi e {weekday}.",
-    "today_ok": "Oggi e {weekday}, {date}."
+    "date_ok": "Oggi è {weekday} {date}.",
+    "weekday_ok": "Oggi è {weekday}.",
+    "today_ok": "Oggi è {weekday} {date}.",
+    "thanks": ["grazie"],
+    "undo": ["annulla quello che hai fatto", "annulla quello che hai appena fatto", "annulla questa azione"],
+    "teach": ["chiamalo ", "chiamala ", "chiama questo ", "questo si chiama "],
+    "heard_nothing": "Non ho ancora sentito nulla.",
+    "heard": "Ho sentito: {text}.",
+    "executed": " Eseguito: {names}.",
+    "asked_risky": " Ti ho chiesto conferma perché l'azione è rischiosa.",
+    "unclear_device": " Non sapevo quale dispositivo intendessi.",
+    "stopped": " Ho interrotto l'azione ({reason})",
+    "no_match": "nessuna corrispondenza",
+    "was_chat": " Era conversazione, non un comando per un dispositivo.",
+    "decision": " Decisione: {decision}.",
+    "in_area": " In {area}.",
+    "nothing_undo": "Non c'è nulla da annullare.",
+    "teach_invalid": "Questo nome non è valido.",
+    "teach_ok": "Va bene. Lo chiamerò {alias}.",
+    "clock_ok": "Sono le {time}.",
+    "clock_missing": "L'ora non è disponibile al momento.",
+    "no_weather": "Non vedo informazioni meteo."
   },
   "except": ["eccetto", "tranne"],
   "floors": {
@@ -333,5 +352,10 @@
       "Dammi tutte le notizie attuali su questo", "notizie sportive", "notizie su Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
+    "months": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    "pattern": "{d} {month} {y}"
   }
 }

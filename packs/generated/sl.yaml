@@ -583,15 +583,25 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'poimenuj to '
+  - 'imenuj to '
   explain:
   - kaj si slišal
   - zakaj si ustavil
-  undo: []
+  undo:
+  - razveljavi to
+  - razveljavi zadnje dejanje
+  - vrni kot je bilo
   clock:
   - koliko je ura
   - katera ura
-  date: []
+  date:
+  - kateri datum je
+  - kateri datum je danes
+  - kateri je danes datum
+  - katerega smo danes
+  - katerega smo
   weekday:
   - kateri dan
   - kaksen dan

@@ -230,7 +230,30 @@
     "weekday": ["kada diena", "kura diena"],
     "weather": ["kads ir laiks", "laikapstakli"],
     "explain": ["ko tu dzirdeji", "kapec tu apstajas"],
-    "greet": ["sveiki", "labdien"]
+    "greet": ["sveiki", "labdien"],
+    "thanks": ["paldies", "pateicos"],
+    "date": ["kads sodien datums", "kads sodien ir datums", "kads ir sodienas datums", "kads ir datums"],
+    "undo": ["atsauc to", "atsauc pedejo darbibu", "atliec ka bija"],
+    "teach": ["to sauc ", "so sauc ", "lai to sauc "],
+    "heard_nothing": "Pagaidām nekas nav dzirdēts.",
+    "heard": "Dzirdēju: {text}.",
+    "executed": " Izpildīju: {names}.",
+    "asked_risky": " Vispirms pajautāju, jo darbība ir riskanta.",
+    "unclear_device": " Es nezināju, kuru ierīci tu domāji.",
+    "stopped": " Apstājos ({reason})",
+    "no_match": "nav atbilstības",
+    "was_chat": " Tā bija saruna, nevis komanda ierīcei.",
+    "decision": " Lēmums: {decision}.",
+    "in_area": " Vieta: {area}.",
+    "nothing_undo": "Nav nekā, ko atsaukt.",
+    "teach_invalid": "Šis nosaukums neder.",
+    "teach_ok": "Labi, tagad to sauc {alias}.",
+    "clock_ok": "Pulkstenis ir {time}.",
+    "clock_missing": "Pulksteņa laiks pašlaik nav pieejams.",
+    "date_ok": "Šodien ir {weekday}, {date}.",
+    "weekday_ok": "Šodien ir {weekday}.",
+    "today_ok": "Šodien ir {weekday}, {date}.",
+    "no_weather": "Neredzu laikapstākļu datus."
   },
   "except": ["iznemot", "bez"],
   "floors": {
@@ -312,5 +335,10 @@
       "sporta ziņas", "ziņas par Tesla"
     ],
     "want": ["sports", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["Pirmdiena", "Otrdiena", "Trešdiena", "Ceturtdiena", "Piektdiena", "Sestdiena", "Svētdiena"],
+    "months": ["janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs", "jūlijs", "augusts", "septembris", "oktobris", "novembris", "decembris"],
+    "pattern": "{y}. gada {d}. {month}"
   }
 }

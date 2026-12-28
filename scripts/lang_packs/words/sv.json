@@ -227,7 +227,30 @@
     "weekday": ["vilken dag", "vad ar dagen"],
     "weather": ["hur ar vadret", "vadret"],
     "explain": ["vad horde du", "varfor stoppade du"],
-    "greet": ["hej", "god dag"]
+    "greet": ["hej", "god dag"],
+    "thanks": ["tack", "tackar"],
+    "date": ["vilket datum ar det", "vad ar det for datum", "vad ar dagens datum", "vilket datum har vi"],
+    "undo": ["angra det", "angra det senaste", "ta tillbaka det"],
+    "teach": ["kalla det har ", "kalla detta ", "kalla det ", "kalla den "],
+    "heard_nothing": "Jag har inte hört något än.",
+    "heard": "Jag hörde: {text}.",
+    "executed": " Utfört: {names}.",
+    "asked_risky": " Jag frågade först eftersom åtgärden är riskabel.",
+    "unclear_device": " Jag visste inte vilken enhet du menade.",
+    "stopped": " Jag avbröt ({reason})",
+    "no_match": "ingen träff",
+    "was_chat": " Det var prat, inte ett kommando till en enhet.",
+    "decision": " Beslut: {decision}.",
+    "in_area": " I rummet {area}.",
+    "nothing_undo": "Det finns inget att ångra.",
+    "teach_invalid": "Det namnet är inte giltigt.",
+    "teach_ok": "Okej. Jag kallar det {alias}.",
+    "clock_ok": "Klockan är {time}.",
+    "clock_missing": "Tiden är inte tillgänglig just nu.",
+    "date_ok": "I dag är det {weekday} den {date}.",
+    "weekday_ok": "I dag är det {weekday}.",
+    "today_ok": "I dag är det {weekday} den {date}.",
+    "no_weather": "Jag hittar inga väderdata."
   },
   "except": ["utom", "forutom"],
   "floors": {
@@ -307,5 +330,10 @@
       "sportnyheter", "nyheter om Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag"],
+    "months": ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"],
+    "pattern": "{d} {month} {y}"
   }
 }

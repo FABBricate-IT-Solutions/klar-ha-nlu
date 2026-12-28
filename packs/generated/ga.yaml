@@ -581,11 +581,19 @@ household:
   explain:
   - cad a chuala tu
   - cen fath ar stop tu
-  undo: []
+  undo:
+  - cealaigh e sin
+  - tarraing siar e sin
+  - cuir ar ais mar a bhi se
   clock:
   - cen t-am e
   - cad e an t-am
-  date: []
+  date:
+  - cen data e
+  - cad e an data
+  - cen data ata ann
+  - cen data ata ann inniu
+  - cad e data an lae inniu
   weekday:
   - cen la e
   - cad e an la

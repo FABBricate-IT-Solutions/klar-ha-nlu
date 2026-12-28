@@ -43,7 +43,7 @@ def _core(code: str, words: dict[str, Any]) -> dict[str, Any]:
         if key != "numbers" or full:
             row[key] = tuples(row[key])
     if "add" in row:
-        row["add"] = {key: tuples(rows) for key, rows in row["add"].items()}
+        row["add"] = {key: [tuple(item) if isinstance(item, list) else item for item in rows] for key, rows in row["add"].items()}
     if full:
         return C(code, speech_d=row.pop("speech"), chat_d=row.pop("chat"), **row)
     return pack(code, **{f"{key}_" if key in _TRAILING else key: value for key, value in row.items()})

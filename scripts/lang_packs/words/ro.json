@@ -244,7 +244,30 @@
     "weekday": ["ce zi", "ce zi este"],
     "weather": ["ce vreme", "vremea"],
     "explain": ["ce ai auzit", "de ce te-ai oprit"],
-    "greet": ["salut", "buna"]
+    "greet": ["salut", "buna"],
+    "thanks": ["multumesc", "mersi"],
+    "date": ["ce data este", "ce data este azi", "ce data e azi", "care este data", "in ce data suntem"],
+    "undo": ["anuleaza asta", "anuleaza ultima actiune", "anuleaza ce ai facut"],
+    "teach": ["numeste asta ", "numeste-l ", "asta se numeste "],
+    "heard_nothing": "Încă nu am auzit nimic.",
+    "heard": "Am auzit: {text}.",
+    "executed": " Executat: {names}.",
+    "asked_risky": " Ți-am cerut confirmarea pentru că acțiunea este riscantă.",
+    "unclear_device": " Nu știam la ce aparat te referi.",
+    "stopped": " M-am oprit ({reason})",
+    "no_match": "nicio potrivire",
+    "was_chat": " A fost conversație, nu o comandă pentru un aparat.",
+    "decision": " Decizie: {decision}.",
+    "in_area": " În {area}.",
+    "nothing_undo": "Nu este nimic de anulat.",
+    "teach_invalid": "Numele acesta nu este valid.",
+    "teach_ok": "Bine. Îi voi spune {alias}.",
+    "clock_ok": "Este ora {time}.",
+    "clock_missing": "Ora nu este disponibilă momentan.",
+    "date_ok": "Astăzi este {weekday}, {date}.",
+    "weekday_ok": "Astăzi este {weekday}.",
+    "today_ok": "Astăzi este {weekday}, {date}.",
+    "no_weather": "Nu văd informații despre vreme."
   },
   "except": ["exceptand", "fara"],
   "floors": {
@@ -325,5 +348,10 @@
       "Dă-mi toate știrile actuale despre asta", "știri sportive", "știri despre Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"],
+    "months": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
+    "pattern": "{d} {month} {y}"
   }
 }

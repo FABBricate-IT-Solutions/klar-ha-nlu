@@ -54,7 +54,7 @@ def expand(core: dict) -> dict:
     ensure_action_speech(speech, w)
     speech = apply_speech_frames(core["code"], speech, core)
     chat = dict(core["chat"])
-    scrub_chat(chat, w, greets)
+    scrub_chat(core["code"], chat, w, greets)
     apply_news(core["code"], chat)
     colors = resolve_colors(core)
     and_words = list(w.get("and") or [])

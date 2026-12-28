@@ -228,7 +228,30 @@
     "weekday": ["kokia diena", "kuri diena"],
     "weather": ["koks oras", "oras"],
     "explain": ["ka girdėjai", "kodel sustojai"],
-    "greet": ["labas", "sveiki"]
+    "greet": ["labas", "sveiki"],
+    "thanks": ["aciu", "dekui", "dekoju"],
+    "date": ["kokia siandien data", "kokia dabar data", "kokia data", "kelinta siandien diena"],
+    "undo": ["atsauk tai", "atsauk paskutini veiksma", "grazink kaip buvo"],
+    "teach": ["tegul tai vadinasi ", "duok pavadinima "],
+    "heard_nothing": "Dar nieko negirdėjau.",
+    "heard": "Išgirdau: {text}.",
+    "executed": " Įvykdžiau: {names}.",
+    "asked_risky": " Pirmiausia paklausiau, nes veiksmas rizikingas.",
+    "unclear_device": " Nežinojau, kurį įrenginį turi omenyje.",
+    "stopped": " Sustojau ({reason})",
+    "no_match": "nėra atitikmens",
+    "was_chat": " Tai buvo pokalbis, o ne komanda įrenginiui.",
+    "decision": " Sprendimas: {decision}.",
+    "in_area": " Vieta: {area}.",
+    "nothing_undo": "Nėra ko atšaukti.",
+    "teach_invalid": "Šis pavadinimas netinka.",
+    "teach_ok": "Gerai, dabar pavadinimas yra {alias}.",
+    "clock_ok": "Dabar yra {time}.",
+    "clock_missing": "Laikas šiuo metu nepasiekiamas.",
+    "date_ok": "Šiandien {weekday}, {date}.",
+    "weekday_ok": "Šiandien {weekday}.",
+    "today_ok": "Šiandien {weekday}, {date}.",
+    "no_weather": "Nerandu orų duomenų."
   },
   "except": ["iskyrus", "be"],
   "floors": {
@@ -310,5 +333,10 @@
       "Duok man visas naujausias naujienas apie tai", "sporto naujienos", "naujienos apie Tesla"
     ],
     "want": ["sportas", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["pirmadienis", "antradienis", "trečiadienis", "ketvirtadienis", "penktadienis", "šeštadienis", "sekmadienis"],
+    "months": ["sausio", "vasario", "kovo", "balandžio", "gegužės", "birželio", "liepos", "rugpjūčio", "rugsėjo", "spalio", "lapkričio", "gruodžio"],
+    "pattern": "{y} m. {month} {d} d"
   }
 }

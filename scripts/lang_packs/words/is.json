@@ -227,7 +227,30 @@
     "weekday": ["hvada dagur", "hvad er dagurinn"],
     "weather": ["hvernig er vedurid", "vedur"],
     "explain": ["hvad heyrdir thu", "af hverju stoppadir thu"],
-    "greet": ["hallo", "saell"]
+    "greet": ["hallo", "saell"],
+    "thanks": ["takk", "thakka"],
+    "date": ["hvada dagsetning er i dag", "hvada dagsetning er", "hver er dagsetningin", "hvada manadardagur er i dag"],
+    "undo": ["afturkalladu thetta", "afturkalla thetta", "taktu thetta til baka"],
+    "teach": ["kalladu thetta ", "nefndu thetta "],
+    "heard_nothing": "Ég hef ekki heyrt neitt enn þá.",
+    "heard": "Ég heyrði: {text}.",
+    "executed": " Framkvæmt: {names}.",
+    "asked_risky": " Ég spurði fyrst því að aðgerðin er áhættusöm.",
+    "unclear_device": " Ég vissi ekki hvaða tæki þú áttir við.",
+    "stopped": " Ég stoppaði ({reason})",
+    "no_match": "engin samsvörun",
+    "was_chat": " Þetta var spjall, ekki skipun til tækis.",
+    "decision": " Ákvörðun: {decision}.",
+    "in_area": " Rými: {area}.",
+    "nothing_undo": "Það er ekkert til að afturkalla.",
+    "teach_invalid": "Þetta nafn er ekki gilt.",
+    "teach_ok": "Allt í lagi. Ég kalla þetta {alias}.",
+    "clock_ok": "Klukkan er {time}.",
+    "clock_missing": "Tíminn er ekki tiltækur núna.",
+    "date_ok": "Í dag er {weekday}, {date}.",
+    "weekday_ok": "Í dag er {weekday}.",
+    "today_ok": "Í dag er {weekday}, {date}.",
+    "no_weather": "Ég finn engin veðurgögn."
   },
   "except": ["nema", "an"],
   "floors": {
@@ -308,5 +331,10 @@
       "Gefðu mér allar nýjustu fréttirnar um það", "íþróttafréttir", "fréttir um Tesla"
     ],
     "want": ["íþróttir", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur", "sunnudagur"],
+    "months": ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],
+    "pattern": "{d}. {month} {y}"
   }
 }

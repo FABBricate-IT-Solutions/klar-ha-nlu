@@ -650,6 +650,8 @@ household:
   undo:
   - rueckgaengig
   - nimm das zurueck
+  - nimm das zrugg
+  - mach das rueckgaengig
   clock:
   - wie spaet
   - wie viel uhr
@@ -657,6 +659,9 @@ household:
   date:
   - welches datum
   - der wievielte
+  - weles datum
+  - weles datum haemmer
+  - de wievielt isch huet
   weekday:
   - welcher tag
   - welcher wochentag

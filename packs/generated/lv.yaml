@@ -576,15 +576,25 @@ answers:
   - ne
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'to sauc '
+  - 'so sauc '
+  - 'lai to sauc '
   explain:
   - ko tu dzirdeji
   - kapec tu apstajas
-  undo: []
+  undo:
+  - atsauc to
+  - atsauc pedejo darbibu
+  - atliec ka bija
   clock:
   - cik ir pulkstenis
   - kads laiks
-  date: []
+  date:
+  - kads sodien datums
+  - kads sodien ir datums
+  - kads ir sodienas datums
+  - kads ir datums
   weekday:
   - kada diena
   - kura diena

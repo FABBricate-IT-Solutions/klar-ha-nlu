@@ -224,7 +224,30 @@
     "weekday": ["koji dan", "kakav dan"],
     "weather": ["kakvo je vreme", "vreme"],
     "explain": ["sta si cuo", "zasto si stao"],
-    "greet": ["zdravo", "cao"]
+    "greet": ["zdravo", "cao"],
+    "thanks": ["hvala", "zahvaljujem"],
+    "date": ["koji je datum", "koji je danas datum", "koji je datum danas", "koji datum je danas"],
+    "undo": ["ponisti to", "ponisti poslednju radnju", "vrati to nazad", "vrati kako je bilo"],
+    "teach": ["nazovi to ", "nazovi ovo ", "zovi to ", "zovi ovo "],
+    "heard_nothing": "Još ništa nisam čuo.",
+    "heard": "Čuo sam: {text}.",
+    "executed": " Izvršeno: {names}.",
+    "asked_risky": " Prvo sam pitao jer je radnja rizična.",
+    "unclear_device": " Nisam znao na koji uređaj misliš.",
+    "stopped": " Stao sam ({reason})",
+    "no_match": "nema podudaranja",
+    "was_chat": " To je bio razgovor, a ne komanda za uređaj.",
+    "decision": " Odluka: {decision}.",
+    "in_area": " U prostoriji {area}.",
+    "nothing_undo": "Nema šta da se poništi.",
+    "teach_invalid": "Taj naziv nije ispravan.",
+    "teach_ok": "U redu. Zvaću to {alias}.",
+    "clock_ok": "Sada je {time}.",
+    "clock_missing": "Tačno vreme trenutno nije dostupno.",
+    "date_ok": "Danas je {weekday}, {date}.",
+    "weekday_ok": "Danas je {weekday}.",
+    "today_ok": "Danas je {weekday}, {date}.",
+    "no_weather": "Ne vidim vremensku prognozu."
   },
   "except": ["osim", "bez"],
   "floors": {
@@ -305,5 +328,10 @@
       "sportske vesti", "vesti o Tesli"
     ],
     "want": ["sport", "tesli"]
+  },
+  "dates": {
+    "weekdays": ["ponedeljak", "utorak", "sreda", "četvrtak", "petak", "subota", "nedelja"],
+    "months": ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"],
+    "pattern": "{d}. {month} {y}"
   }
 }

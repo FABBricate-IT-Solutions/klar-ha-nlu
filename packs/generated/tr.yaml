@@ -589,11 +589,19 @@ household:
   explain:
   - ne duydun
   - neden durdun
-  undo: []
+  undo:
+  - bunu geri al
+  - geri al
+  - son islemi geri al
   clock:
   - saat kac
   - saat nedir
-  date: []
+  date:
+  - bugunun tarihi ne
+  - bugunun tarihi nedir
+  - bugun tarih ne
+  - bugun ayin kaci
+  - tarih nedir
   weekday:
   - hangi gun
   - bugun hangi gun

@@ -597,15 +597,24 @@ answers:
   - ei
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'anna talle nimeksi '
+  - 'taman nimi on '
   explain:
   - mita kuulit
   - miksi pysahdyit
-  undo: []
+  undo:
+  - kumoa se
+  - kumoa tuo
+  - kumoa viimeisin toiminto
   clock:
   - mita kello on
   - paljonko kello
-  date: []
+  date:
+  - mika paivamaara on
+  - mika paivamaara tanaan on
+  - mika on taman paivan paivamaara
+  - monesko paiva tanaan on
   weekday:
   - mika paiva
   - mika viikonpaiva

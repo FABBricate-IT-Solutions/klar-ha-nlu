@@ -732,15 +732,25 @@ answers:
   - non
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'chamalle a isto '
+  - 'isto chamase '
   explain:
   - que escoitaches
   - por que paraches
-  undo: []
+  undo:
+  - desfai iso
+  - desfai o ultimo
+  - desfai o que fixeches
   clock:
   - que hora e
   - que horas son
-  date: []
+  date:
+  - que data e
+  - que data e hoxe
+  - cal e a data
+  - en que data estamos
+  - a cantos estamos
   weekday:
   - que dia e
   - que dia

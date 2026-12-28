@@ -585,15 +585,27 @@ answers:
   - nie
   cancel: []
 household:
-  teach: []
+  teach:
+  - 'nazvi to '
+  - 'volaj to '
+  - 'volajte to '
+  - 'pomenuj to '
   explain:
   - co si pocul
   - preco si zastavil
-  undo: []
+  undo:
+  - vrat to spat
+  - vratte to spat
+  - zober to spat
   clock:
   - kolko je hodin
   - aky cas
-  date: []
+  date:
+  - aky je datum
+  - aky je dnes datum
+  - kolkateho je
+  - kolkateho je dnes
+  - kolkateho dnes je
   weekday:
   - aky den
   - ktory den

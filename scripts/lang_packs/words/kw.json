@@ -222,7 +222,30 @@
     "weekday": ["py jydh", "py dydh"],
     "weather": ["py awel", "awel"],
     "explain": ["pyth a glewsys", "prag y hedhys"],
-    "greet": ["dydh da", "lowena"]
+    "greet": ["dydh da", "lowena"],
+    "thanks": ["meurras"],
+    "date": ["pyth yw an dydhyas", "pyth yw an dedhyas", "py dydhyas yw hedhyw", "py dedhyas yw hedhyw"],
+    "undo": ["diswra henna", "gwra diswul henna"],
+    "teach": ["galw hemma ", "galw henna "],
+    "heard_nothing": "Ny glewis vy travyth hwath.",
+    "heard": "My a glewas: {text}.",
+    "executed": " Gwrys: {names}.",
+    "asked_risky": " My a wovynnas kyns drefen bos an ober peryllus.",
+    "unclear_device": " Ny wodhyen py devis esa yn dha vrys.",
+    "stopped": " My a hedhis ({reason})",
+    "no_match": "travyth kevys",
+    "was_chat": " Keskows o henna, a-der arghadow rag devis.",
+    "decision": " Ervirans: {decision}.",
+    "in_area": " Yn {area}.",
+    "nothing_undo": "Nyns eus travyth dhe dhiswul.",
+    "teach_invalid": "Nyns yw ewn an hanow na.",
+    "teach_ok": "Da lowr. My a wra y elwel {alias}.",
+    "clock_ok": "{time} yw hi.",
+    "clock_missing": "Nyns yw an eur kavadow lemmyn.",
+    "date_ok": "Hedhyw yw {weekday}, {date}.",
+    "weekday_ok": "Hedhyw yw {weekday}.",
+    "today_ok": "Hedhyw yw {weekday}, {date}.",
+    "no_weather": "Ny welav kedhlow vyth a-dro dhe'n gewer."
   },
   "except": ["marnas", "heb"],
   "floors": {
@@ -300,5 +323,13 @@
       "Ro dhymm oll an nowodhow a-dro dhe henna", "nowodhow sport", "nowodhow a-dro dhe Tesla"
     ],
     "want": ["sport", "tesla"]
+  },
+  "dates": {
+    "weekdays": ["dy Lun", "dy Meurth", "dy Merher", "dy Yow", "dy Gwener", "dy Sadorn", "dy Sul"],
+    "months": [
+      "mis Genver", "mis Hwevrer", "mis Meurth", "mis Ebrel", "mis Me", "mis Metheven", "mis Gortheren", "mis Est",
+      "mis Gwynngala", "mis Hedra", "mis Du", "mis Kevardhu"
+    ],
+    "pattern": "{d} {month} {y}"
   }
 }
