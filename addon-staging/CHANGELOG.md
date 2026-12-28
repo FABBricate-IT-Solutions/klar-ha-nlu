@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.3...2026.12.4) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **addon:** start again when /data belongs to root([8490138](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8490138b655f2786b41f82e32016df2609879683))
+
+
+### Testing
+
+- **addon:** the image must be able to write the add-on's data([54bdf92](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/54bdf925d6281aef781baab7ecdc4265eb25ee68))
+
 ## [2026.12.3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.2...2026.12.3) - 2026-12-28
 
 
