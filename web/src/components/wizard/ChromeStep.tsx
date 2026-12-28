@@ -121,7 +121,9 @@ export function ChromeStep({
       {allAssist ? null : (
         <AssistLanguageChecks
           label={chrome.pinLanguage}
-          hint={chrome.assistLanguagesHint}
+          searchPlaceholder={chrome.languageSearch}
+          emptyLabel={chrome.noLanguageMatch}
+          removeLabel={chrome.lexiconRemove}
           options={assistOptions}
           selected={settings.languages}
           onChange={(languages) => onSettings({ ...settings, languages })}

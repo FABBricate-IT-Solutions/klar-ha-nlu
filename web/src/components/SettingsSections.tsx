@@ -284,7 +284,9 @@ export function SettingsLanguagesSection({
             {allAssist ? null : (
               <AssistLanguageChecks
                 label={t.pinLanguage}
-                hint={t.assistLanguagesHint}
+                searchPlaceholder={t.languageSearch}
+                emptyLabel={t.noLanguageMatch}
+                removeLabel={t.lexiconRemove}
                 options={assistOptions}
                 selected={settings.languages}
                 onChange={(languages) => onSettings({ ...settings, languages })}

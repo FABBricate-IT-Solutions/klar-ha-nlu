@@ -20,7 +20,9 @@ pub mod limits;
 pub(crate) mod listen;
 pub(crate) mod llm;
 pub(crate) mod llm_calls;
+pub(crate) mod lookup;
 pub(crate) mod metrics;
+pub(crate) mod news;
 #[cfg(test)]
 #[path = "observability_tests.rs"]
 mod observability_tests;
