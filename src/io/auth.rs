@@ -257,6 +257,7 @@ static ROUTES: &[RouteRow] = &[
     (&Method::POST, "/api/v2/llm/chat", Capability::Write),
     (&Method::POST, "/api/v2/llm/refine", Capability::Write),
     (&Method::POST, "/api/v2/llm/assist", Capability::Write),
+    (&Method::POST, "/api/v2/onboarding/interview", Capability::Read),
     (&Method::POST, "/api/v2/policies/trainer/chat", Capability::Write),
     (&Method::POST, "/api/v2/policies/trainer/consent", Capability::Write),
 ];

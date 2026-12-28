@@ -14,6 +14,7 @@ import type {
   LlmModels,
   LlmProbeOutcome,
   LlmPublic,
+  OnboardingInterviewOut,
   PolicyTrace,
   RefineOutcome,
   Settings,
@@ -361,6 +362,11 @@ export const api = {
   clearBundle: () => request<{ enabled: boolean; count: number; bytes: number }>("/api/bundle/clear", { method: "POST" }),
   applySuggestions: () => request<{ applied: number; rows: ApplyRow[] }>("/api/assignment/apply", { method: "POST" }),
   undoApply: () => request<{ applied: number; rows: ApplyRow[] }>("/api/assignment/undo", { method: "POST" }),
+  onboardingInterview: (body: { step: number; locale: string; message: string }) =>
+    request<OnboardingInterviewOut>("/api/v2/onboarding/interview", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 };
 
 async function streamJournalLive(onEvent: (event: JournalLiveEvent) => void, signal?: AbortSignal): Promise<void> {

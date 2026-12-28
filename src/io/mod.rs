@@ -26,6 +26,7 @@ pub(crate) mod news;
 #[cfg(test)]
 #[path = "observability_tests.rs"]
 mod observability_tests;
+pub(crate) mod onboarding;
 pub(crate) mod parse_run;
 pub(crate) mod policies;
 pub(crate) mod privacy;

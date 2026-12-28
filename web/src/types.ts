@@ -490,3 +490,38 @@ export type Gaps = {
   leftover: Entity[];
   rooms: Area[];
 };
+
+export type OnboardingHomeSummary = {
+  areas: number;
+  entities: number;
+  leftover: number;
+};
+
+export type OnboardingChoice = {
+  id: string;
+  label: string;
+  message: string;
+};
+
+export type OnboardingPatch = {
+  locale?: string;
+  theme?: Theme;
+  unit_system?: UnitSystem;
+  confirm_risky_actions?: boolean;
+  personality?: string;
+  quiet_ack?: boolean;
+  refine_speech?: boolean;
+  mode?: Mode;
+  llm_preset?: "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
+};
+
+export type OnboardingInterviewOut = {
+  engine: "rust_deterministic" | "dual_ready";
+  llm_configured: boolean;
+  home_summary: OnboardingHomeSummary;
+  reply: string;
+  next_step: number;
+  complete: boolean;
+  choices: OnboardingChoice[];
+  patch: OnboardingPatch;
+};
