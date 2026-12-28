@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 from lang_packs.core import living_kitchen, nums
+from lang_packs.words import table
 
 _WORD_KEYS = (
     "on",
@@ -32,7 +30,7 @@ _WORD_KEYS = (
     "all",
 )
 
-_SURFACES: dict[str, dict] | None = None
+_SURFACES = table("native_script")
 
 
 def _unique(values: list[str]) -> list[str]:
@@ -45,20 +43,12 @@ def _unique(values: list[str]) -> list[str]:
     return out
 
 
-def surfaces() -> dict[str, dict]:
-    global _SURFACES
-    if _SURFACES is None:
-        path = Path(__file__).with_name("native_surfaces.json")
-        _SURFACES = json.loads(path.read_text(encoding="utf-8"))
-    return _SURFACES
-
-
 def is_script_pack(core: dict) -> bool:
     return core.get("script", "Latn") != "Latn"
 
 
 def apply_native(core: dict) -> None:
-    row = surfaces().get(core["code"])
+    row = _SURFACES.get(core["code"])
     if not row:
         return
     w = core["w"]
@@ -97,20 +87,3 @@ def apply_native(core: dict) -> None:
         (f"{on0} {light0} {liv}", "HassTurnOn"),
         (f"{off0} {light0} {kit}", "HassTurnOff"),
     ]
-
-
-def apply_calendar(calendar: dict) -> None:
-    data = json.loads(Path(__file__).with_name("native_calendar.json").read_text(encoding="utf-8"))
-    for code, patch in data.items():
-        row = calendar.get(code)
-        if not row:
-            continue
-        for key in ("nouns", "query", "create", "today", "tomorrow", "when", "resume", "delete", "move"):
-            if key in patch:
-                row[key] = _unique(list(patch[key]) + list(row.get(key) or []))
-        for key in ("list_smoke", "create_smoke", "delete_smoke", "move_smoke"):
-            if key in patch:
-                row[key] = patch[key]
-        speech = row.setdefault("speech", {})
-        for key, value in (patch.get("speech") or {}).items():
-            speech[key] = value

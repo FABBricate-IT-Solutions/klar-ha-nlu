@@ -42,6 +42,6 @@ hand-edit the generated Rust. A pack correction touches **one** file:
 | `packs/assist/{code}.yaml` | Phrase corrections — **one file per locale**; never overwritten by the generator |
 | `packs/generated/{code}.yaml` | Generated pack as data (read/diff); regenerated; do not hand-edit |
 | `src/lang/packs/{mod}/` | Compiled engine tables from the generator — do not hand-edit |
-| `scripts/lang_packs/` | Lexicon source for a **new** locale or a bulk refresh |
+| `scripts/lang_packs/words/{code}.json` | Lexicon source for a **new** locale or a bulk refresh |
 
 German and English stay hand-written under `src/lang/packs/de/` and `…/en/`.

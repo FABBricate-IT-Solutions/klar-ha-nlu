@@ -1,4 +1,4 @@
-"""Shared lexicon builders. Language data lives in the lexicons_*.py modules."""
+"""Shared lexicon builders. Language data lives in words/{code}.json."""
 
 from __future__ import annotations
 
