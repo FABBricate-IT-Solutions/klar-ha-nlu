@@ -28,6 +28,22 @@ describe("the Settings page", () => {
     expect(engine.stored.settings).toEqual({ ...storedSettings, nlu_rag: true });
   });
 
+  it("exposes opt-in switches for Wikipedia/Wikidata lookup and news briefing", async () => {
+    const engine = fakeEngine();
+    const { user } = openSettings("engine");
+    const lookup = await screen.findByRole("switch", { name: en.webLookup });
+    const news = screen.getByRole("switch", { name: en.newsBriefing });
+    expect(lookup).toHaveAttribute("aria-checked", "false");
+    expect(news).toHaveAttribute("aria-checked", "false");
+
+    await user.click(lookup);
+    await user.click(news);
+    await user.click(screen.getByRole("button", { name: en.save }));
+
+    expect(await screen.findByText(en.saveOk)).toBeInTheDocument();
+    expect(engine.stored.settings).toEqual({ ...storedSettings, web_lookup: true, news_briefing: true });
+  });
+
   it("explains a refused save with the engine's answer", async () => {
     const engine = fakeEngine();
     engine.failNext("POST /api/settings", 500);
