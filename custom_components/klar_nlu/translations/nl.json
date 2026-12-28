@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL moet http(s) zijn, zonder gebruikersnaam.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar gaf geen antwoord op die URL. Controleer de App of de URL."
     },
     "abort": {
       "already_configured": "Klar NLU is al ingesteld",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar-verbinding bijgewerkt"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Releasekanaal"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App of meegeleverde engine. Je kunt altijd wisselen. De meegeleverde engine heet in de zijbalk Klar engine en staat niet bij Apps.",
           "token": "Dezelfde token als in de Klar-app.",
           "assist_filter": "Aan: alleen wat Assist mag zien. Uit: ook verborgen entiteiten.",
           "channel": "Altijd. Staging wijst naar Klar NLU (Staging), Stable naar de app of de meegeleverde engine."
@@ -55,7 +55,7 @@
     "release_channel": {
       "options": {
         "stable": "Stable (productie)",
-        "staging": "Staging (release candidate)"
+        "staging": "Staging (releasekandidaat)"
       }
     },
     "nlu_language": {
@@ -130,12 +130,12 @@
       "description": "Het meegeleverde Klar-proces draait niet. Herlaad Klar NLU via Instellingen → Apparaten en diensten."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar-versies komen niet overeen",
+      "description": "Integratie {integration} praat met engine {engine}. Werk beide bij naar dezelfde CalVer; Assist blijft antwoorden, maar functies kunnen afwijken."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar-huissynchronisatie geweigerd",
+      "description": "Home Assistant kon de huisgrafiek niet versturen (HTTP {status}). Controleer het Klar-schrijftoken en de engine-logs."
     }
   }
 }

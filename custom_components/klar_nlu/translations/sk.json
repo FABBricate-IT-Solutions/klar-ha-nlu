@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL musí byť http(s) bez mena používateľa.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar na tejto URL neodpovedal. Skontroluj aplikáciu alebo URL."
     },
     "abort": {
       "already_configured": "Klar NLU je už nastavené",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Pripojenie ku Klar aktualizované"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Kanál vydania"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "Aplikácia alebo vstavaný engine. Prepnúť môžeš kedykoľvek. Vstavaný engine má v bočnom paneli názov Klar engine a medzi aplikáciami ho nenájdeš.",
           "token": "Rovnaký token ako v aplikácii Klar.",
           "assist_filter": "Zapnuté: len to, čo vidí Assist. Vypnuté: aj skryté entity.",
           "channel": "Kedykoľvek. Staging ukazuje na Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "Priložený proces Klar nebeží. Znova načítajte Klar NLU v Nastavenia → Zariadenia a služby."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Nezhoda verzií Klar",
+      "description": "Integrácia {integration} komunikuje s enginom {engine}. Aktualizuj oboje na rovnakú verziu CalVer; Assist naďalej odpovedá, ale funkcie sa môžu líšiť."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Synchronizácia domácnosti s Klar odmietnutá",
+      "description": "Home Assistant nemohol odoslať graf domácnosti (HTTP {status}). Skontroluj zapisovací token Klar a logy enginu."
     }
   }
 }

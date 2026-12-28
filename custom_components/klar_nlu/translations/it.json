@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "L’URL deve essere http(s), senza credenziali.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar non ha risposto a questo URL. Controlla l’App o l’URL."
     },
     "abort": {
       "already_configured": "Klar NLU è già configurato",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Connessione a Klar aggiornata"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Canale di rilascio"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App o motore incluso. Puoi cambiare in qualsiasi momento. Il motore incluso compare nella barra laterale come Klar engine e non è elencato in Apps.",
           "token": "Lo stesso token dell’app Klar.",
           "assist_filter": "On: solo ciò che Assist può vedere. Off: anche entità nascoste.",
           "channel": "Sempre. Staging punta a Klar NLU (Staging), Stable all’app o al motore incluso."
@@ -130,12 +130,12 @@
       "description": "Il processo Klar incluso non è in esecuzione. Ricarica Klar NLU in Impostazioni → Dispositivi e servizi."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Le versioni di Klar non corrispondono",
+      "description": "L’integrazione {integration} comunica con il motore {engine}. Aggiorna entrambi alla stessa CalVer; Assist continua a rispondere, ma alcune funzioni potrebbero non corrispondere."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Sincronizzazione della casa rifiutata da Klar",
+      "description": "Home Assistant non è riuscito a inviare il grafo della casa (HTTP {status}). Controlla il token di scrittura di Klar e i log del motore."
     }
   }
 }

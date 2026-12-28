@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "يجب أن يكون العنوان http(s) دون اسم مستخدم.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "لم يستجب Klar على هذا العنوان. تحقّق من التطبيق أو من عنوان URL."
     },
     "abort": {
       "already_configured": "Klar NLU مضبوط مسبقاً",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "حُدّث اتصال Klar"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "قناة الإصدار"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "التطبيق أو المحرك المضمّن. يمكنك التبديل في أي وقت. يظهر المحرك المضمّن في الشريط الجانبي باسم Klar engine ولا يُدرج ضمن التطبيقات.",
           "token": "نفس الرمز المستخدم في تطبيق Klar.",
           "assist_filter": "تشغيل: ما يراه Assist فقط. إيقاف: يشمل الكيانات المخفية.",
           "channel": "في أي وقت. Staging يشير إلى Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "عملية Klar المرفقة لا تعمل. أعد تحميل Klar NLU من الإعدادات ← الأجهزة والخدمات."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "إصدارات Klar غير متطابقة",
+      "description": "التكامل {integration} يتصل بالمحرك {engine}. حدّث الاثنين إلى إصدار CalVer نفسه؛ يظل Assist يجيب، لكن قد تختلف الميزات."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "رُفضت مزامنة منزل Klar",
+      "description": "تعذّر على Home Assistant إرسال رسم المنزل (HTTP {status}). تحقّق من رمز الكتابة في Klar ومن سجلات المحرك."
     }
   }
 }

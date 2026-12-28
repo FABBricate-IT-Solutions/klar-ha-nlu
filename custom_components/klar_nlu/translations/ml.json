@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "URL http(s) ആയിരിക്കണം, ഉപയോക്തൃനാമമില്ലാതെ.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "ആ URL-ൽ Klar പ്രതികരിച്ചില്ല. App അല്ലെങ്കിൽ URL പരിശോധിക്കുക."
     },
     "abort": {
       "already_configured": "Klar NLU ഇതിനകം സജ്ജമാണ്",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Klar കണക്ഷൻ പുതുക്കി"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "റിലീസ് ചാനൽ"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App അല്ലെങ്കിൽ ഉൾച്ചേർത്ത എഞ്ചിൻ. എപ്പോൾ വേണമെങ്കിലും മാറ്റാം. ഉൾച്ചേർത്ത എഞ്ചിൻ സൈഡ്ബാറിൽ Klar engine എന്ന പേരിലാണ്; Apps പട്ടികയിൽ കാണില്ല.",
           "token": "Klar ആപ്പിലേതു പോലെ തന്നെ ടോക്കൺ.",
           "assist_filter": "ഓൺ: Assist കാണുന്നത് മാത്രം. ഓഫ്: മറച്ച യൂണിറ്റുകളും.",
           "channel": "Works anytime. Staging points at Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "ബണ്ടിൽ Klar പ്രക്രിയ ഓടുന്നില്ല. ക്രമീകരണങ്ങൾ → ഉപകരണങ്ങളും സേവനങ്ങളും എന്നതിൽ Klar NLU വീണ്ടും ലോഡ് ചെയ്യുക."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "Klar പതിപ്പുകൾ പൊരുത്തപ്പെടുന്നില്ല",
+      "description": "ഇന്റഗ്രേഷൻ {integration} എഞ്ചിൻ {engine}-മായി ആശയവിനിമയം നടത്തുന്നു. രണ്ടും ഒരേ CalVer-ലേക്ക് അപ്ഡേറ്റ് ചെയ്യുക; Assist തുടർന്നും മറുപടി നൽകും, പക്ഷേ ചില സവിശേഷതകൾ പൊരുത്തപ്പെടാതിരിക്കാം."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Klar വീട് സിങ്ക് നിരസിക്കപ്പെട്ടു",
+      "description": "Home Assistant-ന് വീടിന്റെ രേഖാചിത്രം അയയ്ക്കാനായില്ല (HTTP {status}). Klar എഴുത്ത് ടോക്കണും എഞ്ചിൻ ലോഗുകളും പരിശോധിക്കുക."
     }
   }
 }

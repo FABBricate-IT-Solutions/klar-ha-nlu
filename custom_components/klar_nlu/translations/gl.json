@@ -14,11 +14,11 @@
     },
     "error": {
       "invalid_url": "O URL debe ser http(s) sen nome de usuario.",
-      "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
+      "cannot_connect": "Klar non respondeu nesa URL. Comproba a App ou a URL."
     },
     "abort": {
       "already_configured": "Klar NLU xa está configurado",
-      "reauth_successful": "Klar connection updated"
+      "reauth_successful": "Conexión con Klar actualizada"
     }
   },
   "options": {
@@ -34,7 +34,7 @@
           "channel": "Canle de publicación"
         },
         "data_description": {
-          "mode": "App vs bundled engine. Switch anytime. The bundled engine sidebar is titled Klar engine and is not listed under Apps.",
+          "mode": "App ou motor incluído. Podes cambialo cando queiras. O motor incluído aparece na barra lateral como Klar engine e non figura en Apps.",
           "token": "O mesmo token que na app Klar.",
           "assist_filter": "Activado: só o que Assist pode ver. Desactivado: tamén entidades ocultas.",
           "channel": "En calquera momento. Staging apunta a Klar NLU (Staging)."
@@ -130,12 +130,12 @@
       "description": "O proceso Klar incluído non se está a executar. Recarga Klar NLU en Configuración → Dispositivos e servizos."
     },
     "version_mismatch": {
-      "title": "Klar version mismatch",
-      "description": "Integration {integration} talks to engine {engine}. Update both to the same CalVer; Assist still answers, but features may disagree."
+      "title": "As versións de Klar non coinciden",
+      "description": "A integración {integration} comunícase co motor {engine}. Actualiza os dous á mesma CalVer; Assist segue respondendo, pero algunhas funcións poden non coincidir."
     },
     "sync_rejected": {
-      "title": "Klar home sync rejected",
-      "description": "Home Assistant could not push the home graph (HTTP {status}). Check the Klar write token and engine logs."
+      "title": "Sincronización da casa rexeitada por Klar",
+      "description": "Home Assistant non puido enviar o grafo do fogar (HTTP {status}). Comproba o token de escritura de Klar e os rexistros do motor."
     }
   }
 }
