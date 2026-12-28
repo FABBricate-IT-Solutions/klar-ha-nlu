@@ -13,7 +13,11 @@ pub fn string_list(args: &Value, key: &str) -> Vec<String> {
         }
         Some(Value::String(single)) => {
             let trimmed = single.trim();
-            if trimmed.is_empty() { Vec::new() } else { vec![trimmed.to_string()] }
+            if trimmed.is_empty() {
+                Vec::new()
+            } else {
+                vec![trimmed.to_string()]
+            }
         }
         _ => Vec::new(),
     }

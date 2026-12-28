@@ -100,15 +100,8 @@ pub fn write_summary(name: &str, args: &Value) -> String {
         }
         "apply_phrases" => {
             let mut added: Vec<String> = match args.get("add") {
-                Some(Value::Array(rows)) => rows
-                    .iter()
-                    .filter_map(|r| r.get("phrase").and_then(Value::as_str).map(String::from))
-                    .collect(),
-                Some(Value::Object(obj)) => obj
-                    .get("phrase")
-                    .and_then(Value::as_str)
-                    .map(|p| vec![p.to_string()])
-                    .unwrap_or_default(),
+                Some(Value::Array(rows)) => rows.iter().filter_map(|r| r.get("phrase").and_then(Value::as_str).map(String::from)).collect(),
+                Some(Value::Object(obj)) => obj.get("phrase").and_then(Value::as_str).map(|p| vec![p.to_string()]).unwrap_or_default(),
                 _ => Vec::new(),
             };
             if added.is_empty() {
@@ -132,15 +125,8 @@ pub fn write_summary(name: &str, args: &Value) -> String {
         }
         "apply_match" => {
             let mut ids: Vec<String> = match args.get("match_controls") {
-                Some(Value::Array(rows)) => rows
-                    .iter()
-                    .filter_map(|r| r.get("id").and_then(Value::as_str).map(String::from))
-                    .collect(),
-                Some(Value::Object(obj)) => obj
-                    .get("id")
-                    .and_then(Value::as_str)
-                    .map(|id| vec![id.to_string()])
-                    .unwrap_or_default(),
+                Some(Value::Array(rows)) => rows.iter().filter_map(|r| r.get("id").and_then(Value::as_str).map(String::from)).collect(),
+                Some(Value::Object(obj)) => obj.get("id").and_then(Value::as_str).map(|id| vec![id.to_string()]).unwrap_or_default(),
                 _ => Vec::new(),
             };
             if ids.is_empty() {

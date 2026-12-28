@@ -114,12 +114,7 @@ fn extract_policy_rows(args: &Value) -> Vec<Value> {
     Vec::new()
 }
 
-fn normalize_policy_row(
-    mut row: Value,
-    idx: usize,
-    areas: &[AreaRec],
-    seeds: &[PolicyRule],
-) -> Result<PolicyRule, String> {
+fn normalize_policy_row(mut row: Value, idx: usize, areas: &[AreaRec], seeds: &[PolicyRule]) -> Result<PolicyRule, String> {
     if let Some(obj) = row.as_object_mut() {
         if let Some(id) = obj.get("id").and_then(Value::as_str) {
             if let Some(seed) = seeds.iter().find(|s| s.id == id) {
@@ -137,12 +132,30 @@ fn normalize_policy_row(
             let mut prev_dash = false;
             for ch in base.to_lowercase().chars() {
                 match ch {
-                    'ä' => { slug.push_str("ae"); prev_dash = false; }
-                    'ö' => { slug.push_str("oe"); prev_dash = false; }
-                    'ü' => { slug.push_str("ue"); prev_dash = false; }
-                    'ß' => { slug.push_str("ss"); prev_dash = false; }
-                    c if c.is_ascii_alphanumeric() => { slug.push(c); prev_dash = false; }
-                    _ if !prev_dash && !slug.is_empty() => { slug.push('-'); prev_dash = true; }
+                    'ä' => {
+                        slug.push_str("ae");
+                        prev_dash = false;
+                    }
+                    'ö' => {
+                        slug.push_str("oe");
+                        prev_dash = false;
+                    }
+                    'ü' => {
+                        slug.push_str("ue");
+                        prev_dash = false;
+                    }
+                    'ß' => {
+                        slug.push_str("ss");
+                        prev_dash = false;
+                    }
+                    c if c.is_ascii_alphanumeric() => {
+                        slug.push(c);
+                        prev_dash = false;
+                    }
+                    _ if !prev_dash && !slug.is_empty() => {
+                        slug.push('-');
+                        prev_dash = true;
+                    }
                     _ => {}
                 }
             }

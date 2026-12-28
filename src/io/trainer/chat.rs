@@ -97,12 +97,7 @@ async fn run_loop(
     tx: UnboundedSender<Result<axum::response::sse::Event, Infallible>>,
     reply_language: String,
 ) {
-    let user_prompt = messages
-        .iter()
-        .rev()
-        .find(|m| m.role == "user")
-        .map(|m| m.content.clone())
-        .unwrap_or_default();
+    let user_prompt = messages.iter().rev().find(|m| m.role == "user").map(|m| m.content.clone()).unwrap_or_default();
     let (yolo, allowed) = state.trainer_consent.snapshot(&session).await;
     let _ = tx.send(Ok(json_event(&ChatEvent::Session { yolo, allowed })));
     let mut used_tools = false;
@@ -233,17 +228,9 @@ fn fallback_after_tools(outcome: &ToolOutcome, reply_language: &str) -> String {
     if outcome.any_written {
         if !outcome.written_summaries.is_empty() {
             let detail = outcome.written_summaries.join(" · ");
-            return if de {
-                format!("Erledigt — gespeichert: `{detail}`.")
-            } else {
-                format!("Done — saved: `{detail}`.")
-            };
+            return if de { format!("Erledigt — gespeichert: `{detail}`.") } else { format!("Done — saved: `{detail}`.") };
         }
-        return if de {
-            "Erledigt — die Änderung ist gespeichert.".into()
-        } else {
-            "Done — the change has been saved.".into()
-        };
+        return if de { "Erledigt — die Änderung ist gespeichert.".into() } else { "Done — the change has been saved.".into() };
     }
     if outcome.any_error {
         return if de {
@@ -556,14 +543,8 @@ mod tests {
 
     #[test]
     fn nudge_and_fallback_cover_announcements_and_denials() {
-        assert!(should_nudge_action(
-            "Erstelle eine Hausregel für Rollos",
-            "Dies wird über `apply_house` geschehen."
-        ));
-        assert!(should_nudge_action(
-            "Warum funktioniert der Satz nicht?",
-            "Dafür benötige ich mehr Kontext."
-        ));
+        assert!(should_nudge_action("Erstelle eine Hausregel für Rollos", "Dies wird über `apply_house` geschehen."));
+        assert!(should_nudge_action("Warum funktioniert der Satz nicht?", "Dafür benötige ich mehr Kontext."));
         assert!(!should_nudge_action("Was ist Klar NLU?", "Klar NLU ist eine deterministische NLU."));
 
         let denied = ToolOutcome { any_denied: true, ..Default::default() };

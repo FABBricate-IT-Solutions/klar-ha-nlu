@@ -74,7 +74,11 @@ fn parse_add(args: &Value) -> Result<Vec<CustomSentence>, String> {
                                 Value::Bool(b) => b.to_string(),
                                 _ => return None,
                             };
-                            if text.is_empty() { None } else { Some((key.clone(), text)) }
+                            if text.is_empty() {
+                                None
+                            } else {
+                                Some((key.clone(), text))
+                            }
                         })
                         .collect::<HashMap<_, _>>()
                 })
