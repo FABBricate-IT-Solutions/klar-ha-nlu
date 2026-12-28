@@ -26,20 +26,21 @@
   z-index: 12;
   display: flex;
   flex-direction: column;
-  width: min(var(--trainer-width, 26.25rem), 92vw);
+  width: min(var(--trainer-width, 28.75rem), 92vw);
   height: 100dvh;
   min-width: 0;
   border-inline-start: 1px solid var(--line);
   background: var(--bg);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.24);
 }
 
 .trainer-resize {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: 0;
+  inset-inline-start: -5px;
   inset-inline-end: auto;
-  z-index: 2;
-  width: 14px;
+  z-index: 3;
+  width: 11px;
   margin: 0;
   padding: 0;
   cursor: ew-resize;
@@ -51,13 +52,36 @@
 .trainer-resize::after {
   content: "";
   position: absolute;
-  top: 20%;
-  bottom: 20%;
-  inset-inline-start: 5px;
+  top: 38%;
+  bottom: 38%;
+  inset-inline-start: 4px;
   width: 3px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--brand);
-  opacity: 0.55;
+  opacity: 0;
+  transition: opacity 140ms ease, top 140ms ease, bottom 140ms ease;
+}
+
+.trainer-resize:hover::after,
+.trainer-resize:focus-visible::after,
+.trainer-dock.is-resizing .trainer-resize::after {
+  top: 18%;
+  bottom: 18%;
+  opacity: 0.78;
+}
+
+.lotse-toggle-btn {
+  gap: 6px;
+}
+
+.lotse-kbd {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.6;
 }
 
 [dir="rtl"] [data-slot="switch"][data-checked] [data-slot="switch-thumb"] {
@@ -125,6 +149,7 @@
   margin-bottom: 20px;
   padding: 14px 16px;
   border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--surface);
 }
 
@@ -150,15 +175,21 @@
   width: 100%;
   min-height: 44px;
   min-width: 0;
-  padding: 8px;
+  padding: 10px;
   text-align: start;
   color: inherit;
   background: var(--surface-2);
   border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 button.guide-step {
   cursor: pointer;
+}
+
+button.guide-step:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
 }
 
 .guide-steps li.active .guide-step {
@@ -213,23 +244,57 @@ button.guide-step {
 .trainer-composer,
 .trainer-result {
   flex-shrink: 0;
-  padding: 16px 18px 16px 20px;
+  padding: 12px 16px;
 }
 
 .trainer-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 75%, var(--bg));
+}
+
+.lotse-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand) 38%, var(--line));
+  flex-shrink: 0;
+}
+
+.lotse-context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.lotse-session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--brand) 8%, var(--bg));
 }
 
 .trainer-kicker {
-  margin: 0 0 6px;
+  margin: 0;
   font-family: "IBM Plex Mono", monospace;
   font-size: 11px;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--brand);
 }
@@ -242,12 +307,15 @@ button.guide-step {
 
 .trainer-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .trainer-model {
-  max-width: 16rem;
+  max-width: 12rem;
+  font-size: 11px;
+  padding: 1px 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -256,29 +324,53 @@ button.guide-step {
 .trainer-thread {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-height: min(44vh, 24rem);
   max-height: min(56vh, 30rem);
   overflow: auto;
-  padding: 20px 18px;
+  padding: 16px;
   background: var(--bg);
 }
 
 .trainer-empty {
   margin: auto;
-  max-width: 26rem;
+  max-width: 24rem;
+  padding: 12px 4px;
   text-align: start;
+  display: grid;
+  gap: 8px;
+}
+
+.lotse-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand) 36%, var(--line));
 }
 
 .trainer-empty p {
-  margin: 0 0 8px;
+  margin: 0;
 }
 
 .trainer-prompts {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 6px;
+}
+
+.lotse-starter {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .trainer-line {
@@ -293,8 +385,8 @@ button.guide-step {
 
 .trainer-role {
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
@@ -306,7 +398,9 @@ button.guide-step {
 
 .trainer-bubble {
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px 13px;
+  font-size: 14px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -314,16 +408,337 @@ button.guide-step {
 .trainer-line.user .trainer-bubble {
   color: var(--primary-foreground);
   background: var(--brand);
-  border-radius: 8px;
+  border-radius: 12px 12px 4px 12px;
 }
 
 .trainer-line.assistant .trainer-bubble {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   white-space: normal;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px 12px 12px 4px;
   background: var(--surface);
+}
+
+.lotse-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px;
+}
+
+.lotse-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--brand);
+  animation: lotsePulse 1.2s ease-in-out infinite;
+}
+
+.lotse-typing span:nth-child(2) { animation-delay: 0.2s; }
+.lotse-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes lotsePulse {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1.1); }
+}
+
+.lotse-error-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.lotse-md-ol {
+  list-style: decimal;
+}
+
+.lotse-md-quote {
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-inline-start: 2px solid var(--brand);
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.lotse-code-block {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  margin: 4px 0;
+}
+
+.lotse-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  background: var(--surface-2);
+}
+
+.lotse-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.lotse-code-copy:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.lotse-code-block pre {
+  margin: 0;
+  padding: 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.lotse-tool-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.lotse-tool-card.lotse-tool-error {
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--line));
+}
+
+.lotse-tool-card.lotse-tool-consent {
+  border-color: color-mix(in srgb, var(--brand) 65%, var(--line));
+}
+
+.lotse-tool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font-size: 13px;
+}
+
+.lotse-tool-head:hover {
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+
+.lotse-tool-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lotse-tool-title {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lotse-tool-sub {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lotse-tool-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lotse-tool-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  background: var(--surface-2);
+}
+
+.lotse-pill-error {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+
+.lotse-pill-consent {
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+}
+
+.lotse-tool-body {
+  padding: 0 10px 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.lotse-tool-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+}
+
+.lotse-view-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lotse-row-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.lotse-row-link:hover {
+  color: var(--text);
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+.lotse-entity-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+  text-align: start;
+}
+
+.lotse-entity-btn:hover {
+  color: var(--brand);
+}
+
+.lotse-chip-btn {
+  cursor: pointer;
+}
+
+.lotse-consent {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--brand);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+}
+
+.lotse-consent-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lotse-consent-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.lotse-consent-validate {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.lotse-consent-validate.is-fail {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+
+.lotse-dryrun-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lotse-yolo-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+}
+
+.lotse-composer-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  transition: border-color 120ms ease;
+}
+
+.lotse-composer-box:focus-within {
+  border-color: var(--brand);
+}
+
+.lotse-composer-box textarea {
+  flex: 1;
+  min-height: 36px;
+  max-height: 140px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  resize: none;
+  outline: none;
+  line-height: 1.45;
+}
+
+.lotse-composer-hint {
+  margin: 6px 2px 0;
+  font-size: 11px;
+  color: var(--muted-foreground);
 }
 
 .trainer-md p,
@@ -435,18 +850,9 @@ button.guide-step {
 }
 
 .trainer-composer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: end;
+  display: block;
   border-top: 1px solid var(--line);
   background: var(--bg);
-}
-
-.trainer-composer textarea {
-  min-height: 56px;
-  max-height: 8rem;
-  resize: vertical;
 }
 
 .trainer-result {

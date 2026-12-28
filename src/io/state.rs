@@ -7,7 +7,7 @@ use crate::io::llm_calls::LlmCallStore;
 use crate::io::metrics::MetricsStore;
 use crate::io::parse_run::ParseLimiter;
 use crate::io::result_metrics::ResultMetricsStore;
-use crate::io::trainer_consent::TrainerConsentHub;
+use crate::io::trainer::TrainerConsentHub;
 use crate::io::wrong_case::WrongCaseStore;
 use crate::llm::LlmEndpoint;
 use crate::session::Sessions;

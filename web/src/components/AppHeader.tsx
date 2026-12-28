@@ -1,0 +1,162 @@
+import {
+  FlaskConicalIcon,
+  HomeIcon,
+  HouseIcon,
+  MenuIcon,
+  MessageSquareIcon,
+  MoonIcon,
+  SettingsIcon,
+  ShieldIcon,
+  SunIcon,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "cn";
+import { isRtl, type Messages } from "../i18n";
+import { hrefFor } from "../routes";
+import type { Dashboard, Settings, Tab, Theme, UiState } from "../types";
+import { KlarBrand } from "./KlarBrand";
+import { lotseCopy } from "./lotse/lotseCopy";
+import { TrainerToggle } from "./TrainerDock";
+
+const tabIcons: Record<Tab, typeof HomeIcon> = {
+  home: HomeIcon,
+  conversations: MessageSquareIcon,
+  rules: ShieldIcon,
+  house: HouseIcon,
+  lab: FlaskConicalIcon,
+  settings: SettingsIcon,
+};
+
+const navTabs: Tab[] = ["home", "conversations", "rules", "house", "lab", "settings"];
+
+export function AppHeader({
+  ui,
+  settings,
+  dashboard,
+  locale,
+  theme,
+  buildId,
+  booted,
+  navOpen,
+  trainerOpen,
+  t,
+  onNavOpenChange,
+  onTrainerOpenChange,
+  onToggleTheme,
+  onGo,
+}: {
+  ui: UiState;
+  settings: Settings;
+  dashboard: Dashboard | null;
+  locale: string;
+  theme: Theme;
+  buildId: string;
+  booted: boolean;
+  navOpen: boolean;
+  trainerOpen: boolean;
+  t: Messages;
+  onNavOpenChange: (open: boolean) => void;
+  onTrainerOpenChange: (open: boolean) => void;
+  onToggleTheme: () => void;
+  onGo: (tab: Tab, extra?: Partial<Pick<UiState, "house_view" | "rules_view" | "settings_view">>) => void;
+}) {
+  const copy = lotseCopy(locale);
+  const leftover = dashboard?.counts.leftover ?? 0;
+
+  const renderLink = (tab: Tab, compact: boolean) => {
+    const Icon = tabIcons[tab];
+    const active = ui.tab === tab;
+    return (
+      <a
+        key={tab}
+        href={hrefFor(tab, ui)}
+        className={cn(
+          buttonVariants({ variant: active ? "secondary" : "ghost", size: compact ? "sm" : "default" }),
+          compact ? "topbar-nav-link" : "w-full justify-start",
+          active && compact && "is-active",
+        )}
+        aria-current={active ? "page" : undefined}
+        onClick={() => onNavOpenChange(false)}
+      >
+        <Icon data-icon="inline-start" className="size-4" />
+        <span>{t[tab]}</span>
+      </a>
+    );
+  };
+
+  return (
+    <>
+      <Sheet open={navOpen} onOpenChange={onNavOpenChange}>
+        <SheetContent side={isRtl(locale) ? "right" : "left"} id="klar-nav" closeLabel={t.close} className="bg-background text-foreground w-64 p-0">
+          <SheetHeader>
+            <SheetTitle className="px-4 pt-2"><KlarBrand /></SheetTitle>
+          </SheetHeader>
+          <nav className="flex flex-col gap-1 px-3 pb-4" aria-label="Klar!">
+            {navTabs.map((tab) => renderLink(tab, false))}
+          </nav>
+          {buildId ? <p className="px-4 pb-4 text-xs mono text-muted-foreground">{buildId}</p> : null}
+        </SheetContent>
+      </Sheet>
+
+      <header className="topbar">
+        <div className="topbar-start">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="lg:hidden"
+            aria-label={t.menu}
+            aria-expanded={navOpen}
+            aria-controls="klar-nav"
+            onClick={() => onNavOpenChange(true)}
+          >
+            <MenuIcon />
+          </Button>
+          <a href="#/" className="topbar-brand-link" aria-label={t.home}>
+            <KlarBrand />
+          </a>
+          <nav className="topbar-nav hidden lg:flex" aria-label="Primary">
+            {navTabs.map((tab) => renderLink(tab, true))}
+          </nav>
+        </div>
+
+        <div className="topbar-end">
+          <div className="status">
+            {buildId ? <Badge variant="outline" className="hidden xl:inline-flex status-hide-when-dock" title="Build">{buildId}</Badge> : null}
+            <button
+              type="button"
+              className="status-badge-btn"
+              onClick={() => onGo("house", { house_view: "calibrate" })}
+            >
+              <Badge variant={leftover > 0 ? "default" : "outline"}>
+                {leftover} {t.open}
+              </Badge>
+            </button>
+            <button
+              type="button"
+              className="status-badge-btn hidden sm:inline-flex status-hide-when-dock"
+              onClick={() => onGo("settings", { settings_view: "engine" })}
+            >
+              <Badge variant={settings.nlu_rag ? "default" : "outline"}>
+                {settings.nlu_rag ? t.ragModeShort : t.chatMode}
+              </Badge>
+            </button>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            title={copy.themeToggle}
+            aria-label={copy.themeToggle}
+            onClick={onToggleTheme}
+          >
+            {theme === "light" ? <MoonIcon className="size-4" /> : <SunIcon className="size-4" />}
+          </Button>
+          {booted ? <TrainerToggle open={trainerOpen} onOpenChange={onTrainerOpenChange} t={t} /> : null}
+        </div>
+      </header>
+    </>
+  );
+}

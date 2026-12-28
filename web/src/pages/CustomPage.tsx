@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type CustomRule, type LangExplain } from "../api";
 import { SearchSelect, useHouseCatalog, withCurrent } from "../components/SearchSelect";
-import { sentencesEmpty, SetupHint } from "../components/SetupHint";
+import { sentencesEmpty } from "../components/SetupHint";
 import { TEACH_HEARD_KEY, TEACH_INTENT_KEY } from "../components/TeachFromMiss";
 import { assistParseLanguage, type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
@@ -196,10 +196,7 @@ export function CustomPage({
       <section className="card" style={{ marginTop: 16 }}>
         {offline && <p className="muted">{t.engineOffline}</p>}
         {!offline && rules.length === 0 && (
-          <div>
-            <p className="muted">{sentencesEmpty(t)}</p>
-            <SetupHint t={t} />
-          </div>
+          <p className="muted">{sentencesEmpty(t)}</p>
         )}
         {rules.map((rule, index) => (
           <div className="list-row" key={`${rule.phrase}-${index}`} style={{ marginTop: 8 }}>

@@ -1,12 +1,15 @@
 //! Trainer tool handlers. Writes merge and always validate first.
 
+use super::args::{arg_str, string_list};
+use super::reads::with_view;
+use super::validate::validate_args;
+use super::{
+    entity as trainer_entity, house as trainer_house, phrases as trainer_phrases, reads as trainer_reads, settings as trainer_settings,
+    turns as trainer_turns,
+};
 use crate::home::overlay::load_overlay;
 use crate::io::lang_api::persist_language_overlay;
 use crate::io::state::AppState;
-use crate::io::trainer::validate_args;
-use crate::io::trainer_args::{arg_str, string_list};
-use crate::io::trainer_reads::with_view;
-use crate::io::{trainer_entity, trainer_house, trainer_phrases, trainer_reads, trainer_settings, trainer_turns};
 use crate::lang::{is_lexicon_path, lexicon_set_paths, LanguageOverlay};
 use crate::parse::{match_catalog, sanitize_match_controls};
 use crate::types::MatchControl;
@@ -33,6 +36,7 @@ pub async fn dispatch(state: &AppState, name: &str, args: &Value) -> Result<Valu
         "list_engine" => trainer_settings::list_engine(state).await,
         "list_phrases" => trainer_reads::list_phrases(state).await,
         "list_turns" => trainer_turns::list_turns(state, args).await,
+        "get_health" => trainer_reads::get_health(state).await,
         "apply_lexicon" => apply_lexicon(state, args).await,
         "apply_phrases" => trainer_phrases::apply_phrases(state, args).await,
         "apply_match" => apply_match(state, args).await,
@@ -81,35 +85,136 @@ pub async fn preview_write(state: &AppState, name: &str, args: &Value) -> Result
 
 pub fn write_summary(name: &str, args: &Value) -> String {
     match name {
-        "apply_lexicon" => format!(
-            "lexicon {} +{} −{}",
-            args.get("path").and_then(Value::as_str).unwrap_or("?"),
-            string_list(args, "add").len(),
-            string_list(args, "remove").len()
-        ),
-        "apply_phrases" => format!(
-            "phrases +{} −{}",
-            args.get("add").and_then(Value::as_array).map(Vec::len).unwrap_or(0),
-            string_list(args, "remove").len()
-        ),
-        "apply_match" => format!("match ×{}", args.get("match_controls").and_then(Value::as_array).map(Vec::len).unwrap_or(0)),
-        "apply_house" => format!(
-            "house ×{} −{}",
-            args.get("policies").and_then(Value::as_array).map(Vec::len).unwrap_or(0),
-            string_list(args, "remove").len()
-        ),
-        "apply_aliases" => {
-            format!("aliases {} +{}", args.get("entity_id").and_then(Value::as_str).unwrap_or("?"), string_list(args, "aliases").len())
+        "apply_lexicon" => {
+            let path = args.get("path").and_then(Value::as_str).unwrap_or("?");
+            let add = string_list(args, "add");
+            let remove = string_list(args, "remove");
+            let mut parts = Vec::new();
+            if !add.is_empty() {
+                parts.push(format!("+[{}]", preview_items(&add, 4)));
+            }
+            if !remove.is_empty() {
+                parts.push(format!("−[{}]", preview_items(&remove, 4)));
+            }
+            format!("lexicon {path} {}", parts.join(" ")).trim().to_string()
         }
-        "apply_entity" => format!("entity {}", args.get("entity_id").and_then(Value::as_str).unwrap_or("?")),
+        "apply_phrases" => {
+            let added: Vec<String> = args
+                .get("add")
+                .and_then(Value::as_array)
+                .map(|rows| rows.iter().filter_map(|r| r.get("phrase").and_then(Value::as_str).map(String::from)).collect())
+                .unwrap_or_default();
+            let removed = string_list(args, "remove");
+            let mut parts = Vec::new();
+            if !added.is_empty() {
+                parts.push(format!("+{}", preview_items(&added, 3)));
+            }
+            if !removed.is_empty() {
+                parts.push(format!("−{}", preview_items(&removed, 3)));
+            }
+            if parts.is_empty() {
+                "phrases".into()
+            } else {
+                format!("phrases {}", parts.join(" · "))
+            }
+        }
+        "apply_match" => {
+            let ids: Vec<String> = args
+                .get("match_controls")
+                .and_then(Value::as_array)
+                .map(|rows| rows.iter().filter_map(|r| r.get("id").and_then(Value::as_str).map(String::from)).collect())
+                .unwrap_or_default();
+            if ids.is_empty() {
+                "match ×0".into()
+            } else {
+                format!("match {}", preview_items(&ids, 4))
+            }
+        }
+        "apply_house" => {
+            let upsert: Vec<String> = args
+                .get("policies")
+                .and_then(Value::as_array)
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|r| {
+                            r.get("label")
+                                .and_then(Value::as_str)
+                                .filter(|s| !s.is_empty())
+                                .or_else(|| r.get("id").and_then(Value::as_str))
+                                .map(String::from)
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            let removed = string_list(args, "remove");
+            let mut parts = Vec::new();
+            if !upsert.is_empty() {
+                parts.push(format!("upsert {}", preview_items(&upsert, 3)));
+            }
+            if !removed.is_empty() {
+                parts.push(format!("remove {}", preview_items(&removed, 3)));
+            }
+            if parts.is_empty() {
+                "house".into()
+            } else {
+                format!("house · {}", parts.join(" · "))
+            }
+        }
+        "apply_aliases" => {
+            let id = args.get("entity_id").and_then(Value::as_str).unwrap_or("?");
+            let aliases = string_list(args, "aliases");
+            format!("{id} +[{}]", preview_items(&aliases, 4))
+        }
+        "apply_entity" => {
+            let id = args.get("entity_id").and_then(Value::as_str).unwrap_or("?");
+            let mut flags = Vec::new();
+            if let Some(p) = args.get("preferred").and_then(Value::as_bool) {
+                flags.push(format!("preferred={p}"));
+            }
+            if let Some(ig) = args.get("nlu_ignore").and_then(Value::as_bool) {
+                flags.push(format!("nlu_ignore={ig}"));
+            }
+            if args.get("aliases").and_then(Value::as_array).is_some() {
+                flags.push(format!("aliases=[{}]", preview_items(&string_list(args, "aliases"), 3)));
+            }
+            let rm = string_list(args, "remove_aliases");
+            if !rm.is_empty() {
+                flags.push(format!("−[{}]", preview_items(&rm, 3)));
+            }
+            if flags.is_empty() {
+                format!("entity {id}")
+            } else {
+                format!("{id} ({})", flags.join(", "))
+            }
+        }
         "apply_area" => {
-            let n = args.get("assignments").and_then(Value::as_array).map(Vec::len).unwrap_or(1);
-            format!("area ×{n}")
+            let pairs: Vec<String> = if let Some(rows) = args.get("assignments").and_then(Value::as_array) {
+                rows.iter()
+                    .filter_map(|r| {
+                        let e = r.get("entity_id")?.as_str()?;
+                        let a = r.get("area").and_then(Value::as_str).unwrap_or("");
+                        Some(format!("{e} → {}", if a.is_empty() { "∅" } else { a }))
+                    })
+                    .collect()
+            } else {
+                let e = args.get("entity_id").and_then(Value::as_str).unwrap_or("?");
+                let a = args.get("area").and_then(Value::as_str).unwrap_or("");
+                vec![format!("{e} → {}", if a.is_empty() { "∅" } else { a })]
+            };
+            preview_items(&pairs, 3)
         }
         "apply_speech" => format!("speech {}", args.get("rule_id").and_then(Value::as_str).unwrap_or("?")),
         "apply_engine" => trainer_settings::engine_summary(args),
         "apply_ui" => trainer_settings::ui_summary(args),
         _ => name.to_string(),
+    }
+}
+
+fn preview_items(items: &[String], max: usize) -> String {
+    if items.len() <= max {
+        items.join(", ")
+    } else {
+        format!("{}, +{}", items[..max].join(", "), items.len() - max)
     }
 }
 

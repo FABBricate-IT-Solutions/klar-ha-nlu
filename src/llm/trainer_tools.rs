@@ -24,6 +24,7 @@ pub const READ_TOOLS: &[&str] = &[
     "list_engine",
     "list_phrases",
     "list_turns",
+    "get_health",
 ];
 
 pub const WRITE_TOOLS: &[&str] = &[
@@ -53,6 +54,7 @@ const MATCH_TOOLS: &[&str] = &[
     "try_sentence",
     "list_engine",
     "list_turns",
+    "get_health",
     "list_matchers",
     "validate_proposal",
     "apply_match",
@@ -65,6 +67,7 @@ const LANGUAGE_TOOLS: &[&str] = &[
     "try_sentence",
     "list_engine",
     "list_turns",
+    "get_health",
     "list_lexicon_paths",
     "get_lexicon",
     "list_phrases",
@@ -79,6 +82,7 @@ const HOUSE_TOOLS: &[&str] = &[
     "try_sentence",
     "list_engine",
     "list_turns",
+    "get_health",
     "search_house",
     "get_entity",
     "list_areas",
@@ -109,6 +113,7 @@ pub fn tools_for_layer(layer: &str) -> &'static [&'static str] {
                 "try_sentence",
                 "list_engine",
                 "list_turns",
+                "get_health",
                 "search_house",
                 "get_entity",
                 "list_areas",

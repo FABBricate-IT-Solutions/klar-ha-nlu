@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
-import { Guide } from "../components/Guide";
 import { LlmSettingsCard } from "../components/LlmSettingsCard";
 import { SettingsBackupCard } from "../components/SettingsBackupCard";
 import {
@@ -232,8 +231,8 @@ export function SettingsPage({
           </button>
         ))}
       </nav>
-      <Guide title={t.settingsGuide} steps={[{ id: view, label: settingsLabel(t, locale, view), hint: settingsHint(t, locale, view) }]} />
-      <p className="caption" style={{ marginTop: -8 }}>{t.haGlueHint}</p>
+      <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
+      <p className="caption" style={{ marginTop: -12 }}>{t.haGlueHint}</p>
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} /> : null}
       {view === "voice" && loaded ? (
         <SettingsVoiceSection t={t} settings={shown} onSettings={editDraft} locale={locale} llmReady={llmReady} />

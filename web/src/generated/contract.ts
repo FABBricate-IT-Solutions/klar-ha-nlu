@@ -96,6 +96,7 @@ export const CHAT_EVENT_TYPES = [
   "session",
   "tool_call",
   "tool",
+  "choices",
 ] as const;
 
 export const PARSE_OUTCOME_FIELDS = [
