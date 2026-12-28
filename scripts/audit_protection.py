@@ -170,7 +170,7 @@ def expand_desired(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def normalize_live(rulesets: list[dict[str, Any]], immutable_enabled: bool) -> dict[str, Any]:
+def normalize_live(rulesets: list[dict[str, Any]], immutable_enabled: bool | None) -> dict[str, Any]:
     normalized = []
     for entry in rulesets:
         conditions = entry.get("conditions") or {}
@@ -198,8 +198,9 @@ def normalize_live(rulesets: list[dict[str, Any]], immutable_enabled: bool) -> d
                 "rules": _sort_rules(rules),
             }
         )
+    immutable = None if immutable_enabled is None else {"enabled": bool(immutable_enabled)}
     return {
-        "immutable_releases": {"enabled": bool(immutable_enabled)},
+        "immutable_releases": immutable,
         "rulesets": sorted(normalized, key=lambda item: str(item.get("name") or "")),
     }
 
@@ -236,7 +237,7 @@ def _sort_rules(rules: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def compare_protection(desired: dict[str, Any], live: dict[str, Any]) -> list[str]:
     """Return human-readable drift lines; empty means match."""
     drifts: list[str] = []
-    if desired["immutable_releases"] != live["immutable_releases"]:
+    if live.get("immutable_releases") is not None and desired["immutable_releases"] != live["immutable_releases"]:
         drifts.append(
             "immutable_releases: desired "
             f"{desired['immutable_releases']} != live {live['immutable_releases']}"
@@ -273,11 +274,24 @@ def api_get(path: str, token: str) -> Any:
         return json.load(response)
 
 
-def fetch_live(owner: str, repo: str, token: str) -> dict[str, Any]:
+def fetch_live(owner: str, repo: str, token: str, *, require_immutable: bool = False) -> dict[str, Any]:
     listing = api_get(f"/repos/{owner}/{repo}/rulesets", token)
     details = [api_get(f"/repos/{owner}/{repo}/rulesets/{item['id']}", token) for item in listing]
-    immutable = api_get(f"/repos/{owner}/{repo}/immutable-releases", token)
-    return normalize_live(details, bool(immutable.get("enabled")))
+    immutable_enabled: bool | None
+    try:
+        immutable = api_get(f"/repos/{owner}/{repo}/immutable-releases", token)
+        immutable_enabled = bool(immutable.get("enabled"))
+    except urllib.error.HTTPError as err:
+        if err.code != 403 or require_immutable:
+            raise
+        # Default GITHUB_TOKEN lacks administration:read, which immutable-releases
+        # requires; keep auditing the live rulesets rather than aborting.
+        print(
+            "immutable_releases compare skipped: HTTP 403 "
+            "(endpoint requires administration:read; rulesets still audited)"
+        )
+        immutable_enabled = None
+    return normalize_live(details, immutable_enabled)
 
 
 def resolve_repo(cli_repo: str | None) -> tuple[str, str]:
@@ -301,6 +315,11 @@ def main(argv: list[str] | None = None) -> int:
         "--require-live",
         action="store_true",
         help="fail when the live API cannot be read (weekly job)",
+    )
+    parser.add_argument(
+        "--require-immutable",
+        action="store_true",
+        help="fail when /immutable-releases returns HTTP 403 (needs administration:read)",
     )
     parser.add_argument(
         "--self-test",
@@ -340,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         owner, repo = resolve_repo(args.repo)
-        live = fetch_live(owner, repo, token)
+        live = fetch_live(owner, repo, token, require_immutable=args.require_immutable)
     except urllib.error.HTTPError as err:
         body = err.read().decode("utf-8", errors="replace")
         message = f"live compare unavailable: HTTP {err.code} {body[:200]}"
@@ -356,7 +375,10 @@ def main(argv: list[str] | None = None) -> int:
         for line in drifts:
             print(f"  {line}", file=sys.stderr)
         return 1
-    print("live matches desired")
+    if live["immutable_releases"] is None:
+        print("live rulesets match desired (immutable_releases skipped)")
+    else:
+        print("live matches desired")
     return 0
 
 
