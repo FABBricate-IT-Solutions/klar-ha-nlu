@@ -251,6 +251,8 @@ speech:
   timer_how_long: Ne kadar süreyle?
   presence_yes: biri var
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: ışık

@@ -267,6 +267,8 @@ speech:
   calendar_at_minute: kello {h}:{mm}
   timer_how_long: Kuinka kauan?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: valo

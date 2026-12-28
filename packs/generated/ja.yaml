@@ -345,6 +345,8 @@ speech:
   media_volume_query: 音量は{n}パーセントです。
   media_playing: '{title}を再生しています。'
   media_playing_by: '{artist}の{title}を再生しています。'
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n}{unit}。'
   light_noun: 照明
   unit_c: 度

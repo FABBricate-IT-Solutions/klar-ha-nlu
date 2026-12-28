@@ -190,6 +190,8 @@ speech:
   media_playing_by: I spile {title} vo {artist}.
   queue_empty: D Warteschlange isch leer.
   timer_how_long: Wie lang?
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n} {unit}.'
   light_noun: Liecht
   unit_c: Grad

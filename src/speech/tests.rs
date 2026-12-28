@@ -82,6 +82,17 @@ fn list_replies_do_not_fall_back_to_done_with_list_name() {
 }
 
 #[test]
+fn a_list_reply_without_an_item_leaves_no_loose_punctuation() {
+    for lang in crate::lang::LangId::all() {
+        let (speech, language) = (lang.pack().speech, lang.code());
+        for intent in ["HassListAddItem", "HassListCompleteItem", "HassListRemoveItem"] {
+            let line = speech.list_reply(intent, None).unwrap_or_default();
+            assert!(!line.contains(": .") && !line.contains(" .") && !line.contains("{"), "{language} {intent}: {line}");
+        }
+    }
+}
+
+#[test]
 fn every_pack_has_a_list_reply_that_mentions_the_item() {
     for lang in crate::lang::LangId::all() {
         let speech = lang.pack().speech;
@@ -622,6 +633,29 @@ fn area_temperature_stays_one_room_without_floor_slot() {
     assert!(out.speech.contains("Wohnzimmer"), "{}", out.speech);
     assert!(out.speech.contains("21,5"), "{}", out.speech);
     assert!(!out.speech.contains("Esszimmer"), "{}", out.speech);
+}
+
+#[test]
+fn asking_for_a_state_never_claims_an_action() {
+    for (language, state, expected) in [
+        ("es", "on", "Lampe: encendido."),
+        ("it", "off", "Lampe: spento."),
+        ("fr", "on", "Lampe est allumé."),
+        ("he", "on", "Lampe דולק."),
+        ("en", "on", "Lampe is on."),
+        ("sv", "off", "Lampe är av."),
+    ] {
+        let mut asked = snap("HassGetState", vec![], vec![entity("switch.lampe", "Lampe", "switch", state, BTreeMap::new())]);
+        asked.language = language.into();
+        assert_eq!(render_snapshot(&asked).speech, expected, "{language}");
+    }
+    for lang in crate::lang::LangId::all() {
+        let speech = lang.pack().speech;
+        for line in [speech.is_on, speech.is_off] {
+            assert!(line.contains("{target}"), "{}: {line}", lang.code());
+        }
+        assert_ne!(speech.is_on, speech.is_off, "{}", lang.code());
+    }
 }
 
 #[test]

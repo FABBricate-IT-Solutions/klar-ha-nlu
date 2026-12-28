@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Lämpötila {loc}.",
     get_state: "Tarkistan: {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} on päällä.",
+    is_off: "{target} on pois päältä.",
     media_pause: "Toisto on tauolla.",
     media_play: "Toisto jatkuu.",
     media_next: "Seuraava kappale soi.",

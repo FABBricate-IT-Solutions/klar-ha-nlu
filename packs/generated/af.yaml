@@ -256,6 +256,8 @@ speech:
   calendar_no_uid: Hierdie afspraak het geen ID nie.
   timer_how_long: Hoe lank?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lig

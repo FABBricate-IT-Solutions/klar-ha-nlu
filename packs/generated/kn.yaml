@@ -293,6 +293,8 @@ speech:
   calendar_at_minute: '{h}:{mm} ಗಂಟೆಗೆ'
   timer_how_long: ಎಷ್ಟು ಹೊತ್ತು?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'ಲೈಟ್‌ಗಳು ಆನ್: {n}'

@@ -256,6 +256,8 @@ speech:
   media_playing_by: أشغّل الآن {title} من أداء {artist}.
   timer_how_long: كم المدة؟
   entity_state: '{target} {state}.'
+  is_on: '{target} يعمل.'
+  is_off: '{target} مطفأ.'
   climate_at: '{target} على {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: ضوء

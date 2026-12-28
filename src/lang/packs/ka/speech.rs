@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "ტემპერატურა {loc}.",
     get_state: "ვამოწმებ: {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} ჩართულია.",
+    is_off: "{target} გამორთულია.",
     media_pause: "დაკვრა შეჩერებულია.",
     media_play: "დაკვრა გრძელდება.",
     media_next: "უკრავს შემდეგი სიმღერა.",

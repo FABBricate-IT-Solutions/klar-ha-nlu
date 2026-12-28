@@ -289,6 +289,8 @@ speech:
   calendar_no_uid: या कार्यक्रमाला ओळख क्रमांक नाही.
   timer_how_long: किती वेळ?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: दिवा

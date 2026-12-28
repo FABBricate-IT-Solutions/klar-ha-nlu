@@ -282,6 +282,8 @@ speech:
   calendar_no_uid: यो कार्यक्रमको पहिचान नम्बर छैन।
   timer_how_long: कति बेर?
   entity_state: '{target}: {state}।'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}।'
   temp_reading: '{target}: {n} {unit}।'
   light_noun: बत्ती

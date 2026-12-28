@@ -297,6 +297,8 @@ speech:
   calendar_at_minute: '{h}:{mm} മണിക്ക്'
   timer_how_long: എത്ര നേരം?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'ലൈറ്റ് ഓൺ: {n}'

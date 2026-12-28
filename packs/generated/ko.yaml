@@ -314,6 +314,8 @@ speech:
   media_playing_by: '{artist}의 {title} 재생 중이에요.'
   queue_empty: 대기열이 비어 있어요.
   entity_state: '{target} {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} {n}{unit}.'
   temp_reading: '{target} {n}{unit}.'
   light_noun: 조명

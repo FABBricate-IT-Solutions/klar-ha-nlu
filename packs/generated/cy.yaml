@@ -238,6 +238,8 @@ speech:
   timer_how_long: Am faint o amser?
   presence_yes: rhywun yno
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: golau

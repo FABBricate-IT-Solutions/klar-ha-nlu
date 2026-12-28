@@ -283,6 +283,8 @@ speech:
   light_noun: લાઇટ
   timer_how_long: કેટલી વાર?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'લાઇટ ચાલુ: {n}'

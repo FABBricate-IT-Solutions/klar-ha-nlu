@@ -290,6 +290,8 @@ speech:
   calendar_at_minute: '{h}:{mm} గంటలకు'
   timer_how_long: ఎంతసేపు?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   lights_on: 'లైట్లు ఆన్: {n}'

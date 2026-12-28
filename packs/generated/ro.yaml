@@ -280,6 +280,8 @@ speech:
   calendar_no_uid: Acest eveniment nu are identificator.
   timer_how_long: Cât timp?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: pornit.'
+  is_off: '{target}: oprit.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: lumină

@@ -247,6 +247,8 @@ speech:
   calendar_no_uid: Тај догађај нема идентификатор.
   timer_how_long: Колико дуго?
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: светло
@@ -260,7 +262,7 @@ speech:
   presence_no: празно
   list_none_found: '{kind}: ништа није пронађено.'
   list_none_state: '{kind}: ништа није {state}.'
-  list_state: '{kind} {state}: {names}.'
+  list_state: '{kind}, {state}: {names}.'
   list_all: '{kind}: {names}.'
   kind_window: Прозори
   kind_door: Врата

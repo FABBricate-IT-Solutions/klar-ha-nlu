@@ -269,6 +269,8 @@ speech:
   calendar_no_uid: Questo appuntamento non ha un identificativo.
   timer_how_long: Quanto tempo?
   entity_state: '{target}: {state}.'
+  is_on: '{target}: acceso.'
+  is_off: '{target}: spento.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: luce

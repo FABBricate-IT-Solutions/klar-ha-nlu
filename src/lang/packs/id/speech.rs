@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "Suhu {loc}.",
     get_state: "Saya sedang memeriksa {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} menyala.",
+    is_off: "{target} mati.",
     media_pause: "{target} dijeda.",
     media_play: "{target} melanjutkan pemutaran.",
     media_next: "Lagu berikutnya sedang diputar.",

@@ -129,6 +129,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: αναμμένο.",
+    "is_off": "{target}: σβηστό.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "αναμμένα φώτα: {n}",

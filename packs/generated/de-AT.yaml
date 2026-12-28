@@ -123,6 +123,8 @@ speech:
   calendar_no_uid: Der Termin hat keine Kennung.
   timer_how_long: Wie lange?
   entity_state: '{target} ist {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target} auf {n} {unit}.'
   temp_reading: '{target} {n} {unit}.'
   light_noun: Licht

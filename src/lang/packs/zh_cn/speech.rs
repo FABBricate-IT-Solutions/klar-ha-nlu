@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "{loc}的温度。",
     get_state: "我来看一下{target}。",
     entity_state: "{target}的状态是{state}。",
+    is_on: "{target}开了。",
+    is_off: "{target}关了。",
     media_pause: "暂停了。",
     media_play: "继续播放。",
     media_next: "正在播放下一首。",

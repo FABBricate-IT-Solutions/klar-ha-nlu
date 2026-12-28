@@ -33,6 +33,8 @@ pub(super) const SPEECH: Speech = Speech {
     get_temp: "A hőmérséklet {loc}.",
     get_state: "Megnézem: {target}.",
     entity_state: "{target}: {state}.",
+    is_on: "{target} be van kapcsolva.",
+    is_off: "{target} ki van kapcsolva.",
     media_pause: "A lejátszás szünetel.",
     media_play: "A lejátszás folytatódik.",
     media_next: "Jön a következő szám.",

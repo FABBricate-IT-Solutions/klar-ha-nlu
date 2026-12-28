@@ -332,6 +332,8 @@ speech:
   media_playing_by: 播緊{artist}嘅{title}。
   queue_empty: 播放清單係空嘅。
   timer_how_long: 幾耐？
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n}{unit}。'
   light_noun: 燈
   unit_c: 度

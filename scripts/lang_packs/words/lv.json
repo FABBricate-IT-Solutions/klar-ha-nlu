@@ -117,6 +117,8 @@
   },
   "sentences": {
     "entity_state": "{target}: {state}.",
+    "is_on": "{target}: ieslēgts.",
+    "is_off": "{target}: izslēgts.",
     "climate_at": "{target}: {n} {unit}.",
     "temp_reading": "{target}: {n} {unit}.",
     "lights_on": "ieslēgtas gaismas: {n}",

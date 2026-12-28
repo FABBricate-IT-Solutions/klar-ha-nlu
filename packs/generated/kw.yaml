@@ -234,6 +234,8 @@ speech:
   timer_how_long: Pes termyn?
   presence_yes: nebonan ena
   entity_state: '{target}: {state}.'
+  is_on: null
+  is_off: null
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: golow

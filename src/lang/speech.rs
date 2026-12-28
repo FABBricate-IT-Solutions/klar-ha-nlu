@@ -37,6 +37,9 @@ pub struct Speech {
     pub get_temp: &'static str,
     pub get_state: &'static str,
     pub entity_state: &'static str,
+    /// Answers "is it on?". Several languages word `turn_on` as "I turned on ...", which would claim an action.
+    pub is_on: &'static str,
+    pub is_off: &'static str,
     pub media_pause: &'static str,
     pub media_play: &'static str,
     pub media_next: &'static str,
@@ -180,8 +183,8 @@ impl Speech {
             return String::new();
         }
         match ha_state {
-            "on" => self.turn_on.replace("{target}", target),
-            "off" => self.turn_off.replace("{target}", target),
+            "on" => self.is_on.replace("{target}", target),
+            "off" => self.is_off.replace("{target}", target),
             "" => String::new(),
             _ => self.entity_state.replace("{target}", target).replace("{state}", &self.state_word(ha_state)),
         }
@@ -197,7 +200,8 @@ impl Speech {
         };
         let line = match item {
             Some(item) => template.replace("{item}", item),
-            None => template.replace("{item} ", "").replace("{item}", ""),
+            // Languages that end on the item ("Přidáno na seznam: {item}.") lose the colon with it.
+            None => template.replace(": {item}", "").replace("{item} ", "").replace("{item}", ""),
         };
         let line = line.trim();
         let mut chars = line.chars();

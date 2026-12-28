@@ -53,6 +53,8 @@ pub(super) const SPEECH: Speech = Speech {{
     get_temp: {rust_str(s["get_temp"])},
     get_state: {rust_str(s["get_state"])},
     entity_state: {rust_str(s.get("entity_state", "{{target}} {{state}}."))},
+    is_on: {rust_str(s.get("is_on") or s["turn_on"])},
+    is_off: {rust_str(s.get("is_off") or s["turn_off"])},
     media_pause: {rust_str(s["media_pause"])},
     media_play: {rust_str(s["media_play"])},
     media_next: {rust_str(s["media_next"])},

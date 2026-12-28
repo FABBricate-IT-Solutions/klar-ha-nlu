@@ -231,6 +231,8 @@ speech:
   timer_how_long: Kwa muda gani?
   presence_no: hakuna mtu
   entity_state: '{target}: {state}.'
+  is_on: '{target} imewashwa.'
+  is_off: '{target} imezimwa.'
   climate_at: '{target}: {n} {unit}.'
   temp_reading: '{target}: {n} {unit}.'
   light_noun: taa

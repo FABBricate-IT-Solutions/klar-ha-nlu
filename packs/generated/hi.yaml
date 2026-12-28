@@ -298,6 +298,8 @@ speech:
   media_volume_down: '{target}: वॉल्यूम कम कर दिया गया है।'
   media_volume_query: वॉल्यूम {n} प्रतिशत है।
   entity_state: '{target} {state} है।'
+  is_on: null
+  is_off: null
   temp_reading: '{target} {n} {unit}।'
   lights_on: '{n} लाइट चालू'
   lights_off: '{n} लाइट बंद'
