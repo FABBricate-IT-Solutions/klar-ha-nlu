@@ -3,7 +3,7 @@ use super::Catalog;
 use crate::lang::groups::GroupClarify;
 use crate::lang::groups::LanguagePack as Pack;
 use crate::lang::morphology::Morphology;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 type WordPick = fn(&Pack) -> &'static [&'static str];
 
@@ -179,7 +179,22 @@ impl Catalog {
         c.typo_surfaces.sort_unstable();
         c.typo_surfaces.dedup();
         c.max_script_surface = c.measure_script_surfaces();
+        c.surfaces = c.all_surfaces();
         c
+    }
+
+    /// Every pack set plus keyed maps, so CJK/Thai segmentation sees the full catalog (L-13).
+    fn all_surfaces(&self) -> HashSet<&'static str> {
+        let pairs = self.synonym_pairs.iter().chain(&self.scene_synonyms).flat_map(|(alias, canonical)| [*alias, *canonical]);
+        let mut all: HashSet<&'static str> = pairs.chain(self.excepts()).collect();
+        all.extend(self.verbs.keys());
+        all.extend(self.domain_map.keys());
+        all.extend(self.colors.keys());
+        all.extend(self.numbers.keys());
+        all.extend(self.fixture_aliases.keys());
+        all.extend(self.sets.values().flatten());
+        all.extend(self.news_topics.keys());
+        all
     }
 
     fn measure_script_surfaces(&self) -> usize {
@@ -305,6 +320,7 @@ impl Catalog {
             morphology: Morphology::default(),
             pack_intents: Vec::new(),
             max_script_surface: 1,
+            surfaces: HashSet::new(),
             ask: None,
         }
     }

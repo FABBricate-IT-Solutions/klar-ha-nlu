@@ -34,7 +34,9 @@ jobs:
     name: ${{ matrix.name }}
     # Tag-push of an RC must not run Build on its own (would retag latest).
     # Staging.yml calls this workflow with release_tag after it creates the tag.
-    if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && inputs.release_tag == '' && (contains(github.ref_name, '-staging.') || contains(github.ref_name, '-rc.'))) }}
+    # Same for a tag the release app pushes: release.yml calls this workflow for it, and
+    # unlike GITHUB_TOKEN an app token also fires the push event. A tag pushed by hand builds.
+    if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && inputs.release_tag == '' && (contains(github.ref_name, '-staging.') || contains(github.ref_name, '-rc.') || endsWith(github.actor, '[bot]'))) }}
     runs-on: ubuntu-26.04
     # Builds the binary and a local image. Pushing waits for every arch (docker-publish).
     permissions:

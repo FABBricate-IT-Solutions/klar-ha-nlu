@@ -4,7 +4,7 @@ use crate::parse::compound::CompoundSplit;
 use crate::parse::infer::looks_like_question;
 use crate::parse::normalize::tokenize;
 use crate::parse::policy::{overlaid_candidate, MatchOverlay, PolicyId};
-use crate::parse::resolve::{cache_scope, resolve_scored, ResolveReport};
+use crate::parse::resolve::{resolve_scored, ResolveReport};
 use crate::parse::slots::{intent_from_action, ClauseOut};
 use crate::types::{Evidence, HomeGraph, Intent, ParseTrace, StageTrace, MAX_CLARIFY_OPTIONS, MAX_PLAN_STEPS};
 use std::time::Instant;
@@ -53,7 +53,6 @@ pub(super) fn build_analyses(
         })
         .collect::<Vec<_>>();
     record_stage(trace, "action_candidates", started, format!("{} action hypotheses", action_rows.iter().map(Vec::len).sum::<usize>()));
-    let _score_cache = cache_scope();
     let mut score_us: u128 = 0;
     let mut bind_us: u128 = 0;
     let mut working = context.session.clone();

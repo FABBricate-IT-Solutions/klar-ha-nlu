@@ -6,7 +6,9 @@ use crate::parse::infer::names_fixture;
 use crate::parse::normalize::{compact, fold_label, fold_umlaut};
 use crate::types::{EntityRec, HomeGraph};
 
+use super::report::remembered_names;
 use super::token_eq;
+use std::collections::{HashMap, HashSet};
 
 pub(super) fn sort_hits(hits: &mut [(f64, EntityRec)], tokens: &[String], home: &HomeGraph) {
     hits.sort_by(|a, b| {
@@ -326,6 +328,27 @@ fn usable_labels(entity: &EntityRec, home: &HomeGraph) -> Vec<String> {
         .collect()
 }
 
+/// The squeezed names of the home, to see whether a label already belongs to something else.
+#[derive(Debug, Default)]
+pub(super) struct HomeNames {
+    areas: HashSet<String>,
+    entities: HashMap<String, Vec<String>>,
+}
+
+impl HomeNames {
+    fn read(home: &HomeGraph) -> Self {
+        let mut names = Self::default();
+        for area in &home.areas {
+            names.areas.insert(compact(&area.name));
+            names.areas.insert(compact(&area.area_id));
+        }
+        for entity in &home.entities {
+            names.entities.entry(compact(&entity.name)).or_default().push(entity.entity_id.clone());
+        }
+        names
+    }
+}
+
 fn stolen_label(label: &str, entity: &EntityRec, home: &HomeGraph) -> bool {
     let folded = compact(label);
     if folded.is_empty() {
@@ -334,10 +357,11 @@ fn stolen_label(label: &str, entity: &EntityRec, home: &HomeGraph) -> bool {
     if catalog().named_device().iter().any(|n| compact(n) == folded) {
         return true;
     }
-    if home.areas.iter().any(|area| compact(&area.name) == folded || compact(&area.area_id) == folded) {
+    let names = remembered_names(|| HomeNames::read(home));
+    if names.areas.contains(&folded) {
         return true;
     }
-    if home.entities.iter().any(|other| other.entity_id != entity.entity_id && compact(&other.name) == folded) {
+    if names.entities.get(&folded).is_some_and(|ids| ids.iter().any(|id| *id != entity.entity_id)) {
         return true;
     }
     let parts: Vec<String> = label.split(|c: char| !c.is_ascii_alphanumeric()).map(compact).filter(|p| !p.is_empty()).collect();

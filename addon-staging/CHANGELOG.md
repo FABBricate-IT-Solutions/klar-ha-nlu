@@ -6,6 +6,612 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.0...2026.12.1) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **release:** commit every file the version bump changes([a01397e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a01397e2b8ad75275fa99aecd22e825d933d762a))
+
+- **ci:** build a tag from the release app only once([7ad07ed](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7ad07ed2571dca7066a853318bc75ddb97568194))
+
+- **release:** bring the staging add-on to 2026.12.0([abab555](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/abab555adc5fea084abde8bfae8462fedd1a45fe))
+
+- **ci:** start the frozen-area commit rule at its baseline([800ad67](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/800ad67711c47d0846f4168e63412f2d55105620))
+
+- a pack's own weather phrase is not a place name([2998143](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/29981432183138cdfb6818476eda65f26a68d1b4))
+
+- named timers, lights and locks keep their kind; correct the 95 degree oracle([591e74f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/591e74fff8c0606a8540f75d97a1da29081b858c))
+
+- keep overlay phrases when a lexicon save omits custom([b140327](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b140327c70b5c2359cb2dd53a6f2f6b38a194992))
+
+- name the bound room in climate temperature speech([678c80c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/678c80cd46a6c8f62451b897b6e887de3a530732))
+
+- speak climate set targets from the Celsius slot([afdf353](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/afdf353a2cd4382b63ee0348b765b9dd2924952b))
+
+- keep calendar times, French room questions, and Fahrenheit readings([cec02cd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cec02cdba62a2fcf514655b83296700ab05cee29))
+
+- fan area HassLightSet out per bulb and cover it with tests([ed5e67f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ed5e67f7d48b3f7d00094c53d1a9581041d86a88))
+
+- regenerate Danish and Swedish color pack entries([1ecc5cd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1ecc5cd3cde4b26fb8310ca10df66439b3289c82))
+
+- keep locale color words that share an English spelling([f2e2491](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f2e2491bb8f9310e24b976514b53ae2c16b70bf8))
+
+- cast the loaded reminder helper so the type checker accepts the call([b73a3ca](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b73a3ca14838bb8cdcf3c99949994cfde2ad7a07))
+
+- give the reminder speech test an explicit signature([51da1a0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/51da1a0cc3f7a2a64a068facfbc09dc735dfcc68))
+
+- drop the unused Any import in the artist tests([b88cdca](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b88cdcaeb2aa081e683488f5fb1fea5d6e8218a9))
+
+- type the extracted artist helpers so the checker can call them([cabe33d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cabe33dd66576ecbdc7abbc265149fb9c75eb11a))
+
+- bind the Music Assistant retry error so ruff accepts the handler([9f47b0b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9f47b0b972bf785152ff138fc01aa872baada281))
+
+- keep artist matching out of the Python regex boundary([a95d63c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a95d63c3a0b476d4dd8ef7a53a722fd562951597))
+
+- look up Music Assistant artists only when a different name will play([c7b9609](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c7b9609dcb23adebbfebe25e16afbc1b213d081b))
+
+- fold pack light nouns the same way as device names([21b31df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/21b31df166184869ba16bf7879b706e7452f2b85))
+
+- close the companion mic and answer the room that was asked([194910e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/194910e62ce71a3b9ac88e530c81472292ad2800))
+
+- **speech:** skip personality cue on non-executed replies([af741c3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/af741c319ee4c68badde26bd2dc5e03acf150f35))
+
+- **io:** let a settings patch open the outbound opt-in flags([2e1693e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2e1693e7809736f09a124cef37b0f89d1eceba12))
+
+- **i18n:** tell every journal hint that the heard sentence stays([d55d624](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d55d624578f1420ddb65582e6169702bf6690bb0))
+
+- **io:** keep the turn timestamp when patching the spoken answer([9d52753](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9d52753e1c3467310224e1b1fc985a00ff815d55))
+
+- **io:** keep the heard sentence in the conversation journal([5560d1d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5560d1df18392300238005b5e22100a2e42951a0))
+
+- **lang:** add natural verbs and particles the gold sentences need([f0a3bd3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f0a3bd3a34b9d93fce4b027ba627711e2ddc2dfa))
+
+- annotate empty experimental frozenset for mypy([ba0d1b5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ba0d1b5b7cda871d21ac0585ba7db9d7223e553b))
+
+- draft-then-publish GH releases for immutable asset uploads([633dfb7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/633dfb73d1e57a1ccd07c60c51850fc20649fe65))
+
+- harden R-09 p95 against staging CI runner jitter([f867cd0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f867cd0810dc7e303b80cb222f24c94bc76b5e2e))
+
+- copy packs/ into root Dockerfile for assist_embed include_str([b4e7cbe](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b4e7cbeb458d71655e3dc9e035acae5d777fa5b6))
+
+- allow HA UI proxy saves despite Origin mismatch (#473)([22354f4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/22354f49801f8d8a420060630e469f77734cc8b3))
+
+- live journal, rule preview, and change history for operators (6.7) (#471)([a95dc5d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a95dc5dd0a0a5de2fbb8b0b8f2a370630dd89898))
+
+- auto-claim App write token and add Doctor page (6.6) (#470)([8d82fd7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8d82fd7e093c362b660de3d8bbe72e2971454398))
+
+- restore prior brightness, position, temp and volume on undo (6.5) (#469)([85c0ec9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/85c0ec9d1986af63fb559c95cde61ffefc176ef4))
+
+- expose trigger word and clause reasons in the decision trace (6.4) (#468)([f1e1b76](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f1e1b760e4e6001fcee0cd1e605e51aac7412e1d))
+
+- dry-run per-home regressions before trainer writes and after engine updates (6.3) (#467)([d30f950](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d30f950466223374083fa391ecdad35eb80e1140))
+
+- export marked-wrong turns as nlu_expect cases (6.2) (#466)([8753d45](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8753d45676e97e8cfa769c871064f2a95051cd32))
+
+- pass Klar rejections through HA then the LLM (6.1) (#465)([270ff11](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/270ff11faa806a189915def827ca78baa3b08756))
+
+- harden image and drop MSRV exact pins (5.4) (#463)([8deca26](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8deca26e491857aaa4aa3cd859af18898d7a3929))
+
+- audit repository protection against checked-in rules (5.3) (#462)([b2b2ac0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b2b2ac043ae87b9f4d8f875930335e516cf79f9c))
+
+- harden release cadence and changelog ranges (5.2) (#461)([8322859](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8322859dabce75b5d547c9b90065b2f733ac811f))
+
+- gate add-on version behind scanned images (5.1) (#460)([c0e3442](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c0e344246bc2d831938c2604d12fed2db7181353))
+
+- pack-owned speech frames (4.5, L-20/L-24) (#459)([ac2d2b3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ac2d2b3796451fd163bba194ccc992fdcbdd84cd))
+
+- pack lint for script, speech, and household defects (4.4) (#458)([15bb385](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/15bb385fe7237b49270b4b492e9706b61375ef00))
+
+- language tiers, gold sets, and reply language (4.3) (#457)([d6e3ca5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d6e3ca53a577869c7827b09d48896b3be197b584))
+
+- seed open-word index surfaces to keep R-09 under budget([68de760](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/68de760ab3792f6b399a4cc98637be4c37f0c5a1))
+
+- rustfmt/clippy, TR AC climate, and resolve walk gate([4781f19](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4781f193ce199ebc789d444df2f73242338660fe))
+
+- keep digit climate set-points and cap number-typo probes([bfee72a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bfee72a88206790e545c13ca39151e4e599502df))
+
+- expand per-locale number grammar and timer articles([dbbd97e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/dbbd97e23c92ec3047b7b898aee5ada325c7dadb))
+
+- unify NFKC normalizer across scripts and packs([0a4c81c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0a4c81c243dce715c730675af5f435e3b3d2268e))
+
+- make access-log test ignore ANSI formatting([00fb7ae](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/00fb7aeb04d3ff748a434b5a3e9d39f05c4f2d1d))
+
+- add structured request logs and ops counters([2b66b27](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2b66b276e6615e4b476324b9e50b42fce7b211ef))
+
+- enable demo home for Playwright Lab smoke([4d35989](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4d3598908a877cdbec02b293934acaff96b13da1))
+
+- harden journal, snapshot, and data-dir persistence([49db6c1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/49db6c1ec01af7ad72494976acde588fca44b538))
+
+- loosen debug R-08 budget like R-09([5fb740d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5fb740d09523066b387d378339f84feae0ea8a7e))
+
+- expose health and restart a crashed engine([435a25a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/435a25a507d78f9fd9f13552031210e64917ae55))
+
+- bound LLM SSE streams and surface endpoint source([19467bd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/19467bd05fe698eab656e5a1124c227aafeedfbf))
+
+- speak Wyoming framing, ping, and write timeouts([1c5bbcf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1c5bbcf9b2176bd510794f9c514c1b821fe6a41d))
+
+- bound catalogs, dates, speech body, and news fetch (3.5)([2d21a2c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2d21a2cdc41742b5ebf6202c6856120dd50a3fcc))
+
+- keep PT quarto bedroom alias past number-typo gate([006873f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/006873f4169df48e35c2ee67ece7c924d09d3b9f))
+
+- restore fixture aliases and Assist rows under 3.4 caps([c166f43](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c166f437b84cbbbec18e6b7d91c102b42a47d5be))
+
+- bound parse budget and scale home resolve (3.4 / R-07..R-10 / Q-12)([a554fb4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a554fb4c5c2b7e3974e24a1969065c95a3674e25))
+
+- register trainerYoloConfirm in the Lotse chrome generators([c221514](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c221514acb7d07b07a6c048ea5a2f4839dc364e5))
+
+- harden trainer consent, sessions, and tool budgets (3.3)([9cccc92](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9cccc922878abb7fbcacab79458ba9f0435e63eb))
+
+- ship latin-only IBM Plex for the CSS budget([ef8171b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ef8171b5c8ba555816bf7558c5b485eeab1968db))
+
+- keep default installs private (3.2)([73511ed](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/73511ed237c5b4e1594cb71051c9f80ac2da9f52))
+
+- gate HTTP capabilities before the body (3.1)([ae0c9db](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ae0c9dbbbd6b711253862b55f4c54cd46c57e5f7))
+
+- keep media pause when vacuum shares a room alias([3fde729](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3fde72998ca6c0e578f66b6d28742fcc8b852aab))
+
+- cover halfway, vacuum dock, button press, clear rejects([5d2bc31](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5d2bc31cd48049839c62fb4ce6a58e8de478ab6f))
+
+- speak domain verbs and fill step/position replies([3dc86c5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3dc86c5cf38ee654f0ea05b9365b185bbe9cd8df))
+
+- ask when calendar day slot is not an engine weekday key([97e4138](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/97e413876f8dee99a57241c00debb8d867da0fcb))
+
+- answer date, weekday and clock in the engine([a16e810](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a16e810cc52af6b029a6f8e500bfa345bb793278))
+
+- answer date, weekday and clock in the engine (#442)([1475d4d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1475d4d66d68a349670a9aaae5988037040bfe95))
+
+- prefer named climate and lock over sensor table([a56fd94](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a56fd94e235652b79ab7e44263654a35121e32a9))
+
+- answer sensor questions from device_class, not covers([9cbd2df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9cbd2df1660e1a15785845c13c9606d5efa83925))
+
+- **parser:** prefer calendar over list add and tighten OOD gates([7fc9034](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7fc9034a989b2d8de6afa1290c6ceaded088dac4))
+
+- **parser:** restore dual lights, named status, and follow-up polarity([52466d8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/52466d843b40474c0d9e29c074779864f0508855))
+
+- **parser:** carry clauses, lists, and satellite follow-ups([2ce44a1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2ce44a15497891fe05d612d6afa6cd28784f5a31))
+
+- **parser:** restore relative volume default and clock-step mood([9ff9732](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9ff97322bc5109626376a0a1936a01ecaa7d217c))
+
+- **parser:** typed quantity lexer for signs, durations, and relative temps([7d123de](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7d123deb29b54eadf393be048931373175fdb755))
+
+- **parser:** do not wipe named fans or switches for a free light word([3c3f3a0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3c3f3a0fe1ef5ec61baf0f841ee5350159b5d737))
+
+- **parser:** keep fan/washer when free light echoes the name([e8cfd84](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e8cfd8442ceaf6715c1b52bcfef3ee28a4e479ba))
+
+- **parser:** keep named light fixtures without dropping cover pairs([a24f42f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a24f42f35789b815d4268d304c2f627cf8b1301f))
+
+- **parser:** keep named fixtures, timers, and group labels under linking([cb06784](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cb06784b5fa26beef452a2e0227f3c4811bf16ea))
+
+- **parser:** keep group labels across packs and serialize overlay suites([3109799](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/31097992a373202b958ed60b6b541809a1c0c2ab))
+
+- **parser:** promote room-scoped fixture links and relax overlay budget([2f35f57](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2f35f57b2dd188bfec2adf685bb9975ba0d80dc7))
+
+- **parser:** satisfy clippy and speed compound expand([eb0795c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/eb0795cb8171c32bc6416b2ce087bd5597910eab))
+
+- generate UI wire types from Rust and drop gaps overlay([d280708](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d28070898e2c545d6bd1ee61908b3c76f55d932c))
+
+- sync new chrome keys into every operator locale pack([581c9d7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/581c9d7f128997699a1051f4acd3cc2533732a87))
+
+- split UI locale packs and tidy operator chrome([6f0eaf4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6f0eaf4684c94fba82a914904bfd5865ffd3a42f))
+
+- **parser:** harden entity linking for multi-room light commands([99a3abc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/99a3abc1f218aef273225bbf112a80942b5ed718))
+
+- **parser:** prefer longest entity name spans when linking([41e9377](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/41e93772e6630abe2c2cd227ac0d452a1a26d06f))
+
+- **fr:** real household phrases for clock, weather, undo, explain, teach([bebae45](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bebae45a4eb081f249188695214fe5b8aa5fc9f6))
+
+- **fr:** accented, gender-neutral French speech and fr failure strings([4e6a54e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4e6a54edafd1e91135f389e7fdae6d2f90918573))
+
+- sync emptyWhenRule into every operator locale pack([ee5874b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ee5874bfef26b2636ff172efa4b3eaa939d7c399))
+
+- finish 2.16 wizard titles, contrast, and CI fixes([bbaf939](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bbaf9390ad8e71b234d2ca6b1b59b84b3a54965e))
+
+- correct operator UI behaviour across home and rules([0f3afc3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0f3afc38f6d4baf643a94faa605f837c2b2856e5))
+
+- lighten LLM model-list chrome under budget([3ea25ce](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3ea25cecbcb20c9ef14642f3517f483cf29711c5))
+
+- surface engine errors in the operator UI([ee762cf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ee762cf693e690cd5ab6483707cb5200997c9d54))
+
+- wire LLM Load models, Retry, and API key chrome([ab1a9db](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ab1a9db2df750d491af3acafce83fdb8bcada974))
+
+- harden integration unload, proxy, and config hygiene (#428)([933c5ee](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/933c5ee56b91a7034568aac6102f2571f97cbb4e))
+
+- add Load models, API key required, and Retry chrome([1a34b4f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1a34b4fa8f68ae59ec9cb3d2faefa0807b6f196a))
+
+- derive settings draft without a sync effect([dc1bc12](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/dc1bc12061a7d7868c51d45cf40dc46b94ef1ffa))
+
+- register data-layer chrome keys in the operator catalog([a690241](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a6902414586fa79dbbf08c365d46c8f8bc2478d0))
+
+- keep UI drafts separate from saved state([c85380c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c85380c06c46d8af7efc965d00e6d9d049bf93f2))
+
+- regional packs inherit from their parent pack([c44e1c9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c44e1c991c547abbdc798b97c93b18e17eafc95c))
+
+- harden Assist LLM tools, history, and stream retries (#427)([7fdf41a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7fdf41ab17006bb6c56b62d1e0562451c0044ec6))
+
+- stub aiohttp before settings-cache unit tests([ceb65ce](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ceb65cefa5c62bd31d8e8623c5d35562282b71b8))
+
+- mock settings PATCH in the HA test engine([4e1a234](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4e1a234c39afded5a8cc9ba513c21bee209f3c3c))
+
+- patch settings and tolerate newer engine fields([23320c8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/23320c86d1dc8478334c647fdd8065de39e6d3e7))
+
+- register language-tier chrome keys in the UI generator([aa1d28d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/aa1d28df7653d0c5d68c9af2317e40f445b3cbf6))
+
+- add English fallbacks for language-tier chrome keys([7f50f98](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7f50f98c88b248f1a76db97dd206c98a18af6669))
+
+- show experimental language switch and default pack in the operator UI([6170f68](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6170f684954ca5597a765b4c11b548099d11bdc6))
+
+- speak timed calendar events with local day labels([5b10913](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5b10913ea8eff4bb35245e24433ec094fcb619c9))
+
+- hide experimental Assist locales until unlocked([fcf4fe7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fcf4fe783d0bfa0d79c0915e9281fa21569252b2))
+
+- tag units helper with H-05 for CI re-run([0eda4a6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0eda4a6a15a365b14032d7b318cc2d5c9e1bc48f))
+
+- keep units ha_real import at module top([3529187](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3529187e5de24f2f9d1deb0c02e1f7b50b906d98))
+
+- map named devices to real Home Assistant services([71a1843](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/71a1843583c7645ffcdad2ca0af922179f14a969))
+
+- take temperature units from Home Assistant([61af941](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/61af94104e845fa08e17fceecae3c0878627733a))
+
+- align derived dataset expectations with the safety gates([7adc82c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7adc82cdab3706baddf9fd1744e2a1d1cf26f6d1))
+
+- reject instead of guessing a target([38effc6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/38effc60f2c73ac133a22b80d4460f135a70de83))
+
+- take exceptions out of the plan and judge risk by the devices reached([01edcab](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/01edcabf25760eb77f6d9801643a5897cc82cf9f))
+
+- fall back to the configured default pack in speech and trainer routes([be6d63e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/be6d63e280be49890be16ba9ed6f8c7f4e2bcc52))
+
+- bind the default pack when no language is configured([1c17202](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1c17202b9fc7f36fa1971bdff7000af5a43af5e4))
+
+- **parse:** thermostats are not lights, and heating beside lights keeps its own device([4e2e49a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4e2e49a6a04a272d6bac7b3ca1a7475231679e4f))
+
+- generators write what is checked in, CI diffs the whole tree([0461bad](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0461bad027722bf0efecb25e6f87e18a5ec9f0d9))
+
+- Hungarian particle verbs take their direction from the particle([babf597](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/babf5978cc2c718d91768aa472b70db7a290ca03))
+
+- drop teach and undo phrases built from command verbs([9e3b1b5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9e3b1b5c9aff17bb36a1650f9d02f728af71031e))
+
+- read a clock number as an hour only when a clock can show it([d48d86b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d48d86be4667037cb0cbc86ef0f5fdbbf6c2d7af))
+
+- only positive present-tense commands change a device([6735f6b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6735f6b253a8f70bf9d4df5ebc0f7a14c72c33d6))
+
+- ask for the model list only when the operator opens it, and only through the engine([02c8524](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/02c8524410032c9fc3a4c994b3035b3de244e6c1))
+
+- save only what the UI loaded, and leave the wizard without writing its draft([9cacfea](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9cacfea4fc31145bce6b0eb7933e1818a92c7881))
+
+- keep the user's phrases when a language save names no phrase list([d4d8c4c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d4d8c4c35cc2b0841538f08d6d869b5e9acdb151))
+
+- bind both ports first, stop on SIGTERM and SIGINT, and bound HTTP connections([77ab19a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/77ab19a8204a73a5b38ed2f7defda2897acbd941))
+
+- reject a spoken number that cannot be added up([188c7b5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/188c7b556dec8b8d78139d50fa8d49e05d46d28a))
+
+- treat an open question as a state machine([6dc9c00](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6dc9c00f8c330404489133409fc8647da1bce955))
+
+- send the stored LLM key only to the stored base_url([459b4e7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/459b4e73befab837751b3af8bd6b3618ea07bbe7))
+
+- check a settings backup like the write routes and restore both files or neither([0874af9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0874af9a756c184a9e82dcf1adee595772b5465d))
+
+- move, delete and create calendar events without losing data([a9f93e3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a9f93e3b0ef02726ca59274f5c7cf4e63459d6bc))
+
+- give klar_nlu.json one owner that never overwrites an unreadable file([b0941d3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b0941d3ec9ae56e5f0e6247595ff0e403e3eafb4))
+
+- keep rule and routine scripts running when they are not exposed to Assist([0e57279](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0e572799d0b2f3273130b9a86177b8fb1114a6b1))
+
+- bind the engine session to Home Assistant's conversation([e2d44e4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e2d44e4028aa5b2fec77e064c0e8a77228fc2b7e))
+
+- send every plan through the safety decision([63c3b05](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/63c3b055a11f378abd7f901030bd7b227b79e3cc))
+
+- clear the staging url advisory and refresh the web packages([626766d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/626766d1a424e3581584e05d78e640f4019e870d))
+
+- keep current temperature and window questions off the wrong device([e0737f6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e0737f6339d9ebb2448e3c7e26d9bee9b02cb0a3))
+
+- keep the satellite follow-up label in the operator chrome source([0f90869](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0f90869187b450e87665eb28b96d4f54c13755c0))
+
+- name the satellite follow-up toggle in every operator language([9ce2955](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9ce29559adbfd71275fbd1e9e44e6ef3eceb0c8a))
+
+- close the satellite microphone after a finished reply([0ffd446](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0ffd44629efc4e1f98eff53ffbf1e58f9eb7f6c7))
+
+- leave mixed reminder times for the default agent([df0f3da](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/df0f3dab261f1f6bbf5ccd48c0c15de134fc17f9))
+
+- keep the media parser under the line limit([2a08f4e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2a08f4ee53efd6eb1844843217c4f704ae0ea67c))
+
+- speak the local clock, set reminders, and play on Music Assistant([c340b8d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c340b8d854e1c906819a67cc64eb255936ff56b2))
+
+- **speech:** skip personality cue on non-executed replies([6a32636](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6a326361706d7f220b763570c17de90c171c0931))
+
+- upgrade quinn-udp past the truncated datagram spin([ba0042a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ba0042a9c949173b570d74ae3750339b9d60dd94))
+
+- run a French script whose name contains a media noun([3eca2b5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3eca2b5df6c582608fd75689ee58ad9fca5be327))
+
+- prefer the heard floor when Küche matches two floors([ab88863](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ab88863fb792e0dc6aa9c8b41ae057e64b443bef))
+
+- upgrade quinn-udp past the truncated datagram spin([79763e5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/79763e5e1128341d21f0aa370ec3db2b0a627bf4))
+
+- speak a sourced fact once([6bfa4d1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6bfa4d1c26507ef3383a21f04ddc1bde6196fc67))
+
+- answer country size and office holders from Wikidata([9f2e0b2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9f2e0b270c65bc0741244ac6de30dc1899448da1))
+
+- read the news story that was actually named([e1a33e4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e1a33e432ff26ac30f48a5199be121bb713ce7e4))
+
+- keep a news briefing playing on the satellite([31ac0c4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/31ac0c46895efa65d9e65f30b26a969a42de759c))
+
+- answer factual questions from a current source([c4b2a6c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c4b2a6c8ba964ed206ed1eb47622389e9e7682fe))
+
+- read the named news story instead of asking what to read([c85f739](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c85f739a6bfb6a748517d27cf16a1e5b0278ca57))
+
+- close room suggestions that already match([b85dae6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b85dae67edf77bc2520ca66262a350274dce84bb))
+
+- keep a news follow-up when the reply names a topic([baea473](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/baea47396975cd9266777a068a0798e1022e8a7b))
+
+- keep the German pack and draft router under 500 lines([1005aa1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1005aa1373b44da0f2cb8909b8665ac1b43d3a43))
+
+- translate news feed settings in every Assist locale([d03c0de](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d03c0de5859ae333bd502935b4667b7095c71736))
+
+- ask which floor when one room name matches several([8637d1a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8637d1a76e0e8528acf1ce88ad329024cda3a839))
+
+- follow Home Assistant 2026.11 entity names([a94e042](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a94e04280bdb8e0770a6f833b5637fd75b9a6cd8))
+
+- **speech:** plural room phrase for many lights; capitalise device-led replies([0aa02df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0aa02df104a0ff610a85924be40aae1c79e79c22))
+
+- device named after its room no longer switches the whole room([edaa47b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/edaa47bb3094c26803d97d3a5bca516fc1aff4bf))
+
+- room name inside another room's name no longer matches both rooms([61f8a15](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/61f8a1578cace749105c8902b5b5e0ba82d8e4f8))
+
+- everyday commands, vacuum off/stop, all-lights; add regression tests([15b8a16](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/15b8a168c715c03fe9f0654dec6bb32891c82e8f))
+
+- **split:** split restated verbs into separate clauses, with or without 'and'([be91b6a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/be91b6a3d9f6ae2de4bbbf917152fd5187cfa762))
+
+- run Actions jobs on Ubuntu 26.04([eec33ca](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/eec33caeb2e2619ad9d123fd7be755876c9b48b7))
+
+- pin Actions runners to Ubuntu 24.04([9b62251](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9b62251d87eeefb1c687ce4fdb4b4e914bf8cd70))
+
+- keep forecast units and answer window questions from sensors([96f0a02](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/96f0a02592a4ec88c0c03031cfeb52522829f2ce))
+
+
+### Documentation
+
+- **release:** point the version pins at 2026.12.0([cd9dc20](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cd9dc2085a2767d5b8363742c9a5e97b4852bbd1))
+
+- bump alpine from 3.22 to 3.25 in /docker([48f15d3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/48f15d34816fdf117a334ebf341e354d69c4cf06))
+
+- bump alpine from 3.22 to 3.25([fcb1e68](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fcb1e6846ea2eb4d34d69a84ac070dba2df612f8))
+
+- sync API, versions, and release claims (5.5) (#464)([a9eb7a0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a9eb7a0ddaf43c255362ea3e4228d4f0f263ad25))
+
+- describe language tiers, the experimental switch and the default pack([a2933e3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a2933e3ee885fa39d8e0bde42ca232c56b149d4c))
+
+- name the generator and lint checks in CONTRIBUTING([def1feb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/def1feb1076a47264cba12e62a0c4ba31c877470))
+
+- say that a language save without custom keeps the phrases([09de033](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/09de033997f4b69275bb50e12d310d38f2100025))
+
+- bump rust from 1.98-bookworm to 1.99-bookworm([2b60695](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2b606951d7a608954a55fdaabb4ab61a604812d0))
+
+- point Klar installs at the Home Assistant Marketplace([cc66099](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cc66099cc7d11167fae3b8828f0a43b67e4bf11f))
+
+
+### Features
+
+- let Assist keep a chosen subset of language packs([da63381](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/da633819c3f6595382b0654eb28eda201f310282))
+
+- promote every compiled locale to reference quality([96222ae](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/96222aea3748f601b831bf28bd20f4d543cd3bf5))
+
+- guard focus, the ADR 0003 boundary and module ownership (6.11)([85c5ac3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/85c5ac3c6839760740872ffb29f8438498a7519b))
+
+- gate the held-out benchmark and compare with the Assist default agent in CI (6.10)([7980665](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/79806655b1fe9091b81b4b9e9c980a68f12c0c86))
+
+- treat generated packs as data with one-file phrase fixes (6.9)([98f85e9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/98f85e961551edef308604feeb930f54c0adc427))
+
+- local result metrics with weekly top rejections (6.8) (#472)([38b6bc9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/38b6bc92afa5d7ec8305111a50d9845c8b7cfe1d))
+
+- put locales that fail their minimal pairs behind an experimental switch([50411fb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/50411fb2fab3e4af71666125ca11423a90a1ba81))
+
+- answer date, day and time queries locally([ea98f04](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ea98f04083f996a04c94b0330a2c1d07a729e406))
+
+- **lists:** remove items and name the item in replies; fix vacuum wording([8623d1d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8623d1d05520be7ec0289edd2ef316714b9e7e90))
+
+- read a news briefing in every Assist language([3543ac9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3543ac94c42c70b4812b0bad2d93d8ab961c46e3))
+
+
+### Miscellaneous
+
+- merge main into staging([8c01a98](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8c01a9828da6811fb5edf66661894523dde9cf7e))
+
+- name dispatch.py as the Home Assistant intent runner([dba5352](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/dba535225d2c77fda70174f799cf02b9589e620c))
+
+- bump serde_json to 1.0.157([5fb137e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5fb137e7dbbff0b6d627a03964fc9fb4aea7877f))
+
+- **ci:** raise the toolchain to 1.100([a3937c2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a3937c28791647f6a5530d652589250bdc49e0a7))
+
+- allow 8 kB gzip for the journal hint clause([38f58a2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/38f58a226bcad51683fe0fc6c5bf820adc81130e))
+
+- **test:** give full_home full tiers more nextest headroom([bed9e2a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bed9e2afd1f80d563b7f73f9969cdabacffa8492))
+
+- rustfmt policies and raise JS budget for CI([9013a4c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9013a4c817506ec9620989ff9069e30347e1b04a))
+
+- allow 1 kB JS for data-layer chrome strings([ceb788b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ceb788b025b2fa4bc27585e0c70f2eb5e0406f97))
+
+- apply the open Dependabot web updates on staging([b83e0a3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b83e0a3292bb2f793654b5849b4b28d75ecab21c))
+
+
+### Other
+
+- Keep parsed reminder confirmation speech([56bcafc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/56bcafca8abd1cbda11f208888ede3a945bf06b0))
+
+- Resolve artist before playback and stop wrong matches([e72267e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e72267e5185ab8f03d2ed0f0fe6314675511356d))
+
+- Correct fuzzy artist names after Music Assistant failure([90856d9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/90856d9c1ea38d32aa71099456b64c026e59da4c))
+
+- merge origin/staging into entity-linking([c005298](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c0052986a8e5f9890d6e79a79fbebfe457c44247))
+
+- merge staging into entity-linking([ab351d7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ab351d7bb54149167a8966447ecf293f86c63eee))
+
+- merge staging into entity-linking (includes #428)([e4bb4bf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e4bb4bf46b97f3984649c7b2f8166b32494d962c))
+
+- origin/staging into web data-layer([22bd04e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/22bd04ee2b9fea47be68523679a2b96f2589016f))
+
+- merge staging into units-as-data([a309c8a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a309c8a360271df586c2d99dd6c8c3270b9d940e))
+
+- merge staging after typed dispatch([73f15d2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/73f15d2c564bd2b43629538c78bd33ac014a80ce))
+
+- Read and ask about the news in the language of the pack.([014d9d4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/014d9d4cb17038852203e46de2007639177b5bc5))
+
+- Keep news follow-ups and topics on track in every language pack.([b40c1b9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b40c1b9fa9a5ed9b4b97dd01c9cf6d39bc34c41d))
+
+- Keep the news parser under the 500-line gate.([59edced](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/59edced4f1c22cd25f7e6bec0ff9b9252ed05755))
+
+- Keep news follow-ups on the story just told.([8687359](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/86873597d3c66680f50d41725a8311eb93ba9b9a))
+
+- Pick newest staging prerelease by date([616bf02](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/616bf02f1eb5f12ad24155af92e210bd6249d6d3))
+
+- Normalize spoken reminder numbers before Klar parsing([c411b16](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c411b16f1087ea82a2afe6a00cd1b46c03a61d58))
+
+- name every device in multi-target replies & fix window and German clause routing([4aab490](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4aab490a73c089a2a8b25186bfb81876b8750d3a))
+
+
+### Performance
+
+- **parse:** check room and floor names only for labels that were said([47bd6df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/47bd6df32cf0dffbcd52f7e1544ee278c33a6654))
+
+- read the home's names only when a sentence holds an exception word([ace486d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ace486dcf6362b7810b3114a4122b36f855d969a))
+
+- score each clause domain once([9afa915](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9afa9152ddccfcdbd73da41c577993118d8d42b5))
+
+
+### Refactor
+
+- keep the engine lint-clean under rust 1.100([379eb63](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/379eb638372598fca6f57ff9cd3bfd13f157d1c7))
+
+- box the loaded overlay so the read result stays small([ba1150a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ba1150a9fda3d9d44fba38601e9945b0cc8c338a))
+
+- **split:** tidy restated-verb helpers([988efbd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/988efbd63589d2cb5bb775eadb95fa8c384ec548))
+
+
+### Styling
+
+- rustfmt request_budget R-09 helper([406ba08](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/406ba084b7836c22448271474b932815170c42b0))
+
+- drop the leading blank line rustfmt rejects([0357107](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/03571076ced01bc6d876f6434304e0d96021cc27))
+
+
+### Testing
+
+- natural French sentences, and the engine fixes they exposed([dd78d2f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/dd78d2fd0589e99bc94ea830daae571fa67451ea))
+
+- treat the French hall-light gold sentence as a hard case([aaeb251](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/aaeb25139f25ad2284f9441f58561230dbafd935))
+
+- wait for Assist pack names before choosing French([523f46c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/523f46c6b1e65aa71e99717a52fe05efef9b4198))
+
+- keep French two-clause commands on their own targets([ad24148](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ad241489a436c9367bbad7d195d479861871da3c))
+
+- gate gold natural sentences for every locale([fa5e7cd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fa5e7cdd7269ba2aea83539dd92320fc1be26c8a))
+
+- advertise de-AT and de-CH once regional overlays are stable([726ca99](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/726ca99678a8831e6d8367138b2c0885737af32d))
+
+- scratch directories from tempfile instead of pid-named ones in /tmp([0430db5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0430db579c1c564e575d4af7e4dae9667a1d26ed))
+
+- one version across crate, lock file, integration and add-on([6e2601b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6e2601b282adef827dd236c20b5cb4f32c39f05a))
+
+- check in a browser that typing an LLM URL contacts nobody([fd74388](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fd74388a191ccc8885f6097cf98d56f52b731bd4))
+
+- cover saves while the phrase list is still loading([b9e0085](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b9e0085c23287cac7aeb850199dec6710b98684e))
+
+- build the overlay request with an explicit phrase list([6d388d7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6d388d7fee9d36dc9c646f31241eef3cf3036fd9))
+
+- check in a browser that a phrase survives a lexicon change([2f579ee](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2f579eea0ab2e2877532893bb537e69c30557297))
+
+- start the built engine to prove ports, signals, descriptors and deadlines([1633824](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/163382442ca62211fde78674efcccc23c07ae287))
+
+- build the restore fixtures without field reassignment([66d3745](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/66d3745adde88c89f0a69fe433eb40adbe5a7d12))
+
+- drop the source-text checks of the web UI that behaviour tests now cover([f66f7df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f66f7dff7fa7d600373cd5d9d608ddd410f76af1))
+
+- add a Playwright smoke test of the built UI against a real engine([bb50223](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bb502238ce5851817637f7a4ea65ce992878b08d))
+
+- cover the Lab, the API client, i18n helpers and save feedback by behaviour([1542307](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/15423073d314731121d4d96030c381920bf27ca2))
+
+- cover the setup wizard and the app chrome by behaviour([e57e313](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e57e313d2b5e8a7d66e53e17b23667a782c4a89e))
+
+- add a Vitest harness with expected-failure tests for unloaded saves([0e084f9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0e084f90c687cc247d57adaeb647964c2bb59e6f))
+
+- cover the overlay store's refusal, fallback and version paths([85b69fc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/85b69fc26672cae3de1616515d10a0c90c51419d))
+
+- report regressions and fixed baseline lines in one message([d705574](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d7055746807b11ff80be8faeaaebb5d155d15bbb))
+
+- add a collision home and a must-not-act corpus with a baseline([2486414](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2486414528a78ce73d69bf2d6789486ef5f9c8a5))
+
+- run the integration against a real Home Assistant in CI([3f38c8f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3f38c8fa09cee2eb2f0c5db14e21cc23355fe81c))
+
+- **split:** move splitter tests to split_tests.rs to stay under the 500-line gate([18c20ce](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/18c20ce58d6f34fbcf02e07868c2181b9d53fa1a))
+
+## [2026.12.0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.11.3...2026.12.0) - 2026-12-27
+
+
+
+### Other
+
+- Merge pull request #526 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([e13525d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e13525ddb78f55d172ed2bf241d40f075811e029))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([36bddf4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36bddf4f15679a50c91817ac12c90304f02b1fab))
+
+- Merge pull request #527 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([73c8480](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/73c8480ff36ca3497d808e01fe3faadad54fd0bc))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([41b1578](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/41b1578ac206bfc9eb8841b14314fa829b4658a7))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([d7c0678](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d7c0678e4bdecf1641614a4568b25e1b440ef022))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-94702c904c([811ed0a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/811ed0a5814ee83a6fc4af354ca3c4b8a4557109))
+
+- bump the npm-minor group across 1 directory with 3 updates([d8108b5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d8108b585d90971889be61afa977eae63b6f2bd9))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([bd621e2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bd621e29cbe983d592f048a2fc86e0dfafdc35a9))
+
+- Merge pull request #534 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/npm_and_yarn-eecf901934([a08f754](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a08f754d6e87001f21e49c8c833660d7e19e93ed))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([5114ef7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5114ef74e996d3a6be2f7b64b992321cd3a43255))
+
+- Merge pull request #530 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/npm_and_yarn-bbe0e13c1d([edb2568](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/edb256870572d6a4ff2d3d695f31048d5c69ae68))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/npm_and_yarn-bbe0e13c1d([4a57cc0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4a57cc0fe9ff52ee5315e522d0962efae328094d))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-416a5ce2d2([3a6e72b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3a6e72b56cff776d05c41d5fe93a626948f1e126))
+
+- Merge pull request #524 from FABBricate-IT-Solutions/dependabot/cargo/main/rust-patch-ebaa388f55([c4ab5a5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c4ab5a5f3155076a8c2eedabd3e776412798d830))
+
+- bump the rust-patch group with 4 updates([06e44d5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/06e44d55c8f814dbfb23470db315328e8e7f4b3c))
+
+- bump the npm-patch group across 1 directory with 3 updates([c35358b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c35358b99302d8a50d70a250305ce41ac5df0e84))
+
+- Merge pull request #504 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([9f5ceba](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9f5cebaf0dc06e985a19d230509ed0a71e6628bf))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([1564b4a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1564b4abc1d6ea0bd2d36bd9ad040fcaa0c6f489))
+
+- Merge pull request #503 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/main/npm-patch-5095baeb76([8e9eee8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8e9eee8d8dd630925cbc8e436c3d9f0adf49284a))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-5095baeb76([395f530](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/395f530e129408ee4e9b32190543df86ae075e85))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-patch-5095baeb76([a9f05b8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a9f05b82fccb8749d527faf1556d8703367e081b))
+
+- bump the npm-patch group across 1 directory with 2 updates([b03e8c5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b03e8c50bec39af5e71974ce8ef839a5b48eaf0a))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([cef9fdc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cef9fdc359d1c5c8822e22b781f23430196eee69))
+
+- Merge pull request #507 from FABBricate-IT-Solutions/dependabot/npm_and_yarn/web/npm_and_yarn-678b280d76([5b0b915](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5b0b9152ab9aeba2215edede50fa346824ee7bfe))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/npm_and_yarn-678b280d76([fbd0429](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fbd04292664479a6119b1e8d058b66303945b947))
+
+- Merge branch 'main' into dependabot/npm_and_yarn/web/main/npm-minor-5e6a685504([529f6e1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/529f6e12895bf9af50a4b58fce822c47839c90dd))
+
+- Merge pull request #510 from FABBricate-IT-Solutions/dependabot/cargo/serde-json-1.0.157([67fc061](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/67fc061885911c475d1908541d5cd13c4b510137))
+
+- bump serde_json to 1.0.157([4258ce5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4258ce5c8ec3650663b315d6ef6b804e9aef4c99))
+
+- Merge pull request #488 from FABBricate-IT-Solutions/dependabot/cargo/main/rust-patch-6593285197([36fb6ba](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36fb6baed72d79eb170475697c8f4095822cd8b1))
+
+- bump clap from 4.6.9 to 4.6.10 in the rust-patch group([e18895e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e18895e700a452ca7285a77d81bb63812f95221a))
+
+- bump the npm-minor group across 1 directory with 3 updates([04439b3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/04439b3cc6cac4c53c8a26fe963ae0cdd8ab8ec1))
+
 ## [2026.11.3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.11.2...2026.11.3) - 2026-11-24
 
 

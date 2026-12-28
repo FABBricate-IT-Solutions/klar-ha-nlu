@@ -17,6 +17,7 @@ pub(crate) mod exception;
 pub(crate) mod fuzzy;
 pub(crate) mod infer;
 pub(crate) mod media;
+pub(crate) mod memo;
 pub(crate) mod mood;
 pub(crate) mod news;
 pub mod normalize;
