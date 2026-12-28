@@ -1,25 +1,11 @@
+import { BookOpenIcon, ShieldAlertIcon } from "lucide-react";
 import { useState } from "react";
 import { api, type LangOverlay } from "../api";
 import { OriginChip } from "./OriginChip";
+import { LEXICON_PATH_META, lexiconPathLabel } from "./signal-rail/signalRailCopy";
 import { fill, type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
-import type { LanguageOverlay, PolicyRule } from "../types";
-
-const LEXICON_PATHS = [
-  "nouns.light_nouns",
-  "nouns.curtain_nouns",
-  "nouns.fan_nouns",
-  "nouns.media_nouns",
-  "nouns.door_nouns",
-  "nouns.timer_nouns",
-  "nouns.list_nouns",
-  "nouns.calendar_nouns",
-  "cues.on_words",
-  "cues.off_words",
-  "cues.open_words",
-  "cues.close_words",
-  "cues.extra_device_nouns",
-];
+import type { LanguageOverlay, Locale, PolicyRule } from "../types";
 
 function patchSet(language: LanguageOverlay | undefined, path: string, token: string, op: "add" | "remove"): LanguageOverlay {
   const sets = { ...(language?.sets || {}) };
@@ -50,6 +36,7 @@ function toggleSeed(house: PolicyRule[], seed: PolicyRule, enabled: boolean): Po
 
 export function LexiconLane({
   t,
+  locale = "en",
   overlay,
   seeds,
   house,
@@ -61,6 +48,7 @@ export function LexiconLane({
   houseLoaded = true,
 }: {
   t: Messages;
+  locale?: Locale;
   overlay: LangOverlay | null;
   seeds: PolicyRule[];
   house: PolicyRule[];
@@ -106,82 +94,127 @@ export function LexiconLane({
     }
   };
 
+  const activeCategoryLabel = lexiconPathLabel(path, locale);
+
   return (
     <>
       <div className="policy-lane-head">
-        <h2>{t.laneLanguage}</h2>
+        <div className="flex items-center gap-2 min-w-0">
+          <BookOpenIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+          <h2>{t.laneLanguage}</h2>
+        </div>
         <OriginChip t={t} origin="seed" />
       </div>
       <div className="lane-body">
-      <h3>{overlayTitle}</h3>
-      {lexiconRows.length === 0 && <p className="muted">{t.lexiconEmpty}</p>}
-      {lexiconRows.map((row) => (
-        <p className="lexicon-delta" key={`${row.path}-${row.op}-${row.token}`}>
-          {row.op === "+" ? `${row.token} → ${row.path}` : `− ${row.token} ← ${row.path}`}
-        </p>
-      ))}
-      <label>{t.lexiconPath}</label>
-      <input list="lexicon-paths" value={path} onChange={(ev) => setPath(ev.target.value)} onClick={(ev) => ev.stopPropagation()} />
-      <datalist id="lexicon-paths">
-        {LEXICON_PATHS.map((item) => (
-          <option key={item} value={item} />
-        ))}
-      </datalist>
-      <label>{t.lexiconToken}</label>
-      <input value={token} onChange={(ev) => setToken(ev.target.value)} onClick={(ev) => ev.stopPropagation()} />
-      <div className="row" style={{ marginTop: 8 }}>
-        <button
-          className="secondary"
-          type="button"
-          disabled={!overlay}
-          onClick={(ev) => {
-            ev.stopPropagation();
-            void apply("add");
-          }}
-        >
-          {t.lexiconAdd}
-        </button>
-        <button
-          className="ghost"
-          type="button"
-          disabled={!overlay}
-          onClick={(ev) => {
-            ev.stopPropagation();
-            void apply("remove");
-          }}
-        >
-          {t.lexiconRemove}
-        </button>
-      </div>
-      <h3>{t.governSeed}</h3>
-      {seeds.length === 0 && <p className="muted">{t.governEmpty}</p>}
-      {seeds.map((seed) => {
-        const enabled = seedIsOn(house, seed.id);
-        return (
-          <div
-            className={`lane-row${selectedSeed === seed.id ? " active" : ""}`}
-            key={seed.id}
-            onClick={(ev) => {
-              ev.stopPropagation();
-              onSelectSeed?.(seed.id);
-            }}
-          >
-            <label className="row match-toggle" onClick={(ev) => ev.stopPropagation()}>
-              <input
-                type="checkbox"
-                checked={enabled}
-                disabled={!houseLoaded}
-                onChange={(ev) => onHouse(toggleSeed(house, seed, ev.target.checked))}
-              />
-              {enabled ? t.seedOn : t.seedOff}
-            </label>
-            <strong className="mono">{seed.id}</strong>
-            <span className="chip intent">{seed.effect}</span>
-            <OriginChip t={t} origin="seed" />
+        <div className="klar-subblock">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="m-0">{overlayTitle}</h3>
+            {activeCategoryLabel !== path ? (
+              <span className="chip text-[11px]">{activeCategoryLabel}</span>
+            ) : null}
           </div>
-        );
-      })}
-      {seeds.length > 0 && <p className="caption">{t.governEmpty}</p>}
+          {lexiconRows.length === 0 ? (
+            <p className="muted text-xs m-0">{t.lexiconEmpty}</p>
+          ) : (
+            <div className="klar-lexicon-chips">
+              {lexiconRows.map((row) => (
+                <span
+                  className={`chip klar-lexicon-chip${row.op === "+" ? " is-add" : " is-remove"}`}
+                  key={`${row.path}-${row.op}-${row.token}`}
+                >
+                  {row.op === "+"
+                    ? `+ ${row.token} → ${lexiconPathLabel(row.path, locale)}`
+                    : `− ${row.token} ← ${lexiconPathLabel(row.path, locale)}`}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="klar-lexicon-form">
+            <div>
+              <label>{t.lexiconPath}</label>
+              <input
+                list="lexicon-paths"
+                value={path}
+                onChange={(ev) => setPath(ev.target.value)}
+                onClick={(ev) => ev.stopPropagation()}
+              />
+              <datalist id="lexicon-paths">
+                {LEXICON_PATH_META.map((item) => (
+                  <option key={item.path} value={item.path}>
+                    {locale === "de" ? item.labelDe : item.labelEn}
+                  </option>
+                ))}
+              </datalist>
+            </div>
+            <div>
+              <label>{t.lexiconToken}</label>
+              <input value={token} onChange={(ev) => setToken(ev.target.value)} onClick={(ev) => ev.stopPropagation()} />
+            </div>
+          </div>
+          <div className="row" style={{ marginTop: 8 }}>
+            <button
+              className="secondary"
+              type="button"
+              disabled={!overlay}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                void apply("add");
+              }}
+            >
+              {t.lexiconAdd}
+            </button>
+            <button
+              className="ghost"
+              type="button"
+              disabled={!overlay}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                void apply("remove");
+              }}
+            >
+              {t.lexiconRemove}
+            </button>
+          </div>
+        </div>
+
+        <div className="klar-subblock">
+          <div className="flex items-center gap-2">
+            <ShieldAlertIcon className="size-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            <h3 className="m-0">{t.governSeed}</h3>
+          </div>
+          {seeds.length === 0 && <p className="muted text-xs m-0">{t.governEmpty}</p>}
+          <div className="klar-seed-list">
+            {seeds.map((seed) => {
+              const enabled = seedIsOn(house, seed.id);
+              return (
+                <div
+                  className={`lane-row klar-seed-card${selectedSeed === seed.id ? " active" : ""}`}
+                  key={seed.id}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    onSelectSeed?.(seed.id);
+                  }}
+                >
+                  <label className="row match-toggle" onClick={(ev) => ev.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={enabled}
+                      disabled={!houseLoaded}
+                      onChange={(ev) => onHouse(toggleSeed(house, seed, ev.target.checked))}
+                    />
+                    {enabled ? t.seedOn : t.seedOff}
+                  </label>
+                  <div className="min-w-0 flex-1">
+                    {seed.label ? <div className="text-xs font-semibold truncate">{seed.label}</div> : null}
+                    <strong className="mono text-[11px] opacity-80 block truncate">{seed.id}</strong>
+                  </div>
+                  <span className="chip intent">{seed.effect}</span>
+                </div>
+              );
+            })}
+          </div>
+          {seeds.length > 0 && <p className="caption m-0">{t.governEmpty}</p>}
+        </div>
       </div>
     </>
   );

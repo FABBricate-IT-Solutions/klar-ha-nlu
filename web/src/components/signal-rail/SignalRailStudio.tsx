@@ -4,8 +4,10 @@ import {
   BlocksIcon,
   ChevronRightIcon,
   CpuIcon,
+  HistoryIcon,
   LayersIcon,
   PowerIcon,
+  RotateCcwIcon,
   ShieldCheckIcon,
   SparklesIcon,
   Wand2Icon,
@@ -13,10 +15,11 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { fill, type Messages } from "../../i18n";
 import { DecisionBadge } from "../DecisionBadge";
 import { askLotse } from "../lotse/lotseAsk";
 import { upsertMatchControl } from "../MatchLane";
-import type { PolicyLane } from "../PolicyPath";
+import { PolicyPath, type PolicyLane } from "../PolicyPath";
 import { TEACH_HEARD_KEY, TEACH_INTENT_KEY } from "../TeachFromMiss";
 import { formatLatencyUs, totalTraceUs } from "../telemetry/telemetryCopy";
 import type { EvaluateOut, Locale, MatchCatalogRow, MatchControl } from "../../types";
@@ -48,6 +51,7 @@ function phaseLabel(filter: PhaseFilter, copy: ReturnType<typeof signalRailCopy>
 }
 
 export function SignalRailStudio({
+  t,
   locale,
   catalog,
   controls,
@@ -57,13 +61,18 @@ export function SignalRailStudio({
   evalText,
   evalOut,
   evalBusy,
+  canPreview,
+  previewBusy,
+  previewHits,
   onEvalTextChange,
   onRunEval,
+  onPreview,
   onSelectMatch,
   onChangeControls,
   onSelectLane,
   onOpenPatterns,
 }: {
+  t: Messages;
   locale: Locale;
   catalog: MatchCatalogRow[];
   controls: MatchControl[];
@@ -73,8 +82,12 @@ export function SignalRailStudio({
   evalText: string;
   evalOut: EvaluateOut | null;
   evalBusy: boolean;
+  canPreview: boolean;
+  previewBusy: boolean;
+  previewHits: { matched: number; scanned: number; with_text: number } | null;
   onEvalTextChange: (next: string) => void;
   onRunEval: (text?: string) => void;
+  onPreview: () => void;
   onSelectMatch: (index: number) => void;
   onChangeControls: (next: MatchControl[]) => void;
   onSelectLane: (lane: PolicyLane, id?: string) => void;
@@ -183,21 +196,44 @@ export function SignalRailStudio({
         </Button>
       </form>
 
-      <div className="klar-hero-samples">
-        {samples.map((sample) => (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="klar-hero-samples">
+          {samples.map((sample) => (
+            <button
+              key={sample}
+              type="button"
+              className="klar-sample-pill"
+              onClick={() => {
+                onEvalTextChange(sample);
+                onRunEval(sample);
+              }}
+            >
+              {sample}
+            </button>
+          ))}
+        </div>
+        {canPreview ? (
           <button
-            key={sample}
             type="button"
-            className="klar-sample-pill"
-            onClick={() => {
-              onEvalTextChange(sample);
-              onRunEval(sample);
-            }}
+            className="klar-mini-btn"
+            disabled={previewBusy}
+            onClick={onPreview}
           >
-            {sample}
+            <HistoryIcon className="size-3.5" aria-hidden="true" />
+            {t.previewRuleTurns}
           </button>
-        ))}
+        ) : null}
       </div>
+
+      {previewHits ? (
+        <p className="muted text-xs m-0" role="status">
+          {fill(t.previewRuleTurnsResult, {
+            n: String(previewHits.matched),
+            total: String(previewHits.scanned),
+            text: String(previewHits.with_text),
+          })}
+        </p>
+      ) : null}
 
       {/* 5-Stage Visual Signal-Rail */}
       <div className="klar-rail-track" role="list" aria-label={copy.railTitle}>
@@ -257,7 +293,7 @@ export function SignalRailStudio({
           onClick={() => onSelectLane("language", trace?.seed?.id)}
         >
           <span className="klar-rail-step">{copy.stageLexicon}</span>
-          <strong className="text-xs font-mono mt-1">{trace?.seed?.id || "67 packs"}</strong>
+          <strong className="text-xs font-mono mt-1">{trace?.seed?.id || copy.packsBadge}</strong>
         </button>
 
         <ChevronRightIcon className="klar-rail-arrow size-4" aria-hidden="true" />
@@ -275,7 +311,7 @@ export function SignalRailStudio({
             {evalOut ? (
               <DecisionBadge decision={evalOut.outcome.decision.type} />
             ) : (
-              <strong className="text-xs font-mono">{houseCount} rules</strong>
+              <strong className="text-xs font-mono">{copy.houseRulesCount(houseCount)}</strong>
             )}
             {evalOut ? <span className="mono text-[11px]">{formatLatencyUs(parseUs)}</span> : null}
           </div>
@@ -315,11 +351,19 @@ export function SignalRailStudio({
           {evalOut.speech_variant || evalOut.outcome.speech ? (
             <p className="text-sm font-medium m-0 mt-1.5">{evalOut.speech_variant || evalOut.outcome.speech}</p>
           ) : null}
+          {trace ? (
+            <div className="mt-2">
+              <PolicyPath t={t} trace={trace} onSelect={onSelectLane} />
+            </div>
+          ) : null}
+          {evalOut.warnings?.length ? (
+            <p className="text-xs text-amber-400 m-0 mt-1.5">{t.matchDisableWarning}</p>
+          ) : null}
         </div>
       ) : null}
 
       {/* Phase filter + 24 Matcher visual rail */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <div id="klar-matcher-rail" className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="klar-segmented" role="tablist" aria-label={copy.stageMatchers}>
           {PHASE_ORDER.map((item) => (
             <button
@@ -334,6 +378,19 @@ export function SignalRailStudio({
             </button>
           ))}
         </div>
+        {controls.length > 0 ? (
+          <div className="flex items-center gap-2">
+            <span className="chip">{copy.overrideCount.replace("{n}", String(controls.length))}</span>
+            <button
+              type="button"
+              className="klar-mini-btn"
+              onClick={() => onChangeControls([])}
+            >
+              <RotateCcwIcon className="size-3" aria-hidden="true" />
+              {copy.resetAllMatchers}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <div className="klar-matcher-grid">
@@ -341,6 +398,7 @@ export function SignalRailStudio({
           const isWinner = winnerId === row.id;
           const discarded = discardedById.get(row.id);
           const isSelected = index === selectedMatch;
+          const isModified = controlById.has(row.id);
           const title = meta ? (de ? meta.labelDe : meta.labelEn) : row.id;
           const desc = meta ? (de ? meta.descDe : meta.descEn) : "";
           const phaseClass = meta ? `phase-${meta.phase}` : "phase-session";
@@ -348,7 +406,7 @@ export function SignalRailStudio({
           return (
             <div
               key={row.id}
-              className={`klar-matcher-card ${phaseClass}${isWinner ? " is-winner" : ""}${discarded ? " is-discarded" : ""}${!enabled ? " is-off" : ""}${isSelected ? " is-selected" : ""}`}
+              className={`klar-matcher-card ${phaseClass}${isWinner ? " is-winner" : ""}${discarded ? " is-discarded" : ""}${!enabled ? " is-off" : ""}${isSelected ? " is-selected" : ""}${isModified ? " is-modified" : ""}`}
             >
               <button
                 type="button"
@@ -363,6 +421,7 @@ export function SignalRailStudio({
                   <div className="flex items-center gap-1 shrink-0">
                     {isWinner ? <span className="klar-corr-pill is-low">{copy.winnerBadge}</span> : null}
                     {!enabled ? <span className="klar-corr-pill is-high">{copy.disabledBadge}</span> : null}
+                    {isModified && enabled ? <span className="klar-corr-pill is-mid">{copy.modifiedBadge}</span> : null}
                     <span className="mono text-[10px] text-muted-foreground">P{precedence}</span>
                   </div>
                 </div>
@@ -414,6 +473,20 @@ export function SignalRailStudio({
                 >
                   <PowerIcon className="size-3" />
                 </button>
+                {isModified ? (
+                  <button
+                    type="button"
+                    className="klar-icon-micro"
+                    aria-label={`${copy.resetMatcher}: ${row.id}`}
+                    onClick={() =>
+                      onChangeControls(
+                        upsertMatchControl(controls, catalog, row.id, { enabled: true, precedence: undefined }),
+                      )
+                    }
+                  >
+                    <RotateCcwIcon className="size-3" />
+                  </button>
+                ) : null}
               </div>
             </div>
           );

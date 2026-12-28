@@ -118,18 +118,18 @@ export function PolicyPath({
             <button
               type="button"
               className={cn(
-                "flex min-h-11 min-w-[132px] flex-col items-start gap-0.5 rounded-lg border bg-card px-3 py-2 text-start transition-colors",
-                hit ? "border-primary ring-1 ring-primary/35" : "border-border",
+                "policy-path-node flex min-h-11 min-w-[132px] flex-col items-start gap-0.5 rounded-lg border px-3 py-2 text-start transition-colors",
+                hit ? "hit border-primary ring-1 ring-primary/35" : "border-border",
               )}
               onClick={() => lane && onSelect?.(lane, selectedId)}
               disabled={!lane || !onSelect}
             >
               <span className="flex w-full items-center justify-between gap-2">
-                <span className="text-xs text-foreground">{kindLabel(t, kind)}</span>
+                <span className="text-xs text-muted-foreground">{kindLabel(t, kind)}</span>
                 {origin && hit ? <OriginChip t={t} origin={origin} /> : null}
               </span>
               <strong className="font-mono text-xs">{id}</strong>
-              {why ? <span className="text-[11px] text-foreground">{why}</span> : null}
+              {why ? <span className="text-[11px] text-muted-foreground">{why}</span> : null}
             </button>
           </span>
         );
