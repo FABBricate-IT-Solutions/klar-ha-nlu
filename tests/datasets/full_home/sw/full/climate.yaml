@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - weka joto chumbakulalamaster 18
-  - joto chumbakulalamaster 18
+  - weka ac chumbakulalamaster 18
+  - ac chumbakulalamaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - weka joto chumbakulalamaster 19
-  - joto chumbakulalamaster 19
+  - weka ac chumbakulalamaster 19
+  - ac chumbakulalamaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - weka joto chumbakulalamaster 20
-  - joto chumbakulalamaster 20
+  - weka ac chumbakulalamaster 20
+  - ac chumbakulalamaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - weka joto chumbakulalamaster 21
-  - joto chumbakulalamaster 21
+  - weka ac chumbakulalamaster 21
+  - ac chumbakulalamaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - weka joto chumbakulalamaster 22
-  - joto chumbakulalamaster 22
+  - weka ac chumbakulalamaster 22
+  - ac chumbakulalamaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - weka joto chumbakulalamaster 23
-  - joto chumbakulalamaster 23
+  - weka ac chumbakulalamaster 23
+  - ac chumbakulalamaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - weka joto chumbakulalamaster 24
-  - joto chumbakulalamaster 24
+  - weka ac chumbakulalamaster 24
+  - ac chumbakulalamaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - nini joto chumbakulalamaster
-  - joto chumbakulalamaster
+  - nini ac chumbakulalamaster
+  - ac chumbakulalamaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - nini joto chumbakulalamaster
-  - joto chumbakulalamaster
+  - nini ac chumbakulalamaster
+  - ac chumbakulalamaster

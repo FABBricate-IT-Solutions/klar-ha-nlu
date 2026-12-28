@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - settu hiti svefnherbergimaster 18
-  - hiti svefnherbergimaster 18
+  - settu ac svefnherbergimaster 18
+  - ac svefnherbergimaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - settu hiti svefnherbergimaster 19
-  - hiti svefnherbergimaster 19
+  - settu ac svefnherbergimaster 19
+  - ac svefnherbergimaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - settu hiti svefnherbergimaster 20
-  - hiti svefnherbergimaster 20
+  - settu ac svefnherbergimaster 20
+  - ac svefnherbergimaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - settu hiti svefnherbergimaster 21
-  - hiti svefnherbergimaster 21
+  - settu ac svefnherbergimaster 21
+  - ac svefnherbergimaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - settu hiti svefnherbergimaster 22
-  - hiti svefnherbergimaster 22
+  - settu ac svefnherbergimaster 22
+  - ac svefnherbergimaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - settu hiti svefnherbergimaster 23
-  - hiti svefnherbergimaster 23
+  - settu ac svefnherbergimaster 23
+  - ac svefnherbergimaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - settu hiti svefnherbergimaster 24
-  - hiti svefnherbergimaster 24
+  - settu ac svefnherbergimaster 24
+  - ac svefnherbergimaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - hvad hiti svefnherbergimaster
-  - hiti svefnherbergimaster
+  - hvad ac svefnherbergimaster
+  - ac svefnherbergimaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - hvad hiti svefnherbergimaster
-  - hiti svefnherbergimaster
+  - hvad ac svefnherbergimaster
+  - ac svefnherbergimaster

@@ -115,8 +115,8 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - hvad hiti svefnherbergimaster
-  - hvad svefnherbergimaster hiti
+  - hvad ac svefnherbergimaster
+  - hvad svefnherbergimaster ac
 - name: query_media_player.family_tv
   conditions:
   - type: query

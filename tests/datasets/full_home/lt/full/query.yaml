@@ -115,8 +115,8 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - kas sildymas miegamasismaster
-  - kas miegamasismaster sildymas
+  - kas ac miegamasismaster
+  - kas miegamasismaster ac
 - name: query_media_player.family_tv
   conditions:
   - type: query

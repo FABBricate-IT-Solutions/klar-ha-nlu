@@ -301,13 +301,12 @@ devices:
   - berogailu
 - id: climate.master_ac
   area_id: master_bedroom
-  name: berogailu logelamaster
+  name: ac logelamaster
   aliases:
-  - berogailu logelamaster
-  - berogailu
+  - ac logelamaster
   - ac
   tags:
-  - berogailu
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: familiagela haizagailua

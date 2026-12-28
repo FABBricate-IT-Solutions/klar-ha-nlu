@@ -301,13 +301,12 @@ devices:
   - tomder
 - id: climate.master_ac
   area_id: master_bedroom
-  name: tomder chambourmaster
+  name: ac chambourmaster
   aliases:
-  - tomder chambourmaster
-  - tomder
+  - ac chambourmaster
   - ac
   tags:
-  - tomder
+  - ac
 - id: fan.family_fan
   area_id: family_room
   name: stevellteylu gwyns

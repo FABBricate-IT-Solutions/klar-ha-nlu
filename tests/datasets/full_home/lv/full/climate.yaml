@@ -145,8 +145,8 @@
     attributes:
       temperature: 18
   sentences:
-  - iestati apkure gulamistabamaster 18
-  - apkure gulamistabamaster 18
+  - iestati ac gulamistabamaster 18
+  - ac gulamistabamaster 18
 - name: climate.master_ac_19
   conditions:
   - type: action
@@ -154,8 +154,8 @@
     attributes:
       temperature: 19
   sentences:
-  - iestati apkure gulamistabamaster 19
-  - apkure gulamistabamaster 19
+  - iestati ac gulamistabamaster 19
+  - ac gulamistabamaster 19
 - name: climate.master_ac_20
   conditions:
   - type: action
@@ -163,8 +163,8 @@
     attributes:
       temperature: 20
   sentences:
-  - iestati apkure gulamistabamaster 20
-  - apkure gulamistabamaster 20
+  - iestati ac gulamistabamaster 20
+  - ac gulamistabamaster 20
 - name: climate.master_ac_21
   conditions:
   - type: action
@@ -172,8 +172,8 @@
     attributes:
       temperature: 21
   sentences:
-  - iestati apkure gulamistabamaster 21
-  - apkure gulamistabamaster 21
+  - iestati ac gulamistabamaster 21
+  - ac gulamistabamaster 21
 - name: climate.master_ac_22
   conditions:
   - type: action
@@ -181,8 +181,8 @@
     attributes:
       temperature: 22
   sentences:
-  - iestati apkure gulamistabamaster 22
-  - apkure gulamistabamaster 22
+  - iestati ac gulamistabamaster 22
+  - ac gulamistabamaster 22
 - name: climate.master_ac_23
   conditions:
   - type: action
@@ -190,8 +190,8 @@
     attributes:
       temperature: 23
   sentences:
-  - iestati apkure gulamistabamaster 23
-  - apkure gulamistabamaster 23
+  - iestati ac gulamistabamaster 23
+  - ac gulamistabamaster 23
 - name: climate.master_ac_24
   conditions:
   - type: action
@@ -199,15 +199,15 @@
     attributes:
       temperature: 24
   sentences:
-  - iestati apkure gulamistabamaster 24
-  - apkure gulamistabamaster 24
+  - iestati ac gulamistabamaster 24
+  - ac gulamistabamaster 24
 - name: climate.master_ac_get
   conditions:
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - kas apkure gulamistabamaster
-  - apkure gulamistabamaster
+  - kas ac gulamistabamaster
+  - ac gulamistabamaster
 - name: climate.ground_thermostat_get_full
   conditions:
   - type: query
@@ -227,5 +227,5 @@
   - type: query
     entity_id: climate.master_ac
   sentences:
-  - kas apkure gulamistabamaster
-  - apkure gulamistabamaster
+  - kas ac gulamistabamaster
+  - ac gulamistabamaster
