@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Start a Klar image, wait for /api/v2/health, stop with SIGTERM, require a clean exit.
+# Start a Klar image the way the Supervisor does, wait for /api/v2/health, stop with SIGTERM,
+# require a clean exit.
 set -euo pipefail
 
 image="${1:?usage: docker-smoke.sh <image> [name]}"
@@ -8,11 +9,19 @@ port_http="${KLAR_SMOKE_HTTP_PORT:-10520}"
 
 cleanup() {
   docker rm -f "$name" >/dev/null 2>&1 || true
+  docker volume rm -f "${name}-data" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
+# The Supervisor owns /data as root and writes options.json with mode 0600. An image that
+# cannot write there never starts as an add-on (#595).
+docker volume create "${name}-data" >/dev/null
+docker run --rm -v "${name}-data:/data" alpine:3.25 sh -c \
+  'echo "{}" > /data/options.json && chown -R 0:0 /data && chmod 755 /data && chmod 600 /data/options.json'
+
 docker run -d --name "$name" \
   -p "127.0.0.1:${port_http}:10520" \
+  -v "${name}-data:/data" \
   "$image"
 
 ok=0
