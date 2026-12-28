@@ -4,6 +4,7 @@ import { api } from "../src/api";
 import { askLotse } from "../src/components/lotse/lotseAsk";
 import { LotseConsentCard } from "../src/components/lotse/LotseConsentCard";
 import { starterPrompts } from "../src/components/lotse/lotseCopy";
+import { clearLotsePageSnapshot, mergeLotsePageContext, publishLotsePageSnapshot } from "../src/components/lotse/lotsePageSnapshot";
 import { LotseDrawer } from "../src/components/lotse/LotseDrawer";
 import { LotseMarkdown } from "../src/components/lotse/LotseMarkdown";
 import { applyLotseEvent, chatHistory, finishAssistantText, type LotseLine } from "../src/components/lotse/lotseProtocol";
@@ -232,5 +233,29 @@ describe("Lotse frontend components", () => {
 
     const onSentences = starterPrompts(de, "de", { tab: "rules", subview: "sentences" });
     expect(onSentences[0]).toContain("No-Code");
+  });
+
+  it("merges active page search and visible entities into TrainerPageContext only for the matching view", () => {
+    publishLotsePageSnapshot({
+      tab: "house",
+      subview: "entities",
+      search: "ess",
+      domain: "light",
+      visible_entities: ["light.esszimmer"],
+      visible_total: 1,
+    });
+    const merged = mergeLotsePageContext({ tab: "house", subview: "entities" });
+    expect(merged).toMatchObject({
+      tab: "house",
+      subview: "entities",
+      search: "ess",
+      domain: "light",
+      visible_entities: ["light.esszimmer"],
+      visible_total: 1,
+    });
+    const otherTab = mergeLotsePageContext({ tab: "rules", subview: "policies" });
+    expect(otherTab?.visible_entities).toBeUndefined();
+    clearLotsePageSnapshot("house", "entities");
+    expect(mergeLotsePageContext({ tab: "house", subview: "entities" })?.search).toBeUndefined();
   });
 });

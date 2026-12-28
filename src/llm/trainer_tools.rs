@@ -206,16 +206,129 @@ fn take_tools(line: &str, index: &mut usize) -> (String, Vec<ToolCall>) {
 
 fn take_name_json(rest: &str) -> Option<(&str, String, &str)> {
     let rest = rest.trim_start();
-    let space = rest.find(char::is_whitespace)?;
-    let name = rest[..space].trim();
-    let after_name = rest[space..].trim_start();
+    let split_at = rest.find(|c: char| c.is_whitespace() || c == '{')?;
+    let name = rest[..split_at].trim();
+    let after_name = rest[split_at..].trim_start();
     if name.is_empty() || !after_name.starts_with('{') {
         return None;
     }
     let end = brace_end(after_name)?;
-    let json = after_name[..=end].to_string();
-    serde_json::from_str::<Value>(&json).ok()?;
-    Some((name, json, after_name[end + 1..].trim_start()))
+    let raw = &after_name[..=end];
+    let normalized = if serde_json::from_str::<Value>(raw).is_ok() { raw.to_string() } else { parse_loose_json_object(raw)? };
+    Some((name, normalized, after_name[end + 1..].trim_start()))
+}
+
+/// Repairs Gemma/local-LLM loose object literals like `{q: Esszimmer}` or `{area: 'esszimmer', domain: light}`
+/// into valid JSON so text-fallback tool calls are never silently dropped.
+fn parse_loose_json_object(raw: &str) -> Option<String> {
+    let inner = raw.trim().strip_prefix('{')?.strip_suffix('}')?.trim();
+    if inner.is_empty() {
+        return Some("{}".into());
+    }
+    let mut map = serde_json::Map::new();
+    for pair in split_top_level(inner, ',') {
+        let pair = pair.trim();
+        if pair.is_empty() {
+            continue;
+        }
+        let colon = find_top_level_colon(pair)?;
+        let raw_key = pair[..colon].trim();
+        let key = unquote_token(raw_key);
+        if key.is_empty() {
+            return None;
+        }
+        let raw_val = pair[colon + 1..].trim();
+        let value = parse_loose_value(raw_val)?;
+        map.insert(key, value);
+    }
+    serde_json::to_string(&Value::Object(map)).ok()
+}
+
+fn split_top_level(input: &str, sep: char) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0usize;
+    let mut depth = 0i32;
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    for (idx, ch) in input.char_indices() {
+        if let Some(q) = quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' {
+                escape = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            '{' | '[' => depth += 1,
+            '}' | ']' => depth -= 1,
+            c if c == sep && depth == 0 => {
+                out.push(&input[start..idx]);
+                start = idx + c.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    out.push(&input[start..]);
+    out
+}
+
+fn find_top_level_colon(input: &str) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    for (idx, ch) in input.char_indices() {
+        if let Some(q) = quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' {
+                escape = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            ':' => return Some(idx),
+            _ => {}
+        }
+    }
+    None
+}
+
+fn unquote_token(raw: &str) -> String {
+    let t = raw.trim();
+    if t.len() >= 2 && ((t.starts_with('"') && t.ends_with('"')) || (t.starts_with('\'') && t.ends_with('\''))) {
+        t[1..t.len() - 1].to_string()
+    } else {
+        t.to_string()
+    }
+}
+
+fn parse_loose_value(raw: &str) -> Option<Value> {
+    let t = raw.trim();
+    if t.is_empty() {
+        return None;
+    }
+    if let Ok(v) = serde_json::from_str::<Value>(t) {
+        return Some(v);
+    }
+    if t.starts_with('{') && t.ends_with('}') {
+        let repaired = parse_loose_json_object(t)?;
+        return serde_json::from_str(&repaired).ok();
+    }
+    if t.starts_with('[') && t.ends_with(']') {
+        let inner = t[1..t.len() - 1].trim();
+        if inner.is_empty() {
+            return Some(Value::Array(Vec::new()));
+        }
+        let items: Option<Vec<Value>> = split_top_level(inner, ',').into_iter().map(parse_loose_value).collect();
+        return items.map(Value::Array);
+    }
+    Some(Value::String(unquote_token(t)))
 }
 
 fn brace_end(text: &str) -> Option<usize> {
@@ -336,5 +449,19 @@ mod tests {
         assert_eq!(view, "Kurz.");
         let (inline, _) = parse_text_tools("Siehe LOTSE_VIEW: architecture");
         assert_eq!(inline, "Siehe");
+
+        // Gemma-4 loose text-fallback syntax without space after colon or JSON quotes
+        let (prose, loose) = parse_text_tools("Ich suche im Esszimmer.\nTRAINER_TOOL:search_house {q: Esszimmer}");
+        assert_eq!(prose, "Ich suche im Esszimmer.");
+        assert_eq!(loose.len(), 1);
+        assert_eq!(loose[0].function.name, "search_house");
+        let parsed: Value = serde_json::from_str(&loose[0].function.arguments).unwrap();
+        assert_eq!(parsed["q"], "Esszimmer");
+
+        let (_, loose_multi) = parse_text_tools("TRAINER_TOOL:search_house{area: 'esszimmer', domain: light}");
+        assert_eq!(loose_multi.len(), 1);
+        let parsed2: Value = serde_json::from_str(&loose_multi[0].function.arguments).unwrap();
+        assert_eq!(parsed2["area"], "esszimmer");
+        assert_eq!(parsed2["domain"], "light");
     }
 }

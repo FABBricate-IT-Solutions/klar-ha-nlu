@@ -127,7 +127,7 @@ fn strip_marks(text: &str) -> String {
         .lines()
         .filter(|line| {
             let trim = line.trim();
-            !trim.starts_with(MARK) && !trim.starts_with("LOTSE_VIEW")
+            !trim.starts_with(MARK) && !trim.starts_with("LOTSE_VIEW") && !trim.starts_with("TRAINER_TOOL:")
         })
         .collect::<Vec<_>>()
         .join("\n")

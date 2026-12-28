@@ -154,7 +154,7 @@ async fn run_loop(
                 messages.push(ChatMessage::new("assistant", prose));
                 messages.push(ChatMessage::new(
                     "user",
-                    "Do not just announce or ask for context before checking — call the right tool right now (e.g. try_sentence, list_areas, list_matchers, list_seeds, apply_phrases, apply_lexicon, apply_house, apply_match, apply_ui). After the tool finishes, write one short final answer without repeating your earlier message.",
+                    "Do not guess from chat history or just announce a tool — invoke the right tool right now (e.g. search_house, get_entity, try_sentence, list_areas, list_matchers, list_seeds, apply_phrases, apply_lexicon, apply_house, apply_match, apply_ui). After the tool finishes, write one short accurate answer based on the live tool result without repeating your earlier message.",
                 ));
                 continue;
             }
@@ -163,8 +163,27 @@ async fn run_loop(
                 let _ = tx.send(Ok(json_event(&ChatEvent::Choices { choices })));
             }
             let mut clean = strip_lotse_marks(&prose);
+            if clean.is_empty() && !used_tools {
+                if let Some(entity_id) = extract_entity_id(&user_prompt) {
+                    let call = crate::llm::ToolCall::function(
+                        "auto_get_entity",
+                        "get_entity",
+                        serde_json::json!({ "entity_id": entity_id }).to_string(),
+                    );
+                    let result = handle_call(&state, &session, &layer, &tx, &call).await;
+                    outcome.record("get_entity", None, &result);
+                    used_tools = true;
+                }
+            }
             if clean.is_empty() && used_tools {
                 clean = fallback_after_tools(&outcome, &reply_language);
+            }
+            if clean.is_empty() {
+                clean = if reply_language.to_lowercase().starts_with("de") {
+                    "Ich konnte dazu gerade keine Antwort erzeugen — frag mich gern kurz konkreter oder nenne Raum bzw. Gerät.".into()
+                } else {
+                    "I could not produce a reply for that turn — please try rephrasing or naming the room or device.".into()
+                };
             }
             let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: clean })));
             return;
@@ -193,6 +212,7 @@ struct ToolOutcome {
     any_written: bool,
     any_error: bool,
     written_summaries: Vec<String>,
+    last_read: Option<(String, String)>,
 }
 
 impl ToolOutcome {
@@ -211,6 +231,72 @@ impl ToolOutcome {
             self.any_written = true;
             if let Some(s) = summary.filter(|s| !s.trim().is_empty()) {
                 self.written_summaries.push(s);
+            }
+        } else {
+            self.last_read = Some((name.to_string(), result.to_string()));
+        }
+    }
+}
+
+fn summarize_read_tool(name: &str, result: &str, de: bool) -> String {
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(result) else {
+        return String::new();
+    };
+    match name {
+        "search_house" => {
+            let entities = val.get("entities").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            if entities.is_empty() {
+                return if de {
+                    "Ich habe dazu keine passenden Geräte im Live-Graph gefunden.".into()
+                } else {
+                    "No matching devices were found in the live home graph.".into()
+                };
+            }
+            let total = val.get("total_entities").and_then(|v| v.as_u64()).unwrap_or(entities.len() as u64);
+            let items: Vec<String> = entities
+                .iter()
+                .take(8)
+                .map(|e| {
+                    let id = e.get("entity_id").and_then(|v| v.as_str()).unwrap_or("?");
+                    let label = e.get("name").and_then(|v| v.as_str()).unwrap_or(id);
+                    let exp = e.get("exposed").and_then(|v| v.as_bool()).unwrap_or(false);
+                    if exp {
+                        format!("**{label}** (`{id}`)")
+                    } else {
+                        let tag = if de { "nicht für Assist freigegeben" } else { "not exposed to Assist" };
+                        format!("**{label}** (`{id}`, {tag})")
+                    }
+                })
+                .collect();
+            let list = items.join(", ");
+            if de {
+                if total as usize > items.len() {
+                    format!("Gefundene Geräte ({total} insgesamt, erste {}): {list}.", items.len())
+                } else {
+                    format!("Gefundene Geräte ({total}): {list}.")
+                }
+            } else if total as usize > items.len() {
+                format!("Matching devices ({total} total, first {}): {list}.", items.len())
+            } else {
+                format!("Matching devices ({total}): {list}.")
+            }
+        }
+        "get_entity" => {
+            let id = val.get("entity_id").and_then(|v| v.as_str()).unwrap_or("?");
+            let label = val.get("name").and_then(|v| v.as_str()).unwrap_or(id);
+            let area = val.get("area").and_then(|v| v.as_str()).unwrap_or(if de { "kein Raum" } else { "no room" });
+            let exp = val.get("exposed").and_then(|v| v.as_bool()).unwrap_or(false);
+            if de {
+                format!("**{label}** (`{id}`): Raum `{area}`, Assist-sichtbar: {}.", if exp { "ja" } else { "nein" })
+            } else {
+                format!("**{label}** (`{id}`): room `{area}`, Assist-exposed: {}.", if exp { "yes" } else { "no" })
+            }
+        }
+        _ => {
+            if de {
+                "Die aktuellen Live-Daten siehst du oben in der Übersicht.".into()
+            } else {
+                "See the live results above.".into()
             }
         }
     }
@@ -238,6 +324,9 @@ fn fallback_after_tools(outcome: &ToolOutcome, reply_language: &str) -> String {
         } else {
             "That action could not be completed — check the error details above and let me know how you would like to adjust it.".into()
         };
+    }
+    if let Some((name, result)) = &outcome.last_read {
+        return summarize_read_tool(name, result, de);
     }
     String::new()
 }
@@ -312,6 +401,40 @@ impl LotseStreamFilter {
     }
 }
 
+fn extract_entity_id(text: &str) -> Option<String> {
+    const DOMAINS: &[&str] = &[
+        "light.",
+        "switch.",
+        "climate.",
+        "cover.",
+        "sensor.",
+        "binary_sensor.",
+        "media_player.",
+        "lock.",
+        "fan.",
+        "vacuum.",
+        "scene.",
+        "script.",
+        "automation.",
+        "input_boolean.",
+        "todo.",
+        "calendar.",
+        "weather.",
+    ];
+    for raw in text.split(|c: char| c.is_whitespace() || matches!(c, '?' | '!' | ',' | ';' | '"' | '\'' | '(' | ')' | '`')) {
+        let token = raw.trim_matches('.');
+        let low = token.to_lowercase();
+        if DOMAINS.iter().any(|p| low.starts_with(p) && low.len() > p.len()) {
+            return Some(low);
+        }
+    }
+    None
+}
+
+fn looks_like_entity_id(text: &str) -> bool {
+    extract_entity_id(text).is_some()
+}
+
 fn should_nudge_action(user_prompt: &str, prose: &str) -> bool {
     let p_low = prose.to_lowercase();
     let mentioned_tool = [
@@ -326,13 +449,36 @@ fn should_nudge_action(user_prompt: &str, prose: &str) -> bool {
         "apply_engine",
         "apply_speech",
         "try_sentence",
+        "search_house",
+        "get_entity",
+        "trainer_tool:",
     ]
     .iter()
     .any(|name| p_low.contains(name));
     if mentioned_tool {
         return true;
     }
+    // If the operator explicitly asks about an entity_id (e.g. "light.esszimmer?"), always verify via get_entity / search_house.
+    if looks_like_entity_id(user_prompt) {
+        return true;
+    }
     let u_low = user_prompt.to_lowercase();
+    // If the model denies a device/light exists or lists room devices without calling a read tool this turn, nudge it to verify live.
+    let guessed_house_fact = [
+        "ich sehe keine",
+        "ich habe keine",
+        "keine geräte gefunden",
+        "zugeordnet sind:",
+        "es gibt kein",
+        "i don't see any",
+        "no devices found",
+        "lass mich das überprüfen",
+    ]
+    .iter()
+    .any(|kw| p_low.contains(kw));
+    if guessed_house_fact {
+        return true;
+    }
     let user_asked_action = [
         "erstell",
         "leg ",
@@ -546,6 +692,8 @@ mod tests {
         assert!(should_nudge_action("Erstelle eine Hausregel für Rollos", "Dies wird über `apply_house` geschehen."));
         assert!(should_nudge_action("Warum funktioniert der Satz nicht?", "Dafür benötige ich mehr Kontext."));
         assert!(!should_nudge_action("Was ist Klar NLU?", "Klar NLU ist eine deterministische NLU."));
+        assert!(should_nudge_action("light.esszimmer?", "Ich habe keine Geräte gefunden."));
+        assert!(should_nudge_action("kein licht?", "Ich sehe keine Geräte, die als Licht klassifiziert sind."));
 
         let denied = ToolOutcome { any_denied: true, ..Default::default() };
         assert!(fallback_after_tools(&denied, "de").contains("nichts geändert"));

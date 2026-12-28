@@ -27,6 +27,7 @@ import {
   type LotseLine,
 } from "./lotseProtocol";
 import { askLotse, LOTSE_ASK_EVENT, LOTSE_PENDING_PROMPT_KEY } from "./lotseAsk";
+import { mergeLotsePageContext } from "./lotsePageSnapshot";
 import { LotseThread } from "./LotseThread";
 
 export { askLotse, LOTSE_ASK_EVENT };
@@ -183,7 +184,7 @@ export function LotseDrawer({
 
     try {
       await api.trainerChat(
-        { message, layer: "all", language, history, context: pageContext },
+        { message, layer: "all", language, history, context: mergeLotsePageContext(pageContext) },
         (event) => {
           applyLotseEvent(event, {
             setLines,
