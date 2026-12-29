@@ -3,6 +3,7 @@
 pub(crate) mod apply;
 pub(crate) mod args;
 pub(crate) mod chat;
+pub(crate) mod chat_heuristics;
 pub(crate) mod consent;
 pub(crate) mod entity;
 pub(crate) mod house;
