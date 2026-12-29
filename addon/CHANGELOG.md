@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.13](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.12...2026.12.13) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **lang:** keep hi/pa/ta/th pause verbs distinct from stop([921c7d9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/921c7d9bbbc5b024d6cd305f5b673d651d99c2c8))
+
+
+### Features
+
+- **benchmark:** pure-Rust 67-language 100% NLU benchmark replacing full_home (#651)([b5524d9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b5524d9e20421d205b02f75be1a8afd854528a1a))
+
+
+### Miscellaneous
+
+- bring main into the promotion([d2740b2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d2740b2c357884647bac36b03b2e2eea4c875384))
+
+
+### Refactor
+
+- **nlu,ha:** move reminder delegation regex into engine delegate_default flag (#652)([85e8247](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/85e8247f68f8238b6153970c882cf4d7a7bf838e))
+
 ## [2026.12.12](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.11...2026.12.12) - 2026-12-29
 
 

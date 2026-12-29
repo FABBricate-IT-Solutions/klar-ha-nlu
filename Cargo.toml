@@ -1,6 +1,6 @@
 [package]
 name = "klar-nlu"
-version = "2026.12.12"
+version = "2026.12.13"
 edition = "2021"
 rust-version = "1.100"
 description = "Deterministic NLU for Home Assistant — 67 languages, Assist alternative"
