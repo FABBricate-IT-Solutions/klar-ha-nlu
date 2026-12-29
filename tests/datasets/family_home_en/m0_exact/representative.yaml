@@ -76,7 +76,7 @@
 
 - name: exact_reject
   sentences:
-    - What is the capital of France
+    - asdfghjkl qwerty
   nlu_expect:
     intents: []
     reject: true

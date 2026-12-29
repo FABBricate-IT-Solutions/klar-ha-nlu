@@ -115,7 +115,7 @@ fn en_casual_and_special_are_chat() {
     }
     let ood = parse("What is the capital of France", &home, &mut Session::new(), &[], &settings("en"));
     assert!(ood.intents.is_empty(), "{:?}", ood.intents);
-    assert!(!ood.chat, "OOD darf nicht chat sein");
+    assert!(ood.chat, "OOD geht an den Chat");
     let weather = parse("What's the weather", &home, &mut Session::new(), &[], &settings("en"));
     assert!(weather.chat || !weather.intents.is_empty(), "What's the weather: {}", weather.speech);
     let rain = parse("Will it rain today", &home, &mut Session::new(), &[], &settings("en"));

@@ -84,6 +84,7 @@ from .rag_tools import (
     parse_tool_reply,
 )
 from .assist_tools import stream_assist_with_ha_tools
+from .chat_tools import chat_tool_prompt, chat_tool_schemas, stream_assist_with_chat_tools
 from .engine_llm import EngineAssistMissing, stream_engine_assist
 from .news import compose_news_briefing, prepare_news_briefing
 from .policy_actions import (
@@ -321,18 +322,11 @@ class KlarConversationEntity(ConversationEntity):
                 return defaulted
         speech = _ack_speech(engine_speech, pack, decision_type == "execute" and bool(intents))
         clarify = decision_type in {"clarify", "confirm"}
-        chat = decision_type == "chat"
+        chat = decision_type in {"chat", "chat_data_external"}
         conversation_id = payload.get("conversation_id") or user_input.conversation_id
         self._remember_session(LAST_SESSION, conversation_id)
 
-        if payload.get("briefing"):
-            if chat and self._news_briefing():
-                topic = str(payload.get("news_topic") or "").strip()
-                briefing = await self._briefing(
-                    user_input, chat_log, pack, engine_speech, conversation_id, topic
-                )
-                if briefing is not None:
-                    return briefing
+        if payload.get("briefing") and not (chat and self._news_briefing()):
             return await self._spoken(
                 user_input, chat_log, pack, _ack_speech(engine_speech, pack, False), conversation_id, False
             )
@@ -344,12 +338,12 @@ class KlarConversationEntity(ConversationEntity):
             if rendered:
                 speech = rendered
         if hit == "llm" and action and not clarify and decision_type != "execute" and not payload.get("unreachable"):
-            fallback = await self._fallback(
+            fallback, fetched = await self._fallback(
                 user_input, chat_log, pack, True, retrieval=retrieval, extra_system=action,
                 conversation_id=conversation_id,
             )
             replied = await self._after_fallback(
-                user_input, chat_log, pack, fallback, speech, conversation_id
+                user_input, chat_log, pack, fallback, speech, conversation_id, fetched
             )
             if replied is not None:
                 return replied
@@ -366,29 +360,18 @@ class KlarConversationEntity(ConversationEntity):
             if defaulted is not None:
                 return defaulted
         if (
-            reason == "out_of_domain"
-            and self._web_lookup()
-            and routes_general_chat(decision_type, reason)
-            and not skips_llm_fallback(hit)
-            and not keeps_engine_chat(hit, chat, engine_speech)
-            and not clarify
-            and not intents
-            and not payload.get("unreachable")
-        ):
-            return await self._sourced_answer(user_input, chat_log, pack, conversation_id)
-        if (
             routes_general_chat(decision_type, reason)
             and not skips_llm_fallback(hit)
-            and not keeps_engine_chat(hit, chat, engine_speech)
+            and (payload.get("briefing") or not keeps_engine_chat(hit, chat, engine_speech))
             and not clarify
             and not intents
             and not payload.get("unreachable")
         ):
-            fallback = await self._fallback(
+            fallback, fetched = await self._fallback(
                 user_input, chat_log, pack, chat, retrieval=retrieval, conversation_id=conversation_id,
             )
             replied = await self._after_fallback(
-                user_input, chat_log, pack, fallback, speech, conversation_id
+                user_input, chat_log, pack, fallback, speech, conversation_id, fetched
             )
             if replied is not None:
                 return replied
@@ -424,7 +407,7 @@ class KlarConversationEntity(ConversationEntity):
             ):
                 extra = getattr(user_input, "extra_system_prompt", None)
                 extra_s = extra if isinstance(extra, str) else None
-                fallback = await self._fallback(
+                fallback, _fetched = await self._fallback(
                     user_input,
                     chat_log,
                     pack,
@@ -434,6 +417,7 @@ class KlarConversationEntity(ConversationEntity):
                     facts=speech,
                     extra_system=extra_s,
                     conversation_id=conversation_id,
+                    offer_data_tools=False,
                 )
                 llm = _speech_from_result(fallback) if fallback is not None else ""
                 if llm.strip():
@@ -473,6 +457,7 @@ class KlarConversationEntity(ConversationEntity):
         fallback: ConversationResult | None,
         speech: str,
         conversation_id: str | None,
+        fetched: bool = False,
     ) -> ConversationResult | None:
         if fallback is None:
             return None
@@ -484,9 +469,10 @@ class KlarConversationEntity(ConversationEntity):
             llm = speech
             return await self._spoken(user_input, chat_log, pack, llm, conversation_id, False)
         self._note_llm_turn(user_input, llm)
+        decision = "chat_data_external" if fetched else "chat"
         return await self._spoken(
             user_input, chat_log, pack, llm, conversation_id,
-            bool(getattr(fallback, "continue_conversation", False)), "chat",
+            bool(getattr(fallback, "continue_conversation", False)), decision,
             _was_published(fallback),
         )
 
@@ -547,7 +533,7 @@ class KlarConversationEntity(ConversationEntity):
                 response.async_set_speech(speech)
         else:
             query = getattr(kinds, "QUERY_ANSWER", None) if kinds is not None else None
-            if query is not None and decision in {"chat", "llm"}:
+            if query is not None and decision in {"chat", "chat_data_external", "llm"}:
                 response.response_type = query
             response.async_set_speech(speech)
         open_mic = self._open_mic(user_input, continue_conversation, decision)
@@ -571,7 +557,7 @@ class KlarConversationEntity(ConversationEntity):
             return await self._spoken(user_input, chat_log, pack, miss, conversation_id, False, "chat")
         # Do not stream the draft. _spoken emits the final sentence, and a second
         # stream makes the satellite say the fact twice.
-        fallback = await self._fallback(
+        fallback, _fetched = await self._fallback(
             user_input,
             chat_log,
             pack,
@@ -579,6 +565,7 @@ class KlarConversationEntity(ConversationEntity):
             publish=False,
             extra_system=str((ctx or {}).get("instruction") or ""),
             conversation_id=conversation_id,
+            offer_data_tools=False,
         )
         llm = _speech_from_result(fallback) if fallback is not None else ""
         checked = await ground_lookup_reply(
@@ -624,7 +611,7 @@ class KlarConversationEntity(ConversationEntity):
             extra_s = f"{note}\n{extra_s}" if extra_s else note
         kind = str((prepared or {}).get("kind") or ("news" if intro else "news_follow"))
         headlines = [str(item) for item in (prepared or {}).get("headlines") or [] if isinstance(item, str) and item.strip()]
-        result = await self._fallback(
+        result, _fetched = await self._fallback(
             user_input,
             chat_log,
             pack,
@@ -634,6 +621,7 @@ class KlarConversationEntity(ConversationEntity):
             facts=headlines,
             extra_system=extra_s,
             conversation_id=conversation_id,
+            offer_data_tools=False,
         )
         llm = _speech_from_result(result) if result is not None else ""
         composed = await compose_news_briefing(
@@ -777,7 +765,8 @@ class KlarConversationEntity(ConversationEntity):
         facts: str | list[str] | None = None,
         extra_system: str | None = None,
         conversation_id: str | None = None,
-    ) -> ConversationResult | None:
+        offer_data_tools: bool = True,
+    ) -> tuple[ConversationResult | None, bool]:
         del chat
         asked = (user_text or user_input.text).strip() or user_input.text
         extra_s = extra_system if extra_system is not None else getattr(user_input, "extra_system_prompt", None)
@@ -785,7 +774,41 @@ class KlarConversationEntity(ConversationEntity):
         session_id = self._llm_session_id(user_input)
         assist_kind = kind or "auto"
         assist_text = user_input.text if assist_kind == "calendar" else asked
+        data_tools = (
+            chat_tool_schemas(web_lookup=self._web_lookup(), news_briefing=self._news_briefing())
+            if offer_data_tools and assist_kind not in {"news", "news_follow", "calendar"}
+            else []
+        )
+        if data_tools:
+            prompt = chat_tool_prompt(pack, data_tools)
+            extra_s = f"{prompt}\n{extra_s}" if extra_s else prompt
         try:
+            if data_tools:
+                chat_assist = await stream_assist_with_chat_tools(
+                    self.hass,
+                    assist_text,
+                    pack,
+                    self._personality(),
+                    tools=data_tools,
+                    kind=assist_kind,
+                    nlu_rag=self._nlu_rag(),
+                    retrieval=retrieval,
+                    history=self._llm_turns(session_id),
+                    extra_system=extra_s,
+                    extra_prompt=self._extra_prompt(),
+                    conversation_id=conversation_id,
+                    url=self._url,
+                    token=self._token(),
+                )
+                if chat_assist is not None:
+                    speech, fetched = chat_assist
+                    if speech:
+                        return (
+                            _speech_result(
+                                pack, speech, False, self._open_mic(user_input, True, "chat_data_external" if fetched else "chat")
+                            ),
+                            fetched,
+                        )
             allow_tools = self._allow_llm_tools() and not self._nlu_rag() and assist_kind not in {"news", "news_follow"}
             if allow_tools and publish and chat_log is not None:
                 engine_assist = await stream_assist_with_ha_tools(
@@ -834,12 +857,15 @@ class KlarConversationEntity(ConversationEntity):
             if engine_assist is not None:
                 speech, published = engine_assist
                 if speech:
-                    return _speech_result(
-                        pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat")
+                    return (
+                        _speech_result(
+                            pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat")
+                        ),
+                        False,
                     )
         except EngineAssistMissing:
             _LOGGER.debug("Klar LLM assist route missing")
-        return None
+        return None, False
 
     def _preferred_area(self, device_id: str | None, satellite_id: str | None = None) -> str | None:
         registry = device_registry.async_get(self.hass)

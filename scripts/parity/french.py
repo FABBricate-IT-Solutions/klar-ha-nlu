@@ -73,6 +73,7 @@ WHOLE = {
     "blancchaud": "blanc chaud",
     "next": "suivant",
     "pause": "pause",
+    "asdfghjkl qwerty": "asdfghjkl qwerty",
     "capital france": "quelle est la capitale de la France",
     "capitale france": "quelle est la capitale de la France",
     "quelle heure": "quelle heure est-il",

@@ -36,7 +36,8 @@ fn assert_quality(language: &str) {
                     klar_nlu::types::ParseDecision::Execute => outcome.plan.as_ref().map(|plan| plan.intents()).unwrap_or_default(),
                     _ => Vec::new(),
                 };
-                let reject_ok = item.expect_reject && matches!(outcome.decision, klar_nlu::types::ParseDecision::Reject { .. });
+                let reject_ok = item.expect_reject
+                    && matches!(outcome.decision, klar_nlu::types::ParseDecision::Reject { .. } | klar_nlu::types::ParseDecision::Chat);
                 let clarify_ok = item.expect_clarify
                     && matches!(
                         outcome.decision,

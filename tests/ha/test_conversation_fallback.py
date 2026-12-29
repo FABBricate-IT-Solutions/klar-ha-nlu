@@ -13,7 +13,7 @@ class ConversationFallbackTests(unittest.TestCase):
     def test_reject_does_not_require_nlu_rag(self) -> None:
         src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(encoding="utf-8")
         start = src.index("if (\n            routes_general_chat(decision_type, reason)\n            and not skips_llm_fallback(hit)")
-        end = src.index("fallback = await self._fallback", start)
+        end = src.index("fallback, fetched = await self._fallback", start)
         block = src[start:end]
         self.assertNotIn("self._fallback_agent_id()", block)
         self.assertIn("keeps_engine_chat(hit, chat, engine_speech)", block)
@@ -74,7 +74,7 @@ class ConversationFallbackTests(unittest.TestCase):
             encoding="utf-8"
         )
         start = src.index("async def _async_handle_message")
-        end = src.index("if payload.get(\"briefing\"):", start)
+        end = src.index('if payload.get("briefing")', start)
         block = src[start:end]
         self.assertLess(block.index("_sentence_triggers"), block.index("await self._parse("))
         self.assertIn("async_delegate_default_agent", block)

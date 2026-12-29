@@ -60,4 +60,3 @@ cases:
   - text: "現在幾點？"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (OutOfDomain)"
