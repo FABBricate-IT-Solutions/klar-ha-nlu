@@ -73,6 +73,15 @@ fn country_facts_come_from_wikidata() {
     assert_eq!(fact_kind("wie gross ist deutschland"), "area");
     assert_eq!(fact_kind("Wer ist der Präsident von Deutschland?"), "head");
     assert_eq!(fact_subject("Wer ist der Präsident von Deutschland?", "head"), "deutschland");
+    assert_eq!(fact_kind("Wie lautet der Name vom Präsidenten der USA?"), "head");
+    assert_eq!(fact_subject("Wie lautet der Name vom Präsidenten der USA?", "head"), "usa");
+    assert_eq!(fact_kind("Wie groß ist Amerika in Quadratmetern?"), "area");
+    assert_eq!(fact_subject("Wie groß ist Amerika in Quadratmetern?", "area"), "amerika");
+    assert_eq!(fact_kind("Qui est le président des États-Unis?"), "head");
+    assert_eq!(fact_kind("¿Quién es el presidente de España?"), "head");
+    assert_eq!(fact_subject("¿Quién es el presidente de España?", "head"), "españa");
+    assert_eq!(fact_kind("Wat is de hoofdstad van Nederland?"), "capital");
+    assert_eq!(fact_subject("Wat is de hoofdstad van Nederland?", "capital"), "nederland");
     assert_eq!(fact_subject("Wie viele Einwohner hat Deutschland?", "population"), "deutschland");
     assert_eq!(fact_kind("How big is France?"), "area");
     assert_eq!(fact_subject("How big is France?", "area"), "france");
