@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.14](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.13...2026.12.14) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **llm:** use voice-only prompt for Assist chat instead of NLU refine rules (#656)([91811c4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/91811c48b39321157e006b2cb6c034d6292175d6))
+
+- **web:** fix mobile header overlap, clipped dashboard cards, and journal layout (#655)([a45fc58](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a45fc58779452b4f5a0decee0b94d5838807a7ea))
+
+
+### Miscellaneous
+
+- bring main into the promotion([f8f0160](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f8f01607a995893a947516a01fa81e2fd6be13e1))
+
 ## [2026.12.13](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.12...2026.12.13) - 2026-12-29
 
 
