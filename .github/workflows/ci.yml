@@ -123,6 +123,7 @@ jobs:
         with:
           name: ci-nextest-tests
           path: klar-tests.tar.zst
+          compression-level: 0
           if-no-files-found: error
           retention-days: 1
 
