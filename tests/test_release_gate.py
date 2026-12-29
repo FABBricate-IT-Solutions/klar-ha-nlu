@@ -84,36 +84,48 @@ class NoPartialPublishTests(unittest.TestCase):
 
 
 class ReleaseTargetsOnEveryPrTests(unittest.TestCase):
-    """V-09: musl release targets and both Dockerfiles build on every PR."""
+    """V-09: CI builds x86_64 + aarch64 musl once each, smokes and Trivy-scans both add-on images."""
 
-    def test_ci_builds_both_musl_targets(self) -> None:
+    def test_ci_builds_both_musl_targets_and_scans_images(self) -> None:
         jobs = load("ci.yml")["jobs"]
+        build_x86 = run_steps(jobs["build"])
+        build_arm = run_steps(jobs["build-arm64"])
+        self.assertIn("--target x86_64-unknown-linux-musl", build_x86)
+        self.assertIn("--target aarch64-unknown-linux-musl --bin klar", build_arm)
         package_job = jobs["release-targets"]
         targets = {row["target"] for row in package_job["strategy"]["matrix"]["include"]}
         self.assertEqual(
             targets,
             {"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"},
         )
-        build_x86 = run_steps(jobs["build-release-x86_64"])
-        build_arm = run_steps(jobs["build-release-arm64"])
-        self.assertIn("cargo build --release --locked --target x86_64-unknown-linux-musl", build_x86)
-        self.assertIn("cargo build --release --locked --target aarch64-unknown-linux-musl", build_arm)
-        self.assertIn("build-release-x86_64", package_job["needs"])
-        self.assertIn("build-release-arm64", package_job["needs"])
+        self.assertIn("build", package_job["needs"])
+        self.assertIn("build-arm64", package_job["needs"])
+        self.assertIn("web", package_job["needs"])
         runs = run_steps(package_job)
         self.assertIn("docker/Dockerfile", runs)
         self.assertIn("docker-smoke.sh", runs)
+        self.assertTrue(
+            any(str(step.get("uses", "")).startswith("aquasecurity/trivy-action@") for step in package_job["steps"]),
+            "release-targets must scan each local image with Trivy",
+        )
 
-    def test_ci_builds_the_root_dockerfile(self) -> None:
-        job = load("ci.yml")["jobs"]["dockerfile-root"]
-        runs = run_steps(job)
-        self.assertIn("-f Dockerfile", runs)
+    def test_release_build_still_ships_both_musl_targets(self) -> None:
+        build = load("build.yml")["jobs"]["build"]
+        targets = {row["target"] for row in build["strategy"]["matrix"]["include"]}
+        self.assertEqual(
+            targets,
+            {"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"},
+        )
+        runs = run_steps(build)
+        self.assertIn("cargo build --release --locked --target ${{ matrix.target }}", runs)
+        self.assertIn("docker/Dockerfile", runs)
         self.assertIn("docker-smoke.sh", runs)
 
     def test_release_gates_include_the_ship_jobs(self) -> None:
         gate = load("ci.yml")["jobs"]["release-gates"]
+        self.assertIn("build", gate["needs"])
+        self.assertIn("build-arm64", gate["needs"])
         self.assertIn("release-targets", gate["needs"])
-        self.assertIn("dockerfile-root", gate["needs"])
 
 
 class SmokeScriptTests(unittest.TestCase):

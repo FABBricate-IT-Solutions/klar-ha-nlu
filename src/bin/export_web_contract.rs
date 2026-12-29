@@ -18,7 +18,7 @@ fn main() -> ExitCode {
 }
 
 fn run() -> io::Result<()> {
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let manifest = std::env::var_os("CARGO_MANIFEST_DIR").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")));
     let out = manifest.join("web/src/generated/contract.ts");
     if let Some(parent) = out.parent() {
         fs::create_dir_all(parent)?;
