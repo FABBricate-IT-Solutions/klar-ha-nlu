@@ -87,14 +87,20 @@ class ReleaseTargetsOnEveryPrTests(unittest.TestCase):
     """V-09: musl release targets and both Dockerfiles build on every PR."""
 
     def test_ci_builds_both_musl_targets(self) -> None:
-        job = load("ci.yml")["jobs"]["release-targets"]
-        targets = {row["target"] for row in job["strategy"]["matrix"]["include"]}
+        jobs = load("ci.yml")["jobs"]
+        package_job = jobs["release-targets"]
+        targets = {row["target"] for row in package_job["strategy"]["matrix"]["include"]}
         self.assertEqual(
             targets,
             {"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"},
         )
-        runs = run_steps(job)
-        self.assertIn("cargo build --release --locked --target", runs)
+        build_x86 = run_steps(jobs["build-release-x86_64"])
+        build_arm = run_steps(jobs["build-release-arm64"])
+        self.assertIn("cargo build --release --locked --target x86_64-unknown-linux-musl", build_x86)
+        self.assertIn("cargo build --release --locked --target aarch64-unknown-linux-musl", build_arm)
+        self.assertIn("build-release-x86_64", package_job["needs"])
+        self.assertIn("build-release-arm64", package_job["needs"])
+        runs = run_steps(package_job)
         self.assertIn("docker/Dockerfile", runs)
         self.assertIn("docker-smoke.sh", runs)
 

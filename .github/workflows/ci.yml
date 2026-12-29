@@ -458,10 +458,12 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - name: linux-x86_64
+          - target: x86_64-unknown-linux-musl
+            name: linux-x86_64
             ha_arch: amd64
             platform: linux/amd64
-          - name: linux-aarch64
+          - target: aarch64-unknown-linux-musl
+            name: linux-aarch64
             ha_arch: aarch64
             platform: linux/arm64
     steps:
