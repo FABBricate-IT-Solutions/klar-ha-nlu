@@ -28,13 +28,8 @@ fn generic_name(name: &str, room: &str, cat: &Catalog) -> bool {
     if room.is_empty() {
         return false;
     }
-    let light = name.ends_with("licht")
-        || name.ends_with("light")
-        || cat.light_nouns().iter().any(|noun| name.ends_with(noun))
-        || cat.light_singular().iter().any(|noun| name.ends_with(noun));
-    light
-        && (cat.light_nouns().iter().any(|noun| *name == format!("{room}{noun}"))
-            || cat.light_singular().iter().any(|noun| *name == format!("{room}{noun}"))
-            || *name == format!("{room}licht")
-            || *name == format!("{room}light"))
+    let Some(suffix) = name.strip_prefix(room) else {
+        return false;
+    };
+    suffix == "licht" || suffix == "light" || cat.light_nouns().contains(suffix) || cat.light_singular().contains(suffix)
 }

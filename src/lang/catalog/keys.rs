@@ -1,5 +1,6 @@
 /// Keyed word-list index. Merge fills `Catalog::sets` from `WORD_SOURCES` once per pack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(usize)]
 pub enum WordKey {
     Fillers,
     ActionKeep,
@@ -128,4 +129,13 @@ pub enum WordKey {
     ChatNewsAbout,
     ChatNewsAboutAfter,
     ChatNewsGlue,
+}
+
+impl WordKey {
+    pub(super) const COUNT: usize = Self::ChatNewsGlue as usize + 1;
+
+    #[inline]
+    pub(super) const fn index(self) -> usize {
+        self as usize
+    }
 }

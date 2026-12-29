@@ -56,6 +56,9 @@ pub fn fold_marks(s: &str) -> String {
 /// Equal when one side used HA's `ü`→`u` slug and the other Klar's `ü`→`ue` fold.
 /// Does not treat a bare word as equal to itself plus a trailing „e“ (P-34).
 pub fn umlaut_eq(a: &str, b: &str) -> bool {
+    if a.as_bytes().first() != b.as_bytes().first() {
+        return false;
+    }
     let (mut a, mut b) = (a.chars(), b.chars());
     loop {
         let (left, right) = match (a.next(), b.next()) {

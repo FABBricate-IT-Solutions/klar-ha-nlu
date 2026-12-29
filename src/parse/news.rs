@@ -1,6 +1,4 @@
-use std::collections::HashSet;
-
-use crate::lang::catalog;
+use crate::lang::{catalog, WordSet};
 use crate::parse::calendar::agenda_verb;
 use crate::parse::normalize::is_script_unit;
 use crate::parse::resolve::mentions_home;
@@ -211,10 +209,14 @@ fn has_news_word(tokens: &[String]) -> bool {
 }
 
 /// Tokens covered by a word or a phrase of the set.
-fn marks(tokens: &[String], set: &HashSet<&'static str>) -> Vec<bool> {
+fn marks(tokens: &[String], set: &WordSet) -> Vec<bool> {
     let mut hit = vec![false; tokens.len()];
-    for phrase in set {
-        let parts: Vec<&str> = phrase.split_whitespace().collect();
+    for (index, token) in tokens.iter().enumerate() {
+        if set.contains(token.as_str()) {
+            hit[index] = true;
+        }
+    }
+    for parts in set.phrases() {
         if parts.is_empty() || tokens.len() < parts.len() {
             continue;
         }
@@ -228,6 +230,9 @@ fn marks(tokens: &[String], set: &HashSet<&'static str>) -> Vec<bool> {
 }
 
 fn compound_stem(token: &str) -> Option<String> {
+    if token.len() < 7 {
+        return None;
+    }
     let cat = catalog();
     let mut best: Option<&'static str> = None;
     for word in cat.chat_news().iter().copied() {

@@ -1,11 +1,59 @@
 //! Inverted-index helpers for resolve (R-09).
 
+use crate::home::labels::collapse_umlaut_digraphs;
 use crate::lang::catalog;
 use crate::lang::Catalog;
 use crate::parse::infer::names_fixture;
 use crate::parse::normalize::compact;
 use crate::types::{EntityRec, HomeGraph, LabelIndex};
 use std::collections::HashSet;
+
+/// Entity indices whose non-tag label (primary name or alias) could match a span in `tokens`.
+/// Covers exact tokens, compact forms, umlaut-digraph variants, synonyms, digit↔word pairs,
+/// and inflected room stems so indexed homes never need an O(entities) fallback on misses.
+pub(super) fn span_index_candidates(tokens: &[String], index: &LabelIndex) -> Vec<usize> {
+    let cat = &catalog();
+    let mut hits = HashSet::new();
+    let mut add = |key: &str| {
+        if let Some(rows) = index.span_by_token.get(key) {
+            hits.extend(rows.iter().copied());
+        }
+    };
+    for token in tokens {
+        add(token);
+        if let Some(collapsed) = collapse_umlaut_digraphs(token) {
+            add(&collapsed);
+        }
+        let comp = compact(token);
+        if comp != *token {
+            add(&comp);
+            if let Some(collapsed) = collapse_umlaut_digraphs(&comp) {
+                add(&collapsed);
+            }
+        }
+        for alias in cat.synonyms(token) {
+            add(alias);
+        }
+        if let Some(value) = cat.number(token) {
+            let digits = value.to_string();
+            add(&digits);
+        } else if let Ok(value) = token.parse::<i32>() {
+            if let Some(word) = cat.number_word(value) {
+                add(word);
+            }
+        }
+        if token.len() >= 7 {
+            for suffix in cat.morphology.effective_room_suffixes() {
+                if let Some(stem) = token.strip_suffix(suffix) {
+                    if stem.len() >= 6 {
+                        add(stem);
+                    }
+                }
+            }
+        }
+    }
+    hits.into_iter().collect()
+}
 
 /// Prefer intersection when every content token hit the index; otherwise union.
 /// Digits count so "fixture 1" does not score every `fixture*` row (R-09).

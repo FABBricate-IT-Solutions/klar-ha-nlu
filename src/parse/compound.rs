@@ -19,14 +19,21 @@ pub struct CompoundSplit {
 }
 
 pub fn expand_compounds(tokens: &[String], home: &HomeGraph) -> CompoundSplit {
-    let prefixes = area_prefixes(home);
+    let owned_prefixes;
+    let prefixes: &[(String, String)] = match home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas)) {
+        Some(index) => &index.area_prefixes,
+        None => {
+            owned_prefixes = area_prefixes(home);
+            &owned_prefixes
+        }
+    };
     // Built only when a token looks like area+noun — overlay suites parse thousands of
     // turns, and almost none need the lock/cover whole-label guard.
     let mut entity_labels: Option<HashSet<String>> = None;
     let mut out = Vec::new();
     let mut light_areas = Vec::new();
     for token in tokens {
-        if let Some((area, noun)) = split_area_device(token, &prefixes) {
+        if let Some((area, noun)) = split_area_device(token, prefixes) {
             // Keep whole device labels ("garagentor", "haustuer") — splitting them into
             // area+noun drops the lock/cover name and breaks "haustuer und garagentor".
             // Still split light compounds ("schlafzimmerlicht") for fixture preference.

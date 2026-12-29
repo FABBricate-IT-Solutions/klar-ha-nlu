@@ -29,8 +29,9 @@ use std::sync::{Arc, OnceLock};
 
 use parking_lot::Mutex;
 
-pub use catalog::Catalog;
+pub(crate) use catalog::HouseholdPhrases;
 use catalog::Layer;
+pub use catalog::{Catalog, WordSet};
 pub use cli::{import_hassil, new_case, preview, validate_path};
 pub use external::{ExternalPack, PackRegistry};
 pub use hassil::{import_hassil as parse_hassil, HassilImport};

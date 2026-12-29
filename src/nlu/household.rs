@@ -1,17 +1,34 @@
 //! Household specials: teach a name, explain, undo, clock, date, weather, routines.
 
 use crate::home::expose::assist_visible;
-use crate::lang::Household;
-use crate::parse::normalize::fold_umlaut;
-use crate::parse::normalize::{is_script_unit, umlaut_eq};
+use crate::lang::{Catalog, Household, HouseholdPhrases, WordSet};
+use crate::parse::normalize::{fold_umlaut, is_script_unit, tokenize, umlaut_eq};
 use crate::session::LastHeard;
 use crate::types::{Intent, RejectReason};
 
 use super::context::ParseContext;
 use super::draft::{chat, clock_chat, execute, reject, Draft};
-use super::phrase::{after_prefix, has_words, is_any_phrase, is_phrase, words, Slack};
+use super::phrase::{after_tokenized_prefix, has_tokenized_words, is_any_tokenized, is_phrase, words, Slack};
 use super::risk::risky_step;
 pub(crate) use super::undo::invert_intent;
+
+fn household_phrases(cat: &Catalog) -> &HouseholdPhrases {
+    cat.household_phrases_cache.get_or_init(|| {
+        let mut clock_skip = WordSet::default();
+        clock_skip.extend_words(cat.household_phrases(|pack| pack.household.clock_skip));
+        HouseholdPhrases {
+            explain: cat.household_phrases(|pack| pack.household.explain).map(words).collect(),
+            undo: cat.household_phrases(|pack| pack.household.undo).map(words).collect(),
+            teach: cat.household_phrases(|pack| pack.household.teach).map(words).collect(),
+            weekday: cat.household_phrases(|pack| pack.household.weekday).map(words).collect(),
+            date: cat.household_phrases(|pack| pack.household.date).map(words).collect(),
+            today: cat.household_phrases(|pack| pack.household.today).map(words).collect(),
+            clock: cat.household_phrases(|pack| pack.household.clock).map(words).collect(),
+            weather: cat.household_phrases(|pack| pack.household.weather).map(|p| (p, words(p))).collect(),
+            clock_skip,
+        }
+    })
+}
 
 pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Draft> {
     if tokens.is_empty() {
@@ -19,37 +36,40 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
     }
     let cat = context.catalog.as_ref();
     let blob = fold_umlaut(context.text.trim()).replace(['\'', '’', '`'], "");
-    let said = words(context.text);
+    let said = tokenize(&blob);
     if let Some(draft) = match_routine(context, &said) {
         return Some(draft);
     }
-    if is_any_phrase(&said, cat.household_phrases(|pack| pack.household.explain), cat, Slack::Question) {
+    let phrases = household_phrases(cat);
+    if is_any_tokenized(&said, &phrases.explain, cat, Slack::Question) {
         return Some(explain(context));
     }
-    if is_any_phrase(&said, cat.household_phrases(|pack| pack.household.undo), cat, Slack::Filler) {
+    if is_any_tokenized(&said, &phrases.undo, cat, Slack::Filler) {
         return Some(undo(context));
     }
-    if let Some(alias) = taught_name(context, &said) {
+    if let Some(alias) = taught_name(cat, &phrases.teach, &said) {
         return Some(teach(context, &alias));
     }
-    if looks_like_weekday(context, &said, tokens) {
-        return Some(weekday(context));
+    if !phrases.clock_skip.matches_any(tokens) {
+        if is_any_tokenized(&said, &phrases.weekday, cat, Slack::Question) {
+            return Some(weekday(context));
+        }
+        if is_any_tokenized(&said, &phrases.date, cat, Slack::Question) {
+            return Some(date(context));
+        }
+        if is_any_tokenized(&said, &phrases.today, cat, Slack::Question) {
+            return Some(today(context));
+        }
+        if is_any_tokenized(&said, &phrases.clock, cat, Slack::Question) {
+            return Some(clock(context));
+        }
     }
-    if looks_like_date(context, &said, tokens) {
-        return Some(date(context));
-    }
-    if looks_like_today(context, &said, tokens) {
-        return Some(today(context));
-    }
-    if looks_like_clock(context, &said, tokens) {
-        return Some(clock(context));
-    }
-    let pack_weather = cat.household_phrases(|pack| pack.household.weather).any(|phrase| has_words(&said, phrase));
+    let pack_weather = phrases.weather.iter().any(|(_, toks)| has_tokenized_words(&said, toks));
     if let Some(class) = super::weather_lex::classify(&blob, pack_weather) {
         if calendar_overrides_weather(context, tokens) {
             return None;
         }
-        if !class.ask.skips_climate() && climate_overrides_weather(context, tokens) {
+        if !class.ask.skips_climate() && climate_overrides_weather(context, &blob, tokens) {
             return None;
         }
         // No forecast entity: a bare "what is the temperature" can still read a thermostat.
@@ -58,10 +78,11 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
         }
         // A place leftover is not the home forecast (P-31).
         // The pack's own way to ask ("cuaca bagaimana") names no place.
-        let own_words: Vec<&str> = cat
-            .household_phrases(|pack| pack.household.weather)
-            .filter(|phrase| has_words(&said, phrase))
-            .flat_map(|phrase| phrase.split_whitespace())
+        let own_words: Vec<&str> = phrases
+            .weather
+            .iter()
+            .filter(|(_, toks)| has_tokenized_words(&said, toks))
+            .flat_map(|(phrase, _)| phrase.split_whitespace())
             .collect();
         if !super::weather_lex::leftover_is_home_forecast(&blob, &own_words) {
             return None;
@@ -81,9 +102,8 @@ fn calendar_overrides_weather(context: &ParseContext<'_>, tokens: &[String]) -> 
 
 /// Generated packs store `{query} {climate}` as a weather phrase. A room or
 /// extra tokens means indoor climate, not the forecast entity.
-fn climate_overrides_weather(context: &ParseContext<'_>, tokens: &[String]) -> bool {
-    let blob = fold_umlaut(context.text.trim()).replace(['\'', '’', '`'], "");
-    if super::weather_lex::outdoor_temp_ask(&blob) || super::weather_lex::bare_temperature_ask(&blob) {
+fn climate_overrides_weather(context: &ParseContext<'_>, blob: &str, tokens: &[String]) -> bool {
+    if super::weather_lex::outdoor_temp_ask(blob) || super::weather_lex::bare_temperature_ask(blob) {
         return false;
     }
     let cat = context.catalog.as_ref();
@@ -104,9 +124,8 @@ fn climate_overrides_weather(context: &ParseContext<'_>, tokens: &[String]) -> b
 
 /// "call it reading lamp" names the last device. "call it a day" names nothing: a name
 /// does not open with an indefinite article.
-fn taught_name(context: &ParseContext<'_>, said: &[String]) -> Option<String> {
-    let cat = context.catalog.as_ref();
-    let rest = cat.household_phrases(|pack| pack.household.teach).find_map(|prefix| after_prefix(said, prefix, cat))?;
+fn taught_name(cat: &Catalog, teach_phrases: &[Vec<String>], said: &[String]) -> Option<String> {
+    let rest = teach_phrases.iter().find_map(|prefix| after_tokenized_prefix(said, prefix, cat))?;
     let named = rest.first().is_some_and(|word| !cat.article_one().contains(word.as_str()));
     named.then(|| join_name(rest))
 }
@@ -235,34 +254,6 @@ fn weather(context: &ParseContext<'_>, class: super::weather_lex::WeatherClass) 
         }
         None => chat(house.no_weather.into(), false, false),
     }
-}
-
-fn looks_like_clock(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
-    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
-        return false;
-    }
-    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.clock), &context.catalog, Slack::Question)
-}
-
-fn looks_like_weekday(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
-    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
-        return false;
-    }
-    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.weekday), &context.catalog, Slack::Question)
-}
-
-fn looks_like_date(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
-    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
-        return false;
-    }
-    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.date), &context.catalog, Slack::Question)
-}
-
-fn looks_like_today(context: &ParseContext<'_>, said: &[String], tokens: &[String]) -> bool {
-    if context.catalog.pack_any(tokens, |pack| pack.household.clock_skip) {
-        return false;
-    }
-    is_any_phrase(said, context.catalog.household_phrases(|pack| pack.household.today), &context.catalog, Slack::Question)
 }
 
 fn spoken_clock(context: &ParseContext<'_>) -> String {

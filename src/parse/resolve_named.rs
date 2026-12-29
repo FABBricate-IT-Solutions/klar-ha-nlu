@@ -7,6 +7,18 @@ use crate::parse::normalize::{compact, fold_umlaut};
 use crate::parse::resolve::{token_eq, token_hit};
 use crate::types::{AreaRec, EntityRec, HomeGraph};
 
+pub(crate) fn fuzzy_areas_for_home(tokens: &[String], home: &HomeGraph) -> Option<Vec<String>> {
+    if !tokens.iter().any(|token| catalog().verb(token).is_some()) {
+        return None;
+    }
+    if let Some(index) = home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas)) {
+        return fuzzy_areas_from_labels(tokens, || {
+            index.areas.iter().flat_map(|area| area.fuzzy_labels.iter().map(|label| (area.area_id.as_str(), label.as_str())))
+        });
+    }
+    fuzzy_areas(tokens, &home.areas)
+}
+
 pub(crate) fn fuzzy_areas(tokens: &[String], areas: &[AreaRec]) -> Option<Vec<String>> {
     if !tokens.iter().any(|token| catalog().verb(token).is_some()) {
         return None;
@@ -21,16 +33,35 @@ pub(crate) fn fuzzy_areas(tokens: &[String], areas: &[AreaRec]) -> Option<Vec<St
         })
         .filter(|(_, label)| label.len() >= 6)
         .collect();
+    fuzzy_areas_from_labels(tokens, || labels.iter().map(|(id, label)| (id.as_str(), label.as_str())))
+}
+
+fn fuzzy_areas_from_labels<'a, I>(tokens: &[String], labels: impl Fn() -> I) -> Option<Vec<String>>
+where
+    I: Iterator<Item = (&'a str, &'a str)>,
+{
+    let cat = &catalog();
     let mut hits: Vec<(String, Evidence)> = Vec::new();
+    let mut buf = String::new();
     let max_width = tokens.len().min(3);
     for width in 1..=max_width {
         for window in tokens.windows(width) {
-            if window.iter().all(|token| catalog().generic().contains(&token.as_str())) {
+            if window.iter().all(|token| cat.generic().contains(&token.as_str())) {
                 continue;
             }
-            let observed = window.join("");
-            let Some(hit) = select_unique(&observed, labels.iter().map(|(id, label)| (id.as_str(), label.as_str())), Profile::Target)
-            else {
+            let observed: &str = if width == 1 {
+                &window[0]
+            } else {
+                buf.clear();
+                for token in window {
+                    buf.push_str(token);
+                }
+                &buf
+            };
+            if observed.len() < 5 {
+                continue;
+            }
+            let Some(hit) = select_unique(observed, labels(), Profile::Target) else {
                 continue;
             };
             if let Some(existing) = hits.iter_mut().find(|(id, _)| id == hit.key) {

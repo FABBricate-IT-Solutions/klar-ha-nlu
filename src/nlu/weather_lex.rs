@@ -2,11 +2,134 @@
 
 use crate::parse::normalize::fold_umlaut;
 use std::borrow::Cow;
+use std::collections::HashSet;
+use std::sync::OnceLock;
 
 use super::weather_words::{
     AFTERNOON, AMBIG_UMBRELLA, DAYS, EVENING, FORECAST, FUTURE, GREET_STRIP, MORNING, NEED, NIGHT, OUTDOOR, OUTDOOR_TEMP, RAIN, SNOW,
     TODAY, TOMORROW, UMBRELLA, WEATHER, WEEKEND,
 };
+
+struct WordIndex {
+    ascii_words: HashSet<String>,
+    ascii_phrases: Vec<String>,
+    non_ascii_phrases: Vec<String>,
+    non_ascii_words: Vec<String>,
+}
+
+impl WordIndex {
+    fn from_words(words: &[&str]) -> Self {
+        let mut index =
+            Self { ascii_words: HashSet::new(), ascii_phrases: Vec::new(), non_ascii_phrases: Vec::new(), non_ascii_words: Vec::new() };
+        for &word in words {
+            let needle = folded(word);
+            if needle.is_empty() {
+                continue;
+            }
+            let has_sep = needle.contains(|ch: char| ch.is_whitespace() || ch == '-');
+            if needle.is_ascii() {
+                if has_sep {
+                    index.ascii_phrases.push(needle.into_owned());
+                } else {
+                    index.ascii_words.insert(needle.into_owned());
+                }
+            } else if has_sep {
+                index.non_ascii_phrases.push(needle.into_owned());
+            } else {
+                index.non_ascii_words.push(needle.into_owned());
+            }
+        }
+        index
+    }
+
+    fn hits(&self, fold: &str, toks: &[&str], is_ascii: bool) -> bool {
+        if toks.iter().any(|token| self.ascii_words.contains(*token)) {
+            return true;
+        }
+        if self.ascii_phrases.iter().any(|phrase| bounded_contains(fold, phrase)) {
+            return true;
+        }
+        if !is_ascii {
+            if self.non_ascii_phrases.iter().any(|phrase| bounded_contains(fold, phrase)) {
+                return true;
+            }
+            if self.non_ascii_words.iter().any(|word| fold.contains(word.as_str())) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn distinctive_hits(&self, fold: &str, is_ascii: bool) -> bool {
+        if self.ascii_phrases.iter().any(|phrase| bounded_contains(fold, phrase)) {
+            return true;
+        }
+        if !is_ascii {
+            if self.non_ascii_phrases.iter().any(|phrase| bounded_contains(fold, phrase)) {
+                return true;
+            }
+            if self.non_ascii_words.iter().any(|word| fold.contains(word.as_str())) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn contains_ascii_word(&self, token: &str) -> bool {
+        self.ascii_words.contains(token)
+    }
+}
+
+struct WeatherIndexes {
+    snow: WordIndex,
+    rain: WordIndex,
+    umbrella: WordIndex,
+    ambig_umbrella: WordIndex,
+    need: WordIndex,
+    weather: WordIndex,
+    forecast: WordIndex,
+    outdoor: WordIndex,
+    outdoor_temp: WordIndex,
+    today: WordIndex,
+    tomorrow: WordIndex,
+    future: WordIndex,
+    weekend: WordIndex,
+    morning: WordIndex,
+    afternoon: WordIndex,
+    evening: WordIndex,
+    night: WordIndex,
+    query_stop: WordIndex,
+    now_words: WordIndex,
+    temp_question: WordIndex,
+    days_words: HashSet<String>,
+}
+
+fn indexes() -> &'static WeatherIndexes {
+    static IDX: OnceLock<WeatherIndexes> = OnceLock::new();
+    IDX.get_or_init(|| WeatherIndexes {
+        snow: WordIndex::from_words(SNOW),
+        rain: WordIndex::from_words(RAIN),
+        umbrella: WordIndex::from_words(UMBRELLA),
+        ambig_umbrella: WordIndex::from_words(AMBIG_UMBRELLA),
+        need: WordIndex::from_words(NEED),
+        weather: WordIndex::from_words(WEATHER),
+        forecast: WordIndex::from_words(FORECAST),
+        outdoor: WordIndex::from_words(OUTDOOR),
+        outdoor_temp: WordIndex::from_words(OUTDOOR_TEMP),
+        today: WordIndex::from_words(TODAY),
+        tomorrow: WordIndex::from_words(TOMORROW),
+        future: WordIndex::from_words(FUTURE),
+        weekend: WordIndex::from_words(WEEKEND),
+        morning: WordIndex::from_words(MORNING),
+        afternoon: WordIndex::from_words(AFTERNOON),
+        evening: WordIndex::from_words(EVENING),
+        night: WordIndex::from_words(NIGHT),
+        query_stop: WordIndex::from_words(QUERY_STOP),
+        now_words: WordIndex::from_words(NOW_WORDS),
+        temp_question: WordIndex::from_words(TEMP_QUESTION),
+        days_words: DAYS.iter().map(|(word, _)| folded(word).into_owned()).collect(),
+    })
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum WeatherAsk {
@@ -97,14 +220,24 @@ const QUERY_STOP: &[&str] = &[
 ];
 
 pub(super) fn classify(blob: &str, pack_weather: bool) -> Option<WeatherClass> {
-    let fold = fold_umlaut(blob).replace(['\'', '’', '`'], "");
-    let rain = hit(&fold, RAIN);
-    let snow = hit(&fold, SNOW);
-    let umbrella = umbrella_hit(&fold, rain || snow, pack_weather);
-    let outdoor_temp = outdoor_temp_ask(&fold);
-    let weather = weather_topic(&fold, pack_weather) || outdoor_temp;
-    let part = part_hint(&fold);
-    let day = day_hint(&fold);
+    let fold: Cow<'_, str> = if blob.bytes().all(|b| b.is_ascii() && !b.is_ascii_uppercase() && b != b'\'' && b != b'`') {
+        Cow::Borrowed(blob)
+    } else {
+        Cow::Owned(fold_umlaut(blob).replace(['\'', '’', '`'], ""))
+    };
+    let idx = indexes();
+    let is_ascii = fold.is_ascii();
+    let toks: Vec<&str> = tokens(&fold).collect();
+    let rain = idx.rain.hits(&fold, &toks, is_ascii);
+    let snow = idx.snow.hits(&fold, &toks, is_ascii);
+    let umbrella = umbrella_hit(&fold, &toks, is_ascii, rain || snow, pack_weather);
+    let outdoor_temp = idx.outdoor.hits(&fold, &toks, is_ascii) && idx.outdoor_temp.hits(&fold, &toks, is_ascii);
+    let weather = outdoor_temp || weather_topic(&fold, &toks, is_ascii, pack_weather);
+    if !umbrella && !snow && !rain && !weather {
+        return None;
+    }
+    let part = part_hint(&fold, &toks, is_ascii);
+    let day = day_hint(&fold, &toks, is_ascii);
     if umbrella {
         return Some(WeatherClass { ask: WeatherAsk::Umbrella, day, part });
     }
@@ -114,40 +247,39 @@ pub(super) fn classify(blob: &str, pack_weather: bool) -> Option<WeatherClass> {
     if rain {
         return Some(WeatherClass { ask: WeatherAsk::Rain, day, part });
     }
-    if !weather {
-        return None;
-    }
     let ask = match day {
         DayHint::Tomorrow => WeatherAsk::Tomorrow,
         DayHint::Today | DayHint::Weekend | DayHint::Weekday(_) => WeatherAsk::Today,
-        DayHint::Current if hit(&fold, FUTURE) || hit(&fold, FORECAST) => WeatherAsk::Today,
+        DayHint::Current if idx.future.hits(&fold, &toks, is_ascii) || idx.forecast.hits(&fold, &toks, is_ascii) => WeatherAsk::Today,
         DayHint::Current => WeatherAsk::Now,
     };
     Some(WeatherClass { ask, day, part })
 }
 
-fn weather_topic(fold: &str, pack_weather: bool) -> bool {
+fn weather_topic(fold: &str, toks: &[&str], is_ascii: bool, pack_weather: bool) -> bool {
     if pack_weather {
         return true;
     }
-    if outdoor_temp_ask(fold) || bare_temperature_ask(fold) {
+    let idx = indexes();
+    if bare_temperature_ask_with(fold, toks, is_ascii) {
         return true;
     }
-    if distinctive_hit(fold, WEATHER) || distinctive_hit(fold, FORECAST) {
+    if idx.weather.distinctive_hits(fold, is_ascii) || idx.forecast.distinctive_hits(fold, is_ascii) {
         return true;
     }
-    (hit(fold, WEATHER) || hit(fold, FORECAST)) && leftover_is_weather_ask(fold)
+    (idx.weather.hits(fold, toks, is_ascii) || idx.forecast.hits(fold, toks, is_ascii)) && leftover_is_weather_ask(fold)
 }
 
 /// False when the ask names a remote place ("in paris", "weather france") — not home forecast (P-31).
 pub(super) fn leftover_is_home_forecast(fold: &str, own_words: &[&str]) -> bool {
+    let idx = indexes();
     let stripped = strip_morning_words(fold);
     let toks: Vec<&str> = tokens(&stripped).collect();
     for (index, token) in toks.iter().enumerate() {
         if matches!(*token, "in" | "im" | "at" | "near" | "bei" | "pour" | "fuer" | "for") {
             if let Some(next) = toks.get(index + 1) {
                 // Skip articles: "in the morning" / "in paris".
-                let place = if ascii_in(next, &["the", "a", "an", "dem", "der", "die", "het", "le", "la", "el"]) {
+                let place = if matches!(*next, "the" | "a" | "an" | "dem" | "der" | "die" | "het" | "le" | "la" | "el") {
                     toks.get(index + 2)
                 } else {
                     Some(next)
@@ -163,7 +295,10 @@ pub(super) fn leftover_is_home_forecast(fold: &str, own_words: &[&str]) -> bool 
     // "weather france" / "wetter berlin": weather stem then a non-grammar leftover.
     let mut saw_weather = false;
     for token in &toks {
-        if ascii_in(token, WEATHER) || ascii_in(token, FORECAST) || WEATHER.iter().any(|w| folded(w) == *token) {
+        if idx.weather.contains_ascii_word(token)
+            || idx.forecast.contains_ascii_word(token)
+            || (!token.is_ascii() && WEATHER.iter().any(|w| folded(w) == *token))
+        {
             saw_weather = true;
             continue;
         }
@@ -176,7 +311,10 @@ pub(super) fn leftover_is_home_forecast(fold: &str, own_words: &[&str]) -> bool 
 
 /// "What's the temperature outside?" — outdoor weather, not a thermostat.
 pub(super) fn outdoor_temp_ask(fold: &str) -> bool {
-    hit(fold, OUTDOOR) && hit(fold, OUTDOOR_TEMP)
+    let idx = indexes();
+    let is_ascii = fold.is_ascii();
+    let toks: Vec<&str> = tokens(fold).collect();
+    idx.outdoor.hits(fold, &toks, is_ascii) && idx.outdoor_temp.hits(fold, &toks, is_ascii)
 }
 
 const NOW_WORDS: &[&str] = &["now", "right", "currently", "current", "jetzt", "gerade", "aktuell", "nun", "moment"];
@@ -185,31 +323,26 @@ const TEMP_QUESTION: &[&str] = &["what", "whats", "how", "is", "are", "wie", "is
 
 /// "What is the temperature right now?" — outside, unless a room or device name is left over.
 pub(super) fn bare_temperature_ask(fold: &str) -> bool {
-    let specific =
-        tokens(fold).any(|token| matches!(token, "temperature" | "temperatures" | "temp" | "temps" | "temperatur" | "temperaturen"));
-    let question = hit(fold, TEMP_QUESTION);
-    if !hit(fold, OUTDOOR_TEMP) || (!specific && !question) {
-        return false;
-    }
-    tokens(fold).all(|token| {
-        weather_function_token(token) || ascii_in(token, NOW_WORDS) || ascii_in(token, OUTDOOR_TEMP) || ascii_in(token, TEMP_QUESTION)
-    })
+    let toks: Vec<&str> = tokens(fold).collect();
+    bare_temperature_ask_with(fold, &toks, fold.is_ascii())
 }
 
-fn distinctive_hit(fold: &str, words: &[&str]) -> bool {
-    words.iter().any(|word| {
-        let needle = folded(word);
-        if needle.is_empty() {
-            return false;
-        }
-        let distinctive = !needle.is_ascii() || needle.contains(|ch: char| ch.is_whitespace() || ch == '-');
-        if !distinctive {
-            return false;
-        }
-        if needle.contains(|ch: char| ch.is_whitespace() || ch == '-') {
-            return bounded_contains(fold, &needle);
-        }
-        fold.contains(needle.as_ref())
+fn bare_temperature_ask_with(fold: &str, toks: &[&str], is_ascii: bool) -> bool {
+    let idx = indexes();
+    if !idx.outdoor_temp.hits(fold, toks, is_ascii) {
+        return false;
+    }
+    let specific =
+        toks.iter().any(|token| matches!(*token, "temperature" | "temperatures" | "temp" | "temps" | "temperatur" | "temperaturen"));
+    let question = idx.temp_question.hits(fold, toks, is_ascii);
+    if !specific && !question {
+        return false;
+    }
+    toks.iter().all(|token| {
+        weather_function_token(token)
+            || idx.now_words.contains_ascii_word(token)
+            || idx.outdoor_temp.contains_ascii_word(token)
+            || idx.temp_question.contains_ascii_word(token)
     })
 }
 
@@ -226,21 +359,22 @@ fn leftover_is_weather_ask(fold: &str) -> bool {
 }
 
 fn weather_function_token(token: &str) -> bool {
-    ascii_in(token, QUERY_STOP)
-        || ascii_in(token, WEATHER)
-        || ascii_in(token, FORECAST)
-        || ascii_in(token, OUTDOOR)
-        || ascii_in(token, OUTDOOR_TEMP)
-        || ascii_in(token, TODAY)
-        || ascii_in(token, TOMORROW)
-        || ascii_in(token, FUTURE)
-        || ascii_in(token, WEEKEND)
-        || ascii_in(token, MORNING)
-        || ascii_in(token, AFTERNOON)
-        || ascii_in(token, EVENING)
-        || ascii_in(token, NIGHT)
-        || ascii_in(token, SNOW)
-        || DAYS.iter().any(|(word, _)| folded(word) == token)
+    let idx = indexes();
+    idx.query_stop.contains_ascii_word(token)
+        || idx.weather.contains_ascii_word(token)
+        || idx.forecast.contains_ascii_word(token)
+        || idx.outdoor.contains_ascii_word(token)
+        || idx.outdoor_temp.contains_ascii_word(token)
+        || idx.today.contains_ascii_word(token)
+        || idx.tomorrow.contains_ascii_word(token)
+        || idx.future.contains_ascii_word(token)
+        || idx.weekend.contains_ascii_word(token)
+        || idx.morning.contains_ascii_word(token)
+        || idx.afternoon.contains_ascii_word(token)
+        || idx.evening.contains_ascii_word(token)
+        || idx.night.contains_ascii_word(token)
+        || idx.snow.contains_ascii_word(token)
+        || idx.days_words.contains(token)
 }
 
 /// A listed word as [`fold_umlaut`] writes it. Most are plain already and need no copy.
@@ -252,54 +386,62 @@ fn folded(word: &str) -> Cow<'_, str> {
     }
 }
 
-fn ascii_in(token: &str, words: &[&str]) -> bool {
-    words.iter().any(|word| {
-        let needle = folded(word);
-        needle == token && needle.is_ascii() && !needle.contains(|ch: char| ch.is_whitespace() || ch == '-')
-    })
-}
-
-fn day_hint(fold: &str) -> DayHint {
+fn day_hint(fold: &str, toks: &[&str], is_ascii: bool) -> DayHint {
+    let idx = indexes();
     let day_fold = strip_morning_words(fold);
+    let day_is_ascii = day_fold.is_ascii();
+    let day_toks: Vec<&str> = tokens(&day_fold).collect();
     if let Some(wd) = weekday(&day_fold) {
         return DayHint::Weekday(wd);
     }
-    if hit(&day_fold, WEEKEND) {
+    if idx.weekend.hits(&day_fold, &day_toks, day_is_ascii) {
         return DayHint::Weekend;
     }
-    if hit(&day_fold, TOMORROW) {
+    if idx.tomorrow.hits(&day_fold, &day_toks, day_is_ascii) {
         return DayHint::Tomorrow;
     }
-    if hit(fold, TODAY) {
+    if idx.today.hits(fold, toks, is_ascii) {
         return DayHint::Today;
     }
     DayHint::Current
 }
 
-fn part_hint(fold: &str) -> Option<DayPart> {
-    if fold.contains("heute morgen") || fold.contains("this morning") || hit(fold, MORNING) {
+fn part_hint(fold: &str, toks: &[&str], is_ascii: bool) -> Option<DayPart> {
+    let idx = indexes();
+    if fold.contains("heute morgen") || fold.contains("this morning") || idx.morning.hits(fold, toks, is_ascii) {
         return Some(DayPart::Morning);
     }
-    if hit(fold, AFTERNOON) {
+    if idx.afternoon.hits(fold, toks, is_ascii) {
         return Some(DayPart::Afternoon);
     }
-    if hit(fold, EVENING) {
+    if idx.evening.hits(fold, toks, is_ascii) {
         return Some(DayPart::Evening);
     }
-    if hit(fold, NIGHT) {
+    if idx.night.hits(fold, toks, is_ascii) {
         return Some(DayPart::Night);
     }
     None
 }
 
-fn umbrella_hit(fold: &str, rain: bool, pack_weather: bool) -> bool {
-    if hit(fold, UMBRELLA) {
+fn umbrella_hit(fold: &str, toks: &[&str], is_ascii: bool, rain: bool, pack_weather: bool) -> bool {
+    let idx = indexes();
+    if idx.umbrella.hits(fold, toks, is_ascii) {
         return true;
     }
-    if !hit(fold, AMBIG_UMBRELLA) {
+    if !idx.ambig_umbrella.hits(fold, toks, is_ascii) {
         return false;
     }
-    rain || pack_weather || hit(fold, WEATHER) || hit(fold, NEED) || hit(fold, TODAY) || hit(&strip_morning_words(fold), TOMORROW)
+    if rain
+        || pack_weather
+        || idx.weather.hits(fold, toks, is_ascii)
+        || idx.need.hits(fold, toks, is_ascii)
+        || idx.today.hits(fold, toks, is_ascii)
+    {
+        return true;
+    }
+    let stripped = strip_morning_words(fold);
+    let stripped_toks: Vec<&str> = tokens(&stripped).collect();
+    idx.tomorrow.hits(&stripped, &stripped_toks, stripped.is_ascii())
 }
 
 fn weekday(fold: &str) -> Option<u8> {

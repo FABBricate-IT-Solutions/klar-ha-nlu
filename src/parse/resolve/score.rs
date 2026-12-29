@@ -132,33 +132,34 @@ fn fuzzy_index_gate(token: &str, known: &str) -> bool {
 }
 
 pub(super) fn score_entity(tokens: &[String], fuzzy_tokens: &[&str], entity: &EntityRec, home: &HomeGraph) -> Option<f64> {
-    let labels = folded_usable_labels(entity, home);
+    let owned_labels;
+    let indexed_rows = home.label_index.as_ref().and_then(|idx| idx.entities.get(&entity.entity_id));
+    let generic = is_generic_room_light(entity, home, &catalog());
     let mut best = 0.0_f64;
-    for label in labels {
+    let mut check_label = |label: &str, comp: Option<&str>| {
         if label.is_empty() {
-            continue;
+            return;
         }
-        if super::token_hit(tokens, &label)
-            && !catalog().generic().contains(&label.as_str())
-            && !catalog().is_conj(&label)
-            && !catalog().is_filler(&label)
-        {
+        let cat = &catalog();
+        if super::token_hit(tokens, label) && !cat.generic().contains(label) && !cat.is_conj(label) && !cat.is_filler(label) {
             best = best.max(if label.contains(' ') || label.contains('_') { 1.0 } else { 0.94 });
-            continue;
+            return;
         }
-        let parts: Vec<&str> = label.split([' ', '_']).filter(|p| !p.is_empty() && !catalog().generic().contains(p)).collect();
+        let parts: Vec<&str> = label.split([' ', '_']).filter(|p| !p.is_empty() && !cat.generic().contains(p)).collect();
         if parts.len() > 1 && parts.iter().all(|p| tokens.iter().any(|t| token_eq(t, p))) {
             best = best.max(0.96);
-            continue;
+            return;
         }
-        if let Some(hit) = fuzzy_label_window(tokens, fuzzy_tokens, &label) {
-            best = best.max(target_confidence(hit));
+        if !fuzzy_tokens.is_empty() {
+            if let Some(hit) = fuzzy_label_window(tokens, fuzzy_tokens, label, comp) {
+                best = best.max(target_confidence(hit));
+            }
         }
         for part in parts {
             if tokens.iter().any(|t| token_eq(t, part) && part.len() > 3) {
                 best = best.max(0.9);
             }
-            if best >= 0.86 {
+            if best >= 0.86 || fuzzy_tokens.is_empty() {
                 continue;
             }
             for t in fuzzy_tokens {
@@ -169,6 +170,24 @@ pub(super) fn score_entity(tokens: &[String], fuzzy_tokens: &[&str], entity: &En
                     best = best.max(target_confidence(hit));
                 }
             }
+        }
+    };
+    if let Some(rows) = indexed_rows {
+        let cat = &catalog();
+        for row in rows {
+            if row.tag && crate::home::roles::is_role_tag(&row.raw, cat) {
+                continue;
+            }
+            if generic && stolen_label_compact(&row.raw, &row.compact, entity, home) {
+                continue;
+            }
+            check_label(&row.folded, Some(&row.compact));
+        }
+    } else {
+        owned_labels = usable_labels(entity, home);
+        for raw in &owned_labels {
+            let folded = fold_label(raw);
+            check_label(&folded, None);
         }
     }
     if best < 0.86 {
@@ -196,17 +215,43 @@ pub(super) fn entity_name_evidence(tokens: &[String], entity: &EntityRec, home: 
             }))
 }
 
-fn fuzzy_label_window(tokens: &[String], fuzzy_tokens: &[&str], label: &str) -> Option<Evidence> {
-    let candidate = compact(label);
+fn fuzzy_label_window(tokens: &[String], fuzzy_tokens: &[&str], label: &str, precomp: Option<&str>) -> Option<Evidence> {
+    let owned;
+    let candidate = match precomp {
+        Some(c) => c,
+        None => {
+            owned = compact(label);
+            &owned
+        }
+    };
     if candidate.len() < 6 {
         return None;
     }
     let max_width = tokens.len().min(3);
-    (1..=max_width)
-        .flat_map(|width| tokens.windows(width))
-        .filter(|window| window.iter().filter(|token| fuzzy_tokens.contains(&token.as_str())).count() == 1)
-        .filter_map(|window| evidence(&window.join(""), &candidate, Profile::Target))
-        .max_by(|left, right| left.score.partial_cmp(&right.score).unwrap_or(std::cmp::Ordering::Equal))
+    let mut best: Option<Evidence> = None;
+    let mut buf = String::new();
+    for width in 1..=max_width {
+        for window in tokens.windows(width) {
+            if window.iter().filter(|token| fuzzy_tokens.contains(&token.as_str())).count() != 1 {
+                continue;
+            }
+            let observed: &str = if width == 1 {
+                &window[0]
+            } else {
+                buf.clear();
+                for token in window {
+                    buf.push_str(token);
+                }
+                &buf
+            };
+            if let Some(hit) = evidence(observed, candidate, Profile::Target) {
+                if best.as_ref().is_none_or(|prev| hit.score > prev.score) {
+                    best = Some(hit);
+                }
+            }
+        }
+    }
+    best
 }
 
 pub(crate) fn known_target_token(token: &str, home: &HomeGraph) -> bool {
@@ -221,14 +266,16 @@ pub(crate) fn known_target_token(token: &str, home: &HomeGraph) -> bool {
     {
         return true;
     }
-    // Area/floor surfaces stay authoritative even when the inverted index is stale (aliases
-    // added after the last rebuild). PT "quarto" is a protected typo of number "quatro"; without
-    // this check the clause gate drops bedroom commands. Skip the full entity walk when indexed (R-09).
+    if let Some(index) = home.label_index.as_ref() {
+        if index.tokens.contains(token) {
+            return true;
+        }
+        // Area/floor surfaces stay authoritative even when the inverted index is stale (aliases
+        // added after the last rebuild) or matched via synonym/inflection.
+        return area_or_floor_token(token, home);
+    }
     if area_or_floor_token(token, home) {
         return true;
-    }
-    if let Some(index) = home.label_index.as_ref() {
-        return index.tokens.contains(token);
     }
     home.entities.iter().any(|entity| {
         label_has_token(token, &entity.name)
@@ -238,19 +285,35 @@ pub(crate) fn known_target_token(token: &str, home: &HomeGraph) -> bool {
 }
 
 fn area_or_floor_token(token: &str, home: &HomeGraph) -> bool {
-    home.areas.iter().any(|area| {
-        label_has_token(token, &area.area_id)
-            || label_has_token(token, &area.name)
-            || area.aliases.iter().any(|alias| label_has_token(token, alias))
-    }) || home.floors.iter().any(|floor| {
-        label_has_token(token, &floor.floor_id)
-            || label_has_token(token, &floor.name)
-            || floor.aliases.iter().any(|alias| label_has_token(token, alias))
-    })
+    let area_hit = if let Some(index) = home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas)) {
+        index.areas.iter().any(|area| area.folded_labels.iter().any(|label| folded_has_token(token, label)))
+    } else {
+        home.areas.iter().any(|area| {
+            label_has_token(token, &area.area_id)
+                || label_has_token(token, &area.name)
+                || area.aliases.iter().any(|alias| label_has_token(token, alias))
+        })
+    };
+    if area_hit {
+        return true;
+    }
+    if let Some(index) = home.label_index.as_ref().filter(|idx| idx.floors_fresh(&home.floors)) {
+        index.floors.iter().any(|floor| floor.folded_labels.iter().any(|label| folded_has_token(token, label)))
+    } else {
+        home.floors.iter().any(|floor| {
+            label_has_token(token, &floor.floor_id)
+                || label_has_token(token, &floor.name)
+                || floor.aliases.iter().any(|alias| label_has_token(token, alias))
+        })
+    }
+}
+
+fn folded_has_token(token: &str, folded: &str) -> bool {
+    folded.split([' ', '_']).filter(|part| !part.is_empty()).any(|part| token_eq(token, part))
 }
 
 fn label_has_token(token: &str, label: &str) -> bool {
-    fold_label(label).split([' ', '_']).filter(|part| !part.is_empty()).any(|part| token_eq(token, part))
+    folded_has_token(token, &fold_label(label))
 }
 
 fn fuzzy_label_token(token: &str, label: &str) -> bool {
@@ -304,21 +367,6 @@ fn short_name_token(entity: &EntityRec) -> Option<String> {
     })
 }
 
-fn folded_usable_labels(entity: &EntityRec, home: &HomeGraph) -> Vec<String> {
-    let Some(index) = home.label_index.as_ref() else {
-        return usable_labels(entity, home).into_iter().map(|label| fold_label(&label)).collect();
-    };
-    let Some(rows) = index.entities.get(&entity.entity_id) else {
-        return usable_labels(entity, home).into_iter().map(|label| fold_label(&label)).collect();
-    };
-    let generic = is_generic_room_light(entity, home, &catalog());
-    rows.iter()
-        .filter(|row| !row.tag || !crate::home::roles::is_role_tag(&row.raw, &catalog()))
-        .filter(|row| !generic || !stolen_label(&row.raw, entity, home))
-        .map(|row| row.folded.clone())
-        .collect()
-}
-
 fn usable_labels(entity: &EntityRec, home: &HomeGraph) -> Vec<String> {
     let generic = is_generic_room_light(entity, home, &catalog());
     std::iter::once(entity.name.clone())
@@ -351,21 +399,49 @@ impl HomeNames {
 
 fn stolen_label(label: &str, entity: &EntityRec, home: &HomeGraph) -> bool {
     let folded = compact(label);
+    stolen_label_compact(label, &folded, entity, home)
+}
+
+fn stolen_label_compact(label: &str, folded: &str, entity: &EntityRec, home: &HomeGraph) -> bool {
     if folded.is_empty() {
         return true;
     }
-    if catalog().named_device().iter().any(|n| compact(n) == folded) {
+    let cat = &catalog();
+    if cat.named_device().contains(folded)
+        || cat
+            .named_device()
+            .iter()
+            .any(|n| n.bytes().any(|b| !b.is_ascii_alphanumeric() || b.is_ascii_uppercase()) && compact(n) == folded)
+    {
         return true;
     }
-    let names = remembered_names(|| HomeNames::read(home));
-    if names.areas.contains(&folded) {
-        return true;
+    if let Some(index) = home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas) && idx.entities_fresh(&home.entities)) {
+        if index.area_home_names.contains(folded) {
+            return true;
+        }
+        if index.entity_home_names.get(folded).is_some_and(|ids| ids.iter().any(|id| id != &entity.entity_id)) {
+            return true;
+        }
+    } else {
+        let names = remembered_names(|| HomeNames::read(home));
+        if names.areas.contains(folded) {
+            return true;
+        }
+        if names.entities.get(folded).is_some_and(|ids| ids.iter().any(|id| *id != entity.entity_id)) {
+            return true;
+        }
     }
-    if names.entities.get(&folded).is_some_and(|ids| ids.iter().any(|id| *id != entity.entity_id)) {
-        return true;
+    let mut any_part = false;
+    let mut all_generic = true;
+    for part in label.split(|c: char| !c.is_ascii_alphanumeric()).filter(|p| !p.is_empty()) {
+        any_part = true;
+        let comp = compact(part);
+        if !cat.generic().contains(comp.as_str()) {
+            all_generic = false;
+            break;
+        }
     }
-    let parts: Vec<String> = label.split(|c: char| !c.is_ascii_alphanumeric()).map(compact).filter(|p| !p.is_empty()).collect();
-    !parts.is_empty() && parts.iter().all(|p| catalog().generic().contains(&p.as_str())) && sibling_lights(home, entity) > 0
+    any_part && all_generic && sibling_lights(home, entity) > 0
 }
 
 fn sibling_lights(home: &HomeGraph, entity: &EntityRec) -> usize {

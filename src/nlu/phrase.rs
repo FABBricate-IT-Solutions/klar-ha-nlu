@@ -59,24 +59,36 @@ fn consume(utterance: &[String], phrase: &[String], catalog: &Catalog, slack: Sl
 /// The whole utterance is this phrase.
 pub(super) fn is_phrase(utterance: &[String], phrase: &str, catalog: &Catalog, slack: Slack) -> bool {
     let phrase = words(phrase);
-    same_words(utterance, &phrase)
-        || consume(utterance, &phrase, catalog, slack)
-            .is_some_and(|end| utterance[end..].iter().all(|word| ignorable(word, catalog, slack)))
+    is_tokenized_phrase(utterance, &phrase, catalog, slack)
 }
 
-pub(super) fn is_any_phrase<'a>(utterance: &[String], mut phrases: impl Iterator<Item = &'a str>, catalog: &Catalog, slack: Slack) -> bool {
-    phrases.any(|phrase| is_phrase(utterance, phrase, catalog, slack))
+pub(super) fn is_tokenized_phrase(utterance: &[String], phrase: &[String], catalog: &Catalog, slack: Slack) -> bool {
+    same_words(utterance, phrase)
+        || consume(utterance, phrase, catalog, slack).is_some_and(|end| utterance[end..].iter().all(|word| ignorable(word, catalog, slack)))
+}
+
+pub(super) fn is_any_tokenized(utterance: &[String], phrases: &[Vec<String>], catalog: &Catalog, slack: Slack) -> bool {
+    phrases.iter().any(|phrase| is_tokenized_phrase(utterance, phrase, catalog, slack))
 }
 
 /// The utterance opens with this phrase; returns the words after it.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn after_prefix<'a>(utterance: &'a [String], phrase: &str, catalog: &Catalog) -> Option<&'a [String]> {
-    consume(utterance, &words(phrase), catalog, Slack::Filler).map(|end| &utterance[end..])
+    after_tokenized_prefix(utterance, &words(phrase), catalog)
+}
+
+pub(super) fn after_tokenized_prefix<'a>(utterance: &'a [String], phrase: &[String], catalog: &Catalog) -> Option<&'a [String]> {
+    consume(utterance, phrase, catalog, Slack::Filler).map(|end| &utterance[end..])
 }
 
 /// The phrase stands somewhere in the utterance as whole words.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn has_words(utterance: &[String], phrase: &str) -> bool {
-    let phrase = words(phrase);
-    !phrase.is_empty() && utterance.windows(phrase.len()).any(|window| same_words(window, &phrase))
+    has_tokenized_words(utterance, &words(phrase))
+}
+
+pub(super) fn has_tokenized_words(utterance: &[String], phrase: &[String]) -> bool {
+    !phrase.is_empty() && utterance.windows(phrase.len()).any(|window| same_words(window, phrase))
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ pub use fillers::{compact, inflected_eq, join_tokens, strip_fillers, strip_fille
 pub use fold::{fold_label, fold_latin, fold_marks, fold_umlaut, umlaut_eq};
 pub use token::{tokenize, tokenize_with};
 
-pub(crate) use fillers::{article_one, is_time_unit, AreaNames};
+pub(crate) use fillers::{article_one, compact_cow, is_time_unit, strip_fillers_for_home};
 use token::tokenize_surfaces;
 pub(crate) use token::{is_script_unit, is_word_char};
 
