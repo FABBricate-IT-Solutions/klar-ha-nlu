@@ -1,8 +1,10 @@
 import {
   ArrowUpIcon,
+  CheckIcon,
   CompassIcon,
   Maximize2Icon,
   Minimize2Icon,
+  ShieldAlertIcon,
   ShieldCheckIcon,
   SparklesIcon,
   SquareIcon,
@@ -17,11 +19,12 @@ import type { Messages } from "../../i18n";
 import type { LlmPublic, TrainerConsent, TrainerPageContext, TrainerValidateOut } from "../../types";
 import { lotseFallbackChips, lotseQuickChips, lotseReplyChoices, unansweredAssistant } from "../LotseAnswer";
 import type { ConsentDecision } from "./LotseConsentCard";
-import { contextBadge, fillLotse, lotseCopy, shortModel, starterPrompts } from "./lotseCopy";
+import { contextBadge, fillLotse, lotseCopy, shortModel, starterPrompts, toolTitle } from "./lotseCopy";
 import {
   applyLotseEvent,
   chatHistory,
   makeLineId,
+  parseConsentReply,
   readStoredThread,
   writeStoredThread,
   type LotseLine,
@@ -64,6 +67,7 @@ export function LotseDrawer({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TrainerValidateOut | null>(null);
   const [consent, setConsent] = useState<TrainerConsent | null>(null);
+  const [consentHint, setConsentHint] = useState("");
   const [yolo, setYolo] = useState(false);
   const [allowedTools, setAllowedTools] = useState<string[]>([]);
   const [serverChoices, setServerChoices] = useState<string[]>([]);
@@ -140,6 +144,7 @@ export function LotseDrawer({
     sendingRef.current = false;
     setLines([]);
     setConsent(null);
+    setConsentHint("");
     setResult(null);
     setDraft("");
     setBusy(false);
@@ -148,9 +153,40 @@ export function LotseDrawer({
     onStatus("");
   };
 
+  const decide = useCallback(async (decision: ConsentDecision) => {
+    try {
+      const out = await api.trainerConsent({ call_id: consent?.call_id, decision });
+      setYolo(out.yolo);
+      setAllowedTools(out.allowed ?? []);
+      setConsentHint("");
+      if (decision !== "ask_again") setConsent(null);
+    } catch {
+      onStatus(t.trainerFail);
+    }
+  }, [consent, onStatus, t]);
+
   const send = useCallback(async (text?: string) => {
     const message = (text ?? draft).trim();
-    if (!message || busy || sendingRef.current) return;
+    if (!message) return;
+    if (consent) {
+      const decision = parseConsentReply(message, t);
+      if (decision) {
+        setDraft("");
+        setConsentHint("");
+        await decide(decision);
+      } else {
+        setConsentHint(
+          fillLotse(t.trainerApprovalInvalid, {
+            tool: toolTitle(consent.tool, copy),
+            yes: t.trainerYes.toLowerCase(),
+            no: t.trainerNo.toLowerCase(),
+          }),
+        );
+        endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+      return;
+    }
+    if (busy || sendingRef.current) return;
     sendingRef.current = true;
     const openText = unansweredAssistant(lines);
     const open = lotseReplyChoices(openText);
@@ -225,7 +261,7 @@ export function LotseDrawer({
         setBusy(false);
       }
     }
-  }, [busy, draft, language, lines, onStatus, pageContext, serverChoices, t]);
+  }, [busy, consent, copy, decide, draft, language, lines, onStatus, pageContext, serverChoices, t]);
 
   useEffect(() => {
     const onAsk = (ev: Event) => {
@@ -261,17 +297,6 @@ export function LotseDrawer({
     }
     if (queued) void send(queued);
   }, [active, busy, endpoint?.configured, send]);
-
-  const decide = async (decision: ConsentDecision) => {
-    try {
-      const out = await api.trainerConsent({ call_id: consent?.call_id, decision });
-      setYolo(out.yolo);
-      setAllowedTools(out.allowed ?? []);
-      if (decision !== "ask_again") setConsent(null);
-    } catch {
-      onStatus(t.trainerFail);
-    }
-  };
 
   const prompts = starterPrompts(t, language, pageContext, leftoverCount);
   const chips = consent
@@ -415,16 +440,46 @@ export function LotseDrawer({
           void send();
         }}
       >
+        {consent ? (
+          <div className="lotse-consent-bar" role="status" aria-live="polite">
+            <span className="lotse-consent-bar-label">
+              <ShieldAlertIcon className="size-3.5 text-primary shrink-0" />
+              <span className="truncate">
+                {`${t.trainerPermit}: ${toolTitle(consent.tool, copy)}`}
+              </span>
+            </span>
+            <div className="lotse-consent-bar-actions">
+              <Button type="button" size="xs" onClick={() => void decide("allow_once")}>
+                <CheckIcon data-icon="inline-start" />
+                {t.trainerAllowOnce}
+              </Button>
+              <Button type="button" size="xs" variant="secondary" onClick={() => void decide("allow")}>
+                {t.trainerAllow}
+              </Button>
+              <Button type="button" size="xs" variant="outline" onClick={() => void decide("deny")}>
+                <XIcon data-icon="inline-start" />
+                {t.trainerDeny}
+              </Button>
+            </div>
+          </div>
+        ) : null}
         <label className="visually-hidden" htmlFor="trainer-draft">{t.trainerComposer}</label>
-        <div className="lotse-composer-box">
+        <div className={`lotse-composer-box${consent ? " is-consent" : ""}`}>
           <textarea
             ref={textareaRef}
             id="trainer-draft"
             value={draft}
             disabled={busy && !consent}
-            placeholder={t.trainerComposer}
+            placeholder={
+              consent
+                ? fillLotse(t.trainerApprovalPlaceholder, { yes: t.trainerYes.toLowerCase(), no: t.trainerNo.toLowerCase() })
+                : t.trainerComposer
+            }
             rows={1}
-            onChange={(ev) => setDraft(ev.target.value)}
+            onChange={(ev) => {
+              setDraft(ev.target.value);
+              if (consentHint) setConsentHint("");
+            }}
             onKeyDown={(ev) => {
               if (ev.key === "Enter" && !ev.shiftKey) {
                 ev.preventDefault();
@@ -448,7 +503,15 @@ export function LotseDrawer({
             </Button>
           )}
         </div>
-        <p className="lotse-composer-hint">{copy.composerHint}</p>
+        {consent && consentHint ? (
+          <p className="lotse-composer-hint is-warn" role="alert">{consentHint}</p>
+        ) : (
+          <p className="lotse-composer-hint">
+            {consent
+              ? fillLotse(t.trainerApprovalHint, { yes: t.trainerYes.toLowerCase(), no: t.trainerNo.toLowerCase() })
+              : copy.composerHint}
+          </p>
+        )}
       </form>
 
       {result && !consent ? (

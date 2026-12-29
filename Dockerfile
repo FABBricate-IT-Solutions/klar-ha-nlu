@@ -16,13 +16,24 @@ RUN rustup target add x86_64-unknown-linux-musl \
         musl-tools python3 \
     && rm -rf /var/lib/apt/lists/*
 COPY Cargo.toml Cargo.lock ./
+# Pre-compile third-party crates into a cacheable Docker layer so source-only changes reuse them.
+RUN mkdir -p src/bin \
+    && echo 'pub fn _deps() {}' > src/lib.rs \
+    && echo 'fn main() {}' > src/main.rs \
+    && echo 'fn main() {}' > src/bin/export_web_contract.rs \
+    && cargo build --release --locked --target x86_64-unknown-linux-musl --bin klar \
+    && rm -rf src \
+              target/x86_64-unknown-linux-musl/release/.fingerprint/klar* \
+              target/x86_64-unknown-linux-musl/release/deps/*klar* \
+              target/x86_64-unknown-linux-musl/release/klar*
 COPY src ./src
 # assist_embed.rs include_str! → packs/assist/{code}.yaml (package 6.9)
 COPY packs ./packs
 COPY custom_components/klar_nlu/infra_needles.txt custom_components/klar_nlu/infra_needles.txt
 COPY scripts/third-party-notices.py scripts/third-party-notices.py
 COPY web/package.json web/package-lock.json ./web/
-RUN cargo build --release --locked --target x86_64-unknown-linux-musl \
+RUN touch src/lib.rs src/main.rs \
+    && cargo build --release --locked --target x86_64-unknown-linux-musl --bin klar \
     && python3 scripts/third-party-notices.py > THIRD_PARTY
 
 FROM alpine:3.25 AS dirs

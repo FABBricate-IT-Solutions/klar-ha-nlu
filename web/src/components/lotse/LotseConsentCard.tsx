@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { Messages } from "../../i18n";
 import type { TrainerConsent } from "../../types";
 import { DecisionBadge } from "../DecisionBadge";
-import { lotseCopy, toolTitle } from "./lotseCopy";
+import { fillLotse, lotseCopy, toolTitle } from "./lotseCopy";
 
 export type ConsentDecision = "allow_once" | "allow" | "yolo" | "deny" | "ask_again";
 
@@ -120,6 +120,11 @@ export function LotseConsentCard({
           </Button>
         </div>
       )}
+      {!confirmYolo ? (
+        <p className="text-xs text-muted-foreground m-0">
+          {fillLotse(t.trainerApprovalHint, { yes: t.trainerYes.toLowerCase(), no: t.trainerNo.toLowerCase() })}
+        </p>
+      ) : null}
     </section>
   );
 }

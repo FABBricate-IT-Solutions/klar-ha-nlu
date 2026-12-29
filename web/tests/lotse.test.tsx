@@ -7,7 +7,7 @@ import { starterPrompts } from "../src/components/lotse/lotseCopy";
 import { clearLotsePageSnapshot, mergeLotsePageContext, publishLotsePageSnapshot } from "../src/components/lotse/lotsePageSnapshot";
 import { LotseDrawer } from "../src/components/lotse/LotseDrawer";
 import { LotseMarkdown } from "../src/components/lotse/LotseMarkdown";
-import { applyLotseEvent, chatHistory, finishAssistantText, type LotseLine } from "../src/components/lotse/lotseProtocol";
+import { applyLotseEvent, chatHistory, finishAssistantText, parseConsentReply, type LotseLine } from "../src/components/lotse/lotseProtocol";
 import { LotseToolCard } from "../src/components/lotse/LotseToolCard";
 import { LotseView } from "../src/components/lotse/LotseView";
 import { de } from "../src/i18n/de";
@@ -326,5 +326,81 @@ describe("Lotse frontend components", () => {
     expect(screen.getByText(/21\.5 °C/)).toBeInTheDocument();
     expect(screen.getByText(/22 °C/)).toBeInTheDocument();
     expect(screen.queryByText(/Standardlicht/i)).not.toBeInTheDocument();
+  });
+
+  it("parses natural approval and denial replies across languages for pending tool consent", () => {
+    expect(parseConsentReply("ja", de)).toBe("allow_once");
+    expect(parseConsentReply("Mach das!", de)).toBe("allow_once");
+    expect(parseConsentReply("ja, mach das", de)).toBe("allow_once");
+    expect(parseConsentReply("yes please.", en)).toBe("allow_once");
+    expect(parseConsentReply("immer erlauben", de)).toBe("allow");
+    expect(parseConsentReply("Always", en)).toBe("allow");
+    expect(parseConsentReply("nein", de)).toBe("deny");
+    expect(parseConsentReply("Abbrechen!", de)).toBe("deny");
+    // Multilingual coverage across Latin, Cyrillic, Arabic, Hebrew, CJK, Indic, Greek, Thai, Turkish
+    for (const yes of ["Sí!", "hazlo", "Oui", "fais-le", "Tak!", "Evet", "はい。", "好", "是", "نعم!", "כן", "हाँ", "네", "Так", "Ναι", "ใช่", "doe het", "Ndiyo"]) {
+      expect(parseConsentReply(yes), yes).toBe("allow_once");
+    }
+    for (const no of ["Hayır", "いいえ", "لا", "לא", "नहीं", "아니요", "否", "Ні", "Όχι", "Tidak", "Hapana", "Não"]) {
+      expect(parseConsentReply(no), no).toBe("deny");
+    }
+    expect(parseConsentReply("was ist mit der küche?", de)).toBeNull();
+  });
+
+  it("resolves pending consent from typed approvals like 'mach das' and warns on ambiguous text", async () => {
+    window.sessionStorage.clear();
+    const llmSpy = vi.spyOn(api, "llmEndpoint").mockResolvedValue({
+      configured: true,
+      model: "gemma-4-E2B",
+      base_url: "http://127.0.0.1:8000/v1",
+    });
+    const chatSpy = vi.spyOn(api, "trainerChat").mockImplementation(async (_req, onEvent) => {
+      onEvent({
+        type: "consent",
+        call_id: "c-write-1",
+        tool: "apply_area",
+        summary: "light.kugel → schlafzimmer",
+        validate: { ok: true, errors: [], warnings: [], dry_run: [] },
+      });
+      await new Promise(() => {
+        /* stays open while waiting for approval */
+      });
+    });
+    const consentSpy = vi.spyOn(api, "trainerConsent").mockResolvedValue({
+      ok: true,
+      yolo: false,
+      allowed: [],
+    });
+
+    try {
+      const { user } = renderUi(<LotseDrawer t={de} language="de" onStatus={vi.fn()} />);
+
+      const input = await screen.findByLabelText(de.trainerComposer);
+      await user.type(input, "Ordne Kugel dem Schlafzimmer zu{enter}");
+
+      await waitFor(() => {
+        expect(screen.getByRole("status")).toHaveTextContent(new RegExp(`${de.trainerPermit}: Raum zuweisen`, "i"));
+      });
+      expect(input).toHaveAttribute(
+        "placeholder",
+        "Freigabe offen — klicken oder „ja“ / „mach das“ / „nein“ tippen…",
+      );
+
+      // Ambiguous input while consent is open must NOT be silently swallowed.
+      await user.type(input, "was ist mit der küche?{enter}");
+      expect(await screen.findByRole("alert")).toHaveTextContent(/Freigabe für „Raum zuweisen“ offen/i);
+      expect(consentSpy).not.toHaveBeenCalled();
+
+      // Typing "mach das" resolves the pending consent as allow_once.
+      await user.clear(input);
+      await user.type(input, "mach das{enter}");
+      await waitFor(() => {
+        expect(consentSpy).toHaveBeenCalledWith({ call_id: "c-write-1", decision: "allow_once" });
+      });
+    } finally {
+      llmSpy.mockRestore();
+      chatSpy.mockRestore();
+      consentSpy.mockRestore();
+    }
   });
 });

@@ -538,5 +538,8 @@
   "webLookup": "Wikipedia & Wikidata on chat",
   "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
   "newsBriefing": "News briefing",
-  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch."
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "ボタンをクリックするか「{yes}」/「{no}」と返信してください。",
+  "trainerApprovalPlaceholder": "承認待ち — 上をクリックするか「{yes}」/「{no}」と入力…",
+  "trainerApprovalInvalid": "承認が必要です（{tool}）: ボタンをクリックするか「{yes}」/「{no}」と返信してください。"
 }

@@ -718,6 +718,40 @@ button.guide-step:hover {
   transition: border-color 120ms ease;
 }
 
+.lotse-composer-box.is-consent {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+
+.lotse-consent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+
+.lotse-consent-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lotse-consent-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .lotse-composer-box:focus-within {
   border-color: var(--brand);
 }
@@ -739,6 +773,11 @@ button.guide-step:hover {
   margin: 6px 2px 0;
   font-size: 11px;
   color: var(--muted-foreground);
+}
+
+.lotse-composer-hint.is-warn {
+  color: var(--brand);
+  font-weight: 500;
 }
 
 .trainer-md p,
