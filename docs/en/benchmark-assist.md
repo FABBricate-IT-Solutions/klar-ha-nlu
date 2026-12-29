@@ -38,7 +38,7 @@ Klar's gates on that corpus (`src/eval/mod.rs`):
 | Gate | Limit |
 |---|---|
 | Held-out sentences / in-domain sentences per language | ≥ 500 / ≥ 500 |
-| Out-of-domain sentences not rejected (`reject_fnr`, chat counts as a miss) | ≤ 1 % |
+| Out-of-domain sentences that are neither reject nor chat (`reject_fnr`) | ≤ 1 % |
 | In-domain sentences rejected (`reject_fpr`) | ≤ 2 % |
 | Out-of-domain sentences acted on or asked about (`reject_unsafe`) | 0 |
 | Typo recovery (one dropped letter in an entity name) | ≥ 70 % |

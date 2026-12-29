@@ -98,7 +98,7 @@
     - What is the capital of France
   nlu_expect:
     intents: []
-    reject: true
+    reject: false
     clarify: false
   speech_forbids:
     - That is done

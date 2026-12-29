@@ -5,7 +5,7 @@ m0_exact/representative::exact_list_complete_from_setup:
 m0_exact/representative::exact_multi_intent:
 - allume le plafond de la chambre 3 puis éteins la lumière de l'entrée
 m0_exact/representative::exact_reject:
-- quelle est la capitale de la France
+- asdfghjkl qwerty
 m0_exact/representative::exact_shopping_list:
 - ajoute milk à la liste
 m0_exact/representative::exact_state_persistence:

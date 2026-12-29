@@ -100,7 +100,7 @@ def rooms(*pairs: tuple[str, str]) -> list[tuple[str, str]]:
 def euro_chat(hello, thanks, who, story, news, intro, nudge, done, world=None):
     # Feeling/tell/advice/open must not be English stubs (L-17/L-22).
     # Greetings come from household_lex via expand scrub_chat, not from On verbs.
-    # world needs one locale cue for parity reject probes (never bare EN "weather").
+    # world cues mark trivia and advice; they are not household commands.
     return chat(
         hello if hello and hello != [""] else [],
         thanks,

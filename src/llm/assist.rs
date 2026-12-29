@@ -161,8 +161,8 @@ impl AssistRequest {
             custom_voice,
             system_prompt,
             stream: self.stream.unwrap_or(true),
-            tools: if self.nlu_rag { None } else { self.tools },
-            tool_messages: if self.nlu_rag { Vec::new() } else { self.tool_messages },
+            tools: kept_tools(self.nlu_rag, self.allow_tools, self.tools),
+            tool_messages: if self.allow_tools { self.tool_messages } else { Vec::new() },
         })
     }
 }
@@ -200,7 +200,7 @@ impl SanitizedAssist {
     }
 
     fn uses_ha_tools(&self) -> bool {
-        self.allow_tools && !self.nlu_rag && self.tools.as_ref().is_some_and(|tools| !tools.is_empty())
+        self.allow_tools && self.tools.as_ref().is_some_and(|tools| !tools.is_empty())
     }
 
     fn user_text(&self) -> String {
@@ -405,6 +405,26 @@ fn emit_streamed_tool<F: FnMut(&ChatEvent)>(
     AssistOutcome { text: tool.spoken_line(), tool: Some(tool), tool_calls: Vec::new(), events, usage }
 }
 
+fn kept_tools(nlu_rag: bool, allow_tools: bool, tools: Option<Vec<serde_json::Value>>) -> Option<Vec<serde_json::Value>> {
+    if !allow_tools {
+        return None;
+    }
+    let tools = tools?;
+    if !nlu_rag {
+        return Some(tools);
+    }
+    let kept: Vec<_> = tools.into_iter().filter(is_klar_chat_tool).collect();
+    if kept.is_empty() {
+        None
+    } else {
+        Some(kept)
+    }
+}
+
+fn is_klar_chat_tool(tool: &serde_json::Value) -> bool {
+    tool.pointer("/function/name").and_then(|name| name.as_str()).is_some_and(|name| name.starts_with("klar."))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -530,5 +550,36 @@ mod tests {
         assert!(!body.uses_ha_tools());
         assert!(!body.system_prompt().contains("intent__HassTurnOn"));
         assert!(!body.system_prompt().contains("HassTurnOn"));
+    }
+
+    #[test]
+    fn nlu_rag_keeps_klar_chat_tools() {
+        let req = AssistRequest {
+            text: "wie gross ist amerika".into(),
+            language: "de".into(),
+            personality: "default".into(),
+            kind: "auto".into(),
+            allow_tools: true,
+            nlu_rag: true,
+            retrieval: None,
+            facts: None,
+            history: vec![],
+            extra_system: None,
+            extra_prompt: None,
+            custom_voice: None,
+            system_prompt: None,
+            conversation_id: String::new(),
+            stream: Some(false),
+            tools: Some(vec![
+                serde_json::json!({"type":"function","function":{"name":"intent__HassTurnOn"}}),
+                serde_json::json!({"type":"function","function":{"name":"klar.lookup"}}),
+            ]),
+            tool_messages: vec![],
+        };
+        let body = req.sanitize().unwrap();
+        let tools = body.tools.as_ref().expect("klar chat tools stay available with nlu_rag");
+        assert_eq!(tools.len(), 1);
+        assert_eq!(tools[0]["function"]["name"], "klar.lookup");
+        assert!(body.uses_ha_tools());
     }
 }

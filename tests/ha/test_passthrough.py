@@ -73,7 +73,7 @@ class PassthroughChainTests(unittest.TestCase):
     def test_sentence_triggers_run_before_klar_parse(self) -> None:
         src = (KLAR / "conversation.py").read_text(encoding="utf-8")
         start = src.index("async def _async_handle_message")
-        end = src.index('if payload.get("briefing"):', start)
+        end = src.index('if payload.get("briefing")', start)
         block = src[start:end]
         self.assertLess(block.index("_sentence_triggers"), block.index("await self._parse("))
         self.assertNotIn('if payload.get("unreachable"):\n            triggered', block)

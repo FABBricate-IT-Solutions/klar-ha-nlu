@@ -77,13 +77,18 @@ fn inferred_actions_never_claim_perfect_confidence() {
 #[test]
 fn ood_sentences_reject_in_german_and_english() {
     let home = default_home();
-    for (language, text, expected) in [
-        ("de", "Was ist die Hauptstadt von Frankreich", RejectReason::OutOfDomain),
-        ("de", "Was soll ich kochen", RejectReason::OutOfDomain),
-        ("de", "bitte mal doch", RejectReason::EmptyInput),
-        ("en", "What is the capital of France", RejectReason::OutOfDomain),
-        ("en", "please please", RejectReason::EmptyInput),
-    ] {
+    for (language, text) in
+        [("de", "Was ist die Hauptstadt von Frankreich"), ("de", "Was soll ich kochen"), ("en", "What is the capital of France")]
+    {
+        let outcome =
+            if language == "de" { parse_de(text, &home, &mut Session::new()) } else { parse_en(text, &home, &mut Session::new()) };
+        assert!(matches!(outcome.decision, ParseDecision::Chat), "{language} {text}: {outcome:#?}");
+        assert!(outcome.plan.is_none());
+        assert!(outcome.candidates.is_empty());
+    }
+    for (language, text, expected) in
+        [("de", "bitte mal doch", RejectReason::EmptyInput), ("en", "please please", RejectReason::EmptyInput)]
+    {
         let outcome =
             if language == "de" { parse_de(text, &home, &mut Session::new()) } else { parse_en(text, &home, &mut Session::new()) };
         assert_eq!(reject_reason(&outcome.decision), Some(&expected), "{language} {text}: {outcome:#?}");

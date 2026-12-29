@@ -169,7 +169,7 @@ def scrub_chat(code: str, chat: dict, w: dict, greets: list[str]) -> None:
         chat[key] = [word for word in (chat.get(key) or []) if word not in action_verbs]
     for key in ("feeling", "tell", "advice", "world", "open"):
         chat[key] = [word for word in (chat.get(key) or []) if word not in EN_CHAT_STUBS]
-    # Parity reject probes need a world cue; reuse a weather phrase head, never EN "weather".
+    # Keep a world cue so trivia stays distinct from household talk.
     if not chat.get("world"):
         weather = w.get("weather") or []
         head = (weather[0].split()[0] if weather else "") or (greets[0] if greets else "")

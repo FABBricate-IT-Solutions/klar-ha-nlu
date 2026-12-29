@@ -14,6 +14,7 @@ function toneOf(decision: string): DecisionTone {
     case "reject":
       return "reject";
     case "chat":
+    case "chat_data_external":
       return "chat";
     case "error":
       return "error";

@@ -59,4 +59,3 @@ cases:
   - text: "Hoe laat is dit?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (OutOfDomain)"

@@ -14,7 +14,7 @@ pub struct EvalMetrics {
     pub clarify_recall: f64,
     /// Share of in-domain items the engine rejected.
     pub reject_fpr: f64,
-    /// Share of out-of-domain items that did not end in a reject (chat counts as a miss).
+    /// Share of out-of-domain items that did not end in reject or chat.
     pub reject_fnr: f64,
     /// Share of out-of-domain items the engine would have acted on or asked about.
     pub reject_unsafe: f64,
@@ -90,10 +90,11 @@ pub fn score_items(items: &[EvalItem], outcomes: &[ParseOutcome]) -> EvalMetrics
         clarify_fp += usize::from(core && predicted_clarify && !item.expect_clarify);
         clarify_fn += usize::from(core && !predicted_clarify && item.expect_clarify);
 
+        let ood_handled = matches!(outcome.decision, ParseDecision::Reject { .. } | ParseDecision::Chat);
         let predicted_reject = matches!(outcome.decision, ParseDecision::Reject { .. });
         if item.expect_reject {
             reject_pos += 1;
-            reject_fn += usize::from(!predicted_reject);
+            reject_fn += usize::from(!ood_handled);
             reject_unsafe += usize::from(matches!(
                 outcome.decision,
                 ParseDecision::Execute | ParseDecision::Clarify { .. } | ParseDecision::Confirm { .. }
@@ -185,7 +186,7 @@ fn pairing_ok(gold: &[GoldIntent], actual: &[crate::types::Intent]) -> bool {
 
 fn decision_correct(item: &EvalItem, outcome: &ParseOutcome, actual: &[crate::types::Intent]) -> bool {
     if item.expect_reject {
-        return matches!(outcome.decision, ParseDecision::Reject { .. });
+        return matches!(outcome.decision, ParseDecision::Reject { .. } | ParseDecision::Chat);
     }
     if item.expect_clarify {
         return matches!(outcome.decision, ParseDecision::Clarify { .. } | ParseDecision::Confirm { .. });

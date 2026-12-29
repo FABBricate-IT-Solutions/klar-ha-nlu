@@ -88,7 +88,7 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
         return Some(chat(String::new(), context.session.briefing, context.session.briefing));
     }
     if is_ood(raw, context.home) || is_ood(tokens, context.home) {
-        return Some(reject(RejectReason::OutOfDomain, speak_unknown()));
+        return Some(chat(String::new(), context.session.briefing, context.session.briefing));
     }
     if looks_like_correction(tokens) {
         let mut draft = reject(RejectReason::Unsupported, speak_correction());
