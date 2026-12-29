@@ -83,6 +83,7 @@ export const PARSE_DECISIONS = [
   "confirm",
   "reject",
   "chat",
+  "chat-data-external",
   "error",
 ] as const;
 

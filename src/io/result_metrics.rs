@@ -62,6 +62,7 @@ pub struct DecisionMixCounts {
     pub clarify: usize,
     pub reject: usize,
     pub chat: usize,
+    pub chat_data_external: usize,
     pub error: usize,
 }
 
@@ -99,6 +100,7 @@ pub struct ResultDay {
     pub clarify: usize,
     pub reject: usize,
     pub chat: usize,
+    pub chat_data_external: usize,
     pub error: usize,
 }
 
@@ -267,6 +269,7 @@ fn by_day_of(events: &[ResultEvent]) -> Vec<ResultDay> {
             "clarify" => row.clarify += 1,
             "reject" => row.reject += 1,
             "chat" => row.chat += 1,
+            "chat-data-external" => row.chat_data_external += 1,
             _ => row.error += 1,
         }
     }
@@ -280,6 +283,7 @@ fn bump_mix(mix: &mut DecisionMixCounts, decision: &str) {
         "clarify" => mix.clarify += 1,
         "reject" => mix.reject += 1,
         "chat" => mix.chat += 1,
+        "chat-data-external" => mix.chat_data_external += 1,
         _ => mix.error += 1,
     }
 }
@@ -300,6 +304,7 @@ fn decision_name(decision: &ParseDecision) -> &'static str {
         ParseDecision::Confirm { .. } => "confirm",
         ParseDecision::Reject { .. } => "reject",
         ParseDecision::Chat => "chat",
+        ParseDecision::ChatDataExternal { .. } => "chat-data-external",
         ParseDecision::Error { .. } => "error",
     }
 }
@@ -359,7 +364,7 @@ fn now_ms() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::{Evidence, IntentCandidate, IntentPlan, PlanStep};
+    use crate::types::{Evidence, ExternalDataSource, IntentCandidate, IntentPlan, PlanStep};
 
     fn outcome(decision: ParseDecision, text: &str) -> ParseOutcome {
         ParseOutcome {
@@ -488,5 +493,20 @@ mod tests {
         assert!(!json.contains("bedroom"));
         assert!(json.contains("no_action"));
         assert!(json.contains("klar.result_metrics.v1"));
+    }
+
+    #[test]
+    fn external_data_chat_has_its_own_mix_and_day_bucket() {
+        let store = ResultMetricsStore::default();
+        let now = now_ms();
+        store.record_at(&outcome(ParseDecision::ChatDataExternal { source: ExternalDataSource::Web }, "president"), now);
+        store.record_at(&outcome(ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds }, "news"), now + 1_000);
+        let export = store.export();
+        assert_eq!(export.window.decision_mix.chat_data_external, 2);
+        assert_eq!(export.window.decision_mix.chat, 0);
+        assert_eq!(export.window.decision_mix.reject, 0);
+        assert_eq!(export.window.decision_mix.error, 0);
+        assert_eq!(export.by_day.len(), 1);
+        assert_eq!(export.by_day[0].chat_data_external, 2);
     }
 }

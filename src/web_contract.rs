@@ -9,9 +9,9 @@ use crate::io::limits::MAX_PARSE_CHARS;
 use crate::lang::Tier;
 use crate::llm::ChatEvent;
 use crate::types::{
-    Mode, ParseDecision, Personality, PolicyEffect, RefineBand, RejectReason, UnitSystem, MAX_CANDIDATES, MAX_CLARIFY_OPTIONS,
-    MAX_DETAIL_CHARS, MAX_EVIDENCE, MAX_EVIDENCE_PER_ITEM, MAX_PLAN_STEPS, MAX_TRACE_DISCARDED, MAX_TRACE_DISCARDED_CLAUSES,
-    MAX_TRACE_SPANS, MAX_TRACE_STAGES, MAX_TRACE_TOKENS, MAX_TRACE_TOKEN_CHARS, PARSE_SCHEMA_VERSION,
+    ExternalDataSource, Mode, ParseDecision, Personality, PolicyEffect, RefineBand, RejectReason, UnitSystem, MAX_CANDIDATES,
+    MAX_CLARIFY_OPTIONS, MAX_DETAIL_CHARS, MAX_EVIDENCE, MAX_EVIDENCE_PER_ITEM, MAX_PLAN_STEPS, MAX_TRACE_DISCARDED,
+    MAX_TRACE_DISCARDED_CLAUSES, MAX_TRACE_SPANS, MAX_TRACE_STAGES, MAX_TRACE_TOKENS, MAX_TRACE_TOKEN_CHARS, PARSE_SCHEMA_VERSION,
 };
 use std::fmt::Write as _;
 
@@ -44,7 +44,7 @@ pub fn language_tiers() -> &'static [&'static str] {
 }
 
 pub fn parse_decisions() -> &'static [&'static str] {
-    &["execute", "clarify", "confirm", "reject", "chat", "error"]
+    &["execute", "clarify", "confirm", "reject", "chat", "chat-data-external", "error"]
 }
 
 pub fn chat_event_types() -> &'static [&'static str] {
@@ -303,6 +303,8 @@ pub fn assert_enums_match_lists() {
         ParseDecision::Confirm { prompt: String::new(), candidate_id: String::new() },
         ParseDecision::Reject { reason: RejectReason::NoTarget },
         ParseDecision::Chat,
+        ParseDecision::ChatDataExternal { source: ExternalDataSource::Web },
+        ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds },
         ParseDecision::Error { code: String::new(), message: String::new() },
     ] {
         let wire = serde_json::to_value(&decision).unwrap();
@@ -314,6 +316,7 @@ pub fn assert_enums_match_lists() {
             | ParseDecision::Confirm { .. }
             | ParseDecision::Reject { .. }
             | ParseDecision::Chat
+            | ParseDecision::ChatDataExternal { .. }
             | ParseDecision::Error { .. } => {}
         }
     }

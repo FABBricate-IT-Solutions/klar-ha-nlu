@@ -107,6 +107,7 @@ class LookupClientTests(unittest.TestCase):
         start = src.index('reason == "out_of_domain"')
         block = src[start : src.index("fallback = await self._fallback", start)]
         self.assertIn("self._web_lookup()", block)
+        self.assertIn('external_source == "web"', block)
         self.assertIn("return await self._sourced_answer", block)
         body = src[src.index("async def _sourced_answer") : src.index("async def _briefing")]
         self.assertIn("lookup_answer_context", body)

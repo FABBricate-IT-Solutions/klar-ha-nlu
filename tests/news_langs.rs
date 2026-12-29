@@ -2,7 +2,7 @@
 use klar_nlu::home::default_home;
 use klar_nlu::nlu::parse;
 use klar_nlu::session::Session;
-use klar_nlu::types::{ParseDecision, ParseOutcome, Settings};
+use klar_nlu::types::{ExternalDataSource, ParseDecision, ParseOutcome, Settings};
 
 /// Per pack: ask for the news, ask for more on one story, ask what happened, ask for "all the news
 /// about that", then a section and a named topic with the search words they must yield. Last come
@@ -79,11 +79,15 @@ const CASES: &[(&str, [&str; 6], [&str; 2], [&str; 2])] = &[
 ];
 
 fn roundup(turn: &ParseOutcome) -> bool {
-    matches!(turn.decision, ParseDecision::Chat) && turn.briefing && !turn.speech.is_empty()
+    matches!(turn.decision, ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds })
+        && turn.briefing
+        && !turn.speech.is_empty()
 }
 
 fn follow_up(turn: &ParseOutcome) -> bool {
-    matches!(turn.decision, ParseDecision::Chat) && turn.briefing && turn.speech.is_empty()
+    matches!(turn.decision, ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds })
+        && turn.briefing
+        && turn.speech.is_empty()
 }
 
 fn told(turn: &ParseOutcome) -> String {

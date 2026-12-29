@@ -54,6 +54,7 @@ fn effect(code: &str, home: &HomeGraph, text: &str) -> Effect {
         ParseDecision::Clarify { .. } => "clarify".to_string(),
         ParseDecision::Reject { reason } => format!("reject {reason:?}"),
         ParseDecision::Chat => "chat".to_string(),
+        ParseDecision::ChatDataExternal { .. } => "chat-data-external".to_string(),
         ParseDecision::Error { code, .. } => format!("error {code}"),
     };
     Effect {

@@ -147,6 +147,7 @@ export type ParseDecision =
   | { type: "confirm"; prompt: string; candidate_id: string }
   | { type: "reject"; reason: RejectReason | string }
   | { type: "chat" }
+  | { type: "chat-data-external"; source: "web" | "feeds" }
   | { type: "error"; code: string; message: string };
 
 export type ParseResult = {
@@ -421,6 +422,7 @@ export type DecisionMixCounts = {
   clarify: number;
   reject: number;
   chat: number;
+  chat_data_external?: number;
   error: number;
 };
 

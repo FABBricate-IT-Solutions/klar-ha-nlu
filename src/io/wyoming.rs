@@ -228,6 +228,7 @@ where
                     | ParseDecision::Confirm { .. }
                     | ParseDecision::Reject { .. }
                     | ParseDecision::Chat
+                    | ParseDecision::ChatDataExternal { .. }
                     | ParseDecision::Error { .. } => Vec::new(),
                 };
                 if intents.is_empty() {

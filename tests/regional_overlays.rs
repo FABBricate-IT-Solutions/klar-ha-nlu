@@ -47,6 +47,7 @@ fn verdict(out: &ParseOutcome, session: &Session) -> String {
         ParseDecision::Confirm { .. } => format!("confirm {}", steps(session.pending_confirm().map(|pending| &pending.plan))),
         ParseDecision::Reject { reason } => format!("reject {reason:?}"),
         ParseDecision::Chat => "chat".into(),
+        ParseDecision::ChatDataExternal { .. } => "chat-data-external".into(),
         ParseDecision::Error { code, .. } => format!("error {code}"),
     }
 }

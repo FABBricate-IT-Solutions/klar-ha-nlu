@@ -73,8 +73,8 @@ export function parseV2Response(value: unknown): ParseResult {
     }
   }
   if (payload.retrieval !== undefined && payload.retrieval !== null) {
-    if (decision !== "chat" && decision !== "reject") {
-      throw new Error("retrieval only allowed on chat or reject");
+    if (decision !== "chat" && decision !== "chat-data-external" && decision !== "reject") {
+      throw new Error("retrieval only allowed on chat, chat-data-external, or reject");
     }
   }
   return payload as ParseResult;
@@ -91,6 +91,13 @@ function validateDecision(value: unknown): string {
     case "execute":
     case "chat":
       keys(decision, ["type"]);
+      break;
+    case "chat-data-external":
+      keys(decision, ["type", "source"]);
+      string(decision.source, "decision.source", 32);
+      if (decision.source !== "web" && decision.source !== "feeds") {
+        throw new Error("Unknown external data source");
+      }
       break;
     case "clarify":
       keys(decision, ["type", "prompt", "options"]);

@@ -38,7 +38,8 @@ pub use undo::UndoPrior;
 
 use crate::session::Session;
 use crate::types::{
-    CustomSentence, HomeGraph, IntentPlan, MatchControl, ParseDecision, ParseOutcome, ParseResult, PolicyRule, Settings, SpeechBank,
+    CustomSentence, ExternalDataSource, HomeGraph, IntentPlan, MatchControl, ParseDecision, ParseOutcome, ParseResult, PolicyRule,
+    Settings, SpeechBank,
 };
 
 pub use context::ParseContext;
@@ -130,14 +131,20 @@ pub fn legacy_result(outcome: ParseOutcome) -> ParseResult {
         | ParseDecision::Confirm { .. }
         | ParseDecision::Reject { .. }
         | ParseDecision::Chat
+        | ParseDecision::ChatDataExternal { .. }
         | ParseDecision::Error { .. } => Vec::new(),
     };
     let clarify = match &outcome.decision {
         ParseDecision::Clarify { .. } | ParseDecision::Confirm { .. } => true,
-        ParseDecision::Execute | ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::Error { .. } => false,
+        ParseDecision::Execute
+        | ParseDecision::Reject { .. }
+        | ParseDecision::Chat
+        | ParseDecision::ChatDataExternal { .. }
+        | ParseDecision::Error { .. } => false,
     };
     let chat = match &outcome.decision {
         ParseDecision::Chat => true,
+        ParseDecision::ChatDataExternal { source } => matches!(source, ExternalDataSource::Feeds),
         ParseDecision::Execute
         | ParseDecision::Clarify { .. }
         | ParseDecision::Confirm { .. }

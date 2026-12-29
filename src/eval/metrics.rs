@@ -90,7 +90,7 @@ pub fn score_items(items: &[EvalItem], outcomes: &[ParseOutcome]) -> EvalMetrics
         clarify_fp += usize::from(core && predicted_clarify && !item.expect_clarify);
         clarify_fn += usize::from(core && !predicted_clarify && item.expect_clarify);
 
-        let predicted_reject = matches!(outcome.decision, ParseDecision::Reject { .. });
+        let predicted_reject = matches!(outcome.decision, ParseDecision::Reject { .. } | ParseDecision::ChatDataExternal { .. });
         if item.expect_reject {
             reject_pos += 1;
             reject_fn += usize::from(!predicted_reject);
@@ -185,7 +185,7 @@ fn pairing_ok(gold: &[GoldIntent], actual: &[crate::types::Intent]) -> bool {
 
 fn decision_correct(item: &EvalItem, outcome: &ParseOutcome, actual: &[crate::types::Intent]) -> bool {
     if item.expect_reject {
-        return matches!(outcome.decision, ParseDecision::Reject { .. });
+        return matches!(outcome.decision, ParseDecision::Reject { .. } | ParseDecision::ChatDataExternal { .. });
     }
     if item.expect_clarify {
         return matches!(outcome.decision, ParseDecision::Clarify { .. } | ParseDecision::Confirm { .. });

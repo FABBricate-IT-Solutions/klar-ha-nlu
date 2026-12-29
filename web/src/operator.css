@@ -1191,6 +1191,7 @@ input.klar-hero-input {
 .klar-hero-result[data-band="reject"],
 .klar-hero-result[data-band="error"] { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
 .klar-hero-result[data-band="chat"] { border-color: color-mix(in srgb, var(--cyan) 55%, var(--line)); }
+.klar-hero-result[data-band="chat-data-external"] { border-color: color-mix(in srgb, var(--external) 55%, var(--line)); }
 
 @keyframes klarFadeUp {
   from { opacity: 0; transform: translateY(4px); }

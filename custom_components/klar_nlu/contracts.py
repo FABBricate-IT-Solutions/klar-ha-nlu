@@ -14,7 +14,8 @@ MAX_TRACE_STAGES = 16
 MAX_TRACE_DISCARDED = 64
 MAX_DETAIL_CHARS = 256
 MAX_EXECUTE_ERROR_CHARS = 256
-_DECISIONS = {"execute", "clarify", "confirm", "reject", "chat", "error"}
+_DECISIONS = {"execute", "clarify", "confirm", "reject", "chat", "chat-data-external", "error"}
+_EXTERNAL_SOURCES = {"web", "feeds"}
 _EXECUTE_OUTCOMES = {"success", "partial", "error"}
 _STEP_STATUSES = {"success", "error"}
 
@@ -93,8 +94,8 @@ def validate_v2_payload(value: Any) -> dict[str, Any]:
     _trace(payload.get("trace"))
     retrieval = payload.get("retrieval")
     if retrieval is not None:
-        if decision not in {"chat", "reject"}:
-            raise ValueError("retrieval only allowed on chat or reject")
+        if decision not in {"chat", "chat-data-external", "reject"}:
+            raise ValueError("retrieval only allowed on chat, chat-data-external, or reject")
         _retrieval(retrieval)
     if payload.get("policy_trace") is not None:
         _policy_trace(payload.get("policy_trace"))
@@ -179,6 +180,7 @@ def _decision(value: Any) -> str:
         "confirm": {"type", "prompt", "candidate_id"},
         "reject": {"type", "reason"},
         "chat": {"type"},
+        "chat-data-external": {"type", "source"},
         "error": {"type", "code", "message"},
     }[kind]
     _keys(decision, allowed, "decision")
@@ -190,6 +192,10 @@ def _decision(value: Any) -> str:
         _string(decision.get("candidate_id"), "decision.candidate_id", 128)
     elif kind == "reject":
         _string(decision.get("reason"), "decision.reason", 64)
+    elif kind == "chat-data-external":
+        source = _string(decision.get("source"), "decision.source", 32)
+        if source not in _EXTERNAL_SOURCES:
+            raise ValueError("decision.source must be web or feeds")
     elif kind == "error":
         _string(decision.get("code"), "decision.code", 64)
         _string(decision.get("message"), "decision.message", MAX_DETAIL_CHARS)

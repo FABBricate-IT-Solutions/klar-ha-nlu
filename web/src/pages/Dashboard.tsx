@@ -41,13 +41,14 @@ function llmKindLabel(key: "refine" | "assist" | "chat", t: Messages): string {
   }
 }
 
-const MISS = new Set(["chat", "reject", "clarify"]);
+const MISS = new Set(["chat", "chat-data-external", "reject", "clarify"]);
 const MIX_LEGEND = [
   { key: "execute", color: "var(--high)" },
   { key: "confirm", color: "var(--primary)" },
   { key: "clarify", color: "var(--medium)" },
   { key: "reject", color: "var(--danger)" },
   { key: "chat", color: "var(--cyan)" },
+  { key: "chat-data-external", color: "var(--external)" },
 ] as const;
 
 const LLM_LEGEND = [
@@ -65,11 +66,12 @@ function mixFrom(turns: ConversationTurn[]): MixRow[] {
   const byDay = new Map<string, MixRow>();
   for (const turn of turns) {
     const day = new Date(turn.ts_ms).toISOString().slice(0, 10);
-    const row = byDay.get(day) || { day, execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0 };
+    const row = byDay.get(day) || { day, execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0, chat_data_external: 0 };
     if (turn.decision === "execute") row.execute += 1;
     else if (turn.decision === "confirm") row.confirm += 1;
     else if (turn.decision === "clarify") row.clarify += 1;
     else if (turn.decision === "reject") row.reject += 1;
+    else if (turn.decision === "chat-data-external") row.chat_data_external += 1;
     else row.chat += 1;
     byDay.set(day, row);
   }

@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "cn";
 
-type DecisionTone = "execute" | "confirm" | "clarify" | "reject" | "chat" | "error" | "other";
+type DecisionTone = "execute" | "confirm" | "clarify" | "reject" | "chat" | "chat-data-external" | "error" | "other";
 
 function toneOf(decision: string): DecisionTone {
   switch (decision.toLowerCase()) {
@@ -15,6 +15,8 @@ function toneOf(decision: string): DecisionTone {
       return "reject";
     case "chat":
       return "chat";
+    case "chat-data-external":
+      return "chat-data-external";
     case "error":
       return "error";
     default:

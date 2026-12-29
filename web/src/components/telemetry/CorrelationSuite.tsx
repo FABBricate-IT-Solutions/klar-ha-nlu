@@ -27,6 +27,7 @@ const DECISION_COLOR: Record<string, string> = {
   reject: "var(--chart-4)",
   error: "var(--chart-4)",
   chat: "var(--chart-5)",
+  "chat-data-external": "var(--external)",
 };
 
 function frictionTone(rate: number): "smooth" | "watch" | "hot" {
@@ -280,7 +281,7 @@ export function CorrelationSuite({
                 </ScatterChart>
               </ChartContainer>
               <div className="flex flex-wrap gap-2">
-                {(["execute", "confirm", "clarify", "reject", "chat"] as const).map((key) => (
+                {(["execute", "confirm", "clarify", "reject", "chat", "chat-data-external"] as const).map((key) => (
                   <span className="chip text-foreground" key={key}>
                     <span className="size-2.5 rounded-full" style={{ background: DECISION_COLOR[key] }} />
                     {key}

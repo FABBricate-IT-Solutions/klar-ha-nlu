@@ -165,6 +165,16 @@ class ContractTests(unittest.TestCase):
         validated = contracts.validate_v2_payload(payload)
         self.assertEqual(validated["retrieval"]["areas"], ["wohnzimmer"])
 
+    def test_accepts_chat_data_external_sources(self) -> None:
+        for source in ("web", "feeds"):
+            payload = _payload({"type": "chat-data-external", "source": source})
+            payload["retrieval"] = {"areas": ["wohnzimmer"]}
+            validated = contracts.validate_v2_payload(payload)
+            self.assertEqual(validated["decision"], {"type": "chat-data-external", "source": source})
+        bad = _payload({"type": "chat-data-external", "source": "bogus"})
+        with self.assertRaises(ValueError):
+            contracts.validate_v2_payload(bad)
+
     def test_policy_trace_accepts_action_payload(self) -> None:
         payload = _payload({"type": "chat"})
         payload["policy_trace"] = {

@@ -96,7 +96,7 @@ fn steps_of(draft: &Draft, home: &HomeGraph) -> Option<Vec<Intent>> {
             let slot = |option: &String| if home.areas.iter().any(|area| &area.area_id == option) { "area" } else { "entity_id" };
             (!options.is_empty()).then(|| options.iter().map(|option| template.clone().with_set(slot(option), option)).collect())
         }
-        ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::Error { .. } => None,
+        ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } | ParseDecision::Error { .. } => None,
     }
 }
 

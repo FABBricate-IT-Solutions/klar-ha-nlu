@@ -47,7 +47,7 @@ def should_refine(
 
 
 def refine_band_allowed(band: str | None, bands: list[str] | None) -> bool:
-    if not band or band in {"chat", "llm", "chime", "error", "skip"}:
+    if not band or band in {"chat", "chat-data-external", "llm", "chime", "error", "skip"}:
         return False
     allowed = ["status"] if bands is None else [str(item) for item in bands]
     return band in allowed
@@ -66,7 +66,7 @@ def isolated_conversation_id() -> str:
 
 def skip_rewrite(decision: str) -> bool:
     """LLM fallback already applied the personality prompt — a second pass rewrites after TTS started."""
-    return decision in {"chat", "llm", "chime", "error", "clock"}
+    return decision in {"chat", "chat-data-external", "llm", "chime", "error", "clock"}
 
 
 def nested_llm_session(agent_id: str, language: str | None, prompt: str | None) -> dict[str, Any]:

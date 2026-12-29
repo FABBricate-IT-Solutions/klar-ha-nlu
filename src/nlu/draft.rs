@@ -6,7 +6,7 @@ use crate::parse::news::{briefing_followup, is_news_dismiss, news_turn, NewsTurn
 use crate::parse::normalize::tokenize;
 use crate::parse::numbers::{first_number, sets_misread_number};
 use crate::parse::respond::{speak, speak_correction, speak_need_target, speak_unknown};
-use crate::types::{first_seed_match, Intent, IntentCandidate, IntentPlan, ParseDecision, RejectReason};
+use crate::types::{first_seed_match, ExternalDataSource, Intent, IntentCandidate, IntentPlan, ParseDecision, RejectReason};
 
 use super::context::ParseContext;
 use super::decision::{decide_band, PolicyBand};
@@ -66,12 +66,12 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
     }
     match news_turn(raw, context.home, context.session).or_else(|| news_turn(tokens, context.home, context.session)) {
         Some(NewsTurn::Fresh(topic)) => {
-            let mut draft = chat(context.catalog.news_intro.to_string(), true, true);
+            let mut draft = chat_external(context.catalog.news_intro.to_string(), ExternalDataSource::Feeds, true, true);
             draft.commit.replace_news_topic = true;
             draft.commit.news_topic = topic;
             return Some(draft);
         }
-        Some(NewsTurn::Follow) => return Some(chat(String::new(), true, true)),
+        Some(NewsTurn::Follow) => return Some(chat_external(String::new(), ExternalDataSource::Feeds, true, true)),
         None => {}
     }
     if context.session.briefing && (is_news_dismiss(tokens) || is_news_dismiss(raw)) {
@@ -81,14 +81,19 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
         return Some(draft);
     }
     if briefing_followup(tokens, context.home, context.session) || briefing_followup(raw, context.home, context.session) {
-        let news = context.session.briefing;
-        return Some(chat(String::new(), news, news));
+        if context.session.briefing {
+            return Some(chat_external(String::new(), ExternalDataSource::Feeds, true, true));
+        }
+        return Some(chat(String::new(), false, false));
     }
     if wants_llm(raw, context.home) || wants_llm(tokens, context.home) {
-        return Some(chat(String::new(), context.session.briefing, context.session.briefing));
+        if context.session.briefing {
+            return Some(chat_external(String::new(), ExternalDataSource::Feeds, true, true));
+        }
+        return Some(chat(String::new(), false, false));
     }
     if is_ood(raw, context.home) || is_ood(tokens, context.home) {
-        return Some(reject(RejectReason::OutOfDomain, speak_unknown()));
+        return Some(chat_external(String::new(), ExternalDataSource::Web, false, false));
     }
     if looks_like_correction(tokens) {
         let mut draft = reject(RejectReason::Unsupported, speak_correction());
@@ -453,6 +458,12 @@ pub(super) fn chat(speech: String, response_briefing: bool, next_briefing: bool)
         commit: SessionCommit { briefing: Some(next_briefing), ..SessionCommit::default() },
         policy_trace: None,
     }
+}
+
+pub(super) fn chat_external(speech: String, source: ExternalDataSource, response_briefing: bool, next_briefing: bool) -> Draft {
+    let mut draft = chat(speech, response_briefing, next_briefing);
+    draft.decision = ParseDecision::ChatDataExternal { source };
+    draft
 }
 
 pub(super) fn clock_chat(speech: String) -> Draft {

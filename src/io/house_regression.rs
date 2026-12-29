@@ -292,7 +292,11 @@ fn fingerprint(outcome: &ParseOutcome) -> String {
     let decision = outcome.decision.type_name();
     let intents = match &outcome.decision {
         ParseDecision::Execute | ParseDecision::Confirm { .. } => outcome.plan.as_ref().map_or_else(Vec::new, |plan| plan.intents()),
-        ParseDecision::Clarify { .. } | ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::Error { .. } => Vec::new(),
+        ParseDecision::Clarify { .. }
+        | ParseDecision::Reject { .. }
+        | ParseDecision::Chat
+        | ParseDecision::ChatDataExternal { .. }
+        | ParseDecision::Error { .. } => Vec::new(),
     };
     let mut parts = vec![decision.to_string()];
     for intent in intents {

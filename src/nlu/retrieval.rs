@@ -3,7 +3,9 @@ use crate::types::{ParseDecision, PolicyRule, Retrieval, RetrievalHit};
 use super::context::ParseContext;
 
 pub(super) fn build(context: &ParseContext<'_>, decision: &ParseDecision, evidence_values: &[String]) -> Option<Retrieval> {
-    if !context.settings.nlu_rag || !matches!(decision, ParseDecision::Chat | ParseDecision::Reject { .. }) {
+    if !context.settings.nlu_rag
+        || !matches!(decision, ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } | ParseDecision::Reject { .. })
+    {
         return None;
     }
     let mut entities = Vec::new();

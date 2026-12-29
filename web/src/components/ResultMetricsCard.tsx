@@ -53,6 +53,7 @@ export function ResultMetricsCard({
                   { label: "clarify", value: mix.clarify },
                   { label: "reject", value: mix.reject },
                   { label: "chat", value: mix.chat },
+                  { label: "chat-data-external", value: mix.chat_data_external ?? 0 },
                   { label: "error", value: mix.error },
                 ].filter((row) => row.value > 0)}
                 unit={t.unitsTurns}

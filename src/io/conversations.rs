@@ -210,6 +210,7 @@ fn decision_name(decision: &ParseDecision) -> &'static str {
         ParseDecision::Confirm { .. } => "confirm",
         ParseDecision::Reject { .. } => "reject",
         ParseDecision::Chat => "chat",
+        ParseDecision::ChatDataExternal { .. } => "chat-data-external",
         ParseDecision::Error { .. } => "error",
     }
 }

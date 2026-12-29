@@ -32,7 +32,9 @@ pub fn intended_changes(out: &ParseOutcome, session: &Session, home: &HomeGraph)
         ParseDecision::Clarify { .. } => {
             session.pending_clarify().map(|pending| answers(&pending.template, &pending.options, home)).unwrap_or_default()
         }
-        ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::Error { .. } => Vec::new(),
+        ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } | ParseDecision::Error { .. } => {
+            Vec::new()
+        }
     };
     steps.into_iter().filter(changes_state).collect()
 }

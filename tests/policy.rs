@@ -1,7 +1,7 @@
 use klar_nlu::home::default_home;
 use klar_nlu::nlu;
 use klar_nlu::session::Session;
-use klar_nlu::types::{Intent, IntentPlan, ParseDecision, RejectReason, Settings};
+use klar_nlu::types::{ExternalDataSource, Intent, IntentPlan, ParseDecision, RejectReason, Settings};
 use std::collections::HashSet;
 
 fn parse_de(text: &str, home: &klar_nlu::types::HomeGraph, session: &mut Session) -> klar_nlu::types::ParseOutcome {
@@ -75,39 +75,58 @@ fn inferred_actions_never_claim_perfect_confidence() {
 }
 
 #[test]
-fn ood_sentences_reject_in_german_and_english() {
+fn ood_sentences_classify_as_external_data_and_fillers_reject() {
     let home = default_home();
-    for (language, text, expected) in [
-        ("de", "Was ist die Hauptstadt von Frankreich", RejectReason::OutOfDomain),
-        ("de", "Was soll ich kochen", RejectReason::OutOfDomain),
-        ("de", "bitte mal doch", RejectReason::EmptyInput),
-        ("en", "What is the capital of France", RejectReason::OutOfDomain),
-        ("en", "please please", RejectReason::EmptyInput),
+    for (language, text) in [
+        ("de", "Was ist die Hauptstadt von Frankreich"),
+        ("de", "Was soll ich kochen"),
+        ("de", "Wer ist der Präsident von der USA?"),
+        ("de", "Wie groß ist Amerika in Quadratmetern?"),
+        ("en", "What is the capital of France"),
     ] {
+        let outcome =
+            if language == "de" { parse_de(text, &home, &mut Session::new()) } else { parse_en(text, &home, &mut Session::new()) };
+        assert_eq!(
+            outcome.decision,
+            ParseDecision::ChatDataExternal { source: ExternalDataSource::Web },
+            "{language} {text}: {outcome:#?}"
+        );
+        assert!(outcome.plan.is_none());
+        assert!(outcome.candidates.is_empty());
+    }
+    for (language, text, expected) in
+        [("de", "bitte mal doch", RejectReason::EmptyInput), ("en", "please please", RejectReason::EmptyInput)]
+    {
         let outcome =
             if language == "de" { parse_de(text, &home, &mut Session::new()) } else { parse_en(text, &home, &mut Session::new()) };
         assert_eq!(reject_reason(&outcome.decision), Some(&expected), "{language} {text}: {outcome:#?}");
         assert!(outcome.plan.is_none());
         assert!(outcome.candidates.is_empty());
-        assert!(!matches!(outcome.decision, ParseDecision::Chat | ParseDecision::Execute), "{language} {text}");
     }
     let missed = parse_en("turn on the flurble", &home, &mut Session::new());
+    assert!(!matches!(missed.decision, ParseDecision::ChatDataExternal { .. }), "{missed:#?}");
     assert_ne!(reject_reason(&missed.decision), Some(&RejectReason::OutOfDomain), "{missed:#?}");
     let garbage = parse_de("asdfghjkl qwerty", &home, &mut Session::new());
+    assert!(!matches!(garbage.decision, ParseDecision::ChatDataExternal { .. }), "{garbage:#?}");
     assert_ne!(reject_reason(&garbage.decision), Some(&RejectReason::OutOfDomain), "{garbage:#?}");
 }
 
 #[test]
-fn news_and_opt_in_remain_chat() {
+fn news_routes_to_external_feeds_and_smalltalk_remains_chat() {
     let home = default_home();
     let news = parse_de("Was sind die aktuellen Nachrichten", &home, &mut Session::new());
-    assert!(matches!(news.decision, ParseDecision::Chat), "{news:#?}");
+    assert_eq!(news.decision, ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds }, "{news:#?}");
     let joke = parse_de("Erzähl einen Witz", &home, &mut Session::new());
     assert!(matches!(joke.decision, ParseDecision::Chat), "{joke:#?}");
     let mut briefing = Session::new();
-    assert!(matches!(parse_de("Was sind die aktuellen Nachrichten", &home, &mut briefing).decision, ParseDecision::Chat));
-    let follow = parse_de("Wie ist das Wetter", &home, &mut briefing);
-    assert!(matches!(follow.decision, ParseDecision::Chat), "{follow:#?}");
+    assert_eq!(
+        parse_de("Was sind die aktuellen Nachrichten", &home, &mut briefing).decision,
+        ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds }
+    );
+    let follow = parse_de("Erzähl mir mehr darüber", &home, &mut briefing);
+    assert_eq!(follow.decision, ParseDecision::ChatDataExternal { source: ExternalDataSource::Feeds }, "{follow:#?}");
+    let weather = parse_de("Wie ist das Wetter", &home, &mut briefing);
+    assert!(matches!(weather.decision, ParseDecision::Chat), "{weather:#?}");
 }
 
 #[test]

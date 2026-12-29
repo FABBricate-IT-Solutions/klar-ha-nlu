@@ -1,7 +1,7 @@
 import type { Messages } from "../i18n";
 import type { ConversationTurn } from "../types";
 
-const MISS_BANDS = new Set(["chat", "reject", "clarify"]);
+const MISS_BANDS = new Set(["chat", "chat-data-external", "reject", "clarify"]);
 export const TEACH_HEARD_KEY = "klar_teach_heard";
 export const TEACH_INTENT_KEY = "klar_teach_intent";
 

@@ -105,15 +105,37 @@ pub struct PolicyTraceDiscarded {
     pub reason: String,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ExternalDataSource {
+    Web,
+    Feeds,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ParseDecision {
     Execute,
-    Clarify { prompt: String, options: Vec<String> },
-    Confirm { prompt: String, candidate_id: String },
-    Reject { reason: RejectReason },
+    Clarify {
+        prompt: String,
+        options: Vec<String>,
+    },
+    Confirm {
+        prompt: String,
+        candidate_id: String,
+    },
+    Reject {
+        reason: RejectReason,
+    },
     Chat,
-    Error { code: String, message: String },
+    #[serde(rename = "chat-data-external")]
+    ChatDataExternal {
+        source: ExternalDataSource,
+    },
+    Error {
+        code: String,
+        message: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -247,6 +269,7 @@ impl ParseDecision {
             Self::Confirm { .. } => "confirm",
             Self::Reject { .. } => "reject",
             Self::Chat => "chat",
+            Self::ChatDataExternal { .. } => "chat-data-external",
             Self::Error { .. } => "error",
         }
     }
@@ -359,7 +382,7 @@ impl ParseOutcome {
             ParseDecision::Execute => Some(plan.map(IntentPlan::refine_band).unwrap_or(RefineBand::Command)),
             ParseDecision::Clarify { .. } | ParseDecision::Confirm { .. } => Some(RefineBand::Prompt),
             ParseDecision::Reject { .. } => Some(RefineBand::Reject),
-            ParseDecision::Chat | ParseDecision::Error { .. } => None,
+            ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } | ParseDecision::Error { .. } => None,
         }
     }
 
@@ -371,7 +394,7 @@ impl ParseOutcome {
             self.quiet_ack_eligible = false;
         }
         self.refine_band = Self::classify_refine_band(&self.decision, self.plan.as_ref());
-        if !matches!(self.decision, ParseDecision::Chat | ParseDecision::Reject { .. }) {
+        if !matches!(self.decision, ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } | ParseDecision::Reject { .. }) {
             self.retrieval = None;
         }
         if let Some(retrieval) = &mut self.retrieval {
@@ -432,7 +455,7 @@ impl ParseOutcome {
                 truncate_chars(code, 64);
                 truncate_chars(message, MAX_DETAIL_CHARS);
             }
-            ParseDecision::Execute | ParseDecision::Reject { .. } | ParseDecision::Chat => {}
+            ParseDecision::Execute | ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } => {}
         }
         cap_evidence(&mut self.evidence, MAX_EVIDENCE);
         for candidate in &mut self.candidates {

@@ -9,7 +9,7 @@ use klar_nlu::types::{ParseDecision, RejectReason, Settings};
 fn continues_after_reject(decision: &ParseDecision) -> bool {
     match decision {
         ParseDecision::Reject { reason } => !matches!(reason, RejectReason::EmptyInput | RejectReason::InvalidInput | RejectReason::Unsafe),
-        ParseDecision::Chat => true,
+        ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } => true,
         _ => false,
     }
 }

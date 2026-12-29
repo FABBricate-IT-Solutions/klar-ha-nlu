@@ -79,9 +79,17 @@ export function AreaTrend({ data, unit = "turns" }: { data: { day: string; count
   );
 }
 
-export type MixRow = { day: string; execute: number; confirm: number; clarify: number; reject: number; chat: number };
+export type MixRow = {
+  day: string;
+  execute: number;
+  confirm: number;
+  clarify: number;
+  reject: number;
+  chat: number;
+  chat_data_external: number;
+};
 
-const MIX_KEYS = ["execute", "confirm", "clarify", "reject", "chat"] as const;
+const MIX_KEYS = ["execute", "confirm", "clarify", "reject", "chat", "chat_data_external"] as const;
 
 const MIX_CONFIG: ChartConfig = {
   execute: { label: "execute", color: "var(--chart-1)" },
@@ -89,10 +97,13 @@ const MIX_CONFIG: ChartConfig = {
   clarify: { label: "clarify", color: "var(--chart-3)" },
   reject: { label: "reject", color: "var(--chart-4)" },
   chat: { label: "chat", color: "var(--chart-5)" },
+  chat_data_external: { label: "chat-data-external", color: "var(--external)" },
 };
 
 export function DecisionMix({ data, unit }: { data: MixRow[]; unit: string }) {
-  const rows = data.length ? data : [{ day: "—", execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0 }];
+  const rows = data.length
+    ? data
+    : [{ day: "—", execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0, chat_data_external: 0 }];
   return (
     <ChartContainer config={MIX_CONFIG} className="aspect-auto h-[220px] w-full" aria-label="decision mix">
       <BarChart data={rows} accessibilityLayer margin={{ left: 8, right: 8 }}>

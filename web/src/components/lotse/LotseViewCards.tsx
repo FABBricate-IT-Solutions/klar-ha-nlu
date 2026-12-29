@@ -230,6 +230,7 @@ export function HealthView({
   const jClarify = Number(journalDecisions.clarify ?? journal.clarify ?? 0);
   const jReject = Number(journalDecisions.reject ?? journal.reject ?? 0);
   const jChat = Number(journalDecisions.chat ?? journal.chat ?? 0);
+  const jExternal = Number(journalDecisions["chat-data-external"] ?? journal["chat-data-external"] ?? 0);
 
   return (
     <Panel title={hideTitle ? undefined : copy.healthTitle}>
@@ -259,6 +260,7 @@ export function HealthView({
           {jClarify > 0 ? <DecisionBadge decision="clarify" label={`clarify · ${jClarify}`} /> : null}
           {jReject > 0 ? <DecisionBadge decision="reject" label={`reject · ${jReject}`} /> : null}
           {jChat > 0 ? <DecisionBadge decision="chat" label={`chat · ${jChat}`} /> : null}
+          {jExternal > 0 ? <DecisionBadge decision="chat-data-external" label={`chat-data-external · ${jExternal}`} /> : null}
         </div>
       ) : null}
     </Panel>

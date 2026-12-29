@@ -46,7 +46,7 @@ def parse_session_id(
 
 
 def keeps_conversation(decision: object) -> bool:
-    return str(decision or "") in {"clarify", "confirm", "chat"}
+    return str(decision or "") in {"clarify", "confirm", "chat", "chat-data-external"}
 
 
 def is_voice_satellite(satellite_id: object = None) -> bool:

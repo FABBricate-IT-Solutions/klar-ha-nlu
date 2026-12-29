@@ -188,6 +188,12 @@ kind = "logic"
 job = "Evaluate the deterministic offline onboarding interview state machine and preference extractor."
 
 [[responsibility.module]]
+path = "src/io/result_metrics.rs"
+owner = "engine"
+kind = "logic"
+job = "Rolling 7-day local operator telemetry store: decision mix, rejections, repeats, matcher rates, and redacted export."
+
+[[responsibility.module]]
 path = "web/src/types.ts"
 owner = "operator-ui"
 kind = "logic"

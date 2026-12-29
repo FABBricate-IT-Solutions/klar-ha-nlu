@@ -322,11 +322,13 @@ class KlarConversationEntity(ConversationEntity):
         speech = _ack_speech(engine_speech, pack, decision_type == "execute" and bool(intents))
         clarify = decision_type in {"clarify", "confirm"}
         chat = decision_type == "chat"
+        external_data = decision_type == "chat-data-external"
+        external_source = str(decision.get("source") or "")
         conversation_id = payload.get("conversation_id") or user_input.conversation_id
         self._remember_session(LAST_SESSION, conversation_id)
 
         if payload.get("briefing"):
-            if chat and self._news_briefing():
+            if (chat or external_data) and self._news_briefing():
                 topic = str(payload.get("news_topic") or "").strip()
                 briefing = await self._briefing(
                     user_input, chat_log, pack, engine_speech, conversation_id, topic
@@ -366,7 +368,7 @@ class KlarConversationEntity(ConversationEntity):
             if defaulted is not None:
                 return defaulted
         if (
-            reason == "out_of_domain"
+            (reason == "out_of_domain" or (external_data and external_source == "web"))
             and self._web_lookup()
             and routes_general_chat(decision_type, reason)
             and not skips_llm_fallback(hit)
@@ -385,7 +387,7 @@ class KlarConversationEntity(ConversationEntity):
             and not payload.get("unreachable")
         ):
             fallback = await self._fallback(
-                user_input, chat_log, pack, chat, retrieval=retrieval, conversation_id=conversation_id,
+                user_input, chat_log, pack, chat or external_data, retrieval=retrieval, conversation_id=conversation_id,
             )
             replied = await self._after_fallback(
                 user_input, chat_log, pack, fallback, speech, conversation_id

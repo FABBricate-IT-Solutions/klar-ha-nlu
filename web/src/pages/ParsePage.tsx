@@ -14,7 +14,7 @@ import { effectiveRefineBands, type ParseResult, type RefineBand, type Settings 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-const SKIP_REFINE = new Set(["chat", "llm", "chime", "error", ""]);
+const SKIP_REFINE = new Set(["chat", "chat-data-external", "llm", "chime", "error", ""]);
 const SIMPLE_ON_OFF = new Set(["HassTurnOn", "HassTurnOff"]);
 const QUIET_DOMAINS = new Set(["light", "switch"]);
 const QUIET_BLOCKED = new Set([
@@ -101,7 +101,12 @@ function quietAckLikely(result: ParseResult | null, names: string[]): boolean {
 export function labChatLike(result: ParseResult | null): boolean {
   if (!result) return false;
   const hit = result.policy_trace?.hit || "";
-  return Boolean(result.briefing) || hit === "llm" || result.decision.type === "chat";
+  return (
+    Boolean(result.briefing)
+    || hit === "llm"
+    || result.decision.type === "chat"
+    || result.decision.type === "chat-data-external"
+  );
 }
 
 const STATUS_INTENTS = new Set(["HassGetState", "HassClimateGetTemperature", "MassGetQueue", "KlarGetCalendarEvents"]);
@@ -137,6 +142,7 @@ export function refineBandOf(result: ParseResult | null): RefineBand | null {
     case "reject":
       return "reject";
     case "chat":
+    case "chat-data-external":
     case "error":
       return null;
     default: {
@@ -169,7 +175,7 @@ export function labPath(
   const names = intentNames(result);
   const hit = result.policy_trace?.hit || "";
   const chatLike = labChatLike(result);
-  if (settings.nlu_rag && (band === "chat" || band === "reject")) steps.push(t.labChipNluRag);
+  if (settings.nlu_rag && (band === "chat" || band === "chat-data-external" || band === "reject")) steps.push(t.labChipNluRag);
   if (settings.semantic_adapters && band === "reject") steps.push(t.labChipSemantic);
   if (settings.mode === "context_only") steps.push(t.labChipContextOnly);
   steps.push(labDecisionLabel(result, t));
@@ -193,7 +199,7 @@ export function labPath(
     steps.push(t.labChipLlmRefine);
   }
   if (quiet) steps.push(t.labChipQuietAck);
-  if (on(settings, "allow_llm_tools") && (hit === "llm" || (band === "chat" && !result.speech))) {
+  if (on(settings, "allow_llm_tools") && (hit === "llm" || ((band === "chat" || band === "chat-data-external") && !result.speech))) {
     steps.push(t.labChipLlmTools);
   }
   if (settings.confirm_risky_actions && band === "confirm") steps.push(t.labChipConfirmRisky);

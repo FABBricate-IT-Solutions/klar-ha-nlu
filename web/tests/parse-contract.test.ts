@@ -59,6 +59,18 @@ describe("parse contract fields (U-35)", () => {
     expect(() => parseV2Response(payload)).toThrow(/reject reason/);
   });
 
+  it("accepts chat-data-external with web or feeds source and rejects unknown source", () => {
+    for (const source of ["web", "feeds"] as const) {
+      const payload = parseResult({ decision: { type: "chat-data-external", source }, speech: "" });
+      expect(() => parseV2Response(payload)).not.toThrow();
+    }
+    const bad = parseResult({
+      decision: { type: "chat-data-external", source: "bogus" } as unknown as { type: "chat" },
+      speech: "",
+    });
+    expect(() => parseV2Response(bad)).toThrow(/external data source/);
+  });
+
   it("lists every settings and parse field the UI contract tracks", () => {
     expect(SETTINGS_FIELDS).toContain("time_zone");
     expect(REFINE_BANDS).toEqual(["status", "command", "prompt", "reject"]);

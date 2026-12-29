@@ -70,7 +70,11 @@ pub(super) fn run(context: ParseContext<'_>) -> PipelineResult {
         let steps = match &reply.outcome.decision {
             ParseDecision::Execute => reply.outcome.plan.as_ref().map(IntentPlan::intents),
             ParseDecision::Confirm { .. } => reply.commit.confirm.as_ref().map(|(_, plan, _)| plan.intents()),
-            ParseDecision::Clarify { .. } | ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::Error { .. } => None,
+            ParseDecision::Clarify { .. }
+            | ParseDecision::Reject { .. }
+            | ParseDecision::Chat
+            | ParseDecision::ChatDataExternal { .. }
+            | ParseDecision::Error { .. } => None,
         };
         if steps.is_some_and(|steps| super::pending::stays_inside(&steps, clarify, context.home)) {
             reply.commit.clear_pending = true;
@@ -90,7 +94,7 @@ pub(super) fn run(context: ParseContext<'_>) -> PipelineResult {
 /// A command that only leads to another question counts when `asking` is set.
 fn replaces_question(result: &PipelineResult, asking: bool) -> bool {
     match &result.outcome.decision {
-        ParseDecision::Execute | ParseDecision::Confirm { .. } | ParseDecision::Chat => true,
+        ParseDecision::Execute | ParseDecision::Confirm { .. } | ParseDecision::Chat | ParseDecision::ChatDataExternal { .. } => true,
         ParseDecision::Clarify { .. } => asking && result.commit.clarify.is_some(),
         ParseDecision::Reject { .. } | ParseDecision::Error { .. } => result.commit.clear_pending || result.commit.mark_wrong,
     }

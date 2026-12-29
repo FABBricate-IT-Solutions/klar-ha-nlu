@@ -46,7 +46,7 @@ export function LabSpeechCompare({
         ) : null}
       </div>
       <div className="row">
-        <span className={`chip lab-band-chip${band !== "chat" ? " intent" : ""}`}>{band}</span>
+        <span className={`chip lab-band-chip${band !== "chat" && band !== "chat-data-external" ? " intent" : ""}`}>{band}</span>
         {briefing && <span className="chip">briefing</span>}
       </div>
     </div>

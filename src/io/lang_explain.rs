@@ -26,6 +26,7 @@ pub(crate) fn explain_outcome(language: &str, outcome: &ParseOutcome) -> Explain
         ParseDecision::Clarify { .. } => "clarify",
         ParseDecision::Reject { .. } => "reject",
         ParseDecision::Chat => "chat",
+        ParseDecision::ChatDataExternal { .. } => "chat-data-external",
         ParseDecision::Error { .. } => "error",
     };
     let matched_custom =

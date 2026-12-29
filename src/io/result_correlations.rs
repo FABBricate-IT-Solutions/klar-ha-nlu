@@ -220,7 +220,7 @@ impl BucketAcc {
             "confirm" => self.confirm += 1,
             "clarify" => self.clarify += 1,
             "reject" | "error" => self.reject += 1,
-            "chat" => self.chat += 1,
+            "chat" | "chat-data-external" => self.chat += 1,
             _ => {}
         }
         if sample.is_repeat {

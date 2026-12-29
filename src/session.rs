@@ -136,6 +136,7 @@ impl Session {
             ParseDecision::Confirm { .. } => ("confirm", None),
             ParseDecision::Reject { reason } => ("reject", Some(format!("{reason:?}"))),
             ParseDecision::Chat => ("chat", None),
+            ParseDecision::ChatDataExternal { source } => ("chat-data-external", Some(format!("{source:?}"))),
             ParseDecision::Error { code, .. } => ("error", Some(code.clone())),
         };
         self.last_heard = Some(LastHeard {

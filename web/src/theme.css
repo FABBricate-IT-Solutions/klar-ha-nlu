@@ -16,6 +16,7 @@
   /* Brighter on dark so brand text clears 4.5:1 against --bg (U-15). */
   --brand: #d9783a;
   --cyan: #3ec1c8;
+  --external: #a896e8;
   --high: #7d9a6a;
   --medium: #d4a04a;
   --low: #9a6b5c;
@@ -361,6 +362,7 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
 .decision-reject,
 .decision-error { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
 .decision-chat { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 55%, var(--line)); background: color-mix(in srgb, var(--cyan) 14%, var(--surface)); }
+.decision-chat-data-external { color: var(--external); border-color: color-mix(in srgb, var(--external) 55%, var(--line)); background: color-mix(in srgb, var(--external) 14%, var(--surface)); }
 .decision-neutral { color: var(--muted-foreground); background: var(--surface-2); }
 
 .live-dot {
@@ -651,6 +653,8 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
 .lab[data-band="error"] .lab-band-chip { border-color: var(--danger); color: var(--danger); }
 .lab[data-band="chat"] .pipeline > .card:last-child,
 .lab[data-band="chat"] .lab-band-chip { border-color: var(--cyan); color: var(--cyan); }
+.lab[data-band="chat-data-external"] .pipeline > .card:last-child,
+.lab[data-band="chat-data-external"] .lab-band-chip { border-color: var(--external); color: var(--external); }
 @media (max-width: 860px) {
   .lab .pipeline,
   .lab-command-grid { grid-template-columns: 1fr; }
@@ -669,6 +673,7 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
   /* Darker on light so brand text clears 4.5:1 against cream (U-15). */
   --brand: #9a4018;
   --cyan: #186266;
+  --external: #5b43a8;
   --high: #4e6b3d;
   --medium: #7a5710;
   --low: #7a4e42;

@@ -105,7 +105,11 @@ pub(super) fn ask_again(context: &ParseContext<'_>) -> Draft {
     };
     let speech = match &decision {
         ParseDecision::Confirm { prompt, .. } | ParseDecision::Clarify { prompt, .. } => prompt.clone(),
-        ParseDecision::Execute | ParseDecision::Reject { .. } | ParseDecision::Chat | ParseDecision::Error { .. } => String::new(),
+        ParseDecision::Execute
+        | ParseDecision::Reject { .. }
+        | ParseDecision::Chat
+        | ParseDecision::ChatDataExternal { .. }
+        | ParseDecision::Error { .. } => String::new(),
     };
     Draft {
         decision,

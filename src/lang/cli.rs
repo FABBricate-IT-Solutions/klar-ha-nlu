@@ -63,6 +63,7 @@ pub fn preview(text: &str, language: &str, pack: Option<&Path>, pack_dir: Option
         ParseDecision::Clarify { .. } => "clarify",
         ParseDecision::Reject { .. } => "reject",
         ParseDecision::Chat => "chat",
+        ParseDecision::ChatDataExternal { .. } => "chat-data-external",
         ParseDecision::Error { .. } => "error",
     };
     let intents = outcome
