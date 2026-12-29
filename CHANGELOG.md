@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.11](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.10...2026.12.11) - 2026-12-29
+
+
+
+### Features
+
+- **nlu:** chat first, then lookup and news tools (#643)([ad5181a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ad5181a9a0c5c8d29373904959a22806a57a9ab4))
+
+
+### Miscellaneous
+
+- bring main into the promotion([0ecade0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0ecade0dd39ef63935605a3f39d2120f801c103c))
+
+
+### Performance
+
+- **tests:** consolidate 79 integration tests into tests/integration([7eb2a5f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7eb2a5fa8f59e110058235be0497635dd3317a2b))
+
 ## [2026.12.10](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.9...2026.12.10) - 2026-12-29
 
 
