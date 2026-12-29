@@ -1,21 +1,12 @@
-import {
-  CheckCircle2Icon,
-  CpuIcon,
-  DownloadIcon,
-  HardDriveIcon,
-  SaveIcon,
-  ServerIcon,
-  TerminalIcon,
-  Trash2Icon,
-  UploadIcon,
-} from "lucide-react";
+import { SaveIcon, ServerIcon, TerminalIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { VoiceModelsCard } from "./VoiceModelsCard";
 import { formatVoiceTime, voiceApi, type VoiceLogEntry, type VoiceSettings, type VoiceStatus } from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
 
@@ -52,146 +43,9 @@ export function VoiceEngine({
     }
   };
 
-  const download = async (key: string) => {
-    try {
-      await voiceApi.downloadModel(key);
-      toast.info(copy.downloading);
-      window.setTimeout(onRefresh, 1200);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const upload = async (key: string, file: File | undefined) => {
-    if (!file) return;
-    try {
-      await voiceApi.uploadModel(key, file);
-      toast.success(copy.installed);
-      onRefresh();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const remove = async (key: string) => {
-    try {
-      await voiceApi.deleteModel(key);
-      onRefresh();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const readyCount = status.models.filter((m) => m.present).length;
-
   return (
     <div className="flex flex-col gap-5">
-      {/* ONNX Models */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <CpuIcon className="size-4 text-primary" />
-                {copy.modelsTitle}
-                <Badge variant="outline" className="mono text-[11px]">
-                  {readyCount}/{status.models.length}
-                </Badge>
-              </CardTitle>
-              <CardDescription>{copy.modelsSubtitle}</CardDescription>
-            </div>
-            {status.models.some((m) => !m.present && m.downloadable) ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => void voiceApi.downloadAllModels().then(() => toast.info(copy.downloading))}
-              >
-                <DownloadIcon className="size-4" />
-                {copy.downloadAvailable}
-              </Button>
-            ) : null}
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2">
-          {status.models.map((m) => (
-            <div
-              key={m.key}
-              className={`flex flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${
-                m.present ? "border-border/70 bg-muted/15" : "border-dashed border-border bg-muted/5"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-sm font-semibold">{m.title}</span>
-                    <Badge variant="outline" className={`text-[10px] uppercase ${roleBadgeTone(m.role)}`}>
-                      {roleLabel(m.role, de)}
-                    </Badge>
-                  </div>
-                  <div className="mono text-[11px] text-muted-foreground mt-0.5 truncate">
-                    {m.filename} · ~{Number(m.approx_mb.toFixed(1))} MB · {m.license}
-                  </div>
-                </div>
-                {m.present ? (
-                  <Badge
-                    variant="outline"
-                    className="shrink-0 gap-1 border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-[11px]"
-                  >
-                    <CheckCircle2Icon className="size-3" />
-                    {m.verified ? copy.verified : copy.installed}
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="shrink-0 text-[11px] text-muted-foreground">
-                    {copy.missing}
-                  </Badge>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                {m.present ? (
-                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground mono">
-                    <HardDriveIcon className="size-3" />
-                    {(m.size_bytes / (1024 * 1024)).toFixed(1)} MB
-                  </span>
-                ) : (
-                  <span />
-                )}
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {m.downloadable && !m.present ? (
-                    <Button type="button" size="sm" variant="secondary" onClick={() => void download(m.key)}>
-                      <DownloadIcon className="size-3.5" />
-                      {m.progress?.downloading ? copy.downloading : copy.download}
-                    </Button>
-                  ) : null}
-                  <label className="voice-upload-btn inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent">
-                    <UploadIcon className="size-3.5" />
-                    {copy.uploadOnnx}
-                    <input
-                      type="file"
-                      accept=".onnx"
-                      className="hidden"
-                      onChange={(e) => void upload(m.key, e.target.files?.[0])}
-                    />
-                  </label>
-                  {m.present ? (
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      title={copy.remove}
-                      onClick={() => void remove(m.key)}
-                    >
-                      <Trash2Icon className="size-3.5 text-muted-foreground" />
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <VoiceModelsCard models={status.models} de={de} copy={copy} onRefresh={onRefresh} />
 
       {/* Upstream STT & HA Bridge + Audio/DSP Tuning */}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -429,18 +283,6 @@ export function VoiceEngine({
       </Card>
     </div>
   );
-}
-
-function roleLabel(role: string, de: boolean): string {
-  if (role === "vad") return "VAD";
-  if (role === "speaker") return de ? "Sprecher" : "Speaker";
-  return "VoxLock";
-}
-
-function roleBadgeTone(role: string): string {
-  if (role === "vad") return "border-sky-500/35 bg-sky-500/10 text-sky-400";
-  if (role === "speaker") return "border-emerald-500/35 bg-emerald-500/10 text-emerald-400";
-  return "border-primary/40 bg-primary/10 text-primary";
 }
 
 function logScopeTone(level: string): string {

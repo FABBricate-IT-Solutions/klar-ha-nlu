@@ -3,6 +3,15 @@
 import { appPath, authHeaders, type VoiceHealthSummary } from "../../api";
 import { takeSseEvents } from "../../lib/sse";
 
+export type VoiceDownloadProgress = {
+  downloading: boolean;
+  stage?: "queued" | "connecting" | "downloading" | "verifying" | "done" | "error" | string;
+  bytes_done: number;
+  bytes_total?: number | null;
+  speed_bps?: number;
+  error?: string | null;
+};
+
 export type VoiceModelStatus = {
   key: string;
   filename: string;
@@ -14,13 +23,28 @@ export type VoiceModelStatus = {
   size_bytes: number;
   verified: boolean;
   downloadable: boolean;
-  progress?: {
-    downloading: boolean;
-    bytes_done: number;
-    bytes_total?: number | null;
-    error?: string | null;
-  } | null;
+  progress?: VoiceDownloadProgress | null;
 };
+
+export function formatBytesMb(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0.0 MB";
+  return `${(bytes / 1_048_576).toFixed(1)} MB`;
+}
+
+export function formatTransferSpeed(speedBps?: number): string {
+  if (!speedBps || !Number.isFinite(speedBps) || speedBps <= 0) return "";
+  if (speedBps >= 1_048_576) return `${(speedBps / 1_048_576).toFixed(1)} MB/s`;
+  return `${Math.round(speedBps / 1024)} KB/s`;
+}
+
+export function formatEtaSeconds(remainingBytes: number, speedBps?: number): string {
+  if (!speedBps || speedBps <= 0 || remainingBytes <= 0) return "";
+  const secs = Math.ceil(remainingBytes / speedBps);
+  if (secs < 60) return `~${secs} s`;
+  const mins = Math.floor(secs / 60);
+  const rem = secs % 60;
+  return `~${mins}m ${rem}s`;
+}
 
 export type VoiceSettings = {
   speaker_model: "auto" | "accurate" | "light" | string;
@@ -272,6 +296,42 @@ export const voiceApi = {
     jsonReq<{ started: boolean; queued?: string[] }>("/api/v2/voice/models/download-all", { method: "POST", body: "{}" }),
   uploadModel: (key: string, file: File) =>
     binReq<{ path?: string }>(`/api/v2/voice/models/${encodeURIComponent(key)}/upload`, file),
+  uploadModelWithProgress: (
+    key: string,
+    file: File,
+    onProgress: (loaded: number, total: number) => void,
+  ): Promise<{ path?: string }> =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", appPath(`/api/v2/voice/models/${encodeURIComponent(key)}/upload`));
+      xhr.setRequestHeader("content-type", "application/octet-stream");
+      for (const [h, v] of Object.entries(authHeaders())) {
+        if (v) xhr.setRequestHeader(h, v);
+      }
+      xhr.upload.onprogress = (ev) => {
+        onProgress(ev.loaded, ev.lengthComputable && ev.total > 0 ? ev.total : file.size);
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            resolve((xhr.responseText ? JSON.parse(xhr.responseText) : {}) as { path?: string });
+          } catch {
+            resolve({});
+          }
+        } else {
+          let msg = `${xhr.status} ${xhr.statusText}`;
+          try {
+            const parsed = JSON.parse(xhr.responseText) as { error?: string };
+            if (parsed.error) msg = parsed.error;
+          } catch {
+            if (xhr.responseText) msg = xhr.responseText;
+          }
+          reject(new Error(msg));
+        }
+      };
+      xhr.onerror = () => reject(new Error("Upload network error"));
+      xhr.send(file);
+    }),
   deleteModel: (key: string) =>
     jsonReq<{ deleted: string }>(`/api/v2/voice/models/${encodeURIComponent(key)}`, { method: "DELETE" }),
 

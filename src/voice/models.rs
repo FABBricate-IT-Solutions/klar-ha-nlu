@@ -12,7 +12,7 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, Copy)]
 pub struct ModelSpec {
@@ -35,7 +35,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         license: "MIT",
         url: "https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx",
         sha256: "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
-        approx_mb: 2.3,
+        approx_mb: 2.2,
     },
     ModelSpec {
         key: "accurate",
@@ -45,7 +45,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         license: "MIT",
         url: "",
         sha256: "55525c06fc909f8949b6e34783ab8d69a27c840ff43ff7dc525f9a2c05c7cb72",
-        approx_mb: 31.0,
+        approx_mb: 18.5,
     },
     ModelSpec {
         key: "light",
@@ -65,7 +65,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         license: "Apache-2.0",
         url: "https://huggingface.co/arbazsiddiqui/voxlock/resolve/2413b292bc2c337bfc19a9802aaf3e011e68e9c4/onnx/v2/enroll.onnx",
         sha256: "81f305c9b7a32f13d1401f53bb4c6301826a607c9e807e60912f36ef1b9fae29",
-        approx_mb: 5.0,
+        approx_mb: 20.0,
     },
     ModelSpec {
         key: "voxlock_chunk",
@@ -75,7 +75,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         license: "Apache-2.0",
         url: "https://huggingface.co/arbazsiddiqui/voxlock/resolve/2413b292bc2c337bfc19a9802aaf3e011e68e9c4/onnx/v2/chunk_int8.onnx",
         sha256: "c50ffdc8d723fd4f91cb08889f3d0143491f95967b705f35c444a0b4afe88172",
-        approx_mb: 16.5,
+        approx_mb: 53.9,
     },
 ];
 
@@ -86,8 +86,10 @@ pub fn find_spec(key_or_filename: &str) -> Option<&'static ModelSpec> {
 #[derive(Debug, Clone, Serialize)]
 pub struct DownloadProgress {
     pub downloading: bool,
+    pub stage: String,
     pub bytes_done: u64,
     pub bytes_total: Option<u64>,
+    pub speed_bps: u64,
     pub error: Option<String>,
 }
 
@@ -164,6 +166,24 @@ impl ModelManager {
             .collect()
     }
 
+    pub fn mark_queued(&self, keys: &[String]) {
+        for key in keys {
+            if let Some(spec) = find_spec(key) {
+                self.set_progress(
+                    spec.key,
+                    DownloadProgress {
+                        downloading: true,
+                        stage: "queued".to_string(),
+                        bytes_done: 0,
+                        bytes_total: Some((spec.approx_mb as f64 * 1_048_576.0) as u64),
+                        speed_bps: 0,
+                        error: None,
+                    },
+                );
+            }
+        }
+    }
+
     pub async fn download(&self, key: &str) -> Result<PathBuf, String> {
         let spec = find_spec(key).ok_or_else(|| format!("unknown model '{key}'"))?;
         let url = self.resolved_url(spec).ok_or_else(|| {
@@ -172,63 +192,134 @@ impl ModelManager {
         fs::create_dir_all(&self.models_dir).map_err(|e| e.to_string())?;
         let dest = self.models_dir.join(spec.filename);
         let tmp = dest.with_extension("onnx.part");
+        let approx_bytes = (spec.approx_mb as f64 * 1_048_576.0) as u64;
 
-        self.set_progress(spec.key, DownloadProgress { downloading: true, bytes_done: 0, bytes_total: None, error: None });
+        self.set_progress(
+            spec.key,
+            DownloadProgress {
+                downloading: true,
+                stage: "connecting".to_string(),
+                bytes_done: 0,
+                bytes_total: Some(approx_bytes),
+                speed_bps: 0,
+                error: None,
+            },
+        );
         let resp = match self.http.get(&url).send().await {
             Ok(r) if r.status().is_success() => r,
             Ok(r) => {
                 let msg = format!("download HTTP {} for {}", r.status(), spec.filename);
-                self.set_progress(
-                    spec.key,
-                    DownloadProgress { downloading: false, bytes_done: 0, bytes_total: None, error: Some(msg.clone()) },
-                );
+                self.fail_progress(spec.key, 0, Some(approx_bytes), &msg);
                 return Err(msg);
             }
             Err(e) => {
                 let msg = format!("download failed for {}: {e}", spec.filename);
-                self.set_progress(
-                    spec.key,
-                    DownloadProgress { downloading: false, bytes_done: 0, bytes_total: None, error: Some(msg.clone()) },
-                );
+                self.fail_progress(spec.key, 0, Some(approx_bytes), &msg);
                 return Err(msg);
             }
         };
 
-        let total = resp.content_length();
-        let mut file = File::create(&tmp).map_err(|e| e.to_string())?;
+        let total = resp.content_length().or(Some(approx_bytes));
+        let mut file = match File::create(&tmp) {
+            Ok(f) => f,
+            Err(e) => {
+                let msg = format!("failed creating temp file for {}: {e}", spec.filename);
+                self.fail_progress(spec.key, 0, total, &msg);
+                return Err(msg);
+            }
+        };
         let mut hasher = Sha256::new();
         let mut done: u64 = 0;
-        let mut last_emit: u64 = 0;
+        let mut last_emit_bytes: u64 = 0;
+        let started_at = Instant::now();
+        let mut last_emit_at = started_at;
         let mut stream = resp.bytes_stream();
 
+        self.set_progress(
+            spec.key,
+            DownloadProgress {
+                downloading: true,
+                stage: "downloading".to_string(),
+                bytes_done: 0,
+                bytes_total: total,
+                speed_bps: 0,
+                error: None,
+            },
+        );
+
         while let Some(chunk_res) = stream.next().await {
-            let chunk = chunk_res.map_err(|e| {
+            let chunk = match chunk_res {
+                Ok(c) => c,
+                Err(e) => {
+                    let _ = fs::remove_file(&tmp);
+                    let msg = format!("download stream error: {e}");
+                    self.fail_progress(spec.key, done, total, &msg);
+                    return Err(msg);
+                }
+            };
+            if let Err(e) = file.write_all(&chunk) {
                 let _ = fs::remove_file(&tmp);
-                format!("download stream error: {e}")
-            })?;
-            file.write_all(&chunk).map_err(|e| e.to_string())?;
+                let msg = format!("write error for {}: {e}", spec.filename);
+                self.fail_progress(spec.key, done, total, &msg);
+                return Err(msg);
+            }
             hasher.update(&chunk);
             done += chunk.len() as u64;
-            if done.saturating_sub(last_emit) >= 256 * 1024 {
-                last_emit = done;
-                self.set_progress(spec.key, DownloadProgress { downloading: true, bytes_done: done, bytes_total: total, error: None });
+            let now = Instant::now();
+            if done.saturating_sub(last_emit_bytes) >= 128 * 1024 || now.duration_since(last_emit_at) >= Duration::from_millis(150) {
+                last_emit_bytes = done;
+                last_emit_at = now;
+                let elapsed_s = now.duration_since(started_at).as_secs_f64().max(0.05);
+                let speed_bps = (done as f64 / elapsed_s) as u64;
+                self.set_progress(
+                    spec.key,
+                    DownloadProgress {
+                        downloading: true,
+                        stage: "downloading".to_string(),
+                        bytes_done: done,
+                        bytes_total: total,
+                        speed_bps,
+                        error: None,
+                    },
+                );
             }
         }
-        file.flush().map_err(|e| e.to_string())?;
+        if let Err(e) = file.flush() {
+            let _ = fs::remove_file(&tmp);
+            let msg = format!("flush error for {}: {e}", spec.filename);
+            self.fail_progress(spec.key, done, total, &msg);
+            return Err(msg);
+        }
         drop(file);
+
+        let elapsed_s = started_at.elapsed().as_secs_f64().max(0.05);
+        let speed_bps = (done as f64 / elapsed_s) as u64;
+        self.set_progress(
+            spec.key,
+            DownloadProgress {
+                downloading: true,
+                stage: "verifying".to_string(),
+                bytes_done: done,
+                bytes_total: Some(done),
+                speed_bps,
+                error: None,
+            },
+        );
 
         let digest = hex_lower(&hasher.finalize());
         if !spec.sha256.is_empty() && digest != spec.sha256 {
             let _ = fs::remove_file(&tmp);
             let msg = format!("SHA-256 mismatch for {} (expected {}, got {digest})", spec.filename, spec.sha256);
-            self.set_progress(
-                spec.key,
-                DownloadProgress { downloading: false, bytes_done: done, bytes_total: total, error: Some(msg.clone()) },
-            );
+            self.fail_progress(spec.key, done, total, &msg);
             return Err(msg);
         }
 
-        fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
+        if let Err(e) = fs::rename(&tmp, &dest) {
+            let _ = fs::remove_file(&tmp);
+            let msg = format!("failed finalizing {}: {e}", spec.filename);
+            self.fail_progress(spec.key, done, total, &msg);
+            return Err(msg);
+        }
         self.progress.write().remove(spec.key);
         self.events.emit("model_ready", json!({ "key": spec.key, "filename": spec.filename, "size_bytes": done }));
         self.events.push_log("info", "models", format!("Downloaded & verified {} ({:.1} MB)", spec.filename, done as f64 / 1_048_576.0));
@@ -245,6 +336,7 @@ impl ModelManager {
         let tmp = dest.with_extension("onnx.part");
         fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
         fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
+        self.progress.write().remove(spec.key);
         self.events.emit("model_ready", json!({ "key": spec.key, "filename": spec.filename, "size_bytes": bytes.len() }));
         Ok(dest)
     }
@@ -258,6 +350,21 @@ impl ModelManager {
         self.progress.write().remove(spec.key);
         self.events.emit("model_deleted", json!({ "key": spec.key, "filename": spec.filename }));
         Ok(())
+    }
+
+    fn fail_progress(&self, key: &str, bytes_done: u64, bytes_total: Option<u64>, msg: &str) {
+        self.set_progress(
+            key,
+            DownloadProgress {
+                downloading: false,
+                stage: "error".to_string(),
+                bytes_done,
+                bytes_total,
+                speed_bps: 0,
+                error: Some(msg.to_string()),
+            },
+        );
+        self.events.push_log("error", "models", msg.to_string());
     }
 
     fn set_progress(&self, key: &str, prog: DownloadProgress) {

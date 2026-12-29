@@ -188,4 +188,49 @@ describe("Klar Voice routing & Studio UI", () => {
     expect(screen.getByText("[wyoming]")).toBeInTheDocument();
     expect(screen.queryByText(/Invalid Date/)).not.toBeInTheDocument();
   });
+
+  it("visualizes live model download progress, speed, ETA, verifying state, and error retry", () => {
+    const downloadingStatus: VoiceStatus = {
+      ...sampleStatus,
+      models: [
+        {
+          ...sampleStatus.models[0],
+          present: false,
+          verified: false,
+          size_bytes: 0,
+          progress: {
+            downloading: true,
+            stage: "downloading",
+            bytes_done: 10 * 1_048_576,
+            bytes_total: 20 * 1_048_576,
+            speed_bps: 5 * 1_048_576,
+            error: null,
+          },
+        },
+        {
+          ...sampleStatus.models[1],
+          present: false,
+          verified: false,
+          downloadable: true,
+          size_bytes: 0,
+          progress: {
+            downloading: false,
+            stage: "error",
+            bytes_done: 0,
+            bytes_total: 10 * 1_048_576,
+            speed_bps: 0,
+            error: "download HTTP 502 for redimnet2_b3.onnx",
+          },
+        },
+      ],
+    };
+    renderUi(<VoiceEngine status={downloadingStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={() => {}} />);
+
+    expect(screen.getByText("10.0 MB / 20.0 MB")).toBeInTheDocument();
+    expect(screen.getByText("5.0 MB/s")).toBeInTheDocument();
+    expect(screen.getByText("~2 s")).toBeInTheDocument();
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(screen.getByText("download HTTP 502 for redimnet2_b3.onnx")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Nochmal/i })).toBeInTheDocument();
+  });
 });

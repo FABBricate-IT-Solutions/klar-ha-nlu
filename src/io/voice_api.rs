@@ -109,6 +109,7 @@ async fn post_download_model(State(state): State<AppState>, Path(id): Path<Strin
     if crate::voice::models::find_spec(&id).is_none() {
         return Err(err_json(StatusCode::NOT_FOUND, format!("unknown model '{id}'")));
     }
+    models.mark_queued(std::slice::from_ref(&id));
     tokio::spawn(async move {
         if models.download(&id).await.is_ok() {
             let v = Arc::clone(&voice);
@@ -124,6 +125,7 @@ async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
     if ids.is_empty() {
         return Ok(Json(json!({ "started": false, "message": "all models already installed" })));
     }
+    voice.models.mark_queued(&ids);
     let started_ids = ids.clone();
     tokio::spawn(async move {
         let mut any_ok = false;
