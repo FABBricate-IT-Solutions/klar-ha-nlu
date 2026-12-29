@@ -289,6 +289,8 @@ export function LotseView({
             <Flag on={flagOn(payload.refine_speech)} label={t.refineSpeech} />
             <Flag on={flagOn(payload.nlu_rag)} label={t.nluRag} />
             <Flag on={flagOn(payload.calendar_llm)} label={t.calendarLlm} />
+            <Flag on={flagOn(payload.web_lookup)} label={t.webLookup} />
+            <Flag on={flagOn(payload.news_briefing)} label={t.newsBriefing} />
             <Flag on={flagOn(payload.quiet_ack)} label={t.quietAck} />
             {textOf(payload, "theme") === "light" ? <span className="chip">{t.appearanceLight}</span> : <span className="chip">{t.appearanceDark}</span>}
           </div>
