@@ -145,7 +145,7 @@ fn opens_question(tokens: &[String]) -> bool {
 
 fn protected_media_followup(tokens: &[String], home: &HomeGraph) -> Option<usize> {
     tokens.iter().enumerate().find_map(|(index, token)| {
-        if !is_conj(token) || conj_covered_by_name(tokens, home, index) || !protected_media_status(&tokens[..index]) {
+        if !is_conj(token) || !protected_media_status(&tokens[..index]) || conj_covered_by_name(tokens, home, index) {
             return None;
         }
         let right = &tokens[index + 1..];
@@ -180,6 +180,9 @@ fn phrase_spans_conj(tokens: &[String], home: &HomeGraph) -> bool {
 }
 
 fn conj_covered_by_name(tokens: &[String], home: &HomeGraph, at: usize) -> bool {
+    if let Some(index) = home.label_index.as_ref().filter(|idx| idx.entities_fresh(&home.entities) && idx.areas_fresh(&home.areas)) {
+        return index.multiword_labels.iter().any(|parts| parts_cover_conj(parts, tokens, at));
+    }
     home.entities.iter().any(|ent| {
         name_covers_conj(&ent.name, tokens, at)
             || ent.aliases.iter().any(|alias| name_covers_conj(alias, tokens, at))
@@ -191,16 +194,23 @@ fn conj_covered_by_name(tokens: &[String], home: &HomeGraph, at: usize) -> bool 
     })
 }
 
-fn name_covers_conj(name: &str, tokens: &[String], at: usize) -> bool {
-    let parts: Vec<String> =
-        fold_umlaut(name).split(|c: char| !c.is_alphanumeric()).filter(|part| !part.is_empty()).map(str::to_string).collect();
-    if parts.len() < 3 || !parts.iter().any(|p| is_conj(p)) {
+fn parts_cover_conj(parts: &[String], tokens: &[String], at: usize) -> bool {
+    if parts.len() < 3 || tokens.len() < parts.len() || !parts.iter().any(|p| is_conj(p)) {
         return false;
     }
     tokens
         .windows(parts.len())
         .enumerate()
-        .any(|(start, window)| (start..start + parts.len()).contains(&at) && window.iter().zip(&parts).all(|(token, part)| token == part))
+        .any(|(start, window)| (start..start + parts.len()).contains(&at) && window.iter().zip(parts).all(|(token, part)| token == part))
+}
+
+fn name_covers_conj(name: &str, tokens: &[String], at: usize) -> bool {
+    if name.chars().filter(|c| !c.is_alphanumeric()).take(2).count() < 2 {
+        return false;
+    }
+    let parts: Vec<String> =
+        fold_umlaut(name).split(|c: char| !c.is_alphanumeric()).filter(|part| !part.is_empty()).map(str::to_string).collect();
+    parts_cover_conj(&parts, tokens, at)
 }
 
 fn split_two_targets(tokens: &[String]) -> Option<usize> {

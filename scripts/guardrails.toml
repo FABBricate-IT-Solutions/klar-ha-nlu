@@ -98,6 +98,12 @@ kind = "logic"
 job = "Find spoken device names in the sentence and take them as targets before anything else is read."
 
 [[responsibility.module]]
+path = "src/nlu/weather_lex.rs"
+owner = "engine"
+kind = "logic"
+job = "Classify multilingual weather asks, day/part hints, and remote-place guards from folded text."
+
+[[responsibility.module]]
 path = "src/parse/infer.rs"
 owner = "engine"
 kind = "logic"

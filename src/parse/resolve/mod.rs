@@ -5,8 +5,8 @@ use crate::home::roles::{looks_like_tv, matches_domain, tv_asked};
 use crate::lang::{catalog, with_catalog, Catalog};
 use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::fixture_matches;
-use crate::parse::normalize::{compact, fold_label, inflected_eq, umlaut_eq};
-use crate::types::{EntityRec, FloorRec, HomeGraph};
+use crate::parse::normalize::{compact, compact_cow, fold_label, umlaut_eq};
+use crate::types::{EntityRec, HomeGraph};
 pub(crate) use report::{resolve_scored, ResolveEvidence, ResolveReport};
 use rooms::match_areas;
 pub use score::MAX_FUZZY_TOKENS;
@@ -56,8 +56,8 @@ pub(super) fn resolve_from_candidates(
     domain: Option<&str>,
     mut candidates: Vec<(f64, EntityRec)>,
 ) -> Resolved {
-    let mut areas = match_areas(tokens, &home.areas);
-    let floors = match_floors(tokens, &home.floors);
+    let mut areas = match_areas(tokens, home);
+    let floors = match_floors(tokens, home);
     // Only when a single room was named: shared-name bathrooms on two floors are
     // narrowed later by narrow_shared_rooms. Floor-scoping every multi-room utterance
     // drops "keller und garten" when "keller" is also a floor name.
@@ -318,37 +318,53 @@ fn pick_bedside(hits: &[EntityRec]) -> EntityRec {
         .unwrap_or_else(|| hits[0].clone())
 }
 
-fn match_floors(tokens: &[String], floors: &[FloorRec]) -> Vec<String> {
-    let mut scored: Vec<(usize, String)> = Vec::new();
-    for floor in floors {
-        let names: Vec<String> = std::iter::once(fold_label(&floor.name))
-            .chain(std::iter::once(floor.floor_id.clone()))
-            .chain(floor.aliases.iter().map(|alias| fold_label(alias)))
-            .collect();
-        let mut best = 0usize;
-        for name in &names {
-            if token_hit(tokens, name) {
-                best = best.max(name.split([' ', '_']).filter(|part| !part.is_empty()).count().max(1));
+fn match_floors(tokens: &[String], home: &HomeGraph) -> Vec<String> {
+    report::remembered_floors(tokens, || {
+        let mut scored: Vec<(usize, String)> = Vec::new();
+        if let Some(index) = home.label_index.as_ref().filter(|idx| idx.floors_fresh(&home.floors)) {
+            for floor in &index.floors {
+                let mut best = 0usize;
+                for name in &floor.folded_labels {
+                    if token_hit(tokens, name) {
+                        best = best.max(name.split([' ', '_']).filter(|part| !part.is_empty()).count().max(1));
+                    }
+                }
+                if best > 0 {
+                    scored.push((best, floor.floor_id.clone()));
+                }
+            }
+        } else {
+            for floor in &home.floors {
+                let names: Vec<String> = std::iter::once(fold_label(&floor.name))
+                    .chain(std::iter::once(floor.floor_id.clone()))
+                    .chain(floor.aliases.iter().map(|alias| fold_label(alias)))
+                    .collect();
+                let mut best = 0usize;
+                for name in &names {
+                    if token_hit(tokens, name) {
+                        best = best.max(name.split([' ', '_']).filter(|part| !part.is_empty()).count().max(1));
+                    }
+                }
+                if best > 0 {
+                    scored.push((best, floor.floor_id.clone()));
+                }
             }
         }
-        if best > 0 {
-            scored.push((best, floor.floor_id.clone()));
-        }
-    }
-    let max = scored.iter().map(|(score, _)| *score).max().unwrap_or(0);
-    scored.into_iter().filter(|(score, _)| *score == max && max > 0).map(|(_, id)| id).collect()
+        let max = scored.iter().map(|(score, _)| *score).max().unwrap_or(0);
+        scored.into_iter().filter(|(score, _)| *score == max && max > 0).map(|(_, id)| id).collect()
+    })
 }
 pub(crate) fn token_hit(tokens: &[String], label: &str) -> bool {
     if label.is_empty() {
         return false;
     }
-    let compact_label = compact(label);
     if tokens.iter().any(|token| token_eq(token, label)) {
         return true;
     }
+    let compact_label = compact_cow(label);
     if !compact_label.is_empty()
         && tokens.iter().any(|token| {
-            let folded = compact(token);
+            let folded = compact_cow(token);
             !folded.is_empty() && (folded == compact_label || umlaut_eq(&folded, &compact_label))
         })
     {
@@ -367,11 +383,18 @@ pub(crate) fn token_eq(token: &str, label: &str) -> bool {
     }
     // One side of a number pair is written in digits.
     let digits = |word: &str| word.starts_with(|c: char| c == '-' || c == '+' || c.is_ascii_digit());
+    let maybe_inflected = label.len() >= 6 && token.len() > label.len() && token.starts_with(label);
     with_catalog(|cat| {
         // Synonym pairs count in both directions, so one look from either side is enough.
         cat.synonyms(token).any(|alias| alias == label)
             || ((digits(token) || digits(label)) && (same_number(cat, token, label) || same_number(cat, label, token)))
-    }) || inflected_eq(token, label)
+            || (maybe_inflected
+                && cat
+                    .morphology
+                    .effective_room_suffixes()
+                    .iter()
+                    .any(|suffix| token.strip_suffix(suffix).is_some_and(|stem| stem == label)))
+    })
 }
 
 /// Whether `word` is a number and `other` is its counterpart: "drei" and "3".

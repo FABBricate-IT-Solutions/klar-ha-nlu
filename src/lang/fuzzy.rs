@@ -1,7 +1,6 @@
 use super::catalog::Catalog;
 use super::verbs::VerbKind;
-use crate::parse::fuzzy::{evidence, select_unique, Evidence, Profile};
-use strsim::levenshtein;
+use crate::parse::fuzzy::{bounded_levenshtein, evidence, select_unique, Evidence, Profile};
 
 impl Catalog {
     pub fn fuzzy_verb(&self, token: &str) -> Option<VerbKind> {
@@ -81,37 +80,46 @@ impl Catalog {
             return false;
         };
         self.typo_surfaces.iter().any(|candidate| {
-            let c_len = candidate.chars().count();
-            c_len.abs_diff(len) <= 2 && candidate.starts_with(first) && levenshtein(token, candidate) <= 2
+            let c_len = if candidate.is_ascii() { candidate.len() } else { candidate.chars().count() };
+            c_len.abs_diff(len) <= 2 && candidate.starts_with(first) && bounded_levenshtein(token, candidate, 2).is_some()
         })
     }
 
     fn has_german_compound_number_typo(&self, token: &str) -> bool {
-        let parts: Vec<&str> = token.split("und").collect();
-        if parts.len() != 2 {
+        let Some((head, tail)) = token.split_once("und") else {
+            return false;
+        };
+        if tail.contains("und") {
             return false;
         }
-        let ones = parts[0] == "ein" || self.number(parts[0]).is_some_and(|value| (1..10).contains(&value));
-        if !ones || self.number(parts[1]).is_some() {
+        let ones = head == "ein" || self.number(head).is_some_and(|value| (1..10).contains(&value));
+        if !ones || self.number(tail).is_some() {
             return false;
         }
-        let tail = parts[1];
-        let len = tail.chars().count();
+        let len = if tail.is_ascii() { tail.len() } else { tail.chars().count() };
         let Some(first) = tail.chars().next() else {
             return false;
         };
         self.numbers.iter().any(|(word, value)| {
             *value >= 20
                 && !word.contains(' ')
-                && word.chars().count().abs_diff(len) <= 2
+                && (if word.is_ascii() { word.len() } else { word.chars().count() }).abs_diff(len) <= 2
                 && word.starts_with(first)
-                && levenshtein(tail, word) <= 2
+                && bounded_levenshtein(tail, word, 2).is_some()
         })
     }
 
     pub fn fuzzy_domain(&self, tokens: &[String]) -> Option<&'static str> {
         let anchored = tokens.iter().any(|token| self.verb(token).is_some());
         if !anchored {
+            return None;
+        }
+        let eligible: Vec<&str> = tokens
+            .iter()
+            .map(String::as_str)
+            .filter(|token| self.safe_structural_token(token) && !self.domain_map.contains_key(token))
+            .collect();
+        if eligible.is_empty() {
             return None;
         }
         let groups = [
@@ -130,10 +138,8 @@ impl Catalog {
             .into_iter()
             .flat_map(|(domain, words)| words.iter().copied().filter(|word| word.len() >= 6).map(move |word| (domain, word)))
             .collect();
-        let hits: Vec<&str> = tokens
-            .iter()
-            .filter(|token| self.safe_structural_token(token))
-            .filter(|token| !self.domain_map.contains_key(token.as_str()))
+        let hits: Vec<&str> = eligible
+            .into_iter()
             .filter_map(|token| select_unique(token, candidates.iter().copied(), Profile::Structural).map(|hit| hit.key))
             .collect();
         (hits.len() == 1).then(|| hits[0])

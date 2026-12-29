@@ -10,9 +10,23 @@ use super::verbs::{extra_verb, VerbKind};
 use super::LangId;
 use crate::types::CustomSentence;
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 pub use keys::WordKey;
 pub(super) use merge::Layer;
+pub use words::WordSet;
+
+pub(crate) struct HouseholdPhrases {
+    pub explain: Vec<Vec<String>>,
+    pub undo: Vec<Vec<String>>,
+    pub teach: Vec<Vec<String>>,
+    pub weekday: Vec<Vec<String>>,
+    pub date: Vec<Vec<String>>,
+    pub today: Vec<Vec<String>>,
+    pub clock: Vec<Vec<String>>,
+    pub weather: Vec<(&'static str, Vec<String>)>,
+    pub clock_skip: WordSet,
+}
 
 pub struct Catalog {
     packs: Vec<&'static Pack>,
@@ -31,9 +45,10 @@ pub struct Catalog {
     pub strip_pairs: Vec<(&'static str, &'static str)>,
     pub keep_after: Vec<(&'static [&'static str], &'static str)>,
     pub synonym_pairs: Vec<(&'static str, &'static str)>,
+    pub(super) synonym_map: HashMap<&'static str, Vec<&'static str>>,
     pub scene_synonyms: Vec<(&'static str, &'static str)>,
     pub speech: Vec<&'static Speech>,
-    pub(super) sets: HashMap<keys::WordKey, HashSet<&'static str>>,
+    pub(super) sets: Vec<WordSet>,
     pub news_intro: &'static str,
     pub news_nudge: &'static str,
     pub news_done: &'static str,
@@ -46,6 +61,7 @@ pub struct Catalog {
     /// Every surface of the bound packs, for the CJK/Thai segmenter (L-13).
     surfaces: HashSet<&'static str>,
     ask: Option<&'static crate::lang::Answers>,
+    pub(crate) household_phrases_cache: OnceLock<HouseholdPhrases>,
 }
 
 impl Catalog {
@@ -99,12 +115,9 @@ impl Catalog {
         self.query_hint().contains(t)
     }
 
-    pub fn any(&self, tokens: &[String], set: &HashSet<&'static str>) -> bool {
-        tokens.iter().any(|t| set.contains(t.as_str()))
-            || set.iter().any(|phrase| {
-                let parts: Vec<&str> = phrase.split_whitespace().collect();
-                parts.len() > 1 && tokens.windows(parts.len()).any(|window| window.iter().map(String::as_str).eq(parts.iter().copied()))
-            })
+    #[inline]
+    pub fn any(&self, tokens: &[String], set: &WordSet) -> bool {
+        set.matches_any(tokens)
     }
 
     /// Query language packs directly. New word lists belong on `LanguagePack`; the HashSets are a cache.
@@ -233,15 +246,7 @@ impl Catalog {
     }
 
     pub fn synonyms<'a>(&'a self, token: &'a str) -> impl Iterator<Item = &'a str> + 'a {
-        self.synonym_pairs.iter().filter_map(move |(a, b)| {
-            if *a == token {
-                Some(*b)
-            } else if *b == token {
-                Some(*a)
-            } else {
-                None
-            }
-        })
+        self.synonym_map.get(token).into_iter().flat_map(|rows| rows.iter().copied())
     }
 
     pub fn scene_token(&self, token: &str) -> String {

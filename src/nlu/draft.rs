@@ -64,7 +64,10 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
     if let Some(draft) = super::policy_route::route_phrase(context) {
         return Some(draft);
     }
-    match news_turn(raw, context.home, context.session).or_else(|| news_turn(tokens, context.home, context.session)) {
+    let same_tokens = raw == tokens;
+    match news_turn(raw, context.home, context.session)
+        .or_else(|| (!same_tokens).then(|| news_turn(tokens, context.home, context.session)).flatten())
+    {
         Some(NewsTurn::Fresh(topic)) => {
             let mut draft = chat(context.catalog.news_intro.to_string(), true, true);
             draft.commit.replace_news_topic = true;
@@ -74,20 +77,20 @@ pub(super) fn route_special(context: &ParseContext<'_>, raw: &[String], split: &
         Some(NewsTurn::Follow) => return Some(chat(String::new(), true, true)),
         None => {}
     }
-    if context.session.briefing && (is_news_dismiss(tokens) || is_news_dismiss(raw)) {
+    if context.session.briefing && (is_news_dismiss(tokens) || (!same_tokens && is_news_dismiss(raw))) {
         let mut draft = reject(RejectReason::Unsupported, context.catalog.news_done.to_string());
         draft.response_briefing = true;
         draft.commit.briefing = Some(false);
         return Some(draft);
     }
-    if briefing_followup(tokens, context.home, context.session) || briefing_followup(raw, context.home, context.session) {
+    if briefing_followup(tokens, context.home, context.session) || (!same_tokens && briefing_followup(raw, context.home, context.session)) {
         let news = context.session.briefing;
         return Some(chat(String::new(), news, news));
     }
-    if wants_llm(raw, context.home) || wants_llm(tokens, context.home) {
+    if wants_llm(raw, context.home) || (!same_tokens && wants_llm(tokens, context.home)) {
         return Some(chat(String::new(), context.session.briefing, context.session.briefing));
     }
-    if is_ood(raw, context.home) || is_ood(tokens, context.home) {
+    if is_ood(raw, context.home) || (!same_tokens && is_ood(tokens, context.home)) {
         return Some(chat(String::new(), context.session.briefing, context.session.briefing));
     }
     if looks_like_correction(tokens) {

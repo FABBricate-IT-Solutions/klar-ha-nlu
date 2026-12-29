@@ -1,6 +1,6 @@
 use crate::parse::calendar::speak_calendar_need;
 use crate::parse::compound::expand_compounds;
-use crate::parse::normalize::{strip_fillers_for_areas, tokenize_home};
+use crate::parse::normalize::{strip_fillers_for_home, tokenize_home};
 use crate::parse::numbers::fold_spoken_numbers;
 use crate::parse::respond::{speak_clarify, speak_unknown};
 use crate::parse::split::split_clauses;
@@ -40,7 +40,7 @@ pub(super) fn run(context: ParseContext<'_>) -> PipelineResult {
     // 1. An answer to the open question. Read on the words as spoken, before any other route.
     let said = super::phrase::words(context.text);
     let heard = fold_spoken_numbers(&tokenize_home(context.text, context.home));
-    let tokens = expand_compounds(&strip_fillers_for_areas(&heard, &context.home.areas), context.home).tokens;
+    let tokens = expand_compounds(&strip_fillers_for_home(&heard, context.home), context.home).tokens;
     let _speech = prefer_speech(&context, &tokens);
     let readable =
         said.len() <= MAX_ANSWER_WORDS.max(MAX_REPLY_WORDS) && !context.text.chars().any(|c| c.is_control() && !c.is_whitespace());
@@ -107,7 +107,7 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
     let mut trace = ParseTrace::default();
     let started = Instant::now();
     let raw_tokens = fold_spoken_numbers(&tokenize_home(context.text, context.home));
-    let split = expand_compounds(&strip_fillers_for_areas(&raw_tokens, &context.home.areas), context.home);
+    let split = expand_compounds(&strip_fillers_for_home(&raw_tokens, context.home), context.home);
     let _speech = prefer_speech(context, &split.tokens);
     let _seen = crate::parse::resolve::cache_scope();
     trace.tokens = split.tokens.iter().take(MAX_NORMALIZED_TOKENS).cloned().collect();
