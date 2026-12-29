@@ -78,6 +78,57 @@ class CiWorkflowTests(unittest.TestCase):
         run = " ".join(step.get("run", "") for step in job["steps"])
         self.assertIn("--profile ci-datasets", run)
         self.assertIn("--run-ignored all", run)
+        self.assertIn("binary(voice_suite)", run)
+        self.assertNotIn("--test voice_suite", run)
+
+    def test_jobs_reuse_the_single_build_per_arch(self) -> None:
+        self.assertEqual(workflow("ci.yml")["env"]["CARGO_INCREMENTAL"], "0")
+        build = " ".join(step.get("run", "") for step in self.jobs["build"]["steps"])
+        build_arm64 = " ".join(step.get("run", "") for step in self.jobs["build-arm64"]["steps"])
+        self.assertIn("cargo nextest archive --locked --cargo-profile gate", build)
+        self.assertIn("--target x86_64-unknown-linux-musl", build)
+        self.assertIn("--archive-file klar-tests.tar.zst", build)
+        self.assertIn("cargo build --profile gate --locked --target aarch64-unknown-linux-musl --bin klar", build_arm64)
+        self.assertNotIn("nextest", build_arm64)
+        self.assertNotIn("dockerfile-root", self.jobs)
+        for job_id in ("test", "datasets", "budget"):
+            job = self.jobs[job_id]
+            run = " ".join(step.get("run", "") for step in job["steps"])
+            self.assertEqual(job["needs"], ["build"], job_id)
+            self.assertIn("--archive-file archives/klar-tests.tar.zst", run, job_id)
+            self.assertIn("--workspace-remap", run, job_id)
+            self.assertNotIn("cargo nextest archive", run, job_id)
+            self.assertFalse(
+                any(str(step.get("uses", "")).startswith("Swatinem/rust-cache@") for step in job["steps"]),
+                f"{job_id} still compiles",
+            )
+            self.assertFalse(
+                any(str(step.get("uses", "")).startswith("dtolnay/rust-toolchain@") for step in job["steps"]),
+                f"{job_id} does not need rust-toolchain to run a nextest archive",
+            )
+        generated_job = self.jobs["generated"]
+        self.assertEqual(generated_job["needs"], ["build"])
+        self.assertTrue(
+            any(step.get("with", {}).get("name") == "ci-export-web-contract" for step in generated_job["steps"]),
+            "generated should reuse the pre-built export_web_contract binary",
+        )
+        for job_id in ("web-smoke", "benchmark"):
+            job = self.jobs[job_id]
+            self.assertIn("build", job["needs"], job_id)
+            self.assertTrue(
+                any(step.get("with", {}).get("name") == "ci-klar-linux-x86_64" for step in job["steps"]),
+                f"{job_id} should reuse ci-klar-linux-x86_64",
+            )
+            self.assertFalse(
+                any(str(step.get("uses", "")).startswith("Swatinem/rust-cache@") for step in job["steps"]),
+                f"{job_id} still compiles",
+            )
+        package_job = self.jobs["release-targets"]
+        self.assertEqual(package_job["needs"], ["build", "build-arm64", "web"])
+        self.assertTrue(
+            any(str(step.get("uses", "")).startswith("aquasecurity/trivy-action@") for step in package_job["steps"]),
+            "release-targets should scan local images with Trivy",
+        )
 
     def test_rust_jobs_do_not_share_a_cache_key(self) -> None:
         keys: dict[str, str] = {}
@@ -86,7 +137,7 @@ class CiWorkflowTests(unittest.TestCase):
                 for step in job.get("steps", []):
                     if str(step.get("uses", "")).startswith("Swatinem/rust-cache@"):
                         keys[f"{name}:{job_id}"] = step["with"]["shared-key"]
-        self.assertGreaterEqual(len(keys), 4)
+        self.assertEqual(sorted(keys), ["ci.yml:build", "ci.yml:build-arm64", "ci.yml:clippy", "language-parity.yml:parity"])
         self.assertEqual(len(set(keys.values())), len(keys), keys)
 
 
