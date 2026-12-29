@@ -323,7 +323,7 @@ export function DashboardPage({
         <CorrelationSuite results={results} locale={locale} />
       </Suspense>
 
-      <section className="grid gap-4 md:grid-cols-2 mb-4">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 mb-4">
         <Card className="overflow-visible klar-surface-card">
           <CardHeader>
             <CardTitle>{t.decisionMix}</CardTitle>
