@@ -80,7 +80,7 @@ pub const PACK: LanguagePack = LanguagePack {
         singular_lamp_block: &["roshni", "ਰੋਸ਼ਨੀ"],
     },
     cues: Cues {
-        power_words: &["band", "chalu", "ਚਾਲੂ", "ਜਗਾਓ", "ਬੰਦ", "ਰੋਕੋ"],
+        power_words: &["band", "chalu", "ਚਾਲੂ", "ਜਗਾਓ", "ਬੰਦ", "ਰੁਕੋ"],
         command_hedges: &[],
         skip_light: &["bartan", "dryer", "pakha", "pc", "tv", "upkaran", "washing", "ਟੀਵੀ", "ਪੱਖਾ"],
         laundry_area: &["dhon"],
@@ -110,7 +110,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["suchi", "ਸੂਚੀ"],
         chores: &["ਘਰਦਾਕੰਮ"],
         weak_scene: &["nu", "vich"],
-        timer_cancel: &["ਬੰਦ", "ਰੋਕੋ", "ਰੱਦ"],
+        timer_cancel: &["ਬੰਦ", "ਰੁਕੋ", "ਰੱਦ"],
         timer_pause: &["halt", "hold", "ਠਹਿਰੋ", "ਪੌਜ਼", "ਰੋਕੋ"],
         timer_add: &["ਜੋੜੋ"],
         timer_remove: &["ghatao", "minus"],
