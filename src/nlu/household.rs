@@ -40,7 +40,7 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
     if let Some(draft) = match_routine(context, &said) {
         return Some(draft);
     }
-    if is_speaker_identity_query(&said) {
+    if is_speaker_identity_query(&said, cat) {
         return Some(speaker_identity(context));
     }
     let phrases = household_phrases(cat);
@@ -180,45 +180,44 @@ fn explain(context: &ParseContext<'_>) -> Draft {
     chat(format_explain(heard, house), false, false)
 }
 
-const SPEAKER_IDENTITY_PHRASES: &[&[&str]] = &[
-    &["wer", "bin", "ich"],
-    &["wer", "bin", "ich", "eigentlich"],
-    &["wer", "bin", "ich", "denn"],
-    &["wer", "spricht"],
-    &["wer", "spricht", "hier"],
-    &["wer", "spricht", "gerade"],
-    &["wer", "redet"],
-    &["wer", "redet", "hier"],
-    &["wer", "redet", "gerade"],
-    &["wie", "heisse", "ich"],
-    &["erkennst", "du", "mich"],
-    &["erkennst", "du", "meine", "stimme"],
-    &["kennst", "du", "mich"],
-    &["kennst", "du", "meinen", "namen"],
-    &["weisst", "du", "wer", "ich", "bin"],
-    &["sag", "mir", "wer", "ich", "bin"],
-    &["who", "am", "i"],
-    &["who", "is", "speaking"],
-    &["whos", "speaking"],
-    &["who", "is", "talking"],
-    &["whos", "talking"],
-    &["what", "is", "my", "name"],
-    &["whats", "my", "name"],
-    &["do", "you", "recognize", "me"],
-    &["do", "you", "recognize", "my", "voice"],
-    &["do", "you", "know", "me"],
-    &["do", "you", "know", "who", "i", "am"],
-    &["do", "you", "know", "my", "name"],
-    &["tell", "me", "who", "i", "am"],
+const SPEAKER_IDENTITY_PHRASES: &[&str] = &[
+    "wer bin ich",
+    "wer bin ich eigentlich",
+    "wer bin ich denn",
+    "wer spricht",
+    "wer spricht hier",
+    "wer spricht gerade",
+    "wer redet",
+    "wer redet hier",
+    "wer redet gerade",
+    "wie heisse ich",
+    "erkennst du mich",
+    "erkennst du meine stimme",
+    "kennst du mich",
+    "kennst du meinen namen",
+    "weisst du wer ich bin",
+    "sag mir wer ich bin",
+    "who am i",
+    "who is speaking",
+    "whos speaking",
+    "who is talking",
+    "whos talking",
+    "what is my name",
+    "whats my name",
+    "do you recognize me",
+    "do you recognize my voice",
+    "do you know me",
+    "do you know who i am",
+    "do you know my name",
+    "tell me who i am",
 ];
 
-fn is_speaker_identity_query(said: &[String]) -> bool {
-    let stripped: Vec<&str> = said
-        .iter()
-        .map(String::as_str)
-        .filter(|w| !matches!(*w, "bitte" | "mal" | "please" | "hey" | "hallo" | "hello" | "klar"))
-        .collect();
-    SPEAKER_IDENTITY_PHRASES.contains(&stripped.as_slice())
+fn is_speaker_identity_query(said: &[String], cat: &Catalog) -> bool {
+    let mut slice = said;
+    while slice.first().is_some_and(|w| matches!(w.as_str(), "hey" | "hallo" | "hello" | "klar")) {
+        slice = &slice[1..];
+    }
+    !slice.is_empty() && SPEAKER_IDENTITY_PHRASES.iter().any(|phrase| is_phrase(slice, phrase, cat, Slack::Filler))
 }
 
 fn speaker_identity(context: &ParseContext<'_>) -> Draft {

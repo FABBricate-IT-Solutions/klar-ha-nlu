@@ -313,7 +313,7 @@ fn speaker_identity_queries_report_active_speaker_or_unknown() {
     let custom = Vec::new();
     let settings_de = Box::leak(Box::new(Settings::pinned("de")));
     let catalog_de = catalog_for(&["de".into()]);
-    let _bind_de = crate::lang::bind_speech(crate::lang::LangId::De);
+    let _bind_de = crate::lang::bind_speech(crate::lang::LangId::from_code("de").expect("de"));
 
     let mut session = Session::new();
     session.active_speaker = Some(crate::session::ActiveSpeaker {
@@ -341,7 +341,7 @@ fn speaker_identity_queries_report_active_speaker_or_unknown() {
 
     let settings_en = Box::leak(Box::new(Settings::pinned("en")));
     let catalog_en = catalog_for(&["en".into()]);
-    let _bind_en = crate::lang::bind_speech(crate::lang::LangId::En);
+    let _bind_en = crate::lang::bind_speech(crate::lang::LangId::from_code("en").expect("en"));
     session.active_speaker = Some(crate::session::ActiveSpeaker {
         id: Some("p1".into()),
         name: "Lars".into(),
