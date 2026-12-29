@@ -12,10 +12,10 @@ test-threads = "num-cpus"
 slow-timeout = { period = "120s", terminate-after = 2 }
 status-level = "fail"
 final-status-level = "flaky"
-default-filter = "not binary(voice_suite)"
+default-filter = "not (binary(voice_suite) | binary(request_budget))"
 
 [[profile.ci.overrides]]
-filter = 'binary(regional_overlays)'
+filter = 'binary(integration) & test(/^regional_overlays::/)'
 test-group = 'overlays'
 slow-timeout = { period = "300s", terminate-after = 3 }
 
@@ -27,11 +27,11 @@ test-threads = "num-cpus"
 slow-timeout = { period = "120s", terminate-after = 2 }
 status-level = "fail"
 final-status-level = "flaky"
-default-filter = "not (binary(voice_suite) | binary(parity_langs))"
+default-filter = "not (binary(voice_suite) | binary(parity_langs) | binary(request_budget))"
 
 # Parent/child overlay suites walk 1k+ conversations twice; serialize on CI.
 [[profile.ci-staging.overrides]]
-filter = 'binary(regional_overlays)'
+filter = 'binary(integration) & test(/^regional_overlays::/)'
 test-group = 'overlays'
 slow-timeout = { period = "300s", terminate-after = 3 }
 

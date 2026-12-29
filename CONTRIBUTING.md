@@ -17,7 +17,7 @@ cargo check
 cargo nextest run
 ```
 
-CI uses `cargo nextest run --locked --profile ci --no-fail-fast`: assist smoke plus the full Wohn+Family+m0+m2 parity suite for every compiled locale. Pull requests into `staging` use the profile `ci-staging` (no multi-locale parity). Klar's own dataset suites (`voice_suite` apartment suites, `full_home` quick per locale and full for de/en, `parity_own_*`) run on every pull request in the job `dataset-suites`: `cargo nextest run --locked --profile ci-datasets --run-ignored all --test voice_suite --test full_home --test parity_langs`.
+CI compiles the x86_64-musl binaries and nextest archive once in job `build` (`--cargo-profile gate`) and reuses them across `test`, `dataset-suites`, `request-budget`, `web-smoke`, `benchmark`, and `release-targets` (amd64). Job `build-arm64` compiles only the `aarch64-unknown-linux-musl` `klar` binary for the arm64 container smoke test and Trivy scan (no full regression on arm64). `test` runs `cargo nextest run --archive-file` with profile `ci`: assist smoke plus the full Wohn+Family+m0+m2 parity suite for every compiled locale. Pull requests into `staging` use the profile `ci-staging` (no multi-locale parity). Klar's own dataset suites (`voice_suite` apartment suites, `full_home` quick per locale and full for de/en, `parity_own_*`) reuse the same archive in `dataset-suites`: `cargo nextest run --archive-file klar-tests.tar.zst --profile ci-datasets --run-ignored all -E 'binary(voice_suite) | binary(full_home) | binary(parity_langs)'`. Release builds (`build.yml`) still compile both `x86_64` and `aarch64` fresh with `--release`.
 
 Do **not** run `python3 scripts/lang_packs/generate.py` in pre-commit or as a drive-by. Regeneration is a deliberate pack change.
 
