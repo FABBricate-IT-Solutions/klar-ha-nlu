@@ -468,6 +468,20 @@ export function SettingsEngineSection({
               checked={Boolean(settings.calendar_llm)}
               onCheckedChange={(checked) => onSettings({ ...settings, calendar_llm: checked })}
             />
+            <SettingsToggle
+              id="klar-web-lookup"
+              label={t.webLookup}
+              description={t.webLookupHint}
+              checked={Boolean(settings.web_lookup)}
+              onCheckedChange={(checked) => onSettings({ ...settings, web_lookup: checked })}
+            />
+            <SettingsToggle
+              id="klar-news-briefing"
+              label={t.newsBriefing}
+              description={t.newsBriefingHint}
+              checked={Boolean(settings.news_briefing)}
+              onCheckedChange={(checked) => onSettings({ ...settings, news_briefing: checked })}
+            />
             <NewsFeedsField t={t} settings={settings} onSettings={onSettings} />
             <SettingsToggle
               id="klar-allow-llm-tools"

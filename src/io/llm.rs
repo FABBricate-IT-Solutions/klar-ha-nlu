@@ -24,6 +24,9 @@ use tokio_stream::wrappers::UnboundedReceiverStream;
 
 pub(crate) const LLM_FILE: &str = "llm_endpoint.json";
 
+#[path = "llm_probe.rs"]
+mod llm_probe;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub(crate) struct StoredEndpoint {
     pub base_url: String,
@@ -127,6 +130,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/llm/voice", get(get_voice))
         .route("/api/v2/llm/custom-voice", post(make_custom_voice))
         .route("/api/v2/llm/models", post(list_endpoint_models))
+        .route("/api/v2/llm/probe", post(llm_probe::llm_probe))
         .route("/api/v2/llm/chat", post(llm_chat))
         .route("/api/v2/llm/refine", post(llm_refine))
         .route("/api/v2/llm/assist", post(llm_assist))
@@ -476,7 +480,7 @@ pub fn status_for(err: &LlmError) -> StatusCode {
         LlmError::Timeout => StatusCode::GATEWAY_TIMEOUT,
         LlmError::Upstream(429) => StatusCode::TOO_MANY_REQUESTS,
         LlmError::TooLarge => StatusCode::PAYLOAD_TOO_LARGE,
-        LlmError::Upstream(_) | LlmError::Transport | LlmError::Response => StatusCode::BAD_GATEWAY,
+        LlmError::Upstream(_) | LlmError::Transport | LlmError::Response | LlmError::ThinkingTrap => StatusCode::BAD_GATEWAY,
     }
 }
 

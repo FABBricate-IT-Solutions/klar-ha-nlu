@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import logging
 from typing import Any
 
@@ -13,6 +15,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry, label_registry
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_state_change_event
 
 from .asr_boost import export_asr_boost
 from .addon_host import async_refresh_klar_hosts
@@ -36,7 +39,8 @@ _EVENTS = (
     "exposed_entities_updated",
 )
 _DEBOUNCE_S = 0.6
-_PUSH_EVERY_S = 60.0
+_STATE_DEBOUNCE_S = 3.0
+_PUSH_EVERY_S = 900.0  # rare safety reconcile; steady state is event-driven + hash-diffed
 _RETRY_S = 15.0
 _ID_CAP = 128
 _NAME_CAP = 256
@@ -78,13 +82,23 @@ class HomeGraphSync:
         self._url = url.rstrip("/")
         self._token = token
         self._unsubs: list[Any] = []
+        self._state_unsub: Any = None
+        self._tracked_ids: frozenset[str] = frozenset()
+        self._started = False
         self._debounce: asyncio.TimerHandle | None = None
         self._tick: asyncio.Task[None] | None = None
+        self._push_lock = asyncio.Lock()
+        self._last_digest: str | None = None
+        self._last_structure_digest: str | None = None
+        self._synced_ids: set[str] = set()
+        self._last_ok = True
 
     async def async_start(self) -> None:
-        await self.async_push()
+        self._started = True
+        self._last_ok = await self.async_push(force=True)
         for event in _EVENTS:
             self._unsubs.append(self.hass.bus.async_listen(event, self._on_change))
+        self._sync_state_tracker()
         create_bg = getattr(self.hass, "async_create_background_task", None)
         if create_bg is not None:
             self._tick = create_bg(self._loop(), "klar_nlu_home_sync")
@@ -92,6 +106,7 @@ class HomeGraphSync:
             self._tick = self.hass.async_create_task(self._loop())
 
     async def async_stop(self) -> None:
+        self._started = False
         if self._debounce is not None:
             self._debounce.cancel()
             self._debounce = None
@@ -102,60 +117,104 @@ class HomeGraphSync:
             except asyncio.CancelledError:
                 pass
             self._tick = None
+        if self._state_unsub is not None:
+            self._state_unsub()
+            self._state_unsub = None
+        self._tracked_ids = frozenset()
         while self._unsubs:
             self._unsubs.pop()()
 
+    def _sync_state_tracker(self) -> None:
+        if not self._started:
+            return
+        want = frozenset(self._synced_ids)
+        if want == self._tracked_ids:
+            return
+        if self._state_unsub is not None:
+            self._state_unsub()
+            self._state_unsub = None
+        self._tracked_ids = want
+        if want:
+            self._state_unsub = async_track_state_change_event(self.hass, sorted(want), self._on_state_change)
+
     async def _loop(self) -> None:
-        delay = _PUSH_EVERY_S
+        delay = _PUSH_EVERY_S if self._last_ok else _RETRY_S
         while True:
             await asyncio.sleep(delay)
-            delay = _PUSH_EVERY_S if await self.async_push() else _RETRY_S
+            ok = await self.async_push(force=not self._last_ok)
+            self._last_ok = ok
+            delay = _PUSH_EVERY_S if ok else _RETRY_S
 
     @callback
     def _on_change(self, _event: Event) -> None:
+        self._arm_debounce(_DEBOUNCE_S)
+
+    @callback
+    def _on_state_change(self, event: Event) -> None:
+        data = getattr(event, "data", None)
+        if not isinstance(data, dict):
+            return
+        if _state_signature(data.get("old_state")) == _state_signature(data.get("new_state")):
+            return
+        self._arm_debounce(_STATE_DEBOUNCE_S)
+
+    def _arm_debounce(self, delay_s: float) -> None:
         if self._debounce is not None:
             self._debounce.cancel()
-        self._debounce = self.hass.loop.call_later(_DEBOUNCE_S, self._schedule)
+        self._debounce = self.hass.loop.call_later(delay_s, self._schedule)
 
     def _schedule(self) -> None:
         self._debounce = None
         self.hass.async_create_task(self.async_push())
 
-    async def async_push(self) -> bool:
-        await async_refresh_klar_hosts(self.hass)
-        snapshot = self.build_snapshot()
-        session = async_get_clientsession(self.hass)
-        headers = engine_headers(self._token)
-        last_err: Exception | None = None
-        for base in engine_url_candidates(self._url):
-            try:
-                async with session.post(
-                    f"{base}/api/v2/home",
-                    json=snapshot,
-                    headers=headers,
-                    timeout=ClientTimeout(total=8),
-                ) as resp:
-                    if resp.status >= 400:
-                        _LOGGER.warning("Klar home snapshot rejected: %s", resp.status)
-                        ir.async_create_issue(
-                            self.hass,
-                            DOMAIN,
-                            "sync_rejected",
-                            is_fixable=False,
-                            severity=ir.IssueSeverity.WARNING,
-                            translation_key="sync_rejected",
-                            translation_placeholders={"status": str(resp.status)},
-                        )
-                        return False
-                    ir.async_delete_issue(self.hass, DOMAIN, "sync_rejected")
-                    await self._refresh_asr_boost()
-                    return True
-            except (ClientError, TimeoutError, OSError) as err:
-                last_err = err
-                continue
-        if last_err is not None:
-            _LOGGER.debug("Klar home snapshot not pushed: %s", last_err)
-        return False
+    async def async_push(self, *, force: bool = False) -> bool:
+        async with self._push_lock:
+            snapshot = self.build_snapshot()
+            self._synced_ids = {row["entity_id"] for row in snapshot["entities"]}
+            self._sync_state_tracker()
+            digest = _snapshot_digest(snapshot)
+            if not force and digest == self._last_digest:
+                return True
+            await async_refresh_klar_hosts(self.hass)
+            session = async_get_clientsession(self.hass)
+            headers = engine_headers(self._token)
+            last_err: Exception | None = None
+            for base in engine_url_candidates(self._url):
+                try:
+                    async with session.post(
+                        f"{base}/api/v2/home",
+                        json=snapshot,
+                        headers=headers,
+                        timeout=ClientTimeout(total=8),
+                    ) as resp:
+                        if resp.status >= 400:
+                            _LOGGER.warning("Klar home snapshot rejected: %s", resp.status)
+                            ir.async_create_issue(
+                                self.hass,
+                                DOMAIN,
+                                "sync_rejected",
+                                is_fixable=False,
+                                severity=ir.IssueSeverity.WARNING,
+                                translation_key="sync_rejected",
+                                translation_placeholders={"status": str(resp.status)},
+                            )
+                            self._last_ok = False
+                            return False
+                        ir.async_delete_issue(self.hass, DOMAIN, "sync_rejected")
+                        self._last_digest = digest
+                        self._last_ok = True
+                        struct_digest = _structure_digest(snapshot)
+                        if struct_digest != self._last_structure_digest:
+                            self._last_structure_digest = struct_digest
+                            await self._refresh_asr_boost()
+                        return True
+                except (ClientError, TimeoutError, OSError) as err:
+                    last_err = err
+                    continue
+            if last_err is not None:
+                _LOGGER.debug("Klar home snapshot not pushed: %s", last_err)
+            self._last_ok = False
+            return False
 
     async def _refresh_asr_boost(self) -> None:
         """Keep wyoming --initial-prompt file in sync after graph changes."""
@@ -251,6 +310,79 @@ def _keep_synced_entity(entity_id: str, assist_ids: set[str]) -> bool:
     return domain in _KEEP_DOMAINS or _assist_priority(entity_id, assist_ids)
 
 
+_LIVE_STATE_ATTRS = (
+    "current_temperature",
+    "temperature",
+    "target_temp_low",
+    "target_temp_high",
+    "hvac_action",
+    "hvac_mode",
+    "brightness",
+    "color_temp_kelvin",
+    "unit_of_measurement",
+    "current_position",
+    "current_tilt_position",
+    "humidity",
+    "current_humidity",
+    "battery_level",
+    "media_title",
+    "volume_level",
+    "is_volume_muted",
+    "percentage",
+    "preset_mode",
+)
+
+
+def _state_signature(state_obj: Any) -> tuple[str | None, tuple[tuple[str, Any], ...]]:
+    probe: dict[str, Any] = {}
+    _attach_live_state(probe, state_obj)
+    attrs = probe.get("attributes")
+    items = tuple(sorted(attrs.items())) if isinstance(attrs, dict) else ()
+    return probe.get("state"), items
+
+
+def _snapshot_digest(snapshot: dict[str, Any]) -> str:
+    raw = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _structure_digest(snapshot: dict[str, Any]) -> str:
+    stripped = {
+        **snapshot,
+        "entities": [
+            {k: v for k, v in row.items() if k not in ("state", "attributes")}
+            for row in snapshot.get("entities", [])
+        ],
+    }
+    return _snapshot_digest(stripped)
+
+
+def _attach_live_state(record: dict[str, Any], state_obj: Any) -> None:
+    if state_obj is None:
+        return
+    raw_state = getattr(state_obj, "state", None)
+    if isinstance(raw_state, str) and raw_state.strip():
+        record["state"] = _cap(raw_state.strip(), 64)
+    attrs = getattr(state_obj, "attributes", None)
+    if not isinstance(attrs, dict):
+        return
+    compact: dict[str, Any] = {}
+    for key in _LIVE_STATE_ATTRS:
+        if len(compact) >= 12:
+            break
+        val = attrs.get(key)
+        if val is None:
+            continue
+        if isinstance(val, bool):
+            compact[key] = val
+        elif isinstance(val, (int, float)):
+            compact[key] = round(val, 2) if isinstance(val, float) else val
+        elif isinstance(val, str) and val.strip():
+            compact[key] = _cap(val.strip(), 96)
+    if compact:
+        record["attributes"] = compact
+
+
 def _state_entity(state: Any) -> dict[str, Any]:
     entity_id = _cap(str(getattr(state, "entity_id", "") or ""), _ID_CAP)
     attrs = getattr(state, "attributes", None) or {}
@@ -270,6 +402,7 @@ def _state_entity(state: Any) -> dict[str, Any]:
     device_class = attrs.get("device_class")
     if isinstance(device_class, str) and device_class:
         record["device_class"] = _cap(device_class, _ID_CAP)
+    _attach_live_state(record, state)
     return record
 
 
@@ -288,8 +421,9 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
             if extra and extra != name and extra not in aliases and len(aliases) < _ALIAS_CAP:
                 aliases.append(extra)
     area = _opt(getattr(entry, "area_id", None), _ID_CAP) or _opt(_device_area(hass, getattr(entry, "device_id", None)), _ID_CAP)
+    entity_id = _cap(getattr(entry, "entity_id", ""), _ID_CAP)
     record = {
-        "entity_id": _cap(getattr(entry, "entity_id", ""), _ID_CAP),
+        "entity_id": entity_id,
         "name": name,
         "original_name": _opt(getattr(entry, "original_name", None), _NAME_CAP),
         "has_entity_name": bool(getattr(entry, "has_entity_name", False)),
@@ -305,6 +439,13 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
     device_class = getattr(entry, "device_class", None) or getattr(entry, "original_device_class", None)
     if isinstance(device_class, str) and device_class:
         record["device_class"] = _cap(device_class, _ID_CAP)
+    states = getattr(hass, "states", None)
+    getter = getattr(states, "get", None) if states is not None else None
+    if callable(getter) and entity_id:
+        try:
+            _attach_live_state(record, getter(entity_id))
+        except Exception:  # noqa: BLE001 — state lookup is best-effort
+            pass
     return record
 
 

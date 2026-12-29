@@ -534,5 +534,12 @@
   "houseMap": "मानचित्रण",
   "matchedRule": "नियम",
   "ragMode": "समझ न आने पर घर का संदर्भ",
-  "sentences": "वाक्य"
+  "sentences": "वाक्य",
+  "webLookup": "Wikipedia & Wikidata on chat",
+  "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
+  "newsBriefing": "News briefing",
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "बटन क्लिक करें या “{yes}” / “{no}” उत्तर दें।",
+  "trainerApprovalPlaceholder": "अनुमति लंबित — ऊपर क्लिक करें या “{yes}” / “{no}” टाइप करें…",
+  "trainerApprovalInvalid": "अनुमति आवश्यक ({tool}): बटन क्लिक करें या “{yes}” / “{no}” उत्तर दें।"
 }

@@ -11,6 +11,7 @@ pub enum LlmProviderKind {
     Openai,
     Anthropic,
     Google,
+    Ollama,
     Lemonade,
     Llamacpp,
     #[default]
@@ -158,6 +159,33 @@ impl LlmEndpoint {
         format!("{}/models", self.base_url)
     }
 
+    /// True when the configured LLM endpoint stays on this machine or private LAN (never leaves the home).
+    pub fn is_local(&self) -> bool {
+        let Ok(url) = url::Url::parse(&self.base_url) else {
+            return false;
+        };
+        let Some(host) = url.host_str() else {
+            return false;
+        };
+        let host_clean = host.trim_matches(|c| c == '[' || c == ']').to_ascii_lowercase();
+        if let Ok(ip) = host_clean.parse::<std::net::IpAddr>() {
+            return match ip {
+                std::net::IpAddr::V4(v4) => {
+                    let o = v4.octets();
+                    v4.is_loopback() || v4.is_private() || v4.is_link_local() || (o[0] == 100 && (o[1] & 0b1100_0000) == 64)
+                }
+                std::net::IpAddr::V6(v6) => v6.is_loopback() || (v6.segments()[0] & 0xfe00) == 0xfc00,
+            };
+        }
+        host_clean == "localhost"
+            || host_clean.ends_with(".local")
+            || host_clean.ends_with(".lan")
+            || host_clean.ends_with(".home")
+            || host_clean.ends_with(".internal")
+            || host_clean.ends_with(".home.arpa")
+            || !host_clean.contains('.')
+    }
+
     /// Gemma / Qwen / llama.cpp need `chat_template_kwargs`. Cloud APIs reject that field.
     pub fn thinking_extras(&self) -> ThinkingExtras {
         let kind = match self.provider {
@@ -168,8 +196,13 @@ impl LlmEndpoint {
             LlmProviderKind::Openai => openai_thinking(self.enable_thinking, &self.model),
             LlmProviderKind::Anthropic => anthropic_thinking(self.enable_thinking),
             LlmProviderKind::Google => google_thinking(self.enable_thinking),
+            LlmProviderKind::Ollama => ollama_thinking(self.enable_thinking),
             LlmProviderKind::Lemonade | LlmProviderKind::Llamacpp | LlmProviderKind::Custom => {
-                local_template_thinking(self.enable_thinking)
+                if self.base_url.contains(":11434") {
+                    ollama_thinking(self.enable_thinking)
+                } else {
+                    local_template_thinking(self.enable_thinking)
+                }
             }
         }
     }
@@ -196,6 +229,7 @@ impl LlmProviderKind {
             "openai" => Self::Openai,
             "anthropic" => Self::Anthropic,
             "google" => Self::Google,
+            "ollama" => Self::Ollama,
             "lemonade" => Self::Lemonade,
             "llamacpp" => Self::Llamacpp,
             _ => Self::Custom,
@@ -207,6 +241,7 @@ impl LlmProviderKind {
             Self::Openai => "openai",
             Self::Anthropic => "anthropic",
             Self::Google => "google",
+            Self::Ollama => "ollama",
             Self::Lemonade => "lemonade",
             Self::Llamacpp => "llamacpp",
             Self::Custom => "custom",
@@ -243,6 +278,14 @@ impl LlmPublic {
 
 fn local_template_thinking(enable: bool) -> ThinkingExtras {
     ThinkingExtras { chat_template_kwargs: (!enable).then_some(ChatTemplateKwargs { enable_thinking: false }), ..ThinkingExtras::default() }
+}
+
+fn ollama_thinking(enable: bool) -> ThinkingExtras {
+    ThinkingExtras {
+        chat_template_kwargs: (!enable).then_some(ChatTemplateKwargs { enable_thinking: false }),
+        think: (!enable).then_some(false),
+        ..ThinkingExtras::default()
+    }
 }
 
 fn openai_reasoning_model(model: &str) -> bool {
@@ -362,6 +405,11 @@ mod tests {
         assert_eq!(google.thinking_extras().reasoning_effort, Some("none"));
         assert!(google.thinking_extras().extra_body.is_some());
         assert_eq!(google.with_thinking(true).thinking_extras().reasoning_effort, Some("medium"));
+
+        let ollama = LlmEndpoint::from_parts("http://127.0.0.1:11434/v1", "", "qwen3:4b").unwrap().with_provider(LlmProviderKind::Ollama);
+        assert_eq!(ollama.thinking_extras().think, Some(false));
+        assert!(ollama.thinking_extras().chat_template_kwargs.is_some());
+        assert_eq!(ollama.with_thinking(true).thinking_extras().think, None);
     }
 
     #[test]
@@ -413,5 +461,15 @@ mod tests {
         let text = format!("{ep:?}");
         assert!(!text.contains("sk-secret"));
         assert!(text.contains("***"));
+    }
+
+    #[test]
+    fn detects_local_vs_cloud_endpoints() {
+        assert!(LlmEndpoint::from_parts("http://127.0.0.1:8000/v1", "", "m").unwrap().is_local());
+        assert!(LlmEndpoint::from_parts("http://192.168.178.15:8000/v1", "", "m").unwrap().is_local());
+        assert!(LlmEndpoint::from_parts("http://10.0.0.5:11434/v1", "", "m").unwrap().is_local());
+        assert!(LlmEndpoint::from_parts("http://ollama.local:11434/v1", "", "m").unwrap().is_local());
+        assert!(!LlmEndpoint::from_parts("https://api.openai.com/v1", "k", "m").unwrap().is_local());
+        assert!(!LlmEndpoint::from_parts("https://api.anthropic.com/v1", "k", "m").unwrap().is_local());
     }
 }

@@ -534,5 +534,12 @@
   "houseMap": "Съответствия",
   "matchedRule": "Правило",
   "ragMode": "Контекст на къщата при неразбрана команда",
-  "sentences": "Фрази"
+  "sentences": "Фрази",
+  "webLookup": "Wikipedia & Wikidata on chat",
+  "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
+  "newsBriefing": "News briefing",
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "Натиснете бутон или отговорете „{yes}“ / „{no}“.",
+  "trainerApprovalPlaceholder": "Очаква се одобрение — натиснете отгоре или напишете „{yes}“ / „{no}“…",
+  "trainerApprovalInvalid": "Необходимо е одобрение ({tool}): натиснете бутон или отговорете „{yes}“ / „{no}“."
 }

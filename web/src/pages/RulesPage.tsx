@@ -3,10 +3,10 @@ import { api, type LangOverlay } from "../api";
 import { Guide } from "../components/Guide";
 import { HouseLane } from "../components/HouseLane";
 import { LexiconLane } from "../components/LexiconLane";
-import { MatchLane } from "../components/MatchLane";
-import { PolicyPath, type PolicyLane } from "../components/PolicyPath";
+import { type PolicyLane } from "../components/PolicyPath";
 import { useHouseCatalog } from "../components/SearchSelect";
-import { fill, type Messages } from "../i18n";
+import { signalRailCopy } from "../components/signal-rail/signalRailCopy";
+import { type Messages } from "../i18n";
 import { saveFailMessage, toastSaved, toastSaveFailed } from "../saveToast";
 import { bakeVariants, pruneSpeechBank } from "../speechBank";
 import type { EvaluateOut, Locale, MatchCatalogRow, MatchControl, PolicyRule, RulesView, SpeechBank } from "../types";
@@ -18,21 +18,20 @@ const ChangeHistoryCard = lazy(async () => {
   return { default: mod.ChangeHistoryCard };
 });
 
+const SignalRailStudio = lazy(async () => {
+  const mod = await import("../components/signal-rail/SignalRailStudio");
+  return { default: mod.SignalRailStudio };
+});
+
 // App must scope any chrome hero (Speichern / Regel) to rules_view === "policies".
 
 const fallbackIntents = ["HassTurnOn", "HassTurnOff", "HassToggle", "HassLightSet", "HassGetState", "HassClimateSetTemperature"];
 
-const LANES: PolicyLane[] = ["match", "language", "house"];
+const PANEL_LANES: Exclude<PolicyLane, "match">[] = ["language", "house"];
 
 function newRule(): PolicyRule {
-  return {
-    id: `rule-${Date.now().toString(36)}`,
-    // Disabled until the operator fills a when clause (U-09).
-    enabled: false,
-    label: "",
-    when: {},
-    effect: "confirm",
-  };
+  // Disabled until the operator fills a when clause (U-09).
+  return { id: `rule-${Date.now().toString(36)}`, enabled: false, label: "", when: {}, effect: "confirm" };
 }
 
 function whenIsEmpty(when: PolicyRule["when"]): boolean {
@@ -41,31 +40,19 @@ function whenIsEmpty(when: PolicyRule["when"]): boolean {
 
 function rulesHint(t: Messages, view: RulesView): string {
   switch (view) {
-    case "routines":
-      return t.rulesRoutinesHint;
-    case "sentences":
-      return t.rulesSentencesHint;
-    case "policies":
-      return t.rulesPoliciesHint;
-    default: {
-      const _never: never = view;
-      return _never;
-    }
+    case "routines": return t.rulesRoutinesHint;
+    case "sentences": return t.rulesSentencesHint;
+    case "policies": return t.rulesPoliciesHint;
+    default: { const _never: never = view; return _never; }
   }
 }
 
 function laneTitle(t: Messages, lane: PolicyLane): string {
   switch (lane) {
-    case "match":
-      return t.laneMatch;
-    case "language":
-      return t.laneLanguage;
-    case "house":
-      return t.laneHouse;
-    default: {
-      const _never: never = lane;
-      return _never;
-    }
+    case "match": return t.laneMatch;
+    case "language": return t.laneLanguage;
+    case "house": return t.laneHouse;
+    default: { const _never: never = lane; return _never; }
   }
 }
 
@@ -95,6 +82,7 @@ export function RulesPage({
   const [selected, setSelected] = useState(0);
   const [utterance, setUtterance] = useState("");
   const [evalOut, setEvalOut] = useState<EvaluateOut | null>(null);
+  const [evalBusy, setEvalBusy] = useState(false);
   const [previewHits, setPreviewHits] = useState<{ matched: number; scanned: number; with_text: number } | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -117,6 +105,29 @@ export function RulesPage({
     () => intents.map((name) => ({ value: name, label: name })),
     [intents],
   );
+  const railCopy = signalRailCopy(locale);
+  const currentSnapshot = useMemo(
+    () => JSON.stringify({ policies: rules, speech_bank: bank, match_controls: matchControls }),
+    [rules, bank, matchControls],
+  );
+  const isDirty = rulesLoaded && Boolean(baseline) && currentSnapshot !== baseline;
+
+  const discardChanges = () => {
+    if (!baseline) return;
+    try {
+      const parsed = JSON.parse(baseline) as {
+        policies: PolicyRule[];
+        speech_bank: SpeechBank;
+        match_controls: MatchControl[];
+      };
+      setRules(parsed.policies);
+      setBank(parsed.speech_bank);
+      setMatchControls(parsed.match_controls || []);
+      setStatus("");
+    } catch {
+      /* ignore */
+    }
+  };
 
   const loadPolicies = () =>
     api.policies().then((bundle) => {
@@ -145,7 +156,16 @@ export function RulesPage({
   useEffect(() => {
     const onLotse = (event: Event) => {
       const tool = (event as CustomEvent<{ tool?: string }>).detail?.tool;
-      if (tool && tool !== "apply_house" && tool !== "apply_match" && tool !== "apply_language") return;
+      if (
+        tool &&
+        tool !== "apply_house" &&
+        tool !== "apply_match" &&
+        tool !== "apply_lexicon" &&
+        tool !== "apply_phrases" &&
+        tool !== "apply_speech"
+      ) {
+        return;
+      }
       void loadPolicies().then(() => setStatus(t.rulesReloaded));
       api.langOverlay().then(setOverlay).catch(() => undefined);
     };
@@ -219,13 +239,20 @@ export function RulesPage({
     setSelected(to);
   };
 
-  const evaluate = async () => {
-    setEvalOut(await api.evaluatePolicies({
-      text: utterance,
-      language: languages.length === 1 ? languages[0] : undefined,
-      policies: rules,
-      match_controls: matchControls,
-    }));
+  const evaluate = async (overrideText?: string) => {
+    const text = (overrideText ?? utterance).trim();
+    if (!text) return;
+    setEvalBusy(true);
+    try {
+      setEvalOut(await api.evaluatePolicies({
+        text,
+        language: languages.length === 1 ? languages[0] : undefined,
+        policies: rules,
+        match_controls: matchControls,
+      }));
+    } finally {
+      setEvalBusy(false);
+    }
   };
 
   const previewAgainstJournal = async () => {
@@ -248,6 +275,13 @@ export function RulesPage({
     }
   };
 
+  const scrollToTarget = (id: string) => {
+    const el = document.getElementById(id);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
   const selectLane = (next: PolicyLane, id?: string) => {
     setLane(next);
     switch (next) {
@@ -256,20 +290,24 @@ export function RulesPage({
           const index = catalog.findIndex((row) => row.id === id);
           if (index >= 0) setSelectedMatch(index);
         }
+        scrollToTarget("klar-matcher-rail");
         break;
       case "language":
         if (id) setSelectedSeed(id);
+        scrollToTarget("klar-lane-language");
         break;
       case "house":
         if (id && seedIds.has(id)) {
           setLane("language");
           setSelectedSeed(id);
+          scrollToTarget("klar-lane-language");
           break;
         }
         if (id) {
           const index = rules.findIndex((rule) => rule.id === id);
           if (index >= 0) setSelected(index);
         }
+        scrollToTarget("klar-lane-house");
         break;
       default: {
         const _never: never = next;
@@ -283,6 +321,7 @@ export function RulesPage({
     setRules(next);
     setSelected(next.length - 1);
     setLane("house");
+    scrollToTarget("klar-lane-house");
   };
 
   const removeRule = async (id: string) => {
@@ -312,8 +351,17 @@ export function RulesPage({
         </div>
         {view === "policies" && (
           <div className="row">
-            <button className="secondary" type="button" disabled={!rulesLoaded} onClick={() => persist(rules)}>{t.save}</button>
-            <button className="primary" type="button" disabled={!rulesLoaded} onClick={addRule}>{t.addRule}</button>
+            <button
+              className={isDirty ? "primary" : "secondary"}
+              type="button"
+              disabled={!rulesLoaded}
+              onClick={() => persist(rules)}
+            >
+              {t.save}
+            </button>
+            <button className={isDirty ? "secondary" : "primary"} type="button" disabled={!rulesLoaded} onClick={addRule}>
+              {t.addRule}
+            </button>
           </div>
         )}
       </section>
@@ -349,60 +397,67 @@ export function RulesPage({
       )}
       {view === "policies" && (
         <>
-          <Guide
-            title={t.priority}
-            steps={[
-              { id: "match", label: t.guidePoliciesMatch, hint: t.guidePoliciesMatchHint },
-              { id: "language", label: t.guidePoliciesLang, hint: t.guidePoliciesLangHint },
-              { id: "house", label: t.guidePoliciesHouse, hint: t.guidePoliciesHouseHint },
-              { id: "test", label: t.guidePoliciesTest, hint: t.guidePoliciesTestHint },
-            ]}
-            current={lane}
-            onPick={(id) => {
-              if (id === "test") {
-                document.getElementById("klar-policy-eval")?.scrollIntoView({ block: "start", behavior: "smooth" });
-                return;
-              }
-              if (id === "match" || id === "language" || id === "house") setLane(id);
-            }}
-          />
-          <nav className="policy-lane-tabs" aria-label={t.laneTabs}>
-            {LANES.map((item) => (
+          {isDirty ? (
+            <div className="klar-dirty-bar" role="status">
+              <div className="min-w-0">
+                <strong className="text-xs block">{t.unsavedChanges}</strong>
+                <span className="muted text-xs">{railCopy.unsavedHint}</span>
+              </div>
+              <div className="row shrink-0">
+                <button className="ghost" type="button" onClick={discardChanges}>
+                  {t.discardChanges}
+                </button>
+                <button className="primary" type="button" onClick={() => persist(rules)}>
+                  {railCopy.saveNow}
+                </button>
+              </div>
+            </div>
+          ) : null}
+          <Suspense fallback={null}>
+            <SignalRailStudio
+              t={t}
+              locale={locale}
+              catalog={catalog}
+              controls={matchControls}
+              selectedMatch={selectedMatch}
+              customCount={overlay?.custom?.length ?? 0}
+              houseCount={rules.filter((rule) => !seedIds.has(rule.id)).length}
+              evalText={utterance}
+              evalOut={evalOut}
+              evalBusy={evalBusy}
+              canPreview={Boolean(current)}
+              previewBusy={previewBusy}
+              previewHits={previewHits}
+              onEvalTextChange={setUtterance}
+              onRunEval={(text) => { void evaluate(text); }}
+              onPreview={() => { void previewAgainstJournal(); }}
+              onSelectMatch={setSelectedMatch}
+              onChangeControls={setMatchControls}
+              onSelectLane={selectLane}
+              onOpenPatterns={() => setView("sentences")}
+            />
+          </Suspense>
+          <nav className="policy-lane-tabs klar-policy-lane-tabs" aria-label={t.laneTabs}>
+            {PANEL_LANES.map((item) => (
               <button
                 key={item}
                 type="button"
-                className={lane === item ? "active" : ""}
+                className={(lane === "match" ? item === "language" : lane === item) ? "active" : ""}
                 onClick={() => setLane(item)}
               >
                 {laneTitle(t, item)}
               </button>
             ))}
           </nav>
-          <section className="policy-lanes">
-            <div
-              className={`policy-lane${lane === "match" ? " active" : ""}`}
-              data-lane="match"
-              onClick={() => setLane("match")}
-            >
-              <MatchLane
-                t={t}
-                catalog={catalog}
-                controls={matchControls}
-                selected={selectedMatch}
-                onSelect={(index) => {
-                  setLane("match");
-                  setSelectedMatch(index);
-                }}
-                onChange={setMatchControls}
-              />
-            </div>
-            <div
-              className={`policy-lane${lane === "language" ? " active" : ""}`}
+          <section className="klar-policy-grid">
+            <article
+              id="klar-lane-language"
+              className={`klar-policy-panel${lane === "language" ? " is-active" : ""}${lane === "language" || lane === "match" ? " is-mobile-open" : ""}`}
               data-lane="language"
-              onClick={() => setLane("language")}
             >
               <LexiconLane
                 t={t}
+                locale={locale}
                 overlay={overlay}
                 seeds={seeds}
                 house={rules}
@@ -416,17 +471,18 @@ export function RulesPage({
                 onStatus={setStatus}
                 houseLoaded={rulesLoaded}
               />
-            </div>
-            <div
-              className={`policy-lane${lane === "house" ? " active" : ""}`}
+            </article>
+            <article
+              id="klar-lane-house"
+              className={`klar-policy-panel${lane === "house" ? " is-active" : ""}${lane === "house" ? " is-mobile-open" : ""}`}
               data-lane="house"
-              onClick={() => setLane("house")}
             >
               {current && whenIsEmpty(current.when) ? (
-                <p className="danger" role="status">{t.emptyWhenRule}</p>
+                <p className="danger px-4 pt-3 m-0" role="status">{t.emptyWhenRule}</p>
               ) : null}
               <HouseLane
                 t={t}
+                locale={locale}
                 rules={rules}
                 seedIds={seedIds}
                 selected={selected}
@@ -436,6 +492,8 @@ export function RulesPage({
                 rooms={rooms}
                 domains={domains}
                 floors={floors}
+                rulesLoaded={rulesLoaded}
+                onAddRule={addRule}
                 onSelect={(index) => {
                   setLane("house");
                   setSelected(index);
@@ -447,35 +505,8 @@ export function RulesPage({
                 onUpdateWhenEntity={updateWhenEntity}
                 onBake={bake}
               />
-            </div>
+            </article>
           </section>
-          <div className="card policy-evaluate" id="klar-policy-eval">
-            <h2>{t.evaluator}</h2>
-            <p className="muted">{t.evaluatorHint}</p>
-            <div className="row">
-              <input value={utterance} onChange={(ev) => setUtterance(ev.target.value)} placeholder={t.command} />
-              <button className="primary" type="button" onClick={evaluate}>{t.analyze}</button>
-            </div>
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="secondary" type="button" disabled={!current || previewBusy} onClick={() => void previewAgainstJournal()}>
-                {t.previewRuleTurns}
-              </button>
-            </div>
-            {previewHits ? (
-              <p className="muted" style={{ marginTop: 8 }} role="status">
-                {fill(t.previewRuleTurnsResult, {
-                  n: String(previewHits.matched),
-                  total: String(previewHits.scanned),
-                  text: String(previewHits.with_text),
-                })}
-              </p>
-            ) : null}
-            <div className="policy-evaluate-path">
-              <PolicyPath t={t} trace={evalOut?.outcome.policy_trace} onSelect={selectLane} />
-            </div>
-            {evalOut?.warnings?.length ? <p className="muted">{t.matchDisableWarning}</p> : null}
-            {evalOut ? <p className="muted" style={{ marginTop: 12 }}>{evalOut.speech_variant || evalOut.outcome.speech}</p> : null}
-          </div>
           {rulesLoaded ? (
             <Suspense fallback={null}>
               <ChangeHistoryCard t={t} kind="policies" onRestored={() => { void loadPolicies(); }} />

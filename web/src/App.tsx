@@ -27,6 +27,11 @@ const Wizard = lazy(async () => {
   return { default: mod.Wizard };
 });
 
+const CommandPalette = lazy(async () => {
+  const mod = await import("./components/CommandPalette");
+  return { default: mod.CommandPalette };
+});
+
 type Loaded = { settings: boolean; ui: boolean; dashboard: boolean };
 
 const THEME_KEY = "klar_theme";
@@ -85,6 +90,7 @@ export function App() {
   const [booted, setBooted] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [trainerOpen, setTrainerOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [buildId, setBuildId] = useState("");
   const locale = chromeLocale(ui.locale);
   const [t, setT] = useState<Messages>(() => dictionaries[locale] || dictionaries.en);
@@ -175,14 +181,42 @@ export function App() {
     };
     const timer = window.setInterval(tick, 15_000);
     const ctrl = new AbortController();
-    api.journalLive((event) => {
-      setJournalLive(true);
-      setJournal((prev) => mergeJournalTurn(Array.isArray(prev) ? prev : [], event.turn));
-    }, ctrl.signal).catch(() => {
-      setJournalLive(false);
-    });
+    let reconnectTimer: number | null = null;
+    let attempt = 0;
+    let hadDisconnect = false;
+
+    const connectLive = () => {
+      if (ctrl.signal.aborted) return;
+      api
+        .journalLive((event) => {
+          attempt = 0;
+          setJournalLive(true);
+          if (hadDisconnect) {
+            hadDisconnect = false;
+            api.conversations().then(setJournal).catch(() => undefined);
+          }
+          setJournal((prev) => mergeJournalTurn(Array.isArray(prev) ? prev : [], event.turn));
+        }, ctrl.signal)
+        .then(() => {
+          if (ctrl.signal.aborted) return;
+          hadDisconnect = true;
+          setJournalLive(false);
+          const delay = Math.min(15_000, 1000 * Math.pow(2, attempt++));
+          reconnectTimer = window.setTimeout(connectLive, delay);
+        })
+        .catch(() => {
+          if (ctrl.signal.aborted) return;
+          hadDisconnect = true;
+          setJournalLive(false);
+          const delay = Math.min(15_000, 1000 * Math.pow(2, attempt++));
+          reconnectTimer = window.setTimeout(connectLive, delay);
+        });
+    };
+
+    connectLive();
     return () => {
       window.clearInterval(timer);
+      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
       ctrl.abort();
     };
   }, [booted]);
@@ -228,6 +262,17 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+        ev.preventDefault();
+        setQuickOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => {
@@ -359,6 +404,7 @@ export function App() {
             t={t}
             onNavOpenChange={setNavOpen}
             onTrainerOpenChange={setTrainerOpen}
+            onOpenQuick={() => setQuickOpen(true)}
             onToggleTheme={() => setTheme(theme === "light" ? "dark" : "light")}
             onGo={go}
           />
@@ -379,6 +425,7 @@ export function App() {
                 onTeach={teach}
                 lastTurn={Array.isArray(journal) ? journal.at(-1) ?? null : undefined}
                 journalTurns={Array.isArray(journal) ? journal : undefined}
+                live={journalLive}
                 parseLanguage={assistParseLanguage(settings.languages, locale)}
               />
             )}
@@ -487,6 +534,22 @@ export function App() {
           pageContext={pageContext}
           leftoverCount={dashboard?.counts.leftover ?? 0}
         />
+      ) : null}
+      {quickOpen ? (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={quickOpen}
+            onClose={() => setQuickOpen(false)}
+            t={t}
+            locale={locale}
+            parseLanguage={assistParseLanguage(settings.languages, locale) || locale}
+            theme={theme}
+            onGo={go}
+            onReplay={replay}
+            onToggleTheme={() => setTheme(theme === "light" ? "dark" : "light")}
+            onOpenLotse={() => setTrainerOpen(true)}
+          />
+        </Suspense>
       ) : null}
       <RegressionUpdateDialog active={booted} t={t} />
       <Toaster theme={theme} position="top-center" closeButton />

@@ -1,6 +1,9 @@
 //! Trainer chat streams through the engine LLM client, then runs tools with consent.
 
 use super::apply::{dispatch, preview_write, write_summary};
+pub(crate) use super::args::clip_tool_result;
+use super::args::shrink_json_to_budget;
+use super::chat_heuristics::{extract_entity_id, is_short_confirm, mentions_unmapped_gaps, should_nudge_action};
 use super::consent::{ConsentDecision, PendingWrite, TrainerConsentHub};
 use super::{context_stub, load_context, TrainerPageContext, TrainerQuery};
 use crate::io::auth::writes_allowed;
@@ -9,7 +12,6 @@ use crate::io::state::AppState;
 use crate::llm::{
     chat_stream_turn, history_messages, is_write_tool, openai_tools_for, parse_text_tools, resolve_reply_choices, strip_lotse_marks,
     system_prompt, tool_allowed_for_layer, ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmEndpoint, TrainerTurn,
-    MAX_MESSAGE_CHARS,
 };
 use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -23,8 +25,6 @@ use tokio::sync::mpsc::{self, UnboundedSender};
 use tokio_stream::wrappers::UnboundedReceiverStream;
 
 const MAX_ROUNDS: usize = 8;
-/// Keep tool payloads under half the message cap so a round with several tools still sanitizes.
-const MAX_TOOL_RESULT_CHARS: usize = MAX_MESSAGE_CHARS / 2;
 
 #[derive(Debug, Deserialize)]
 pub struct TrainerChatIn {
@@ -97,8 +97,15 @@ async fn run_loop(
     tx: UnboundedSender<Result<axum::response::sse::Event, Infallible>>,
     reply_language: String,
 ) {
+    let user_prompt = messages.iter().rev().find(|m| m.role == "user").map(|m| m.content.clone()).unwrap_or_default();
+    let prev_assistant = messages.iter().rev().find(|m| m.role == "assistant").map(|m| m.content.clone()).unwrap_or_default();
+    let prior_user_prompts: Vec<String> = messages.iter().filter(|m| m.role == "user").map(|m| m.content.clone()).collect();
     let (yolo, allowed) = state.trainer_consent.snapshot(&session).await;
     let _ = tx.send(Ok(json_event(&ChatEvent::Session { yolo, allowed })));
+    let mut used_tools = false;
+    let mut nudged = false;
+    let mut pre_nudge_clean = String::new();
+    let mut outcome = ToolOutcome::default();
     for _ in 0..MAX_ROUNDS {
         if tx.is_closed() {
             state.trainer_consent.deny_pending(&session).await;
@@ -112,12 +119,24 @@ async fn run_loop(
             tools: Some(openai_tools_for(&layer)),
             tool_choice: None,
         };
+        let mut filter = LotseStreamFilter::default();
         let turn = match chat_stream_turn(&endpoint, request, |delta| {
-            tx.send(Ok(json_event(&ChatEvent::Delta { text: delta.to_string() }))).is_ok()
+            let visible = filter.push(delta);
+            if visible.is_empty() {
+                true
+            } else {
+                tx.send(Ok(json_event(&ChatEvent::Delta { text: visible }))).is_ok()
+            }
         })
         .await
         {
-            Ok(turn) => turn,
+            Ok(turn) => {
+                let tail = filter.finish();
+                if !tail.is_empty() {
+                    let _ = tx.send(Ok(json_event(&ChatEvent::Delta { text: tail })));
+                }
+                turn
+            }
             Err(err) => {
                 if tx.is_closed() {
                     state.trainer_consent.deny_pending(&session).await;
@@ -133,14 +152,55 @@ async fn run_loop(
         }
         let (prose, calls) = merge_calls(turn);
         if calls.is_empty() {
+            if !used_tools && !nudged && should_nudge_action(&user_prompt, &prose, &prev_assistant, &prior_user_prompts) {
+                nudged = true;
+                pre_nudge_clean = sanitize_lotse_prose(&strip_lotse_marks(&prose));
+                messages.push(ChatMessage::new("assistant", prose));
+                messages.push(ChatMessage::new(
+                    "user",
+                    "Do not guess from chat history or just announce a tool — invoke the right tool right now (e.g. search_house, get_entity, list_gaps, list_turns, count_house, get_health, try_sentence, list_areas, list_matchers, list_seeds, apply_phrases, apply_lexicon, apply_house, apply_match, apply_ui). After the tool finishes, write one short accurate answer based on the live tool result without repeating your earlier message.",
+                ));
+                continue;
+            }
             let choices = resolve_reply_choices(&endpoint, &prose, &reply_language).await;
             if !choices.is_empty() {
                 let _ = tx.send(Ok(json_event(&ChatEvent::Choices { choices })));
             }
-            let clean = strip_lotse_marks(&prose);
+            let mut clean = sanitize_lotse_prose(&strip_lotse_marks(&prose));
+            if clean.is_empty() && !used_tools {
+                if let Some(entity_id) = extract_entity_id(&user_prompt) {
+                    let call = crate::llm::ToolCall::function(
+                        "auto_get_entity",
+                        "get_entity",
+                        serde_json::json!({ "entity_id": entity_id }).to_string(),
+                    );
+                    let result = handle_call(&state, &session, &layer, &tx, &call).await;
+                    outcome.record("get_entity", None, &result);
+                    used_tools = true;
+                } else if is_short_confirm(&user_prompt) && mentions_unmapped_gaps(&prev_assistant) {
+                    let call = crate::llm::ToolCall::function("auto_list_gaps", "list_gaps", "{}".to_string());
+                    let result = handle_call(&state, &session, &layer, &tx, &call).await;
+                    outcome.record("list_gaps", None, &result);
+                    used_tools = true;
+                }
+            }
+            if clean.is_empty() && used_tools {
+                clean = fallback_after_tools(&outcome, &reply_language);
+            }
+            if clean.is_empty() && !pre_nudge_clean.is_empty() {
+                clean = pre_nudge_clean.clone();
+            }
+            if clean.is_empty() {
+                clean = if reply_language.to_lowercase().starts_with("de") {
+                    "Ich konnte dazu gerade keine Antwort erzeugen — frag mich gern kurz konkreter oder nenne Raum bzw. Gerät.".into()
+                } else {
+                    "I could not produce a reply for that turn — please try rephrasing or naming the room or device.".into()
+                };
+            }
             let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: clean })));
             return;
         }
+        used_tools = true;
         messages.push(ChatMessage::assistant_tools(prose, calls.clone()));
         for call in calls {
             if tx.is_closed() {
@@ -148,10 +208,401 @@ async fn run_loop(
                 return;
             }
             let result = handle_call(&state, &session, &layer, &tx, &call).await;
+            let parsed_args = serde_json::from_str(&call.function.arguments).unwrap_or(serde_json::json!({}));
+            let summary = is_write_tool(&call.function.name).then(|| write_summary(&call.function.name, &parsed_args));
+            outcome.record(&call.function.name, summary, &result);
             messages.push(ChatMessage::tool(&call.id, result));
         }
     }
-    let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: String::new() })));
+    let clean = if used_tools { fallback_after_tools(&outcome, &reply_language) } else { String::new() };
+    let _ = tx.send(Ok(json_event(&ChatEvent::Done { text: clean })));
+}
+
+#[derive(Default)]
+struct ToolOutcome {
+    any_denied: bool,
+    any_written: bool,
+    any_error: bool,
+    written_summaries: Vec<String>,
+    last_read: Option<(String, String)>,
+}
+
+impl ToolOutcome {
+    fn record(&mut self, name: &str, summary: Option<String>, result: &str) {
+        if let Ok(val) = serde_json::from_str::<serde_json::Value>(result) {
+            if val.get("error").and_then(|v| v.as_str()) == Some("denied") {
+                self.any_denied = true;
+                return;
+            }
+            if val.get("error").is_some() || val.get("ok") == Some(&serde_json::Value::Bool(false)) {
+                self.any_error = true;
+                return;
+            }
+        }
+        if is_write_tool(name) {
+            self.any_written = true;
+            if let Some(s) = summary.filter(|s| !s.trim().is_empty()) {
+                self.written_summaries.push(s);
+            }
+        } else {
+            self.last_read = Some((name.to_string(), result.to_string()));
+        }
+    }
+}
+
+fn summarize_read_tool(name: &str, result: &str, de: bool) -> String {
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(result) else {
+        return String::new();
+    };
+    match name {
+        "search_house" => {
+            let entities = val.get("entities").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            if entities.is_empty() {
+                return if de {
+                    "Ich habe dazu keine passenden Geräte im Live-Graph gefunden.".into()
+                } else {
+                    "No matching devices were found in the live home graph.".into()
+                };
+            }
+            let total = val.get("total_entities").and_then(|v| v.as_u64()).unwrap_or(entities.len() as u64);
+            let items: Vec<String> = entities
+                .iter()
+                .take(8)
+                .map(|e| {
+                    let id = e.get("entity_id").and_then(|v| v.as_str()).unwrap_or("?");
+                    let label = e.get("name").and_then(|v| v.as_str()).unwrap_or(id);
+                    let exp = e.get("exposed").and_then(|v| v.as_bool()).unwrap_or(false);
+                    if exp {
+                        format!("**{label}** (`{id}`)")
+                    } else {
+                        let tag = if de { "nicht für Assist freigegeben" } else { "not exposed to Assist" };
+                        format!("**{label}** (`{id}`, {tag})")
+                    }
+                })
+                .collect();
+            let list = items.join(", ");
+            if de {
+                if total as usize > items.len() {
+                    format!("Gefundene Geräte ({total} insgesamt, erste {}): {list}.", items.len())
+                } else {
+                    format!("Gefundene Geräte ({total}): {list}.")
+                }
+            } else if total as usize > items.len() {
+                format!("Matching devices ({total} total, first {}): {list}.", items.len())
+            } else {
+                format!("Matching devices ({total}): {list}.")
+            }
+        }
+        "get_entity" => {
+            let id = val.get("entity_id").and_then(|v| v.as_str()).unwrap_or("?");
+            let label = val.get("name").and_then(|v| v.as_str()).unwrap_or(id);
+            let area = val.get("area").and_then(|v| v.as_str()).unwrap_or(if de { "kein Raum" } else { "no room" });
+            let exp = val.get("exposed").and_then(|v| v.as_bool()).unwrap_or(false);
+            let state_text = format_entity_state_summary(&val, de);
+            if de {
+                format!("**{label}** (`{id}`): Raum `{area}`, Assist-sichtbar: {}.{}", if exp { "ja" } else { "nein" }, state_text)
+            } else {
+                format!("**{label}** (`{id}`): room `{area}`, Assist-exposed: {}.{}", if exp { "yes" } else { "no" }, state_text)
+            }
+        }
+        "list_gaps" => {
+            let gaps = val.get("gaps").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let total = val.get("total").and_then(|v| v.as_u64()).unwrap_or(gaps.len() as u64);
+            if gaps.is_empty() {
+                return if de {
+                    "Es gibt aktuell keine offenen Zuordnungen.".into()
+                } else {
+                    "There are currently no open mapping gaps.".into()
+                };
+            }
+            let items: Vec<String> = gaps
+                .iter()
+                .take(10)
+                .map(|g| {
+                    let id = g.get("entity_id").and_then(|v| v.as_str()).unwrap_or("?");
+                    let label = g.get("name").and_then(|v| v.as_str()).unwrap_or(id);
+                    let reason = g.get("reason").and_then(|v| v.as_str()).unwrap_or("");
+                    let reason_txt = match (reason, de) {
+                        ("missing_area", true) => "ohne Raum",
+                        ("weak_name", true) => "schwacher Name",
+                        ("missing_area", false) => "missing room",
+                        ("weak_name", false) => "weak name",
+                        _ => reason,
+                    };
+                    format!("**{label}** (`{id}`, {reason_txt})")
+                })
+                .collect();
+            if de {
+                format!("Offene Zuordnungen ({total}): {}.", items.join(", "))
+            } else {
+                format!("Open mapping gaps ({total}): {}.", items.join(", "))
+            }
+        }
+        "list_turns" => {
+            let total = val.get("total_matched").or_else(|| val.get("count")).and_then(|v| v.as_u64()).unwrap_or(0);
+            let tz = val.get("time_zone").and_then(|v| v.as_str()).unwrap_or("UTC");
+            if total == 0 {
+                return if de {
+                    format!("Für diesen Zeitraum bzw. Filter wurden im Gesprächsjournal keine Einträge gefunden (Zeitzone `{tz}`).")
+                } else {
+                    format!("No matching turns were found in the Assist journal for that filter (time zone `{tz}`).")
+                };
+            }
+            let redacted = val.get("raw_text_redacted").and_then(|v| v.as_bool()).unwrap_or(false);
+            let turns = val.get("turns").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            let preview: Vec<String> = turns
+                .iter()
+                .rev()
+                .take(5)
+                .map(|t| {
+                    let when = t.get("when").and_then(|v| v.as_str()).unwrap_or("");
+                    let dec = t.get("decision").and_then(|v| v.as_str()).unwrap_or("");
+                    let text = t.get("text").and_then(|v| v.as_str()).filter(|s| !s.is_empty());
+                    let label = text.or_else(|| t.get("label").and_then(|v| v.as_str())).unwrap_or(dec);
+                    format!("`{when}` {label} ({dec})")
+                })
+                .collect();
+            if de {
+                let note = if redacted { " Hinweis: Rohtext ist für Cloud-LLMs ausgeblendet." } else { "" };
+                format!("Gefundene Journal-Einträge ({total}, Zeitzone `{tz}`): {}.{}", preview.join(" · "), note)
+            } else {
+                let note = if redacted { " Note: raw utterances are redacted for cloud LLMs." } else { "" };
+                format!("Matching journal turns ({total}, time zone `{tz}`): {}.{}", preview.join(" · "), note)
+            }
+        }
+        "count_house" => {
+            let entities = val.get("entities").and_then(|v| v.as_u64()).unwrap_or(0);
+            let exposed = val.get("assist_exposed").and_then(|v| v.as_u64()).unwrap_or(0);
+            let areas = val.get("areas").and_then(|v| v.as_u64()).unwrap_or(0);
+            let floors = val.get("floors").and_then(|v| v.as_u64()).unwrap_or(0);
+            let leftover = val.get("leftover").and_then(|v| v.as_u64()).unwrap_or(0);
+            if de {
+                format!("Haus-Übersicht: **{entities}** Entitäten insgesamt, davon **{exposed}** für Assist sichtbar, **{areas}** Räume, **{floors}** Etagen und **{leftover}** offene Zuordnungen.")
+            } else {
+                format!("House overview: **{entities}** total entities (**{exposed}** Assist-exposed), **{areas}** rooms, **{floors}** floors, and **{leftover}** open gaps.")
+            }
+        }
+        "explain_klar" => {
+            let title = val.get("title").and_then(|v| v.as_str()).unwrap_or("Klar");
+            let steps: Vec<String> = val
+                .get("steps")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|s| {
+                            let label = s.get("label").and_then(|v| v.as_str())?;
+                            let hint = s.get("hint").and_then(|v| v.as_str()).unwrap_or("");
+                            Some(format!("- **{label}**: {hint}"))
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            if steps.is_empty() {
+                title.to_string()
+            } else {
+                format!("**{title}**\n{}", steps.join("\n"))
+            }
+        }
+        "try_sentence" => {
+            let text = val.get("text").and_then(|v| v.as_str()).unwrap_or("");
+            let speech = val.get("speech").and_then(|v| v.as_str()).unwrap_or("");
+            let band = val.get("policy_trace").and_then(|p| p.get("band")).and_then(|v| v.as_str()).unwrap_or("?");
+            if de {
+                format!("Test für „{text}“ → Band **`{band}`**: {speech}")
+            } else {
+                format!("Test for \"{text}\" → band **`{band}`**: {speech}")
+            }
+        }
+        "list_engine" => {
+            let model = val.get("llm_model").and_then(|v| v.as_str()).filter(|s| !s.is_empty());
+            let provider = val.get("llm_provider").and_then(|v| v.as_str()).unwrap_or("");
+            let local = val.get("llm_local").and_then(|v| v.as_bool()).unwrap_or(false);
+            let personality = val.get("personality").and_then(|v| v.as_str()).unwrap_or("neutral");
+            let langs: Vec<&str> =
+                val.get("languages").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).collect()).unwrap_or_default();
+            let lang_str = if langs.is_empty() { "-".to_string() } else { langs.join(", ") };
+            match (model, de) {
+                (Some(m), true) => format!(
+                    "Aktives LLM-Modell: **`{m}`** ({provider}, {}). Sprachen: `{lang_str}`, Stil/Persönlichkeit: `{personality}`.",
+                    if local { "lokal" } else { "Cloud" }
+                ),
+                (Some(m), false) => format!(
+                    "Active LLM model: **`{m}`** ({provider}, {}). Languages: `{lang_str}`, personality: `{personality}`.",
+                    if local { "local" } else { "cloud" }
+                ),
+                (None, true) => format!("Kein LLM-Endpunkt konfiguriert. Sprachen: `{lang_str}`, Stil: `{personality}`."),
+                (None, false) => format!("No LLM endpoint configured. Languages: `{lang_str}`, personality: `{personality}`."),
+            }
+        }
+        _ => {
+            if de {
+                "Die aktuellen Live-Daten siehst du oben in der Übersicht.".into()
+            } else {
+                "See the live results above.".into()
+            }
+        }
+    }
+}
+
+fn format_entity_state_summary(val: &serde_json::Value, de: bool) -> String {
+    let Some(state) = val.get("state").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) else {
+        return if de {
+            " Live-Zustand ist im aktuellen Home-Assistant-Snapshot noch nicht vorhanden.".into()
+        } else {
+            " Live state is not present in the current Home Assistant snapshot yet.".into()
+        };
+    };
+    let mut extras = Vec::new();
+    if let Some(attrs) = val.get("attributes").and_then(|v| v.as_object()) {
+        if let Some(cur) = attrs.get("current_temperature") {
+            extras.push(if de { format!("aktuell {cur} °C") } else { format!("current {cur} °C") });
+        }
+        if let Some(target) = attrs.get("temperature") {
+            extras.push(if de { format!("Ziel {target} °C") } else { format!("target {target} °C") });
+        }
+        if let Some(unit) = attrs.get("unit_of_measurement").and_then(|v| v.as_str()) {
+            if extras.is_empty() {
+                extras.push(unit.to_string());
+            }
+        }
+        if let Some(bri) = attrs.get("brightness").and_then(|v| v.as_f64()) {
+            let pct = ((bri / 255.0) * 100.0).round() as i64;
+            extras.push(if de { format!("Helligkeit {pct}%") } else { format!("brightness {pct}%") });
+        }
+    }
+    let detail = if extras.is_empty() { String::new() } else { format!(" ({})", extras.join(", ")) };
+    if de {
+        format!(" Aktueller Zustand: **`{state}`**{detail}.")
+    } else {
+        format!(" Current state: **`{state}`**{detail}.")
+    }
+}
+
+fn sanitize_lotse_prose(raw: &str) -> String {
+    raw.replace("$\\rightarrow$", "→")
+        .replace("$\\to$", "→")
+        .replace("\\rightarrow", "→")
+        .replace("<|\"|>", "")
+        .replace("<|call|>", "")
+        .replace("<|turn|>", "")
+        .trim()
+        .to_string()
+}
+
+fn fallback_after_tools(outcome: &ToolOutcome, reply_language: &str) -> String {
+    let de = reply_language.to_lowercase().starts_with("de");
+    if outcome.any_denied {
+        return if de {
+            "Alles klar — ich habe nichts geändert. Sag mir einfach Bescheid, wenn ich etwas anderes vorschlagen soll.".into()
+        } else {
+            "Understood — nothing was changed. Let me know if you want a different proposal.".into()
+        };
+    }
+    if outcome.any_written {
+        if !outcome.written_summaries.is_empty() {
+            let detail = outcome.written_summaries.join(" · ");
+            return if de { format!("Erledigt — gespeichert: `{detail}`.") } else { format!("Done — saved: `{detail}`.") };
+        }
+        return if de { "Erledigt — die Änderung ist gespeichert.".into() } else { "Done — the change has been saved.".into() };
+    }
+    if outcome.any_error {
+        return if de {
+            "Die Aktion konnte nicht ausgeführt werden — schau dir den Hinweis oben an und sag mir gern, wie wir es anpassen sollen.".into()
+        } else {
+            "That action could not be completed — check the error details above and let me know how you would like to adjust it.".into()
+        };
+    }
+    if let Some((name, result)) = &outcome.last_read {
+        return summarize_read_tool(name, result, de);
+    }
+    String::new()
+}
+
+/// Filters protocol lines (`LOTSE_CHOICES:`, `LOTSE_VIEW:`, `TRAINER_TOOL:`) out of live deltas
+/// so raw marker syntax never flashes in the chat UI while streaming.
+#[derive(Default)]
+struct LotseStreamFilter {
+    line_buf: String,
+    at_line_start: bool,
+    suppress_line: bool,
+    initialized: bool,
+}
+
+const MARKER_PREFIXES: &[&str] = &["LOTSE_CHOICES:", "LOTSE_VIEW:", "TRAINER_TOOL:"];
+
+fn starts_with_python_tool_call(trimmed: &str) -> bool {
+    let clean = trimmed.trim_start_matches('`').trim_start();
+    let Some(open) = clean.find('(') else {
+        return false;
+    };
+    crate::llm::known_tool(clean[..open].trim())
+}
+
+fn could_be_python_tool_prefix(trimmed: &str) -> bool {
+    let clean = trimmed.trim_start_matches('`').trim_start();
+    if clean.is_empty() || clean.len() > 24 || clean.contains(' ') {
+        return false;
+    }
+    crate::llm::READ_TOOLS.iter().chain(crate::llm::WRITE_TOOLS.iter()).any(|name| name.starts_with(clean))
+}
+
+impl LotseStreamFilter {
+    fn push(&mut self, chunk: &str) -> String {
+        if !self.initialized {
+            self.at_line_start = true;
+            self.initialized = true;
+        }
+        let mut out = String::new();
+        for ch in chunk.chars() {
+            if self.suppress_line {
+                if ch == '\n' {
+                    self.suppress_line = false;
+                    self.at_line_start = true;
+                }
+                continue;
+            }
+            if !self.at_line_start {
+                out.push(ch);
+                if ch == '\n' {
+                    self.at_line_start = true;
+                }
+                continue;
+            }
+            self.line_buf.push(ch);
+            let trimmed = self.line_buf.trim_start();
+            if MARKER_PREFIXES.iter().any(|p| trimmed.starts_with(p)) || starts_with_python_tool_call(trimmed) {
+                self.line_buf.clear();
+                if ch == '\n' {
+                    self.at_line_start = true;
+                } else {
+                    self.suppress_line = true;
+                    self.at_line_start = false;
+                }
+                continue;
+            }
+            let could_be_marker =
+                trimmed.is_empty() || MARKER_PREFIXES.iter().any(|p| p.starts_with(trimmed)) || could_be_python_tool_prefix(trimmed);
+            if !could_be_marker || ch == '\n' {
+                out.push_str(&self.line_buf);
+                self.line_buf.clear();
+                self.at_line_start = ch == '\n';
+            }
+        }
+        out
+    }
+
+    fn finish(&mut self) -> String {
+        if self.suppress_line {
+            self.line_buf.clear();
+            return String::new();
+        }
+        let trimmed = self.line_buf.trim_start();
+        if MARKER_PREFIXES.iter().any(|p| trimmed.starts_with(p)) || starts_with_python_tool_call(trimmed) {
+            self.line_buf.clear();
+            return String::new();
+        }
+        std::mem::take(&mut self.line_buf)
+    }
 }
 
 fn merge_calls(turn: CompletionTurn) -> (String, Vec<crate::llm::ToolCall>) {
@@ -161,16 +612,6 @@ fn merge_calls(turn: CompletionTurn) -> (String, Vec<crate::llm::ToolCall>) {
         calls = text_calls;
     }
     (prose, calls)
-}
-
-pub(crate) fn clip_tool_result(raw: String) -> String {
-    let count = raw.chars().count();
-    if count <= MAX_TOOL_RESULT_CHARS {
-        return raw;
-    }
-    let keep = MAX_TOOL_RESULT_CHARS.saturating_sub(96);
-    let truncated: String = raw.chars().take(keep).collect();
-    format!("{truncated}\n…truncated chars={count}; page with offset/limit")
 }
 
 async fn handle_call(
@@ -186,7 +627,7 @@ async fn handle_call(
         arguments: call.function.arguments.clone(),
     })));
     let out = clip_tool_result(run_call(state, session, layer, tx, call).await);
-    let preview: String = out.chars().take(8000).collect();
+    let preview = shrink_json_to_budget(&out, 7800);
     let _ = tx.send(Ok(json_event(&ChatEvent::Tool { tool: call.function.name.clone(), text: Some(preview), intent: None, slots: None })));
     out
 }
@@ -245,8 +686,9 @@ async fn run_call(
 
 #[cfg(test)]
 mod tests {
+    use super::super::args::MAX_TOOL_RESULT_CHARS;
     use super::*;
-    use crate::llm::ToolCall;
+    use crate::llm::{ToolCall, MAX_MESSAGE_CHARS};
 
     #[test]
     fn off_lane_write_is_named() {
@@ -256,14 +698,14 @@ mod tests {
 
     #[test]
     fn text_fallback_fills_empty_tool_calls() {
-        let turn = CompletionTurn { text: "TRAINER_TOOL: list_gaps {}".into(), tool_calls: Vec::new(), usage: None };
+        let turn = CompletionTurn { text: "TRAINER_TOOL: list_gaps {}".into(), ..CompletionTurn::default() };
         let (prose, calls) = merge_calls(turn);
         assert!(prose.is_empty());
         assert_eq!(calls[0].function.name, "list_gaps");
         let native = merge_calls(CompletionTurn {
             text: "ok".into(),
             tool_calls: vec![ToolCall::function("c1", "get_entity", r#"{"entity_id":"light.x"}"#)],
-            usage: None,
+            ..CompletionTurn::default()
         });
         assert_eq!(native.0, "ok");
         assert_eq!(native.1[0].id, "c1");
@@ -298,5 +740,71 @@ mod tests {
         }
         .sanitize()
         .is_ok());
+    }
+
+    #[test]
+    fn stream_filter_hides_protocol_and_python_tool_lines_across_chunks() {
+        let mut f = LotseStreamFilter::default();
+        let chunks = [
+            "Hallo ",
+            "Welt!\nLOTSE_",
+            "CHOICES: [\"Ja\",\"Nein\"]\n",
+            "Noch eine ",
+            "Zeile.\nLOTSE_VIEW: health {}\nTRAINER_TOOL: list_gaps {}\ntry_sentence(text=\"erzähle einen witz\")\nlist_turns(all=true)",
+        ];
+        let mut out = String::new();
+        for c in chunks {
+            out.push_str(&f.push(c));
+        }
+        out.push_str(&f.finish());
+        assert_eq!(out, "Hallo Welt!\nNoch eine Zeile.\n");
+    }
+
+    #[test]
+    fn nudge_and_fallback_cover_announcements_denials_and_meta_questions() {
+        let empty: Vec<String> = Vec::new();
+        assert!(should_nudge_action("Erstelle eine Hausregel für Rollos", "Dies wird über `apply_house` geschehen.", "", &empty));
+        assert!(should_nudge_action("Warum funktioniert der Satz nicht?", "Dafür benötige ich mehr Kontext.", "", &empty));
+        assert!(!should_nudge_action("Was ist Klar NLU?", "Klar NLU ist eine deterministische NLU.", "", &empty));
+        assert!(should_nudge_action("light.esszimmer?", "Ich habe keine Geräte gefunden.", "", &empty));
+        assert!(should_nudge_action("kein licht?", "Ich sehe keine Geräte, die als Licht klassifiziert sind.", "", &empty));
+
+        // Report #10: listing tools on explicit meta-question must NEVER trigger a nudge!
+        let prior = vec!["welche tools kennst du?".into(), "zähle sie auf".into()];
+        assert!(!should_nudge_action("zähle sie auf", "Haus: `search_house`, `get_entity`", "", &prior));
+        assert!(!should_nudge_action("nochmal? es ist gerade einfach verschwunden", "Haus: `search_house`, `get_entity`", "", &prior));
+
+        // Report #12: read announcements and short confirmations ("ja" / "mach das") trigger nudge.
+        assert!(should_nudge_action("welche 5?", "Ich liste dir die 5 Entitäten auf, die noch eine Zuordnung benötigen.", "", &empty));
+        assert!(should_nudge_action("mach das", "", "Ich liste dir die 5 Entitäten auf, die noch eine Zuordnung benötigen.", &empty));
+        assert!(should_nudge_action(
+            "und zum präsidenten?",
+            "Ich suche im Journal nach der Anfrage \"Wie lautet der Name vom Präsidenten der USA?\" und zeige dir die Details.",
+            "",
+            &empty
+        ));
+        assert!(should_nudge_action("ja, mach das!", "", "Ich suche im Journal nach der Anfrage und zeige dir die Details.", &empty));
+
+        let denied = ToolOutcome { any_denied: true, ..Default::default() };
+        assert!(fallback_after_tools(&denied, "de").contains("nichts geändert"));
+        assert!(fallback_after_tools(&denied, "en").contains("nothing was changed"));
+
+        let written = ToolOutcome { any_written: true, ..Default::default() };
+        assert!(fallback_after_tools(&written, "de").contains("gespeichert"));
+
+        // Report #7: strip LaTeX arrows.
+        assert_eq!(sanitize_lotse_prose("Input $\\rightarrow$ Match"), "Input → Match");
+
+        // All 67 language packs' canonical `answers.yes` entries are recognized by `is_short_confirm`.
+        for id in crate::lang::LangId::all() {
+            for word in id.pack().answers.yes {
+                assert!(is_short_confirm(word), "pack {:?} yes word {:?} must be recognized", id, word);
+            }
+        }
+        for sample in ["Sí!", "Tak!", "Evet", "はい", "نعم", "हाँ", "네", "好", "hazlo", "doe het", "fais-le"] {
+            assert!(is_short_confirm(sample), "multilingual confirm {:?} must be recognized", sample);
+        }
+        assert!(!is_short_confirm("nein"));
+        assert!(!is_short_confirm("what about the kitchen?"));
     }
 }

@@ -534,5 +534,12 @@
   "houseMap": "નકશાંકન",
   "matchedRule": "નિયમ",
   "ragMode": "ન સમજાય ત્યારે ઘરનો સંદર્ભ",
-  "sentences": "વાક્યો"
+  "sentences": "વાક્યો",
+  "webLookup": "Wikipedia & Wikidata on chat",
+  "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
+  "newsBriefing": "News briefing",
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "બટન ક્લિક કરો અથવા “{yes}” / “{no}” જવાબ આપો.",
+  "trainerApprovalPlaceholder": "મંજૂરી બાકી — ઉપર ક્લિક કરો અથવા “{yes}” / “{no}” લખો…",
+  "trainerApprovalInvalid": "મંજૂરી જરૂરી ({tool}): બટન ક્લિક કરો અથવા “{yes}” / “{no}” જવાબ આપો."
 }

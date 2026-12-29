@@ -61,6 +61,7 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::home_sync::routes(state.clone()))
         .merge(crate::io::backup::routes(state.clone()))
         .merge(crate::io::llm::routes())
+        .merge(crate::io::onboarding::routes())
         .merge(crate::io::setup::routes())
         .merge(crate::io::speech::routes().layer(DefaultBodyLimit::max(crate::io::limits::MAX_SPEECH_RENDER_BYTES)))
         .layer(from_fn_with_state(state.clone(), authorize));
@@ -262,7 +263,12 @@ async fn get_custom(
 /// What `POST /api/custom` accepts. Restore holds a backup to the same rule.
 pub(crate) fn custom_rows_ok(rows: &[CustomSentence]) -> bool {
     rows.len() <= 64
-        && rows.iter().all(|row| row.phrase.len() <= 200 && row.phrase.trim().chars().count() >= 4 && known_intent(&row.intent))
+        && rows.iter().all(|row| {
+            row.phrase.len() <= 200
+                && row.phrase.trim().chars().count() >= 4
+                && known_intent(&row.intent)
+                && crate::parse::pattern::validate_pattern_phrase(&row.phrase).is_ok()
+        })
 }
 
 async fn set_custom(

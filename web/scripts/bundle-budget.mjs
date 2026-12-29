@@ -22,8 +22,17 @@ const BUDGET = {
   // A browser loads one locale pack, so first paint does not change.
   // 4320/1495 JS + 142/24 CSS: Lotse drawer overhaul (lazy-loaded off first paint — entry shrunk ~37 kB),
   // structured choices/health/tool/consent cards, desktop topbar nav, and semantic decision badges.
-  js: { raw: 4320 * KB, gzip: 1495 * KB },
-  css: { raw: 142 * KB, gzip: 24 * KB },
+  // 4380/1510 JS + 150/26 CSS: Next-gen telemetry correlation suite + global Cmd+K palette (both lazy-loaded
+  // off first paint — entry stays well under 500 kB gzip) and atmospheric hero/KPI/correlation surface styles.
+  // 4420/1525 JS + 162/27 CSS: Milestone 2 visual Signal-Rail Studio & Pattern Builder + Milestone 4
+  // Dual-Engine Lotse Conversational Onboarding split-pane styles (gzip CSS stays under 27 kB).
+  // 4455/1540 JS: opt-in web_lookup and news_briefing switch labels/hints synced across all 65 lazy
+  // locale packs (~22 kB raw / ~14 kB gzip total; browsers load one pack, first-paint entry stays under 500 kB gzip).
+  // 166/27 CSS: pinned Lotse approval bar and consent-state composer styles (~0.5 kB raw).
+  // 4490/1555 JS: 3 localized Lotse approval UI strings translated across all 65 lazy locale packs
+  // plus 67-language consent reply vocabulary (~32 kB raw / ~10 kB gzip total; first-paint entry unchanged).
+  js: { raw: 4490 * KB, gzip: 1555 * KB },
+  css: { raw: 166 * KB, gzip: 27 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

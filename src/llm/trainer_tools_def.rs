@@ -7,13 +7,21 @@ pub fn openai_tools() -> Vec<Value> {
         tool("list_languages", "Assist languages from settings.languages.", json!({"type": "object", "properties": {}})),
         tool(
             "search_house",
-            "Search entities, areas, and floors on the graph. Wohnung is often a floor_id, not an area. Entity rows include exposed (Assist), not a write.",
-            object(&[("q", str_prop("Name, id, or alias fragment."))], &["q"]),
+            "Search entities, areas, and floors on the live home graph by query `q` (also handles German compounds like 'wohnzimmerlicht' -> 'Wohnzimmer Licht'), room `area`, `domain` (light, climate, cover, media_player, switch, sensor, lock, fan), and/or `assist_only: true` (to list Assist-exposed devices). Exposed (Assist-visible) devices are returned first. Always call this fresh when asked which devices exist in a room or which devices are Assist-exposed.",
+            object(
+                &[
+                    ("q", str_prop("Optional search text: entity_id, device name, compound name ('wohnzimmerlicht'), room name, alias, or domain word")),
+                    ("area", str_prop("Optional area_id or room name filter, e.g. 'esszimmer' or 'Wohnzimmer'")),
+                    ("domain", str_prop("Optional HA domain filter, e.g. light, climate, cover, media_player, switch")),
+                    ("assist_only", json!({"type": "boolean", "description": "If true, return only Assist-exposed entities (up to 48)."})),
+                ],
+                &[],
+            ),
         ),
         tool(
             "get_entity",
-            "One graph entity: aliases, area, tags, exposed, suggested_area. Read-only; rooms use apply_area.",
-            object(&[("entity_id", str_prop("entity_id"))], &["entity_id"]),
+            "Inspect one graph entity by entity_id (e.g. climate.wohnzimmer_heizung_wohnzimmer): name, domain, area, aliases, tags, exposed, suggested_area, and live state + attributes (e.g. current_temperature, temperature, brightness) when synced by Home Assistant. Call immediately whenever the operator mentions an entity_id or asks for a device's current state/temperature.",
+            object(&[("entity_id", str_prop("Exact entity_id, e.g. light.esszimmer"))], &["entity_id"]),
         ),
         tool("list_lexicon_paths", "Known lexicon set paths (SET_KEYS).", json!({"type": "object", "properties": {}})),
         tool(
@@ -72,21 +80,21 @@ pub fn openai_tools() -> Vec<Value> {
         ),
         tool("list_areas", "Rooms on the home graph. Not floors — Wohnung is often a floor_id.", json!({"type": "object", "properties": {}})),
         tool("list_floors", "Floors on the home graph (floor_id, name, aliases).", json!({"type": "object", "properties": {}})),
-        tool("count_house", "Entity, area, floor, and leftover counts.", json!({"type": "object", "properties": {}})),
+        tool("count_house", "Entity, assist_exposed, area, floor, and leftover counts. Always distinguish total `entities` from `assist_exposed`.", json!({"type": "object", "properties": {}})),
         tool("list_engine", "Public engine and operator-chrome settings. No tokens or URLs.", json!({"type": "object", "properties": {}})),
         tool("list_phrases", "Custom sentence overlays (household phrases → intent). Not lexicon slang.", json!({"type": "object", "properties": {}})),
         tool(
             "list_turns",
-            "Assist journal. Last 24h / 200 turns. Filter by last N, date, time, since/until, query, decision, or all.",
+            "Assist journal in the household's local time_zone. Last 24h / 200 turns. Returns `total_matched`, `intent_counts`, `time_zone`, and `turns` (with `when`, `text`, `speech`, `decision`, `names`, `entity_ids`). For counting intents ('how many get/set'), pass `all: true` and read `total_matched` / `intent_counts` — never mistake default `last=12` for a total count.",
             object(
                 &[
                     ("last", json!({"type": "integer", "description": "Newest N turns. Default 12, max 80."})),
-                    ("all", json!({"type": "boolean", "description": "Up to 80 newest matching turns."})),
-                    ("date", str_prop("YYYY-MM-DD")),
-                    ("time", str_prop("HH:MM, with date or today")),
-                    ("since", str_prop("YYYY-MM-DDTHH:MM")),
-                    ("until", str_prop("YYYY-MM-DDTHH:MM")),
-                    ("query", str_prop("Text, speech, device name, or evidence fragment")),
+                    ("all", json!({"type": "boolean", "description": "Up to 80 newest matching turns (still reports exact total_matched and intent_counts)."})),
+                    ("date", str_prop("YYYY-MM-DD in local time_zone")),
+                    ("time", str_prop("HH:MM or HH:MM:SS in local time_zone (with date or today)")),
+                    ("since", str_prop("YYYY-MM-DDTHH:MM[:SS] in local time_zone")),
+                    ("until", str_prop("YYYY-MM-DDTHH:MM[:SS] in local time_zone")),
+                    ("query", str_prop("Text, speech, intent name, entity_id, or evidence fragment")),
                     ("decision", str_prop("execute, reject, clarify, confirm, chat")),
                     ("conversation_id", str_prop("One Assist conversation")),
                 ],
@@ -111,25 +119,25 @@ pub fn openai_tools() -> Vec<Value> {
         ),
         tool(
             "apply_lexicon",
-            "Merge add/remove on a known lexicon path (slang tokens). Not custom household sentences — those are apply_phrases. Needs consent.",
+            "Add or remove slang/synonym words in a lexicon set path (e.g. nouns.media_nouns for TV/Glotze, nouns.light_nouns for light/Funzel, nouns.curtain_nouns for blinds, nouns.fan_nouns, nouns.door_nouns, cues.on_words, cues.off_words, cues.open_words, cues.close_words). Call immediately when asked to add slang. Not custom sentences — those are apply_phrases. Needs consent.",
             object(
                 &[
-                    ("language", str_prop("Assist pack from settings.languages")),
-                    ("path", str_prop("SET_KEYS path")),
+                    ("language", str_prop("Assist pack from settings.languages, e.g. de or en (defaults to first configured pack)")),
+                    ("path", str_prop("SET_KEYS path, e.g. nouns.media_nouns, nouns.light_nouns, nouns.curtain_nouns, cues.on_words")),
                     ("add", json!({"type": "array", "items": {"type": "string"}})),
                     ("remove", json!({"type": "array", "items": {"type": "string"}})),
                 ],
-                &["language", "path"],
+                &["path"],
             ),
         ),
         tool(
             "apply_phrases",
-            "Add or remove custom household sentences (phrase → known intent). Not lexicon slang. Needs consent.",
+            "Add or remove No-Code 67-language concept/slot patterns or literal household phrases mapped to a real HA intent (HassTurnOn, HassTurnOff, HassToggle, HassLightSet, HassGetState, HassClimateSetTemperature, HassSetPosition, HassMediaPause, HassSetVolume, HassTimerSet, …). Patterns support {verb:on|off|toggle|open|close|up|down|set|query}, {area}, {floor}, {entity}, {domain}, {number}, {number:brightness}, {number:temperature}, {color}, {any}, and synonym groups like kino|filmabend. Example: {\"add\":[{\"phrase\":\"kino|filmabend {area} {number:brightness}\",\"intent\":\"HassLightSet\"}]}. Call immediately when asked to create a No-Code rule. Needs consent.",
             object(
                 &[
                     (
                         "add",
-                        json!({"type": "array", "items": {"type": "object", "required": ["phrase", "intent"], "properties": {"phrase": {"type": "string"}, "intent": {"type": "string"}, "slots": {"type": "object"}}}}),
+                        json!({"type": "array", "items": {"type": "object", "required": ["phrase", "intent"], "properties": {"phrase": {"type": "string", "description": "Literal phrase or 67-lang pattern using {verb:...}, {area}, {domain}, {number:brightness}, {color}, syn1|syn2"}, "intent": {"type": "string", "description": "Valid HA intent, e.g. HassLightSet, HassTurnOn, HassTurnOff, HassClimateSetTemperature"}, "slots": {"type": "object", "description": "Optional fixed slots like entity_id"}}}}),
                     ),
                     ("remove", json!({"type": "array", "items": {"type": "string"}, "description": "Exact phrases to drop"})),
                 ],
@@ -138,8 +146,25 @@ pub fn openai_tools() -> Vec<Value> {
         ),
         tool(
             "apply_match",
-            "Merge enable/precedence for known matcher ids. Not govern seeds — those are list_seeds / apply_house. Needs consent.",
-            object(&[("match_controls", json!({"type": "array"}))], &["match_controls"]),
+            "Enable/disable or change precedence (lower number = earlier, e.g. P0 before P12) for compiled matcher ids (area_command, grounded_entities, media, timer, …). Call immediately when asked to change matcher priority or toggle a matcher. Not govern seeds — those use list_seeds / apply_house. Needs consent.",
+            object(
+                &[(
+                    "match_controls",
+                    json!({
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["id"],
+                            "properties": {
+                                "id": {"type": "string", "description": "Compiled matcher id, e.g. area_command, grounded_entities, media"},
+                                "enabled": {"type": "boolean"},
+                                "precedence": {"type": "integer", "minimum": 0, "description": "Lower runs earlier (P0 first)"}
+                            }
+                        }
+                    }),
+                )],
+                &["match_controls"],
+            ),
         ),
         apply_house_tool(),
         tool(
@@ -236,7 +261,7 @@ pub fn openai_tools() -> Vec<Value> {
 fn apply_house_tool() -> Value {
     tool(
         "apply_house",
-        "Upsert house PolicyRule rows by id, or remove overlay ids. Does not assign rooms — use apply_area. Seed enabled:false turns a seed off; remove lets the compiled seed return. Not apply_match. Needs consent. when.floor is a floor_id. template/reply/script/llm require payload.",
+        "Upsert house PolicyRule rows by id, or remove overlay ids. Call immediately when asked to create/change/disable a house policy or safety seed (e.g. confirm/block/allow/prefer_entity/prefer_area/reply/script/template/llm for a domain/area/entity/intent). Does not assign rooms — use apply_area. Seed enabled:false turns a seed off; remove lets the compiled seed return. Example: {\"policies\":[{\"id\":\"confirm-living-covers\",\"label\":\"Rollos Wohnzimmer bestätigen\",\"enabled\":true,\"when\":{\"domain\":\"cover\",\"area\":\"wohnzimmer\"},\"effect\":\"confirm\"}]}. Needs consent.",
         object(
             &[
                 (
@@ -247,15 +272,15 @@ fn apply_house_tool() -> Value {
                             "type": "object",
                             "required": ["id", "effect"],
                             "properties": {
-                                "id": {"type": "string"},
-                                "enabled": {"type": "boolean"},
-                                "label": {"type": "string"},
+                                "id": {"type": "string", "description": "Unique slug id (or existing seed id to override/disable)"},
+                                "enabled": {"type": "boolean", "description": "Default true; false disables a rule or seed"},
+                                "label": {"type": "string", "description": "Short human-readable label"},
                                 "when": {
                                     "type": "object",
                                     "properties": {
                                         "intent": {"type": "string"},
-                                        "domain": {"type": "string"},
-                                        "area": {"type": "string", "description": "area_id from list_areas"},
+                                        "domain": {"type": "string", "description": "HA domain, e.g. cover, lock, light, switch, media_player"},
+                                        "area": {"type": "string", "description": "area_id from list_areas (or room name)"},
                                         "entity_id": {"type": "string"},
                                         "floor": {"type": "string", "description": "floor_id from list_floors"},
                                         "name": {"type": "string"},

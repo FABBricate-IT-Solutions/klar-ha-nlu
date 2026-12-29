@@ -36,6 +36,8 @@ def _load_sync() -> types.ModuleType:
     helpers = _module("homeassistant.helpers")
     aiohttp_client = types.ModuleType("homeassistant.helpers.aiohttp_client")
     aiohttp_client.async_get_clientsession = lambda _hass: None
+    event_helper = types.ModuleType("homeassistant.helpers.event")
+    event_helper.async_track_state_change_event = lambda _hass, _entity_ids, _cb: (lambda: None)
     issue_registry = types.ModuleType("homeassistant.helpers.issue_registry")
     issue_registry.IssueSeverity = SimpleNamespace(WARNING="warning", ERROR="error")
     issue_registry.async_create_issue = lambda *args, **kwargs: None
@@ -58,6 +60,7 @@ def _load_sync() -> types.ModuleType:
         "homeassistant.core": core,
         "homeassistant.helpers": helpers,
         "homeassistant.helpers.aiohttp_client": aiohttp_client,
+        "homeassistant.helpers.event": event_helper,
         "homeassistant.helpers.issue_registry": issue_registry,
         "homeassistant.helpers.area_registry": area_registry,
         "homeassistant.helpers.device_registry": device_registry,
@@ -353,6 +356,167 @@ class SyncTests(unittest.TestCase):
         kept = {row["entity_id"] for row in snapshot["entities"]}
         self.assertIn("conversation.klar_nlu", kept)
         self.assertLessEqual(len(snapshot["entities"]), sync._ENTITY_CAP)
+
+    def test_snapshot_includes_compact_live_state_and_attributes(self) -> None:
+        states = {
+            "climate.wohnzimmer": SimpleNamespace(
+                state="heat",
+                attributes={
+                    "current_temperature": 21.5,
+                    "temperature": 22.0,
+                    "hvac_action": "heating",
+                    "entity_picture": "/secret/ignored.png",
+                    "nested": {"drop": True},
+                },
+            ),
+        }
+        hass = SimpleNamespace(
+            states=SimpleNamespace(
+                get=lambda eid: states.get(eid),
+                async_all=lambda: [],
+            )
+        )
+        entity = SimpleNamespace(
+            entity_id="climate.wohnzimmer",
+            name="Heizung Wohnzimmer",
+            original_name=None,
+            has_entity_name=True,
+            area_id="living",
+            device_id=None,
+            platform="homematic",
+            aliases=[],
+            labels=[],
+            disabled_by=None,
+        )
+        sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(entity))
+        sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+        sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+        sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+        sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+        snapshot = sync.HomeGraphSync(
+            hass,
+            SimpleNamespace(options={"assist_filter": True}, data={}),
+            "http://127.0.0.1:10520",
+            None,
+        ).build_snapshot()
+        row = snapshot["entities"][0]
+        self.assertEqual(row["state"], "heat")
+        self.assertEqual(row["attributes"]["current_temperature"], 21.5)
+        self.assertEqual(row["attributes"]["temperature"], 22.0)
+        self.assertEqual(row["attributes"]["hvac_action"], "heating")
+        self.assertNotIn("entity_picture", row["attributes"])
+        self.assertNotIn("nested", row["attributes"])
+
+    def test_event_driven_hash_diff_skips_identical_pushes_and_filters_state_events(self) -> None:
+        import asyncio
+
+        current_state = {"val": "heat", "temp": 21.5}
+
+        def get_state(eid: str) -> Any:
+            if eid == "climate.wohnzimmer":
+                return SimpleNamespace(state=current_state["val"], attributes={"current_temperature": current_state["temp"]})
+            return None
+
+        scheduled: list[float] = []
+
+        class _Loop:
+            def call_later(self, delay: float, _cb: Any) -> Any:
+                scheduled.append(delay)
+                return SimpleNamespace(cancel=lambda: None)
+
+        hass = SimpleNamespace(
+            states=SimpleNamespace(get=get_state, async_all=lambda: []),
+            loop=_Loop(),
+            config=SimpleNamespace(language="de"),
+        )
+        entity = SimpleNamespace(
+            entity_id="climate.wohnzimmer", name="Heizung", original_name=None, has_entity_name=True,
+            area_id="living", device_id=None, platform="homematic", aliases=[], labels=[], disabled_by=None,
+        )
+        sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(entity))
+        sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+        sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+        sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+        sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+
+        posts: list[dict[str, Any]] = []
+        boost_calls: list[int] = []
+
+        class _Resp:
+            status = 200
+            async def __aenter__(self) -> "_Resp":
+                return self
+            async def __aexit__(self, *args: Any) -> None:
+                return None
+
+        class _Session:
+            def post(self, _url: str, json: dict[str, Any], **_kw: Any) -> _Resp:
+                posts.append(json)
+                return _Resp()
+
+        async def _fake_refresh(_hass: Any) -> None:
+            return None
+
+        async def _fake_boost(*_args: Any, **_kw: Any) -> None:
+            boost_calls.append(1)
+
+        pusher = sync.HomeGraphSync(hass, SimpleNamespace(options={"assist_filter": False}, data={}), "http://127.0.0.1:10520", None)
+        with (
+            patch.object(sync, "async_get_clientsession", return_value=_Session()),
+            patch.object(sync, "async_refresh_klar_hosts", side_effect=_fake_refresh),
+            patch.object(sync, "export_asr_boost", side_effect=_fake_boost),
+        ):
+            # 1) Initial push sends snapshot and refreshes ASR boost
+            self.assertTrue(asyncio.run(pusher.async_push()))
+            self.assertEqual(len(posts), 1)
+            self.assertEqual(len(boost_calls), 1)
+
+            # 2) Identical snapshot is skipped via SHA-256 hash diff (0 extra HTTP POSTs)
+            self.assertTrue(asyncio.run(pusher.async_push()))
+            self.assertEqual(len(posts), 1)
+
+            # 3) Live state change updates hash -> pushes once WITHOUT redoing ASR boost
+            current_state["temp"] = 22.0
+            self.assertTrue(asyncio.run(pusher.async_push()))
+            self.assertEqual(len(posts), 2)
+            self.assertEqual(len(boost_calls), 1)
+
+        # 4) async_track_state_change_event subscribes ONLY to synced entity_ids and refreshes cleanly
+        tracked: list[list[str]] = []
+        unsubscribed: list[int] = []
+
+        def fake_track(_hass: Any, entity_ids: list[str], _cb: Any) -> Any:
+            tracked.append(list(entity_ids))
+            return lambda: unsubscribed.append(1)
+
+        with patch.object(sync, "async_track_state_change_event", side_effect=fake_track):
+            pusher._started = True
+            pusher._sync_state_tracker()
+            self.assertEqual(tracked, [["climate.wohnzimmer"]])
+            # Calling again with identical entity set is a no-op
+            pusher._sync_state_tracker()
+            self.assertEqual(len(tracked), 1)
+            self.assertEqual(len(unsubscribed), 0)
+            # Updating synced_ids unsubscribes old tracker and subscribes to new list
+            pusher._synced_ids = {"climate.wohnzimmer", "light.decke"}
+            pusher._sync_state_tracker()
+            self.assertEqual(len(unsubscribed), 1)
+            self.assertEqual(tracked[-1], ["climate.wohnzimmer", "light.decke"])
+
+        # 5) _on_state_change ignores unchanged compact signatures and debounces real changes
+        pusher._on_state_change(SimpleNamespace(data={
+            "entity_id": "climate.wohnzimmer",
+            "old_state": SimpleNamespace(state="heat", attributes={"current_temperature": 22.0, "ignored_attr": 1}),
+            "new_state": SimpleNamespace(state="heat", attributes={"current_temperature": 22.0, "ignored_attr": 2}),
+        }))
+        self.assertEqual(scheduled, [])
+        pusher._on_state_change(SimpleNamespace(data={
+            "entity_id": "climate.wohnzimmer",
+            "old_state": SimpleNamespace(state="heat", attributes={"current_temperature": 22.0}),
+            "new_state": SimpleNamespace(state="off", attributes={"current_temperature": 22.0}),
+        }))
+        self.assertEqual(scheduled, [sync._STATE_DEBOUNCE_S])
+        self.assertGreaterEqual(sync._PUSH_EVERY_S, 600.0)
 
 
 if __name__ == "__main__":

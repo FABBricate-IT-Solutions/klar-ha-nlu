@@ -181,8 +181,14 @@ pub fn parse_text_tools(text: &str) -> (String, Vec<ToolCall>) {
 }
 
 fn take_tools(line: &str, index: &mut usize) -> (String, Vec<ToolCall>) {
+    let normalized_line;
+    let mut rest = if line.contains("<|\"|>") {
+        normalized_line = line.replace("<|\"|>", "\"");
+        normalized_line.as_str()
+    } else {
+        line
+    };
     let mut prose = String::new();
-    let mut rest = line;
     let mut calls = Vec::new();
     while let Some(at) = rest.find("TRAINER_TOOL:") {
         prose.push_str(&rest[..at]);
@@ -201,21 +207,223 @@ fn take_tools(line: &str, index: &mut usize) -> (String, Vec<ToolCall>) {
         break;
     }
     prose.push_str(rest);
+    if calls.is_empty() {
+        if let Some((name, json)) = parse_python_tool_call(&prose) {
+            calls.push(ToolCall::function(format!("py_{index}_{name}"), name, json));
+            *index += 1;
+            return (String::new(), calls);
+        }
+    }
     (prose, calls)
+}
+
+/// Parses standalone Python-style tool invocations emitted by local Gemma models, e.g.
+/// `try_sentence(text="erzähle einen witz")` or `list_turns(all=true)` or `` `list_gaps()` ``.
+fn parse_python_tool_call(line: &str) -> Option<(&str, String)> {
+    let trimmed = line.trim().trim_matches('`').trim();
+    let trimmed = trimmed.strip_suffix(';').unwrap_or(trimmed).trim();
+    let open = trimmed.find('(')?;
+    if !trimmed.ends_with(')') {
+        return None;
+    }
+    let name = trimmed[..open].trim();
+    if !known_tool(name) {
+        return None;
+    }
+    let inner = trimmed[open + 1..trimmed.len() - 1].trim();
+    let json = if inner.is_empty() {
+        "{}".to_string()
+    } else if inner.starts_with('{') && inner.ends_with('}') {
+        if serde_json::from_str::<Value>(inner).is_ok() {
+            inner.to_string()
+        } else {
+            parse_loose_json_object(inner)?
+        }
+    } else {
+        parse_python_kwargs(inner)?
+    };
+    Some((name, json))
+}
+
+fn parse_python_kwargs(inner: &str) -> Option<String> {
+    let mut map = serde_json::Map::new();
+    for pair in split_top_level(inner, ',') {
+        let pair = pair.trim();
+        if pair.is_empty() {
+            continue;
+        }
+        let eq = find_top_level_char(pair, '=')?;
+        let key = unquote_token(pair[..eq].trim());
+        if key.is_empty() || !key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+            return None;
+        }
+        let val = parse_loose_value(pair[eq + 1..].trim())?;
+        map.insert(key, val);
+    }
+    serde_json::to_string(&Value::Object(map)).ok()
+}
+
+fn find_top_level_char(input: &str, target: char) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    let mut depth = 0i32;
+    for (idx, ch) in input.char_indices() {
+        if let Some(q) = quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' {
+                escape = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            '{' | '[' | '(' => depth += 1,
+            '}' | ']' | ')' => depth -= 1,
+            c if c == target && depth == 0 => return Some(idx),
+            _ => {}
+        }
+    }
+    None
 }
 
 fn take_name_json(rest: &str) -> Option<(&str, String, &str)> {
     let rest = rest.trim_start();
-    let space = rest.find(char::is_whitespace)?;
-    let name = rest[..space].trim();
-    let after_name = rest[space..].trim_start();
+    let split_at = rest.find(|c: char| c.is_whitespace() || c == '{')?;
+    let name = rest[..split_at].trim();
+    let after_name = rest[split_at..].trim_start();
     if name.is_empty() || !after_name.starts_with('{') {
         return None;
     }
     let end = brace_end(after_name)?;
-    let json = after_name[..=end].to_string();
-    serde_json::from_str::<Value>(&json).ok()?;
-    Some((name, json, after_name[end + 1..].trim_start()))
+    let raw = &after_name[..=end];
+    let normalized = if serde_json::from_str::<Value>(raw).is_ok() { raw.to_string() } else { parse_loose_json_object(raw)? };
+    Some((name, normalized, after_name[end + 1..].trim_start()))
+}
+
+/// Repairs Gemma/local-LLM loose object literals like `{q: Esszimmer}` or `{area: 'esszimmer', domain: light}`
+/// into valid JSON so text-fallback tool calls are never silently dropped.
+fn parse_loose_json_object(raw: &str) -> Option<String> {
+    let inner = raw.trim().strip_prefix('{')?.strip_suffix('}')?.trim();
+    if inner.is_empty() {
+        return Some("{}".into());
+    }
+    let mut map = serde_json::Map::new();
+    for pair in split_top_level(inner, ',') {
+        let pair = pair.trim();
+        if pair.is_empty() {
+            continue;
+        }
+        let colon = find_top_level_colon(pair)?;
+        let raw_key = pair[..colon].trim();
+        let key = unquote_token(raw_key);
+        if key.is_empty() {
+            return None;
+        }
+        let raw_val = pair[colon + 1..].trim();
+        let value = parse_loose_value(raw_val)?;
+        map.insert(key, value);
+    }
+    serde_json::to_string(&Value::Object(map)).ok()
+}
+
+fn split_top_level(input: &str, sep: char) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0usize;
+    let mut depth = 0i32;
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    for (idx, ch) in input.char_indices() {
+        if let Some(q) = quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' {
+                escape = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            '{' | '[' => depth += 1,
+            '}' | ']' => depth -= 1,
+            c if c == sep && depth == 0 => {
+                out.push(&input[start..idx]);
+                start = idx + c.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    out.push(&input[start..]);
+    out
+}
+
+fn find_top_level_colon(input: &str) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    let mut escape = false;
+    for (idx, ch) in input.char_indices() {
+        if let Some(q) = quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' {
+                escape = true;
+            } else if ch == q {
+                quote = None;
+            }
+            continue;
+        }
+        match ch {
+            '"' | '\'' => quote = Some(ch),
+            ':' => return Some(idx),
+            _ => {}
+        }
+    }
+    None
+}
+
+fn unquote_token(raw: &str) -> String {
+    let cleaned = if raw.contains("<|\"|>") { raw.replace("<|\"|>", "\"") } else { raw.to_string() };
+    let t = cleaned.trim();
+    if t.len() >= 2 && ((t.starts_with('"') && t.ends_with('"')) || (t.starts_with('\'') && t.ends_with('\''))) {
+        t[1..t.len() - 1].to_string()
+    } else {
+        t.to_string()
+    }
+}
+
+fn parse_loose_value(raw: &str) -> Option<Value> {
+    let t = raw.trim();
+    if t.is_empty() {
+        return None;
+    }
+    if t.eq_ignore_ascii_case("true") {
+        return Some(Value::Bool(true));
+    }
+    if t.eq_ignore_ascii_case("false") {
+        return Some(Value::Bool(false));
+    }
+    if t.eq_ignore_ascii_case("none") || t.eq_ignore_ascii_case("null") {
+        return Some(Value::Null);
+    }
+    if let Ok(v) = serde_json::from_str::<Value>(t) {
+        return Some(v);
+    }
+    if t.starts_with('{') && t.ends_with('}') {
+        let repaired = parse_loose_json_object(t)?;
+        return serde_json::from_str(&repaired).ok();
+    }
+    if t.starts_with('[') && t.ends_with(']') {
+        let inner = t[1..t.len() - 1].trim();
+        if inner.is_empty() {
+            return Some(Value::Array(Vec::new()));
+        }
+        let items: Option<Vec<Value>> = split_top_level(inner, ',').into_iter().map(parse_loose_value).collect();
+        return items.map(Value::Array);
+    }
+    Some(Value::String(unquote_token(t)))
 }
 
 fn brace_end(text: &str) -> Option<usize> {
@@ -336,5 +544,39 @@ mod tests {
         assert_eq!(view, "Kurz.");
         let (inline, _) = parse_text_tools("Siehe LOTSE_VIEW: architecture");
         assert_eq!(inline, "Siehe");
+
+        // Gemma-4 loose text-fallback syntax without space after colon or JSON quotes
+        let (prose, loose) = parse_text_tools("Ich suche im Esszimmer.\nTRAINER_TOOL:search_house {q: Esszimmer}");
+        assert_eq!(prose, "Ich suche im Esszimmer.");
+        assert_eq!(loose.len(), 1);
+        assert_eq!(loose[0].function.name, "search_house");
+        let parsed: Value = serde_json::from_str(&loose[0].function.arguments).unwrap();
+        assert_eq!(parsed["q"], "Esszimmer");
+
+        let (_, loose_multi) = parse_text_tools("TRAINER_TOOL:search_house{area: 'esszimmer', domain: light}");
+        assert_eq!(loose_multi.len(), 1);
+        let parsed2: Value = serde_json::from_str(&loose_multi[0].function.arguments).unwrap();
+        assert_eq!(parsed2["area"], "esszimmer");
+        assert_eq!(parsed2["domain"], "light");
+
+        // Report #9: Gemma-4 bare Python-style tool invocations
+        let (py_prose, py_calls) = parse_text_tools("try_sentence(text=\"erzähle einen witz\")\nlist_turns(all=true)");
+        assert!(py_prose.is_empty(), "{py_prose}");
+        assert_eq!(py_calls.len(), 2);
+        assert_eq!(py_calls[0].function.name, "try_sentence");
+        assert_eq!(serde_json::from_str::<Value>(&py_calls[0].function.arguments).unwrap()["text"], "erzähle einen witz");
+        assert_eq!(py_calls[1].function.name, "list_turns");
+        assert_eq!(serde_json::from_str::<Value>(&py_calls[1].function.arguments).unwrap()["all"], true);
+
+        // Descriptive tool lists without parentheses must stay prose (Report #10)
+        let (desc_prose, desc_calls) = parse_text_tools("`search_house`: Um nach Geräten zu suchen.");
+        assert_eq!(desc_prose, "`search_house`: Um nach Geräten zu suchen.");
+        assert!(desc_calls.is_empty());
+
+        // Gemma-4 special string delimiter `<|"|>` is normalized cleanly
+        let (g4_prose, g4_calls) = parse_text_tools("search_house(q=<|\"|>e2b<|\"|>)");
+        assert!(g4_prose.is_empty(), "{g4_prose}");
+        assert_eq!(g4_calls.len(), 1);
+        assert_eq!(serde_json::from_str::<Value>(&g4_calls[0].function.arguments).unwrap()["q"], "e2b");
     }
 }

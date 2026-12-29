@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, type LanguagePack } from "../api";
 import { KlarBrand } from "../components/KlarBrand";
+import { applyOnboardingPatch } from "../components/onboarding/applyOnboardingPatch";
+import { LotseOnboardingChat } from "../components/onboarding/LotseOnboardingChat";
+import { onboardingCopy } from "../components/onboarding/onboardingCopy";
 import { ChromeStep } from "../components/wizard/ChromeStep";
 import { LlmStep } from "../components/wizard/LlmStep";
 import { RestStep } from "../components/wizard/RestStep";
@@ -157,6 +160,7 @@ export function Wizard({
   const llmWasMissing = useRef(false);
   const [saveError, setSaveError] = useState("");
   const [packs, setPacks] = useState<LanguagePack[]>([]);
+  const [mobilePane, setMobilePane] = useState<"chat" | "controls">("controls");
   const draftRef = useRef(draft);
   const [copy, setCopy] = useState(() => wizardMessages(locale));
   useEffect(() => {
@@ -277,6 +281,30 @@ export function Wizard({
   const last = step === 5;
   const detected = pathCopy(path, copy);
   const assistLang = draft.languages[0] || locale;
+  const chatCopy = onboardingCopy(locale);
+
+  const handleOnboardingPatch = (
+    patch: Parameters<typeof applyOnboardingPatch>[0]["patch"],
+    nextStep: number,
+    complete: boolean,
+  ) => {
+    const { nextDraft, settingsChanged } = applyOnboardingPatch({
+      patch,
+      draft: draftRef.current,
+      llm,
+      onLocale,
+      onTheme,
+    });
+    if (settingsChanged) {
+      setDraft(nextDraft);
+      draftRef.current = nextDraft;
+    }
+    if (complete) {
+      finish();
+      return;
+    }
+    setStep(clampStep(nextStep));
+  };
 
   const goNext = () => {
     void (async () => {
@@ -361,7 +389,7 @@ export function Wizard({
       <div className="wizard-overlay">
         <section
           ref={root}
-          className="wizard-panel"
+          className="wizard-panel is-dual"
           role="dialog"
           aria-modal="true"
           aria-labelledby="klar-wizard-title"
@@ -373,35 +401,66 @@ export function Wizard({
             </div>
             <button type="button" className="ghost" onClick={dismiss}>{copy.skip}</button>
           </div>
-          <h1 id="klar-wizard-title">{stepTitle(step, copy)}</h1>
-          <p className="caption">{fillWizard(copy.stepOf, { n: String(step + 1), total: "6" })}</p>
-          <nav className="wizard-steps" aria-label={copy.title}>
-            {STEPS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-current={item === step ? "step" : undefined}
-                className={item === step ? "primary" : "secondary"}
-                onClick={() => setStep(item)}
-              >
-                {item + 1}
-              </button>
-            ))}
-          </nav>
-          <div ref={scrollRef} className={scrollable ? "wizard-scroll is-scrollable" : "wizard-scroll"}>
-            <div className="wizard-body">{body}</div>
-          </div>
-          {saveError ? <p className="caption" role="alert" style={{ color: "var(--danger)" }}>{saveError}</p> : null}
-          {notice ? <p className="caption">{notice}</p> : null}
-          <div className="wizard-foot">
-            <button type="button" className="secondary" onClick={() => setStep(clampStep(step - 1))} disabled={step === 0}>
-              {copy.back}
+          <div className="onboarding-mobile-tabs" role="tablist" aria-label={chatCopy.assistantName}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === "chat"}
+              className={mobilePane === "chat" ? "primary" : "secondary"}
+              onClick={() => setMobilePane("chat")}
+            >
+              {chatCopy.tabChat}
             </button>
-            {last ? (
-              <button type="button" className="primary" onClick={finish}>{copy.done}</button>
-            ) : (
-              <button type="button" className="primary" onClick={goNext}>{copy.next}</button>
-            )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === "controls"}
+              className={mobilePane === "controls" ? "primary" : "secondary"}
+              onClick={() => setMobilePane("controls")}
+            >
+              {chatCopy.tabControls}
+            </button>
+          </div>
+          <div className={`onboarding-split is-mobile-${mobilePane}`}>
+            <LotseOnboardingChat
+              open={open}
+              step={step}
+              locale={locale}
+              llmReady={llmReady}
+              onApplyPatch={handleOnboardingPatch}
+            />
+            <div className="onboarding-controls-col">
+              <h1 id="klar-wizard-title">{stepTitle(step, copy)}</h1>
+              <p className="caption">{fillWizard(copy.stepOf, { n: String(step + 1), total: "6" })}</p>
+              <nav className="wizard-steps" aria-label={copy.title}>
+                {STEPS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-current={item === step ? "step" : undefined}
+                    className={item === step ? "primary" : "secondary"}
+                    onClick={() => setStep(item)}
+                  >
+                    {item + 1}
+                  </button>
+                ))}
+              </nav>
+              <div ref={scrollRef} className={scrollable ? "wizard-scroll is-scrollable" : "wizard-scroll"}>
+                <div className="wizard-body">{body}</div>
+              </div>
+              {saveError ? <p className="caption" role="alert" style={{ color: "var(--danger)" }}>{saveError}</p> : null}
+              {notice ? <p className="caption">{notice}</p> : null}
+              <div className="wizard-foot">
+                <button type="button" className="secondary" onClick={() => setStep(clampStep(step - 1))} disabled={step === 0}>
+                  {copy.back}
+                </button>
+                {last ? (
+                  <button type="button" className="primary" onClick={finish}>{copy.done}</button>
+                ) : (
+                  <button type="button" className="primary" onClick={goNext}>{copy.next}</button>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       </div>

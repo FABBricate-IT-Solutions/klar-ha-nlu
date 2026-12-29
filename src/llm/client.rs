@@ -1,6 +1,7 @@
 use super::endpoint::{LlmEndpoint, LlmProviderKind};
-use super::sse::{delta_text, delta_tool_calls, SseBuf};
+use super::sse::{delta_has_reasoning, delta_text, delta_tool_calls, SseBuf};
 use super::target::GuardedResolver;
+use super::think::{strip_think_tags, ThinkStreamFilter};
 use super::types::{
     ChatRequest, CompletionTurn, LlmError, SanitizedChat, TokenUsage, ToolCallAssembler, UpstreamChat, UpstreamCompletion, UpstreamMessage,
 };
@@ -203,12 +204,18 @@ impl LlmClient {
         }
         let parsed: UpstreamCompletion = response.json().await.map_err(|_| LlmError::Response)?;
         let message = parsed.choices.first().and_then(|choice| choice.message.as_ref());
-        let text = message.map(UpstreamMessage::text).unwrap_or_default();
+        let raw_text = message.map(UpstreamMessage::text).unwrap_or_default();
+        let saw_reasoning = message.is_some_and(UpstreamMessage::has_reasoning);
+        let (text, leaked_think_tag) = if self.endpoint.enable_thinking { (raw_text, false) } else { strip_think_tags(&raw_text) };
         let tool_calls = message.map(UpstreamMessage::tool_calls).unwrap_or_default();
         if text.is_empty() && tool_calls.is_empty() {
-            Err(LlmError::Response)
+            if saw_reasoning || leaked_think_tag {
+                Err(LlmError::ThinkingTrap)
+            } else {
+                Err(LlmError::Response)
+            }
         } else {
-            Ok(CompletionTurn { text, tool_calls, usage: parsed.usage.as_ref().and_then(TokenUsage::from_upstream) })
+            Ok(CompletionTurn { text, tool_calls, usage: parsed.usage.as_ref().and_then(TokenUsage::from_upstream), leaked_think_tag })
         }
     }
 
@@ -238,28 +245,27 @@ impl LlmClient {
         let mut out = String::new();
         let mut assembler = ToolCallAssembler::default();
         let mut usage = None;
+        let mut saw_reasoning = false;
+        let mut think_filter = (!self.endpoint.enable_thinking).then(ThinkStreamFilter::new);
         let mut bytes = response.bytes_stream();
         while let Some(chunk) = bytes.next().await {
             let chunk = chunk.map_err(|_| LlmError::Transport)?;
             for data in buf.push(&chunk)? {
                 if data == "[DONE]" {
-                    return Ok(CompletionTurn { text: out, tool_calls: assembler.finish(), usage });
+                    flush_think_tail(&mut think_filter, &mut out, on_delta)?;
+                    return finish_stream(out, assembler, usage, saw_reasoning, think_filter);
                 }
-                apply_sse_data(&data, &mut out, &mut assembler, &mut usage, on_delta)?;
+                apply_sse_data(&data, &mut out, &mut assembler, &mut usage, &mut saw_reasoning, &mut think_filter, on_delta)?;
             }
         }
         for data in buf.finish()? {
             if data == "[DONE]" {
                 break;
             }
-            apply_sse_data(&data, &mut out, &mut assembler, &mut usage, on_delta)?;
+            apply_sse_data(&data, &mut out, &mut assembler, &mut usage, &mut saw_reasoning, &mut think_filter, on_delta)?;
         }
-        let tool_calls = assembler.finish();
-        if out.is_empty() && tool_calls.is_empty() {
-            Err(LlmError::Response)
-        } else {
-            Ok(CompletionTurn { text: out, tool_calls, usage })
-        }
+        flush_think_tail(&mut think_filter, &mut out, on_delta)?;
+        finish_stream(out, assembler, usage, saw_reasoning, think_filter)
     }
 
     async fn send(&self, body: &SanitizedChat, stream: bool) -> Result<reqwest::Response, LlmError> {
@@ -276,6 +282,7 @@ impl LlmClient {
                 chat_template_kwargs: extra.chat_template_kwargs,
                 reasoning_effort: extra.reasoning_effort,
                 thinking: extra.thinking,
+                think: extra.think,
                 extra_body: extra.extra_body,
             }),
             &self.endpoint,
@@ -284,11 +291,50 @@ impl LlmClient {
     }
 }
 
+fn finish_stream(
+    out: String,
+    assembler: ToolCallAssembler,
+    usage: Option<TokenUsage>,
+    saw_reasoning: bool,
+    think_filter: Option<ThinkStreamFilter>,
+) -> Result<CompletionTurn, LlmError> {
+    let leaked_think_tag = think_filter.as_ref().is_some_and(ThinkStreamFilter::saw_think);
+    let tool_calls = assembler.finish();
+    if out.is_empty() && tool_calls.is_empty() {
+        if saw_reasoning || leaked_think_tag {
+            Err(LlmError::ThinkingTrap)
+        } else {
+            Err(LlmError::Response)
+        }
+    } else {
+        Ok(CompletionTurn { text: out, tool_calls, usage, leaked_think_tag })
+    }
+}
+
+fn flush_think_tail<F: FnMut(&str) -> bool>(
+    think_filter: &mut Option<ThinkStreamFilter>,
+    out: &mut String,
+    on_delta: &mut F,
+) -> Result<(), LlmError> {
+    if let Some(filter) = think_filter.as_mut() {
+        let tail = filter.finish();
+        if !tail.is_empty() {
+            out.push_str(&tail);
+            if !on_delta(&tail) {
+                return Err(LlmError::Transport);
+            }
+        }
+    }
+    Ok(())
+}
+
 fn apply_sse_data<F>(
     data: &str,
     out: &mut String,
     assembler: &mut ToolCallAssembler,
     usage: &mut Option<TokenUsage>,
+    saw_reasoning: &mut bool,
+    think_filter: &mut Option<ThinkStreamFilter>,
     on_delta: &mut F,
 ) -> Result<(), LlmError>
 where
@@ -297,10 +343,19 @@ where
     if let Some(found) = usage_from_data(data) {
         *usage = Some(found);
     }
+    if delta_has_reasoning(data) {
+        *saw_reasoning = true;
+    }
     if let Some(delta) = delta_text(data) {
-        out.push_str(&delta);
-        if !on_delta(&delta) {
-            return Err(LlmError::Transport);
+        let visible = match think_filter.as_mut() {
+            Some(filter) => filter.push(&delta),
+            None => delta,
+        };
+        if !visible.is_empty() {
+            out.push_str(&visible);
+            if !on_delta(&visible) {
+                return Err(LlmError::Transport);
+            }
         }
     }
     if let Some(calls) = delta_tool_calls(data) {

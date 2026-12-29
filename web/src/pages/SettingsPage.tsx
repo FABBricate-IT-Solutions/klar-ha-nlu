@@ -233,7 +233,7 @@ export function SettingsPage({
       </nav>
       <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
       <p className="caption" style={{ marginTop: -12 }}>{t.haGlueHint}</p>
-      {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} /> : null}
+      {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} locale={locale} /> : null}
       {view === "voice" && loaded ? (
         <SettingsVoiceSection t={t} settings={shown} onSettings={editDraft} locale={locale} llmReady={llmReady} />
       ) : null}

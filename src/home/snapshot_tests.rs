@@ -15,6 +15,8 @@ fn snapshot() -> HomeSnapshot {
             labels: vec!["Licht".into()],
             disabled: false,
             device_class: None,
+            state: None,
+            attributes: HashMap::new(),
         }],
         devices: Vec::new(),
         areas: vec![SnapshotArea {
@@ -79,6 +81,8 @@ fn rejects_bad_schema_and_caps_filtered_entities() {
             labels: Vec::new(),
             disabled: false,
             device_class: None,
+            state: None,
+            attributes: HashMap::new(),
         })
         .chain(std::iter::once(SnapshotEntity {
             entity_id: "light.kept".into(),
@@ -92,6 +96,8 @@ fn rejects_bad_schema_and_caps_filtered_entities() {
             labels: Vec::new(),
             disabled: false,
             device_class: None,
+            state: None,
+            attributes: HashMap::new(),
         }))
         .collect();
     let home = ingest(huge).expect("filter then cap");
@@ -111,6 +117,8 @@ fn rejects_bad_schema_and_caps_filtered_entities() {
             labels: Vec::new(),
             disabled: false,
             device_class: None,
+            state: None,
+            attributes: HashMap::new(),
         })
         .collect();
     assert_eq!(ingest(over).expect("cap").entities.len(), MAX_SNAPSHOT_ENTITIES);
@@ -142,6 +150,8 @@ fn drops_unknown_floor_links_and_disabled_entities() {
         labels: Vec::new(),
         disabled: true,
         device_class: None,
+        state: None,
+        attributes: HashMap::new(),
     });
     let home = ingest(raw).expect("snapshot");
     assert!(home.areas[0].floor_id.is_none());
@@ -189,6 +199,8 @@ fn ingest_keeps_weather_and_assist_only_domains() {
         labels: Vec::new(),
         disabled: false,
         device_class: None,
+        state: None,
+        attributes: HashMap::new(),
     });
     raw.entities.push(SnapshotEntity {
         entity_id: "sensor.openweathermap_temperatur".into(),
@@ -202,6 +214,8 @@ fn ingest_keeps_weather_and_assist_only_domains() {
         labels: Vec::new(),
         disabled: false,
         device_class: None,
+        state: None,
+        attributes: HashMap::new(),
     });
     raw.entities.push(SnapshotEntity {
         entity_id: "sensor.hidden_temp".into(),
@@ -215,6 +229,8 @@ fn ingest_keeps_weather_and_assist_only_domains() {
         labels: Vec::new(),
         disabled: false,
         device_class: None,
+        state: None,
+        attributes: HashMap::new(),
     });
     raw.assist = Some(vec!["light.living".into(), "weather.openweathermap".into(), "sensor.openweathermap_temperatur".into()]);
     let home = ingest(raw).expect("snapshot");
@@ -222,4 +238,19 @@ fn ingest_keeps_weather_and_assist_only_domains() {
     assert!(ids.contains("weather.openweathermap"));
     assert!(ids.contains("sensor.openweathermap_temperatur"));
     assert!(!ids.contains("sensor.hidden_temp"));
+}
+
+#[test]
+fn ingest_keeps_live_states_and_sanitizes_attributes() {
+    let mut raw = snapshot();
+    raw.entities[0].state = Some("heat".into());
+    raw.entities[0].attributes.insert("current_temperature".into(), serde_json::json!(21.8));
+    raw.entities[0].attributes.insert("temperature".into(), serde_json::json!(25));
+    raw.entities[0].attributes.insert("nested_ignored".into(), serde_json::json!({"a": 1}));
+    let home = ingest(raw).expect("snapshot with live state");
+    let st = home.entity_state("light.living").expect("live state stored");
+    assert_eq!(st.state, "heat");
+    assert_eq!(st.attributes.get("current_temperature"), Some(&serde_json::json!(21.8)));
+    assert_eq!(st.attributes.get("temperature"), Some(&serde_json::json!(25)));
+    assert!(!st.attributes.contains_key("nested_ignored"));
 }

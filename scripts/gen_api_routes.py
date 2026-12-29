@@ -79,9 +79,11 @@ BLURB: dict[str, str] = {
     "/api/v2/llm/voice": "Personality preview (flavor + refine prompt).",
     "/api/v2/llm/custom-voice": "Generate a custom voice block via the endpoint LLM.",
     "/api/v2/llm/models": "List models from a caller-named upstream (write).",
+    "/api/v2/llm/probe": "Live latency, voice-grade and think-tag trap probe for an LLM endpoint.",
     "/api/v2/llm/chat": "Raw chat / SSE against the engine LLM.",
     "/api/v2/llm/refine": "Engine-owned refine of finished NLU speech.",
     "/api/v2/llm/assist": "Engine-owned Yarn/chat/RAG/calendar/news assist.",
+    "/api/v2/onboarding/interview": "Deterministic offline onboarding interview state machine and preference extractor.",
 }
 
 DE_BLURB: dict[str, str] = {
@@ -144,9 +146,11 @@ DE_BLURB: dict[str, str] = {
     "/api/v2/llm/voice": "Persönlichkeits-Vorschau (Flavor + Refine-Prompt).",
     "/api/v2/llm/custom-voice": "Custom-Voice-Block über das Endpoint-LLM erzeugen.",
     "/api/v2/llm/models": "Modelle eines genannten Upstreams listen (Write).",
+    "/api/v2/llm/probe": "Live-Latenz-, Voice-Grade- und Think-Tag-Test für einen LLM-Endpunkt.",
     "/api/v2/llm/chat": "Rohes Chat/SSE gegen das Engine-LLM.",
     "/api/v2/llm/refine": "Engine-eigenes Refine fertiger NLU-Sprache.",
     "/api/v2/llm/assist": "Engine-eigenes Yarn/Chat/RAG/Kalender/News-Assist.",
+    "/api/v2/onboarding/interview": "Deterministische Offline-Onboarding-Interview-Engine und Präferenz-Extraktion.",
 }
 
 ROUTE_RE = re.compile(

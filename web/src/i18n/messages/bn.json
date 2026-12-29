@@ -534,5 +534,12 @@
   "houseMap": "মানচিত্রণ",
   "matchedRule": "নিয়ম",
   "ragMode": "না বুঝলে ঘরের প্রসঙ্গ",
-  "sentences": "বাক্য"
+  "sentences": "বাক্য",
+  "webLookup": "Wikipedia & Wikidata on chat",
+  "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
+  "newsBriefing": "News briefing",
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।",
+  "trainerApprovalPlaceholder": "অনুমোদন বাকি — উপরে ক্লিক করুন বা “{yes}” / “{no}” টাইপ করুন…",
+  "trainerApprovalInvalid": "অনুমোদন প্রয়োজন ({tool}): একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।"
 }

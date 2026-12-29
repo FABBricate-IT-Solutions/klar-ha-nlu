@@ -148,6 +148,7 @@ async fn mark_wrong_http_exports_intended_nlu_expect() {
         briefing: false,
         evidence_kinds: Vec::new(),
         last_names: vec!["HassTurnOn".into()],
+        entity_ids: Vec::new(),
         confirm_prompt: None,
         candidate_id: None,
         preferred_area: None,

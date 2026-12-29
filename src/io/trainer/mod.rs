@@ -3,6 +3,7 @@
 pub(crate) mod apply;
 pub(crate) mod args;
 pub(crate) mod chat;
+pub(crate) mod chat_heuristics;
 pub(crate) mod consent;
 pub(crate) mod entity;
 pub(crate) mod house;
@@ -54,17 +55,45 @@ pub struct TrainerPageContext {
     pub subview: Option<String>,
     #[serde(default)]
     pub entity_id: Option<String>,
+    #[serde(default)]
+    pub search: Option<String>,
+    #[serde(default)]
+    pub domain: Option<String>,
+    #[serde(default)]
+    pub visible_entities: Vec<String>,
+    #[serde(default)]
+    pub visible_total: Option<usize>,
 }
 
 impl TrainerPageContext {
     pub fn sanitized(&self) -> Option<serde_json::Value> {
         let mut map = serde_json::Map::new();
-        for (key, value) in [("tab", &self.tab), ("subview", &self.subview), ("entity_id", &self.entity_id)] {
+        for (key, value) in [
+            ("tab", &self.tab),
+            ("subview", &self.subview),
+            ("entity_id", &self.entity_id),
+            ("search", &self.search),
+            ("domain", &self.domain),
+        ] {
             if let Some(raw) = value.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
                 if raw.chars().count() <= 128 && !raw.chars().any(char::is_control) {
                     map.insert(key.into(), serde_json::Value::String(raw.to_string()));
                 }
             }
+        }
+        let clean_visible: Vec<serde_json::Value> = self
+            .visible_entities
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty() && s.chars().count() <= 128 && !s.chars().any(char::is_control))
+            .take(12)
+            .map(|s| serde_json::Value::String(s.to_string()))
+            .collect();
+        if !clean_visible.is_empty() {
+            map.insert("visible_entities".into(), serde_json::Value::Array(clean_visible));
+        }
+        if let Some(total) = self.visible_total {
+            map.insert("visible_total".into(), serde_json::json!(total));
         }
         if map.is_empty() {
             None

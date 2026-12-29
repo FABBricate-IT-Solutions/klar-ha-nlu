@@ -718,6 +718,40 @@ button.guide-step:hover {
   transition: border-color 120ms ease;
 }
 
+.lotse-composer-box.is-consent {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+
+.lotse-consent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+
+.lotse-consent-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lotse-consent-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .lotse-composer-box:focus-within {
   border-color: var(--brand);
 }
@@ -739,6 +773,11 @@ button.guide-step:hover {
   margin: 6px 2px 0;
   font-size: 11px;
   color: var(--muted-foreground);
+}
+
+.lotse-composer-hint.is-warn {
+  color: var(--brand);
+  font-weight: 500;
 }
 
 .trainer-md p,
@@ -1036,3 +1075,1022 @@ label.pack-tile:has(:focus-visible) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Next-Gen Design System: Hero Stage, KPI Strip, Correlation Suite & Quick Command Palette */
+.klar-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.klar-quick-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 85%, var(--bg));
+  color: var(--muted-foreground);
+  font-size: 12px;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.klar-quick-trigger:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--brand) 60%, var(--line));
+  background: var(--surface-2);
+}
+
+.klar-hero-stage {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, var(--line));
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 0) 0 0 / 20px 20px,
+    linear-gradient(135deg, color-mix(in srgb, var(--brand) 10%, var(--surface)), color-mix(in srgb, var(--cyan) 5%, var(--surface)));
+  box-shadow: 0 14px 36px -24px rgba(0, 0, 0, 0.55);
+}
+
+.klar-hero-tester {
+  display: grid;
+  gap: 10px;
+}
+
+.klar-hero-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 88%, var(--surface));
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.klar-hero-form:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+input.klar-hero-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 0;
+  outline: none;
+}
+
+.klar-hero-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.klar-sample-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color 140ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+}
+
+.klar-sample-pill:hover {
+  border-color: var(--brand);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.klar-hero-result {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, var(--surface));
+  animation: klarFadeUp 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.klar-hero-result[data-band="execute"] { border-color: color-mix(in srgb, var(--high) 55%, var(--line)); }
+.klar-hero-result[data-band="confirm"] { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); }
+.klar-hero-result[data-band="clarify"] { border-color: color-mix(in srgb, var(--medium) 55%, var(--line)); }
+.klar-hero-result[data-band="reject"],
+.klar-hero-result[data-band="error"] { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.klar-hero-result[data-band="chat"] { border-color: color-mix(in srgb, var(--cyan) 55%, var(--line)); }
+
+@keyframes klarFadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.klar-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.klar-mini-btn:hover {
+  border-color: var(--brand);
+  background: var(--surface-2);
+}
+
+.klar-mini-btn.is-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.klar-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .klar-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .klar-kpi-strip { grid-template-columns: 1fr; }
+}
+
+.klar-kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  transition: border-color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+}
+
+.klar-kpi-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--brand);
+  opacity: 0.72;
+}
+
+.klar-kpi-card.is-high::before { background: var(--high); }
+.klar-kpi-card.is-medium::before { background: var(--medium); }
+.klar-kpi-card.is-cyan::before { background: var(--cyan); }
+
+.klar-kpi-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.5);
+}
+
+.klar-kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.klar-kpi-value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.klar-kpi-sub {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.klar-surface-card {
+  transition: border-color 160ms ease;
+}
+
+.klar-surface-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 36%, var(--line));
+}
+
+.klar-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.klar-segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.klar-segmented button:hover {
+  color: var(--text);
+}
+
+.klar-segmented button.is-active {
+  background: color-mix(in srgb, var(--brand) 18%, var(--surface-2));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 48%, transparent);
+}
+
+.klar-corr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+}
+
+.klar-corr-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: start;
+  transition: border-color 140ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.klar-corr-tile:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand);
+}
+
+.klar-corr-tile.is-smooth { border-color: color-mix(in srgb, var(--high) 42%, var(--line)); }
+.klar-corr-tile.is-watch { border-color: color-mix(in srgb, var(--medium) 52%, var(--line)); }
+.klar-corr-tile.is-hot {
+  border-color: color-mix(in srgb, var(--danger) 62%, var(--line));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface-2));
+}
+
+.klar-friction-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.klar-friction-pill.is-smooth { color: var(--high); background: color-mix(in srgb, var(--high) 15%, transparent); }
+.klar-friction-pill.is-watch { color: var(--medium); background: color-mix(in srgb, var(--medium) 16%, transparent); }
+.klar-friction-pill.is-hot { color: var(--danger); background: color-mix(in srgb, var(--danger) 18%, transparent); }
+
+.klar-stack-bar {
+  display: flex;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+}
+
+.klar-pure-banner,
+.klar-speed-compare {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg) 60%, var(--surface));
+}
+
+.klar-pure-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.klar-speed-row {
+  display: grid;
+  gap: 4px;
+}
+
+.klar-speed-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.klar-speed-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.klar-speed-fill.is-nlu { background: var(--high); }
+.klar-speed-fill.is-llm { background: var(--brand); opacity: 0.78; }
+
+.klar-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(12vh, 96px) 16px 24px;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(5px);
+}
+
+.klar-cmd-dialog {
+  width: min(620px, 100%);
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  animation: klarFadeUp 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.klar-cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+input.klar-cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+  background: transparent;
+  outline: none;
+  font-size: 15px;
+}
+
+.klar-cmd-live {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--brand) 6%, var(--bg));
+}
+
+.klar-cmd-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+}
+
+.klar-cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: start;
+}
+
+.klar-cmd-item.is-active,
+.klar-cmd-item:hover {
+  background: color-mix(in srgb, var(--brand) 13%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--brand) 38%, transparent);
+}
+
+.klar-cmd-foot {
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted-foreground);
+  background: var(--bg);
+}
+
+/* ── Milestone 2: Visual Signal-Rail Studio & No-Code Pattern Builder ── */
+.klar-rail-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 82%, var(--brand) 18%);
+  background:
+    radial-gradient(640px 240px at 0% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 62%),
+    radial-gradient(520px 220px at 100% 0%, color-mix(in srgb, var(--cyan) 8%, transparent), transparent 64%),
+    var(--surface);
+  box-shadow: 0 10px 28px color-mix(in srgb, #000 14%, transparent);
+}
+
+.klar-rail-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.klar-rail-node {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+button.klar-rail-node:hover {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  transform: translateY(-1px);
+}
+
+.klar-rail-node.is-lit {
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--line));
+}
+
+.klar-rail-node.is-winner {
+  border-color: color-mix(in srgb, var(--high) 65%, var(--line));
+  background: color-mix(in srgb, var(--high) 8%, var(--surface-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--high) 24%, transparent);
+}
+
+.klar-rail-step {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.klar-rail-arrow {
+  align-self: center;
+  color: var(--muted-foreground);
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.klar-matcher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 8px;
+}
+
+.klar-matcher-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  border-inline-start-width: 3px;
+  background: var(--surface-2);
+  transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.klar-matcher-card.phase-specialists { border-inline-start-color: var(--cyan); }
+.klar-matcher-card.phase-scenes { border-inline-start-color: var(--brand); }
+.klar-matcher-card.phase-rooms { border-inline-start-color: var(--high); }
+.klar-matcher-card.phase-grounding { border-inline-start-color: #9b87f5; }
+.klar-matcher-card.phase-session { border-inline-start-color: var(--medium); }
+
+.klar-matcher-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+  transform: translateY(-1px);
+}
+
+.klar-matcher-card.is-selected {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+.klar-matcher-card.is-winner {
+  border-color: color-mix(in srgb, var(--high) 70%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface-2));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--high) 26%, transparent);
+}
+
+.klar-matcher-card.is-discarded {
+  border-color: color-mix(in srgb, var(--medium) 45%, var(--line));
+}
+
+.klar-matcher-card.is-off {
+  opacity: 0.52;
+}
+
+.klar-matcher-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.klar-matcher-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.klar-icon-micro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.klar-icon-micro:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--text);
+}
+
+.klar-icon-micro.is-on {
+  color: var(--high);
+  border-color: color-mix(in srgb, var(--high) 42%, var(--line));
+}
+
+.klar-icon-micro:disabled {
+  opacity: 0.35;
+}
+
+.klar-builder-canvas {
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--brand) 38%, var(--line));
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+}
+
+.klar-pchain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.klar-pblock,
+.klar-pblock-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.klar-pblock-add:hover {
+  transform: translateY(-1px);
+}
+
+.klar-pblock.is-verb,
+.klar-pblock-add.is-verb {
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--line));
+  color: var(--text);
+}
+
+.klar-pblock.is-slot,
+.klar-pblock-add.is-slot {
+  background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--cyan) 44%, var(--line));
+  color: var(--text);
+}
+
+.klar-pblock.is-value,
+.klar-pblock-add.is-value {
+  background: color-mix(in srgb, var(--high) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--high) 44%, var(--line));
+  color: var(--text);
+}
+
+.klar-pblock.is-literal {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.klar-pblock-arg {
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.klar-pblock-select {
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 10px;
+  font-family: var(--mono);
+}
+
+.klar-pblock-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: 2px;
+}
+
+.klar-pblock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
+.klar-pblock-btn:hover {
+  background: color-mix(in srgb, var(--brand) 28%, transparent);
+}
+
+.klar-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .klar-palette-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.klar-palette-group {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-rule-row {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Milestone 3: NLU-First & Fast No-Thinking Voice-LLM Studio ── */
+.klar-voice-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.klar-voice-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+.klar-voice-tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .klar-voice-tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
+.klar-voice-tier {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-voice-tier.is-primary {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface-2));
+}
+
+.klar-voice-guard {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-voice-guard.is-safe {
+  border-color: color-mix(in srgb, var(--high) 52%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface-2));
+}
+
+.klar-voice-guard.is-warn {
+  border-color: color-mix(in srgb, var(--medium) 55%, var(--line));
+  background: color-mix(in srgb, var(--medium) 12%, var(--surface-2));
+}
+
+.klar-voice-presets {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-voice-preset {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+}
+
+.klar-voice-preset:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+  transform: translateY(-1px);
+}
+
+.klar-voice-preset.is-active {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+}
+
+.klar-voice-probe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px dashed var(--line);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+
+.klar-voice-probe-result {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.klar-voice-probe-result.is-instant,
+.klar-voice-probe-result.is-fast {
+  border-color: color-mix(in srgb, var(--high) 52%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface));
+}
+
+.klar-voice-probe-result.is-slow {
+  border-color: color-mix(in srgb, var(--medium) 52%, var(--line));
+  background: color-mix(in srgb, var(--medium) 10%, var(--surface));
+}
+
+.klar-voice-probe-result.is-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+/* ── Policies Workbench Polish (Dirty Bar & 2-Column Next-Gen Grid) ── */
+.klar-dirty-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--medium) 58%, var(--line));
+  background: color-mix(in srgb, var(--medium) 12%, var(--surface));
+  box-shadow: 0 10px 26px color-mix(in srgb, #000 18%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.klar-matcher-card.is-modified {
+  border-color: color-mix(in srgb, var(--medium) 56%, var(--line));
+}
+
+.klar-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+  align-items: start;
+}
+
+.klar-policy-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.klar-policy-panel.is-active {
+  border-color: color-mix(in srgb, var(--brand) 52%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.klar-policy-panel .policy-lane-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+}
+
+.klar-policy-panel .lane-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  overflow-y: auto;
+  max-height: min(72vh, 760px);
+}
+
+.klar-subblock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.klar-lexicon-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.klar-lexicon-chip.is-add {
+  border-color: color-mix(in srgb, var(--high) 45%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface));
+}
+
+.klar-lexicon-chip.is-remove {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.klar-lexicon-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.klar-seed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.klar-seed-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.klar-seed-card .match-toggle {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.klar-seed-card.active {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+}
+
+.klar-house-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
+}
+
+.klar-house-section-label {
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.klar-house-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .klar-policy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .klar-policy-panel {
+    display: none;
+  }
+
+  .klar-policy-panel.is-mobile-open {
+    display: flex;
+  }
+
+  .klar-lexicon-form,
+  .klar-house-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+

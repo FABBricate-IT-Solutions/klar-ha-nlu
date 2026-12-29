@@ -7,7 +7,7 @@
 root = "custom_components/klar_nlu"
 # Lines of Python in the integration, all files together (blank lines and comments included). Raising it
 # needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
-line_budget = 10950
+line_budget = 11050
 line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
@@ -56,6 +56,42 @@ kind = "logic"
 job = "Check an Assist chat request, build its messages, run it."
 
 [[responsibility.module]]
+path = "src/io/trainer/apply.rs"
+owner = "engine"
+kind = "logic"
+job = "Dispatch Lotse tool calls, normalize write arguments, and persist validated overlay changes."
+
+[[responsibility.module]]
+path = "src/io/trainer/chat.rs"
+owner = "engine"
+kind = "logic"
+job = "Stream Lotse SSE chat turns, filter protocol markers, and coordinate write consent."
+
+[[responsibility.module]]
+path = "web/src/components/lotse/LotseDrawer.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Run the interactive Lotse drawer chat thread, approval bar, and composer."
+
+[[responsibility.module]]
+path = "src/io/trainer/entity.rs"
+owner = "engine"
+kind = "logic"
+job = "Search, inspect, and update home entities, areas, and coverage gaps for Lotse."
+
+[[responsibility.module]]
+path = "src/lookup/mod.rs"
+owner = "engine"
+kind = "logic"
+job = "Fetch opt-in Wikidata/Wikipedia factual snippets and ground spoken LLM replies against them."
+
+[[responsibility.module]]
+path = "src/llm/trainer_tools.rs"
+owner = "engine"
+kind = "logic"
+job = "Parse Lotse tool calls from structured responses, text fallbacks, and enforce lane write guards."
+
+[[responsibility.module]]
 path = "src/parse/resolve/spans.rs"
 owner = "engine"
 kind = "logic"
@@ -98,6 +134,12 @@ kind = "logic"
 job = "Client for the engine's OpenAI-compatible chat routes; streams Assist deltas into the ChatLog."
 
 [[responsibility.module]]
+path = "custom_components/klar_nlu/sync.py"
+owner = "ha-glue"
+kind = "logic"
+job = "Push Home Assistant registry and live state snapshots to the engine on events with SHA-256 diff detection."
+
+[[responsibility.module]]
 path = "src/io/bundle.rs"
 owner = "engine"
 kind = "logic"
@@ -138,6 +180,24 @@ path = "web/src/i18n/en.ts"
 owner = "operator-ui"
 kind = "table"
 job = "English operator UI strings."
+
+[[responsibility.module]]
+path = "src/io/onboarding.rs"
+owner = "engine"
+kind = "logic"
+job = "Evaluate the deterministic offline onboarding interview state machine and preference extractor."
+
+[[responsibility.module]]
+path = "web/src/types.ts"
+owner = "operator-ui"
+kind = "logic"
+job = "Shared operator UI API and domain TypeScript types."
+
+[[responsibility.module]]
+path = "web/src/pages/RulesPage.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Rules workbench orchestrating routines, custom phrases, and the signal-rail policy studio."
 
 [focus]
 # Non-core areas are frozen: their defaults stay off and a fix or feature that mostly touches

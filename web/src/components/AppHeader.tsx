@@ -5,6 +5,7 @@ import {
   MenuIcon,
   MessageSquareIcon,
   MoonIcon,
+  SearchIcon,
   SettingsIcon,
   ShieldIcon,
   SunIcon,
@@ -18,6 +19,7 @@ import { hrefFor } from "../routes";
 import type { Dashboard, Settings, Tab, Theme, UiState } from "../types";
 import { KlarBrand } from "./KlarBrand";
 import { lotseCopy } from "./lotse/lotseCopy";
+import { telemetryCopy } from "./telemetry/telemetryCopy";
 import { TrainerToggle } from "./TrainerDock";
 
 const tabIcons: Record<Tab, typeof HomeIcon> = {
@@ -44,6 +46,7 @@ export function AppHeader({
   t,
   onNavOpenChange,
   onTrainerOpenChange,
+  onOpenQuick,
   onToggleTheme,
   onGo,
 }: {
@@ -59,10 +62,12 @@ export function AppHeader({
   t: Messages;
   onNavOpenChange: (open: boolean) => void;
   onTrainerOpenChange: (open: boolean) => void;
+  onOpenQuick?: () => void;
   onToggleTheme: () => void;
   onGo: (tab: Tab, extra?: Partial<Pick<UiState, "house_view" | "rules_view" | "settings_view">>) => void;
 }) {
   const copy = lotseCopy(locale);
+  const tCopy = telemetryCopy(locale);
   const leftover = dashboard?.counts.leftover ?? 0;
 
   const renderLink = (tab: Tab, compact: boolean) => {
@@ -123,6 +128,19 @@ export function AppHeader({
         </div>
 
         <div className="topbar-end">
+          {onOpenQuick ? (
+            <button
+              type="button"
+              className="klar-quick-trigger"
+              onClick={onOpenQuick}
+              aria-label={tCopy.quickTrigger}
+              title={`${tCopy.quickTrigger} (⌘K)`}
+            >
+              <SearchIcon className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">{tCopy.quickTrigger}</span>
+              <kbd className="lotse-kbd hidden md:inline">⌘K</kbd>
+            </button>
+          ) : null}
           <div className="status">
             {buildId ? <Badge variant="outline" className="hidden xl:inline-flex status-hide-when-dock" title="Build">{buildId}</Badge> : null}
             <button

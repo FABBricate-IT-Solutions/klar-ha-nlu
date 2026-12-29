@@ -205,35 +205,60 @@ export function HealthView({
   hideTitle?: boolean;
 }) {
   const copy = lotseCopy(locale);
+  // Backend get_health emits flat fields (entities, areas, leftover, journal_total, ...);
+  // keep nested fallbacks (house/sync/wyoming/llm/journal) for backwards compatibility.
   const house = asRecord(payload.house);
   const sync = asRecord(payload.sync);
   const wyoming = asRecord(payload.wyoming);
   const llm = asRecord(payload.llm);
   const journal = asRecord(payload.journal);
-  const leftover = Number(house.leftover ?? 0);
+  const journalDecisions = asRecord(payload.journal_decisions);
+
+  const leftover = Number(payload.leftover ?? house.leftover ?? 0);
+  const entities = Number(payload.entities ?? house.entities ?? 0);
+  const assistExposed = payload.assist_exposed != null ? Number(payload.assist_exposed) : null;
+  const areas = Number(payload.areas ?? house.areas ?? 0);
+  const journalTotal = Number(payload.journal_total ?? journal.total ?? 0);
+  const homeSource = textOf(payload, "home_source");
+  const syncOnline = flagOn(sync.connected) || (Boolean(homeSource) && homeSource !== "none" && homeSource !== "empty");
+  const wyomingOnline = flagOn(payload.wyoming_listening) || flagOn(wyoming.active);
+  const llmOnline = flagOn(payload.llm_configured) || flagOn(llm.configured);
+  const llmModel = textOf(payload, "llm_model") || textOf(llm, "model");
+  const overlayStatus = textOf(payload, "overlay_status");
+  const jExecute = Number(journalDecisions.execute ?? journal.execute ?? 0);
+  const jConfirm = Number(journalDecisions.confirm ?? journal.confirm ?? 0);
+  const jClarify = Number(journalDecisions.clarify ?? journal.clarify ?? 0);
+  const jReject = Number(journalDecisions.reject ?? journal.reject ?? 0);
+  const jChat = Number(journalDecisions.chat ?? journal.chat ?? 0);
 
   return (
     <Panel title={hideTitle ? undefined : copy.healthTitle}>
       <div className="grid grid-cols-2 gap-2">
         <Kpi value={String(leftover)} label={t.coverageOpen} hot={leftover > 0} />
-        <Kpi value={String(house.entities ?? 0)} label={t.houseDevices} />
-        <Kpi value={String(house.areas ?? 0)} label={t.rooms} />
-        <Kpi value={String(journal.total ?? 0)} label={t.conversations} />
+        <Kpi
+          value={assistExposed != null ? `${entities} (${assistExposed} Assist)` : String(entities)}
+          label={t.houseDevices}
+        />
+        <Kpi value={String(areas)} label={t.rooms} />
+        <Kpi value={String(journalTotal)} label={t.conversations} />
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <Flag on={flagOn(sync.connected)} label={`${copy.healthSync}: ${flagOn(sync.connected) ? copy.online : copy.offline}`} />
-        <Flag on={flagOn(wyoming.active)} label={`${copy.healthWyoming}: ${flagOn(wyoming.active) ? copy.online : copy.offline}`} />
-        <Flag on={flagOn(llm.configured)} label={`${copy.healthLlm}: ${textOf(llm, "model") || (flagOn(llm.configured) ? copy.online : copy.offline)}`} />
+        <Flag on={syncOnline} label={`${copy.healthSync}: ${syncOnline ? (homeSource || copy.online) : copy.offline}`} />
+        <Flag on={wyomingOnline} label={`${copy.healthWyoming}: ${wyomingOnline ? copy.online : copy.offline}`} />
+        <Flag on={llmOnline} label={`${copy.healthLlm}: ${llmModel || (llmOnline ? copy.online : copy.offline)}`} />
         {textOf(payload, "overlay_version") ? (
           <span className="chip">{copy.healthOverlay} v{textOf(payload, "overlay_version")}</span>
+        ) : overlayStatus ? (
+          <span className="chip">{copy.healthOverlay}: {overlayStatus}</span>
         ) : null}
       </div>
-      {Number(journal.total ?? 0) > 0 ? (
+      {journalTotal > 0 ? (
         <div className="flex flex-wrap gap-1.5">
-          {Number(journal.execute ?? 0) > 0 ? <DecisionBadge decision="execute" label={`execute · ${journal.execute}`} /> : null}
-          {Number(journal.confirm ?? 0) > 0 ? <DecisionBadge decision="confirm" label={`confirm · ${journal.confirm}`} /> : null}
-          {Number(journal.clarify ?? 0) > 0 ? <DecisionBadge decision="clarify" label={`clarify · ${journal.clarify}`} /> : null}
-          {Number(journal.reject ?? 0) > 0 ? <DecisionBadge decision="reject" label={`reject · ${journal.reject}`} /> : null}
+          {jExecute > 0 ? <DecisionBadge decision="execute" label={`execute · ${jExecute}`} /> : null}
+          {jConfirm > 0 ? <DecisionBadge decision="confirm" label={`confirm · ${jConfirm}`} /> : null}
+          {jClarify > 0 ? <DecisionBadge decision="clarify" label={`clarify · ${jClarify}`} /> : null}
+          {jReject > 0 ? <DecisionBadge decision="reject" label={`reject · ${jReject}`} /> : null}
+          {jChat > 0 ? <DecisionBadge decision="chat" label={`chat · ${jChat}`} /> : null}
         </div>
       ) : null}
     </Panel>

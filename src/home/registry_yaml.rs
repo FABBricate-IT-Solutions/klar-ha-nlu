@@ -180,6 +180,7 @@ pub fn load_home_config(path: &Path) -> Result<HomeGraph, String> {
         policy: file.policy,
         registered_intents: Vec::new(),
         device_classes,
+        states: Default::default(),
         label_index: None,
     };
     crate::home::labels::rebuild_label_index(&mut graph);

@@ -43,6 +43,13 @@ pub struct HomePolicy {
     pub preferred_climate: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct EntityState {
+    pub state: String,
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub attributes: HashMap<String, serde_json::Value>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct HomeGraph {
     pub entities: Vec<EntityRec>,
@@ -63,6 +70,9 @@ pub struct HomeGraph {
     /// where the registry knows one. A cover's class says whether it is a way into the home.
     #[serde(default)]
     pub device_classes: HashMap<String, String>,
+    /// Optional compact live state + key attributes pushed by Home Assistant sync.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub states: HashMap<String, EntityState>,
     /// Folded names built at load. `None` means callers fold on the fly.
     #[serde(skip)]
     pub label_index: Option<LabelIndex>,
@@ -94,6 +104,10 @@ impl HomeGraph {
 
     pub fn device_class(&self, entity_id: &str) -> Option<&str> {
         self.device_classes.get(entity_id).map(String::as_str)
+    }
+
+    pub fn entity_state(&self, entity_id: &str) -> Option<&EntityState> {
+        self.states.get(entity_id)
     }
 
     pub fn allows_intent(&self, name: &str) -> bool {

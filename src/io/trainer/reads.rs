@@ -1,6 +1,7 @@
 //! Read-only Lotse tools. Each payload carries a `view` the operator UI renders.
 
 use super::args::arg_str;
+use crate::home::expose::assist_visible;
 use crate::home::gaps::leftover;
 use crate::io::health;
 use crate::io::limits::MAX_PARSE_CHARS;
@@ -18,8 +19,23 @@ pub fn with_view(view: &str, mut value: Value) -> Value {
 
 pub fn explain_klar(args: &Value) -> Result<Value, String> {
     let topic = args.get("topic").and_then(Value::as_str).unwrap_or("architecture");
-    match topic {
-        "setup" => Ok(with_view(
+    let lang = args.get("language").and_then(Value::as_str).unwrap_or("en").to_lowercase();
+    let de = lang.starts_with("de");
+    match (topic, de) {
+        ("setup", true) => Ok(with_view(
+            "guide",
+            json!({
+                "title": "Einrichtung im Haushalt",
+                "steps": [
+                    {"id": "install", "label": "HACS + Engine", "hint": "Gleiche CalVer-Version, ein Engine-Host, POST /api/v2/parse."},
+                    {"id": "expose", "label": "Geräte freigeben", "hint": "Assist muss die Entität sehen, sonst kann Klar sie nicht steuern."},
+                    {"id": "pipeline", "label": "Pipeline", "hint": "Konversations-Engine = Klar NLU. Kein HA-LLM-Agent als Engine."},
+                    {"id": "lab", "label": "Fünf Sätze testen", "hint": "Das Labor nutzt denselben Pfad wie Assist für deine eingestellte Sprache."},
+                    {"id": "map", "label": "Haus-Zuordnung", "hint": "Aliase und Räume liegen als Overlay über HA; HA bleibt die Geräte-Datenbank."}
+                ]
+            }),
+        )),
+        ("setup", false) => Ok(with_view(
             "guide",
             json!({
                 "title": "Household path",
@@ -32,7 +48,19 @@ pub fn explain_klar(args: &Value) -> Result<Value, String> {
                 ]
             }),
         )),
-        "tradeoffs" => Ok(with_view(
+        ("tradeoffs", true) => Ok(with_view(
+            "guide",
+            json!({
+                "title": "Stärken & Grenzen",
+                "steps": [
+                    {"id": "pro-local", "label": "Lokales Parsing", "hint": "nlu::parse braucht kein Modell. Dein Haus läuft auch ohne LLM weiter."},
+                    {"id": "pro-lanes", "label": "Klare Spuren", "hint": "Match, Sprache und Haus sind transparente Overlays mit Rückgängig."},
+                    {"id": "con-slang", "label": "Neuer Slang", "hint": "Braucht einen Lexikon-Eintrag oder ein eigenes Satzmuster — Klar erfindet keine Matcher."},
+                    {"id": "con-expose", "label": "Nicht freigegeben wirkt unsichtbar", "hint": "Allgemeine Wörter in Räumen mit mehreren Lichtern fragen nach; versteckte Entitäten werden nie gebunden."}
+                ]
+            }),
+        )),
+        ("tradeoffs", false) => Ok(with_view(
             "guide",
             json!({
                 "title": "Trade-offs",
@@ -44,7 +72,19 @@ pub fn explain_klar(args: &Value) -> Result<Value, String> {
                 ]
             }),
         )),
-        "llm" => Ok(with_view(
+        ("llm", true) => Ok(with_view(
+            "guide",
+            json!({
+                "title": "Engine-LLM",
+                "steps": [
+                    {"id": "one", "label": "Ein Endpunkt", "hint": "Wird nur in den Einstellungen gepflegt. Assist-Chat, Verfeinerung, Kalender und Lotse teilen ihn."},
+                    {"id": "refine", "label": "Verfeinerung", "hint": "Formuliert Klars eigene Antwort natürlicher um — keine zweite NLU-Engine."},
+                    {"id": "tools", "label": "Assist-Tools", "hint": "Standardmäßig aus. Wenn an, nur nach Klar-Parse bei chat/reject."},
+                    {"id": "think", "label": "Thinking-Modelle", "hint": "Thinking auslassen, sonst füllt Gemma reasoning_content und lässt die Antwort leer."}
+                ]
+            }),
+        )),
+        ("llm", false) => Ok(with_view(
             "guide",
             json!({
                 "title": "Engine LLM",
@@ -56,7 +96,18 @@ pub fn explain_klar(args: &Value) -> Result<Value, String> {
                 ]
             }),
         )),
-        _ => Ok(with_view(
+        (_, true) => Ok(with_view(
+            "architecture",
+            json!({
+                "title": "Ein Satz, drei Spuren",
+                "steps": [
+                    {"id": "match", "label": "Match", "hint": "Kompilierter Katalog der 24 Matcher (PolicyIds). Overlays aktivieren oder ordnen sie neu — keine neuen IDs."},
+                    {"id": "language", "label": "Sprache", "hint": "Sprachpaket-Lexikon, No-Code-Satzmuster, Slang-Overlay und Sicherheits-Seeds."},
+                    {"id": "house", "label": "Haus", "hint": "Regeln, Räume und Aliase für dein Zuhause. Die erste passende Hausregel gewinnt vor einem Seed."}
+                ]
+            }),
+        )),
+        (_, false) => Ok(with_view(
             "architecture",
             json!({
                 "title": "One sentence, three lanes",
@@ -142,10 +193,12 @@ pub async fn count_house(state: &AppState) -> Result<Value, String> {
     let settings = state.settings.lock().await.clone();
     let home = state.home.snapshot().await;
     let leftover = leftover(&home, &bound_catalog(&settings)).len();
+    let assist_exposed = home.entities.iter().filter(|entity| assist_visible(entity, &home)).count();
     Ok(with_view(
         "counts",
         json!({
             "entities": home.entities.len(),
+            "assist_exposed": assist_exposed,
             "areas": home.areas.len(),
             "floors": home.floors.len(),
             "leftover": leftover
@@ -164,6 +217,7 @@ pub async fn get_health(state: &AppState) -> Result<Value, String> {
     let settings = state.settings.lock().await.clone();
     let home = state.home.snapshot().await;
     let leftover_count = leftover(&home, &bound_catalog(&settings)).len();
+    let assist_exposed = home.entities.iter().filter(|entity| assist_visible(entity, &home)).count();
     let turns = state.journal.list();
     let mut execute = 0usize;
     let mut confirm = 0usize;
@@ -189,6 +243,7 @@ pub async fn get_health(state: &AppState) -> Result<Value, String> {
             "home_source": snap.home.source,
             "home_age_secs": snap.home.age_secs,
             "entities": home.entities.len(),
+            "assist_exposed": assist_exposed,
             "areas": home.areas.len(),
             "floors": home.floors.len(),
             "leftover": leftover_count,

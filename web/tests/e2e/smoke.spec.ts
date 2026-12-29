@@ -89,9 +89,9 @@ test("a new house rule is stored by the engine and the rule lanes scroll inside 
   // New rules start disabled until a when clause is filled (U-09).
   expect(stored.policies[0].enabled).toBe(false);
 
-  // Long lists must scroll inside their lane instead of stretching the page.
-  const lanes = page.locator(".policy-lane .lane-body");
-  await expect(lanes).toHaveCount(3);
+  // Long lists must scroll inside their panel instead of stretching the page.
+  const lanes = page.locator(".klar-policy-panel .lane-body");
+  await expect(lanes).toHaveCount(2);
   for (const lane of await lanes.all()) {
     const style = await lane.evaluate((node) => {
       const computed = getComputedStyle(node);

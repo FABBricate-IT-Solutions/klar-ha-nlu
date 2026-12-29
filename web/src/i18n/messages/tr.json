@@ -534,5 +534,12 @@
   "houseMap": "Eşleme",
   "matchedRule": "Kural",
   "ragMode": "Anlaşılmadığında ev bağlamı",
-  "sentences": "İfadeler"
+  "sentences": "İfadeler",
+  "webLookup": "Wikipedia & Wikidata on chat",
+  "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
+  "newsBriefing": "News briefing",
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "Bir düğmeye tıklayın veya “{yes}” / “{no}” yanıtını verin.",
+  "trainerApprovalPlaceholder": "Onay bekleniyor — yukarı tıklayın veya “{yes}” / “{no}” yazın…",
+  "trainerApprovalInvalid": "Onay gerekli ({tool}): bir düğmeye tıklayın veya “{yes}” / “{no}” yanıtını verin."
 }

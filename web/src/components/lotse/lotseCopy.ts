@@ -40,6 +40,8 @@ export type LotseCopy = {
   promptRecentMisses: string;
   promptCurrentEntity: string;
   promptExplainRules: string;
+  promptNoCodeBuilder: string;
+  promptHousePolicy: string;
   promptLabDebug: string;
   dismissedHidden: string;
   restoreDismissed: string;
@@ -85,6 +87,8 @@ const EN: LotseCopy = {
   promptRecentMisses: "Review my recent rejected or clarified sentences and suggest fixes.",
   promptCurrentEntity: "Inspect {entity} and tell me if its room, aliases, or flags need improvement.",
   promptExplainRules: "Summarize my active matchers, seeds, and house policies.",
+  promptNoCodeBuilder: "Build a 67-language No-Code pattern for me (e.g. movie mode brightness in any room).",
+  promptHousePolicy: "Create a house policy that asks for confirmation before closing living room blinds.",
   promptLabDebug: "Help me debug why a spoken sentence didn't match as expected.",
   dismissedHidden: "{n} dismissed suggestion(s) hidden.",
   restoreDismissed: "Show dismissed",
@@ -161,6 +165,8 @@ const DE: LotseCopy = {
   promptRecentMisses: "Analysiere meine letzten abgelehnten oder unklaren Sätze und schlag Fixes vor.",
   promptCurrentEntity: "Prüfe {entity}: Passen Raum, Aliase und Flags oder sollte ich etwas verbessern?",
   promptExplainRules: "Fasse meine aktiven Matcher, Safety-Seeds und Hausregeln kurz zusammen.",
+  promptNoCodeBuilder: "Erstelle mir eine 67-Sprachen No-Code-Regel (z. B. Kino-Licht mit Helligkeit pro Raum).",
+  promptHousePolicy: "Erstelle eine Hausregel, die vor dem Schließen der Rollos im Wohnzimmer nachfragt.",
   promptLabDebug: "Hilf mir herauszufinden, warum ein gesprochener Satz nicht wie erwartet greift.",
   dismissedHidden: "{n} ausgeblendete Zuordnung(en) verborgen.",
   restoreDismissed: "Wieder anzeigen",
@@ -259,6 +265,17 @@ export function starterPrompts(
   }
   if (pageContext?.tab === "conversations") {
     list.push(copy.promptRecentMisses);
+  }
+  if (pageContext?.tab === "rules") {
+    if (pageContext.subview === "sentences") {
+      list.push(copy.promptNoCodeBuilder);
+      list.push(t.trainerPromptSlang);
+      list.push(copy.promptLabDebug);
+    } else {
+      list.push(copy.promptExplainRules);
+      list.push(copy.promptHousePolicy);
+      list.push(copy.promptNoCodeBuilder);
+    }
   }
   if (pageContext?.tab === "lab") {
     list.push(copy.promptLabDebug);

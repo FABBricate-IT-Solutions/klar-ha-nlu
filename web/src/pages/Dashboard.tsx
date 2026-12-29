@@ -1,23 +1,30 @@
-import { PlayIcon, SparklesIcon } from "lucide-react";
+import { SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { AreaTrend, Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
-import { Empty, Kpi } from "../components/common";
+import { Empty } from "../components/common";
 import { DecisionBadge } from "../components/DecisionBadge";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { Snackbar } from "../components/Snackbar";
 import { askLotse } from "../components/lotse/lotseAsk";
-
-const ResultMetricsCard = lazy(async () => {
-  const mod = await import("../components/ResultMetricsCard");
-  return { default: mod.ResultMetricsCard };
-});
+import { DashboardHero } from "../components/telemetry/DashboardHero";
+import { SpeedCompareStrip } from "../components/telemetry/SpeedCompareStrip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WhyDrawer, canJournalReplay, journalHeard, whyThisBand } from "../components/WhyDrawer";
 import { fill, inboxReason, type Messages } from "../i18n";
 import type { ApplyRow, ConversationTurn, Dashboard as DashboardData, Locale } from "../types";
+
+const ResultMetricsCard = lazy(async () => {
+  const mod = await import("../components/ResultMetricsCard");
+  return { default: mod.ResultMetricsCard };
+});
+
+const CorrelationSuite = lazy(async () => {
+  const mod = await import("../components/telemetry/CorrelationSuite");
+  return { default: mod.CorrelationSuite };
+});
 
 function llmKindLabel(key: "refine" | "assist" | "chat", t: Messages): string {
   switch (key) {
@@ -75,7 +82,6 @@ function applyKey(rows: ApplyRow[]): string {
 
 function resolveLast(passed: ConversationTurn | null | undefined, turns: ConversationTurn[]): ConversationTurn | null {
   const fromTurns = turns.at(-1) ?? null;
-  // Prefer the freshest of the parent prop and a local refresh (U-11).
   if (passed === undefined) return fromTurns;
   if (!passed) return fromTurns;
   if (!fromTurns) return passed;
@@ -93,6 +99,7 @@ export function DashboardPage({
   canApply,
   lastTurn,
   journalTurns,
+  live,
   onTeach,
   parseLanguage,
 }: {
@@ -108,6 +115,7 @@ export function DashboardPage({
   lastTurn?: ConversationTurn | null;
   /** Live journal from App when available (6.7). */
   journalTurns?: ConversationTurn[];
+  live?: boolean;
   onTeach?: (text: string) => void;
 }) {
   const [localTurns, setLocalTurns] = useState<ConversationTurn[]>([]);
@@ -121,11 +129,12 @@ export function DashboardPage({
   const [whyOpen, setWhyOpen] = useState(false);
   const [undoSpeech, setUndoSpeech] = useState("");
   const view = overlay ?? data;
+
   useEffect(() => {
     setOverlay(null);
   }, [data]);
+
   useEffect(() => {
-    // Parent App owns the live journal; only poll when embedded without it.
     if (journalTurns) return;
     let alive = true;
     const load = () => {
@@ -152,6 +161,7 @@ export function DashboardPage({
       window.clearInterval(timer);
     };
   }, [view.traffic.total, journalTurns]);
+
   useEffect(() => {
     let cancelled = false;
     api.ui().then((next) => {
@@ -163,8 +173,10 @@ export function DashboardPage({
       cancelled = true;
     };
   }, [data]);
+
   const mix = useMemo(() => mixFrom(turns), [turns]);
   const llm = view.llm;
+  const results = view.results;
   const llmDecided = (llm?.accepted ?? 0) + (llm?.rejected ?? 0);
   const llmAcceptRate = llmDecided > 0 ? Math.round(((llm?.accepted ?? 0) / llmDecided) * 100) : null;
   const inbox = view.assignment.filter((row) => row.confidence !== "high" && !dismissed.includes(row.entity_id));
@@ -175,16 +187,19 @@ export function DashboardPage({
   const leftoverMiss = inbox.length > 0 || canTeach;
   const samples = trySentences(view.rooms, t);
   const lCopy = lotseCopy(locale);
+
+  const totalTurns = results?.total ?? (turns.length || view.traffic.total);
+  const latency = results?.latency_us;
+  const activeLang = parseLanguage || locale || "en";
+
   const undoLast = async () => {
     setBusy(true);
     try {
-      const language = parseLanguage || locale || "en";
-      const out = await api.parse(t.tryUndo, language, last?.conversation_id || undefined);
+      const out = await api.parse(t.tryUndo, activeLang, last?.conversation_id || undefined);
       if (!journalTurns) {
         const next = await api.conversations();
         setLocalTurns(Array.isArray(next) ? next : []);
       }
-      // Surface the engine reply so "nothing to undo" is visible (U-10).
       if (out.speech) setApplyNotice(null);
       setUndoSpeech(out.speech || "");
     } catch (err) {
@@ -193,6 +208,7 @@ export function DashboardPage({
       setBusy(false);
     }
   };
+
   const undoApply = async () => {
     setApplyBusy(true);
     try {
@@ -207,6 +223,7 @@ export function DashboardPage({
       setApplyBusy(false);
     }
   };
+
   const snackbar = applyNotice === "ready" && applyRows.length > 0 && applyKey(applyRows) !== hiddenApply
     ? { message: fill(t.applyDone, { count: String(applyRows.length) }), tone: "default" as const, action: true }
     : applyNotice === "undone"
@@ -214,28 +231,34 @@ export function DashboardPage({
       : applyNotice === "failed"
         ? { message: t.applyUndoFailed, tone: "danger" as const, action: false }
         : null;
+
   return (
     <div className="page">
-      <section className="hero">
-        <div className="flex flex-col gap-2">
-          <Badge variant="outline" className="w-fit">{t.engineReady}</Badge>
-          <h1>{t.understandsHome}</h1>
-          <p className="muted">{view.counts.assist} {t.assistVisible} · {view.counts.leftover} {t.open}</p>
-        </div>
-        {canApply && <Button type="button" onClick={onApply}>{t.applyAll}</Button>}
-      </section>
+      <DashboardHero
+        view={view}
+        t={t}
+        locale={locale}
+        activeLang={activeLang}
+        samples={samples}
+        totalTurns={totalTurns}
+        live={live}
+        canApply={canApply}
+        onApply={onApply}
+        onReplay={onReplay}
+        onOpenCalibrate={onOpenCalibrate}
+      />
 
-      {last && (
-        <Card className="mb-4">
+      {last ? (
+        <Card className="mb-4 klar-surface-card">
           <CardHeader className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
             <div className="flex min-w-0 flex-col gap-2">
               <div className="flex items-center gap-2">
                 <CardTitle>{t.lastTurn}</CardTitle>
                 <DecisionBadge decision={last.decision} />
               </div>
-              {heard ? <p className="font-medium">{heard}</p> : <p className="muted">—</p>}
-              {last.speech ? <p className="muted">{last.speech}</p> : null}
-              {last.preferred_area && <p className="caption">{t.heardIn}: {last.preferred_area}</p>}
+              {heard ? <p className="font-medium m-0">{heard}</p> : <p className="muted m-0">—</p>}
+              {last.speech ? <p className="muted m-0">{last.speech}</p> : null}
+              {last.preferred_area ? <p className="caption m-0">{t.heardIn}: {last.preferred_area}</p> : null}
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="ghost" size="sm" type="button" onClick={() => setWhyOpen(true)}>{whyThisBand(t)}</Button>
@@ -256,159 +279,142 @@ export function DashboardPage({
           </CardHeader>
           {undoSpeech ? <CardContent><p className="muted" role="status">{undoSpeech}</p></CardContent> : null}
         </Card>
-      )}
+      ) : null}
 
-      {leftoverMiss && (
-        <Card className="mb-4 ring-1 ring-primary/50">
+      {leftoverMiss ? (
+        <Card className="mb-4 ring-1 ring-primary/50 klar-surface-card">
           <CardContent className="flex flex-col gap-3">
-          {inbox.length > 0 && (
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2>{view.counts.leftover} {t.needsWork}</h2>
-                <p className="muted">{inbox[0]?.name} · {(inbox[0]?.reasons ?? []).map((reason) => inboxReason(reason, t)).join(", ")}</p>
+            {inbox.length > 0 ? (
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2>{view.counts.leftover} {t.needsWork}</h2>
+                  <p className="muted m-0">{inbox[0]?.name} · {(inbox[0]?.reasons ?? []).map((reason) => inboxReason(reason, t)).join(", ")}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="ghost" size="sm" type="button" onClick={() => askLotse(t.trainerPromptGaps)}>
+                    <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                    {lCopy.askLotse}
+                  </Button>
+                  <Button variant="outline" size="sm" type="button" onClick={onOpenCalibrate}>{t.calibrate}</Button>
+                </div>
               </div>
+            ) : null}
+            {canTeach ? (
               <div className="flex flex-wrap gap-2">
-                <Button variant="ghost" size="sm" type="button" onClick={() => askLotse(t.trainerPromptGaps)}>
-                  <SparklesIcon data-icon="inline-start" className="size-3.5" />
-                  {lCopy.askLotse}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  disabled={!heard}
+                  onClick={() => {
+                    if (heard) onTeach?.(heard);
+                  }}
+                >
+                  {t.rememberAsPhrase}
                 </Button>
-                <Button variant="outline" size="sm" type="button" onClick={onOpenCalibrate}>{t.calibrate}</Button>
+                <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
               </div>
-            </div>
-          )}
-          {canTeach && (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                type="button"
-                disabled={!heard}
-                onClick={() => {
-                  if (heard) onTeach?.(heard);
-                }}
-              >
-                {t.rememberAsPhrase}
-              </Button>
-              <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
-            </div>
-          )}
+            ) : null}
           </CardContent>
         </Card>
-      )}
+      ) : null}
 
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle>{t.tryThese}</CardTitle>
-          <CardDescription>{t.tryTheseHint}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {samples.map((sentence) => (
-            <Button
-              key={sentence}
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              type="button"
-              onClick={() => onReplay(sentence)}
-            >
-              <PlayIcon data-icon="inline-start" className="size-3 text-primary" />
-              {sentence}
-            </Button>
-          ))}
-        </CardContent>
-      </Card>
+      <Suspense fallback={null}>
+        <CorrelationSuite results={results} locale={locale} />
+      </Suspense>
 
-      <section className="mb-4 grid gap-4 md:grid-cols-3">
-        <Kpi value={view.counts.assist} label={t.assistVisible} />
-        <Kpi value={view.counts.high} label={t.certain} />
-        <Kpi value={turns.length || view.traffic.total} label={t.processed} />
-      </section>
-      <section className="grid gap-4 md:grid-cols-2">
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>{t.decisionMix}</CardTitle>
-              <CardDescription>{t.mixCaption}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <DecisionMix data={mix} unit={t.unitsTurns} />
-              <div className="flex flex-wrap gap-2">
-                {MIX_LEGEND.map((item) => (
-                  <span className="chip text-foreground" key={item.key}>
-                    <span className="size-2.5 rounded-sm" style={{ background: item.color }} />
-                    {item.key}
-                  </span>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>{t.coverage}</CardTitle>
-              <CardDescription>{t.coverageCaption}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Bars data={[
+      <section className="grid gap-4 md:grid-cols-2 mb-4">
+        <Card className="overflow-visible klar-surface-card">
+          <CardHeader>
+            <CardTitle>{t.decisionMix}</CardTitle>
+            <CardDescription>{t.mixCaption}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <DecisionMix data={mix} unit={t.unitsTurns} />
+            <div className="flex flex-wrap gap-2">
+              {MIX_LEGEND.map((item) => (
+                <span className="chip text-foreground" key={item.key}>
+                  <span className="size-2.5 rounded-sm" style={{ background: item.color }} />
+                  {item.key}
+                </span>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="overflow-visible klar-surface-card">
+          <CardHeader>
+            <CardTitle>{t.coverage}</CardTitle>
+            <CardDescription>{t.coverageCaption}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Bars
+              data={[
                 { label: t.coverageGraph, value: view.coverage.all },
                 { label: t.coverageAssist, value: view.coverage.assist },
                 { label: t.coverageReady, value: view.coverage.high },
                 { label: t.coverageOpen, value: view.coverage.leftover },
-              ]} unit={t.unitsPercent} />
-            </CardContent>
-          </Card>
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>{t.confidence}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} />
-            </CardContent>
-          </Card>
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>{t.rooms}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
-            </CardContent>
-          </Card>
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>{t.recordings}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AreaTrend data={view.traffic.by_day} unit={t.unitsTurns} />
-            </CardContent>
-          </Card>
-          <Card className="overflow-visible">
-            <CardHeader>
-              <CardTitle>{t.recent}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              {turns.length === 0 ? <Empty text={t.emptyBundle} /> : null}
-              {turns.slice(-6).reverse().map((row) => {
-                const line = journalHeard(row);
-                return (
-                  <div className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-b-0" key={`${row.conversation_id}-${row.ts_ms}`}>
-                    <div className="flex items-center gap-2 min-w-0">
-                      <DecisionBadge decision={row.decision} />
-                      <span className="truncate">{line || row.decision}</span>
-                    </div>
-                    <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(line)} disabled={!canJournalReplay(row)}>{t.replay}</Button>
+              ]}
+              unit={t.unitsPercent}
+            />
+          </CardContent>
+        </Card>
+        <Card className="overflow-visible klar-surface-card">
+          <CardHeader>
+            <CardTitle>{t.confidence}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} />
+          </CardContent>
+        </Card>
+        <Card className="overflow-visible klar-surface-card">
+          <CardHeader>
+            <CardTitle>{t.rooms}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
+          </CardContent>
+        </Card>
+        <Card className="overflow-visible klar-surface-card">
+          <CardHeader>
+            <CardTitle>{t.recordings}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <AreaTrend data={view.traffic.by_day} unit={t.unitsTurns} />
+          </CardContent>
+        </Card>
+        <Card className="overflow-visible klar-surface-card">
+          <CardHeader>
+            <CardTitle>{t.recent}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {turns.length === 0 ? <Empty text={t.emptyBundle} /> : null}
+            {turns.slice(-6).reverse().map((row) => {
+              const line = journalHeard(row);
+              return (
+                <div className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-b-0" key={`${row.conversation_id}-${row.ts_ms}`}>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <DecisionBadge decision={row.decision} />
+                    <span className="truncate">{line || row.decision}</span>
                   </div>
-                );
-              })}
-            </CardContent>
-          </Card>
-        </section>
+                  <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(line)} disabled={!canJournalReplay(row)}>{t.replay}</Button>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      </section>
+
       <Suspense fallback={null}>
-        <ResultMetricsCard results={view.results} t={t} />
+        <ResultMetricsCard results={results} t={t} locale={locale} />
       </Suspense>
-      <Card className="mb-4 overflow-visible">
+
+      <Card className="mb-4 overflow-visible klar-surface-card">
         <CardHeader>
           <CardTitle>{t.llmCalls}</CardTitle>
           <CardDescription>{t.llmCallsCaption}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
+          <SpeedCompareStrip latency={latency} llm={llm} locale={locale} />
           {!llm || llm.calls === 0 ? <Empty text={t.llmNoCalls} /> : (
             <>
               <LlmMix data={llm.by_day} unit={t.unitsTurns} />
@@ -455,8 +461,9 @@ export function DashboardPage({
           )}
         </CardContent>
       </Card>
-      {whyOpen && last && <WhyDrawer turn={last} t={t} onClose={() => setWhyOpen(false)} />}
-      {snackbar && (
+
+      {whyOpen && last ? <WhyDrawer turn={last} t={t} onClose={() => setWhyOpen(false)} /> : null}
+      {snackbar ? (
         <Snackbar
           message={snackbar.message}
           tone={snackbar.tone}
@@ -469,7 +476,7 @@ export function DashboardPage({
             <Button variant="ghost" type="button" onClick={() => void undoApply()} disabled={applyBusy}>{t.undo}</Button>
           ) : null}
         />
-      )}
+      ) : null}
     </div>
   );
 }
