@@ -1,0 +1,190 @@
+import { PauseIcon, PlayIcon, Volume2Icon } from "lucide-react";
+import { useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { voiceApi, type SessionRecord } from "./voiceApi";
+import type { VoiceCopy } from "./voiceCopy";
+
+export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy: VoiceCopy }) {
+  const [variant, setVariant] = useState<"raw" | "clean">(session.has_clean_audio ? "clean" : "raw");
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const activeVariant = variant === "clean" && session.has_clean_audio ? "clean" : "raw";
+  const peaks = activeVariant === "clean" && session.clean_peaks.length > 0 ? session.clean_peaks : session.raw_peaks;
+  const totalDur = Math.max(0.1, activeVariant === "clean" ? session.summary.trimmed_speech_s || session.summary.audio_s : session.summary.audio_s);
+
+  const switchVariant = (next: "raw" | "clean") => {
+    const el = audioRef.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
+    }
+    setPlaying(false);
+    setProgress(0);
+    setVariant(next);
+  };
+
+  const togglePlay = () => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (el.paused) {
+      void el.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      el.pause();
+      setPlaying(false);
+    }
+  };
+
+  const scrub = (ratio: number) => {
+    const el = audioRef.current;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    setProgress(clamped);
+    if (el && Number.isFinite(el.duration) && el.duration > 0) {
+      el.currentTime = clamped * el.duration;
+    }
+  };
+
+  const pct = (sec: number) => `${Math.max(0, Math.min(100, (sec / Math.max(0.1, session.summary.audio_s)) * 100))}%`;
+  const widthPct = (a: number, b: number) =>
+    `${Math.max(0.5, Math.min(100, ((b - a) / Math.max(0.1, session.summary.audio_s)) * 100))}%`;
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Button type="button" size="sm" variant="default" onClick={togglePlay}>
+            {playing ? <PauseIcon className="size-3.5" /> : <PlayIcon className="size-3.5" />}
+            <span>{playing ? "Pause" : "Play"}</span>
+          </Button>
+          <div className="inline-flex rounded-lg border border-border/70 bg-background/60 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => switchVariant("raw")}
+              className={`rounded-md px-2.5 py-1 font-medium transition ${
+                activeVariant === "raw" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {copy.rawAudio} ({session.summary.audio_s.toFixed(1)}s)
+            </button>
+            {session.has_clean_audio ? (
+              <button
+                type="button"
+                onClick={() => switchVariant("clean")}
+                className={`rounded-md px-2.5 py-1 font-medium transition ${
+                  activeVariant === "clean" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {copy.cleanAudio} ({session.summary.trimmed_speech_s.toFixed(1)}s)
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <Volume2Icon className="size-3.5" />
+          <span className="mono">{(progress * totalDur).toFixed(1)}s / {totalDur.toFixed(1)}s</span>
+          {session.summary.isolated_by_voxlock ? (
+            <Badge variant="default" className="text-[11px]">
+              {copy.voxlockBadge} · {session.summary.isolation_ms}ms
+            </Badge>
+          ) : null}
+        </div>
+      </div>
+
+      <audio
+        ref={audioRef}
+        src={voiceApi.sessionAudioUrl(session.id, activeVariant)}
+        onTimeUpdate={(e) => {
+          const el = e.currentTarget;
+          if (Number.isFinite(el.duration) && el.duration > 0) setProgress(el.currentTime / el.duration);
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setProgress(0);
+        }}
+      >
+        <track kind="captions" />
+      </audio>
+
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Audio waveform"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        className="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg bg-background/80 px-1 py-2 select-none"
+        onClick={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          scrub((e.clientX - rect.left) / rect.width);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") scrub(progress + 0.05);
+          if (e.key === "ArrowLeft") scrub(progress - 0.05);
+        }}
+      >
+        {/* VAD & Excised overlays (aligned to raw timeline) */}
+        {activeVariant === "raw" ? (
+          <div className="pointer-events-none absolute inset-0">
+            {session.summary.kept_segments.map(([a, b], i) => (
+              <div
+                key={`k-${i}`}
+                className="absolute top-0 bottom-0 bg-emerald-500/15"
+                style={{ left: pct(a), width: widthPct(a, b) }}
+              />
+            ))}
+            {session.summary.removed_segments.map(([a, b], i) => (
+              <div
+                key={`r-${i}`}
+                className="absolute top-0 bottom-0 bg-rose-500/25 border-x border-rose-500/40"
+                style={{ left: pct(a), width: widthPct(a, b) }}
+              />
+            ))}
+          </div>
+        ) : null}
+
+        {/* Peak bars */}
+        <svg viewBox={`0 0 ${Math.max(1, peaks.length)} 100`} preserveAspectRatio="none" className="relative h-full w-full">
+          {peaks.map((pk, idx) => {
+            const h = Math.max(4, Math.min(96, pk * 96));
+            const y = (100 - h) / 2;
+            const active = idx / Math.max(1, peaks.length) <= progress;
+            return (
+              <rect
+                key={idx}
+                x={idx + 0.15}
+                y={y}
+                width={0.7}
+                height={h}
+                rx={0.25}
+                fill={active ? "var(--primary)" : "currentColor"}
+                className={active ? "" : "text-muted-foreground/45"}
+              />
+            );
+          })}
+        </svg>
+
+        {/* Playhead */}
+        <div
+          className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-primary shadow-sm"
+          style={{ left: `${progress * 100}%` }}
+        />
+      </div>
+
+      {/* Legend */}
+      {activeVariant === "raw" ? (
+        <div className="flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-sm bg-emerald-500/40" /> Target speaker kept
+          </span>
+          {session.summary.removed_segments.length > 0 ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-sm bg-rose-500/50" /> {copy.excisedOther} ({session.summary.other_voice_removed_s.toFixed(2)}s)
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

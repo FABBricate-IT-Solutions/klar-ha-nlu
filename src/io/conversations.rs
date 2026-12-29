@@ -49,6 +49,14 @@ pub struct ConversationTurn {
     pub candidate_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preferred_area: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_score: Option<f32>,
 }
 
 #[derive(Clone)]
@@ -191,6 +199,10 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         confirm_prompt,
         candidate_id,
         preferred_area,
+        speaker_id: None,
+        speaker_name: None,
+        speaker_color: None,
+        speaker_score: None,
     }
 }
 
@@ -266,6 +278,10 @@ fn llm_turn(conversation_id: String, speech: String, source: &str) -> Conversati
         confirm_prompt: None,
         candidate_id: None,
         preferred_area: None,
+        speaker_id: None,
+        speaker_name: None,
+        speaker_color: None,
+        speaker_score: None,
     }
 }
 

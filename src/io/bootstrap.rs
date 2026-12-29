@@ -16,6 +16,7 @@ use uuid::Uuid;
 pub struct RuntimeArgs {
     pub http: String,
     pub wyoming: String,
+    pub wyoming_stt: Option<String>,
     pub config_dir: PathBuf,
     pub data_dir: PathBuf,
     pub token: Option<String>,
@@ -27,13 +28,16 @@ pub struct RuntimeArgs {
 /// ten seconds before it kills it; this stays well inside that.
 const SHUTDOWN_GRACE: Duration = Duration::from_millis(1200);
 
-/// Run the engine until SIGTERM or SIGINT. `Err` means it could not start or one of the two
+/// Run the engine until SIGTERM or SIGINT. `Err` means it could not start or one of the
 /// servers ended on its own; the caller exits non-zero then.
 pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
-    // Both ports before anything else: a taken port stops the start instead of leaving an
-    // engine that answers on one of them only.
+    // Bind ports before anything else so a taken port fails fast.
     let http_listener = bind("HTTP", &args.http).await?;
     let wyoming_listener = bind("Wyoming", &args.wyoming).await?;
+    let wyoming_stt_listener = match args.wyoming_stt.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(addr) => Some(bind("Wyoming STT", addr).await?),
+        None => None,
+    };
     // Handlers before the slow part of the start. As PID 1 in a container the kernel only
     // delivers signals that have a handler.
     let mut signals = StopSignals::install()?;
@@ -97,20 +101,42 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
     tokio::spawn(async move { reload_home(reload_state, config_dir, data_dir).await });
 
     let (stop, stopping) = watch::channel(false);
+    state.voice.spawn_background(stopping.clone());
     tracing::info!("UI auf http://{}", args.http);
     let mut http = tokio::spawn(http_server::serve(http_listener, web::router(state.clone()), HttpLimits::default(), stopping.clone()));
     tracing::info!("Wyoming lauscht auf {}", args.wyoming);
-    let mut wyoming = tokio::spawn(wyoming::serve(wyoming_listener, state, stopping));
+    let voice_rt = std::sync::Arc::clone(&state.voice);
+    let mut wyoming = tokio::spawn(wyoming::serve(wyoming_listener, state, stopping.clone()));
+    let mut wyoming_stt = wyoming_stt_listener.map(|listener| {
+        let stop_rx = stopping.clone();
+        tokio::spawn(async move {
+            crate::voice::wyoming_stt::serve_wyoming_stt_listener(listener, voice_rt, stop_rx).await.map_err(std::io::Error::other)
+        })
+    });
 
     tokio::select! {
         ended = &mut http => Err(server_ended("HTTP", ended)),
         ended = &mut wyoming => Err(server_ended("Wyoming", ended)),
+        ended = async {
+            match wyoming_stt.as_mut() {
+                Some(handle) => handle.await,
+                None => std::future::pending().await,
+            }
+        } => Err(server_ended("Wyoming STT", ended)),
         signal = signals.next() => {
             tracing::info!("{signal} empfangen, fahre herunter");
             let _ = stop.send(true);
-            let drained = tokio::time::timeout(SHUTDOWN_GRACE, async { tokio::join!(http, wyoming) }).await;
+            let drained = tokio::time::timeout(SHUTDOWN_GRACE, async {
+                let stt_drain = async {
+                    if let Some(handle) = wyoming_stt {
+                        let _ = handle.await;
+                    }
+                };
+                tokio::join!(http, wyoming, stt_drain)
+            })
+            .await;
             match drained {
-                Ok(_) => tracing::info!("Beide Server beendet"),
+                Ok(_) => tracing::info!("Alle Server beendet"),
                 Err(_) => tracing::warn!("Nach {SHUTDOWN_GRACE:?} sind noch Verbindungen offen, beende trotzdem"),
             }
             Ok(())

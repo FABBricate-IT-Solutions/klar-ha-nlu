@@ -1,0 +1,371 @@
+/** Typed REST + SSE client for Klar Voice endpoints (`/api/v2/voice/...`). */
+
+import { appPath, authHeaders, type VoiceHealthSummary } from "../../api";
+import { takeSseEvents } from "../../lib/sse";
+
+export type VoiceModelStatus = {
+  key: string;
+  filename: string;
+  title: string;
+  role: "vad" | "speaker" | "isolator" | string;
+  license: string;
+  approx_mb: number;
+  present: boolean;
+  size_bytes: number;
+  verified: boolean;
+  downloadable: boolean;
+  progress?: {
+    downloading: boolean;
+    bytes_done: number;
+    bytes_total?: number | null;
+    error?: string | null;
+  } | null;
+};
+
+export type VoiceSettings = {
+  speaker_model: "auto" | "accurate" | "light" | string;
+  recognition_threshold_accurate: number;
+  recognition_threshold_light: number;
+  other_voice_threshold_accurate: number;
+  other_voice_threshold_light: number;
+  finished_speaking: "default" | "relaxed";
+  take_short_answers: boolean;
+  trailing_silence_s: number;
+  spectral_denoise: boolean;
+  voice_isolation: boolean;
+  max_session_s: number;
+  max_stored_sessions: number;
+  publish_ha_sensors: boolean;
+  auto_asr_boost: boolean;
+  ha_url: string;
+  ha_token: string;
+  stt_upstream_mode: "openai_http" | "audiocpp_live" | "wyoming";
+  stt_upstream_url: string;
+  stt_upstream_model: string;
+  stt_upstream_api_key: string;
+  stt_upstream_wyoming_host: string;
+  stt_upstream_wyoming_port: number;
+  stt_prompt: string;
+  stt_prompt_file: string;
+  default_language: string;
+};
+
+export type HaEntityRef = { entity_id: string; name: string; state: string };
+
+export type HaDiscovery = {
+  connected: boolean;
+  ha_url?: string | null;
+  persons: HaEntityRef[];
+  calendars: HaEntityRef[];
+  todos: HaEntityRef[];
+  media_players: HaEntityRef[];
+  last_error?: string | null;
+};
+
+export type RecognizedSpeaker = {
+  id?: string | null;
+  name?: string | null;
+  color?: string | null;
+  person_entity?: string | null;
+  score?: number | null;
+  margin?: number | null;
+  method?: string | null;
+};
+
+export type RecentSpeaker = {
+  speaker: RecognizedSpeaker;
+  satellite_id: string;
+  satellite_name: string;
+  recorded_at_unix: number;
+};
+
+export type VoiceStatus = {
+  health: VoiceHealthSummary;
+  settings: VoiceSettings;
+  ha: HaDiscovery;
+  models: VoiceModelStatus[];
+  people_count: number;
+  sessions_count: number;
+  recent_speaker?: RecentSpeaker | null;
+  voxlock_model?: string | null;
+  voxlock_last_rtf?: number | null;
+};
+
+export type PersonThings = {
+  person_entity?: string | null;
+  calendar?: string | null;
+  todo_list?: string | null;
+  playlist?: string | null;
+};
+
+export type VoiceSampleMeta = {
+  id: string;
+  filename: string;
+  source: string;
+  speech_s: number;
+  created_at: number;
+};
+
+export type PersonSummary = {
+  id: string;
+  name: string;
+  color: string;
+  things: PersonThings;
+  sample_count: number;
+  total_speech_s: number;
+  has_voice: boolean;
+  samples: VoiceSampleMeta[];
+  created_at: number;
+};
+
+export type AccessPolicy = "anyone" | "enrolled" | "people";
+
+export type SatelliteView = {
+  entity_id: string;
+  name: string;
+  area?: string | null;
+  voice_match_enabled: boolean;
+  policy: AccessPolicy;
+  allowed_people: string[];
+  trimming_enabled: boolean;
+  denoise_enabled: boolean;
+  isolation_enabled: boolean;
+  eos_override?: "default" | "relaxed" | null;
+  state: string;
+  listening_since?: number | null;
+  last_seen_at?: number | null;
+  last_speaker?: RecognizedSpeaker | null;
+  last_transcript?: string | null;
+  enrolling_person_id?: string | null;
+};
+
+export type TimelineEvent = {
+  t: number;
+  kind: string;
+  score?: number | null;
+  person_id?: string | null;
+  person_name?: string | null;
+  detail?: string | null;
+};
+
+export type VoiceMatchSummary = {
+  audio_s: number;
+  speech_s: number;
+  trimmed_speech_s: number;
+  other_voice_removed_s: number;
+  speaker?: RecognizedSpeaker | null;
+  rejected: boolean;
+  reject_reason?: string | null;
+  end_reason?: string | null;
+  checks: number;
+  lowest_check?: number | null;
+  model: string;
+  wall_ms: number;
+  isolated_by_voxlock: boolean;
+  isolation_ms: number;
+  vad_segments: [number, number][];
+  kept_segments: [number, number][];
+  removed_segments: [number, number][];
+  timeline: TimelineEvent[];
+};
+
+export type SessionRecord = {
+  id: string;
+  created_at: number;
+  satellite_id: string;
+  satellite_name: string;
+  language: string;
+  transcript: string;
+  stt_ms: number;
+  has_clean_audio: boolean;
+  raw_peaks: number[];
+  clean_peaks: number[];
+  summary: VoiceMatchSummary;
+  assigned_person_id?: string | null;
+};
+
+export type VoiceLogEntry = {
+  ts_ms: number;
+  level: string;
+  source: string;
+  message: string;
+};
+
+export type VoiceLiveEnvelope = {
+  event: string;
+  ts_ms: number;
+  data: Record<string, unknown>;
+};
+
+async function jsonReq<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(appPath(path), {
+    ...init,
+    headers: {
+      "content-type": "application/json",
+      ...authHeaders(),
+      ...(init.headers || {}),
+    },
+  });
+  const txt = await res.text();
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      const parsed = JSON.parse(txt) as { error?: string };
+      if (parsed.error) msg = parsed.error;
+    } catch {
+      if (txt) msg = txt;
+    }
+    throw new Error(msg);
+  }
+  return (txt ? JSON.parse(txt) : {}) as T;
+}
+
+async function binReq<T>(path: string, body: Blob | ArrayBuffer | Uint8Array): Promise<T> {
+  const payload: BodyInit = body instanceof Uint8Array ? new Blob([body as BlobPart]) : body;
+  const res = await fetch(appPath(path), {
+    method: "POST",
+    body: payload,
+    headers: {
+      "content-type": "application/octet-stream",
+      ...authHeaders(),
+    },
+  });
+  const txt = await res.text();
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      const parsed = JSON.parse(txt) as { error?: string };
+      if (parsed.error) msg = parsed.error;
+    } catch {
+      if (txt) msg = txt;
+    }
+    throw new Error(msg);
+  }
+  return (txt ? JSON.parse(txt) : {}) as T;
+}
+
+export const voiceApi = {
+  status: () => jsonReq<VoiceStatus>("/api/v2/voice/status"),
+  patchSettings: (patch: Partial<VoiceSettings>) =>
+    jsonReq<VoiceSettings>("/api/v2/voice/settings", { method: "PATCH", body: JSON.stringify(patch) }),
+  refreshHa: () => jsonReq<HaDiscovery>("/api/v2/voice/ha/refresh", { method: "POST", body: "{}" }),
+  downloadModel: (key: string) =>
+    jsonReq<{ started: boolean }>(`/api/v2/voice/models/${encodeURIComponent(key)}/download`, { method: "POST", body: "{}" }),
+  downloadAllModels: () =>
+    jsonReq<{ started: boolean; queued?: string[] }>("/api/v2/voice/models/download-all", { method: "POST", body: "{}" }),
+  uploadModel: (key: string, file: File) =>
+    binReq<{ path?: string }>(`/api/v2/voice/models/${encodeURIComponent(key)}/upload`, file),
+  deleteModel: (key: string) =>
+    jsonReq<{ deleted: string }>(`/api/v2/voice/models/${encodeURIComponent(key)}`, { method: "DELETE" }),
+
+  people: async () => (await jsonReq<{ people: PersonSummary[] }>("/api/v2/voice/people")).people,
+  addPerson: (name: string, color?: string, things?: PersonThings) =>
+    jsonReq<PersonSummary>("/api/v2/voice/people", { method: "POST", body: JSON.stringify({ name, color, things }) }),
+  patchPerson: (id: string, patch: { name?: string; color?: string; things?: PersonThings }) =>
+    jsonReq<PersonSummary>(`/api/v2/voice/people/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }),
+  deletePerson: (id: string) =>
+    jsonReq<{ deleted: string }>(`/api/v2/voice/people/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  uploadSample: (personId: string, file: File) =>
+    binReq<VoiceSampleMeta>(`/api/v2/voice/people/${encodeURIComponent(personId)}/samples`, file),
+  deleteSample: (personId: string, sampleId: string) =>
+    jsonReq<{ deleted: string }>(
+      `/api/v2/voice/people/${encodeURIComponent(personId)}/samples/${encodeURIComponent(sampleId)}`,
+      { method: "DELETE" },
+    ),
+  sampleAudioUrl: (personId: string, sampleId: string) =>
+    appPath(`/api/v2/voice/people/${encodeURIComponent(personId)}/samples/${encodeURIComponent(sampleId)}/audio`),
+
+  passage: (language: string) =>
+    jsonReq<{ language: string; sentences: string[] }>(`/api/v2/voice/enroll/passage?language=${encodeURIComponent(language)}`),
+  startBrowserEnroll: (personId: string, language: string, target_s = 14) =>
+    jsonReq<{ sentence_index: number; sentence_text: string; target_s: number }>(
+      `/api/v2/voice/people/${encodeURIComponent(personId)}/enroll/start`,
+      { method: "POST", body: JSON.stringify({ language, target_s }) },
+    ),
+  feedBrowserEnroll: (personId: string, pcm16: Uint8Array) =>
+    binReq<{ events: Array<Record<string, unknown>> }>(
+      `/api/v2/voice/people/${encodeURIComponent(personId)}/enroll/chunk`,
+      pcm16,
+    ),
+  finishBrowserEnroll: (personId: string, save = true) =>
+    jsonReq<{ saved: boolean; sample?: VoiceSampleMeta }>(
+      `/api/v2/voice/people/${encodeURIComponent(personId)}/enroll/finish`,
+      { method: "POST", body: JSON.stringify({ save }) },
+    ),
+
+  satellites: async () => (await jsonReq<{ satellites: SatelliteView[] }>("/api/v2/voice/satellites")).satellites,
+  patchSatellite: (entityId: string, patch: Partial<SatelliteView>) =>
+    jsonReq<SatelliteView>(`/api/v2/voice/satellites/${encodeURIComponent(entityId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+  startSatEnroll: (entityId: string, person_id: string, language: string, target_s = 14, trigger_prompt = true) =>
+    jsonReq<{ active: boolean; sentence_text: string; prompt_error?: string | null }>(
+      `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/enroll/start`,
+      { method: "POST", body: JSON.stringify({ person_id, language, target_s, trigger_prompt }) },
+    ),
+  promptSatEnroll: (entityId: string) =>
+    jsonReq<{ ok: boolean }>(`/api/v2/voice/satellites/${encodeURIComponent(entityId)}/enroll/prompt`, {
+      method: "POST",
+      body: "{}",
+    }),
+  stopSatEnroll: (entityId: string, save: boolean) =>
+    jsonReq<{ stopped: boolean; saved: boolean; sample?: VoiceSampleMeta }>(
+      `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/enroll/stop`,
+      { method: "POST", body: JSON.stringify({ save }) },
+    ),
+
+  sessions: async (limit = 60) =>
+    (await jsonReq<{ sessions: SessionRecord[] }>(`/api/v2/voice/sessions?limit=${limit}`)).sessions,
+  deleteSession: (id: string) =>
+    jsonReq<{ deleted: string }>(`/api/v2/voice/sessions/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  sessionAudioUrl: (id: string, variant: "raw" | "clean") =>
+    appPath(`/api/v2/voice/sessions/${encodeURIComponent(id)}/audio?variant=${variant}`),
+  assignSession: (id: string, person_id: string, use_clean = true) =>
+    jsonReq<{ assigned: boolean; sample: VoiceSampleMeta }>(
+      `/api/v2/voice/sessions/${encodeURIComponent(id)}/assign`,
+      { method: "POST", body: JSON.stringify({ person_id, use_clean }) },
+    ),
+  replaySession: (
+    id: string,
+    body: {
+      recognition_threshold?: number;
+      other_voice_threshold?: number;
+      trimming_enabled?: boolean;
+      denoise_enabled?: boolean;
+      policy?: AccessPolicy;
+    },
+  ) =>
+    jsonReq<{ summary: VoiceMatchSummary }>(`/api/v2/voice/sessions/${encodeURIComponent(id)}/replay`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  logs: async (limit = 100) => (await jsonReq<{ logs: VoiceLogEntry[] }>(`/api/v2/voice/logs?limit=${limit}`)).logs,
+
+  subscribeLive: async (onEvent: (ev: VoiceLiveEnvelope) => void, signal: AbortSignal): Promise<void> => {
+    const res = await fetch(appPath("/api/v2/voice/live"), {
+      headers: { accept: "text/event-stream", ...authHeaders() },
+      signal,
+    });
+    if (!res.ok || !res.body) throw new Error(`Voice SSE ${res.status}`);
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const { events, rest } = takeSseEvents(buf);
+      buf = rest;
+      for (const raw of events) {
+        try {
+          const parsed = JSON.parse(raw) as VoiceLiveEnvelope;
+          if (parsed && typeof parsed.event === "string") onEvent(parsed);
+        } catch {
+          /* ignore keepalive or hello */
+        }
+      }
+    }
+  },
+};

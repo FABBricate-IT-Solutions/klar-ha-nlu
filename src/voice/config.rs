@@ -1,0 +1,398 @@
+//! Configuration and persistent runtime settings for Klar Voice inside Klar NLU.
+
+use parking_lot::RwLock;
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub const SAMPLE_RATE: u32 = 16_000;
+pub const FRAME_SAMPLES: usize = 512; // 32 ms at 16 kHz (Silero VAD native frame)
+pub const VAD_FILENAME: &str = "silero_vad.onnx";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpeakerModelKey {
+    Accurate,
+    Light,
+}
+
+impl SpeakerModelKey {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Accurate => "accurate",
+            Self::Light => "light",
+        }
+    }
+
+    pub fn spec(self) -> SpeakerModelSpec {
+        match self {
+            Self::Accurate => SpeakerModelSpec {
+                key: Self::Accurate,
+                label: "Accurate (ReDimNet2 B3 Multilingual)",
+                filename: "redimnet2_b3_multi.onnx",
+                license: "MIT",
+                embedding_dim: 192,
+                default_threshold: 0.50,
+                default_other_threshold: 0.29,
+                check_cadence_s: 0.20,
+            },
+            Self::Light => SpeakerModelSpec {
+                key: Self::Light,
+                label: "Light (ReDimNet2 B1)",
+                filename: "redimnet2_b1.onnx",
+                license: "MIT",
+                embedding_dim: 192,
+                default_threshold: 0.40,
+                default_other_threshold: 0.26,
+                check_cadence_s: 0.40,
+            },
+        }
+    }
+}
+
+pub const SPEAKER_MODELS: &[SpeakerModelKey] = &[SpeakerModelKey::Accurate, SpeakerModelKey::Light];
+
+#[derive(Debug, Clone, Copy)]
+pub struct SpeakerModelSpec {
+    pub key: SpeakerModelKey,
+    pub label: &'static str,
+    pub filename: &'static str,
+    pub license: &'static str,
+    pub embedding_dim: usize,
+    pub default_threshold: f32,
+    pub default_other_threshold: f32,
+    pub check_cadence_s: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum EosMode {
+    #[default]
+    Default,
+    Relaxed,
+}
+
+impl EosMode {
+    pub fn silence_seconds(self) -> f32 {
+        match self {
+            Self::Default => 0.55,
+            Self::Relaxed => 1.15,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum UpstreamMode {
+    #[default]
+    OpenaiHttp,
+    AudiocppLive,
+    Wyoming,
+}
+
+pub fn detect_default_model() -> SpeakerModelKey {
+    let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2);
+    if cfg!(target_arch = "x86_64") && cores > 4 {
+        return SpeakerModelKey::Accurate;
+    }
+    if cfg!(all(target_os = "macos", target_arch = "aarch64")) || cores >= 8 {
+        return SpeakerModelKey::Accurate;
+    }
+    SpeakerModelKey::Light
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct VoiceSettings {
+    pub speaker_model: String, // "auto" | "accurate" | "light"
+    pub recognition_threshold_accurate: f32,
+    pub recognition_threshold_light: f32,
+    pub other_voice_threshold_accurate: f32,
+    pub other_voice_threshold_light: f32,
+    pub finished_speaking: EosMode,
+    pub take_short_answers: bool,
+    pub trailing_silence_s: f32,
+    pub spectral_denoise: bool,
+    pub voice_isolation: bool,
+    pub max_session_s: f32,
+    pub max_stored_sessions: usize,
+    pub publish_ha_sensors: bool,
+    pub auto_asr_boost: bool,
+    pub ha_url: String,
+    pub ha_token: String,
+    pub stt_upstream_mode: UpstreamMode,
+    pub stt_upstream_url: String,
+    pub stt_upstream_model: String,
+    pub stt_upstream_api_key: String,
+    pub stt_upstream_wyoming_host: String,
+    pub stt_upstream_wyoming_port: u16,
+    pub stt_prompt: String,
+    pub stt_prompt_file: String,
+    pub default_language: String,
+}
+
+impl Default for VoiceSettings {
+    fn default() -> Self {
+        Self {
+            speaker_model: "auto".to_string(),
+            recognition_threshold_accurate: 0.50,
+            recognition_threshold_light: 0.40,
+            other_voice_threshold_accurate: 0.29,
+            other_voice_threshold_light: 0.26,
+            finished_speaking: EosMode::Default,
+            take_short_answers: true,
+            trailing_silence_s: 0.15,
+            spectral_denoise: true,
+            voice_isolation: true,
+            max_session_s: 30.0,
+            max_stored_sessions: 200,
+            publish_ha_sensors: true,
+            auto_asr_boost: true,
+            ha_url: String::new(),
+            ha_token: String::new(),
+            stt_upstream_mode: UpstreamMode::OpenaiHttp,
+            stt_upstream_url: "http://127.0.0.1:8092/v1".to_string(),
+            stt_upstream_model: "cohere-transcribe-nano".to_string(),
+            stt_upstream_api_key: String::new(),
+            stt_upstream_wyoming_host: "127.0.0.1".to_string(),
+            stt_upstream_wyoming_port: 10300,
+            stt_prompt: String::new(),
+            stt_prompt_file: String::new(),
+            default_language: "de".to_string(),
+        }
+    }
+}
+
+impl VoiceSettings {
+    pub fn from_env_defaults() -> Self {
+        let mut s = Self::default();
+        let env = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
+        if let Some(v) = env("KLAR_VOICE_SPEAKER_MODEL") {
+            s.speaker_model = v;
+        }
+        if let Some(v) = env("HA_URL") {
+            s.ha_url = v;
+        }
+        if let Some(v) = env("HA_TOKEN") {
+            s.ha_token = v;
+        }
+        if let Some(v) = env("STT_UPSTREAM_MODE") {
+            s.stt_upstream_mode = match v.to_lowercase().as_str() {
+                "audiocpp_live" => UpstreamMode::AudiocppLive,
+                "wyoming" => UpstreamMode::Wyoming,
+                _ => UpstreamMode::OpenaiHttp,
+            };
+        }
+        if let Some(v) = env("STT_UPSTREAM_URL") {
+            s.stt_upstream_url = v;
+        }
+        if let Some(v) = env("STT_UPSTREAM_MODEL") {
+            s.stt_upstream_model = v;
+        }
+        if let Some(v) = env("STT_UPSTREAM_API_KEY") {
+            s.stt_upstream_api_key = v;
+        }
+        if let Some(v) = env("STT_UPSTREAM_PROMPT_FILE") {
+            s.stt_prompt_file = v;
+        }
+        if let Some(v) = env("KLAR_VOICE_LANGUAGES") {
+            if let Some(first) = v.split(',').map(str::trim).find(|x| !x.is_empty()) {
+                s.default_language = first.to_string();
+            }
+        }
+        s
+    }
+
+    pub fn redacted(&self) -> Self {
+        let mut copy = self.clone();
+        copy.ha_token.clear();
+        copy.stt_upstream_api_key.clear();
+        copy
+    }
+
+    pub fn resolved_model_key(&self) -> SpeakerModelKey {
+        match self.speaker_model.as_str() {
+            "accurate" => SpeakerModelKey::Accurate,
+            "light" => SpeakerModelKey::Light,
+            _ => detect_default_model(),
+        }
+    }
+
+    pub fn recognition_threshold(&self, key: SpeakerModelKey) -> f32 {
+        match key {
+            SpeakerModelKey::Accurate => self.recognition_threshold_accurate,
+            SpeakerModelKey::Light => self.recognition_threshold_light,
+        }
+    }
+
+    pub fn other_voice_threshold(&self, key: SpeakerModelKey) -> f32 {
+        match key {
+            SpeakerModelKey::Accurate => self.other_voice_threshold_accurate,
+            SpeakerModelKey::Light => self.other_voice_threshold_light,
+        }
+    }
+
+    pub fn eos_silence_s(&self) -> f32 {
+        self.finished_speaking.silence_seconds()
+    }
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct VoiceSettingsPatch {
+    pub speaker_model: Option<String>,
+    pub recognition_threshold_accurate: Option<f32>,
+    pub recognition_threshold_light: Option<f32>,
+    pub other_voice_threshold_accurate: Option<f32>,
+    pub other_voice_threshold_light: Option<f32>,
+    pub finished_speaking: Option<EosMode>,
+    pub take_short_answers: Option<bool>,
+    pub trailing_silence_s: Option<f32>,
+    pub spectral_denoise: Option<bool>,
+    pub voice_isolation: Option<bool>,
+    pub max_session_s: Option<f32>,
+    pub max_stored_sessions: Option<usize>,
+    pub publish_ha_sensors: Option<bool>,
+    pub auto_asr_boost: Option<bool>,
+    pub ha_url: Option<String>,
+    pub ha_token: Option<String>,
+    pub stt_upstream_mode: Option<UpstreamMode>,
+    pub stt_upstream_url: Option<String>,
+    pub stt_upstream_model: Option<String>,
+    pub stt_upstream_api_key: Option<String>,
+    pub stt_upstream_wyoming_host: Option<String>,
+    pub stt_upstream_wyoming_port: Option<u16>,
+    pub stt_prompt: Option<String>,
+    pub stt_prompt_file: Option<String>,
+    pub default_language: Option<String>,
+}
+
+pub struct VoiceSettingsStore {
+    path: PathBuf,
+    inner: RwLock<VoiceSettings>,
+}
+
+impl VoiceSettingsStore {
+    pub fn load(voice_dir: &Path) -> Self {
+        let _ = fs::create_dir_all(voice_dir);
+        let path = voice_dir.join("settings.json");
+        let defaults = VoiceSettings::from_env_defaults();
+        let loaded = fs::read_to_string(&path).ok().and_then(|txt| serde_json::from_str::<VoiceSettings>(&txt).ok()).unwrap_or(defaults);
+        Self { path, inner: RwLock::new(loaded) }
+    }
+
+    pub fn get(&self) -> VoiceSettings {
+        self.inner.read().clone()
+    }
+
+    pub fn update(&self, patch: VoiceSettingsPatch) -> Result<VoiceSettings, String> {
+        let mut guard = self.inner.write();
+        if let Some(m) = patch.speaker_model {
+            if !matches!(m.as_str(), "auto" | "accurate" | "light") {
+                return Err("speaker_model must be auto, accurate, or light".to_string());
+            }
+            guard.speaker_model = m;
+        }
+        if let Some(v) = patch.recognition_threshold_accurate {
+            guard.recognition_threshold_accurate = v.clamp(0.10, 0.95);
+        }
+        if let Some(v) = patch.recognition_threshold_light {
+            guard.recognition_threshold_light = v.clamp(0.10, 0.95);
+        }
+        if let Some(v) = patch.other_voice_threshold_accurate {
+            guard.other_voice_threshold_accurate = v.clamp(0.05, 0.85);
+        }
+        if let Some(v) = patch.other_voice_threshold_light {
+            guard.other_voice_threshold_light = v.clamp(0.05, 0.85);
+        }
+        if let Some(v) = patch.finished_speaking {
+            guard.finished_speaking = v;
+        }
+        if let Some(v) = patch.take_short_answers {
+            guard.take_short_answers = v;
+        }
+        if let Some(v) = patch.trailing_silence_s {
+            guard.trailing_silence_s = v.clamp(0.0, 1.5);
+        }
+        if let Some(v) = patch.spectral_denoise {
+            guard.spectral_denoise = v;
+        }
+        if let Some(v) = patch.voice_isolation {
+            guard.voice_isolation = v;
+        }
+        if let Some(v) = patch.max_session_s {
+            guard.max_session_s = v.clamp(5.0, 120.0);
+        }
+        if let Some(v) = patch.max_stored_sessions {
+            guard.max_stored_sessions = v.clamp(10, 2000);
+        }
+        if let Some(v) = patch.publish_ha_sensors {
+            guard.publish_ha_sensors = v;
+        }
+        if let Some(v) = patch.auto_asr_boost {
+            guard.auto_asr_boost = v;
+        }
+        if let Some(v) = patch.ha_url {
+            guard.ha_url = v.trim().to_string();
+        }
+        if let Some(v) = patch.ha_token {
+            if !v.trim().is_empty() {
+                guard.ha_token = v.trim().to_string();
+            }
+        }
+        if let Some(v) = patch.stt_upstream_mode {
+            guard.stt_upstream_mode = v;
+        }
+        if let Some(v) = patch.stt_upstream_url {
+            guard.stt_upstream_url = v.trim().to_string();
+        }
+        if let Some(v) = patch.stt_upstream_model {
+            guard.stt_upstream_model = v.trim().to_string();
+        }
+        if let Some(v) = patch.stt_upstream_api_key {
+            guard.stt_upstream_api_key = v;
+        }
+        if let Some(v) = patch.stt_upstream_wyoming_host {
+            guard.stt_upstream_wyoming_host = v.trim().to_string();
+        }
+        if let Some(v) = patch.stt_upstream_wyoming_port {
+            guard.stt_upstream_wyoming_port = v;
+        }
+        if let Some(v) = patch.stt_prompt {
+            guard.stt_prompt = v;
+        }
+        if let Some(v) = patch.stt_prompt_file {
+            guard.stt_prompt_file = v.trim().to_string();
+        }
+        if let Some(v) = patch.default_language {
+            guard.default_language = v.trim().to_string();
+        }
+
+        let json = serde_json::to_string_pretty(&*guard).map_err(|e| e.to_string())?;
+        let tmp = self.path.with_extension("json.part");
+        fs::write(&tmp, json).map_err(|e| e.to_string())?;
+        fs::rename(&tmp, &self.path).map_err(|e| e.to_string())?;
+        Ok(guard.clone())
+    }
+
+    pub fn resolve_stt_prompt(&self, nlu_asr_boost: Option<&str>) -> String {
+        let s = self.get();
+        let mut parts: Vec<String> = Vec::new();
+        if !s.stt_prompt_file.is_empty() {
+            if let Ok(text) = fs::read_to_string(&s.stt_prompt_file) {
+                let trimmed = text.trim();
+                if !trimmed.is_empty() {
+                    parts.push(trimmed.to_string());
+                }
+            }
+        }
+        if !s.stt_prompt.trim().is_empty() {
+            parts.push(s.stt_prompt.trim().to_string());
+        }
+        if s.auto_asr_boost {
+            if let Some(boost) = nlu_asr_boost.map(str::trim).filter(|b| !b.is_empty()) {
+                parts.push(boost.to_string());
+            }
+        }
+        parts.join(", ")
+    }
+}

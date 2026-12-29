@@ -71,6 +71,7 @@ describe("the app chrome", () => {
     const links = within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
     expect(links).toEqual([
       [en.home, "#/"],
+      [en.voice, "#/voice/overview"],
       [en.conversations, "#/conversations"],
       [en.rules, "#/rules/routines"],
       [en.house, "#/house/mapping"],

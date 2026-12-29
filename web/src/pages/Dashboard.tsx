@@ -1,6 +1,6 @@
-import { SparklesIcon } from "lucide-react";
+import { MicIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api, type VoiceHealthSummary } from "../api";
 import { AreaTrend, Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
 import { Empty } from "../components/common";
 import { DecisionBadge } from "../components/DecisionBadge";
@@ -96,6 +96,8 @@ export function DashboardPage({
   onReplay,
   onApply,
   onOpenCalibrate,
+  onOpenVoice,
+  voiceHealth,
   canApply,
   lastTurn,
   journalTurns,
@@ -111,6 +113,8 @@ export function DashboardPage({
   onReplay: (text: string) => void;
   onApply: () => void;
   onOpenCalibrate: () => void;
+  onOpenVoice?: () => void;
+  voiceHealth?: VoiceHealthSummary | null;
   canApply: boolean;
   lastTurn?: ConversationTurn | null;
   /** Live journal from App when available (6.7). */
@@ -248,13 +252,44 @@ export function DashboardPage({
         onOpenCalibrate={onOpenCalibrate}
       />
 
+      {voiceHealth && onOpenVoice ? (
+        <Card className="mb-4 klar-surface-card">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="flex flex-wrap items-center gap-2.5 text-sm">
+              <MicIcon className="size-4 text-primary" />
+              <span className="font-medium">Klar Voice</span>
+              <Badge variant={voiceHealth.wyoming_stt_up ? "secondary" : "outline"} className="gap-1.5 text-xs">
+                <span className={`size-2 rounded-full ${voiceHealth.wyoming_stt_up ? "bg-emerald-500" : "bg-rose-500"}`} />
+                {voiceHealth.wyoming_stt_up ? "Wyoming STT" : "Offline"}
+              </Badge>
+              <Badge variant="outline" className="text-xs mono">
+                {voiceHealth.enrolled_people} voices · {voiceHealth.satellites} sats
+              </Badge>
+              {voiceHealth.voxlock_loaded ? <Badge variant="default" className="text-xs">VoxLock v2</Badge> : null}
+            </div>
+            <Button variant="outline" size="sm" type="button" onClick={onOpenVoice}>
+              {t.voice} →
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
       {last ? (
         <Card className="mb-4 klar-surface-card">
           <CardHeader className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
             <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <CardTitle>{t.lastTurn}</CardTitle>
                 <DecisionBadge decision={last.decision} />
+                {last.speaker_name ? (
+                  <span className="chip inline-flex items-center gap-1.5">
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ background: last.speaker_color || "var(--primary)" }}
+                    />
+                    {last.speaker_name}
+                  </span>
+                ) : null}
               </div>
               {heard ? <p className="font-medium m-0">{heard}</p> : <p className="muted m-0">—</p>}
               {last.speech ? <p className="muted m-0">{last.speech}</p> : null}

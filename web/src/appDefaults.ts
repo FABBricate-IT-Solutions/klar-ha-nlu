@@ -8,6 +8,7 @@ export const defaultUi: UiState = {
   last_apply: [],
   graph: {},
   wizard_done: false,
+  voice_view: "overview",
   house_view: "calibrate",
   rules_view: "routines",
   settings_view: "llm",

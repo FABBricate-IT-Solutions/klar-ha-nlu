@@ -63,6 +63,11 @@ jobs:
             -D clippy::undocumented_unsafe_blocks \
             -D clippy::dbg_macro \
             -D clippy::todo
+          cargo clippy --locked --no-default-features --all-targets -- \
+            -D warnings \
+            -D clippy::undocumented_unsafe_blocks \
+            -D clippy::dbg_macro \
+            -D clippy::todo
 
   test:
     name: test
@@ -229,8 +234,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Build the static Linux x86_64 musl release binary once and reuse it in benchmark,
-  # web-smoke, and the amd64 add-on image smoke test.
+  # Build the Linux x86_64 gnu release binary (with ONNX Klar Voice) once and reuse it in
+  # benchmark, web-smoke, and the amd64 add-on image smoke test.
   build-release-x86_64:
     name: build-release-x86_64
     runs-on: ubuntu-26.04
@@ -242,24 +247,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100"
-          targets: x86_64-unknown-linux-musl
-      - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
-        with:
-          target: x86_64-unknown-linux-musl
+          targets: x86_64-unknown-linux-gnu
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-release-x86_64-unknown-linux-musl
+          shared-key: ci-release-x86_64-unknown-linux-gnu
           cache-on-failure: true
-      - name: Build release binary (x86_64-musl)
-        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+      - name: Build release binary (x86_64-gnu + voice-onnx)
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-klar-linux-x86_64
-          path: target/x86_64-unknown-linux-musl/release/klar
+          path: target/x86_64-unknown-linux-gnu/release/klar
           if-no-files-found: error
           retention-days: 1
 
-  # Build the static Linux aarch64 musl release binary in parallel for the arm64 add-on image.
+  # Build the Linux aarch64 gnu release binary (with ONNX Klar Voice) in parallel for the arm64 add-on image.
   build-release-arm64:
     name: build-release-arm64
     runs-on: ubuntu-26.04
@@ -271,20 +273,26 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100"
-          targets: aarch64-unknown-linux-musl
-      - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
-        with:
-          target: aarch64-unknown-linux-musl
+          targets: aarch64-unknown-linux-gnu
+      - name: Install aarch64 GNU C/C++ cross-toolchain
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-release-aarch64-unknown-linux-musl
+          shared-key: ci-release-aarch64-unknown-linux-gnu
           cache-on-failure: true
-      - name: Build release binary (aarch64-musl)
-        run: cargo build --release --locked --target aarch64-unknown-linux-musl
+      - name: Build release binary (aarch64-gnu + voice-onnx)
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+        run: cargo build --release --locked --target aarch64-unknown-linux-gnu
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-klar-linux-aarch64
-          path: target/aarch64-unknown-linux-musl/release/klar
+          path: target/aarch64-unknown-linux-gnu/release/klar
           if-no-files-found: error
           retention-days: 1
 
@@ -447,7 +455,7 @@ jobs:
       - name: Links between the Markdown files
         run: python3 scripts/check_links.py
 
-  # Package 5.1 / V-09: package the pre-built musl binaries and UI into the add-on images.
+  # Package 5.1 / V-09: package the pre-built gnu binaries (with ONNX Klar Voice) and UI into the add-on images.
   release-targets:
     name: release-targets
     needs: [build-release-x86_64, build-release-arm64, web]
@@ -457,11 +465,11 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - target: x86_64-unknown-linux-musl
+          - target: x86_64-unknown-linux-gnu
             name: linux-x86_64
             ha_arch: amd64
             platform: linux/amd64
-          - target: aarch64-unknown-linux-musl
+          - target: aarch64-unknown-linux-gnu
             name: linux-aarch64
             ha_arch: aarch64
             platform: linux/arm64

@@ -15,6 +15,10 @@ path = "src/main.rs"
 name = "export_web_contract"
 path = "src/bin/export_web_contract.rs"
 
+[features]
+default = ["voice-onnx"]
+voice-onnx = ["dep:ort", "dep:ndarray"]
+
 [dependencies]
 axum = { version = "0.8", features = ["json"] }
 # The HTTP listener drives hyper itself, for the request-head deadline and the connection
@@ -27,7 +31,7 @@ serde_json = "1"
 serde_path_to_error = "0.1"
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0.1", default-features = false, features = ["sync"] }
-reqwest = { version = "0.12.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12.12", default-features = false, features = ["json", "rustls-tls", "stream", "multipart"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 url = "2.5.9"
 idna = "1"
@@ -49,6 +53,13 @@ parking_lot = "0.13"
 # The images are static musl builds, and the musl allocator takes one lock for all threads.
 mimalloc = { version = "3.7", default-features = false }
 unicode-normalization = "0.1"
+# Klar Voice (speaker recognition, VoxLock v2 isolation, Wyoming STT)
+hound = "3.5"
+rustfft = "6.2"
+sha2 = "0.10"
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+ndarray = { version = "0.17", optional = true }
+ort = { version = "2.0.0-rc.15", optional = true, default-features = false, features = ["std", "ndarray", "tracing", "download-binaries", "tls-rustls", "copy-dylibs", "api-31"] }
 
 [dev-dependencies]
 # Scratch directories for tests; removed on drop, also when a test panics.

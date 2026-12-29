@@ -34,7 +34,8 @@ export { LANGUAGE_TIERS, POLICY_EFFECTS };
 export const REFINE_BANDS: RefineBand[] = [...GENERATED_REFINE_BANDS];
 
 export type Locale = string;
-export type Tab = "home" | "conversations" | "rules" | "house" | "lab" | "settings";
+export type Tab = "home" | "voice" | "conversations" | "rules" | "house" | "lab" | "settings";
+export type VoiceView = "overview" | "people" | "satellites" | "sessions" | "engine";
 export type HouseView = "graph" | "entities" | "calibrate";
 export type RulesView = "routines" | "sentences" | "policies";
 export type Theme = "dark" | "light";
@@ -360,6 +361,10 @@ export type ConversationTurn = {
   preferred_area?: string | null;
   speech_source?: string | null;
   refine_band?: RefineBand | null;
+  speaker_id?: string | null;
+  speaker_name?: string | null;
+  speaker_color?: string | null;
+  speaker_score?: number | null;
 };
 
 export type Suggestion = {
@@ -461,6 +466,7 @@ export type UiState = {
   last_apply: ApplyRow[];
   graph: Record<string, { x: number; y: number }>;
   wizard_done?: boolean;
+  voice_view?: VoiceView;
   house_view?: HouseView;
   rules_view?: RulesView;
   settings_view?: SettingsView;

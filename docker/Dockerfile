@@ -1,16 +1,18 @@
-# Pre-built musl binary + UI. Final stage is scratch (no OS).
+# Pre-built Linux gnu binary (with statically linked ONNX Runtime for Klar Voice) + UI.
+# Runtime base matches the ubuntu-26.04 CI builder's glibc & libstdc++6 ABI.
 # Build context is the `docker/` directory after CI copies klar, UI, notices.
-FROM alpine:3.25 AS dirs
-RUN mkdir -p /out/data /out/config
+FROM ubuntu:26.04
 
-FROM scratch
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates libstdc++6 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /data /config
 
 COPY klar /usr/local/bin/klar
 COPY LICENSE /usr/share/doc/klar/LICENSE
 COPY THIRD_PARTY /usr/share/doc/klar/THIRD_PARTY
 COPY ui /usr/share/klar/ui
-COPY --from=dirs /out/data /data
-COPY --from=dirs /out/config /config
 
 # Hand freed memory back at once: a burst of sentences must not keep a small host's RAM.
 ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
@@ -18,17 +20,17 @@ ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
 # No USER: the Supervisor creates /data (and options.json, mode 0600) as root, and /config holds
 # files only root can read. A non-root image cannot start as an add-on (#595).
 
-EXPOSE 10500 10520
+EXPOSE 10500 10520 10541
 
 LABEL org.opencontainers.image.title="Klar NLU" \
-      org.opencontainers.image.description="Deterministic NLU for Home Assistant" \
+      org.opencontainers.image.description="Deterministic NLU & Klar Voice (Wyoming STT, Speaker Recognition, VoxLock) for Home Assistant" \
       org.opencontainers.image.source="https://github.com/FABBricate-IT-Solutions/klar-ha-nlu" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="FABBricate IT Solutions"
 
-# No shell in scratch — probe through the binary (V-13).
+# Probe through the binary (V-13).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["/usr/local/bin/klar", "healthcheck", "--http", "127.0.0.1:10520"]
 
 ENTRYPOINT ["/usr/local/bin/klar"]
-CMD ["--http", "0.0.0.0:10520", "--wyoming", "0.0.0.0:10500", "--config-dir", "/config", "--data-dir", "/data"]
+CMD ["--http", "0.0.0.0:10520", "--wyoming", "0.0.0.0:10500", "--wyoming-stt", "0.0.0.0:10541", "--config-dir", "/config", "--data-dir", "/data"]

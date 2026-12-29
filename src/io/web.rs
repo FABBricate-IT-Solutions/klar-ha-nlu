@@ -64,6 +64,9 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::onboarding::routes())
         .merge(crate::io::setup::routes())
         .merge(crate::io::speech::routes().layer(DefaultBodyLimit::max(crate::io::limits::MAX_SPEECH_RENDER_BYTES)))
+        .merge(crate::io::voice_api::routes())
+        .merge(crate::io::voice_api::model_upload_routes())
+        .merge(crate::io::voice_api_media::routes())
         .layer(from_fn_with_state(state.clone(), authorize));
     Router::new()
         .route("/", get(index))

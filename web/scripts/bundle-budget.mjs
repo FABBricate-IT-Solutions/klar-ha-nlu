@@ -7,8 +7,8 @@ import { gzipSync } from "node:zlib";
 
 const KB = 1024;
 const BUDGET = {
-  // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard load later.
-  entry: { raw: 1200 * KB, gzip: 500 * KB },
+  // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
+  entry: { raw: 1215 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).
@@ -31,8 +31,10 @@ const BUDGET = {
   // 166/27 CSS: pinned Lotse approval bar and consent-state composer styles (~0.5 kB raw).
   // 4490/1555 JS: 3 localized Lotse approval UI strings translated across all 65 lazy locale packs
   // plus 67-language consent reply vocabulary (~32 kB raw / ~10 kB gzip total; first-paint entry unchanged).
-  js: { raw: 4490 * KB, gzip: 1555 * KB },
-  css: { raw: 166 * KB, gzip: 27 * KB },
+  // 4580/1575 JS + 175/28 CSS: lazy-loaded Klar Voice Studio (VoicePage, waveform A/B scrubber, guided
+  // browser/satellite enrollment, satellite policies, Replay Lab, ONNX model manager; first-paint entry stays < 500 kB gzip).
+  js: { raw: 4580 * KB, gzip: 1575 * KB },
+  css: { raw: 175 * KB, gzip: 28 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

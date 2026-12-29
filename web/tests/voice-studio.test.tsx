@@ -1,0 +1,162 @@
+import { screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defaultUi } from "../src/appDefaults";
+import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
+import { voiceApi, type SessionRecord, type VoiceStatus } from "../src/components/voice/voiceApi";
+import { voiceCopy } from "../src/components/voice/voiceCopy";
+import { VoicePage } from "../src/pages/VoicePage";
+import { hrefFor, parseHash } from "../src/routes";
+import { renderUi } from "./support/render";
+
+const sampleStatus: VoiceStatus = {
+  health: {
+    enabled: true,
+    onnx_compiled: true,
+    wyoming_stt_addr: "0.0.0.0:10541",
+    wyoming_stt_up: true,
+    vad_backend: "silero_onnx",
+    voxlock_loaded: true,
+    available_models: ["ReDimNet2 B3"],
+    enrolled_people: 2,
+    satellites: 1,
+    ha_connected: true,
+  },
+  settings: {
+    speaker_model: "auto",
+    recognition_threshold_accurate: 0.5,
+    recognition_threshold_light: 0.48,
+    other_voice_threshold_accurate: 0.29,
+    other_voice_threshold_light: 0.28,
+    finished_speaking: "default",
+    take_short_answers: true,
+    trailing_silence_s: 0.55,
+    spectral_denoise: true,
+    voice_isolation: true,
+    max_session_s: 30,
+    max_stored_sessions: 120,
+    publish_ha_sensors: true,
+    auto_asr_boost: true,
+    ha_url: "http://ha.local:8123",
+    ha_token: "",
+    stt_upstream_mode: "openai_http",
+    stt_upstream_url: "http://stt.local:8080/v1/audio/transcriptions",
+    stt_upstream_model: "whisper-large-v3-turbo",
+    stt_upstream_api_key: "",
+    stt_upstream_wyoming_host: "127.0.0.1",
+    stt_upstream_wyoming_port: 10300,
+    stt_prompt: "",
+    stt_prompt_file: "",
+    default_language: "de",
+  },
+  ha: {
+    connected: true,
+    persons: [{ entity_id: "person.lars", name: "Lars", state: "home" }],
+    calendars: [],
+    todos: [],
+    media_players: [],
+  },
+  models: [
+    {
+      key: "silero_vad",
+      filename: "silero_vad.onnx",
+      title: "Silero VAD v5",
+      role: "vad",
+      approx_mb: 2,
+      license: "MIT",
+      downloadable: true,
+      present: true,
+      verified: true,
+      size_bytes: 2_300_000,
+    },
+    {
+      key: "redimnet2_b3",
+      filename: "redimnet2_b3.onnx",
+      title: "ReDimNet2 B3",
+      role: "speaker",
+      approx_mb: 48,
+      license: "Apache-2.0",
+      downloadable: false,
+      present: true,
+      verified: false,
+      size_bytes: 48_000_000,
+    },
+  ],
+  recent_speaker: {
+    satellite_id: "assist_satellite.wohnzimmer",
+    satellite_name: "Wohnzimmer",
+    speaker: { id: "p1", name: "Lars", color: "#5b8def", score: 0.87, margin: 0.41 },
+    recorded_at_unix: 1_767_000_000,
+  },
+  people_count: 2,
+  sessions_count: 1,
+  voxlock_last_rtf: 0.42,
+};
+
+const sampleSession: SessionRecord = {
+  id: "s1",
+  created_at: 1_767_000_000,
+  satellite_id: "assist_satellite.wohnzimmer",
+  satellite_name: "Wohnzimmer",
+  language: "de",
+  transcript: "Mach das Licht im Wohnzimmer an",
+  stt_ms: 195,
+  has_clean_audio: true,
+  raw_peaks: [0.1, 0.4, 0.8, 0.6, 0.2],
+  clean_peaks: [0.3, 0.9, 0.7],
+  summary: {
+    speaker: { id: "p1", name: "Lars", color: "#5b8def", score: 0.87, margin: 0.41 },
+    rejected: false,
+    audio_s: 3.2,
+    speech_s: 2.7,
+    checks: 3,
+    vad_segments: [[0.2, 3.0]],
+    trimmed_speech_s: 1.9,
+    other_voice_removed_s: 0.8,
+    isolated_by_voxlock: true,
+    isolation_ms: 210,
+    model: "ReDimNet2 B3",
+    wall_ms: 240,
+    kept_segments: [[0.2, 2.1]],
+    removed_segments: [[2.2, 3.0]],
+    timeline: [{ t: 0.2, kind: "identify", score: 0.87 }],
+  },
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("Klar Voice routing & Studio UI", () => {
+  it("parses and generates voice deep links", () => {
+    expect(parseHash("#/voice/overview")).toEqual({ tab: "voice", voice_view: "overview" });
+    expect(parseHash("#/voice/satellites")).toEqual({ tab: "voice", voice_view: "satellites" });
+    expect(parseHash("#/voice/engine")).toEqual({ tab: "voice", voice_view: "engine" });
+    expect(hrefFor("voice", { ...defaultUi, voice_view: "sessions" })).toBe("#/voice/sessions");
+  });
+
+  it("renders VoicePage overview KPIs and tabs", async () => {
+    vi.spyOn(voiceApi, "status").mockResolvedValue(sampleStatus);
+    vi.spyOn(voiceApi, "people").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "satellites").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "sessions").mockResolvedValue([sampleSession]);
+    vi.spyOn(voiceApi, "logs").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
+
+    renderUi(<VoicePage locale="en" voiceView="overview" onVoiceView={() => {}} />);
+
+    expect(await screen.findByRole("heading", { name: "Klar Voice" })).toBeInTheDocument();
+    expect(await screen.findByText("Lars")).toBeInTheDocument();
+    expect(screen.getByText("0.0.0.0:10541")).toBeInTheDocument();
+    expect(screen.getByText("2 / 2")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Engine/i })).toBeInTheDocument();
+  });
+
+  it("renders VoiceWaveform A/B switch and VoxLock badge", async () => {
+    const { user } = renderUi(<VoiceWaveform session={sampleSession} copy={voiceCopy("en")} />);
+
+    expect(screen.getByText(/VoxLock v2/i)).toBeInTheDocument();
+    const rawBtn = screen.getByRole("button", { name: /Raw/i });
+    await user.click(rawBtn);
+    expect(screen.getByText(/other voice cut/i)).toBeInTheDocument();
+  });
+});

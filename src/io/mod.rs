@@ -38,6 +38,8 @@ pub(crate) mod speech;
 pub mod state;
 pub(crate) mod trainer;
 pub(crate) mod undo_priors;
+pub(crate) mod voice_api;
+pub(crate) mod voice_api_media;
 pub mod web;
 pub(crate) mod wrong_case;
 pub mod wyoming;

@@ -61,6 +61,19 @@ export type LanguagePack = {
   offered?: boolean;
 };
 
+export type VoiceHealthSummary = {
+  enabled: boolean;
+  onnx_compiled: boolean;
+  wyoming_stt_up: boolean;
+  wyoming_stt_addr?: string | null;
+  vad_backend: string;
+  voxlock_loaded: boolean;
+  available_models: string[];
+  enrolled_people: number;
+  satellites: number;
+  ha_connected: boolean;
+};
+
 export type EngineHealth = {
   ok: boolean;
   version: string;
@@ -69,6 +82,7 @@ export type EngineHealth = {
   overlay: { status: string };
   llm: LlmPublic;
   wyoming: { listening: boolean };
+  voice?: VoiceHealthSummary;
   ops: { requests?: number; overlay_writes?: number; wyoming_connects?: number };
 };
 
@@ -87,13 +101,15 @@ function readToken(): string {
   return localStorage.getItem("klar_token") || "";
 }
 
-const jsonHeaders = () => {
+export function authHeaders(): Record<string, string> {
   const token = readToken();
-  return {
-    "content-type": "application/json",
-    ...(token ? { "x-klar-token": token } : {}),
-  };
-};
+  return token ? { "x-klar-token": token } : {};
+}
+
+const jsonHeaders = () => ({
+  "content-type": "application/json",
+  ...authHeaders(),
+});
 
 /** Resolve `/api/...` under ingress (`.../TOKEN` with no trailing slash) and Vite `/`. */
 export function appPath(path: string): string {
