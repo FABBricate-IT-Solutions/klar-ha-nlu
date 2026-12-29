@@ -127,7 +127,8 @@
 
 .page,
 .card,
-.inbox-card {
+.inbox-card,
+[data-slot="card"] {
   min-width: 0;
   max-width: 100%;
 }
@@ -1109,6 +1110,9 @@ label.pack-tile:has(:focus-visible) {
 .klar-hero-stage {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
   gap: 16px;
   padding: 22px 24px;
   border: 1px solid color-mix(in srgb, var(--brand) 32%, var(--line));
@@ -1121,6 +1125,8 @@ label.pack-tile:has(:focus-visible) {
 
 .klar-hero-tester {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 10px;
 }
 
@@ -1298,7 +1304,9 @@ input.klar-hero-input {
 
 .klar-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--line);

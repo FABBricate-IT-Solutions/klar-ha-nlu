@@ -43,8 +43,8 @@ export function ResultMetricsCard({
       <CardContent className="flex flex-col gap-4">
         {!hasData ? <Empty text={t.resultMetricsEmpty} /> : null}
         {hasData && mix ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0">
               <h3 className="mb-2 text-sm font-medium">{t.decisionMix}</h3>
               <Bars
                 data={[
@@ -58,7 +58,7 @@ export function ResultMetricsCard({
                 unit={t.unitsTurns}
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="mb-2 text-sm font-medium">{t.topRejections}</h3>
               <p className="caption mb-2">{t.topRejectionsCaption}</p>
               {top.length === 0 ? (
