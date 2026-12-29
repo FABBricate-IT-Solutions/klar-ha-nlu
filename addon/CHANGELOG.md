@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.12](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.11...2026.12.12) - 2026-12-29
+
+
+
+### Miscellaneous
+
+- bring main into the promotion([eddcf45](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/eddcf45cf6c8f8499eda34bcbfab8393134d9dd5))
+
+
+### Performance
+
+- **nlu:** optimize parse hot path for 3x faster utterance processing (#647)([b251aa7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b251aa7887680de474872967d1470536b56fb003))
+
 ## [2026.12.11](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.10...2026.12.11) - 2026-12-29
 
 
