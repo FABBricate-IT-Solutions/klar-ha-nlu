@@ -46,6 +46,7 @@ fn skip_media_word(word: &str, words: &[String], home: &HomeGraph, resolved: &Re
         || catalog().is_filler(word)
         || catalog().is_conj(word)
         || catalog().command_hedges().contains(word)
+        || catalog().media_nouns().contains(word)
         || SKIP_MEDIA.contains(&word)
         || media_type_word(word).is_some()
         || resolved.areas.iter().any(|area| area_word(word, area, home))

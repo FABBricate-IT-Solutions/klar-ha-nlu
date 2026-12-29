@@ -225,7 +225,7 @@ pub(crate) fn fill_intent(
         Action::TimerStart | Action::TimerAdd | Action::TimerRemove => {
             if crate::parse::quantity::extract_duration(tokens).is_some() {
                 intent = crate::parse::quantity::apply_duration(intent, tokens);
-            } else if let Some(n) = number.filter(|n| *n > 0) {
+            } else if let Some(n) = number.map(|n| if matches!(action, Action::TimerRemove) { n.abs() } else { n }).filter(|n| *n > 0) {
                 intent = intent.with(crate::parse::quantity::timer_unit(tokens), n.to_string());
             }
         }

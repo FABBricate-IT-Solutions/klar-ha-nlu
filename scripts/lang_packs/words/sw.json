@@ -1,46 +1,147 @@
 {
-  "color_names": {"red": "nyekundu", "blue": "buluu", "green": "kijani", "yellow": "manjano", "orange": "chungwa", "pink": "waridi", "black": "nyeusi", "white": "nyeupe", "purple": "zambarau", "warmwhite": "nyeupe ya joto"},
+  "color_names": {
+    "red": "nyekundu",
+    "blue": "buluu",
+    "green": "kijani",
+    "yellow": "manjano",
+    "orange": "chungwa",
+    "pink": "waridi",
+    "black": "nyeusi",
+    "white": "nyeupe",
+    "purple": "zambarau",
+    "warmwhite": "nyeupe ya joto"
+  },
   "color_forms": [
-    ["nyekundu", "red"],
-    ["buluu", "blue"],
-    ["kijani", "green"],
-    ["manjano", "yellow"],
-    ["chungwa", "orange"],
-    ["waridi", "pink"],
-    ["nyeusi", "black"],
-    ["nyeupe", "white"],
-    ["zambarau", "purple"],
-    ["bluu", "blue"],
-    ["samawati", "blue"],
-    ["njano", "yellow"],
-    ["machungwa", "orange"],
-    ["pinki", "pink"]
+    [
+      "nyekundu",
+      "red"
+    ],
+    [
+      "buluu",
+      "blue"
+    ],
+    [
+      "kijani",
+      "green"
+    ],
+    [
+      "manjano",
+      "yellow"
+    ],
+    [
+      "chungwa",
+      "orange"
+    ],
+    [
+      "waridi",
+      "pink"
+    ],
+    [
+      "nyeusi",
+      "black"
+    ],
+    [
+      "nyeupe",
+      "white"
+    ],
+    [
+      "zambarau",
+      "purple"
+    ],
+    [
+      "bluu",
+      "blue"
+    ],
+    [
+      "samawati",
+      "blue"
+    ],
+    [
+      "njano",
+      "yellow"
+    ],
+    [
+      "machungwa",
+      "orange"
+    ],
+    [
+      "pinki",
+      "pink"
+    ]
   ],
   "lexicon": {
     "native": "Kiswahili",
-    "variants": ["sw", "sw-KE"],
-    "on": ["washa"],
-    "off": ["zima"],
-    "open": ["fungua"],
-    "close": ["funga"],
-    "query": ["nini"],
-    "set": ["weka"],
-    "light": ["taa"],
-    "cover": ["pazia"],
-    "climate": ["joto"],
-    "media": ["runinga"],
-    "lock": ["kufuli"],
-    "door": ["mlango"],
-    "timer": ["kipima"],
-    "list": ["orodha"],
-    "fan": ["feni"],
-    "vacuum": ["kifagio"],
-    "scene": ["tukio"],
-    "fillers": ["ya", "katika"],
-    "and": ["na"],
-    "or": ["au"],
-    "yes": ["ndiyo"],
-    "all": ["yote"],
+    "variants": [
+      "sw",
+      "sw-KE"
+    ],
+    "on": [
+      "washa"
+    ],
+    "off": [
+      "zima"
+    ],
+    "open": [
+      "fungua"
+    ],
+    "close": [
+      "funga"
+    ],
+    "query": [
+      "nini"
+    ],
+    "set": [
+      "weka"
+    ],
+    "light": [
+      "taa"
+    ],
+    "cover": [
+      "pazia"
+    ],
+    "climate": [
+      "joto"
+    ],
+    "media": [
+      "runinga"
+    ],
+    "lock": [
+      "kufuli"
+    ],
+    "door": [
+      "mlango"
+    ],
+    "timer": [
+      "kipima"
+    ],
+    "list": [
+      "orodha"
+    ],
+    "fan": [
+      "feni"
+    ],
+    "vacuum": [
+      "kifagio"
+    ],
+    "scene": [
+      "tukio"
+    ],
+    "fillers": [
+      "ya",
+      "katika"
+    ],
+    "and": [
+      "na"
+    ],
+    "or": [
+      "au"
+    ],
+    "yes": [
+      "ndiyo"
+    ],
+    "all": [
+      "yote"
+    ],
     "living": "sebuleni",
     "kitchen": "jikonini",
     "unknown": "Samahani, sikuelewa.",
@@ -64,26 +165,141 @@
       "list_add": "Iko kwenye orodha."
     },
     "personality": {
-      "butler": ["Vizuri. ", "Kwa furaha. ", ""],
-      "locker": ["Sawa. ", "Imekamilika. ", ""],
-      "fuersorglich": ["Nafanya sasa. ", "Yote sawa. ", ""],
-      "party": ["Twende. ", "Nzuri. ", ""],
-      "grantig": ["Sawa basi. ", "Ikiwa lazima. ", ""],
-      "sarkastisch": ["Bila shaka. ", "Ajabu gani. ", ""],
-      "pirat": ["Aye. ", "Kapteni. ", ""],
-      "hippie": ["Poa. ", "Tulia. ", ""],
-      "gollum": ["Ndiyo. ", "Ndiyo, hazina yangu. ", ""]
+      "butler": [
+        "Vizuri. ",
+        "Kwa furaha. ",
+        ""
+      ],
+      "locker": [
+        "Sawa. ",
+        "Imekamilika. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Nafanya sasa. ",
+        "Yote sawa. ",
+        ""
+      ],
+      "party": [
+        "Twende. ",
+        "Nzuri. ",
+        ""
+      ],
+      "grantig": [
+        "Sawa basi. ",
+        "Ikiwa lazima. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Bila shaka. ",
+        "Ajabu gani. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapteni. ",
+        ""
+      ],
+      "hippie": [
+        "Poa. ",
+        "Tulia. ",
+        ""
+      ],
+      "gollum": [
+        "Ndiyo. ",
+        "Ndiyo, hazina yangu. ",
+        ""
+      ]
     },
     "numbers": [
-      "sifuri", "moja", "mbili", "tatu", "nne", "tano", "sita", "saba", "nane", "tisa", "kumi", "kumimamoja", "kumimambili",
-      "kumimataatu", "kumimanne", "kumimatano", "kumimasita", "kumimasaba", "kumimanane", "kumimatisa", "ishirini",
-      "thelathini", "arobaini", "hamsini", "sitini", "sabini", "themanini", "tisini", "mia"
+      "sifuri",
+      "moja",
+      "mbili",
+      "tatu",
+      "nne",
+      "tano",
+      "sita",
+      "saba",
+      "nane",
+      "tisa",
+      "kumi",
+      "kumimamoja",
+      "kumimambili",
+      "kumimataatu",
+      "kumimanne",
+      "kumimatano",
+      "kumimasita",
+      "kumimasaba",
+      "kumimanane",
+      "kumimatisa",
+      "ishirini",
+      "thelathini",
+      "arobaini",
+      "hamsini",
+      "sitini",
+      "sabini",
+      "themanini",
+      "tisini",
+      "mia"
     ],
     "and_join": " na ",
     "or_join": " au "
   },
   "everyday": {
-    "pause": ["sitisha"]
+    "pause": [
+      "sitisha"
+    ],
+    "toggle": [
+      "geuza",
+      "badilisha"
+    ],
+    "mute": [
+      "nyamazisha",
+      "kimya"
+    ],
+    "stop": [
+      "simama",
+      "komesha"
+    ],
+    "list_remove": [
+      "ondoa",
+      "futa"
+    ],
+    "add": [
+      "ongeza"
+    ],
+    "done": [
+      "imekamilika",
+      "tayari"
+    ],
+    "lock_v": [
+      "fungia"
+    ],
+    "unlock": [
+      "funguakuf"
+    ],
+    "bedside": [
+      "pembeni"
+    ],
+    "left": [
+      "kushoto"
+    ],
+    "right": [
+      "kulia"
+    ],
+    "wrong": [
+      "kosa",
+      "makosa"
+    ],
+    "world": [
+      "mjimkuu",
+      "sayari",
+      "historia",
+      "bahari"
+    ],
+    "off": [
+      "uzime"
+    ]
   },
   "speech": {
     "light_suffix": "taa ",
@@ -108,7 +324,11 @@
     "cool_noun": "kiyoyozi",
     "loc_home": "nyumbani",
     "fan_set": "Feni iko kwenye asilimia {n}.",
-    "jarvis": ["Bila shaka, bwana. ", "Sasa hivi. ", ""],
+    "jarvis": [
+      "Bila shaka, bwana. ",
+      "Sasa hivi. ",
+      ""
+    ],
     "need_which": "Niambie unamaanisha kifaa gani.",
     "correction": "Sawa, nitaacha sentensi ya mwisho.",
     "turn_on": "Nimewasha {target}.",
@@ -209,13 +429,28 @@
   },
   "empty_place": "Hakuna vifaa.",
   "calendar": {
-    "nouns": ["kalenda", "miadi"],
-    "query": ["zijazo"],
-    "create": ["ongeza"],
-    "today": ["leo"],
-    "tomorrow": ["kesho"],
-    "when": ["saa"],
-    "resume": ["endelea"],
+    "nouns": [
+      "kalenda",
+      "miadi"
+    ],
+    "query": [
+      "zijazo"
+    ],
+    "create": [
+      "ongeza"
+    ],
+    "today": [
+      "leo"
+    ],
+    "tomorrow": [
+      "kesho"
+    ],
+    "when": [
+      "saa"
+    ],
+    "resume": [
+      "endelea"
+    ],
     "list_smoke": "nini kwenye kalenda",
     "create_smoke": "ongeza daktari kesho saa 15 kalenda",
     "speech": {
@@ -232,8 +467,12 @@
       "calendar_which": "Tukio lipi?",
       "calendar_no_uid": "Tukio hilo halina kitambulisho."
     },
-    "delete": ["futa"],
-    "move": ["hamisha"],
+    "delete": [
+      "futa"
+    ],
+    "move": [
+      "hamisha"
+    ],
     "delete_smoke": "futa daktari kalenda",
     "move_smoke": "hamisha daktari kesho saa 16 kalenda"
   },
@@ -245,15 +484,51 @@
     "at_minute": "saa {h}:{mm}"
   },
   "household": {
-    "clock": ["saa ngapi", "ni saa ngapi"],
-    "weekday": ["siku gani", "ni siku gani"],
-    "weather": ["hali ya hewa", "hali ya anga"],
-    "explain": ["ulisikia nini", "kwa nini ulisimama"],
-    "greet": ["habari", "jambo"],
-    "thanks": ["asante", "ahsante", "asanteni", "shukrani"],
-    "date": ["tarehe ngapi", "leo ni tarehe ngapi", "leo tarehe ngapi", "ni tarehe gani", "tarehe ya leo ni ngapi"],
-    "undo": ["tendua hiyo", "tengua hiyo", "rudisha kama ilivyokuwa"],
-    "teach": ["kiite ", "iite ", "kipe jina la ", "ipe jina la "],
+    "clock": [
+      "saa ngapi",
+      "ni saa ngapi"
+    ],
+    "weekday": [
+      "siku gani",
+      "ni siku gani"
+    ],
+    "weather": [
+      "hali ya hewa",
+      "hali ya anga"
+    ],
+    "explain": [
+      "ulisikia nini",
+      "kwa nini ulisimama"
+    ],
+    "greet": [
+      "jambo",
+      "mambo",
+      "hujambo"
+    ],
+    "thanks": [
+      "asante",
+      "ahsante",
+      "asanteni",
+      "shukrani"
+    ],
+    "date": [
+      "tarehe ngapi",
+      "leo ni tarehe ngapi",
+      "leo tarehe ngapi",
+      "ni tarehe gani",
+      "tarehe ya leo ni ngapi"
+    ],
+    "undo": [
+      "tendua hiyo",
+      "tengua hiyo",
+      "rudisha kama ilivyokuwa"
+    ],
+    "teach": [
+      "kiite ",
+      "iite ",
+      "kipe jina la ",
+      "ipe jina la "
+    ],
     "heard_nothing": "Bado sijasikia chochote.",
     "heard": "Nimesikia: {text}.",
     "executed": " Nimetekeleza: {names}.",
@@ -274,25 +549,60 @@
     "today_ok": "Leo ni {weekday}, tarehe {date}.",
     "no_weather": "Sioni taarifa za hali ya hewa."
   },
-  "except": ["isipokuwa", "bila"],
+  "except": [
+    "isipokuwa",
+    "bila"
+  ],
   "floors": {
-    "upper": ["juu", "orofa"],
-    "ground": ["chini", "chini"]
+    "upper": [
+      "juu",
+      "orofa"
+    ],
+    "ground": [
+      "chini",
+      "chini"
+    ]
   },
   "rooms": {
-    "entryway": ["kiingilio"],
-    "family_room": ["sefula"],
-    "laundry": ["chumbayaosha"],
-    "powder_room": ["choo"],
-    "garage": ["garage"],
-    "bedroom_2": ["chumbakulala2"],
-    "bedroom_3": ["chumbakulala3"],
-    "bedroom_4": ["chumbakulala4"],
-    "master_bath": ["bafumaster"],
-    "kids": ["chumbakulalakids"],
-    "dining": ["sefulaess"],
-    "master_bedroom": ["chumbakulala"],
-    "hallway": ["kiingiliogang"]
+    "entryway": [
+      "kiingilio"
+    ],
+    "family_room": [
+      "sefula"
+    ],
+    "laundry": [
+      "chumbayaosha"
+    ],
+    "powder_room": [
+      "choo"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "chumbakulala2"
+    ],
+    "bedroom_3": [
+      "chumbakulala3"
+    ],
+    "bedroom_4": [
+      "chumbakulala4"
+    ],
+    "master_bath": [
+      "bafumaster"
+    ],
+    "kids": [
+      "chumbakulalakids"
+    ],
+    "dining": [
+      "sefulaess"
+    ],
+    "master_bedroom": [
+      "chumbakulala"
+    ],
+    "hallway": [
+      "kiingiliogang"
+    ]
   },
   "things": {
     "island": "kisiwa",
@@ -317,27 +627,69 @@
     "warmwhite": "nyeupejoto",
     "quiet": "chinitoni"
   },
-  "dock": ["kituo", "nyumbani"],
-  "play": ["cheza"],
+  "dock": [
+    "kituo",
+    "nyumbani"
+  ],
+  "play": [
+    "cheza"
+  ],
   "timer": {
-    "decrease": ["punguza"],
+    "decrease": [
+      "punguza"
+    ],
     "how_long": "Muda gani?",
     "units": {
-      "hours": ["saa"],
-      "minutes": ["dakika"],
-      "seconds": ["sekunde"]
+      "hours": [
+        "saa"
+      ],
+      "minutes": [
+        "dakika"
+      ],
+      "seconds": [
+        "sekunde"
+      ]
     },
-    "cancel": ["ghairi", "futa", "simamisha", "acha"]
+    "cancel": [
+      "ghairi",
+      "futa",
+      "simamisha",
+      "acha"
+    ]
   },
-  "negation": ["si", "sio", "hapana", "kamwe", "hakuna", "usi"],
+  "negation": [
+    "si",
+    "sio",
+    "hapana",
+    "kamwe",
+    "hakuna",
+    "usi"
+  ],
   "mood": {
-    "openers": ["je"],
-    "requests": ["je unaweza", "unaweza"]
+    "openers": [
+      "je"
+    ],
+    "requests": [
+      "je unaweza",
+      "unaweza"
+    ],
+    "refers": [
+      "hiyo",
+      "hizo"
+    ]
   },
   "no": "Hapana",
   "news": {
-    "news": ["habari", "taarifa", "briefing"],
-    "news_dismiss": ["stop", "basi", "hapana"],
+    "news": [
+      "habari",
+      "taarifa",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "basi",
+      "hapana"
+    ],
     "news_intro": "Ninaangalia habari za sasa.",
     "news_nudge": "Unataka zaidi kuhusu moja?",
     "news_done": "Sawa."
@@ -349,14 +701,42 @@
     "topics": "michezo=michezo siasa=siasa uchumi=uchumi biashara=biashara teknolojia=teknolojia sayansi=sayansi burudani=burudani utamaduni=utamaduni dunia=dunia",
     "glue": "nini gani zipi kuna ni nipe niambie nieleze nisomee nionyeshe tafadhali mimi nataka ningependa kusikia kujua unaweza za ya la wa mpya karibuni leo asubuhi jioni sasa zote yote kuu muhimu muhtasari fupi kilitokea kilichotokea kimetokea kinaendelea katika kwenye na",
     "say": [
-      "Habari za leo ni zipi?", "Niambie zaidi kuhusu shule", "Nini kilitokea shuleni?",
-      "Nipe habari zote za sasa kuhusu hilo", "habari za michezo", "habari kuhusu Tesla"
+      "Habari za leo ni zipi?",
+      "Niambie zaidi kuhusu shule",
+      "Nini kilitokea shuleni?",
+      "Nipe habari zote za sasa kuhusu hilo",
+      "habari za michezo",
+      "habari kuhusu Tesla"
     ],
-    "want": ["michezo", "tesla"]
+    "want": [
+      "michezo",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi", "Jumapili"],
-    "months": ["Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"],
+    "weekdays": [
+      "Jumatatu",
+      "Jumanne",
+      "Jumatano",
+      "Alhamisi",
+      "Ijumaa",
+      "Jumamosi",
+      "Jumapili"
+    ],
+    "months": [
+      "Januari",
+      "Februari",
+      "Machi",
+      "Aprili",
+      "Mei",
+      "Juni",
+      "Julai",
+      "Agosti",
+      "Septemba",
+      "Oktoba",
+      "Novemba",
+      "Desemba"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

@@ -11,12 +11,20 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - allits
+  - Set
 - - allitsd
   - Set
+- - allj
+  - Stop
 - - allomas
   - Dock
+- - atkapcsol
+  - Toggle
 - - be
   - OnParticle
+- - bezar
+  - Lock
 - - black
   - Color
 - - blue
@@ -27,6 +35,12 @@ verbs:
   - Close
 - - dimmel
   - Dim
+- - eg
+  - Query
+- - elnemit
+  - Mute
+- - eltavolit
+  - ListRemove
 - - feher
   - Color
 - - feherre
@@ -37,12 +51,18 @@ verbs:
   - Color
 - - fel
   - OnParticle
+- - felold
+  - Unlock
 - - green
   - Color
+- - hany
+  - Query
 - - haza
   - Dock
 - - hogy
   - Query
+- - hozzaad
+  - Add
 - - idomer
   - Timer
 - - idomerot
@@ -61,12 +81,20 @@ verbs:
   - Color
 - - kekre
   - Color
+- - kesz
+  - ListComplete
 - - ki
   - 'Off'
+- - kinyitas
+  - Unlock
 - - kozepes
   - Dim
 - - le
   - 'Off'
+- - leallit
+  - Stop
+- - lezar
+  - Lock
 - - lila
   - Color
 - - lilara
@@ -83,6 +111,8 @@ verbs:
   - Color
 - - narancssargara
   - Color
+- - nemit
+  - Mute
 - - next
   - Next
 - - nyisd
@@ -93,6 +123,8 @@ verbs:
   - Color
 - - pink
   - Color
+- - pipalva
+  - ListComplete
 - - piros
   - Color
 - - pirosra
@@ -121,6 +153,12 @@ verbs:
   - Percent
 - - szueneteltesd
   - Pause
+- - tegyel
+  - Add
+- - toeroel
+  - ListRemove
+- - valt
+  - Toggle
 - - van
   - Query
 - - vannak
@@ -174,33 +212,48 @@ talk:
   - hogy
   - van
   - vannak
+  - eg
+  - hany
   question_starts:
   - mi
   - hogy
   - van
   - vannak
+  - eg
+  - hany
   question_words:
   - mi
   - hogy
   - van
   - vannak
-  correction: []
+  - eg
+  - hany
+  correction:
+  - rossz
+  - téves
   clarify_pick: []
 nouns:
   light_nouns:
   - villany
+  - villanyt
   light_singular:
   - villany
+  - villanyt
   light_plural: []
   cover_nouns:
   - függöny
+  - redőny
+  - redőnyt
   curtain_nouns:
   - függöny
+  - redőny
   fan_nouns:
   - ventilátor
   climate_nouns:
   - fűtés
   - hőmérséklet
+  - futest
+  - fok
   media_nouns:
   - tv
   - zene
@@ -230,6 +283,7 @@ nouns:
   switch_plural: []
   device_side:
   - villany
+  - villanyt
   - ventilátor
   - tv
   - függöny

@@ -48,7 +48,7 @@ conversation/media::music_play_in_room:
 conversation/media::next_and_pause:
 - - тоглуул televiz галтогоо
   - next
-  - зогсоо
+  - түрзогс
 conversation/media::tv_not_light:
 - асаа tv зочны
 conversation/media::volume_down:

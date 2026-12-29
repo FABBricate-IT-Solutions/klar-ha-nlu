@@ -1,49 +1,158 @@
 {
-  "color_names": {"red": "coch", "blue": "glas", "green": "gwyrdd", "yellow": "melyn", "orange": "oren", "pink": "pinc", "black": "du", "white": "gwyn", "purple": "porffor", "warmwhite": "gwyn cynnes"},
+  "color_names": {
+    "red": "coch",
+    "blue": "glas",
+    "green": "gwyrdd",
+    "yellow": "melyn",
+    "orange": "oren",
+    "pink": "pinc",
+    "black": "du",
+    "white": "gwyn",
+    "purple": "porffor",
+    "warmwhite": "gwyn cynnes"
+  },
   "color_forms": [
-    ["coch", "red"],
-    ["glas", "blue"],
-    ["gwyrdd", "green"],
-    ["melyn", "yellow"],
-    ["oren", "orange"],
-    ["pinc", "pink"],
-    ["du", "black"],
-    ["gwyn", "white"],
-    ["porffor", "purple"],
-    ["goch", "red"],
-    ["las", "blue"],
-    ["wyrdd", "green"],
-    ["felyn", "yellow"],
-    ["binc", "pink"],
-    ["ddu", "black"],
-    ["wyn", "white"],
-    ["borffor", "purple"]
+    [
+      "coch",
+      "red"
+    ],
+    [
+      "glas",
+      "blue"
+    ],
+    [
+      "gwyrdd",
+      "green"
+    ],
+    [
+      "melyn",
+      "yellow"
+    ],
+    [
+      "oren",
+      "orange"
+    ],
+    [
+      "pinc",
+      "pink"
+    ],
+    [
+      "du",
+      "black"
+    ],
+    [
+      "gwyn",
+      "white"
+    ],
+    [
+      "porffor",
+      "purple"
+    ],
+    [
+      "goch",
+      "red"
+    ],
+    [
+      "las",
+      "blue"
+    ],
+    [
+      "wyrdd",
+      "green"
+    ],
+    [
+      "felyn",
+      "yellow"
+    ],
+    [
+      "binc",
+      "pink"
+    ],
+    [
+      "ddu",
+      "black"
+    ],
+    [
+      "wyn",
+      "white"
+    ],
+    [
+      "borffor",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Cymraeg",
-    "variants": ["cy"],
-    "on": ["tro"],
-    "off": ["diffodd"],
-    "open": ["agor"],
-    "close": ["cau"],
-    "query": ["beth"],
-    "set": ["gosod"],
-    "light": ["golau"],
-    "cover": ["llen"],
-    "climate": ["gwres"],
-    "media": ["teledu"],
-    "lock": ["clo"],
-    "door": ["drws"],
-    "timer": ["amserydd"],
-    "list": ["rhestr"],
-    "fan": ["gwyntyll"],
-    "vacuum": ["sugnwr"],
-    "scene": ["golygfa"],
-    "fillers": ["y", "yn"],
-    "and": ["a"],
-    "or": ["neu"],
-    "yes": ["ie"],
-    "all": ["pob"],
+    "variants": [
+      "cy"
+    ],
+    "on": [
+      "tro"
+    ],
+    "off": [
+      "diffodd"
+    ],
+    "open": [
+      "agor"
+    ],
+    "close": [
+      "cau"
+    ],
+    "query": [
+      "beth"
+    ],
+    "set": [
+      "gosod"
+    ],
+    "light": [
+      "golau"
+    ],
+    "cover": [
+      "llen"
+    ],
+    "climate": [
+      "gwres"
+    ],
+    "media": [
+      "teledu"
+    ],
+    "lock": [
+      "clo"
+    ],
+    "door": [
+      "drws"
+    ],
+    "timer": [
+      "amserydd"
+    ],
+    "list": [
+      "rhestr"
+    ],
+    "fan": [
+      "gwyntyll"
+    ],
+    "vacuum": [
+      "sugnwr"
+    ],
+    "scene": [
+      "golygfa"
+    ],
+    "fillers": [
+      "y",
+      "yn"
+    ],
+    "and": [
+      "a"
+    ],
+    "or": [
+      "neu"
+    ],
+    "yes": [
+      "ie"
+    ],
+    "all": [
+      "pob"
+    ],
     "living": "ystafell",
     "kitchen": "cegin",
     "unknown": "Wnes i ddim deall hynny.",
@@ -67,30 +176,156 @@
       "list_add": "Ar y rhestr."
     },
     "personality": {
-      "butler": ["Iawn. ", "Gyda phleser. ", ""],
-      "locker": ["Wedi dal. ", "Wedi gwneud. ", ""],
-      "fuersorglich": ["Gwnaf hynny nawr. ", "Popeth yn iawn. ", ""],
-      "party": ["Ymlaen a ni. ", "Neis. ", ""],
-      "grantig": ["Iawn te. ", "Os rhaid. ", ""],
-      "sarkastisch": ["Wrth gwrs. ", "Beth o syndod. ", ""],
-      "pirat": ["Aye. ", "Gapten. ", ""],
-      "hippie": ["Hawdd. ", "Tawel. ", ""],
-      "gollum": ["Ie. ", "Ie, fy nhrysor. ", ""]
+      "butler": [
+        "Iawn. ",
+        "Gyda phleser. ",
+        ""
+      ],
+      "locker": [
+        "Wedi dal. ",
+        "Wedi gwneud. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Gwnaf hynny nawr. ",
+        "Popeth yn iawn. ",
+        ""
+      ],
+      "party": [
+        "Ymlaen a ni. ",
+        "Neis. ",
+        ""
+      ],
+      "grantig": [
+        "Iawn te. ",
+        "Os rhaid. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Wrth gwrs. ",
+        "Beth o syndod. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Gapten. ",
+        ""
+      ],
+      "hippie": [
+        "Hawdd. ",
+        "Tawel. ",
+        ""
+      ],
+      "gollum": [
+        "Ie. ",
+        "Ie, fy nhrysor. ",
+        ""
+      ]
     },
     "numbers": [
-      "dim", "un", "dau", "tri", "pedwar", "pump", "chwech", "saith", "wyth", "naw", "deg", "unarddeg", "deuddeg", "triardeg",
-      "pedwarardeg", "pymtheg", "unarsbymtheg", "dauarsbymtheg", "deunaw", "pedwararbytheg", "ugain", "degarhugain", "deugain",
-      "degadeugain", "trigain", "degatrigain", "pedwarugain", "degapedwarugain", "cant"
+      "dim",
+      "un",
+      "dau",
+      "tri",
+      "pedwar",
+      "pump",
+      "chwech",
+      "saith",
+      "wyth",
+      "naw",
+      "deg",
+      "unarddeg",
+      "deuddeg",
+      "triardeg",
+      "pedwarardeg",
+      "pymtheg",
+      "unarsbymtheg",
+      "dauarsbymtheg",
+      "deunaw",
+      "pedwararbytheg",
+      "ugain",
+      "degarhugain",
+      "deugain",
+      "degadeugain",
+      "trigain",
+      "degatrigain",
+      "pedwarugain",
+      "degapedwarugain",
+      "cant"
     ],
     "and_join": " a ",
     "or_join": " neu "
   },
   "everyday": {
-    "pause": ["oedi"],
-    "lock_v": ["cloi", "clowch"],
-    "on": ["ymlaen"],
-    "off": ["diffodd"],
-    "unlock": ["datgloi", "datglowch", "datgloa"]
+    "pause": [
+      "oedi"
+    ],
+    "lock_v": [
+      "cloi",
+      "clowch"
+    ],
+    "on": [
+      "ymlaen"
+    ],
+    "off": [
+      "diffodd"
+    ],
+    "unlock": [
+      "datgloi",
+      "datglowch",
+      "datgloa"
+    ],
+    "toggle": [
+      "toglo",
+      "newid"
+    ],
+    "mute": [
+      "tewi",
+      "mud"
+    ],
+    "stop": [
+      "aros",
+      "stopia"
+    ],
+    "list_remove": [
+      "tynnu",
+      "dileu"
+    ],
+    "add": [
+      "ychwanegu"
+    ],
+    "done": [
+      "gorffen",
+      "wedi"
+    ],
+    "bedside": [
+      "ochrgwely"
+    ],
+    "left": [
+      "chwith"
+    ],
+    "right": [
+      "de"
+    ],
+    "wrong": [
+      "anghywir",
+      "cam"
+    ],
+    "world": [
+      "prifddinas",
+      "planed",
+      "hanes",
+      "cefnfor"
+    ],
+    "media": [
+      "gerddoriaeth"
+    ],
+    "minutes": [
+      "munud"
+    ],
+    "cover": [
+      "bleindiau"
+    ]
   },
   "speech": {
     "light_suffix": "golau ",
@@ -115,7 +350,11 @@
     "cool_noun": "aerdymheru",
     "loc_home": "gartref",
     "fan_set": "Mae'r ffan ar {n} y cant.",
-    "jarvis": ["Wrth gwrs, syr. ", "Ar unwaith. ", ""],
+    "jarvis": [
+      "Wrth gwrs, syr. ",
+      "Ar unwaith. ",
+      ""
+    ],
     "need_which": "Dywedwch wrtha i pa ddyfais rydych chi'n ei golygu.",
     "correction": "Iawn, fe wna i anghofio'r frawddeg olaf.",
     "turn_on": "Mae {target} ymlaen.",
@@ -215,13 +454,28 @@
   },
   "empty_place": "Dim dyfeisiau.",
   "calendar": {
-    "nouns": ["calendr", "apwyntiad"],
-    "query": ["nesaf"],
-    "create": ["ychwanegu"],
-    "today": ["heddiw"],
-    "tomorrow": ["yfory"],
-    "when": ["am"],
-    "resume": ["ailgychwyn"],
+    "nouns": [
+      "calendr",
+      "apwyntiad"
+    ],
+    "query": [
+      "nesaf"
+    ],
+    "create": [
+      "ychwanegu"
+    ],
+    "today": [
+      "heddiw"
+    ],
+    "tomorrow": [
+      "yfory"
+    ],
+    "when": [
+      "am"
+    ],
+    "resume": [
+      "ailgychwyn"
+    ],
     "list_smoke": "beth sydd ar y calendr",
     "create_smoke": "ychwanegu deintydd yfory am 15 calendr",
     "speech": {
@@ -238,8 +492,12 @@
       "calendar_which": "Pa ddigwyddiad?",
       "calendar_no_uid": "Does gan y digwyddiad hwnnw ddim dynodwr."
     },
-    "delete": ["dileu"],
-    "move": ["symud"],
+    "delete": [
+      "dileu"
+    ],
+    "move": [
+      "symud"
+    ],
     "delete_smoke": "dileu deintydd calendr",
     "move_smoke": "symud deintydd yfory am 16 calendr"
   },
@@ -251,15 +509,55 @@
     "at_minute": "am {h}:{mm}"
   },
   "household": {
-    "clock": ["faint o'r gloch", "pa amser"],
-    "weekday": ["pa ddydd ydy hi", "pa ddydd yw hi", "pa ddiwrnod ydy hi", "pa ddiwrnod", "pa ddydd"],
-    "weather": ["sut mae'r tywydd", "tywydd"],
-    "explain": ["beth glywaist ti", "pam wnaethost ti stopio"],
-    "greet": ["helo", "shwmae"],
-    "thanks": ["diolch"],
-    "date": ["pa ddyddiad ydy hi", "beth ydy r dyddiad", "beth ydyr dyddiad", "beth yw dyddiad heddiw", "beth ywr dyddiad", "pa ddyddiad yw hi", "pa ddyddiad yw heddiw"],
-    "undo": ["dadwna hynny", "dadwnewch hynny", "dadwneud hynny", "tynna hynny yn ol"],
-    "teach": ["galwa hwn yn ", "galwch hwn yn ", "enwa hwn yn "],
+    "clock": [
+      "faint o'r gloch",
+      "pa amser",
+      "faint o'r gloch yw hi",
+      "faint or gloch yw hi",
+      "faint o gloch yw hi"
+    ],
+    "weekday": [
+      "pa ddydd ydy hi",
+      "pa ddydd yw hi",
+      "pa ddiwrnod ydy hi",
+      "pa ddiwrnod",
+      "pa ddydd"
+    ],
+    "weather": [
+      "sut mae'r tywydd",
+      "tywydd"
+    ],
+    "explain": [
+      "beth glywaist ti",
+      "pam wnaethost ti stopio"
+    ],
+    "greet": [
+      "helo",
+      "shwmae"
+    ],
+    "thanks": [
+      "diolch"
+    ],
+    "date": [
+      "pa ddyddiad ydy hi",
+      "beth ydy r dyddiad",
+      "beth ydyr dyddiad",
+      "beth yw dyddiad heddiw",
+      "beth ywr dyddiad",
+      "pa ddyddiad yw hi",
+      "pa ddyddiad yw heddiw"
+    ],
+    "undo": [
+      "dadwna hynny",
+      "dadwnewch hynny",
+      "dadwneud hynny",
+      "tynna hynny yn ol"
+    ],
+    "teach": [
+      "galwa hwn yn ",
+      "galwch hwn yn ",
+      "enwa hwn yn "
+    ],
     "heard_nothing": "Dydw i ddim wedi clywed dim byd eto.",
     "heard": "Clywais i: {text}.",
     "executed": " Gweithredwyd: {names}.",
@@ -280,25 +578,60 @@
     "today_ok": "Heddiw yw {weekday}, {date}.",
     "no_weather": "Dydw i ddim yn gweld unrhyw wybodaeth am y tywydd."
   },
-  "except": ["heblaw", "ac eithrio"],
+  "except": [
+    "heblaw",
+    "ac eithrio"
+  ],
   "floors": {
-    "upper": ["llawr", "uwch"],
-    "ground": ["gwaelod", "is"]
+    "upper": [
+      "llawr",
+      "uwch"
+    ],
+    "ground": [
+      "gwaelod",
+      "is"
+    ]
   },
   "rooms": {
-    "entryway": ["cyntedd"],
-    "family_room": ["ystafellteulu"],
-    "laundry": ["ystafellolchi"],
-    "powder_room": ["toiled"],
-    "garage": ["garage"],
-    "bedroom_2": ["llofft2"],
-    "bedroom_3": ["llofft3"],
-    "bedroom_4": ["llofft4"],
-    "master_bath": ["bathmaster"],
-    "kids": ["llofftkids"],
-    "dining": ["ystafellteuluess"],
-    "master_bedroom": ["llofft"],
-    "hallway": ["cynteddgang"]
+    "entryway": [
+      "cyntedd"
+    ],
+    "family_room": [
+      "ystafellteulu"
+    ],
+    "laundry": [
+      "ystafellolchi"
+    ],
+    "powder_room": [
+      "toiled"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "llofft2"
+    ],
+    "bedroom_3": [
+      "llofft3"
+    ],
+    "bedroom_4": [
+      "llofft4"
+    ],
+    "master_bath": [
+      "bathmaster"
+    ],
+    "kids": [
+      "llofftkids"
+    ],
+    "dining": [
+      "ystafellteuluess"
+    ],
+    "master_bedroom": [
+      "llofft"
+    ],
+    "hallway": [
+      "cynteddgang"
+    ]
   },
   "things": {
     "island": "ynys",
@@ -323,28 +656,84 @@
     "warmwhite": "gwyncynnes",
     "quiet": "tawelach"
   },
-  "dock": ["gorsaf", "adref"],
-  "play": ["chwarae"],
+  "dock": [
+    "gorsaf",
+    "adref"
+  ],
+  "play": [
+    "chwarae"
+  ],
   "timer": {
-    "decrease": ["lleihau"],
+    "decrease": [
+      "lleihau"
+    ],
     "how_long": "Am faint?",
     "units": {
-      "hours": ["awr"],
-      "minutes": ["munud"],
-      "seconds": ["eiliad"]
+      "hours": [
+        "awr"
+      ],
+      "minutes": [
+        "munud"
+      ],
+      "seconds": [
+        "eiliad"
+      ]
     },
-    "music": ["cerddoriaeth"],
-    "cancel": ["canslo", "canslor", "canslwch", "stopio", "stopiwch", "dileu"]
+    "music": [
+      "cerddoriaeth"
+    ],
+    "cancel": [
+      "canslo",
+      "canslor",
+      "canslwch",
+      "stopio",
+      "stopiwch",
+      "dileu"
+    ]
   },
-  "negation": ["ddim", "na", "nid", "nac", "byth", "dim", "paid", "peidiwch"],
+  "negation": [
+    "ddim",
+    "na",
+    "nid",
+    "nac",
+    "byth",
+    "dim",
+    "paid",
+    "peidiwch"
+  ],
   "mood": {
-    "openers": ["ydy", "ydyr", "ydi", "ydir", "yw", "ywr", "oes"],
-    "requests": ["allwch chi", "elli di", "wnei di", "wnewch chi"]
+    "openers": [
+      "ydy",
+      "ydyr",
+      "ydi",
+      "ydir",
+      "yw",
+      "ywr",
+      "oes"
+    ],
+    "requests": [
+      "allwch chi",
+      "elli di",
+      "wnei di",
+      "wnewch chi"
+    ],
+    "refers": [
+      "ef",
+      "hi",
+      "nhw"
+    ]
   },
   "no": "Na",
   "news": {
-    "news": ["newyddion", "briefing"],
-    "news_dismiss": ["stop", "digon", "na"],
+    "news": [
+      "newyddion",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "digon",
+      "na"
+    ],
     "news_intro": "Edrychaf ar y newyddion diweddaraf.",
     "news_nudge": "Eisiau mwy am un?",
     "news_done": "Iawn."
@@ -357,14 +746,52 @@
     "topics": "chwaraeon=chwaraeon gwleidyddiaeth=gwleidyddiaeth economi=economi busnes=busnes technoleg=technoleg gwyddoniaeth=gwyddoniaeth diwylliant=diwylliant",
     "glue": "beth pa yw yw'r ydy oes sydd sy mae rho rho'r dywed dweda darllen eisiau hoffwn gallet glywed gwybod y yr i mi fi diweddaraf heddiw presennol holl prif crynodeb byr nawr byd digwydd ddigwyddodd wnaeth yn a ac o wrtha wrthyf",
     "say": [
-      "Beth yw'r newyddion heddiw?", "Dywed fwy wrtha i am yr ysgolion", "Beth ddigwyddodd yn yr ysgolion?",
-      "Rho'r holl newyddion diweddaraf am hynny i mi", "newyddion chwaraeon", "newyddion am Tesla"
+      "Beth yw'r newyddion heddiw?",
+      "Dywed fwy wrtha i am yr ysgolion",
+      "Beth ddigwyddodd yn yr ysgolion?",
+      "Rho'r holl newyddion diweddaraf am hynny i mi",
+      "newyddion chwaraeon",
+      "newyddion am Tesla"
     ],
-    "want": ["chwaraeon", "tesla"]
+    "want": [
+      "chwaraeon",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Dydd Llun", "Dydd Mawrth", "Dydd Mercher", "Dydd Iau", "Dydd Gwener", "Dydd Sadwrn", "Dydd Sul"],
-    "months": ["Ionawr", "Chwefror", "Mawrth", "Ebrill", "Mai", "Mehefin", "Gorffennaf", "Awst", "Medi", "Hydref", "Tachwedd", "Rhagfyr"],
+    "weekdays": [
+      "Dydd Llun",
+      "Dydd Mawrth",
+      "Dydd Mercher",
+      "Dydd Iau",
+      "Dydd Gwener",
+      "Dydd Sadwrn",
+      "Dydd Sul"
+    ],
+    "months": [
+      "Ionawr",
+      "Chwefror",
+      "Mawrth",
+      "Ebrill",
+      "Mai",
+      "Mehefin",
+      "Gorffennaf",
+      "Awst",
+      "Medi",
+      "Hydref",
+      "Tachwedd",
+      "Rhagfyr"
+    ],
     "pattern": "{d} {month} {y}"
-  }
+  },
+  "extra_numbers": [
+    [
+      "bum",
+      5
+    ],
+    [
+      "pump",
+      5
+    ]
+  ]
 }

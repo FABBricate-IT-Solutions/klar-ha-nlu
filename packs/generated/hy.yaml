@@ -49,6 +49,8 @@ verbs:
   - Dock
 - - zhamachap
   - Timer
+- - անջատելձայնը
+  - Mute
 - - անջատիր
   - 'Off'
 - - ապակողպել
@@ -62,21 +64,25 @@ verbs:
 - - դադար
   - Pause
 - - դադարեցրու
-  - Pause
+  - Stop
 - - դեղին
   - Color
 - - դիր
   - Set
-- - է
-  - ListComplete
 - - ժամաչափ
   - Timer
 - - ժամաչափը
   - Timer
 - - ինչ
   - Query
+- - ինչքան
+  - Query
+- - լուռ
+  - Mute
 - - կանաչ
   - Color
+- - կանգ
+  - Stop
 - - կապույտ
   - Color
 - - կարմիր
@@ -85,6 +91,10 @@ verbs:
   - Lock
 - - կողպիր
   - Lock
+- - հաջորդ
+  - Next
+- - հեռացրու
+  - ListRemove
 - - մանուշակագույն
   - Color
 - - միացրու
@@ -95,6 +105,8 @@ verbs:
   - Play
 - - պատրաստ
   - ListComplete
+- - ջնջիր
+  - ListRemove
 - - սեւ
   - Color
 - - սպիտակ
@@ -109,6 +121,8 @@ verbs:
   - List
 - - փակիր
   - Close
+- - փոխարկել
+  - Toggle
 - - փոշեկուլ
   - VacuumNoun
 - - օդափոխիչ
@@ -145,13 +159,17 @@ talk:
   query_hint:
   - ինչ
   - inch
+  - ինչքան
   question_starts:
   - ինչ
   - inch
+  - ինչքան
   question_words:
   - ինչ
   - inch
-  correction: []
+  - ինչքան
+  correction:
+  - սխալ
   clarify_pick: []
 nouns:
   light_nouns:
@@ -173,9 +191,11 @@ nouns:
   climate_nouns:
   - ջեռուցում
   - jerutsum
+  - ջերմաստիճանը
   media_nouns:
   - հեռուստացույց
   - herustatsuyts
+  - երաժշտությունը
   lock_nouns:
   - կողպեք
   - kogpek
@@ -440,6 +460,8 @@ numbers:
   - 4
 - - hing
   - 5
+- - հինգ
+  - 5
 - - vets
   - 6
 - - yot
@@ -674,6 +696,7 @@ household:
   clock:
   - ժամը քանիսն է
   - ինչ ժամ է
+  - քանիսն է ժամը
   date:
   - ամսի քանիսն է
   - այսօր ամսի քանիսն է

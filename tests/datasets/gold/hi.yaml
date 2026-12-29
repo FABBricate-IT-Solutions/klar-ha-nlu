@@ -62,4 +62,3 @@ cases:
   - text: "कितने बजे हैं?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

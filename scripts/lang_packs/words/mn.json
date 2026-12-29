@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "дулаан цагаан"},
+  "color_names": {
+    "warmwhite": "дулаан цагаан"
+  },
   "lexicon": {
     "native": "Монгол",
-    "variants": ["mn", "mn-MN"],
+    "variants": [
+      "mn",
+      "mn-MN"
+    ],
     "script": "Cyrl",
-    "on": ["asaa"],
-    "off": ["untraa"],
-    "open": ["nee"],
-    "close": ["khaa"],
-    "query": ["yuu"],
-    "set": ["tokhiruul"],
-    "light": ["gerel"],
-    "cover": ["khoshig"],
-    "climate": ["khalaalt"],
-    "media": ["televiz"],
-    "lock": ["tugjee"],
-    "door": ["khaalga"],
-    "timer": ["timer"],
-    "list": ["jagsaalt"],
-    "fan": ["sens"],
-    "vacuum": ["toos"],
-    "scene": ["uzegdel"],
-    "fillers": ["yg", "d"],
-    "and": ["ba"],
-    "or": ["esvel"],
-    "yes": ["tiim"],
-    "all": ["bugd"],
+    "on": [
+      "asaa"
+    ],
+    "off": [
+      "untraa"
+    ],
+    "open": [
+      "nee"
+    ],
+    "close": [
+      "khaa"
+    ],
+    "query": [
+      "yuu"
+    ],
+    "set": [
+      "tokhiruul"
+    ],
+    "light": [
+      "gerel"
+    ],
+    "cover": [
+      "khoshig"
+    ],
+    "climate": [
+      "khalaalt"
+    ],
+    "media": [
+      "televiz"
+    ],
+    "lock": [
+      "tugjee"
+    ],
+    "door": [
+      "khaalga"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "jagsaalt"
+    ],
+    "fan": [
+      "sens"
+    ],
+    "vacuum": [
+      "toos"
+    ],
+    "scene": [
+      "uzegdel"
+    ],
+    "fillers": [
+      "yg",
+      "d"
+    ],
+    "and": [
+      "ba"
+    ],
+    "or": [
+      "esvel"
+    ],
+    "yes": [
+      "tiim"
+    ],
+    "all": [
+      "bugd"
+    ],
     "living": "zochny",
     "kitchen": "galtogoo",
     "unknown": "Oilgosongui. Jishee n yamar gerel asaah ve gej khel.",
@@ -49,50 +99,157 @@
       "list_add": "Jagsaaltad baina."
     },
     "personality": {
-      "butler": ["Za saikhan. ", "Bayartai. ", ""],
-      "locker": ["Oilgoloo. ", "Hiilee. ", ""],
-      "fuersorglich": ["Odoo khine. ", "Bugd saikhan. ", ""],
-      "party": ["Yavya. ", "Saikhan. ", ""],
-      "grantig": ["Za. ", "Heregtei bol. ", ""],
-      "sarkastisch": ["Medeej. ", "Yamar gaihal. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Amjuun. ", "Amarkhan. ", ""],
-      "gollum": ["Tiim. ", "Tiim, minii erdene. ", ""]
+      "butler": [
+        "Za saikhan. ",
+        "Bayartai. ",
+        ""
+      ],
+      "locker": [
+        "Oilgoloo. ",
+        "Hiilee. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Odoo khine. ",
+        "Bugd saikhan. ",
+        ""
+      ],
+      "party": [
+        "Yavya. ",
+        "Saikhan. ",
+        ""
+      ],
+      "grantig": [
+        "Za. ",
+        "Heregtei bol. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Medeej. ",
+        "Yamar gaihal. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Amjuun. ",
+        "Amarkhan. ",
+        ""
+      ],
+      "gollum": [
+        "Tiim. ",
+        "Tiim, minii erdene. ",
+        ""
+      ]
     },
     "numbers": [
-      "teg", "neg", "khoyor", "gurav", "dorov", "tav", "zurgaa", "doloo", "naim", "yos", "arav", "arvanneg", "arvankhoyor",
-      "arvangurav", "arvandorov", "arvantav", "arvanzurgaa", "arvandoloo", "arvannaim", "arvanyos", "khori", "guch", "doch",
-      "tavi", "jar", "dal", "naya", "yer", "zuu"
+      "teg",
+      "neg",
+      "khoyor",
+      "gurav",
+      "dorov",
+      "tav",
+      "zurgaa",
+      "doloo",
+      "naim",
+      "yos",
+      "arav",
+      "arvanneg",
+      "arvankhoyor",
+      "arvangurav",
+      "arvandorov",
+      "arvantav",
+      "arvanzurgaa",
+      "arvandoloo",
+      "arvannaim",
+      "arvanyos",
+      "khori",
+      "guch",
+      "doch",
+      "tavi",
+      "jar",
+      "dal",
+      "naya",
+      "yer",
+      "zuu"
     ],
     "and_join": " ba ",
     "or_join": " esvel "
   },
   "native_script": {
-    "on": ["асаа"],
-    "off": ["унтраа"],
-    "open": ["нээ"],
-    "close": ["хаа"],
-    "query": ["юу"],
-    "set": ["тохируул"],
-    "light": ["гэрэл"],
-    "cover": ["хөшиг"],
-    "climate": ["халаалт"],
-    "media": ["телевиз"],
-    "lock": ["түгжээ"],
-    "door": ["хаалга"],
-    "timer": ["таймер"],
-    "list": ["жагсаалт"],
-    "fan": ["сэнс"],
-    "vacuum": ["тоос"],
-    "scene": ["үзэгдэл"],
-    "yes": ["тийм"],
-    "all": ["бүгд"],
+    "on": [
+      "асаа"
+    ],
+    "off": [
+      "унтраа"
+    ],
+    "open": [
+      "нээ"
+    ],
+    "close": [
+      "хаа"
+    ],
+    "query": [
+      "юу"
+    ],
+    "set": [
+      "тохируул"
+    ],
+    "light": [
+      "гэрэл"
+    ],
+    "cover": [
+      "хөшиг"
+    ],
+    "climate": [
+      "халаалт"
+    ],
+    "media": [
+      "телевиз"
+    ],
+    "lock": [
+      "түгжээ"
+    ],
+    "door": [
+      "хаалга"
+    ],
+    "timer": [
+      "таймер"
+    ],
+    "list": [
+      "жагсаалт"
+    ],
+    "fan": [
+      "сэнс"
+    ],
+    "vacuum": [
+      "тоос"
+    ],
+    "scene": [
+      "үзэгдэл"
+    ],
+    "yes": [
+      "тийм"
+    ],
+    "all": [
+      "бүгд"
+    ],
     "living": "зочны",
     "kitchen": "галтогоо",
     "extra_w": {
-      "play": ["тоглуул"],
-      "pause": ["зогсоо"],
-      "done": ["боллоо"]
+      "play": [
+        "тоглуул"
+      ],
+      "pause": [
+        "түрзогс",
+        "пауз"
+      ],
+      "done": [
+        "боллоо"
+      ]
     },
     "speech": {
       "list_remove": "{item} жагсаалтаас хасагдлаа.",
@@ -110,25 +267,127 @@
       "turn_on": "{target} асаа.",
       "turn_off": "{target} унтраа."
     },
-    "and": ["ба"],
-    "or": ["эсвэл"]
+    "and": [
+      "ба"
+    ],
+    "or": [
+      "эсвэл"
+    ]
   },
   "everyday": {
-    "add": ["нэм"],
-    "lock_v": ["цоожло", "түгж"],
-    "on": ["асаагаарай"],
-    "unlock": ["тайл"]
+    "add": [
+      "нэм"
+    ],
+    "lock_v": [
+      "цоожло",
+      "түгж"
+    ],
+    "on": [
+      "асаагаарай"
+    ],
+    "unlock": [
+      "тайл"
+    ],
+    "toggle": [
+      "солих"
+    ],
+    "mute": [
+      "дуухаах",
+      "чимээгүй"
+    ],
+    "stop": [
+      "зогсоо",
+      "зогс"
+    ],
+    "list_remove": [
+      "устга",
+      "хас"
+    ],
+    "next": [
+      "дараагийн"
+    ],
+    "bedside": [
+      "орны"
+    ],
+    "left": [
+      "зүүн"
+    ],
+    "right": [
+      "баруун"
+    ],
+    "wrong": [
+      "буруу",
+      "алдаа"
+    ],
+    "world": [
+      "нийслэл",
+      "гариг",
+      "түүх",
+      "далай"
+    ],
+    "chores": [
+      "гэрийн"
+    ],
+    "pause": [
+      "түрзогс",
+      "пауз"
+    ],
+    "set": [
+      "болго"
+    ],
+    "light": [
+      "гэрлийг"
+    ],
+    "climate": [
+      "халаалтыг"
+    ],
+    "cover": [
+      "хөшгийг"
+    ],
+    "media": [
+      "хөгжмийг"
+    ],
+    "minutes": [
+      "минутын"
+    ]
   },
   "colors": [
-    ["улаан", "red"],
-    ["хөх", "blue"],
-    ["ногоон", "green"],
-    ["шар", "yellow"],
-    ["улбаршар", "orange"],
-    ["ягаан", "pink"],
-    ["хар", "black"],
-    ["цагаан", "white"],
-    ["нилягаан", "purple"]
+    [
+      "улаан",
+      "red"
+    ],
+    [
+      "хөх",
+      "blue"
+    ],
+    [
+      "ногоон",
+      "green"
+    ],
+    [
+      "шар",
+      "yellow"
+    ],
+    [
+      "улбаршар",
+      "orange"
+    ],
+    [
+      "ягаан",
+      "pink"
+    ],
+    [
+      "хар",
+      "black"
+    ],
+    [
+      "цагаан",
+      "white"
+    ],
+    [
+      "нилягаан",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "Таймер ажиллаж байна.",
@@ -164,16 +423,56 @@
     "get_temp": "Температур {loc}.",
     "get_state": "Шалгаж байна: {target}.",
     "personality": {
-      "butler": ["За. ", "Баяртайгаар. ", ""],
-      "locker": ["Ойлголоо. ", "Боллоо. ", ""],
-      "fuersorglich": ["Одоо хийнэ. ", "Бүгд сайн. ", ""],
-      "party": ["Явцгаая. ", "Сайн. ", ""],
-      "grantig": ["За. ", "Хэрэв хэрэгтэй. ", ""],
-      "sarkastisch": ["Мэдээж. ", "Ямар гайхалтай. ", ""],
-      "pirat": ["Aye. ", "Ахмад. ", ""],
-      "hippie": ["Тайван. ", "Аажуу. ", ""],
-      "gollum": ["Тийм. ", "Тийм, миний эрдэнэ. ", ""],
-      "jarvis": ["Мэдээж, ноён. ", "Даруй. ", ""]
+      "butler": [
+        "За. ",
+        "Баяртайгаар. ",
+        ""
+      ],
+      "locker": [
+        "Ойлголоо. ",
+        "Боллоо. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Одоо хийнэ. ",
+        "Бүгд сайн. ",
+        ""
+      ],
+      "party": [
+        "Явцгаая. ",
+        "Сайн. ",
+        ""
+      ],
+      "grantig": [
+        "За. ",
+        "Хэрэв хэрэгтэй. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Мэдээж. ",
+        "Ямар гайхалтай. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Ахмад. ",
+        ""
+      ],
+      "hippie": [
+        "Тайван. ",
+        "Аажуу. ",
+        ""
+      ],
+      "gollum": [
+        "Тийм. ",
+        "Тийм, миний эрдэнэ. ",
+        ""
+      ],
+      "jarvis": [
+        "Мэдээж, ноён. ",
+        "Даруй. ",
+        ""
+      ]
     },
     "and_join": " ба ",
     "clarify_or": " эсвэл ",
@@ -270,13 +569,32 @@
   },
   "empty_place": "Төхөөрөмж байхгүй.",
   "calendar": {
-    "nouns": ["хуанли", "tsag", "uulzalt"],
-    "query": ["ireh"],
-    "create": ["нэм", "nem"],
-    "today": ["өнөөдөр", "onoodor"],
-    "tomorrow": ["маргааш", "margash"],
-    "when": ["tsag"],
-    "resume": ["urgejil"],
+    "nouns": [
+      "хуанли",
+      "tsag",
+      "uulzalt"
+    ],
+    "query": [
+      "ireh"
+    ],
+    "create": [
+      "нэм",
+      "nem"
+    ],
+    "today": [
+      "өнөөдөр",
+      "onoodor"
+    ],
+    "tomorrow": [
+      "маргааш",
+      "margash"
+    ],
+    "when": [
+      "tsag"
+    ],
+    "resume": [
+      "urgejil"
+    ],
     "list_smoke": "хуанли юу байна",
     "create_smoke": "нэм шүдны маргааш 15 хуанли",
     "speech": {
@@ -293,8 +611,14 @@
       "calendar_which": "Аль үйл явдал?",
       "calendar_no_uid": "Энэ үйл явдалд таних тэмдэг алга."
     },
-    "delete": ["устга", "ustga"],
-    "move": ["шилж", "shilj"],
+    "delete": [
+      "устга",
+      "ustga"
+    ],
+    "move": [
+      "шилж",
+      "shilj"
+    ],
     "delete_smoke": "устга шүдны хуанли",
     "move_smoke": "шилж шүдны маргааш 16 хуанли"
   },
@@ -306,14 +630,44 @@
     "at_minute": "{h}:{mm} цагт"
   },
   "household": {
-    "clock": ["хэдэн цаг болж байна", "цаг хэд вэ"],
-    "weekday": ["ямар өдөр", "өнөөдөр ямар өдөр"],
-    "weather": ["цаг агаар ямар байна", "цаг агаар"],
-    "explain": ["юу сонсов", "яагаад зогсов"],
-    "greet": ["сайн байна уу", "сайн уу"],
-    "thanks": ["баярлалаа", "гялайлаа"],
-    "date": ["хэдний өдөр вэ", "өнөөдөр хэдний өдөр вэ", "өнөөдөр хэдэн бэ", "өнөөдөр сарын хэдэн бэ", "өнөөдрийн огноо хэд вэ"],
-    "undo": ["үүнийг буцаа", "хэвэнд нь буцаа", "буцааж хэвэнд нь оруул", "өмнөх байдалд нь буцаа"],
+    "clock": [
+      "хэдэн цаг болж байна",
+      "цаг хэд вэ",
+      "одоо хэдэн цаг болж байна"
+    ],
+    "weekday": [
+      "ямар өдөр",
+      "өнөөдөр ямар өдөр"
+    ],
+    "weather": [
+      "цаг агаар ямар байна",
+      "цаг агаар"
+    ],
+    "explain": [
+      "юу сонсов",
+      "яагаад зогсов"
+    ],
+    "greet": [
+      "сайн байна уу",
+      "сайн уу"
+    ],
+    "thanks": [
+      "баярлалаа",
+      "гялайлаа"
+    ],
+    "date": [
+      "хэдний өдөр вэ",
+      "өнөөдөр хэдний өдөр вэ",
+      "өнөөдөр хэдэн бэ",
+      "өнөөдөр сарын хэдэн бэ",
+      "өнөөдрийн огноо хэд вэ"
+    ],
+    "undo": [
+      "үүнийг буцаа",
+      "хэвэнд нь буцаа",
+      "буцааж хэвэнд нь оруул",
+      "өмнөх байдалд нь буцаа"
+    ],
     "heard_nothing": "Би одоогоор юу ч сонсоогүй байна.",
     "heard": "Би ингэж сонслоо: {text}.",
     "executed": " Гүйцэтгэсэн: {names}.",
@@ -332,27 +686,66 @@
     "date_ok": "Өнөөдөр {weekday}, {date}.",
     "weekday_ok": "Өнөөдөр {weekday}.",
     "today_ok": "Өнөөдөр {weekday}, {date}.",
-    "no_weather": "Цаг агаарын мэдээлэл олдсонгүй."
+    "no_weather": "Цаг агаарын мэдээлэл олдсонгүй.",
+    "teach": [
+      "үүнийг нэрлэ ",
+      "энэ нэр "
+    ]
   },
-  "except": ["busad", "gui"],
+  "except": [
+    "busad",
+    "gui"
+  ],
   "floors": {
-    "upper": ["deed", "davhar"],
-    "ground": ["dood", "gazar"]
+    "upper": [
+      "deed",
+      "davhar"
+    ],
+    "ground": [
+      "dood",
+      "gazar"
+    ]
   },
   "rooms": {
-    "entryway": ["orol"],
-    "family_room": ["gerbul"],
-    "laundry": ["ugaalga"],
-    "powder_room": ["oroon"],
-    "garage": ["garage"],
-    "bedroom_2": ["untlagiin2"],
-    "bedroom_3": ["untlagiin3"],
-    "bedroom_4": ["untlagiin4"],
-    "master_bath": ["untlagiinugasalgach"],
-    "kids": ["untlagiinkids"],
-    "dining": ["gerbuless"],
-    "master_bedroom": ["untlagiin"],
-    "hallway": ["orolgang"]
+    "entryway": [
+      "orol"
+    ],
+    "family_room": [
+      "gerbul"
+    ],
+    "laundry": [
+      "ugaalga"
+    ],
+    "powder_room": [
+      "oroon"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "untlagiin2"
+    ],
+    "bedroom_3": [
+      "untlagiin3"
+    ],
+    "bedroom_4": [
+      "untlagiin4"
+    ],
+    "master_bath": [
+      "untlagiinugasalgach"
+    ],
+    "kids": [
+      "untlagiinkids"
+    ],
+    "dining": [
+      "gerbuless"
+    ],
+    "master_bedroom": [
+      "untlagiin"
+    ],
+    "hallway": [
+      "orolgang"
+    ]
   },
   "things": {
     "island": "aran",
@@ -377,27 +770,73 @@
     "warmwhite": "dulaantsagaan",
     "quiet": "suu"
   },
-  "dock": ["buudal", "ger"],
-  "play": ["toglogch"],
+  "dock": [
+    "buudal",
+    "ger"
+  ],
+  "play": [
+    "toglogch"
+  ],
   "timer": {
-    "decrease": ["buuruul"],
+    "decrease": [
+      "buuruul"
+    ],
     "how_long": "Хэр удаан?",
     "units": {
-      "hours": ["tsag"],
-      "minutes": ["minut"],
-      "seconds": ["sekund"]
+      "hours": [
+        "tsag"
+      ],
+      "minutes": [
+        "minut"
+      ],
+      "seconds": [
+        "sekund"
+      ]
     },
-    "cancel": ["цуцал", "цуцлах", "устга"],
-    "nouns": ["таймерыг"]
+    "cancel": [
+      "цуцал",
+      "цуцлах",
+      "устга"
+    ],
+    "nouns": [
+      "таймерыг"
+    ],
+    "pause": [
+      "түрзогс",
+      "пауз"
+    ]
   },
-  "negation": ["үгүй", "биш", "битгий", "бүү"],
+  "negation": [
+    "үгүй",
+    "биш",
+    "битгий",
+    "бүү"
+  ],
   "mood": {
-    "endings": ["уу", "үү", "юу", "юү", "бэ", "вэ"]
+    "endings": [
+      "уу",
+      "үү",
+      "юу",
+      "юү",
+      "бэ",
+      "вэ"
+    ],
+    "refers": [
+      "үүнийг",
+      "түүнийг"
+    ]
   },
   "no": "Үгүй",
   "news": {
-    "news": ["мэдээ", "мэдээлэл"],
-    "news_dismiss": ["stop", "болно", "үгүй"],
+    "news": [
+      "мэдээ",
+      "мэдээлэл"
+    ],
+    "news_dismiss": [
+      "stop",
+      "болно",
+      "үгүй"
+    ],
     "news_intro": "Шинэ мэдээ харж байна.",
     "news_nudge": "Нэгийг нь дэлгэрэнгүй?",
     "news_done": "За."
@@ -410,17 +849,59 @@
     "topics": "спорт=спорт спортын=спорт улс+төр=улс+төр улс+төрийн=улс+төр эдийн+засаг=эдийн+засаг эдийн+засгийн=эдийн+засаг технологи=технологи технологийн=технологи шинжлэх+ухаан=шинжлэх+ухаан соёл=соёл соёлын=соёл",
     "glue": "юу ямар байна байгаа вэ бэ уу өгөөч өг хэл ярь унш үзүүл хүсэж хүсч мэдмээр сонсмоор надад би шинэ өнөөдрийн өнөөдөр одоо бүх бүгд гол чухал товч хураангуй болсон болов болж дэлхийн дэлхий дээр гийн ийн ын ний дахь нь ба",
     "say": [
-      "Өнөөдрийн мэдээ юу байна?", "Сургуулийн талаар илүү дэлгэрэнгүй ярь", "Сургуулиудад юу болсон бэ?",
-      "Үүний тухай бүх шинэ мэдээг өгөөч", "спортын мэдээ", "Tesla-гийн тухай мэдээ"
+      "Өнөөдрийн мэдээ юу байна?",
+      "Сургуулийн талаар илүү дэлгэрэнгүй ярь",
+      "Сургуулиудад юу болсон бэ?",
+      "Үүний тухай бүх шинэ мэдээг өгөөч",
+      "спортын мэдээ",
+      "Tesla-гийн тухай мэдээ"
     ],
-    "want": ["спорт", "tesla"]
+    "want": [
+      "спорт",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба", "Ням"],
+    "weekdays": [
+      "Даваа",
+      "Мягмар",
+      "Лхагва",
+      "Пүрэв",
+      "Баасан",
+      "Бямба",
+      "Ням"
+    ],
     "months": [
-      "нэгдүгээр сар", "хоёрдугаар сар", "гуравдугаар сар", "дөрөвдүгээр сар", "тавдугаар сар", "зургаадугаар сар",
-      "долоодугаар сар", "наймдугаар сар", "есдүгээр сар", "аравдугаар сар", "арван нэгдүгээр сар", "арван хоёрдугаар сар"
+      "нэгдүгээр сар",
+      "хоёрдугаар сар",
+      "гуравдугаар сар",
+      "дөрөвдүгээр сар",
+      "тавдугаар сар",
+      "зургаадугаар сар",
+      "долоодугаар сар",
+      "наймдугаар сар",
+      "есдүгээр сар",
+      "аравдугаар сар",
+      "арван нэгдүгээр сар",
+      "арван хоёрдугаар сар"
     ],
     "pattern": "{y} оны {month}ын {d}"
-  }
+  },
+  "morphology": {
+    "room_suffixes": [
+      "ний",
+      "ийг",
+      "ыг",
+      "ийн",
+      "ын",
+      "д",
+      "т"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "таван",
+      5
+    ]
+  ]
 }

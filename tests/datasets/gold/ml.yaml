@@ -35,7 +35,6 @@ cases:
   - text: "കിടപ്പുമുറിയിലെ കർട്ടൻ അടയ്ക്കൂ"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: resolves as HassGetState (read only)"
   - text: "അടുക്കളയിലെ ലൈറ്റ് ഓണാണോ?"
     expect: "GetState@kitchen"
     kind: execute
@@ -45,7 +44,6 @@ cases:
   - text: "അഞ്ച് മിനിറ്റ് ടൈമർ സജ്ജമാക്കൂ"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "ഷോപ്പിംഗ് ലിസ്റ്റിൽ പാൽ ചേർക്കൂ"
     expect: "ListAdd:item=പാൽ"
     kind: execute
@@ -58,4 +56,3 @@ cases:
   - text: "ഇപ്പോൾ സമയം എത്രയായി?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

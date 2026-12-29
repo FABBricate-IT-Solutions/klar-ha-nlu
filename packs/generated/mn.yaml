@@ -53,12 +53,20 @@ verbs:
   - 'On'
 - - асаагаараи
   - 'On'
+- - болго
+  - Set
 - - боллоо
   - ListComplete
+- - дараагиин
+  - Next
+- - дуухаах
+  - Mute
 - - жагсаалт
   - List
+- - зогс
+  - Stop
 - - зогсоо
-  - Pause
+  - Stop
 - - нилягаан
   - Color
 - - ногоон
@@ -67,6 +75,10 @@ verbs:
   - Add
 - - нээ
   - Open
+- - пауз
+  - Pause
+- - солих
+  - Toggle
 - - сэнс
   - FanNoun
 - - таил
@@ -85,22 +97,30 @@ verbs:
   - Lock
 - - түгжээ
   - Lock
+- - түрзогс
+  - Pause
 - - улаан
   - Color
 - - улбаршар
   - Color
 - - унтраа
   - 'Off'
+- - устга
+  - ListRemove
 - - хаа
   - Close
 - - хар
   - Color
+- - хас
+  - ListRemove
 - - хөх
   - Color
 - - цагаан
   - Color
 - - цоожло
   - Lock
+- - чимээгүи
+  - Mute
 - - шар
   - Color
 - - юу
@@ -149,19 +169,24 @@ talk:
   question_words:
   - юу
   - yuu
-  correction: []
+  correction:
+  - буруу
+  - алдаа
   clarify_pick: []
 nouns:
   light_nouns:
   - гэрэл
   - gerel
+  - гэрлийг
   light_singular:
   - гэрэл
   - gerel
+  - гэрлийг
   light_plural: []
   cover_nouns:
   - хөшиг
   - khoshig
+  - хөшгийг
   curtain_nouns:
   - хөшиг
   - khoshig
@@ -171,9 +196,11 @@ nouns:
   climate_nouns:
   - халаалт
   - khalaalt
+  - халаалтыг
   media_nouns:
   - телевиз
   - televiz
+  - хөгжмийг
   lock_nouns:
   - түгжээ
   - tugjee
@@ -206,6 +233,7 @@ nouns:
   device_side:
   - гэрэл
   - gerel
+  - гэрлийг
   - сэнс
   - sens
   - телевиз
@@ -438,6 +466,8 @@ numbers:
   - 4
 - - tav
   - 5
+- - таван
+  - 5
 - - zurgaa
   - 6
 - - doloo
@@ -655,7 +685,9 @@ answers:
   - цуцлах
   - устга
 household:
-  teach: []
+  teach:
+  - 'үүнийг нэрлэ '
+  - 'энэ нэр '
   explain:
   - юу сонсов
   - яагаад зогсов
@@ -667,6 +699,7 @@ household:
   clock:
   - хэдэн цаг болж байна
   - цаг хэд вэ
+  - одоо хэдэн цаг болж байна
   date:
   - хэдний өдөр вэ
   - өнөөдөр хэдний өдөр вэ

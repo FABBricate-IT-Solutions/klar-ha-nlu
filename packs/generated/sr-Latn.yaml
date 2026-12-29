@@ -38,6 +38,8 @@ verbs:
   - Color
 - - dodaj
   - Add
+- - gotovo
+  - ListComplete
 - - green
   - Color
 - - iskljuci
@@ -60,6 +62,8 @@ verbs:
   - Color
 - - next
   - Next
+- - obrisi
+  - ListRemove
 - - orange
   - Color
 - - otkljucaj
@@ -80,10 +84,14 @@ verbs:
   - Color
 - - play
   - Play
+- - prebaci
+  - Toggle
 - - prigusi
   - Dim
 - - procenat
   - Percent
+- - promeni
+  - Toggle
 - - purple
   - Color
 - - pusti
@@ -106,6 +114,8 @@ verbs:
   - Dim
 - - sta
   - Query
+- - stani
+  - Stop
 - - stanica
   - Dock
 - - stavi
@@ -122,10 +132,14 @@ verbs:
   - 'Off'
 - - ukljuci
   - 'On'
+- - ukloni
+  - ListRemove
 - - upali
   - 'On'
 - - usisivac
   - VacuumNoun
+- - utisaj
+  - Mute
 - - ventilator
   - FanNoun
 - - white
@@ -138,6 +152,10 @@ verbs:
   - Lock
 - - zatvori
   - Close
+- - zaustavi
+  - Stop
+- - zavrseno
+  - ListComplete
 - - zelena
   - Color
 - - zeleno
@@ -186,7 +204,9 @@ talk:
   question_words:
   - sta
   - kako
-  correction: []
+  correction:
+  - pogrešno
+  - greška
   clarify_pick: []
 nouns:
   light_nouns:

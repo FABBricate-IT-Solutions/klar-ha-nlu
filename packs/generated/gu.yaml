@@ -51,8 +51,12 @@ verbs:
   - Pause
 - - અનલોક
   - Unlock
+- - આગલું
+  - Next
 - - ઉમેરો
   - Add
+- - કાઢો
+  - ListRemove
 - - કાળો
   - Color
 - - ખોલો
@@ -69,12 +73,18 @@ verbs:
   - VacuumNoun
 - - ટાઈમર
   - Timer
+- - ટોગલ
+  - Toggle
 - - તાળું
   - Lock
 - - થયું
   - ListComplete
 - - થોભાવો
   - Pause
+- - થોભો
+  - Stop
+- - દૂરકરો
+  - ListRemove
 - - દ્રશ્ય
   - Scene
 - - નારંગી
@@ -87,8 +97,14 @@ verbs:
   - 'Off'
 - - બંધકરો
   - Close
+- - બદલો
+  - Toggle
+- - મ્યૂટ
+  - Mute
 - - યાદી
   - List
+- - રોકો
+  - Stop
 - - લાલ
   - Color
 - - લીલો
@@ -97,6 +113,8 @@ verbs:
   - Lock
 - - વાદળી
   - Color
+- - શાંત
+  - Mute
 - - શું
   - Query
 - - સફેદ
@@ -143,7 +161,8 @@ talk:
   question_words:
   - શું
   - shu
-  correction: []
+  correction:
+  - ખોટું
   clarify_pick: []
 nouns:
   light_nouns:
@@ -431,6 +450,8 @@ numbers:
   - 4
 - - panch
   - 5
+- - પાંચ
+  - 5
 - - chha
   - 6
 - - sat
@@ -647,7 +668,9 @@ answers:
   - રદ
   - રોકો
 household:
-  teach: []
+  teach:
+  - 'આને કહો '
+  - 'આનું નામ '
   explain:
   - શું સાંભળ્યું
   - શા માટે અટક્યા
@@ -659,6 +682,8 @@ household:
   clock:
   - કેટલા વાગ્યા
   - સમય શું છે
+  - અત્યારે કેટલા વાગ્યા છે
+  - કેટલા વાગ્યા છે
   date:
   - આજે કઈ તારીખ છે
   - આજની તારીખ શું છે

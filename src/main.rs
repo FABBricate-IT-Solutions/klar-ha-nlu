@@ -120,6 +120,24 @@ enum EvalCommand {
         #[arg(long, default_value_t = 128)]
         repeat: u32,
     },
+    /// Run the full all-language Rust NLU benchmark across all 67 compiled locales
+    FullBench {
+        /// Restrict to specific language codes (comma-separated or repeatable)
+        #[arg(long = "lang", value_delimiter = ',')]
+        languages: Vec<String>,
+        /// Restrict to specific categories (comma-separated or repeatable)
+        #[arg(long = "category", value_delimiter = ',')]
+        categories: Vec<String>,
+        /// Output full report as JSON
+        #[arg(long)]
+        json: bool,
+        /// Print per-case failure diagnostics
+        #[arg(long)]
+        verbose: bool,
+        /// Exit non-zero if any language is below 100.0%
+        #[arg(long)]
+        strict: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -218,6 +236,15 @@ async fn run_command() -> ExitCode {
             EvalCommand::Scorecard { out } => klar_nlu::eval::run_cli(klar_nlu::eval::EvalCommand::Scorecard { out }),
             EvalCommand::Gate { out } => klar_nlu::eval::run_cli(klar_nlu::eval::EvalCommand::Gate { out }),
             EvalCommand::Bench { language, repeat } => klar_nlu::eval::run_cli(klar_nlu::eval::EvalCommand::Bench { language, repeat }),
+            EvalCommand::FullBench { languages, categories, json, verbose, strict } => {
+                klar_nlu::eval::run_cli(klar_nlu::eval::EvalCommand::FullBench {
+                    languages,
+                    categories,
+                    json,
+                    verbose,
+                    fail_below_100: strict,
+                })
+            }
         };
         return match result {
             Ok(out) => {

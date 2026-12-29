@@ -13,6 +13,8 @@ verbs:
   - Color
 - - ابيضدافي
   - Color
+- - احذف
+  - ListRemove
 - - احمر
   - Color
 - - اخضر
@@ -21,22 +23,38 @@ verbs:
   - Dim
 - - ازرق
   - Color
+- - ازل
+  - ListRemove
 - - اسود
   - Color
 - - اصفر
   - Color
+- - اضبط
+  - Set
+- - اضف
+  - Add
 - - اطفي
   - 'Off'
+- - اعكس
+  - Toggle
 - - اغلق
   - Close
 - - اغمق
   - Dim
 - - افتح
   - Open
+- - افك
+  - Unlock
 - - اقفل
   - Lock
+- - اكتم
+  - Mute
+- - التالي
+  - Next
 - - الموقت
   - Timer
+- - انتهي
+  - ListComplete
 - - انقص
   - Lower
 - - اوقف
@@ -45,20 +63,30 @@ verbs:
   - Query
 - - بالميه
   - Percent
+- - بدل
+  - Toggle
 - - برتقالي
   - Color
 - - بنفسجي
   - Color
 - - تشغيل
   - Play
+- - توقف
+  - Stop
 - - حط
   - Set
 - - شغل
   - 'On'
+- - صامت
+  - Mute
+- - فك
+  - Unlock
 - - قاعده
   - Dock
 - - قايمه
   - List
+- - قف
+  - Stop
 - - قفل
   - Lock
 - - كيف
@@ -73,6 +101,8 @@ verbs:
   - Scene
 - - مكنسه
   - VacuumNoun
+- - منجز
+  - ListComplete
 - - موقت
   - Timer
 - - وردي
@@ -85,6 +115,7 @@ talk:
   action_keep:
   - شغل
   - اطفئ
+  - اطفي
   - افتح
   - اغلق
   conjunctions:
@@ -93,6 +124,7 @@ talk:
   particles:
   - شغل
   - اطفئ
+  - اطفي
   affirm:
   - نعم
   - حسنا
@@ -113,18 +145,25 @@ talk:
   question_words:
   - ايش
   - كيف
-  correction: []
+  correction:
+  - خطأ
+  - غلط
   clarify_pick: []
 nouns:
   light_nouns:
   - ضوء
+  - الضوء
   light_singular:
   - ضوء
+  - الضوء
   light_plural: []
   cover_nouns:
   - ستارة
+  - الستائر
+  - ستائر
   curtain_nouns:
   - ستارة
+  - الستائر
   fan_nouns:
   - مروحة
   climate_nouns:
@@ -159,6 +198,7 @@ nouns:
   switch_plural: []
   device_side:
   - ضوء
+  - الضوء
   - مروحة
   - تلفاز
   - ستارة
@@ -388,6 +428,8 @@ numbers:
   - 3
 - - اربعه
   - 4
+- - خمس
+  - 5
 - - خمسه
   - 5
 - - سته

@@ -34,7 +34,7 @@ fn puts_as_done(tokens: &[String]) -> bool {
 
 pub(super) fn has_list_noun(tokens: &[String]) -> bool {
     let cat = &catalog();
-    cat.any(tokens, cat.list_nouns()) || cat.any(tokens, cat.chores())
+    cat.any(tokens, cat.list_nouns()) || cat.any(tokens, cat.shopping_names()) || cat.any(tokens, cat.chores())
 }
 
 pub(super) fn add_action(tokens: &[String]) -> Option<Action> {

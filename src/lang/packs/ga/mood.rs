@@ -5,5 +5,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["na", "nach", "ni", "nil", "riamh"],
     request_frames: &["an bhfeadfa", "an feidir leat", "ar mhiste leat"],
     question_openers: &["an bhfuil", "an raibh", "nach bhfuil", "nach raibh"],
+    refers: &["e", "i", "iad"],
     ..MoodWords::EMPTY
 };

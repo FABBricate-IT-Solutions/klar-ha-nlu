@@ -1,3 +1,5 @@
+use crate::home::expose::assist_visible;
+use crate::lang::catalog;
 use crate::parse::action::{domain_for, Action};
 use crate::parse::clause::{parse_clause_candidates_for_action, ClauseCandidate};
 use crate::parse::compound::CompoundSplit;
@@ -67,7 +69,10 @@ pub(super) fn build_analyses(
         let question = looks_like_question(&clause);
         let cat = context.catalog.as_ref();
         let question_context = question || clause.first().is_some_and(|token| cat.is_question_start(token) || cat.is_query_hint(token));
-        let list_marker = clause.iter().any(|token| token == "list" || token == "liste");
+        let list_marker = clause.iter().any(|token| token == "list" || token == "liste")
+            || cat.any(&clause, cat.list_nouns())
+            || cat.any(&clause, cat.shopping_names())
+            || cat.any(&clause, cat.chores());
         let complete_marker = cat.any(&clause, cat.list_complete())
             || cat.any(&clause, cat.off_words())
             || clause.iter().any(|token| matches!(cat.verb(token), Some(crate::lang::VerbKind::ListComplete)));
@@ -357,10 +362,15 @@ fn invalid_named_list_fallback(tokens: &[String], home: &HomeGraph, policy: &Cla
     if !shopping_fallback {
         return false;
     }
+    let cat = &catalog();
+    let is_generic_list_label = |label: &str| {
+        let words = tokenize(label);
+        !words.is_empty() && words.iter().all(|w| cat.list_nouns().contains(w.as_str()) || cat.shopping_names().contains(w.as_str()))
+    };
     home.entities.iter().filter(|entity| entity.domain == "todo").any(|entity| {
-        phrase_tokens_present(tokens, &entity.name)
-            || entity.aliases.iter().any(|alias| phrase_tokens_present(tokens, alias))
-            || entity.tags.iter().any(|tag| phrase_tokens_present(tokens, tag))
+        let visible = assist_visible(entity, home);
+        let hits = |label: &str| !(visible && is_generic_list_label(label)) && phrase_tokens_present(tokens, label);
+        hits(&entity.name) || entity.aliases.iter().any(|alias| hits(alias)) || entity.tags.iter().any(|tag| hits(tag))
     })
 }
 

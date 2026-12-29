@@ -29,8 +29,12 @@ verbs:
   - Color
 - - crno
   - Color
+- - dodaj
+  - Add
 - - green
   - Color
+- - izbrisi
+  - ListRemove
 - - izklopi
   - 'Off'
 - - kaj
@@ -39,12 +43,16 @@ verbs:
   - Query
 - - kljucavnica
   - Lock
+- - koncano
+  - ListComplete
 - - modra
   - Color
 - - modro
   - Color
 - - nastavi
   - Set
+- - nemi
+  - Mute
 - - next
   - Next
 - - odkleni
@@ -55,12 +63,18 @@ verbs:
   - Open
 - - odstotkov
   - Percent
+- - odstrani
+  - ListRemove
+- - opravljeno
+  - ListComplete
 - - orange
   - Color
 - - oranzna
   - Color
 - - oranzno
   - Color
+- - pavziraj
+  - Pause
 - - pink
   - Color
 - - play
@@ -69,6 +83,10 @@ verbs:
   - Dock
 - - predvajaj
   - Play
+- - preklopi
+  - Toggle
+- - premor
+  - Pause
 - - prizgi
   - 'On'
 - - purple
@@ -99,6 +117,8 @@ verbs:
   - List
 - - srednje
   - Dim
+- - stoj
+  - Stop
 - - temneje
   - Dim
 - - toplabela
@@ -106,7 +126,9 @@ verbs:
 - - ugasni
   - 'Off'
 - - ustavi
-  - Pause
+  - Stop
+- - utisaj
+  - Mute
 - - ventilator
   - FanNoun
 - - vijolicna
@@ -115,6 +137,8 @@ verbs:
   - Color
 - - vklopi
   - 'On'
+- - vpisi
+  - Add
 - - white
   - Color
 - - yellow
@@ -123,6 +147,8 @@ verbs:
   - Lock
 - - zaklenite
   - Lock
+- - zamenjaj
+  - Toggle
 - - zapri
   - Close
 - - zatemniti
@@ -169,7 +195,9 @@ talk:
   question_words:
   - kaj
   - kako
-  correction: []
+  correction:
+  - narobe
+  - napaka
   clarify_pick: []
 nouns:
   light_nouns:
@@ -189,6 +217,7 @@ nouns:
   media_nouns:
   - televizor
   - glasba
+  - glasbo
   lock_nouns:
   - kljucavnica
   door_nouns:

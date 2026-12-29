@@ -26,7 +26,6 @@ cases:
   - text: "Đặt đèn phòng khách ở mức 50 phần trăm"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Đặt máy sưởi ở 21 độ"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
@@ -39,7 +38,6 @@ cases:
   - text: "Đèn nhà bếp có đang bật không?"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Nhiệt độ phòng khách là bao nhiêu?"
     expect: "GetTemp@living"
     kind: execute
@@ -49,15 +47,12 @@ cases:
   - text: "Thêm sữa vào danh sách mua sắm"
     expect: "ListAdd:item=sữa"
     kind: execute
-    soft: "known gap: answered as chat"
   - text: "Tạm dừng nhạc"
     expect: "MediaPause"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Khóa cửa trước"
     expect: "CONFIRM"
     kind: confirm
   - text: "Mấy giờ rồi?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

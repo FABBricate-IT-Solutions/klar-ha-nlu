@@ -30,7 +30,6 @@ pub(super) const NUMBERS: &[(&str, i32)] = &[
     ("treogtyve", 23),
     ("fire og tyve", 24),
     ("fireogtyve", 24),
-    ("fem og tyve", 25),
     ("femogtyve", 25),
     ("seks og tyve", 26),
     ("seksogtyve", 26),

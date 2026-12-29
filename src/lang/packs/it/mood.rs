@@ -4,5 +4,6 @@ use crate::lang::mood::MoodWords;
 pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["mai", "neanche", "nemmeno", "nessuna", "nessuno", "niente", "no", "non", "nulla"],
     request_frames: &["mi potresti", "mi puoi", "potete", "potrebbe", "potresti", "puo", "puoi"],
+    refers: &["la", "le", "li", "lo"],
     ..MoodWords::EMPTY
 };

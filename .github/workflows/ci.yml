@@ -159,9 +159,8 @@ jobs:
       - name: Latency and leak gates (release)
         run: cargo nextest run --locked --cargo-profile gate --no-fail-fast -E 'binary(request_budget)'
 
-  # Klar's own dataset suites (wohnung_*, full_home, per-locale wohnung overlay).
-  # The filter lives in .config/nextest.toml, profile ci-datasets. The full tier is
-  # `#[ignore]`, so it only runs because of --run-ignored all.
+  # Klar's own dataset suites (wohnung_*, all-67-language Rust benchmark, per-locale wohnung overlay).
+  # The filter lives in .config/nextest.toml, profile ci-datasets.
   datasets:
     name: dataset-suites
     runs-on: ubuntu-26.04
@@ -183,7 +182,7 @@ jobs:
       - name: Own dataset suites
         run: |
           cargo nextest run --locked --profile ci-datasets --run-ignored all --no-fail-fast \
-            --test voice_suite --test full_home --test parity_langs \
+            --test voice_suite --test benchmark --test parity_langs \
             --status-level pass --success-output final
 
   # The operator UI: types, lint, component tests against a mocked engine API, the build

@@ -1,10 +1,20 @@
 mod common;
 
 use common::{run, slots};
+use klar_nlu::eval::benchmark::reference_home;
 use klar_nlu::home::default_home;
+use klar_nlu::lang::LangId;
 use klar_nlu::parse::parse;
 use klar_nlu::session::{Session, Sessions};
-use klar_nlu::types::{EntityRec, Settings};
+use klar_nlu::types::{EntityRec, HomeGraph, Settings};
+
+fn de_bedside_and_night_home() -> HomeGraph {
+    let mut home = reference_home(LangId::from_code("de").expect("de"));
+    if let Some(script) = home.entities.iter_mut().find(|entity| entity.entity_id == "script.good_night") {
+        script.aliases.push("nacht".into());
+    }
+    home
+}
 
 #[test]
 fn wohnzimmer_licht_an() {
@@ -297,7 +307,7 @@ fn wohn_und_esszimmer_auf_rot() {
 
 #[test]
 fn nachttisch_schlafzimmer_is_bedside_not_good_night() {
-    let home = klar_nlu::home::load_home_config(std::path::Path::new("tests/datasets/full_home/de/home_config.yaml")).expect("home");
+    let home = de_bedside_and_night_home();
     let mut session = Session::new();
     let result = parse("nachttisch schlafzimmer an", &home, &mut session, &[], &Settings::pinned("de"));
     assert!(!result.clarify, "{}", result.speech);
@@ -309,7 +319,7 @@ fn nachttisch_schlafzimmer_is_bedside_not_good_night() {
 
 #[test]
 fn nacht_an_still_runs_good_night() {
-    let home = klar_nlu::home::load_home_config(std::path::Path::new("tests/datasets/full_home/de/home_config.yaml")).expect("home");
+    let home = de_bedside_and_night_home();
     let mut session = Session::new();
     let result = parse("nacht an", &home, &mut session, &[], &Settings::pinned("de"));
     assert!(!result.clarify, "{}", result.speech);

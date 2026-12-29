@@ -5,7 +5,7 @@ use crate::home::roles::{looks_like_tv, matches_domain, tv_asked};
 use crate::lang::{catalog, with_catalog, Catalog};
 use crate::parse::fuzzy::{evidence, Profile};
 use crate::parse::infer::fixture_matches;
-use crate::parse::normalize::{compact, compact_cow, fold_label, umlaut_eq};
+use crate::parse::normalize::{compact, compact_cow, fold_label, inflected_eq_with, umlaut_eq};
 use crate::types::{EntityRec, HomeGraph};
 pub(crate) use report::{resolve_scored, ResolveEvidence, ResolveReport};
 use rooms::match_areas;
@@ -371,7 +371,10 @@ pub(crate) fn token_hit(tokens: &[String], label: &str) -> bool {
         return true;
     }
     if label.contains(' ') || label.contains('_') || label.contains('-') {
-        let parts: Vec<&str> = label.split([' ', '_', '-']).filter(|part| !part.is_empty()).collect();
+        let all_parts: Vec<&str> = label.split([' ', '_', '-']).filter(|part| !part.is_empty()).collect();
+        let cat = &catalog();
+        let core_parts: Vec<&str> = all_parts.iter().copied().filter(|part| !(part.chars().count() <= 3 && cat.is_filler(part))).collect();
+        let parts = if core_parts.is_empty() { all_parts } else { core_parts };
         return !parts.is_empty() && parts.iter().all(|part| tokens.iter().any(|token| token_eq(token, part)));
     }
     false
@@ -383,17 +386,11 @@ pub(crate) fn token_eq(token: &str, label: &str) -> bool {
     }
     // One side of a number pair is written in digits.
     let digits = |word: &str| word.starts_with(|c: char| c == '-' || c == '+' || c.is_ascii_digit());
-    let maybe_inflected = label.len() >= 6 && token.len() > label.len() && token.starts_with(label);
     with_catalog(|cat| {
         // Synonym pairs count in both directions, so one look from either side is enough.
         cat.synonyms(token).any(|alias| alias == label)
             || ((digits(token) || digits(label)) && (same_number(cat, token, label) || same_number(cat, label, token)))
-            || (maybe_inflected
-                && cat
-                    .morphology
-                    .effective_room_suffixes()
-                    .iter()
-                    .any(|suffix| token.strip_suffix(suffix).is_some_and(|stem| stem == label)))
+            || inflected_eq_with(cat, token, label)
     })
 }
 

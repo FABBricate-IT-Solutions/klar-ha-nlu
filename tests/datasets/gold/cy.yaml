@@ -44,22 +44,18 @@ cases:
   - text: "Gosod amserydd am bum munud"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Ychwanegu llaeth at y rhestr siopa"
     expect: "ListAdd:item=llaeth"
     kind: execute
   - text: "Oedi'r gerddoriaeth"
     expect: "MediaPause"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Rho'r golau ymlaen yn yr ystafell fyw a diffodd y golau yn y gegin"
     expect: "TurnOn@living+TurnOff@kitchen"
     kind: execute
   - text: "Cloi'r drws ffrynt"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: resolves as HassGetState (read only)"
   - text: "Faint o'r gloch yw hi?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

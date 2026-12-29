@@ -47,7 +47,6 @@ cases:
   - text: "Aseta ajastin viideksi minuutiksi"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Lisää maitoa ostoslistalle"
     expect: "ListAdd:item=maito"
     kind: execute

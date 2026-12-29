@@ -35,6 +35,7 @@ fn has_corrections(pack: &ExternalPack) -> bool {
         || !pack.maps.colors.is_empty()
         || !pack.maps.numbers.is_empty()
         || !pack.morphology.room_suffixes.is_empty()
+        || !pack.morphology.room_prefixes.is_empty()
         || !pack.morphology.color_suffixes.is_empty()
         || !pack.morphology.linking.is_empty()
 }

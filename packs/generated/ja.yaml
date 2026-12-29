@@ -51,12 +51,16 @@ verbs:
   - Next
 - - tsukete
   - 'On'
+- - して
+  - Set
 - - つぎ
   - Next
 - - つけて
   - 'On'
 - - どう
   - Query
+- - にして
+  - Set
 - - アンロック
   - Unlock
 - - オフ
@@ -79,6 +83,8 @@ verbs:
   - FanNoun
 - - プレイ
   - Play
+- - ミュート
+  - Mute
 - - リスト
   - List
 - - ロック
@@ -89,8 +95,14 @@ verbs:
   - Dim
 - - 何
   - Query
+- - 停止
+  - Stop
 - - 再生
   - Play
+- - 切替
+  - Toggle
+- - 削除
+  - ListRemove
 - - 完了
   - ListComplete
 - - 掃除機
@@ -107,6 +119,8 @@ verbs:
   - 'Off'
 - - 消す
   - 'Off'
+- - 消音
+  - Mute
 - - 減らす
   - Lower
 - - 点ける
@@ -193,7 +207,8 @@ talk:
   - どう
   - nani
   - dou
-  correction: []
+  correction:
+  - 間違い
   clarify_pick: []
 nouns:
   light_nouns:
@@ -487,6 +502,8 @@ numbers:
   - 4
 - - ご
   - 5
+- - 五
+  - 5
 - - ろく
   - 6
 - - なな
@@ -525,7 +542,7 @@ numbers:
   - 23
 - - にじゅうよん
   - 24
-- - にじゅうご
+- - 二十五
   - 25
 - - にじゅうろく
   - 26
@@ -709,7 +726,9 @@ answers:
   - 停止
   - 中止
 household:
-  teach: []
+  teach:
+  - 'これを呼んで '
+  - 'これの名前は '
   explain:
   - 何を聞いた
   - なぜ止めた

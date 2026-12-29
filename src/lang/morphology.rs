@@ -10,6 +10,7 @@ pub struct LinkingMorpheme {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Morphology {
     pub room_suffixes: Vec<&'static str>,
+    pub room_prefixes: Vec<&'static str>,
     pub color_suffixes: Vec<&'static str>,
     pub linking: Vec<LinkingMorpheme>,
 }
@@ -18,14 +19,15 @@ pub struct Morphology {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PackMorphology {
     pub room_suffixes: &'static [&'static str],
+    pub room_prefixes: &'static [&'static str],
     pub color_suffixes: &'static [&'static str],
     pub linking: &'static [LinkingMorpheme],
 }
 
 impl PackMorphology {
-    pub const EMPTY: Self = Self { room_suffixes: &[], color_suffixes: &[], linking: &[] };
+    pub const EMPTY: Self = Self { room_suffixes: &[], room_prefixes: &[], color_suffixes: &[], linking: &[] };
     pub const GERMAN: Self =
-        Self { room_suffixes: DEFAULT_ROOM_SUFFIXES, color_suffixes: DEFAULT_COLOR_SUFFIXES, linking: DEFAULT_LINKING };
+        Self { room_suffixes: DEFAULT_ROOM_SUFFIXES, room_prefixes: &[], color_suffixes: DEFAULT_COLOR_SUFFIXES, linking: DEFAULT_LINKING };
 }
 
 pub const DEFAULT_ROOM_SUFFIXES: &[&str] = &["en", "n", "s"];
@@ -39,6 +41,10 @@ pub const DEFAULT_LINKING: &[LinkingMorpheme] = &[
 impl Morphology {
     pub fn effective_room_suffixes(&self) -> &[&str] {
         &self.room_suffixes
+    }
+
+    pub fn effective_room_prefixes(&self) -> &[&str] {
+        &self.room_prefixes
     }
 
     pub fn effective_color_suffixes(&self) -> &[&str] {

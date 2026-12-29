@@ -17,7 +17,6 @@ cases:
   - text: "Washa taa ya sebuleni"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Zima taa ya jikoni"
     expect: "TurnOff@kitchen"
     kind: execute
@@ -27,7 +26,6 @@ cases:
   - text: "Weka taa ya sebuleni kuwa asilimia 50"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Weka hita kuwa nyuzi 21"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
@@ -55,7 +53,6 @@ cases:
   - text: "Washa taa ya sebuleni na uzime taa ya jikoni"
     expect: "TurnOn@living+TurnOff@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Funga mlango wa mbele kwa kufuli"
     expect: "CONFIRM"
     kind: confirm

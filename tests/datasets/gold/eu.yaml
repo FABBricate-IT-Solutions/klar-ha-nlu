@@ -44,7 +44,6 @@ cases:
   - text: "Jarri tenporizadore bat bost minututarako"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Gehitu esnea erosketa zerrendara"
     expect: "ListAdd:item=esne"
     kind: execute

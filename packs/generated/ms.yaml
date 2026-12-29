@@ -15,16 +15,26 @@ verbs:
   - Scene
 - - apa
   - Query
+- - berhenti
+  - Stop
 - - biru
   - Color
+- - bisu
+  - Mute
 - - black
   - Color
 - - blue
   - Color
+- - buang
+  - ListRemove
 - - buka
   - Open
+- - bukakunci
+  - Unlock
 - - green
   - Color
+- - hentikan
+  - Stop
 - - hidupkan
   - 'On'
 - - hijau
@@ -59,6 +69,8 @@ verbs:
   - Color
 - - oren
   - Color
+- - padam
+  - ListRemove
 - - pangkalan
   - Dock
 - - pasang
@@ -83,12 +95,24 @@ verbs:
   - Dim
 - - sederhana
   - Dim
+- - selesai
+  - ListComplete
 - - senarai
   - List
+- - senyapkan
+  - Mute
+- - siap
+  - ListComplete
 - - stesen
   - Dock
+- - tambah
+  - Add
 - - tetapkan
   - Set
+- - togol
+  - Toggle
+- - tukar
+  - Toggle
 - - tutup
   - Close
 - - ungu
@@ -129,7 +153,9 @@ talk:
   - apa
   question_words:
   - apa
-  correction: []
+  correction:
+  - salah
+  - silap
   clarify_pick: []
 nouns:
   light_nouns:
@@ -147,6 +173,7 @@ nouns:
   - pendingin
   media_nouns:
   - tv
+  - muzik
   lock_nouns:
   - kunci
   door_nouns:
@@ -633,6 +660,7 @@ household:
   clock:
   - pukul berapa
   - jam berapa
+  - pukul berapa sekarang
   date:
   - berapa hari bulan
   - hari ini berapa hari bulan

@@ -217,7 +217,7 @@ devices/lock_garage_entry::lock_garage_entry_unlock:
 devices/media_player_family_tv::media_player_family_tv_mute:
 - জ্বালাও tv paribarik
 devices/media_player_family_tv::media_player_family_tv_pause:
-- থামাও tv paribarik
+- বিরতি tv paribarik
 devices/media_player_family_tv::media_player_family_tv_turn_off:
 - নিভাও tv paribarik
 devices/media_player_family_tv::media_player_family_tv_turn_on:
@@ -229,7 +229,7 @@ devices/media_player_family_tv::media_player_family_tv_unpause:
 devices/media_player_living_tv::media_player_living_tv_mute:
 - জ্বালাও tv বসার
 devices/media_player_living_tv::media_player_living_tv_pause:
-- থামাও tv বসার
+- বিরতি tv বসার
 devices/media_player_living_tv::media_player_living_tv_turn_off:
 - নিভাও tv বসার
 devices/media_player_living_tv::media_player_living_tv_turn_on:

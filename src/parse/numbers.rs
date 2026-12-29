@@ -118,6 +118,12 @@ fn scan(tokens: &[String]) -> Vec<Spoken> {
             i += 1;
             continue;
         }
+        // Chinese "一个五分钟的计时器" / "一個五分鐘的計時器": "一" + classifier "个"/"個"
+        // before another number is the indefinite article "a", not duration 1.
+        if t == "一" && tokens.get(i + 1).is_some_and(|next| matches!(next.as_str(), "个" | "個")) && word_at(tokens, i + 2).is_some() {
+            i += 2;
+            continue;
+        }
         let Some((first, width)) = word_at(tokens, i) else {
             i += 1;
             continue;

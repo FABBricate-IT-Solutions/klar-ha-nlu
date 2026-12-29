@@ -41,11 +41,9 @@ cases:
   - text: "Ինչքա՞ն է ջերմաստիճանը հյուրասենյակում"
     expect: "GetTemp@living"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Դիր ժամաչափ հինգ րոպեով"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Ավելացրու կաթը գնումների ցուցակին"
     expect: "ListAdd:item=կաթ"
     kind: execute
@@ -58,4 +56,3 @@ cases:
   - text: "Ժամը քանի՞սն է"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

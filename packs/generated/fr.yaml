@@ -35,6 +35,8 @@ verbs:
   - Close
 - - baisser
   - Close
+- - basculer
+  - Toggle
 - - base
   - Dock
 - - blanc
@@ -49,6 +51,8 @@ verbs:
   - ListComplete
 - - comment
   - Query
+- - couper
+  - Mute
 - - courses
   - List
 - - demarre
@@ -77,6 +81,8 @@ verbs:
   - 'Off'
 - - fermer
   - 'Off'
+- - inverser
+  - Toggle
 - - jaune
   - Color
 - - joue
@@ -105,6 +111,8 @@ verbs:
   - Query
 - - moyen
   - Dim
+- - muet
+  - Mute
 - - next
   - Next
 - - noir

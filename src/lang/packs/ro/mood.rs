@@ -5,5 +5,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["nici", "nicio", "niciodata", "niciun", "nimeni", "nimic", "nu"],
     request_frames: &["ai putea", "poti", "puteti"],
     question_openers: &["oare"],
+    refers: &["il", "le", "o"],
     ..MoodWords::EMPTY
 };

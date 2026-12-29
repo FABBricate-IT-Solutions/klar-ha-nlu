@@ -4,5 +4,6 @@ use crate::lang::mood::MoodWords;
 pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["な い", "ない", "ま せ ん", "ません"],
     question_endings: &["か", "かい", "かしら", "かな"],
+    refers: &["それ", "それら"],
     ..MoodWords::EMPTY
 };

@@ -17,16 +17,24 @@ verbs:
   - Color
 - - blue
   - Color
+- - bo
+  - ListRemove
 - - cam
   - Color
 - - canh
   - Scene
+- - chuyen
+  - Toggle
+- - co
+  - Query
 - - danhsach
   - List
 - - dat
   - Set
 - - dong
   - Close
+- - dunglai
+  - Stop
 - - duong
   - Color
 - - gi
@@ -39,12 +47,20 @@ verbs:
   - Color
 - - hen
   - Timer
+- - hoanthanh
+  - ListComplete
 - - hong
   - Color
 - - hutbui
   - VacuumNoun
+- - imlang
+  - Mute
 - - khoa
   - Lock
+- - khoalai
+  - Lock
+- - khong
+  - Query
 - - luc
   - Color
 - - mauden
@@ -53,8 +69,12 @@ verbs:
   - Color
 - - mo
   - Open
+- - mokhoa
+  - Unlock
 - - next
   - Next
+- - ngung
+  - Stop
 - - orange
   - Color
 - - phantram
@@ -71,10 +91,12 @@ verbs:
   - FanNoun
 - - red
   - Color
-- - tam
+- - tamdung
   - Pause
 - - tat
   - 'Off'
+- - tatam
+  - Mute
 - - them
   - Add
 - - tim
@@ -95,12 +117,17 @@ verbs:
   - Dock
 - - white
   - Color
+- - xoa
+  - ListRemove
+- - xong
+  - ListComplete
 - - yellow
   - Color
 talk:
   fillers:
   - cai
   - o
+  - muc
   action_keep:
   - bat
   - tat
@@ -124,17 +151,27 @@ talk:
   - tatca
   query_hint:
   - gi
+  - co
+  - khong
   question_starts:
   - gi
+  - co
+  - khong
   question_words:
   - gi
-  correction: []
+  - co
+  - khong
+  correction:
+  - sai
+  - nham
   clarify_pick: []
 nouns:
   light_nouns:
   - bongden
+  - den
   light_singular:
   - bongden
+  - den
   light_plural: []
   cover_nouns:
   - rem
@@ -146,6 +183,7 @@ nouns:
   - dieuhoa
   media_nouns:
   - tivi
+  - nhac
   lock_nouns:
   - khoa
   door_nouns:
@@ -169,6 +207,7 @@ nouns:
   switch_plural: []
   device_side:
   - bongden
+  - den
   - quat
   - tivi
   - rem
@@ -630,6 +669,8 @@ household:
   clock:
   - may gio
   - bay gio la may gio
+  - may gio roi
+  - mấy giờ rồi
   date:
   - hom nay ngay may
   - hom nay la ngay may

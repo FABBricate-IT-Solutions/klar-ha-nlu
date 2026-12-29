@@ -58,7 +58,7 @@ verbs:
 - - ఆన్
   - 'On'
 - - ఆపు
-  - Pause
+  - Stop
 - - ఆఫ్
   - 'Off'
 - - ఆర్పు
@@ -77,20 +77,28 @@ verbs:
   - Add
 - - జాబితా
   - List
+- - టాగుల్
+  - Toggle
 - - టైమర్
   - Timer
+- - తదుపరి
+  - Next
 - - తాళం
   - Lock
 - - తెరువు
   - Open
 - - తెలుపు
   - Color
+- - తొలగించు
+  - ListRemove
 - - దృశ్యం
   - Scene
 - - నలుపు
   - Color
 - - నారింజ
   - Color
+- - నిశ్శబ్దం
+  - Mute
 - - నీలం
   - Color
 - - పసుపు
@@ -101,10 +109,18 @@ verbs:
   - Play
 - - ఫ్యాన్
   - FanNoun
+- - మార్చు
+  - Toggle
 - - మూయి
   - Close
+- - మూసివేయి
+  - Close
+- - మ్యూట్
+  - Mute
 - - లాక్
   - Lock
+- - విరామం
+  - Pause
 - - వెలిగించు
   - 'On'
 - - సెట్
@@ -148,7 +164,8 @@ talk:
   question_words:
   - ఏమి
   - emi
-  correction: []
+  correction:
+  - తప్పు
   clarify_pick: []
 nouns:
   light_nouns:
@@ -436,6 +453,8 @@ numbers:
   - 4
 - - aidu
   - 5
+- - ఐదు
+  - 5
 - - aaru
   - 6
 - - edu
@@ -652,7 +671,9 @@ answers:
   - రద్దు
   - ఆపండి
 household:
-  teach: []
+  teach:
+  - 'దీన్ని పిలువు '
+  - 'దీని పేరు '
   explain:
   - ఏమి విన్నావు
   - ఎందుకు ఆపావు
@@ -664,6 +685,8 @@ household:
   clock:
   - ఎంత సమయం
   - ఇప్పుడు ఎన్ని గంటలు
+  - ఇప్పుడు సమయం ఎంత
+  - సమయం ఎంత
   date:
   - ఈరోజు తేదీ ఎంత
   - ఈరోజు తేదీ ఏమిటి

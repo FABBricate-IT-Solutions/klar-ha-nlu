@@ -44,7 +44,6 @@ cases:
   - text: "Pon un temporizador de cinco minutos"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: resolves as HassStartTimer"
   - text: "Engade leite á lista da compra"
     expect: "ListAdd:item=leite"
     kind: execute

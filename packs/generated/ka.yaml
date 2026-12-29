@@ -49,12 +49,22 @@ verbs:
   - Dim
 - - ventilatori
   - FanNoun
+- - აანთე
+  - 'On'
+- - ამოიღე
+  - ListRemove
 - - გააღე
   - Open
+- - გააჩუმე
+  - Mute
+- - გადართე
+  - Toggle
 - - გამორთე
   - 'Off'
 - - განბლოკე
   - Unlock
+- - გაჩერდი
+  - Stop
 - - გახსენი
   - Open
 - - დაამატე
@@ -95,16 +105,24 @@ verbs:
   - Scene
 - - ტაიმერი
   - Timer
+- - უხმო
+  - Mute
 - - ყვითელი
   - Color
 - - შავი
   - Color
+- - შემდეგი
+  - Next
 - - შესრულდა
   - ListComplete
+- - შეწყვიტე
+  - Stop
 - - ჩაკეტე
   - Lock
 - - ჩართე
   - 'On'
+- - წაშალე
+  - ListRemove
 - - წითელი
   - Color
 talk:
@@ -145,7 +163,9 @@ talk:
   question_words:
   - რა
   - ra
-  correction: []
+  correction:
+  - შეცდომა
+  - არასწორი
   clarify_pick: []
 nouns:
   light_nouns:
@@ -432,6 +452,8 @@ numbers:
 - - otkhi
   - 4
 - - khuti
+  - 5
+- - ხუთი
   - 5
 - - ekvsi
   - 6

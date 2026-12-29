@@ -5,5 +5,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["كلا", "لا", "لم", "لن", "ليس", "ليست"],
     request_frames: &["ممكن", "هل تستطيع", "هل يمكن", "هل يمكنك"],
     question_openers: &["هل"],
+    refers: &["ذلك", "هذا", "هذه"],
     ..MoodWords::EMPTY
 };

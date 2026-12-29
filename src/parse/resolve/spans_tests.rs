@@ -1,5 +1,24 @@
 use super::{link_named_spans, take_linked, timer_noun_free};
+use crate::eval::benchmark::reference_home;
+use crate::lang::LangId;
 use crate::types::{AreaRec, EntityRec, HomeGraph};
+
+fn en_reference_home_with_dryer() -> HomeGraph {
+    let mut home = reference_home(LangId::from_code("en").expect("en"));
+    home.entities.push(EntityRec {
+        entity_id: "switch.dryer".into(),
+        name: "Laundry Dryer".into(),
+        domain: "switch".into(),
+        platform: None,
+        area: Some("laundry".into()),
+        aliases: vec!["dryer".into()],
+        tags: vec![],
+    });
+    if let Some(assist) = home.assist.as_mut() {
+        assist.insert("switch.dryer".into());
+    }
+    home
+}
 
 fn home() -> HomeGraph {
     HomeGraph {
@@ -135,8 +154,13 @@ fn group_status_links_wohn_und_esszimmer_device() {
 #[test]
 fn garagentor_stays_whole_in_compound_expand() {
     let _lang = crate::lang::bind(&["de".into()]);
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/de/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("de home");
+    let mut home = reference_home(LangId::from_code("de").expect("de"));
+    if let Some(lock) = home.entities.iter_mut().find(|entity| entity.entity_id == "lock.front_door") {
+        lock.aliases.push("haustuer".into());
+    }
+    if let Some(lock) = home.entities.iter_mut().find(|entity| entity.entity_id == "lock.garage_entry") {
+        lock.aliases.push("garagentor".into());
+    }
     let tokens = crate::parse::normalize::tokenize("schliess haustuer und garagentor");
     let split = crate::parse::compound::expand_compounds(&tokens, &home);
     assert!(split.tokens.iter().any(|t| t == "garagentor"), "{:?}", split.tokens);
@@ -149,8 +173,7 @@ fn garagentor_stays_whole_in_compound_expand() {
 #[test]
 fn room_scopes_shared_ceiling_word_to_one_fixture() {
     let _lang = crate::lang::bind(&["af".into()]);
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/af/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("af home");
+    let home = reference_home(LangId::from_code("af").expect("af"));
     let tokens = crate::parse::normalize::tokenize("skakel plafon sitkamer");
     let resolved = crate::parse::resolve::resolve(&tokens, &home, Some("light"));
     assert_eq!(resolved.areas, ["living"], "{resolved:?}");
@@ -174,8 +197,7 @@ fn group_status_survives_when_und_is_not_a_local_conjunction() {
 #[test]
 fn oven_timer_links_named_timer() {
     let _lang = crate::lang::bind(&["en".into()]);
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/en/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("en");
+    let home = reference_home(LangId::from_code("en").expect("en"));
     let text = "start the oven timer for 10 minutes";
     let out = crate::parse::parse(text, &home, &mut crate::session::Session::new(), &[], &crate::types::Settings::pinned("en"));
     assert!(!out.clarify, "{out:?}");
@@ -185,8 +207,7 @@ fn oven_timer_links_named_timer() {
 #[test]
 fn fan_and_washer_light_keep_named_devices() {
     let _lang = crate::lang::bind(&["en".into()]);
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/en/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("en");
+    let home = en_reference_home_with_dryer();
     let settings = crate::types::Settings::pinned("en");
     let fan = crate::parse::parse(
         "turn on the bedroom fan light and turn on the kitchen island light",
@@ -215,8 +236,7 @@ fn fan_and_washer_light_keep_named_devices() {
 #[test]
 fn bedroom_fan_light_keeps_the_fan() {
     let _lang = crate::lang::bind(&["en".into()]);
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/en/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("en");
+    let home = reference_home(LangId::from_code("en").expect("en"));
     let text = "turn on the bedroom fan light";
     let out = crate::parse::parse(text, &home, &mut crate::session::Session::new(), &[], &crate::types::Settings::pinned("en"));
     assert!(!out.clarify, "{out:?}");
@@ -226,8 +246,7 @@ fn bedroom_fan_light_keeps_the_fan() {
 #[test]
 fn laundry_washer_light_keeps_the_switch() {
     let _lang = crate::lang::bind(&["en".into()]);
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/en/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("en");
+    let home = reference_home(LangId::from_code("en").expect("en"));
     let text = "turn on the laundry washer light";
     let out = crate::parse::parse(text, &home, &mut crate::session::Session::new(), &[], &crate::types::Settings::pinned("en"));
     assert!(!out.clarify, "{out:?}");

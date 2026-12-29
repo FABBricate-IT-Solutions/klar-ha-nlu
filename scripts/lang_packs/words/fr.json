@@ -1,68 +1,278 @@
 {
-  "color_names": {"red": "rouge", "blue": "bleu", "green": "vert", "yellow": "jaune", "orange": "orange", "pink": "rose", "black": "noir", "white": "blanc", "purple": "violet", "warmwhite": "blanc chaud"},
+  "color_names": {
+    "red": "rouge",
+    "blue": "bleu",
+    "green": "vert",
+    "yellow": "jaune",
+    "orange": "orange",
+    "pink": "rose",
+    "black": "noir",
+    "white": "blanc",
+    "purple": "violet",
+    "warmwhite": "blanc chaud"
+  },
   "color_forms": [
-    ["verte", "green"],
-    ["blanche", "white"],
-    ["violette", "purple"]
+    [
+      "verte",
+      "green"
+    ],
+    [
+      "blanche",
+      "white"
+    ],
+    [
+      "violette",
+      "purple"
+    ]
   ],
-  "notes": ["lexicon.core.loc_der_rooms: rooms that take \"la\". Without the list Klar said \"dans la salon\"."],
+  "notes": [
+    "lexicon.core.loc_der_rooms: rooms that take \"la\". Without the list Klar said \"dans la salon\"."
+  ],
   "lexicon": {
     "core": {
       "mod": "fr",
       "native": "Français",
       "script": "Latn",
-      "variants": ["fr", "fr-FR"],
+      "variants": [
+        "fr",
+        "fr-FR"
+      ],
       "w": {
-        "on": ["allume", "allumer", "allumes", "active", "activer", "demarre", "demarrer"],
-        "off": ["eteins", "eteindre", "eteint", "desactive", "desactiver", "ferme", "fermer"],
-        "open": ["ouvre", "ouvrir", "monte", "monter"],
-        "close": ["ferme", "fermer", "baisse", "baisser"],
-        "query": ["quel", "quelle", "quels", "quoi", "comment", "etat", "status", "montre"],
-        "set": ["mets", "mettre", "regle", "regler", "ajuste"],
-        "light": ["lumiere", "lampe", "eclairage", "luminosite", "lumieres", "lampes"],
-        "cover": ["store", "stores", "rideau", "rideaux", "volet", "volets"],
-        "climate": ["chauffage", "temperature", "climatisation", "degres", "clim"],
-        "media": ["tv", "tele", "musique", "media", "volume"],
-        "lock": ["serrure", "verrou"],
-        "door": ["porte"],
-        "timer": ["minuteur", "minuterie", "timer", "minuteurs"],
-        "list": ["liste", "courses"],
-        "fan": ["ventilateur"],
-        "vacuum": ["aspirateur"],
-        "scene": ["scene"],
-        "fillers": ["le", "la", "les", "un", "une", "de", "du", "des", "dans", "svp", "sil", "te", "plaît", "plait", "moi", "mon", "ma"],
-        "and": ["et", "puis"],
-        "or": ["ou"],
-        "yes": ["oui", "ok", "daccord"],
-        "all": ["tout", "tous", "toute", "toutes"],
-        "unlock": ["deverrouille", "deverrouiller"],
-        "lock_v": ["verrouille", "verrouiller"],
-        "add": ["ajoute", "ajouter"],
-        "done": ["fait", "coche"],
-        "stop": ["stop", "arrete", "arreter"],
-        "play": ["joue", "lecture"],
-        "pause": ["pause"],
-        "percent": ["pourcent", "pourcentage"],
-        "kitchen": ["cuisine"],
-        "switch": ["interrupteur", "interrupteurs"],
-        "sensor": ["capteur", "detecteur"],
-        "hours": ["heure", "heures"],
-        "minutes": ["minute", "minutes"],
-        "seconds": ["seconde", "secondes"],
-        "garage": ["garage"],
-        "laundry": ["buanderie"],
-        "washer": ["lavelinge", "laver"],
-        "left": ["gauche"],
-        "right": ["droite"],
-        "island": ["ilot"],
-        "ceiling": ["plafond"],
-        "one": ["un", "une"],
-        "wrong": ["non", "faux"],
-        "status": ["etat"],
-        "scenes": ["film", "cinema"]
+        "on": [
+          "allume",
+          "allumer",
+          "allumes",
+          "active",
+          "activer",
+          "demarre",
+          "demarrer"
+        ],
+        "off": [
+          "eteins",
+          "eteindre",
+          "eteint",
+          "desactive",
+          "desactiver",
+          "ferme",
+          "fermer"
+        ],
+        "open": [
+          "ouvre",
+          "ouvrir",
+          "monte",
+          "monter"
+        ],
+        "close": [
+          "ferme",
+          "fermer",
+          "baisse",
+          "baisser"
+        ],
+        "query": [
+          "quel",
+          "quelle",
+          "quels",
+          "quoi",
+          "comment",
+          "etat",
+          "status",
+          "montre"
+        ],
+        "set": [
+          "mets",
+          "mettre",
+          "regle",
+          "regler",
+          "ajuste"
+        ],
+        "light": [
+          "lumiere",
+          "lampe",
+          "eclairage",
+          "luminosite",
+          "lumieres",
+          "lampes"
+        ],
+        "cover": [
+          "store",
+          "stores",
+          "rideau",
+          "rideaux",
+          "volet",
+          "volets"
+        ],
+        "climate": [
+          "chauffage",
+          "temperature",
+          "climatisation",
+          "degres",
+          "clim"
+        ],
+        "media": [
+          "tv",
+          "tele",
+          "musique",
+          "media",
+          "volume"
+        ],
+        "lock": [
+          "serrure",
+          "verrou"
+        ],
+        "door": [
+          "porte"
+        ],
+        "timer": [
+          "minuteur",
+          "minuterie",
+          "timer",
+          "minuteurs"
+        ],
+        "list": [
+          "liste",
+          "courses"
+        ],
+        "fan": [
+          "ventilateur"
+        ],
+        "vacuum": [
+          "aspirateur"
+        ],
+        "scene": [
+          "scene"
+        ],
+        "fillers": [
+          "le",
+          "la",
+          "les",
+          "un",
+          "une",
+          "de",
+          "du",
+          "des",
+          "dans",
+          "svp",
+          "sil",
+          "te",
+          "plaît",
+          "plait",
+          "moi",
+          "mon",
+          "ma"
+        ],
+        "and": [
+          "et",
+          "puis"
+        ],
+        "or": [
+          "ou"
+        ],
+        "yes": [
+          "oui",
+          "ok",
+          "daccord"
+        ],
+        "all": [
+          "tout",
+          "tous",
+          "toute",
+          "toutes"
+        ],
+        "unlock": [
+          "deverrouille",
+          "deverrouiller"
+        ],
+        "lock_v": [
+          "verrouille",
+          "verrouiller"
+        ],
+        "add": [
+          "ajoute",
+          "ajouter"
+        ],
+        "done": [
+          "fait",
+          "coche"
+        ],
+        "stop": [
+          "stop",
+          "arrete",
+          "arreter"
+        ],
+        "play": [
+          "joue",
+          "lecture"
+        ],
+        "pause": [
+          "pause"
+        ],
+        "percent": [
+          "pourcent",
+          "pourcentage"
+        ],
+        "kitchen": [
+          "cuisine"
+        ],
+        "switch": [
+          "interrupteur",
+          "interrupteurs"
+        ],
+        "sensor": [
+          "capteur",
+          "detecteur"
+        ],
+        "hours": [
+          "heure",
+          "heures"
+        ],
+        "minutes": [
+          "minute",
+          "minutes"
+        ],
+        "seconds": [
+          "seconde",
+          "secondes"
+        ],
+        "garage": [
+          "garage"
+        ],
+        "laundry": [
+          "buanderie"
+        ],
+        "washer": [
+          "lavelinge",
+          "laver"
+        ],
+        "left": [
+          "gauche"
+        ],
+        "right": [
+          "droite"
+        ],
+        "island": [
+          "ilot"
+        ],
+        "ceiling": [
+          "plafond"
+        ],
+        "one": [
+          "un",
+          "une"
+        ],
+        "wrong": [
+          "non",
+          "faux"
+        ],
+        "status": [
+          "etat"
+        ],
+        "scenes": [
+          "film",
+          "cinema"
+        ]
       },
       "speech": {
-        "light_suffix": "la lumière ",
+        "light_suffix": " lumière",
         "unknown": "Je n'ai pas compris. Dis-moi par exemple quelle lumière allumer.",
         "need_on": "Que dois-je allumer ?",
         "need_off": "Que dois-je éteindre ?",
@@ -112,7 +322,6 @@
         "list_remove": "J'ai retiré {item} de la liste.",
         "list_complete": "J'ai coché {item} sur la liste.",
         "done": "C'est fait : {name}.",
-        "light_suffix": " lumière",
         "area_light": "la lumière {loc}",
         "loc_in": "dans le {room}",
         "loc_in_der": "dans la {room}",
@@ -121,90 +330,340 @@
         "confirm": "Tu veux vraiment que je le fasse ?"
       },
       "chat": {
-        "greet": ["bonjour", "salut", "coucou", "bonsoir"],
-        "thanks": ["merci"],
-        "feeling": ["humeur", "ennui"],
-        "identity": ["qui"],
-        "tell": ["raconte"],
-        "yarn": ["histoire", "blague"],
-        "world": ["capitale", "meteo"],
-        "advice": ["idee"],
-        "open": ["qui", "pourquoi", "quand", "ou", "comment"],
-        "news": ["actu", "infos"],
-        "news_dismiss": ["stop", "assez"],
+        "greet": [
+          "bonjour",
+          "salut",
+          "coucou",
+          "bonsoir"
+        ],
+        "thanks": [
+          "merci"
+        ],
+        "feeling": [
+          "humeur",
+          "ennui"
+        ],
+        "identity": [
+          "qui"
+        ],
+        "tell": [
+          "raconte"
+        ],
+        "yarn": [
+          "histoire",
+          "blague"
+        ],
+        "world": [
+          "capitale",
+          "meteo"
+        ],
+        "advice": [
+          "idee"
+        ],
+        "open": [
+          "qui",
+          "pourquoi",
+          "quand",
+          "ou",
+          "comment"
+        ],
+        "news": [
+          "actu",
+          "infos"
+        ],
+        "news_dismiss": [
+          "stop",
+          "assez"
+        ],
         "news_intro": "Voici un court résumé des actualités.",
         "news_nudge": "Tu veux en savoir plus ?",
         "news_done": "D'accord."
       },
       "rooms": [
-        ["salon", "wohnzimmer"],
-        ["salle", "esszimmer"],
-        ["chambre", "schlafzimmer"],
-        ["cuisine", "kuche"],
-        ["salledebain", "badezimmer"],
-        ["bureau", "arbeitszimmer"],
-        ["couloir", "flur"],
-        ["balcon", "balkon"],
-        ["maison", "wohnung"]
+        [
+          "salon",
+          "wohnzimmer"
+        ],
+        [
+          "salle",
+          "esszimmer"
+        ],
+        [
+          "chambre",
+          "schlafzimmer"
+        ],
+        [
+          "cuisine",
+          "kuche"
+        ],
+        [
+          "salledebain",
+          "badezimmer"
+        ],
+        [
+          "bureau",
+          "arbeitszimmer"
+        ],
+        [
+          "couloir",
+          "flur"
+        ],
+        [
+          "balcon",
+          "balkon"
+        ],
+        [
+          "maison",
+          "wohnung"
+        ]
       ],
       "colors": [
-        ["rouge", "red"],
-        ["bleu", "blue"],
-        ["vert", "green"],
-        ["jaune", "yellow"],
-        ["orange", "orange"],
-        ["rose", "pink"],
-        ["noir", "black"],
-        ["blanc", "white"],
-        ["violet", "purple"]
+        [
+          "rouge",
+          "red"
+        ],
+        [
+          "bleu",
+          "blue"
+        ],
+        [
+          "vert",
+          "green"
+        ],
+        [
+          "jaune",
+          "yellow"
+        ],
+        [
+          "orange",
+          "orange"
+        ],
+        [
+          "rose",
+          "pink"
+        ],
+        [
+          "noir",
+          "black"
+        ],
+        [
+          "blanc",
+          "white"
+        ],
+        [
+          "violet",
+          "purple"
+        ]
       ],
       "numbers": [
-        ["zero", 0],
-        ["un", 1],
-        ["deux", 2],
-        ["trois", 3],
-        ["quatre", 4],
-        ["cinq", 5],
-        ["six", 6],
-        ["sept", 7],
-        ["huit", 8],
-        ["neuf", 9],
-        ["dix", 10],
-        ["onze", 11],
-        ["douze", 12],
-        ["treize", 13],
-        ["quatorze", 14],
-        ["quinze", 15],
-        ["seize", 16],
-        ["dixsept", 17],
-        ["dixhuit", 18],
-        ["dixneuf", 19],
-        ["vingt", 20],
-        ["trente", 30],
-        ["quarante", 40],
-        ["cinquante", 50],
-        ["soixante", 60],
-        ["soixantedix", 70],
-        ["quatrevingts", 80],
-        ["quatrevingtDix", 90],
-        ["cent", 100]
+        [
+          "zero",
+          0
+        ],
+        [
+          "un",
+          1
+        ],
+        [
+          "deux",
+          2
+        ],
+        [
+          "trois",
+          3
+        ],
+        [
+          "quatre",
+          4
+        ],
+        [
+          "cinq",
+          5
+        ],
+        [
+          "six",
+          6
+        ],
+        [
+          "sept",
+          7
+        ],
+        [
+          "huit",
+          8
+        ],
+        [
+          "neuf",
+          9
+        ],
+        [
+          "dix",
+          10
+        ],
+        [
+          "onze",
+          11
+        ],
+        [
+          "douze",
+          12
+        ],
+        [
+          "treize",
+          13
+        ],
+        [
+          "quatorze",
+          14
+        ],
+        [
+          "quinze",
+          15
+        ],
+        [
+          "seize",
+          16
+        ],
+        [
+          "dixsept",
+          17
+        ],
+        [
+          "dixhuit",
+          18
+        ],
+        [
+          "dixneuf",
+          19
+        ],
+        [
+          "vingt",
+          20
+        ],
+        [
+          "trente",
+          30
+        ],
+        [
+          "quarante",
+          40
+        ],
+        [
+          "cinquante",
+          50
+        ],
+        [
+          "soixante",
+          60
+        ],
+        [
+          "soixantedix",
+          70
+        ],
+        [
+          "quatrevingts",
+          80
+        ],
+        [
+          "quatrevingtDix",
+          90
+        ],
+        [
+          "cent",
+          100
+        ]
       ],
-      "smoke": [["allume la lumière du salon", "HassTurnOn"], ["éteins la lumière de la cuisine", "HassTurnOff"]],
+      "smoke": [
+        [
+          "allume la lumière du salon",
+          "HassTurnOn"
+        ],
+        [
+          "éteins la lumière de la cuisine",
+          "HassTurnOff"
+        ]
+      ],
       "personality": {
-        "butler": ["Très bien. ", "Avec plaisir. ", ""],
-        "locker": ["C'est bon. ", "Carré. ", ""],
-        "fuersorglich": ["Je m'en occupe. ", "Tout va bien. ", ""],
-        "party": ["C'est parti. ", "Super. ", ""],
-        "grantig": ["Bon. ", "S'il le faut. ", ""],
-        "sarkastisch": ["Évidemment. ", "Quelle surprise. ", ""],
-        "pirat": ["Aye. ", "Capitaine. ", ""],
-        "hippie": ["Cool. ", "Tranquille. ", ""],
-        "gollum": ["Oui. ", "Oui, mon précieux. ", ""],
-        "jarvis": ["Évidemment. ", "Je m'en occupe. ", ""]
+        "butler": [
+          "Très bien. ",
+          "Avec plaisir. ",
+          ""
+        ],
+        "locker": [
+          "C'est bon. ",
+          "Carré. ",
+          ""
+        ],
+        "fuersorglich": [
+          "Je m'en occupe. ",
+          "Tout va bien. ",
+          ""
+        ],
+        "party": [
+          "C'est parti. ",
+          "Super. ",
+          ""
+        ],
+        "grantig": [
+          "Bon. ",
+          "S'il le faut. ",
+          ""
+        ],
+        "sarkastisch": [
+          "Évidemment. ",
+          "Quelle surprise. ",
+          ""
+        ],
+        "pirat": [
+          "Aye. ",
+          "Capitaine. ",
+          ""
+        ],
+        "hippie": [
+          "Cool. ",
+          "Tranquille. ",
+          ""
+        ],
+        "gollum": [
+          "Oui. ",
+          "Oui, mon précieux. ",
+          ""
+        ],
+        "jarvis": [
+          "Évidemment. ",
+          "Je m'en occupe. ",
+          ""
+        ]
       },
-      "loc_der_rooms": ["salle", "chambre", "cuisine", "salledebain", "salledeau", "entree", "buanderie", "cave", "veranda", "terrasse", "mezzanine"],
-      "scene_synonyms": [["cinema", "film"]],
-      "extra_verbs": [["next", "Next"], ["suivant", "Next"]]
+      "loc_der_rooms": [
+        "salle",
+        "chambre",
+        "cuisine",
+        "salledebain",
+        "salledeau",
+        "entree",
+        "buanderie",
+        "cave",
+        "veranda",
+        "terrasse",
+        "mezzanine"
+      ],
+      "scene_synonyms": [
+        [
+          "cinema",
+          "film"
+        ]
+      ],
+      "extra_verbs": [
+        [
+          "next",
+          "Next"
+        ],
+        [
+          "suivant",
+          "Next"
+        ]
+      ]
     }
   },
   "speech": {
@@ -310,16 +769,50 @@
       "heat": "chauffe",
       "cool": "refroidit"
     },
-    "sensors": ["fenêtres", "portes", "détecteurs de mouvement", "détecteurs de fumée"]
+    "sensors": [
+      "fenêtres",
+      "portes",
+      "détecteurs de mouvement",
+      "détecteurs de fumée"
+    ]
   },
   "calendar": {
-    "nouns": ["calendrier", "agenda", "rendez-vous", "rdv"],
-    "query": ["prochains", "venir", "agenda"],
-    "create": ["ajoute", "planifie", "cree"],
-    "today": ["aujourdhui"],
-    "tomorrow": ["demain"],
-    "when": ["a", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
-    "resume": ["reprends", "continue"],
+    "nouns": [
+      "calendrier",
+      "agenda",
+      "rendez-vous",
+      "rdv"
+    ],
+    "query": [
+      "prochains",
+      "venir",
+      "agenda"
+    ],
+    "create": [
+      "ajoute",
+      "planifie",
+      "cree"
+    ],
+    "today": [
+      "aujourdhui"
+    ],
+    "tomorrow": [
+      "demain"
+    ],
+    "when": [
+      "a",
+      "lundi",
+      "mardi",
+      "mercredi",
+      "jeudi",
+      "vendredi",
+      "samedi",
+      "dimanche"
+    ],
+    "resume": [
+      "reprends",
+      "continue"
+    ],
     "list_smoke": "quels sont mes rendez-vous",
     "create_smoke": "ajoute dentiste au calendrier demain à 15 heures",
     "speech": {
@@ -336,8 +829,14 @@
       "calendar_which": "Quel rendez-vous ?",
       "calendar_no_uid": "Ce rendez-vous n'a pas d'identifiant."
     },
-    "delete": ["supprime", "annule"],
-    "move": ["deplace", "reporte"],
+    "delete": [
+      "supprime",
+      "annule"
+    ],
+    "move": [
+      "deplace",
+      "reporte"
+    ],
     "delete_smoke": "supprime dentiste du calendrier",
     "move_smoke": "déplace dentiste du calendrier à demain 16 heures"
   },
@@ -349,16 +848,64 @@
     "at_minute": "à {h} h {mm}"
   },
   "household": {
-    "clock": ["quelle heure", "quelle heure est il", "il est quelle heure", "quelle heure il est", "tu as lheure"],
-    "weekday": ["quel jour", "quel jour sommes", "quel jour est il", "quel jour on est", "quel jour sommes nous", "on est quel jour de la semaine"],
-    "weather": ["quel temps", "la meteo", "meteo"],
-    "explain": ["quas tu entendu", "quest ce que tu as entendu", "quas tu compris", "pourquoi tu tes arrete", "qu as tu entendu", "pourquoi as tu arrete"],
-    "greet": ["bonjour", "salut", "coucou", "bonsoir"],
-    "teach": ["appelle ca ", "appelle ceci ", "nomme ca "],
-    "undo": ["annule ca", "defais ca", "annule la derniere action", "annule ce que tu as fait"],
-    "clock_skip": ["minuteur", "minuterie", "reveil", "alarme"],
-    "date": ["quelle date", "c est quelle date"],
-    "today": ["on est quel jour"],
+    "clock": [
+      "quelle heure",
+      "quelle heure est il",
+      "il est quelle heure",
+      "quelle heure il est",
+      "tu as lheure"
+    ],
+    "weekday": [
+      "quel jour",
+      "quel jour sommes",
+      "quel jour est il",
+      "quel jour on est",
+      "quel jour sommes nous",
+      "on est quel jour de la semaine"
+    ],
+    "weather": [
+      "quel temps",
+      "la meteo",
+      "meteo"
+    ],
+    "explain": [
+      "quas tu entendu",
+      "quest ce que tu as entendu",
+      "quas tu compris",
+      "pourquoi tu tes arrete",
+      "qu as tu entendu",
+      "pourquoi as tu arrete"
+    ],
+    "greet": [
+      "bonjour",
+      "salut",
+      "coucou",
+      "bonsoir"
+    ],
+    "teach": [
+      "appelle ca ",
+      "appelle ceci ",
+      "nomme ca "
+    ],
+    "undo": [
+      "annule ca",
+      "defais ca",
+      "annule la derniere action",
+      "annule ce que tu as fait"
+    ],
+    "clock_skip": [
+      "minuteur",
+      "minuterie",
+      "reveil",
+      "alarme"
+    ],
+    "date": [
+      "quelle date",
+      "c est quelle date"
+    ],
+    "today": [
+      "on est quel jour"
+    ],
     "date_ok": "Nous sommes le {weekday} {date}.",
     "weekday_ok": "Nous sommes {weekday}.",
     "today_ok": "Nous sommes le {weekday} {date}.",
@@ -379,25 +926,60 @@
     "clock_missing": "L'heure n'est pas disponible pour le moment.",
     "no_weather": "Je ne vois aucune information météo."
   },
-  "except": ["sauf", "excepte"],
+  "except": [
+    "sauf",
+    "excepte"
+  ],
   "floors": {
-    "upper": ["etage", "haut"],
-    "ground": ["rez", "bas"]
+    "upper": [
+      "etage",
+      "haut"
+    ],
+    "ground": [
+      "rez",
+      "bas"
+    ]
   },
   "rooms": {
-    "entryway": ["entree"],
-    "family_room": ["famille"],
-    "laundry": ["buanderie"],
-    "powder_room": ["toilettes"],
-    "garage": ["garage"],
-    "bedroom_2": ["chambre2"],
-    "bedroom_3": ["chambre3"],
-    "bedroom_4": ["chambre4"],
-    "master_bath": ["bainmaster"],
-    "kids": ["chambrekids"],
-    "dining": ["familleess"],
-    "master_bedroom": ["chambre"],
-    "hallway": ["entreegang"]
+    "entryway": [
+      "entree"
+    ],
+    "family_room": [
+      "famille"
+    ],
+    "laundry": [
+      "buanderie"
+    ],
+    "powder_room": [
+      "toilettes"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "chambre2"
+    ],
+    "bedroom_3": [
+      "chambre3"
+    ],
+    "bedroom_4": [
+      "chambre4"
+    ],
+    "master_bath": [
+      "bainmaster"
+    ],
+    "kids": [
+      "chambrekids"
+    ],
+    "dining": [
+      "familleess"
+    ],
+    "master_bedroom": [
+      "chambre"
+    ],
+    "hallway": [
+      "entreegang"
+    ]
   },
   "things": {
     "island": "ilot",
@@ -423,30 +1005,87 @@
     "warmwhite": "blancchaud",
     "quiet": "moinsfort"
   },
-  "dock": ["base", "station", "rentrer"],
-  "play": ["joue", "lecture"],
+  "dock": [
+    "base",
+    "station",
+    "rentrer"
+  ],
+  "play": [
+    "joue",
+    "lecture"
+  ],
   "timer": {
-    "decrease": ["reduire"],
+    "decrease": [
+      "reduire"
+    ],
     "how_long": "Combien de temps ?",
     "units": {
-      "hours": ["heure"],
-      "minutes": ["minute"],
-      "seconds": ["seconde"]
+      "hours": [
+        "heure"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "seconde"
+      ]
     },
-    "cancel": ["annule", "annuler", "arrete", "arreter", "stoppe", "supprime"]
+    "cancel": [
+      "annule",
+      "annuler",
+      "arrete",
+      "arreter",
+      "stoppe",
+      "supprime"
+    ]
   },
-  "negation": ["ne", "pas", "non", "jamais", "aucun", "aucune"],
+  "negation": [
+    "ne",
+    "pas",
+    "non",
+    "jamais",
+    "aucun",
+    "aucune"
+  ],
   "mood": {
-    "openers": ["est ce"],
+    "openers": [
+      "est ce"
+    ],
     "requests": [
-      "peux tu", "pourrais tu", "pouvez vous", "pourriez vous", "tu peux", "tu pourrais", "vous pouvez", "veux tu",
-      "voulez vous", "est ce que tu peux", "est ce que tu pourrais", "est ce que vous pouvez"
+      "peux tu",
+      "pourrais tu",
+      "pouvez vous",
+      "pourriez vous",
+      "tu peux",
+      "tu pourrais",
+      "vous pouvez",
+      "veux tu",
+      "voulez vous",
+      "est ce que tu peux",
+      "est ce que tu pourrais",
+      "est ce que vous pouvez"
+    ],
+    "refers": [
+      "le",
+      "la",
+      "les",
+      "ca"
     ]
   },
   "no": "Non",
   "news": {
-    "news": ["actu", "infos", "actualites", "nouvelles", "briefing"],
-    "news_dismiss": ["stop", "assez", "non"],
+    "news": [
+      "actu",
+      "infos",
+      "actualites",
+      "nouvelles",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "assez",
+      "non"
+    ],
     "news_intro": "Je regarde les dernières actualités.",
     "news_nudge": "Tu veux en savoir plus sur l'une d'elles ?",
     "news_done": "D'accord."
@@ -459,14 +1098,52 @@
     "topics": "sport=sport sports=sport sportives=sport sportive=sport politique=politique politiques=politique économie=économie économiques=économie tech=tech technologie=technologie sciences=sciences science=sciences culture=culture culturelles=culture",
     "glue": "quoi quelles quelle quels quel sont est c'est y a il qu'est ce qui que qu'il donne moi dis raconte mets lis peux tu je veux voudrais aimerais j'aimerais écouter entendre savoir avoir les le la des du de un une me dernières derniers récentes actuelles actuelle jour d'aujourd'hui matin soir toutes tous principales importantes résumé point monde passe passé neuf en et à au aux dans",
     "say": [
-      "Quelles sont les actualités du jour ?", "Dis-m'en plus sur les écoles", "Que s'est-il passé dans les écoles ?",
-      "Donne-moi toutes les actualités à ce sujet", "actualités sportives", "actualités sur Tesla"
+      "Quelles sont les actualités du jour ?",
+      "Dis-m'en plus sur les écoles",
+      "Que s'est-il passé dans les écoles ?",
+      "Donne-moi toutes les actualités à ce sujet",
+      "actualités sportives",
+      "actualités sur Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
-    "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    "weekdays": [
+      "lundi",
+      "mardi",
+      "mercredi",
+      "jeudi",
+      "vendredi",
+      "samedi",
+      "dimanche"
+    ],
+    "months": [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre"
+    ],
     "pattern": "{d} {month} {y}"
+  },
+  "everyday": {
+    "toggle": [
+      "basculer",
+      "inverser"
+    ],
+    "mute": [
+      "muet",
+      "couper"
+    ]
   }
 }

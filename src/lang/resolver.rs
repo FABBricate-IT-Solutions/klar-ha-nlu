@@ -117,6 +117,7 @@ pub fn apply_overlay(catalog: &mut Catalog, pack: &ExternalPack) -> Result<(), S
     }
     let extra = pack.morphology();
     catalog.morphology.room_suffixes.extend(extra.room_suffixes);
+    catalog.morphology.room_prefixes.extend(extra.room_prefixes);
     catalog.morphology.color_suffixes.extend(extra.color_suffixes);
     catalog.morphology.linking.extend(extra.linking);
     catalog.pack_intents.extend(pack.custom_intents());

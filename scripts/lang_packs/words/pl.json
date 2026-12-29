@@ -1,53 +1,180 @@
 {
-  "color_names": {"red": "czerwony", "blue": "niebieski", "green": "zielony", "yellow": "żółty", "orange": "pomarańczowy", "pink": "różowy", "black": "czarny", "white": "biały", "purple": "fioletowy", "warmwhite": "ciepły biały"},
+  "color_names": {
+    "red": "czerwony",
+    "blue": "niebieski",
+    "green": "zielony",
+    "yellow": "żółty",
+    "orange": "pomarańczowy",
+    "pink": "różowy",
+    "black": "czarny",
+    "white": "biały",
+    "purple": "fioletowy",
+    "warmwhite": "ciepły biały"
+  },
   "color_forms": [
-    ["czerwono", "red"],
-    ["czerwone", "red"],
-    ["czerwoną", "red"],
-    ["niebiesko", "blue"],
-    ["niebieskie", "blue"],
-    ["niebieską", "blue"],
-    ["zielono", "green"],
-    ["zielone", "green"],
-    ["zieloną", "green"],
-    ["żółto", "yellow"],
-    ["żółte", "yellow"],
-    ["żółtą", "yellow"],
-    ["pomarańczowo", "orange"],
-    ["pomarańczowe", "orange"],
-    ["różowo", "pink"],
-    ["różowe", "pink"],
-    ["biało", "white"],
-    ["białe", "white"],
-    ["białą", "white"],
-    ["fioletowo", "purple"],
-    ["fioletowe", "purple"]
+    [
+      "czerwono",
+      "red"
+    ],
+    [
+      "czerwone",
+      "red"
+    ],
+    [
+      "czerwoną",
+      "red"
+    ],
+    [
+      "niebiesko",
+      "blue"
+    ],
+    [
+      "niebieskie",
+      "blue"
+    ],
+    [
+      "niebieską",
+      "blue"
+    ],
+    [
+      "zielono",
+      "green"
+    ],
+    [
+      "zielone",
+      "green"
+    ],
+    [
+      "zieloną",
+      "green"
+    ],
+    [
+      "żółto",
+      "yellow"
+    ],
+    [
+      "żółte",
+      "yellow"
+    ],
+    [
+      "żółtą",
+      "yellow"
+    ],
+    [
+      "pomarańczowo",
+      "orange"
+    ],
+    [
+      "pomarańczowe",
+      "orange"
+    ],
+    [
+      "różowo",
+      "pink"
+    ],
+    [
+      "różowe",
+      "pink"
+    ],
+    [
+      "biało",
+      "white"
+    ],
+    [
+      "białe",
+      "white"
+    ],
+    [
+      "białą",
+      "white"
+    ],
+    [
+      "fioletowo",
+      "purple"
+    ],
+    [
+      "fioletowe",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Polski",
-    "variants": ["pl", "pl-PL"],
-    "on": ["wlacz"],
-    "off": ["wylacz"],
-    "open": ["otworz"],
-    "close": ["zamknij"],
-    "query": ["co", "jak"],
-    "set": ["ustaw"],
-    "light": ["swiatlo"],
-    "cover": ["zaslona"],
-    "climate": ["ogrzewanie", "temperatura"],
-    "media": ["telewizor", "muzyka"],
-    "lock": ["zamek"],
-    "door": ["drzwi"],
-    "timer": ["minutnik"],
-    "list": ["lista"],
-    "fan": ["wentylator"],
-    "vacuum": ["odkurzacz"],
-    "scene": ["scena"],
-    "fillers": ["to", "w", "na"],
-    "and": ["i"],
-    "or": ["lub"],
-    "yes": ["tak", "ok"],
-    "all": ["wszystko"],
+    "variants": [
+      "pl",
+      "pl-PL"
+    ],
+    "on": [
+      "wlacz"
+    ],
+    "off": [
+      "wylacz"
+    ],
+    "open": [
+      "otworz"
+    ],
+    "close": [
+      "zamknij"
+    ],
+    "query": [
+      "co",
+      "jak"
+    ],
+    "set": [
+      "ustaw"
+    ],
+    "light": [
+      "swiatlo"
+    ],
+    "cover": [
+      "zaslona"
+    ],
+    "climate": [
+      "ogrzewanie",
+      "temperatura"
+    ],
+    "media": [
+      "telewizor",
+      "muzyka"
+    ],
+    "lock": [
+      "zamek"
+    ],
+    "door": [
+      "drzwi"
+    ],
+    "timer": [
+      "minutnik"
+    ],
+    "list": [
+      "lista"
+    ],
+    "fan": [
+      "wentylator"
+    ],
+    "vacuum": [
+      "odkurzacz"
+    ],
+    "scene": [
+      "scena"
+    ],
+    "fillers": [
+      "to",
+      "w",
+      "na"
+    ],
+    "and": [
+      "i"
+    ],
+    "or": [
+      "lub"
+    ],
+    "yes": [
+      "tak",
+      "ok"
+    ],
+    "all": [
+      "wszystko"
+    ],
     "living": "salon",
     "kitchen": "kuchnia",
     "unknown": "Nie zrozumiałem. Powiedz na przykład, które światło włączyć.",
@@ -71,43 +198,190 @@
       "list_add": "Jest na liscie."
     },
     "personality": {
-      "butler": ["Bardzo dobrze. ", "Chetnie. ", ""],
-      "locker": ["Jasne. ", "Zrobione. ", ""],
-      "fuersorglich": ["Zrobie to od razu. ", "Wszystko dobrze. ", ""],
-      "party": ["Jedziemy. ", "Fajnie. ", ""],
-      "grantig": ["No dobra. ", "Jesli musze. ", ""],
-      "sarkastisch": ["Oczywiscie. ", "Co za niespodzianka. ", ""],
-      "pirat": ["Aye. ", "Kapitanie. ", ""],
-      "hippie": ["Spoko. ", "Luz. ", ""],
-      "gollum": ["Tak. ", "Tak, moj skarbie. ", ""]
+      "butler": [
+        "Bardzo dobrze. ",
+        "Chetnie. ",
+        ""
+      ],
+      "locker": [
+        "Jasne. ",
+        "Zrobione. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Zrobie to od razu. ",
+        "Wszystko dobrze. ",
+        ""
+      ],
+      "party": [
+        "Jedziemy. ",
+        "Fajnie. ",
+        ""
+      ],
+      "grantig": [
+        "No dobra. ",
+        "Jesli musze. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Oczywiscie. ",
+        "Co za niespodzianka. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitanie. ",
+        ""
+      ],
+      "hippie": [
+        "Spoko. ",
+        "Luz. ",
+        ""
+      ],
+      "gollum": [
+        "Tak. ",
+        "Tak, moj skarbie. ",
+        ""
+      ]
     },
     "numbers": [
-      "zero", "jeden", "dwa", "trzy", "cztery", "piec", "szesc", "siedem", "osiem", "dziewiec", "dziesiec", "jedenascie",
-      "dwanascie", "trzynascie", "czternascie", "pietnascie", "szesnascie", "siedemnascie", "osiemnascie", "dziewietnascie",
-      "dwadziescia", "trzydziesci", "czterdziesci", "piecdziesiat", "szescdziesiat", "siedemdziesiat", "osiemdziesiat",
-      "dziewiecdziesiat", "sto"
+      "zero",
+      "jeden",
+      "dwa",
+      "trzy",
+      "cztery",
+      "piec",
+      "szesc",
+      "siedem",
+      "osiem",
+      "dziewiec",
+      "dziesiec",
+      "jedenascie",
+      "dwanascie",
+      "trzynascie",
+      "czternascie",
+      "pietnascie",
+      "szesnascie",
+      "siedemnascie",
+      "osiemnascie",
+      "dziewietnascie",
+      "dwadziescia",
+      "trzydziesci",
+      "czterdziesci",
+      "piecdziesiat",
+      "szescdziesiat",
+      "siedemdziesiat",
+      "osiemdziesiat",
+      "dziewiecdziesiat",
+      "sto"
     ],
     "colors": [
-      ["czerwony", "red"],
-      ["niebieski", "blue"],
-      ["zielony", "green"],
-      ["zolty", "yellow"],
-      ["pomaranczowy", "orange"],
-      ["rozowy", "pink"],
-      ["czarny", "black"],
-      ["bialy", "white"],
-      ["fioletowy", "purple"]
+      [
+        "czerwony",
+        "red"
+      ],
+      [
+        "niebieski",
+        "blue"
+      ],
+      [
+        "zielony",
+        "green"
+      ],
+      [
+        "zolty",
+        "yellow"
+      ],
+      [
+        "pomaranczowy",
+        "orange"
+      ],
+      [
+        "rozowy",
+        "pink"
+      ],
+      [
+        "czarny",
+        "black"
+      ],
+      [
+        "bialy",
+        "white"
+      ],
+      [
+        "fioletowy",
+        "purple"
+      ]
     ],
     "and_join": " i ",
     "or_join": " lub "
   },
   "everyday": {
-    "pause": ["wstrzymaj"],
-    "add": ["dodaj"],
-    "on": ["zapal", "włączyć"],
-    "off": ["zgaś", "wyłączyć"],
-    "lock_v": ["zablokuj", "zablokować"],
-    "unlock": ["odblokuj", "odblokować"]
+    "pause": [
+      "wstrzymaj"
+    ],
+    "add": [
+      "dodaj"
+    ],
+    "on": [
+      "zapal",
+      "włączyć"
+    ],
+    "off": [
+      "zgaś",
+      "wyłączyć"
+    ],
+    "lock_v": [
+      "zablokuj",
+      "zablokować"
+    ],
+    "unlock": [
+      "odblokuj",
+      "odblokować"
+    ],
+    "toggle": [
+      "przełącz",
+      "przełącznik"
+    ],
+    "mute": [
+      "wycisz",
+      "ścisz"
+    ],
+    "stop": [
+      "zatrzymaj",
+      "stop"
+    ],
+    "list_remove": [
+      "usuń",
+      "skreśl"
+    ],
+    "done": [
+      "gotowe",
+      "zrobione"
+    ],
+    "bedside": [
+      "nocna"
+    ],
+    "left": [
+      "lewa",
+      "lewy",
+      "lewo"
+    ],
+    "right": [
+      "prawa",
+      "prawy",
+      "prawo"
+    ],
+    "wrong": [
+      "źle",
+      "błąd"
+    ],
+    "world": [
+      "stolica",
+      "planeta",
+      "historia",
+      "ocean"
+    ]
   },
   "speech": {
     "list_remove": "Usunięto z listy: {item}.",
@@ -131,7 +405,11 @@
     "cool_noun": "klimatyzacja",
     "loc_home": "w domu",
     "fan_set": "Wentylator ustawiony na {n} procent.",
-    "jarvis": ["Oczywiście, panie. ", "Natychmiast. ", ""],
+    "jarvis": [
+      "Oczywiście, panie. ",
+      "Natychmiast. ",
+      ""
+    ],
     "need_which": "Powiedz mi, które urządzenie masz na myśli.",
     "clarify_or": " czy ",
     "turn_on": "{target}: włączono.",
@@ -233,13 +511,31 @@
   },
   "empty_place": "Brak urządzeń.",
   "calendar": {
-    "nouns": ["kalendarz", "spotkanie", "wydarzenie"],
-    "query": ["nadchodzace"],
-    "create": ["dodaj", "zaplanuj"],
-    "today": ["dzis"],
-    "tomorrow": ["jutro"],
-    "when": ["o"],
-    "resume": ["wznow", "kontynuuj"],
+    "nouns": [
+      "kalendarz",
+      "spotkanie",
+      "wydarzenie"
+    ],
+    "query": [
+      "nadchodzace"
+    ],
+    "create": [
+      "dodaj",
+      "zaplanuj"
+    ],
+    "today": [
+      "dzis"
+    ],
+    "tomorrow": [
+      "jutro"
+    ],
+    "when": [
+      "o"
+    ],
+    "resume": [
+      "wznow",
+      "kontynuuj"
+    ],
     "list_smoke": "co jest w kalendarzu",
     "create_smoke": "dodaj dentyste jutro o 15 kalendarz",
     "speech": {
@@ -256,8 +552,12 @@
       "calendar_which": "Które wydarzenie?",
       "calendar_no_uid": "To wydarzenie nie ma identyfikatora."
     },
-    "delete": ["usun"],
-    "move": ["przenies"],
+    "delete": [
+      "usun"
+    ],
+    "move": [
+      "przenies"
+    ],
     "delete_smoke": "usun dentyste kalendarz",
     "move_smoke": "przenies dentyste jutro o 16 kalendarz"
   },
@@ -269,15 +569,47 @@
     "at_minute": "o {h}:{mm}"
   },
   "household": {
-    "clock": ["ktora godzina", "jaki czas"],
-    "weekday": ["jaki dzien", "ktory dzien"],
-    "weather": ["jaka pogoda", "pogoda"],
-    "explain": ["co slyszales", "dlaczego zatrzymales"],
-    "greet": ["czesc", "dzien dobry"],
-    "thanks": ["dziekuje", "dzieki", "dziekujemy"],
-    "date": ["jaka jest data", "jaka jest dzisiaj data", "jaka jest dzisiejsza data", "ktorego dzisiaj mamy", "ktorego dzis mamy"],
-    "undo": ["cofnij to", "cofnij ostatnia czynnosc", "cofnij ostatnie polecenie"],
-    "teach": ["nazwij to ", "nazywaj to "],
+    "clock": [
+      "ktora godzina",
+      "jaki czas"
+    ],
+    "weekday": [
+      "jaki dzien",
+      "ktory dzien"
+    ],
+    "weather": [
+      "jaka pogoda",
+      "pogoda"
+    ],
+    "explain": [
+      "co slyszales",
+      "dlaczego zatrzymales"
+    ],
+    "greet": [
+      "czesc",
+      "dzien dobry"
+    ],
+    "thanks": [
+      "dziekuje",
+      "dzieki",
+      "dziekujemy"
+    ],
+    "date": [
+      "jaka jest data",
+      "jaka jest dzisiaj data",
+      "jaka jest dzisiejsza data",
+      "ktorego dzisiaj mamy",
+      "ktorego dzis mamy"
+    ],
+    "undo": [
+      "cofnij to",
+      "cofnij ostatnia czynnosc",
+      "cofnij ostatnie polecenie"
+    ],
+    "teach": [
+      "nazwij to ",
+      "nazywaj to "
+    ],
     "heard_nothing": "Jeszcze nic nie usłyszałem.",
     "heard": "Usłyszałem: {text}.",
     "executed": " Wykonano: {names}.",
@@ -298,25 +630,60 @@
     "today_ok": "Dzisiaj jest {weekday}, {date}.",
     "no_weather": "Nie widzę danych o pogodzie."
   },
-  "except": ["oprocz", "bez"],
+  "except": [
+    "oprocz",
+    "bez"
+  ],
   "floors": {
-    "upper": ["pietro", "gora"],
-    "ground": ["parter", "dol"]
+    "upper": [
+      "pietro",
+      "gora"
+    ],
+    "ground": [
+      "parter",
+      "dol"
+    ]
   },
   "rooms": {
-    "entryway": ["przedpokoj"],
-    "family_room": ["salonfam"],
-    "laundry": ["pralnia"],
-    "powder_room": ["toaleta"],
-    "garage": ["garage"],
-    "bedroom_2": ["sypialnia2"],
-    "bedroom_3": ["sypialnia3"],
-    "bedroom_4": ["sypialnia4"],
-    "master_bath": ["lazmaster"],
-    "kids": ["sypialniakids"],
-    "dining": ["salonfamess"],
-    "master_bedroom": ["sypialnia"],
-    "hallway": ["przedpokojgang"]
+    "entryway": [
+      "przedpokoj"
+    ],
+    "family_room": [
+      "salonfam"
+    ],
+    "laundry": [
+      "pralnia"
+    ],
+    "powder_room": [
+      "toaleta"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "sypialnia2"
+    ],
+    "bedroom_3": [
+      "sypialnia3"
+    ],
+    "bedroom_4": [
+      "sypialnia4"
+    ],
+    "master_bath": [
+      "lazmaster"
+    ],
+    "kids": [
+      "sypialniakids"
+    ],
+    "dining": [
+      "salonfamess"
+    ],
+    "master_bedroom": [
+      "sypialnia"
+    ],
+    "hallway": [
+      "przedpokojgang"
+    ]
   },
   "things": {
     "island": "wyspa",
@@ -342,28 +709,83 @@
     "warmwhite": "cieplabiala",
     "quiet": "ciszej"
   },
-  "dock": ["stacja", "baza"],
-  "play": ["odtworz"],
+  "dock": [
+    "stacja",
+    "baza"
+  ],
+  "play": [
+    "odtworz"
+  ],
   "timer": {
-    "decrease": ["zmniejsz"],
+    "decrease": [
+      "zmniejsz"
+    ],
     "how_long": "Jak długo?",
     "units": {
-      "hours": ["godzina"],
-      "minutes": ["minuta"],
-      "seconds": ["sekunda"]
+      "hours": [
+        "godzina"
+      ],
+      "minutes": [
+        "minuta"
+      ],
+      "seconds": [
+        "sekunda"
+      ]
     },
-    "cancel": ["anuluj", "zatrzymaj", "przerwij", "usun", "skasuj"],
-    "nouns": ["minutnika", "timer"]
+    "cancel": [
+      "anuluj",
+      "zatrzymaj",
+      "przerwij",
+      "usun",
+      "skasuj"
+    ],
+    "nouns": [
+      "minutnika",
+      "timer"
+    ]
   },
-  "negation": ["nie", "nigdy", "nic", "nikt", "żaden", "żadna", "żadne", "ani"],
+  "negation": [
+    "nie",
+    "nigdy",
+    "nic",
+    "nikt",
+    "żaden",
+    "żadna",
+    "żadne",
+    "ani"
+  ],
   "mood": {
-    "openers": ["czy"],
-    "requests": ["czy możesz", "możesz", "czy mógłbyś", "mógłbyś", "czy mogłabyś", "mogłabyś", "czy możecie"]
+    "openers": [
+      "czy"
+    ],
+    "requests": [
+      "czy możesz",
+      "możesz",
+      "czy mógłbyś",
+      "mógłbyś",
+      "czy mogłabyś",
+      "mogłabyś",
+      "czy możecie"
+    ],
+    "refers": [
+      "to",
+      "je",
+      "go"
+    ]
   },
   "no": "Nie",
   "news": {
-    "news": ["wiadomosci", "wiadomosc", "aktualnosci", "briefing"],
-    "news_dismiss": ["stop", "wystarczy", "nie"],
+    "news": [
+      "wiadomosci",
+      "wiadomosc",
+      "aktualnosci",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "wystarczy",
+      "nie"
+    ],
     "news_intro": "Sprawdzam aktualne wiadomości.",
     "news_nudge": "Chcesz więcej o którejś?",
     "news_done": "Dobrze."
@@ -376,14 +798,42 @@
     "topics": "sport=sport sportowe=sport sportu=sport polityka=polityka polityczne=polityka polityki=polityka gospodarka=gospodarka gospodarcze=gospodarka biznes=biznes technologia=technologia technologie=technologie nauka=nauka kultura=kultura",
     "glue": "co jakie jaka jaki są jest powiedz podaj daj przeczytaj pokaż chcę chciałbym chciałabym możesz usłyszeć wiedzieć mi mnie dzisiejsze dzisiaj dziś dnia najnowsze aktualne ostatnie wszystkie wszystko główne najważniejsze krótko skrót podsumowanie teraz na świecie stało się dzieje i w z ze",
     "say": [
-      "Jakie są dzisiejsze wiadomości?", "Powiedz mi więcej o szkołach", "Co się stało w szkołach?",
-      "Podaj mi wszystkie aktualne wiadomości o tym", "wiadomości sportowe", "wiadomości o Tesli"
+      "Jakie są dzisiejsze wiadomości?",
+      "Powiedz mi więcej o szkołach",
+      "Co się stało w szkołach?",
+      "Podaj mi wszystkie aktualne wiadomości o tym",
+      "wiadomości sportowe",
+      "wiadomości o Tesli"
     ],
-    "want": ["sport", "tesli"]
+    "want": [
+      "sport",
+      "tesli"
+    ]
   },
   "dates": {
-    "weekdays": ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"],
-    "months": ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
+    "weekdays": [
+      "poniedziałek",
+      "wtorek",
+      "środa",
+      "czwartek",
+      "piątek",
+      "sobota",
+      "niedziela"
+    ],
+    "months": [
+      "stycznia",
+      "lutego",
+      "marca",
+      "kwietnia",
+      "maja",
+      "czerwca",
+      "lipca",
+      "sierpnia",
+      "września",
+      "października",
+      "listopada",
+      "grudnia"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

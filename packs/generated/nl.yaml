@@ -28,6 +28,8 @@ verbs:
   - List
 - - deactiveer
   - 'Off'
+- - dempen
+  - Mute
 - - dicht
   - Close
 - - dimmen
@@ -42,6 +44,8 @@ verbs:
   - Color
 - - groen
   - Color
+- - haal
+  - ListRemove
 - - hoe
   - Query
 - - inschakelen
@@ -56,6 +60,8 @@ verbs:
   - Dim
 - - next
   - Next
+- - omschakelen
+  - Toggle
 - - ontgrendel
   - Unlock
 - - open
@@ -100,10 +106,14 @@ verbs:
   - Query
 - - stel
   - Set
+- - stil
+  - Mute
 - - stofzuiger
   - VacuumNoun
 - - stop
   - 'Off'
+- - stoppen
+  - Stop
 - - terug
   - Dock
 - - thuis
@@ -124,6 +134,8 @@ verbs:
   - Lock
 - - verlaag
   - Lower
+- - verwijder
+  - ListRemove
 - - voeg
   - Add
 - - warmwit
@@ -134,6 +146,8 @@ verbs:
   - Query
 - - welke
   - Query
+- - wissel
+  - Toggle
 - - wit
   - Color
 - - zet
@@ -219,7 +233,10 @@ talk:
   - welke
   - is
   - zijn
-  correction: []
+  correction:
+  - fout
+  - verkeerd
+  - laatmaar
   clarify_pick: []
 nouns:
   light_nouns:

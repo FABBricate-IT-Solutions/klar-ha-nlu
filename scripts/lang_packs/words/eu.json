@@ -1,48 +1,155 @@
 {
-  "color_names": {"red": "gorria", "blue": "urdina", "green": "berdea", "yellow": "horia", "orange": "laranja", "pink": "arrosa", "black": "beltza", "white": "zuria", "purple": "morea", "warmwhite": "zuri beroa"},
+  "color_names": {
+    "red": "gorria",
+    "blue": "urdina",
+    "green": "berdea",
+    "yellow": "horia",
+    "orange": "laranja",
+    "pink": "arrosa",
+    "black": "beltza",
+    "white": "zuria",
+    "purple": "morea",
+    "warmwhite": "zuri beroa"
+  },
   "color_forms": [
-    ["gorria", "red"],
-    ["urdina", "blue"],
-    ["berdea", "green"],
-    ["horia", "yellow"],
-    ["laranja", "orange"],
-    ["arrosa", "pink"],
-    ["beltza", "black"],
-    ["zuria", "white"],
-    ["morea", "purple"],
-    ["gorri", "red"],
-    ["urdin", "blue"],
-    ["berde", "green"],
-    ["hori", "yellow"],
-    ["beltz", "black"],
-    ["zuri", "white"],
-    ["more", "purple"]
+    [
+      "gorria",
+      "red"
+    ],
+    [
+      "urdina",
+      "blue"
+    ],
+    [
+      "berdea",
+      "green"
+    ],
+    [
+      "horia",
+      "yellow"
+    ],
+    [
+      "laranja",
+      "orange"
+    ],
+    [
+      "arrosa",
+      "pink"
+    ],
+    [
+      "beltza",
+      "black"
+    ],
+    [
+      "zuria",
+      "white"
+    ],
+    [
+      "morea",
+      "purple"
+    ],
+    [
+      "gorri",
+      "red"
+    ],
+    [
+      "urdin",
+      "blue"
+    ],
+    [
+      "berde",
+      "green"
+    ],
+    [
+      "hori",
+      "yellow"
+    ],
+    [
+      "beltz",
+      "black"
+    ],
+    [
+      "zuri",
+      "white"
+    ],
+    [
+      "more",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Euskara",
-    "variants": ["eu", "eu-ES"],
-    "on": ["piztu"],
-    "off": ["itzali"],
-    "open": ["ireki"],
-    "close": ["itxi"],
-    "query": ["zer"],
-    "set": ["jarri"],
-    "light": ["argia"],
-    "cover": ["gortina"],
-    "climate": ["berogailu"],
-    "media": ["telebista"],
-    "lock": ["sarraila"],
-    "door": ["atea"],
-    "timer": ["tenporizadorea"],
-    "list": ["zerrenda"],
-    "fan": ["haizagailua"],
-    "vacuum": ["xurgagailua"],
-    "scene": ["eszena"],
-    "fillers": ["bat", "eta"],
-    "and": ["eta"],
-    "or": ["edo"],
-    "yes": ["bai"],
-    "all": ["denak"],
+    "variants": [
+      "eu",
+      "eu-ES"
+    ],
+    "on": [
+      "piztu"
+    ],
+    "off": [
+      "itzali"
+    ],
+    "open": [
+      "ireki"
+    ],
+    "close": [
+      "itxi"
+    ],
+    "query": [
+      "zer"
+    ],
+    "set": [
+      "jarri"
+    ],
+    "light": [
+      "argia"
+    ],
+    "cover": [
+      "gortina"
+    ],
+    "climate": [
+      "berogailu"
+    ],
+    "media": [
+      "telebista"
+    ],
+    "lock": [
+      "sarraila"
+    ],
+    "door": [
+      "atea"
+    ],
+    "timer": [
+      "tenporizadorea"
+    ],
+    "list": [
+      "zerrenda"
+    ],
+    "fan": [
+      "haizagailua"
+    ],
+    "vacuum": [
+      "xurgagailua"
+    ],
+    "scene": [
+      "eszena"
+    ],
+    "fillers": [
+      "bat",
+      "eta"
+    ],
+    "and": [
+      "eta"
+    ],
+    "or": [
+      "edo"
+    ],
+    "yes": [
+      "bai"
+    ],
+    "all": [
+      "denak"
+    ],
     "living": "egongela",
     "kitchen": "sukaldea",
     "unknown": "Ez dut ulertu. Esan, adibidez, zein argi piztu.",
@@ -66,29 +173,154 @@
       "list_add": "Zerrendan dago."
     },
     "personality": {
-      "butler": ["Oso ondo. ", "Pozik. ", ""],
-      "locker": ["Ados. ", "Eginda. ", ""],
-      "fuersorglich": ["Oraintxe. ", "Denak ondo. ", ""],
-      "party": ["Goazen. ", "Polita. ", ""],
-      "grantig": ["Tira. ", "Behar bada. ", ""],
-      "sarkastisch": ["Noski. ", "Ze sorpresa. ", ""],
-      "pirat": ["Aye. ", "Kapitaina. ", ""],
-      "hippie": ["Lasai. ", "Erraza. ", ""],
-      "gollum": ["Bai. ", "Bai, nire altxorra. ", ""]
+      "butler": [
+        "Oso ondo. ",
+        "Pozik. ",
+        ""
+      ],
+      "locker": [
+        "Ados. ",
+        "Eginda. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Oraintxe. ",
+        "Denak ondo. ",
+        ""
+      ],
+      "party": [
+        "Goazen. ",
+        "Polita. ",
+        ""
+      ],
+      "grantig": [
+        "Tira. ",
+        "Behar bada. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Noski. ",
+        "Ze sorpresa. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitaina. ",
+        ""
+      ],
+      "hippie": [
+        "Lasai. ",
+        "Erraza. ",
+        ""
+      ],
+      "gollum": [
+        "Bai. ",
+        "Bai, nire altxorra. ",
+        ""
+      ]
     },
     "numbers": [
-      "zero", "bat", "bi", "hiru", "lau", "bost", "sei", "zazpi", "zortzi", "bederatzi", "hamar", "hamaika", "hamabi",
-      "hamahiru", "hamalau", "hamabost", "hamasei", "hamazazpi", "hemezortzi", "hemeretzi", "hogei", "hogeitahamar",
-      "berrogei", "berrogeitahamar", "hirurogei", "hirurogeitahamar", "laurogei", "laurogeitahamar", "ehun"
+      "zero",
+      "bat",
+      "bi",
+      "hiru",
+      "lau",
+      "bost",
+      "sei",
+      "zazpi",
+      "zortzi",
+      "bederatzi",
+      "hamar",
+      "hamaika",
+      "hamabi",
+      "hamahiru",
+      "hamalau",
+      "hamabost",
+      "hamasei",
+      "hamazazpi",
+      "hemezortzi",
+      "hemeretzi",
+      "hogei",
+      "hogeitahamar",
+      "berrogei",
+      "berrogeitahamar",
+      "hirurogei",
+      "hirurogeitahamar",
+      "laurogei",
+      "laurogeitahamar",
+      "ehun"
     ],
     "and_join": " eta ",
     "or_join": " edo "
   },
   "everyday": {
-    "pause": ["pausan"],
-    "add": ["gehitu"],
-    "lock_v": ["giltzapetu", "giltzatu", "blokeatu"],
-    "unlock": ["desblokeatu"]
+    "pause": [
+      "pausan"
+    ],
+    "add": [
+      "gehitu"
+    ],
+    "lock_v": [
+      "giltzapetu",
+      "giltzatu",
+      "blokeatu"
+    ],
+    "unlock": [
+      "desblokeatu"
+    ],
+    "toggle": [
+      "txandakatu",
+      "aldatu"
+    ],
+    "mute": [
+      "isilarazi",
+      "mututu"
+    ],
+    "stop": [
+      "gelditu",
+      "stop"
+    ],
+    "list_remove": [
+      "kendu",
+      "ezabatu"
+    ],
+    "done": [
+      "eginda",
+      "bukatuta"
+    ],
+    "bedside": [
+      "gau"
+    ],
+    "left": [
+      "ezkerra",
+      "ezkerreko"
+    ],
+    "right": [
+      "eskuina",
+      "eskuineko"
+    ],
+    "wrong": [
+      "oker",
+      "akatsa"
+    ],
+    "world": [
+      "hiriburua",
+      "planeta",
+      "historia",
+      "ozeanoa"
+    ],
+    "set": [
+      "jarri"
+    ],
+    "one": [
+      "bat"
+    ],
+    "minutes": [
+      "minututarako"
+    ],
+    "timer": [
+      "tenporizadore"
+    ]
   },
   "speech": {
     "list_remove": "Zerrendatik kendu dut: {item}.",
@@ -112,7 +344,11 @@
     "cool_noun": "aire girotua",
     "loc_home": "etxean",
     "fan_set": "Haizagailua: ehuneko {n}.",
-    "jarvis": ["Noski, jauna. ", "Oraintxe. ", ""],
+    "jarvis": [
+      "Noski, jauna. ",
+      "Oraintxe. ",
+      ""
+    ],
     "need_which": "Esan zein gailuri buruz ari zaren.",
     "toggle": "{target} aldatu da.",
     "cover_open": "{target} irekita dago.",
@@ -206,13 +442,28 @@
   },
   "empty_place": "Ez dago gailurik.",
   "calendar": {
-    "nouns": ["egutegi", "hitzordu"],
-    "query": ["hurrengo"],
-    "create": ["gehitu"],
-    "today": ["gaur"],
-    "tomorrow": ["bihar"],
-    "when": ["etan"],
-    "resume": ["jarraitu"],
+    "nouns": [
+      "egutegi",
+      "hitzordu"
+    ],
+    "query": [
+      "hurrengo"
+    ],
+    "create": [
+      "gehitu"
+    ],
+    "today": [
+      "gaur"
+    ],
+    "tomorrow": [
+      "bihar"
+    ],
+    "when": [
+      "etan"
+    ],
+    "resume": [
+      "jarraitu"
+    ],
     "list_smoke": "zer dago egutegian",
     "create_smoke": "gehitu dentista bihar 15 egutegi",
     "speech": {
@@ -229,8 +480,12 @@
       "calendar_which": "Zein hitzordu?",
       "calendar_no_uid": "Hitzordu horrek ez du identifikatzailerik."
     },
-    "delete": ["ezabatu"],
-    "move": ["mugitu"],
+    "delete": [
+      "ezabatu"
+    ],
+    "move": [
+      "mugitu"
+    ],
     "delete_smoke": "ezabatu dentista egutegi",
     "move_smoke": "mugitu dentista bihar 16 egutegi"
   },
@@ -242,15 +497,47 @@
     "at_minute": "{h}:{mm}etan"
   },
   "household": {
-    "clock": ["zer ordu da", "zenbat dira"],
-    "weekday": ["zer egun", "zein egun"],
-    "weather": ["zer eguraldi", "eguraldia"],
-    "explain": ["zer entzun duzu", "zergatik gelditu zara"],
-    "greet": ["kaixo", "agur"],
-    "thanks": ["eskerrik", "eskerrak", "milesker"],
-    "date": ["zein da gaurko data", "zer data da gaur", "zer data da", "hilak zenbat ditu gaur", "hilak zenbat ditu"],
-    "undo": ["desegin hori", "desegin azkena", "desegin azken ekintza"],
-    "teach": ["deitu honi ", "deitu horri "],
+    "clock": [
+      "zer ordu da",
+      "zenbat dira"
+    ],
+    "weekday": [
+      "zer egun",
+      "zein egun"
+    ],
+    "weather": [
+      "zer eguraldi",
+      "eguraldia"
+    ],
+    "explain": [
+      "zer entzun duzu",
+      "zergatik gelditu zara"
+    ],
+    "greet": [
+      "kaixo",
+      "agur"
+    ],
+    "thanks": [
+      "eskerrik",
+      "eskerrak",
+      "milesker"
+    ],
+    "date": [
+      "zein da gaurko data",
+      "zer data da gaur",
+      "zer data da",
+      "hilak zenbat ditu gaur",
+      "hilak zenbat ditu"
+    ],
+    "undo": [
+      "desegin hori",
+      "desegin azkena",
+      "desegin azken ekintza"
+    ],
+    "teach": [
+      "deitu honi ",
+      "deitu horri "
+    ],
     "heard_nothing": "Oraindik ez dut ezer entzun.",
     "heard": "Hau entzun dut: {text}.",
     "executed": " Egindakoa: {names}.",
@@ -271,25 +558,60 @@
     "today_ok": "Gaur {weekday} da, {date}.",
     "no_weather": "Ez dut eguraldiaren daturik aurkitzen."
   },
-  "except": ["izan", "ezik"],
+  "except": [
+    "izan",
+    "ezik"
+  ],
   "floors": {
-    "upper": ["solairu", "goian"],
-    "ground": ["behe", "behean"]
+    "upper": [
+      "solairu",
+      "goian"
+    ],
+    "ground": [
+      "behe",
+      "behean"
+    ]
   },
   "rooms": {
-    "entryway": ["sarrera"],
-    "family_room": ["familiagela"],
-    "laundry": ["garbiketa"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["logela2"],
-    "bedroom_3": ["logela3"],
-    "bedroom_4": ["logela4"],
-    "master_bath": ["bainumaster"],
-    "kids": ["logelakids"],
-    "dining": ["familiagelaess"],
-    "master_bedroom": ["logela"],
-    "hallway": ["sarreragang"]
+    "entryway": [
+      "sarrera"
+    ],
+    "family_room": [
+      "familiagela"
+    ],
+    "laundry": [
+      "garbiketa"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "logela2"
+    ],
+    "bedroom_3": [
+      "logela3"
+    ],
+    "bedroom_4": [
+      "logela4"
+    ],
+    "master_bath": [
+      "bainumaster"
+    ],
+    "kids": [
+      "logelakids"
+    ],
+    "dining": [
+      "familiagelaess"
+    ],
+    "master_bedroom": [
+      "logela"
+    ],
+    "hallway": [
+      "sarreragang"
+    ]
   },
   "things": {
     "island": "uharte",
@@ -314,28 +636,72 @@
     "warmwhite": "zuribero",
     "quiet": "isilago"
   },
-  "dock": ["estazio", "etxe"],
-  "play": ["erreproduzitu"],
+  "dock": [
+    "estazio",
+    "etxe"
+  ],
+  "play": [
+    "erreproduzitu"
+  ],
   "timer": {
-    "decrease": ["gutxitu"],
+    "decrease": [
+      "gutxitu"
+    ],
     "how_long": "Zenbat denbora?",
     "units": {
-      "hours": ["ordu"],
-      "minutes": ["minutu"],
-      "seconds": ["segundo"]
+      "hours": [
+        "ordu"
+      ],
+      "minutes": [
+        "minutu"
+      ],
+      "seconds": [
+        "segundo"
+      ]
     },
-    "music": ["musika"],
-    "cancel": ["ezeztatu", "utzi", "gelditu", "ezabatu"],
-    "nouns": ["tenporizadorea"]
+    "music": [
+      "musika"
+    ],
+    "cancel": [
+      "ezeztatu",
+      "utzi",
+      "gelditu",
+      "ezabatu"
+    ],
+    "nouns": [
+      "tenporizadorea"
+    ]
   },
-  "negation": ["ez", "ezta", "inoiz", "inor", "ezer", "ezin"],
+  "negation": [
+    "ez",
+    "ezta",
+    "inoiz",
+    "inor",
+    "ezer",
+    "ezin"
+  ],
   "mood": {
-    "particles": ["al"]
+    "particles": [
+      "al"
+    ],
+    "refers": [
+      "hori",
+      "haiek"
+    ]
   },
   "no": "Ez",
   "news": {
-    "news": ["albisteak", "albiste", "berriak", "briefing"],
-    "news_dismiss": ["stop", "nahikoa", "ez"],
+    "news": [
+      "albisteak",
+      "albiste",
+      "berriak",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "nahikoa",
+      "ez"
+    ],
     "news_intro": "Albiste berriak begiratzen ditut.",
     "news_nudge": "Bati buruz gehiago nahi?",
     "news_done": "Ados."
@@ -348,14 +714,48 @@
     "topics": "kirol=kirola kirolak=kirola kirola=kirola politika=politika ekonomia=ekonomia teknologia=teknologia zientzia=zientzia kultura=kultura",
     "glue": "zer zein zeintzuk dira da dago daude eman esan kontatu irakurri nahi dut nuke entzun jakin ahal didazu niri azken azkenak gaurko gaur egungo guztiak denak guzti nagusiak laburpena labur orain mundu munduan gertatu gertatzen zen ari eta",
     "say": [
-      "Zein dira gaurko albisteak?", "Esan gehiago eskolei buruz", "Zer gertatu da eskoletan?",
-      "Eman horri buruzko azken albiste guztiak", "kirol albisteak", "Teslari buruzko albisteak"
+      "Zein dira gaurko albisteak?",
+      "Esan gehiago eskolei buruz",
+      "Zer gertatu da eskoletan?",
+      "Eman horri buruzko azken albiste guztiak",
+      "kirol albisteak",
+      "Teslari buruzko albisteak"
     ],
-    "want": ["kirola", "teslari"]
+    "want": [
+      "kirola",
+      "teslari"
+    ]
   },
   "dates": {
-    "weekdays": ["astelehena", "asteartea", "asteazkena", "osteguna", "ostirala", "larunbata", "igandea"],
-    "months": ["urtarrila", "otsaila", "martxoa", "apirila", "maiatza", "ekaina", "uztaila", "abuztua", "iraila", "urria", "azaroa", "abendua"],
+    "weekdays": [
+      "astelehena",
+      "asteartea",
+      "asteazkena",
+      "osteguna",
+      "ostirala",
+      "larunbata",
+      "igandea"
+    ],
+    "months": [
+      "urtarrila",
+      "otsaila",
+      "martxoa",
+      "apirila",
+      "maiatza",
+      "ekaina",
+      "uztaila",
+      "abuztua",
+      "iraila",
+      "urria",
+      "azaroa",
+      "abendua"
+    ],
     "pattern": "{y}ko {month}ren {d}a"
-  }
+  },
+  "extra_numbers": [
+    [
+      "bost",
+      5
+    ]
+  ]
 }

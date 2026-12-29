@@ -44,7 +44,6 @@ cases:
   - text: "設定一個五分鐘的計時器"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "把牛奶加到購物清單"
     expect: "ListAdd:item=牛奶"
     kind: execute

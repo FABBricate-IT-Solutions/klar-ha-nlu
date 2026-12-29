@@ -1,3 +1,4 @@
+use crate::home::expose::assist_visible;
 use crate::home::policy::{fallback_climate, fallback_cover_area};
 use crate::home::roles::{is_music_assistant_player, is_music_player};
 use crate::lang::catalog;
@@ -22,7 +23,7 @@ use crate::parse::resolve::{free_tokens, link_named_spans};
 use crate::parse::slots::{all_lights_clause, fill_intent, fill_list_intents, intent_from_action, ClauseOut};
 use crate::parse::split::follow_fixture;
 use crate::session::Session;
-use crate::types::{HomeGraph, Intent, Settings, UnitSystem};
+use crate::types::{EntityRec, HomeGraph, Intent, Settings, UnitSystem};
 
 pub(crate) struct Clause<'a> {
     pub tokens: &'a [String],
@@ -232,14 +233,20 @@ fn list(ctx: &Clause) -> Option<ClauseOut> {
         let choices = ctx.resolved.ambiguous.iter().chain(ctx.resolved.entities.iter()).map(|entity| entity.entity_id.clone()).collect();
         return Some(ClauseOut::Clarify(choices, intent_from_action(ctx.action, ctx.tokens)));
     }
-    let target = ctx.resolved.entities.first().filter(|entity| entity_has_name_evidence(ctx.tokens, entity, ctx.home));
+    let named: Vec<&EntityRec> =
+        ctx.home.entities.iter().filter(|e| e.domain == "todo" && entity_has_name_evidence(ctx.tokens, e, ctx.home)).collect();
+    let target = ctx
+        .resolved
+        .entities
+        .first()
+        .filter(|e| entity_has_name_evidence(ctx.tokens, e, ctx.home))
+        .or_else(|| (named.len() == 1).then(|| named[0]));
     if target.is_none()
         && ctx
             .home
             .entities
             .iter()
-            .filter(|entity| entity.domain == "todo")
-            .any(|entity| entity_name_is_mentioned(ctx.tokens, entity, ctx.home))
+            .any(|e| e.domain == "todo" && !assist_visible(e, ctx.home) && entity_name_is_mentioned(ctx.tokens, e, ctx.home))
     {
         return Some(ClauseOut::Intents(Vec::new()));
     }

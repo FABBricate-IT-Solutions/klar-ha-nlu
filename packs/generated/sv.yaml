@@ -11,6 +11,10 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - aer
+  - Query
+- - ar
+  - Query
 - - bla
   - Color
 - - blaa
@@ -21,6 +25,8 @@ verbs:
   - VacuumNoun
 - - dimra
   - Dim
+- - faerdig
+  - ListComplete
 - - flaekt
   - FanNoun
 - - flakt
@@ -41,14 +47,20 @@ verbs:
   - Dock
 - - hur
   - Query
+- - klar
+  - ListComplete
 - - laegg
   - Add
 - - las
   - Lock
+- - lasaupp
+  - Unlock
 - - lila
   - Color
 - - lista
   - List
+- - ljudloes
+  - Mute
 - - medium
   - Dim
 - - minska
@@ -69,6 +81,8 @@ verbs:
   - Play
 - - procent
   - Percent
+- - radera
+  - ListRemove
 - - roed
   - Color
 - - roeda
@@ -83,6 +97,8 @@ verbs:
   - Set
 - - scen
   - Scene
+- - skifta
+  - Toggle
 - - sla
   - Switch
 - - slack
@@ -95,10 +111,16 @@ verbs:
   - Close
 - - stang
   - Close
+- - stanna
+  - Stop
 - - station
   - Dock
+- - stoppa
+  - Stop
 - - svart
   - Color
+- - ta
+  - ListRemove
 - - taend
   - 'On'
 - - tand
@@ -107,8 +129,14 @@ verbs:
   - Timer
 - - timern
   - Timer
+- - tysta
+  - Mute
+- - upplas
+  - Unlock
 - - vad
   - Query
+- - vaexla
+  - Toggle
 - - varmvit
   - Color
 - - vit
@@ -133,9 +161,10 @@ talk:
   - och
   - then
   particles:
+  - taend
+  - tand
   - av
   - tänd
-  - tand
   affirm:
   - ja
   - ok
@@ -150,19 +179,29 @@ talk:
   query_hint:
   - vad
   - hur
+  - aer
+  - ar
   question_starts:
   - vad
   - hur
+  - aer
+  - ar
   question_words:
   - vad
   - hur
-  correction: []
+  - aer
+  - ar
+  correction:
+  - fel
+  - misstag
   clarify_pick: []
 nouns:
   light_nouns:
   - ljus
+  - lampan
   light_singular:
   - ljus
+  - lampan
   light_plural: []
   cover_nouns:
   - gardin
@@ -175,6 +214,8 @@ nouns:
   - värme
   - varme
   - temperatur
+  - värmen
+  - vaermen
   media_nouns:
   - tv
   - musik
@@ -205,6 +246,7 @@ nouns:
   switch_plural: []
   device_side:
   - ljus
+  - lampan
   - fläkt
   - flakt
   - tv
@@ -483,9 +525,7 @@ numbers:
   - 24
 - - fyraochtjugo
   - 24
-- - fem och tjugo
-  - 25
-- - femochtjugo
+- - tjugofem
   - 25
 - - sex och tjugo
   - 26

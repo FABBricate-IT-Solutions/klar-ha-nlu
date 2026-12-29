@@ -1,42 +1,140 @@
 {
-  "color_names": {"red": "rødt", "blue": "blått", "green": "grønt", "yellow": "gult", "orange": "oransje", "pink": "rosa", "black": "svart", "white": "hvitt", "purple": "lilla", "warmwhite": "varmhvitt"},
+  "color_names": {
+    "red": "rødt",
+    "blue": "blått",
+    "green": "grønt",
+    "yellow": "gult",
+    "orange": "oransje",
+    "pink": "rosa",
+    "black": "svart",
+    "white": "hvitt",
+    "purple": "lilla",
+    "warmwhite": "varmhvitt"
+  },
   "color_forms": [
-    ["rød", "red"],
-    ["rødt", "red"],
-    ["blå", "blue"],
-    ["blått", "blue"],
-    ["grønn", "green"],
-    ["grønt", "green"],
-    ["gul", "yellow"],
-    ["gult", "yellow"],
-    ["hvit", "white"],
-    ["hvitt", "white"]
+    [
+      "rød",
+      "red"
+    ],
+    [
+      "rødt",
+      "red"
+    ],
+    [
+      "blå",
+      "blue"
+    ],
+    [
+      "blått",
+      "blue"
+    ],
+    [
+      "grønn",
+      "green"
+    ],
+    [
+      "grønt",
+      "green"
+    ],
+    [
+      "gul",
+      "yellow"
+    ],
+    [
+      "gult",
+      "yellow"
+    ],
+    [
+      "hvit",
+      "white"
+    ],
+    [
+      "hvitt",
+      "white"
+    ]
   ],
   "lexicon": {
     "native": "Norsk Bokmål",
-    "variants": ["nb", "nb-NO", "no", "nn", "no-NO"],
-    "on": ["tenn"],
-    "off": ["slaa"],
-    "open": ["apne"],
-    "close": ["lukk"],
-    "query": ["hva", "hvordan"],
-    "set": ["sett"],
-    "light": ["lys"],
-    "cover": ["gardin"],
-    "climate": ["varme", "temperatur"],
-    "media": ["tv", "musikk"],
-    "lock": ["laas"],
-    "door": ["dor"],
-    "timer": ["timer"],
-    "list": ["liste"],
-    "fan": ["vifte"],
-    "vacuum": ["stovsuger"],
-    "scene": ["scene"],
-    "fillers": ["det", "en", "i", "på"],
-    "and": ["og"],
-    "or": ["eller"],
-    "yes": ["ja", "ok"],
-    "all": ["alle"],
+    "variants": [
+      "nb",
+      "nb-NO",
+      "no",
+      "nn",
+      "no-NO"
+    ],
+    "on": [
+      "tenn"
+    ],
+    "off": [
+      "slaa"
+    ],
+    "open": [
+      "apne"
+    ],
+    "close": [
+      "lukk"
+    ],
+    "query": [
+      "hva",
+      "hvordan"
+    ],
+    "set": [
+      "sett"
+    ],
+    "light": [
+      "lys"
+    ],
+    "cover": [
+      "gardin"
+    ],
+    "climate": [
+      "varme",
+      "temperatur"
+    ],
+    "media": [
+      "tv",
+      "musikk"
+    ],
+    "lock": [
+      "laas"
+    ],
+    "door": [
+      "dor"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "liste"
+    ],
+    "fan": [
+      "vifte"
+    ],
+    "vacuum": [
+      "stovsuger"
+    ],
+    "scene": [
+      "scene"
+    ],
+    "fillers": [
+      "det",
+      "en",
+      "i",
+      "på"
+    ],
+    "and": [
+      "og"
+    ],
+    "or": [
+      "eller"
+    ],
+    "yes": [
+      "ja",
+      "ok"
+    ],
+    "all": [
+      "alle"
+    ],
     "living": "stue",
     "kitchen": "kjokken",
     "unknown": "Det skjønte jeg ikke. Si for eksempel hvilket lys som skal slås på.",
@@ -60,44 +158,225 @@
       "list_add": "Star pa listen."
     },
     "personality": {
-      "butler": ["Godt. ", "Gjerne. ", ""],
-      "locker": ["Greit. ", "Fikset. ", ""],
-      "fuersorglich": ["Gjor det med en gang. ", "Alt bra. ", ""],
-      "party": ["Da kjorer vi. ", "Fint. ", ""],
-      "grantig": ["Na vel. ", "Hvis jeg ma. ", ""],
-      "sarkastisch": ["Selvsagt. ", "For en overraskelse. ", ""],
-      "pirat": ["Aye. ", "Kaptein. ", ""],
-      "hippie": ["Chill. ", "Rolig. ", ""],
-      "gollum": ["Ja. ", "Ja, min skatt. ", ""]
+      "butler": [
+        "Godt. ",
+        "Gjerne. ",
+        ""
+      ],
+      "locker": [
+        "Greit. ",
+        "Fikset. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Gjor det med en gang. ",
+        "Alt bra. ",
+        ""
+      ],
+      "party": [
+        "Da kjorer vi. ",
+        "Fint. ",
+        ""
+      ],
+      "grantig": [
+        "Na vel. ",
+        "Hvis jeg ma. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Selvsagt. ",
+        "For en overraskelse. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kaptein. ",
+        ""
+      ],
+      "hippie": [
+        "Chill. ",
+        "Rolig. ",
+        ""
+      ],
+      "gollum": [
+        "Ja. ",
+        "Ja, min skatt. ",
+        ""
+      ]
     },
     "numbers": [
-      "null", "en", "to", "tre", "fire", "fem", "seks", "sju", "atte", "ni", "ti", "elleve", "tolv", "tretten", "fjorten",
-      "femten", "seksten", "sytten", "atten", "nitten", "tjue", "tretti", "forti", "femti", "seksti", "sytti", "atti", "nitti",
+      "null",
+      "en",
+      "to",
+      "tre",
+      "fire",
+      "fem",
+      "seks",
+      "sju",
+      "atte",
+      "ni",
+      "ti",
+      "elleve",
+      "tolv",
+      "tretten",
+      "fjorten",
+      "femten",
+      "seksten",
+      "sytten",
+      "atten",
+      "nitten",
+      "tjue",
+      "tretti",
+      "forti",
+      "femti",
+      "seksti",
+      "sytti",
+      "atti",
+      "nitti",
       "hundre"
     ],
     "colors": [
-      ["rod", "red"],
-      ["bla", "blue"],
-      ["gronn", "green"],
-      ["gul", "yellow"],
-      ["oransje", "orange"],
-      ["rosa", "pink"],
-      ["svart", "black"],
-      ["hvit", "white"],
-      ["lilla", "purple"]
+      [
+        "rod",
+        "red"
+      ],
+      [
+        "bla",
+        "blue"
+      ],
+      [
+        "gronn",
+        "green"
+      ],
+      [
+        "gul",
+        "yellow"
+      ],
+      [
+        "oransje",
+        "orange"
+      ],
+      [
+        "rosa",
+        "pink"
+      ],
+      [
+        "svart",
+        "black"
+      ],
+      [
+        "hvit",
+        "white"
+      ],
+      [
+        "lilla",
+        "purple"
+      ]
     ],
     "extra_w": {
-      "off_particles": ["av"]
+      "off_particles": [
+        "av"
+      ]
     },
     "and_join": " og ",
     "or_join": " eller "
   },
   "everyday": {
-    "add": ["legg"],
-    "lock_v": ["lås"],
-    "off": ["slukk"],
-    "switch_verbs": ["slå", "skru"],
-    "unlock_particles": ["opp"]
+    "add": [
+      "legg"
+    ],
+    "lock_v": [
+      "lås",
+      "laas"
+    ],
+    "off": [
+      "slukk"
+    ],
+    "switch_verbs": [
+      "slå",
+      "skru",
+      "slaa"
+    ],
+    "unlock_particles": [
+      "opp"
+    ],
+    "toggle": [
+      "veksle",
+      "bytt"
+    ],
+    "mute": [
+      "demp",
+      "lydløs"
+    ],
+    "stop": [
+      "stopp",
+      "stans"
+    ],
+    "list_remove": [
+      "fjern",
+      "slett"
+    ],
+    "done": [
+      "ferdig",
+      "fullført"
+    ],
+    "unlock": [
+      "låseopp",
+      "opplås"
+    ],
+    "bedside": [
+      "nattbord"
+    ],
+    "left": [
+      "venstre"
+    ],
+    "right": [
+      "høyre"
+    ],
+    "wrong": [
+      "feil",
+      "galt"
+    ],
+    "world": [
+      "hovedstad",
+      "planet",
+      "historie",
+      "hav"
+    ],
+    "pause": [
+      "pause"
+    ],
+    "on": [],
+    "on_particles": [
+      "paa"
+    ],
+    "off_particles": [
+      "av"
+    ],
+    "set": [
+      "sett"
+    ],
+    "light": [
+      "lyset"
+    ],
+    "climate": [
+      "varmen"
+    ],
+    "cover": [
+      "gardinene"
+    ],
+    "open": [
+      "aapne"
+    ],
+    "close": [
+      "lukk"
+    ],
+    "query": [
+      "er"
+    ],
+    "percent": [
+      "prosent"
+    ]
   },
   "speech": {
     "list_remove": "{item} er fjernet fra listen.",
@@ -121,7 +400,11 @@
     "cool_noun": "Klimaanlegg",
     "loc_home": "hjemme",
     "fan_set": "Viften er på {n} prosent.",
-    "jarvis": ["Selvsagt, sir. ", "Med en gang. ", ""],
+    "jarvis": [
+      "Selvsagt, sir. ",
+      "Med en gang. ",
+      ""
+    ],
     "need_which": "Hvilken enhet mener du?",
     "turn_on": "{target} er på.",
     "toggle": "{target} har byttet tilstand.",
@@ -217,13 +500,35 @@
   },
   "empty_place": "Ingen enheter.",
   "calendar": {
-    "nouns": ["kalender", "avtale", "avtaler"],
-    "query": ["kommende", "avtaler"],
-    "create": ["legg", "book"],
-    "today": ["i dag", "idag"],
-    "tomorrow": ["i morgen", "imorgen"],
-    "when": ["kl", "mandag"],
-    "resume": ["gjenoppta", "fortsett"],
+    "nouns": [
+      "kalender",
+      "avtale",
+      "avtaler"
+    ],
+    "query": [
+      "kommende",
+      "avtaler"
+    ],
+    "create": [
+      "legg",
+      "book"
+    ],
+    "today": [
+      "i dag",
+      "idag"
+    ],
+    "tomorrow": [
+      "i morgen",
+      "imorgen"
+    ],
+    "when": [
+      "kl",
+      "mandag"
+    ],
+    "resume": [
+      "gjenoppta",
+      "fortsett"
+    ],
     "list_smoke": "hva star i kalenderen",
     "create_smoke": "legg tannlege imorgen kl 15 kalender",
     "speech": {
@@ -240,8 +545,12 @@
       "calendar_which": "Hvilken avtale?",
       "calendar_no_uid": "Den avtalen har ingen ID."
     },
-    "delete": ["slett"],
-    "move": ["flytt"],
+    "delete": [
+      "slett"
+    ],
+    "move": [
+      "flytt"
+    ],
     "delete_smoke": "slett tannlege kalender",
     "move_smoke": "flytt tannlege imorgen kl 16 kalender"
   },
@@ -253,15 +562,49 @@
     "at_minute": "kl. {h}:{mm}"
   },
   "household": {
-    "clock": ["hva er klokka", "hvilken tid"],
-    "weekday": ["hvilken dag", "hva er dagen", "hvilken dag er det", "hvilken ukedag er det"],
-    "weather": ["hvordan er været", "været"],
-    "explain": ["hva horte du", "hvorfor stoppet du"],
-    "greet": ["hei", "god dag"],
-    "thanks": ["takk", "tusentakk"],
-    "date": ["hvilken dato er det", "hva er datoen", "hva er dagens dato", "hvilken dato har vi"],
-    "undo": ["angre det", "angre det siste", "ta det tilbake"],
-    "teach": ["kall dette ", "kall denne ", "kall det ", "kall den "],
+    "clock": [
+      "hva er klokka",
+      "hvilken tid"
+    ],
+    "weekday": [
+      "hvilken dag",
+      "hva er dagen",
+      "hvilken dag er det",
+      "hvilken ukedag er det"
+    ],
+    "weather": [
+      "hvordan er været",
+      "været"
+    ],
+    "explain": [
+      "hva horte du",
+      "hvorfor stoppet du"
+    ],
+    "greet": [
+      "hei",
+      "god dag"
+    ],
+    "thanks": [
+      "takk",
+      "tusentakk"
+    ],
+    "date": [
+      "hvilken dato er det",
+      "hva er datoen",
+      "hva er dagens dato",
+      "hvilken dato har vi"
+    ],
+    "undo": [
+      "angre det",
+      "angre det siste",
+      "ta det tilbake"
+    ],
+    "teach": [
+      "kall dette ",
+      "kall denne ",
+      "kall det ",
+      "kall den "
+    ],
     "heard_nothing": "Jeg har ikke hørt noe ennå.",
     "heard": "Jeg hørte: {text}.",
     "executed": " Utført: {names}.",
@@ -282,25 +625,60 @@
     "today_ok": "I dag er det {weekday} {date}.",
     "no_weather": "Jeg finner ingen værdata."
   },
-  "except": ["unntatt", "utenom"],
+  "except": [
+    "unntatt",
+    "utenom"
+  ],
   "floors": {
-    "upper": ["overetasje", "oppe"],
-    "ground": ["forste", "nede"]
+    "upper": [
+      "overetasje",
+      "oppe"
+    ],
+    "ground": [
+      "forste",
+      "nede"
+    ]
   },
   "rooms": {
-    "entryway": ["entree"],
-    "family_room": ["stuefam"],
-    "laundry": ["vaskerom"],
-    "powder_room": ["toalett"],
-    "garage": ["garage"],
-    "bedroom_2": ["soverom2"],
-    "bedroom_3": ["soverom3"],
-    "bedroom_4": ["soverom4"],
-    "master_bath": ["badmaster"],
-    "kids": ["soveromkids"],
-    "dining": ["stuefamess"],
-    "master_bedroom": ["soverom"],
-    "hallway": ["entreegang"]
+    "entryway": [
+      "entree"
+    ],
+    "family_room": [
+      "stuefam"
+    ],
+    "laundry": [
+      "vaskerom"
+    ],
+    "powder_room": [
+      "toalett"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "soverom2"
+    ],
+    "bedroom_3": [
+      "soverom3"
+    ],
+    "bedroom_4": [
+      "soverom4"
+    ],
+    "master_bath": [
+      "badmaster"
+    ],
+    "kids": [
+      "soveromkids"
+    ],
+    "dining": [
+      "stuefamess"
+    ],
+    "master_bedroom": [
+      "soverom"
+    ],
+    "hallway": [
+      "entreegang"
+    ]
   },
   "things": {
     "island": "oy",
@@ -325,27 +703,73 @@
     "warmwhite": "varmhvit",
     "quiet": "lavere"
   },
-  "dock": ["stasjon", "hjem"],
-  "play": ["spill"],
+  "dock": [
+    "stasjon",
+    "hjem"
+  ],
+  "play": [
+    "spill"
+  ],
   "timer": {
-    "decrease": ["reduser"],
+    "decrease": [
+      "reduser"
+    ],
     "how_long": "Hvor lenge?",
     "units": {
-      "hours": ["time"],
-      "minutes": ["minutt"],
-      "seconds": ["sekund"]
+      "hours": [
+        "time"
+      ],
+      "minutes": [
+        "minutt"
+      ],
+      "seconds": [
+        "sekund"
+      ]
     },
-    "cancel": ["avbryt", "stopp", "stans", "slett", "kanseller"],
-    "nouns": ["timeren"]
+    "cancel": [
+      "avbryt",
+      "stopp",
+      "stans",
+      "slett",
+      "kanseller"
+    ],
+    "nouns": [
+      "timeren"
+    ]
   },
-  "negation": ["ikke", "nei", "aldri", "ingen", "intet", "ingenting"],
+  "negation": [
+    "ikke",
+    "nei",
+    "aldri",
+    "ingen",
+    "intet",
+    "ingenting"
+  ],
   "mood": {
-    "requests": ["kan du", "kunne du", "vil du"]
+    "requests": [
+      "kan du",
+      "kunne du",
+      "vil du"
+    ],
+    "refers": [
+      "den",
+      "det",
+      "dem"
+    ]
   },
   "no": "Nei",
   "news": {
-    "news": ["nyheter", "nyhet", "overskrifter", "briefing"],
-    "news_dismiss": ["stop", "nok", "nei"],
+    "news": [
+      "nyheter",
+      "nyhet",
+      "overskrifter",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "nok",
+      "nei"
+    ],
     "news_intro": "Jeg henter de siste nyhetene.",
     "news_nudge": "Vil du høre mer om en av dem?",
     "news_done": "Ok."
@@ -358,14 +782,60 @@
     "topics": "sport=sport sports=sport sporten=sport politikk=politikk politiske=politikk økonomi=økonomi næringsliv=næringsliv teknologi=teknologi vitenskap=vitenskap kultur=kultur",
     "glue": "hva hvilke hvilken er gi fortell les si vil jeg gjerne høre vite kan du meg de en et nyeste aktuelle dagens i dag idag alle alt viktigste kort oversikt sammendrag nå verden skjer skjedd skjedde på av og for",
     "say": [
-      "Hva er dagens nyheter?", "Fortell meg mer om skolene", "Hva skjedde på skolene?",
-      "Gi meg alle de aktuelle nyhetene om det", "sportsnyheter", "nyheter om Tesla"
+      "Hva er dagens nyheter?",
+      "Fortell meg mer om skolene",
+      "Hva skjedde på skolene?",
+      "Gi meg alle de aktuelle nyhetene om det",
+      "sportsnyheter",
+      "nyheter om Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"],
-    "months": ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"],
+    "weekdays": [
+      "mandag",
+      "tirsdag",
+      "onsdag",
+      "torsdag",
+      "fredag",
+      "lørdag",
+      "søndag"
+    ],
+    "months": [
+      "januar",
+      "februar",
+      "mars",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "desember"
+    ],
     "pattern": "{d}. {month} {y}"
-  }
+  },
+  "morphology": {
+    "room_suffixes": [
+      "en",
+      "et",
+      "a",
+      "n",
+      "t",
+      "ne",
+      "ene",
+      "met"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "tjuefem",
+      25
+    ]
+  ]
 }

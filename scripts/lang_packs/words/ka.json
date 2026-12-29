@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "თბილი თეთრი"},
+  "color_names": {
+    "warmwhite": "თბილი თეთრი"
+  },
   "lexicon": {
     "native": "ქართული",
-    "variants": ["ka", "ka-GE"],
+    "variants": [
+      "ka",
+      "ka-GE"
+    ],
     "script": "Geor",
-    "on": ["charte"],
-    "off": ["gamorte"],
-    "open": ["gakhseni"],
-    "close": ["dakhure"],
-    "query": ["ra"],
-    "set": ["daayene"],
-    "light": ["sinatle"],
-    "cover": ["parda"],
-    "climate": ["gatboba"],
-    "media": ["televizori"],
-    "lock": ["saketi"],
-    "door": ["kari"],
-    "timer": ["taimeri"],
-    "list": ["sia"],
-    "fan": ["ventilatori"],
-    "vacuum": ["mtversasruti"],
-    "scene": ["stsena"],
-    "fillers": ["s", "shi"],
-    "and": ["da"],
-    "or": ["an"],
-    "yes": ["ki"],
-    "all": ["kvela"],
+    "on": [
+      "charte"
+    ],
+    "off": [
+      "gamorte"
+    ],
+    "open": [
+      "gakhseni"
+    ],
+    "close": [
+      "dakhure"
+    ],
+    "query": [
+      "ra"
+    ],
+    "set": [
+      "daayene"
+    ],
+    "light": [
+      "sinatle"
+    ],
+    "cover": [
+      "parda"
+    ],
+    "climate": [
+      "gatboba"
+    ],
+    "media": [
+      "televizori"
+    ],
+    "lock": [
+      "saketi"
+    ],
+    "door": [
+      "kari"
+    ],
+    "timer": [
+      "taimeri"
+    ],
+    "list": [
+      "sia"
+    ],
+    "fan": [
+      "ventilatori"
+    ],
+    "vacuum": [
+      "mtversasruti"
+    ],
+    "scene": [
+      "stsena"
+    ],
+    "fillers": [
+      "s",
+      "shi"
+    ],
+    "and": [
+      "da"
+    ],
+    "or": [
+      "an"
+    ],
+    "yes": [
+      "ki"
+    ],
+    "all": [
+      "kvela"
+    ],
     "living": "misagebi",
     "kitchen": "samzareulo",
     "unknown": "Ver gavige. Magalithad ra sinatle unda chavrtо.",
@@ -49,50 +99,156 @@
       "list_add": "Siaze aris."
     },
     "personality": {
-      "butler": ["Kargi. ", "Siasiaghnit. ", ""],
-      "locker": ["Gavige. ", "Gaiketda. ", ""],
-      "fuersorglich": ["Ekhla vaketeb. ", "Qvela kargi. ", ""],
-      "party": ["Tsavidet. ", "Lamazia. ", ""],
-      "grantig": ["Kargi. ", "Tu unda. ", ""],
-      "sarkastisch": ["Rataqmaunda. ", "Ra siakhle. ", ""],
-      "pirat": ["Aye. ", "Kapitani. ", ""],
-      "hippie": ["Mshvidad. ", "Advilad. ", ""],
-      "gollum": ["Ki. ", "Ki, chemi sagandzuri. ", ""]
+      "butler": [
+        "Kargi. ",
+        "Siasiaghnit. ",
+        ""
+      ],
+      "locker": [
+        "Gavige. ",
+        "Gaiketda. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Ekhla vaketeb. ",
+        "Qvela kargi. ",
+        ""
+      ],
+      "party": [
+        "Tsavidet. ",
+        "Lamazia. ",
+        ""
+      ],
+      "grantig": [
+        "Kargi. ",
+        "Tu unda. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Rataqmaunda. ",
+        "Ra siakhle. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitani. ",
+        ""
+      ],
+      "hippie": [
+        "Mshvidad. ",
+        "Advilad. ",
+        ""
+      ],
+      "gollum": [
+        "Ki. ",
+        "Ki, chemi sagandzuri. ",
+        ""
+      ]
     },
     "numbers": [
-      "nuli", "erti", "ori", "sami", "otkhi", "khuti", "ekvsi", "shvidi", "rva", "tskhra", "ati", "tertmeti", "tormeti",
-      "tsameti", "totkhmeti", "tkhutmeti", "tekvsmeti", "chvidmeti", "tvrameti", "tskhrameti", "otsi", "otsdaati", "ormotsi",
-      "ormotsdaati", "samotsi", "samotsdaati", "otkhmotsi", "otkhmotsdaati", "asi"
+      "nuli",
+      "erti",
+      "ori",
+      "sami",
+      "otkhi",
+      "khuti",
+      "ekvsi",
+      "shvidi",
+      "rva",
+      "tskhra",
+      "ati",
+      "tertmeti",
+      "tormeti",
+      "tsameti",
+      "totkhmeti",
+      "tkhutmeti",
+      "tekvsmeti",
+      "chvidmeti",
+      "tvrameti",
+      "tskhrameti",
+      "otsi",
+      "otsdaati",
+      "ormotsi",
+      "ormotsdaati",
+      "samotsi",
+      "samotsdaati",
+      "otkhmotsi",
+      "otkhmotsdaati",
+      "asi"
     ],
     "and_join": " da ",
     "or_join": " an "
   },
   "native_script": {
-    "on": ["ჩართე"],
-    "off": ["გამორთე"],
-    "open": ["გახსენი"],
-    "close": ["დახურე"],
-    "query": ["რა"],
-    "set": ["დააყენე"],
-    "light": ["სინათლე"],
-    "cover": ["ფარდა"],
-    "climate": ["გათბობა"],
-    "media": ["ტელევიზორი"],
-    "lock": ["საკეტი"],
-    "door": ["კარი"],
-    "timer": ["ტაიმერი"],
-    "list": ["სია"],
-    "fan": ["ვენტილატორი"],
-    "vacuum": ["მტვერსასრუტი"],
-    "scene": ["სႪენა"],
-    "yes": ["კი"],
-    "all": ["ყველა"],
+    "on": [
+      "ჩართე"
+    ],
+    "off": [
+      "გამორთე"
+    ],
+    "open": [
+      "გახსენი"
+    ],
+    "close": [
+      "დახურე"
+    ],
+    "query": [
+      "რა"
+    ],
+    "set": [
+      "დააყენე"
+    ],
+    "light": [
+      "სინათლე"
+    ],
+    "cover": [
+      "ფარდა"
+    ],
+    "climate": [
+      "გათბობა"
+    ],
+    "media": [
+      "ტელევიზორი"
+    ],
+    "lock": [
+      "საკეტი"
+    ],
+    "door": [
+      "კარი"
+    ],
+    "timer": [
+      "ტაიმერი"
+    ],
+    "list": [
+      "სია"
+    ],
+    "fan": [
+      "ვენტილატორი"
+    ],
+    "vacuum": [
+      "მტვერსასრუტი"
+    ],
+    "scene": [
+      "სႪენა"
+    ],
+    "yes": [
+      "კი"
+    ],
+    "all": [
+      "ყველა"
+    ],
     "living": "მისაღები",
     "kitchen": "სამზარეულო",
     "extra_w": {
-      "play": ["დაკვრა"],
-      "pause": ["პაუზა"],
-      "done": ["შესრულდა"]
+      "play": [
+        "დაკვრა"
+      ],
+      "pause": [
+        "პაუზა"
+      ],
+      "done": [
+        "შესრულდა"
+      ]
     },
     "speech": {
       "list_remove": "{item} სიიდან წაიშალა.",
@@ -110,26 +266,113 @@
       "turn_on": "{target} ჩართულია.",
       "turn_off": "{target} გამორთულია."
     },
-    "and": ["და"],
-    "or": ["ან"]
+    "and": [
+      "და"
+    ],
+    "or": [
+      "ან"
+    ]
   },
   "everyday": {
-    "pause": ["დააპაუზე"],
-    "add": ["დაამატე"],
-    "lock_v": ["ჩაკეტე"],
-    "open": ["გააღე"],
-    "unlock": ["განბლოკე"]
+    "pause": [
+      "დააპაუზე"
+    ],
+    "add": [
+      "დაამატე"
+    ],
+    "lock_v": [
+      "ჩაკეტე"
+    ],
+    "open": [
+      "გააღე"
+    ],
+    "unlock": [
+      "განბლოკე"
+    ],
+    "toggle": [
+      "გადართე"
+    ],
+    "mute": [
+      "გააჩუმე",
+      "უხმო"
+    ],
+    "stop": [
+      "გაჩერდი",
+      "შეწყვიტე"
+    ],
+    "list_remove": [
+      "წაშალე",
+      "ამოიღე"
+    ],
+    "next": [
+      "შემდეგი"
+    ],
+    "bedside": [
+      "საწოლის"
+    ],
+    "left": [
+      "მარცხენა"
+    ],
+    "right": [
+      "მარჯვენა"
+    ],
+    "wrong": [
+      "შეცდომა",
+      "არასწორი"
+    ],
+    "world": [
+      "დედაქალაქი",
+      "პლანეტა",
+      "ისტორია",
+      "ოკეანე"
+    ],
+    "chores": [
+      "საოჯახო"
+    ],
+    "minutes": [
+      "წუთით"
+    ],
+    "on": [
+      "აანთე"
+    ]
   },
   "colors": [
-    ["წითელი", "red"],
-    ["ლურჯი", "blue"],
-    ["მწვანე", "green"],
-    ["ყვითელი", "yellow"],
-    ["ნარინჯისფერი", "orange"],
-    ["ვარდისფერი", "pink"],
-    ["შავი", "black"],
-    ["თეთრი", "white"],
-    ["იასამნისფერი", "purple"]
+    [
+      "წითელი",
+      "red"
+    ],
+    [
+      "ლურჯი",
+      "blue"
+    ],
+    [
+      "მწვანე",
+      "green"
+    ],
+    [
+      "ყვითელი",
+      "yellow"
+    ],
+    [
+      "ნარინჯისფერი",
+      "orange"
+    ],
+    [
+      "ვარდისფერი",
+      "pink"
+    ],
+    [
+      "შავი",
+      "black"
+    ],
+    [
+      "თეთრი",
+      "white"
+    ],
+    [
+      "იასამნისფერი",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "ტაიმერი მუშაობს.",
@@ -165,16 +408,56 @@
     "get_temp": "ტემპერატურა {loc}.",
     "get_state": "ვამოწმებ: {target}.",
     "personality": {
-      "butler": ["კარგი. ", "სიამოვნებით. ", ""],
-      "locker": ["გავიგე. ", "გაკეთდა. ", ""],
-      "fuersorglich": ["ახლა გავაკეთებ. ", "ყველაფერი კარგადაა. ", ""],
-      "party": ["წავიდეთ. ", "ლამაზი. ", ""],
-      "grantig": ["კარგი. ", "თუ უნდა. ", ""],
-      "sarkastisch": ["რა თქმა უნდა. ", "რა სიურპრიზი. ", ""],
-      "pirat": ["Aye. ", "კაპიტანო. ", ""],
-      "hippie": ["მშვიდად. ", "ნელა. ", ""],
-      "gollum": ["დიახ. ", "დიახ, ჩემო განძო. ", ""],
-      "jarvis": ["რა თქმა უნდა, ბატონო. ", "მაშინვე. ", ""]
+      "butler": [
+        "კარგი. ",
+        "სიამოვნებით. ",
+        ""
+      ],
+      "locker": [
+        "გავიგე. ",
+        "გაკეთდა. ",
+        ""
+      ],
+      "fuersorglich": [
+        "ახლა გავაკეთებ. ",
+        "ყველაფერი კარგადაა. ",
+        ""
+      ],
+      "party": [
+        "წავიდეთ. ",
+        "ლამაზი. ",
+        ""
+      ],
+      "grantig": [
+        "კარგი. ",
+        "თუ უნდა. ",
+        ""
+      ],
+      "sarkastisch": [
+        "რა თქმა უნდა. ",
+        "რა სიურპრიზი. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "კაპიტანო. ",
+        ""
+      ],
+      "hippie": [
+        "მშვიდად. ",
+        "ნელა. ",
+        ""
+      ],
+      "gollum": [
+        "დიახ. ",
+        "დიახ, ჩემო განძო. ",
+        ""
+      ],
+      "jarvis": [
+        "რა თქმა უნდა, ბატონო. ",
+        "მაშინვე. ",
+        ""
+      ]
     },
     "and_join": " და ",
     "clarify_or": " ან ",
@@ -275,13 +558,32 @@
   },
   "empty_place": "მოწყობილობა არ არის.",
   "calendar": {
-    "nouns": ["კალენდარი", "kalendari", "shekhvedra"],
-    "query": ["momaval"],
-    "create": ["დაამატე", "daamate"],
-    "today": ["დღეს", "dghes"],
-    "tomorrow": ["ხვალ", "khval"],
-    "when": ["saati"],
-    "resume": ["ganagrdze"],
+    "nouns": [
+      "კალენდარი",
+      "kalendari",
+      "shekhvedra"
+    ],
+    "query": [
+      "momaval"
+    ],
+    "create": [
+      "დაამატე",
+      "daamate"
+    ],
+    "today": [
+      "დღეს",
+      "dghes"
+    ],
+    "tomorrow": [
+      "ხვალ",
+      "khval"
+    ],
+    "when": [
+      "saati"
+    ],
+    "resume": [
+      "ganagrdze"
+    ],
     "list_smoke": "კალენდარი რა არის",
     "create_smoke": "დაამატე სტომატოლოგი ხვალ 15 კალენდარი",
     "speech": {
@@ -298,8 +600,14 @@
       "calendar_which": "რომელი მოვლენა?",
       "calendar_no_uid": "ამ მოვლენას იდენტიფიკატორი არ აქვს."
     },
-    "delete": ["წაშალა", "tsashala"],
-    "move": ["გადაუყვან", "gadauqvan"],
+    "delete": [
+      "წაშალა",
+      "tsashala"
+    ],
+    "move": [
+      "გადაუყვან",
+      "gadauqvan"
+    ],
     "delete_smoke": "წაშალა სტომატოლოგი კალენდარი",
     "move_smoke": "გადაუყვან სტომატოლოგი ხვალ 16 კალენდარი"
   },
@@ -311,15 +619,47 @@
     "at_minute": "{h}:{mm}-ზე"
   },
   "household": {
-    "clock": ["რომელი საათია", "რა დროა"],
-    "weekday": ["რომელი დღეა", "დღეს რომელი დღეა"],
-    "weather": ["როგორია ამინდი", "ამინდი"],
-    "explain": ["რა გაიგე", "რატომ გაჩერდი"],
-    "greet": ["გამარჯობა", "სალამი"],
-    "thanks": ["მადლობა", "გმადლობ", "გმადლობთ"],
-    "date": ["რა რიცხვია", "დღეს რა რიცხვია", "რომელი რიცხვია", "დღეს რომელი რიცხვია", "რა თარიღია"],
-    "undo": ["დააბრუნე როგორც იყო", "უკან დააბრუნე", "დააბრუნე წინა მდგომარეობა"],
-    "teach": ["დაარქვი ამას ", "ამას დაარქვი "],
+    "clock": [
+      "რომელი საათია",
+      "რა დროა"
+    ],
+    "weekday": [
+      "რომელი დღეა",
+      "დღეს რომელი დღეა"
+    ],
+    "weather": [
+      "როგორია ამინდი",
+      "ამინდი"
+    ],
+    "explain": [
+      "რა გაიგე",
+      "რატომ გაჩერდი"
+    ],
+    "greet": [
+      "გამარჯობა",
+      "სალამი"
+    ],
+    "thanks": [
+      "მადლობა",
+      "გმადლობ",
+      "გმადლობთ"
+    ],
+    "date": [
+      "რა რიცხვია",
+      "დღეს რა რიცხვია",
+      "რომელი რიცხვია",
+      "დღეს რომელი რიცხვია",
+      "რა თარიღია"
+    ],
+    "undo": [
+      "დააბრუნე როგორც იყო",
+      "უკან დააბრუნე",
+      "დააბრუნე წინა მდგომარეობა"
+    ],
+    "teach": [
+      "დაარქვი ამას ",
+      "ამას დაარქვი "
+    ],
     "heard_nothing": "ჯერ არაფერი გამიგონია.",
     "heard": "გავიგონე: {text}.",
     "executed": " შესრულდა: {names}.",
@@ -340,25 +680,60 @@
     "today_ok": "დღეს არის {weekday}, {date}.",
     "no_weather": "ამინდის მონაცემებს ვერ ვხედავ."
   },
-  "except": ["garda", "gareshe"],
+  "except": [
+    "garda",
+    "gareshe"
+  ],
   "floors": {
-    "upper": ["zeda", "sartuli"],
-    "ground": ["qveda", "pirveli"]
+    "upper": [
+      "zeda",
+      "sartuli"
+    ],
+    "ground": [
+      "qveda",
+      "pirveli"
+    ]
   },
   "rooms": {
-    "entryway": ["shemosasvleli"],
-    "family_room": ["ojakhisotakhi"],
-    "laundry": ["samretskhao"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["sadzinebeli2"],
-    "bedroom_3": ["sadzinebeli3"],
-    "bedroom_4": ["sadzinebeli4"],
-    "master_bath": ["abazanamaster"],
-    "kids": ["sadzinebelikids"],
-    "dining": ["ojakhisotakhiess"],
-    "master_bedroom": ["sadzinebeli"],
-    "hallway": ["shemosasvleligang"]
+    "entryway": [
+      "shemosasvleli"
+    ],
+    "family_room": [
+      "ojakhisotakhi"
+    ],
+    "laundry": [
+      "samretskhao"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "sadzinebeli2"
+    ],
+    "bedroom_3": [
+      "sadzinebeli3"
+    ],
+    "bedroom_4": [
+      "sadzinebeli4"
+    ],
+    "master_bath": [
+      "abazanamaster"
+    ],
+    "kids": [
+      "sadzinebelikids"
+    ],
+    "dining": [
+      "ojakhisotakhiess"
+    ],
+    "master_bedroom": [
+      "sadzinebeli"
+    ],
+    "hallway": [
+      "shemosasvleligang"
+    ]
   },
   "things": {
     "island": "kuntkhuli",
@@ -383,26 +758,65 @@
     "warmwhite": "tbiliteetri",
     "quiet": "unda"
   },
-  "dock": ["sadguri", "saxlshi"],
-  "play": ["daukare"],
+  "dock": [
+    "sadguri",
+    "saxlshi"
+  ],
+  "play": [
+    "daukare"
+  ],
   "timer": {
-    "decrease": ["sheamcire"],
+    "decrease": [
+      "sheamcire"
+    ],
     "how_long": "რამდენ ხანს?",
     "units": {
-      "hours": ["saati"],
-      "minutes": ["wuti"],
-      "seconds": ["wami"]
+      "hours": [
+        "saati"
+      ],
+      "minutes": [
+        "wuti"
+      ],
+      "seconds": [
+        "wami"
+      ]
     },
-    "cancel": ["გააუქმე", "შეაჩერე", "წაშალე", "გაუქმება"]
+    "cancel": [
+      "გააუქმე",
+      "შეაჩერე",
+      "წაშალე",
+      "გაუქმება"
+    ]
   },
-  "negation": ["არ", "არა", "ნუ", "არასდროს", "არავინ", "არაფერი"],
+  "negation": [
+    "არ",
+    "არა",
+    "ნუ",
+    "არასდროს",
+    "არავინ",
+    "არაფერი"
+  ],
   "mood": {
-    "openers": ["ნუთუ"]
+    "openers": [
+      "ნუთუ"
+    ],
+    "refers": [
+      "ის",
+      "იგი"
+    ]
   },
   "no": "არა",
   "news": {
-    "news": ["სიახლეები", "ამბები", "სიახლე"],
-    "news_dismiss": ["stop", "კმარა", "არა"],
+    "news": [
+      "სიახლეები",
+      "ამბები",
+      "სიახლე"
+    ],
+    "news_dismiss": [
+      "stop",
+      "კმარა",
+      "არა"
+    ],
     "news_intro": "ახალ ამბებს ვნახულობ.",
     "news_nudge": "ერთზე მეტი გინდა?",
     "news_done": "კარგი."
@@ -415,14 +829,53 @@
     "topics": "სპორტის=სპორტი სპორტული=სპორტი სპორტი=სპორტი პოლიტიკის=პოლიტიკა პოლიტიკური=პოლიტიკა პოლიტიკა=პოლიტიკა ეკონომიკის=ეკონომიკა ეკონომიკური=ეკონომიკა ბიზნესის=ბიზნესი ტექნოლოგიების=ტექნოლოგიები მეცნიერების=მეცნიერება კულტურის=კულტურა",
     "glue": "რა რომელი როგორი არის არიან მითხარი მომიყევი მომეცი წამიკითხე მაჩვენე მე მინდა მოვისმინო ვიცოდე ახალი ახალ ბოლო დღევანდელი დღეს დღის ახლა ყველა მთავარი მნიშვნელოვანი მოკლედ შეჯამება მსოფლიოში მოხდა ხდება და ს თუ გთხოვ",
     "say": [
-      "რა არის დღევანდელი სიახლეები?", "მომიყევი მეტი სკოლების შესახებ", "რა მოხდა სკოლებში?",
-      "მომეცი ყველა ახალი ამბები ამის შესახებ", "სპორტის ამბები", "ახალი ამბები Tesla-ს შესახებ"
+      "რა არის დღევანდელი სიახლეები?",
+      "მომიყევი მეტი სკოლების შესახებ",
+      "რა მოხდა სკოლებში?",
+      "მომეცი ყველა ახალი ამბები ამის შესახებ",
+      "სპორტის ამბები",
+      "ახალი ამბები Tesla-ს შესახებ"
     ],
-    "want": ["სპორტი", "tesla"]
+    "want": [
+      "სპორტი",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი", "კვირა"],
-    "months": ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"],
+    "weekdays": [
+      "ორშაბათი",
+      "სამშაბათი",
+      "ოთხშაბათი",
+      "ხუთშაბათი",
+      "პარასკევი",
+      "შაბათი",
+      "კვირა"
+    ],
+    "months": [
+      "იანვარი",
+      "თებერვალი",
+      "მარტი",
+      "აპრილი",
+      "მაისი",
+      "ივნისი",
+      "ივლისი",
+      "აგვისტო",
+      "სექტემბერი",
+      "ოქტომბერი",
+      "ნოემბერი",
+      "დეკემბერი"
+    ],
     "pattern": "{d} {month}, {y}"
-  }
+  },
+  "morphology": {
+    "room_suffixes": [
+      "ში"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "ხუთი",
+      5
+    ]
+  ]
 }

@@ -15,6 +15,8 @@ verbs:
   - 'On'
 - - afegeix
   - Add
+- - alterna
+  - Toggle
 - - apaga
   - 'Off'
 - - apagar
@@ -23,6 +25,8 @@ verbs:
   - VacuumNoun
 - - atenuar
   - Dim
+- - atura
+  - Stop
 - - base
   - Dock
 - - blanc
@@ -41,12 +45,16 @@ verbs:
   - Lock
 - - com
   - Query
+- - commuta
+  - Toggle
 - - desactiva
   - 'Off'
 - - desbloqueja
   - Unlock
 - - desbloquejar
   - Unlock
+- - elimina
+  - ListRemove
 - - encen
   - 'On'
 - - encendre
@@ -73,6 +81,8 @@ verbs:
   - Dim
 - - mitja
   - Dim
+- - mut
+  - Mute
 - - negre
   - Color
 - - next
@@ -81,6 +91,8 @@ verbs:
   - Open
 - - obri
   - Open
+- - para
+  - Stop
 - - pausa
   - Pause
 - - percent
@@ -97,12 +109,16 @@ verbs:
   - Play
 - - rosa
   - Color
+- - silencia
+  - Mute
 - - tanca
   - Close
 - - taronja
   - Color
 - - temporitzador
   - Timer
+- - treu
+  - ListRemove
 - - ventilador
   - FanNoun
 - - verd
@@ -155,7 +171,9 @@ talk:
   - que
   - com
   - estat
-  correction: []
+  correction:
+  - incorrecte
+  - equivocat
   clarify_pick: []
 nouns:
   light_nouns:

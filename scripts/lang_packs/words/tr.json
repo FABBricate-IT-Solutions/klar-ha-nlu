@@ -1,51 +1,172 @@
 {
-  "color_names": {"red": "kırmızı", "blue": "mavi", "green": "yeşil", "yellow": "sarı", "orange": "turuncu", "pink": "pembe", "black": "siyah", "white": "beyaz", "purple": "mor", "warmwhite": "sıcak beyaz"},
+  "color_names": {
+    "red": "kırmızı",
+    "blue": "mavi",
+    "green": "yeşil",
+    "yellow": "sarı",
+    "orange": "turuncu",
+    "pink": "pembe",
+    "black": "siyah",
+    "white": "beyaz",
+    "purple": "mor",
+    "warmwhite": "sıcak beyaz"
+  },
   "color_forms": [
-    ["kırmızı", "red"],
-    ["mavi", "blue"],
-    ["yeşil", "green"],
-    ["sarı", "yellow"],
-    ["turuncu", "orange"],
-    ["pembe", "pink"],
-    ["siyah", "black"],
-    ["beyaz", "white"],
-    ["mor", "purple"],
-    ["kırmızıya", "red"],
-    ["maviye", "blue"],
-    ["yeşile", "green"],
-    ["sarıya", "yellow"],
-    ["turuncuya", "orange"],
-    ["portakal", "orange"],
-    ["pembeye", "pink"],
-    ["siyaha", "black"],
-    ["beyaza", "white"],
-    ["mora", "purple"]
+    [
+      "kırmızı",
+      "red"
+    ],
+    [
+      "mavi",
+      "blue"
+    ],
+    [
+      "yeşil",
+      "green"
+    ],
+    [
+      "sarı",
+      "yellow"
+    ],
+    [
+      "turuncu",
+      "orange"
+    ],
+    [
+      "pembe",
+      "pink"
+    ],
+    [
+      "siyah",
+      "black"
+    ],
+    [
+      "beyaz",
+      "white"
+    ],
+    [
+      "mor",
+      "purple"
+    ],
+    [
+      "kırmızıya",
+      "red"
+    ],
+    [
+      "maviye",
+      "blue"
+    ],
+    [
+      "yeşile",
+      "green"
+    ],
+    [
+      "sarıya",
+      "yellow"
+    ],
+    [
+      "turuncuya",
+      "orange"
+    ],
+    [
+      "portakal",
+      "orange"
+    ],
+    [
+      "pembeye",
+      "pink"
+    ],
+    [
+      "siyaha",
+      "black"
+    ],
+    [
+      "beyaza",
+      "white"
+    ],
+    [
+      "mora",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Türkçe",
-    "variants": ["tr", "tr-TR"],
-    "on": ["yak"],
-    "off": ["söndür"],
-    "open": ["aç"],
-    "close": ["kapat"],
-    "query": ["ne", "nasıl"],
-    "set": ["ayarla"],
-    "light": ["ışık"],
-    "cover": ["perde"],
-    "climate": ["sıcaklık", "klima"],
-    "media": ["televizyon", "müzik"],
-    "lock": ["kilit"],
-    "door": ["kapı"],
-    "timer": ["zamanlayıcı"],
-    "list": ["liste"],
-    "fan": ["vantilatör"],
-    "vacuum": ["süpürge"],
-    "scene": ["sahne"],
-    "fillers": ["bir", "de", "mi"],
-    "and": ["ve"],
-    "or": ["veya"],
-    "yes": ["evet", "tamam"],
-    "all": ["hepsi"],
+    "variants": [
+      "tr",
+      "tr-TR"
+    ],
+    "on": [
+      "yak"
+    ],
+    "off": [
+      "söndür"
+    ],
+    "open": [
+      "aç"
+    ],
+    "close": [
+      "kapat"
+    ],
+    "query": [
+      "ne",
+      "nasıl"
+    ],
+    "set": [
+      "ayarla"
+    ],
+    "light": [
+      "ışık"
+    ],
+    "cover": [
+      "perde"
+    ],
+    "climate": [
+      "sıcaklık",
+      "klima"
+    ],
+    "media": [
+      "televizyon",
+      "müzik"
+    ],
+    "lock": [
+      "kilit"
+    ],
+    "door": [
+      "kapı"
+    ],
+    "timer": [
+      "zamanlayıcı"
+    ],
+    "list": [
+      "liste"
+    ],
+    "fan": [
+      "vantilatör"
+    ],
+    "vacuum": [
+      "süpürge"
+    ],
+    "scene": [
+      "sahne"
+    ],
+    "fillers": [
+      "bir",
+      "de",
+      "mi"
+    ],
+    "and": [
+      "ve"
+    ],
+    "or": [
+      "veya"
+    ],
+    "yes": [
+      "evet",
+      "tamam"
+    ],
+    "all": [
+      "hepsi"
+    ],
     "living": "salon",
     "kitchen": "mutfak",
     "unknown": "Anlamadım. Örneğin hangi ışığın açılacağını söyle.",
@@ -69,32 +190,153 @@
       "list_add": "Listeye eklendi."
     },
     "personality": {
-      "butler": ["Peki. ", "Memnuniyetle. ", ""],
-      "locker": ["Tamam. ", "Oldu. ", ""],
-      "fuersorglich": ["Hemen yapıyorum. ", "Her şey yolunda. ", ""],
-      "party": ["Hadi. ", "Güzel. ", ""],
-      "grantig": ["Peki o zaman. ", "Zorundaysam. ", ""],
-      "sarkastisch": ["Tabii. ", "Ne sürpriz. ", ""],
-      "pirat": ["Aye. ", "Kaptan. ", ""],
-      "hippie": ["Rahat. ", "Sakin. ", ""],
-      "gollum": ["Evet. ", "Evet, hazinem. ", ""]
+      "butler": [
+        "Peki. ",
+        "Memnuniyetle. ",
+        ""
+      ],
+      "locker": [
+        "Tamam. ",
+        "Oldu. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Hemen yapıyorum. ",
+        "Her şey yolunda. ",
+        ""
+      ],
+      "party": [
+        "Hadi. ",
+        "Güzel. ",
+        ""
+      ],
+      "grantig": [
+        "Peki o zaman. ",
+        "Zorundaysam. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Tabii. ",
+        "Ne sürpriz. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kaptan. ",
+        ""
+      ],
+      "hippie": [
+        "Rahat. ",
+        "Sakin. ",
+        ""
+      ],
+      "gollum": [
+        "Evet. ",
+        "Evet, hazinem. ",
+        ""
+      ]
     },
     "numbers": [
-      "sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "onbir", "oniki", "onüç", "ondört",
-      "onbeş", "onaltı", "onyedi", "onsekiz", "ondokuz", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen",
-      "doksan", "yüz"
+      "sıfır",
+      "bir",
+      "iki",
+      "üç",
+      "dört",
+      "beş",
+      "altı",
+      "yedi",
+      "sekiz",
+      "dokuz",
+      "on",
+      "onbir",
+      "oniki",
+      "onüç",
+      "ondört",
+      "onbeş",
+      "onaltı",
+      "onyedi",
+      "onsekiz",
+      "ondokuz",
+      "yirmi",
+      "otuz",
+      "kırk",
+      "elli",
+      "altmış",
+      "yetmiş",
+      "seksen",
+      "doksan",
+      "yüz"
     ],
     "extra_w": {
-      "unlock": ["kilidiac"],
-      "lock_v": ["kilitle"]
+      "unlock": [
+        "kilidiac"
+      ],
+      "lock_v": [
+        "kilitle"
+      ]
     },
     "and_join": " ve ",
     "or_join": " veya "
   },
   "everyday": {
-    "pause": ["duraklat"],
-    "add": ["ekle"],
-    "lock_v": ["kilitle"]
+    "pause": [
+      "duraklat"
+    ],
+    "add": [
+      "ekle"
+    ],
+    "lock_v": [
+      "kilitle"
+    ],
+    "toggle": [
+      "değiştir",
+      "çevir"
+    ],
+    "mute": [
+      "sessize",
+      "sustur"
+    ],
+    "stop": [
+      "dur",
+      "durdur"
+    ],
+    "list_remove": [
+      "kaldır",
+      "sil"
+    ],
+    "done": [
+      "tamamlandı",
+      "bitti"
+    ],
+    "bedside": [
+      "komodin"
+    ],
+    "left": [
+      "sol"
+    ],
+    "right": [
+      "sağ"
+    ],
+    "wrong": [
+      "yanlış",
+      "hata"
+    ],
+    "world": [
+      "başkent",
+      "gezegen",
+      "tarih",
+      "okyanus"
+    ],
+    "set": [
+      "ayarla"
+    ],
+    "climate": [
+      "isitmayi",
+      "dereceye"
+    ],
+    "cover": [
+      "perdeleri"
+    ]
   },
   "speech": {
     "list_remove": "Listeden çıkarıldı: {item}.",
@@ -121,7 +363,11 @@
     "light_suffix": " ışığı",
     "area_light": "{loc} ışığı",
     "or_home": "cihaz",
-    "jarvis": ["Tabii, efendim. ", "Hemen. ", ""],
+    "jarvis": [
+      "Tabii, efendim. ",
+      "Hemen. ",
+      ""
+    ],
     "need_which": "Hangi cihazı kastettiğini söyle.",
     "correction": "Tamam, son cümleyi dikkate almıyorum.",
     "toggle": "{target}: durumu değiştirildi.",
@@ -215,13 +461,29 @@
   },
   "empty_place": "Cihaz yok.",
   "calendar": {
-    "nouns": ["takvim", "randevu"],
-    "query": ["yaklasan"],
-    "create": ["ekle", "ayir"],
-    "today": ["bugun"],
-    "tomorrow": ["yarin"],
-    "when": ["saat"],
-    "resume": ["devam"],
+    "nouns": [
+      "takvim",
+      "randevu"
+    ],
+    "query": [
+      "yaklasan"
+    ],
+    "create": [
+      "ekle",
+      "ayir"
+    ],
+    "today": [
+      "bugun"
+    ],
+    "tomorrow": [
+      "yarin"
+    ],
+    "when": [
+      "saat"
+    ],
+    "resume": [
+      "devam"
+    ],
     "list_smoke": "takvimde ne var",
     "create_smoke": "ekle disci yarin saat 15 takvim",
     "speech": {
@@ -238,8 +500,12 @@
       "calendar_which": "Hangi etkinlik?",
       "calendar_no_uid": "Bu etkinliğin kimliği yok."
     },
-    "delete": ["sil"],
-    "move": ["tasi"],
+    "delete": [
+      "sil"
+    ],
+    "move": [
+      "tasi"
+    ],
     "delete_smoke": "sil disci takvim",
     "move_smoke": "tasi disci yarin saat 16 takvim"
   },
@@ -251,14 +517,47 @@
     "at_minute": "saat {h}:{mm}"
   },
   "household": {
-    "clock": ["saat kac", "saat nedir"],
-    "weekday": ["hangi gun", "bugun hangi gun"],
-    "weather": ["hava nasil", "hava durumu"],
-    "explain": ["ne duydun", "neden durdun"],
-    "greet": ["merhaba", "selam"],
-    "thanks": ["tesekkurler", "tesekkur", "sagol", "sagolun", "teşekkürler", "teşekkür", "sağol"],
-    "date": ["bugunun tarihi ne", "bugunun tarihi nedir", "bugun tarih ne", "bugun ayin kaci", "tarih nedir"],
-    "undo": ["bunu geri al", "geri al", "son islemi geri al"],
+    "clock": [
+      "saat kac",
+      "saat nedir"
+    ],
+    "weekday": [
+      "hangi gun",
+      "bugun hangi gun"
+    ],
+    "weather": [
+      "hava nasil",
+      "hava durumu"
+    ],
+    "explain": [
+      "ne duydun",
+      "neden durdun"
+    ],
+    "greet": [
+      "merhaba",
+      "selam"
+    ],
+    "thanks": [
+      "tesekkurler",
+      "tesekkur",
+      "sagol",
+      "sagolun",
+      "teşekkürler",
+      "teşekkür",
+      "sağol"
+    ],
+    "date": [
+      "bugunun tarihi ne",
+      "bugunun tarihi nedir",
+      "bugun tarih ne",
+      "bugun ayin kaci",
+      "tarih nedir"
+    ],
+    "undo": [
+      "bunu geri al",
+      "geri al",
+      "son islemi geri al"
+    ],
     "heard_nothing": "Henüz bir şey duymadım.",
     "heard": "Şunu duydum: {text}.",
     "executed": " Yapılan işlem: {names}.",
@@ -277,27 +576,66 @@
     "date_ok": "Bugün {weekday}, {date}.",
     "weekday_ok": "Bugün {weekday}.",
     "today_ok": "Bugün {weekday}, {date}.",
-    "no_weather": "Hava durumu bilgisi bulamıyorum."
+    "no_weather": "Hava durumu bilgisi bulamıyorum.",
+    "teach": [
+      "buna de ",
+      "bunun adı "
+    ]
   },
-  "except": ["haric", "disinda"],
+  "except": [
+    "haric",
+    "disinda"
+  ],
   "floors": {
-    "upper": ["ust", "kat"],
-    "ground": ["alt", "zemin"]
+    "upper": [
+      "ust",
+      "kat"
+    ],
+    "ground": [
+      "alt",
+      "zemin"
+    ]
   },
   "rooms": {
-    "entryway": ["giris"],
-    "family_room": ["aile"],
-    "laundry": ["camasirhane"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["yatakodasi2"],
-    "bedroom_3": ["yatakodasi3"],
-    "bedroom_4": ["yatakodasi4"],
-    "master_bath": ["ebatmaster"],
-    "kids": ["yatakodasikids"],
-    "dining": ["aileess"],
-    "master_bedroom": ["yatakodasi"],
-    "hallway": ["girisgang"]
+    "entryway": [
+      "giris"
+    ],
+    "family_room": [
+      "aile"
+    ],
+    "laundry": [
+      "camasirhane"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "yatakodasi2"
+    ],
+    "bedroom_3": [
+      "yatakodasi3"
+    ],
+    "bedroom_4": [
+      "yatakodasi4"
+    ],
+    "master_bath": [
+      "ebatmaster"
+    ],
+    "kids": [
+      "yatakodasikids"
+    ],
+    "dining": [
+      "aileess"
+    ],
+    "master_bedroom": [
+      "yatakodasi"
+    ],
+    "hallway": [
+      "girisgang"
+    ]
   },
   "things": {
     "island": "ada",
@@ -322,27 +660,77 @@
     "warmwhite": "sicakbeyaz",
     "quiet": "kisik"
   },
-  "dock": ["istasyon", "us"],
-  "play": ["oynat"],
+  "dock": [
+    "istasyon",
+    "us"
+  ],
+  "play": [
+    "oynat"
+  ],
   "timer": {
-    "decrease": ["azalt"],
+    "decrease": [
+      "azalt"
+    ],
     "how_long": "Ne kadar?",
     "units": {
-      "hours": ["saat"],
-      "minutes": ["dakika"],
-      "seconds": ["saniye"]
+      "hours": [
+        "saat"
+      ],
+      "minutes": [
+        "dakika"
+      ],
+      "seconds": [
+        "saniye"
+      ]
     },
-    "cancel": ["iptal", "durdur", "sil"],
-    "nouns": ["zamanlayıcıyı"]
+    "cancel": [
+      "iptal",
+      "durdur",
+      "sil"
+    ],
+    "nouns": [
+      "zamanlayıcıyı"
+    ]
   },
-  "negation": ["değil", "hayır", "asla", "hiçbir", "hiç", "yok", "yapma", "deme"],
+  "negation": [
+    "değil",
+    "hayır",
+    "asla",
+    "hiçbir",
+    "hiç",
+    "yok",
+    "yapma",
+    "deme"
+  ],
   "mood": {
-    "particles": ["mi", "mı", "mu", "mü", "midir", "mıdır", "mudur", "müdür"]
+    "particles": [
+      "mi",
+      "mı",
+      "mu",
+      "mü",
+      "midir",
+      "mıdır",
+      "mudur",
+      "müdür"
+    ],
+    "refers": [
+      "onu",
+      "onları"
+    ]
   },
   "no": "Hayır",
   "news": {
-    "news": ["haberler", "haber", "gundem", "briefing"],
-    "news_dismiss": ["stop", "yeter", "hayir"],
+    "news": [
+      "haberler",
+      "haber",
+      "gundem",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "yeter",
+      "hayir"
+    ],
     "news_intro": "Güncel haberlere bakıyorum.",
     "news_nudge": "Birinden daha fazla ister misin?",
     "news_done": "Tamam."
@@ -355,14 +743,58 @@
     "topics": "spor=spor ekonomi=ekonomi siyaset=siyaset politika=siyaset teknoloji=teknoloji bilim=bilim kültür=kültür magazin=magazin",
     "glue": "ne neler nedir hangi var mı mi mu mü ver söyle anlat oku göster istiyorum isterim dinlemek duymak bilmek bana bugünkü bugünün bugün günün güncel en yeni tüm bütün önemli kısa özet şimdi dünyada oldu olmuş oluyor olan ve de da",
     "say": [
-      "Bugünün haberleri neler?", "Okullar hakkında daha fazla anlat", "Okullarda ne oldu?",
-      "Bununla ilgili tüm güncel haberleri ver", "spor haberleri", "Tesla hakkında haberler"
+      "Bugünün haberleri neler?",
+      "Okullar hakkında daha fazla anlat",
+      "Okullarda ne oldu?",
+      "Bununla ilgili tüm güncel haberleri ver",
+      "spor haberleri",
+      "Tesla hakkında haberler"
     ],
-    "want": ["spor", "tesla"]
+    "want": [
+      "spor",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
-    "months": ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+    "weekdays": [
+      "Pazartesi",
+      "Salı",
+      "Çarşamba",
+      "Perşembe",
+      "Cuma",
+      "Cumartesi",
+      "Pazar"
+    ],
+    "months": [
+      "Ocak",
+      "Şubat",
+      "Mart",
+      "Nisan",
+      "Mayıs",
+      "Haziran",
+      "Temmuz",
+      "Ağustos",
+      "Eylül",
+      "Ekim",
+      "Kasım",
+      "Aralık"
+    ],
     "pattern": "{d} {month} {y}"
+  },
+  "morphology": {
+    "room_suffixes": [
+      "ndaki",
+      "daki",
+      "deki",
+      "taki",
+      "teki",
+      "nin",
+      "nun",
+      "in",
+      "un",
+      "si",
+      "yi",
+      "i"
+    ]
   }
 }

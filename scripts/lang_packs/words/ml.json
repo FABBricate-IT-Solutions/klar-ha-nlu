@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "ഇളം ചൂടുള്ള വെള്ള"},
+  "color_names": {
+    "warmwhite": "ഇളം ചൂടുള്ള വെള്ള"
+  },
   "lexicon": {
     "native": "മലയാളം",
-    "variants": ["ml", "ml-IN"],
+    "variants": [
+      "ml",
+      "ml-IN"
+    ],
     "script": "Mlym",
-    "on": ["theli"],
-    "off": ["anaykku"],
-    "open": ["thurakku"],
-    "close": ["adaykku"],
-    "query": ["enth"],
-    "set": ["set"],
-    "light": ["vilakku"],
-    "cover": ["jada"],
-    "climate": ["chudu"],
-    "media": ["tivi"],
-    "lock": ["poott"],
-    "door": ["vathil"],
-    "timer": ["timer"],
-    "list": ["pattika"],
-    "fan": ["fan"],
-    "vacuum": ["varal"],
-    "scene": ["rangam"],
-    "fillers": ["ennu", "il"],
-    "and": ["um"],
-    "or": ["allenkil"],
-    "yes": ["athe"],
-    "all": ["ellam"],
+    "on": [
+      "theli"
+    ],
+    "off": [
+      "anaykku"
+    ],
+    "open": [
+      "thurakku"
+    ],
+    "close": [
+      "adaykku"
+    ],
+    "query": [
+      "enth"
+    ],
+    "set": [
+      "set"
+    ],
+    "light": [
+      "vilakku"
+    ],
+    "cover": [
+      "jada"
+    ],
+    "climate": [
+      "chudu"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "poott"
+    ],
+    "door": [
+      "vathil"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "pattika"
+    ],
+    "fan": [
+      "fan"
+    ],
+    "vacuum": [
+      "varal"
+    ],
+    "scene": [
+      "rangam"
+    ],
+    "fillers": [
+      "ennu",
+      "il"
+    ],
+    "and": [
+      "um"
+    ],
+    "or": [
+      "allenkil"
+    ],
+    "yes": [
+      "athe"
+    ],
+    "all": [
+      "ellam"
+    ],
     "living": "muriyil",
     "kitchen": "adukkala",
     "unknown": "എനിക്ക് മനസ്സിലായില്ല.",
@@ -49,50 +99,157 @@
       "list_add": "Pattikayil undu."
     },
     "personality": {
-      "butler": ["Nannayi. ", "Santhoshathode. ", ""],
-      "locker": ["Manasilayi. ", "Aayi. ", ""],
-      "fuersorglich": ["Ippol cheyyunnu. ", "Ellam sheriyanu. ", ""],
-      "party": ["Pokaam. ", "Nalla. ", ""],
-      "grantig": ["Sheri. ", "Vendi engil. ", ""],
-      "sarkastisch": ["Theerchayayi. ", "Enthu surprise. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Shaantam. ", "Easy. ", ""],
-      "gollum": ["Athe. ", "Athe, ente nidhi. ", ""]
+      "butler": [
+        "Nannayi. ",
+        "Santhoshathode. ",
+        ""
+      ],
+      "locker": [
+        "Manasilayi. ",
+        "Aayi. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Ippol cheyyunnu. ",
+        "Ellam sheriyanu. ",
+        ""
+      ],
+      "party": [
+        "Pokaam. ",
+        "Nalla. ",
+        ""
+      ],
+      "grantig": [
+        "Sheri. ",
+        "Vendi engil. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Theerchayayi. ",
+        "Enthu surprise. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Shaantam. ",
+        "Easy. ",
+        ""
+      ],
+      "gollum": [
+        "Athe. ",
+        "Athe, ente nidhi. ",
+        ""
+      ]
     },
     "numbers": [
-      "poojyam", "onnu", "randu", "munnu", "naalu", "anchu", "aaru", "ezhu", "ettu", "onpathu", "pathu", "pathinonnu",
-      "panthrandu", "pathimunnu", "pathinaalu", "pathinanchu", "pathinaaru", "pathinezhu", "pathinettu", "pathonpathu",
-      "irupathu", "muppathu", "nalpathu", "anpathu", "arupathu", "ezhupathu", "enpathu", "thonnooru", "nooru"
+      "poojyam",
+      "onnu",
+      "randu",
+      "munnu",
+      "naalu",
+      "anchu",
+      "aaru",
+      "ezhu",
+      "ettu",
+      "onpathu",
+      "pathu",
+      "pathinonnu",
+      "panthrandu",
+      "pathimunnu",
+      "pathinaalu",
+      "pathinanchu",
+      "pathinaaru",
+      "pathinezhu",
+      "pathinettu",
+      "pathonpathu",
+      "irupathu",
+      "muppathu",
+      "nalpathu",
+      "anpathu",
+      "arupathu",
+      "ezhupathu",
+      "enpathu",
+      "thonnooru",
+      "nooru"
     ],
     "and_join": " പിന്നെ ",
     "or_join": " allenkil "
   },
   "native_script": {
-    "on": ["തെളി", "ഓൺ"],
-    "off": ["അണയ്ക്ക്"],
-    "open": ["തുറക്ക്"],
-    "close": ["അടയ്ക്ക്"],
-    "query": ["എന്ത്"],
-    "set": ["സെറ്റ്"],
-    "light": ["വിളക്ക്"],
-    "cover": ["ജാലകം"],
-    "climate": ["ചൂട്"],
-    "media": ["ടിവി"],
-    "lock": ["പൂട്ട്"],
-    "door": ["വാതിൽ"],
-    "timer": ["ടൈമർ"],
-    "list": ["പട്ടിക"],
-    "fan": ["ഫാൻ"],
-    "vacuum": ["വാരൽ"],
-    "scene": ["രംഗം"],
-    "yes": ["അതെ"],
-    "all": ["എല്ലാം"],
+    "on": [
+      "തെളി",
+      "ഓൺ"
+    ],
+    "off": [
+      "അണയ്ക്ക്"
+    ],
+    "open": [
+      "തുറക്ക്"
+    ],
+    "close": [
+      "അടയ്ക്ക്"
+    ],
+    "query": [
+      "എന്ത്"
+    ],
+    "set": [
+      "സെറ്റ്"
+    ],
+    "light": [
+      "വിളക്ക്"
+    ],
+    "cover": [
+      "ജാലകം"
+    ],
+    "climate": [
+      "ചൂട്"
+    ],
+    "media": [
+      "ടിവി"
+    ],
+    "lock": [
+      "പൂട്ട്"
+    ],
+    "door": [
+      "വാതിൽ"
+    ],
+    "timer": [
+      "ടൈമർ"
+    ],
+    "list": [
+      "പട്ടിക"
+    ],
+    "fan": [
+      "ഫാൻ"
+    ],
+    "vacuum": [
+      "വാരൽ"
+    ],
+    "scene": [
+      "രംഗം"
+    ],
+    "yes": [
+      "അതെ"
+    ],
+    "all": [
+      "എല്ലാം"
+    ],
     "living": "ഹാൾ",
     "kitchen": "അടുക്കള",
     "extra_w": {
-      "play": ["പ്ലേ"],
-      "pause": ["നിർത്ത്"],
-      "done": ["ആയി"]
+      "play": [
+        "പ്ലേ"
+      ],
+      "pause": [
+        "നിർത്ത്"
+      ],
+      "done": [
+        "ആയി"
+      ]
     },
     "speech": {
       "list_remove": "{item} പട്ടികയിൽ നിന്ന് നീക്കി.",
@@ -110,29 +267,124 @@
       "turn_on": "{target} ഓണാണ്.",
       "turn_off": "{target} ഓഫാണ്."
     },
-    "and": ["ഉം"],
-    "or": ["അല്ലെങ്കിൽ"]
+    "and": [
+      "ഉം"
+    ],
+    "or": [
+      "അല്ലെങ്കിൽ"
+    ]
   },
   "everyday": {
-    "pause": ["നിർത്തൂ"],
-    "add": ["ചേർക്കൂ"],
-    "lock_v": ["പൂട്ടൂ", "ലോക്ക്"],
-    "on": ["ഓൺ", "ഇടൂ"],
-    "off": ["ഓഫ്"],
-    "open": ["തുറക്കൂ"],
-    "unlock": ["അൺലോക്ക്"],
-    "unlock_particles": ["അൺ"]
+    "pause": [
+      "പോസ്",
+      "ഇടവേള"
+    ],
+    "add": [
+      "ചേർക്കൂ"
+    ],
+    "lock_v": [
+      "പൂട്ടൂ",
+      "ലോക്ക്"
+    ],
+    "on": [
+      "ഓൺ",
+      "ഇടൂ"
+    ],
+    "off": [
+      "ഓഫ്"
+    ],
+    "open": [
+      "തുറക്കൂ"
+    ],
+    "unlock": [
+      "അൺലോക്ക്"
+    ],
+    "unlock_particles": [
+      "അൺ"
+    ],
+    "toggle": [
+      "മാറ്റൂ",
+      "ടോഗിൾ"
+    ],
+    "mute": [
+      "മ്യൂട്ട്",
+      "നിശബ്ദം"
+    ],
+    "stop": [
+      "നിർത്തൂ"
+    ],
+    "list_remove": [
+      "നീക്കം",
+      "കളയൂ"
+    ],
+    "next": [
+      "അടുത്തത്"
+    ],
+    "bedside": [
+      "കിടക്കയ്ക്കരികിൽ"
+    ],
+    "left": [
+      "ഇടത്"
+    ],
+    "right": [
+      "വലത്"
+    ],
+    "wrong": [
+      "തെറ്റ്"
+    ],
+    "world": [
+      "തലസ്ഥാനം",
+      "ഗ്രഹം",
+      "ചരിത്രം",
+      "സമുദ്രം"
+    ],
+    "chores": [
+      "വീട്ടുജോലി"
+    ],
+    "close": [
+      "അടയ്ക്കൂ"
+    ],
+    "media": [
+      "സംഗീതം"
+    ]
   },
   "colors": [
-    ["ചുവപ്പ്", "red"],
-    ["നീല", "blue"],
-    ["പച്ച", "green"],
-    ["മഞ്ഞ", "yellow"],
-    ["ഓറഞ്ച്", "orange"],
-    ["പിങ്ക്", "pink"],
-    ["കറുപ്പ്", "black"],
-    ["വെള്ള", "white"],
-    ["പർപ്പിൾ", "purple"]
+    [
+      "ചുവപ്പ്",
+      "red"
+    ],
+    [
+      "നീല",
+      "blue"
+    ],
+    [
+      "പച്ച",
+      "green"
+    ],
+    [
+      "മഞ്ഞ",
+      "yellow"
+    ],
+    [
+      "ഓറഞ്ച്",
+      "orange"
+    ],
+    [
+      "പിങ്ക്",
+      "pink"
+    ],
+    [
+      "കറുപ്പ്",
+      "black"
+    ],
+    [
+      "വെള്ള",
+      "white"
+    ],
+    [
+      "പർപ്പിൾ",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "ടൈമർ ഓടുന്നു.",
@@ -169,16 +421,56 @@
     "get_state": "ഞാൻ {target} പരിശോധിക്കുകയാണ്.",
     "confirm": "ഞാൻ ശരിക്കും ഇത് ചെയ്യട്ടെ?",
     "personality": {
-      "butler": ["നന്നായി. ", "സന്തോഷത്തോടെ. ", ""],
-      "locker": ["മനസിലായി. ", "ആയി. ", ""],
-      "fuersorglich": ["ഇപ്പോൾ ചെയ്യുന്നു. ", "എല്ലാം ശരി. ", ""],
-      "party": ["പോകാം. ", "നല്ലത്. ", ""],
-      "grantig": ["ശരി. ", "വേണമെങ്കിൽ. ", ""],
-      "sarkastisch": ["തീർച്ചയായി. ", "എന്ത് അത്ഭുതം. ", ""],
-      "pirat": ["Aye. ", "ക്യാപ്റ്റൻ. ", ""],
-      "hippie": ["ശാന്തം. ", "സാവധാനം. ", ""],
-      "gollum": ["അതെ. ", "അതെ, എന്റെ നിധി. ", ""],
-      "jarvis": ["അതെ, സർ. ", "ഉടൻ. ", ""]
+      "butler": [
+        "നന്നായി. ",
+        "സന്തോഷത്തോടെ. ",
+        ""
+      ],
+      "locker": [
+        "മനസിലായി. ",
+        "ആയി. ",
+        ""
+      ],
+      "fuersorglich": [
+        "ഇപ്പോൾ ചെയ്യുന്നു. ",
+        "എല്ലാം ശരി. ",
+        ""
+      ],
+      "party": [
+        "പോകാം. ",
+        "നല്ലത്. ",
+        ""
+      ],
+      "grantig": [
+        "ശരി. ",
+        "വേണമെങ്കിൽ. ",
+        ""
+      ],
+      "sarkastisch": [
+        "തീർച്ചയായി. ",
+        "എന്ത് അത്ഭുതം. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "ക്യാപ്റ്റൻ. ",
+        ""
+      ],
+      "hippie": [
+        "ശാന്തം. ",
+        "സാവധാനം. ",
+        ""
+      ],
+      "gollum": [
+        "അതെ. ",
+        "അതെ, എന്റെ നിധി. ",
+        ""
+      ],
+      "jarvis": [
+        "അതെ, സർ. ",
+        "ഉടൻ. ",
+        ""
+      ]
     },
     "and_join": " പിന്നെ ",
     "clarify_or": " അല്ലെങ്കിൽ ",
@@ -279,13 +571,32 @@
   },
   "empty_place": "ഉപകരണങ്ങളില്ല.",
   "calendar": {
-    "nouns": ["കലണ്ടർ", "calendar", "kootayma"],
-    "query": ["varunna"],
-    "create": ["ചേർക്കു", "chertu"],
-    "today": ["ഇന്നു", "innu"],
-    "tomorrow": ["നാളെ", "nale"],
-    "when": ["mani"],
-    "resume": ["thudaru"],
+    "nouns": [
+      "കലണ്ടർ",
+      "calendar",
+      "kootayma"
+    ],
+    "query": [
+      "varunna"
+    ],
+    "create": [
+      "ചേർക്കു",
+      "chertu"
+    ],
+    "today": [
+      "ഇന്നു",
+      "innu"
+    ],
+    "tomorrow": [
+      "നാളെ",
+      "nale"
+    ],
+    "when": [
+      "mani"
+    ],
+    "resume": [
+      "thudaru"
+    ],
     "list_smoke": "കലണ്ടർ ഇല എന്തു",
     "create_smoke": "ചേർക്കു ദന്ത നാളെ 15 കലണ്ടർ",
     "speech": {
@@ -302,8 +613,14 @@
       "calendar_which": "Ethu event?",
       "calendar_no_uid": "ആ ഇവന്റിന് തിരിച്ചറിയൽ നമ്പർ ഇല്ല."
     },
-    "delete": ["മാറ്റു", "maattu"],
-    "move": ["നീക്കു", "nivarthu"],
+    "delete": [
+      "മാറ്റു",
+      "maattu"
+    ],
+    "move": [
+      "നീക്കു",
+      "nivarthu"
+    ],
     "delete_smoke": "മാറ്റു ദന്ത കലണ്ടർ",
     "move_smoke": "നീക്കു ദന്ത നാളെ 16 കലണ്ടർ"
   },
@@ -315,14 +632,46 @@
     "at_minute": "{h}:{mm}ന്"
   },
   "household": {
-    "clock": ["എന്ത് സമയം", "ഇപ്പോൾ എത്ര മണി"],
-    "weekday": ["ഏത് ദിവസം", "ഇന്ന് ഏത് ദിവസം"],
-    "weather": ["കാലാവസ്ഥ എങ്ങനെ", "കാലാവസ്ഥ"],
-    "explain": ["എന്ത് കേട്ടു", "എന്തിന് നിർത്തി"],
-    "greet": ["നമസ്കാരം", "ഹലോ"],
-    "thanks": ["നന്ദി", "താങ്ക്സ്", "താങ്ക്യൂ"],
-    "date": ["ഇന്ന് എത്രയാണ് തീയതി", "ഇന്ന് എന്താണ് തീയതി", "ഇന്നത്തെ തീയതി എന്താണ്", "ഇന്ന് തീയതി എത്ര", "തീയതി എന്താണ്"],
-    "undo": ["അത് പഴയപടിയാക്കൂ", "അത് പഴയപടിയാക്ക്", "അത് തിരിച്ചെടുക്കൂ", "അൺഡു ചെയ്യൂ"],
+    "clock": [
+      "എന്ത് സമയം",
+      "ഇപ്പോൾ എത്ര മണി",
+      "ഇപ്പോൾ സമയം എത്രയായി",
+      "സമയം എത്രയായി"
+    ],
+    "weekday": [
+      "ഏത് ദിവസം",
+      "ഇന്ന് ഏത് ദിവസം"
+    ],
+    "weather": [
+      "കാലാവസ്ഥ എങ്ങനെ",
+      "കാലാവസ്ഥ"
+    ],
+    "explain": [
+      "എന്ത് കേട്ടു",
+      "എന്തിന് നിർത്തി"
+    ],
+    "greet": [
+      "നമസ്കാരം",
+      "ഹലോ"
+    ],
+    "thanks": [
+      "നന്ദി",
+      "താങ്ക്സ്",
+      "താങ്ക്യൂ"
+    ],
+    "date": [
+      "ഇന്ന് എത്രയാണ് തീയതി",
+      "ഇന്ന് എന്താണ് തീയതി",
+      "ഇന്നത്തെ തീയതി എന്താണ്",
+      "ഇന്ന് തീയതി എത്ര",
+      "തീയതി എന്താണ്"
+    ],
+    "undo": [
+      "അത് പഴയപടിയാക്കൂ",
+      "അത് പഴയപടിയാക്ക്",
+      "അത് തിരിച്ചെടുക്കൂ",
+      "അൺഡു ചെയ്യൂ"
+    ],
     "heard_nothing": "ഞാൻ ഇതുവരെ ഒന്നും കേട്ടിട്ടില്ല.",
     "heard": "ഞാൻ കേട്ടത്: {text}.",
     "executed": " ചെയ്തത്: {names}.",
@@ -341,27 +690,66 @@
     "date_ok": "ഇന്ന് {weekday}, {date}.",
     "weekday_ok": "ഇന്ന് {weekday}.",
     "today_ok": "ഇന്ന് {weekday}, {date}.",
-    "no_weather": "കാലാവസ്ഥാ വിവരങ്ങളൊന്നും കാണുന്നില്ല."
+    "no_weather": "കാലാവസ്ഥാ വിവരങ്ങളൊന്നും കാണുന്നില്ല.",
+    "teach": [
+      "ഇതിനെ വിളിക്കൂ ",
+      "ഇതിന്റെ പേര് "
+    ]
   },
-  "except": ["ozhike", "koodate"],
+  "except": [
+    "ozhike",
+    "koodate"
+  ],
   "floors": {
-    "upper": ["mukalil", "nela"],
-    "ground": ["thazhe", "bhumi"]
+    "upper": [
+      "mukalil",
+      "nela"
+    ],
+    "ground": [
+      "thazhe",
+      "bhumi"
+    ]
   },
   "rooms": {
-    "entryway": ["praveshanam"],
-    "family_room": ["kutumbam"],
-    "laundry": ["alakku"],
-    "powder_room": ["toilet"],
-    "garage": ["garage"],
-    "bedroom_2": ["kitappumuri2"],
-    "bedroom_3": ["kitappumuri3"],
-    "bedroom_4": ["kitappumuri4"],
-    "master_bath": ["masterbath"],
-    "kids": ["kitappumurikids"],
-    "dining": ["kutumbamess"],
-    "master_bedroom": ["kitappumuri"],
-    "hallway": ["praveshanamgang"]
+    "entryway": [
+      "praveshanam"
+    ],
+    "family_room": [
+      "kutumbam"
+    ],
+    "laundry": [
+      "alakku"
+    ],
+    "powder_room": [
+      "toilet"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "kitappumuri2"
+    ],
+    "bedroom_3": [
+      "kitappumuri3"
+    ],
+    "bedroom_4": [
+      "kitappumuri4"
+    ],
+    "master_bath": [
+      "masterbath"
+    ],
+    "kids": [
+      "kitappumurikids"
+    ],
+    "dining": [
+      "kutumbamess"
+    ],
+    "master_bedroom": [
+      "kitappumuri"
+    ],
+    "hallway": [
+      "praveshanamgang"
+    ]
   },
   "things": {
     "island": "dweep",
@@ -386,23 +774,53 @@
     "warmwhite": "chusukullavella",
     "quiet": "shabdhamkuraykku"
   },
-  "dock": ["station", "veedu"],
-  "play": ["okke"],
+  "dock": [
+    "station",
+    "veedu"
+  ],
+  "play": [
+    "okke"
+  ],
   "timer": {
-    "decrease": ["kuraykku"],
+    "decrease": [
+      "kuraykku"
+    ],
     "how_long": "എത്ര നേരം?",
     "units": {
-      "hours": ["manikkoor"],
-      "minutes": ["minute"],
-      "seconds": ["second"]
+      "hours": [
+        "manikkoor"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "second"
+      ]
     },
-    "cancel": ["റദ്ദാക്കുക", "റദ്ദാക്കൂ", "നിർത്തുക"]
+    "cancel": [
+      "റദ്ദാക്കുക",
+      "റദ്ദാക്കൂ",
+      "നിർത്തുക"
+    ]
   },
-  "negation": ["വേണ്ട", "ഇല്ല", "അല്ല", "വേണ്ടാ"],
+  "negation": [
+    "വേണ്ട",
+    "ഇല്ല",
+    "അല്ല",
+    "വേണ്ടാ"
+  ],
   "no": "ഇല്ല",
   "news": {
-    "news": ["വാർത്ത", "വാര്ത്ത", "news"],
-    "news_dismiss": ["stop", "മതി", "വേണ്ട"],
+    "news": [
+      "വാർത്ത",
+      "വാര്ത്ത",
+      "news"
+    ],
+    "news_dismiss": [
+      "stop",
+      "മതി",
+      "വേണ്ട"
+    ],
     "news_intro": "പുതിയ വാർത്ത നോക്കുന്നു.",
     "news_nudge": "ഒന്നിനെക്കുറിച്ച് കൂടുതൽ?",
     "news_done": "ശരി."
@@ -415,14 +833,61 @@
     "topics": "കായിക=കായികം കായികം=കായികം സ്പോർട്സ്=കായികം രാഷ്ട്രീയ=രാഷ്ട്രീയം രാഷ്ട്രീയം=രാഷ്ട്രീയം സാമ്പത്തിക=സാമ്പത്തികം ബിസിനസ്=ബിസിനസ് സാങ്കേതിക=സാങ്കേതികവിദ്യ ശാസ്ത്ര=ശാസ്ത്രം വിനോദ=വിനോദം",
     "glue": "എന്ത് എന്താണ് ഏത് ഏതൊക്കെ എന്തൊക്കെ എന്തൊക്കെയാണ് ആണ് ഉണ്ട് സംഭവിച്ചത് സംഭവിച്ചു പറയൂ പറയുക പറഞ്ഞുതരൂ വായിക്കൂ കാണിക്കൂ തരൂ തരിക എനിക്ക് ഞാൻ വേണം കേൾക്കണം പുതിയ ഏറ്റവും ഇന്നത്തെ ഇന്ന് ഇന്നു ഇപ്പോൾ എല്ലാ എല്ലാം പ്രധാന ചുരുക്കം ലോക ദയവായി ഒന്ന്",
     "say": [
-      "ഇന്നത്തെ വാർത്തകൾ എന്തൊക്കെയാണ്?", "സ്കൂളുകളെക്കുറിച്ച് കൂടുതൽ പറയൂ", "സ്കൂളുകളിൽ എന്താണ് സംഭവിച്ചത്?",
-      "അതിനെക്കുറിച്ചുള്ള എല്ലാ പുതിയ വാർത്തകളും തരൂ", "കായിക വാർത്തകൾ", "Tesla സംബന്ധിച്ച വാർത്തകൾ"
+      "ഇന്നത്തെ വാർത്തകൾ എന്തൊക്കെയാണ്?",
+      "സ്കൂളുകളെക്കുറിച്ച് കൂടുതൽ പറയൂ",
+      "സ്കൂളുകളിൽ എന്താണ് സംഭവിച്ചത്?",
+      "അതിനെക്കുറിച്ചുള്ള എല്ലാ പുതിയ വാർത്തകളും തരൂ",
+      "കായിക വാർത്തകൾ",
+      "Tesla സംബന്ധിച്ച വാർത്തകൾ"
     ],
-    "want": ["കായികം", "tesla"]
+    "want": [
+      "കായികം",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["തിങ്കളാഴ്‌ച", "ചൊവ്വാഴ്‌ച", "ബുധനാഴ്‌ച", "വ്യാഴാഴ്‌ച", "വെള്ളിയാഴ്‌ച", "ശനിയാഴ്‌ച", "ഞായറാഴ്‌ച"],
-    "months": ["ജനുവരി", "ഫെബ്രുവരി", "മാർച്ച്", "ഏപ്രിൽ", "മേയ്", "ജൂൺ", "ജൂലൈ", "ഓഗസ്റ്റ്", "സെപ്റ്റംബർ", "ഒക്‌ടോബർ", "നവംബർ", "ഡിസംബർ"],
+    "weekdays": [
+      "തിങ്കളാഴ്‌ച",
+      "ചൊവ്വാഴ്‌ച",
+      "ബുധനാഴ്‌ച",
+      "വ്യാഴാഴ്‌ച",
+      "വെള്ളിയാഴ്‌ച",
+      "ശനിയാഴ്‌ച",
+      "ഞായറാഴ്‌ച"
+    ],
+    "months": [
+      "ജനുവരി",
+      "ഫെബ്രുവരി",
+      "മാർച്ച്",
+      "ഏപ്രിൽ",
+      "മേയ്",
+      "ജൂൺ",
+      "ജൂലൈ",
+      "ഓഗസ്റ്റ്",
+      "സെപ്റ്റംബർ",
+      "ഒക്‌ടോബർ",
+      "നവംബർ",
+      "ഡിസംബർ"
+    ],
     "pattern": "{y} {month} {d}"
-  }
+  },
+  "mood": {
+    "refers": [
+      "അത്",
+      "ഇത്"
+    ]
+  },
+  "morphology": {
+    "room_suffixes": [
+      "യിലെ",
+      "ിൽ",
+      "ൽ"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "അഞ്ച്",
+      5
+    ]
+  ]
 }

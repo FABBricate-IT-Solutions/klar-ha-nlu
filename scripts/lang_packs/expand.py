@@ -15,6 +15,7 @@ from lang_packs.speech_frames import apply_speech_frames
 from lang_packs.speech_slots import apply_speech_slots, pick_room_names
 from lang_packs.timer_lex import apply_to_words, how_long
 from lang_packs.voices import normalize_personality
+from lang_packs.words import table
 
 ROOMS = (
     ("wohnzimmer", "living"), ("esszimmer", "dining"), ("schlafzimmer", "bedroom"),
@@ -54,11 +55,14 @@ def expand(core: dict) -> dict:
     ensure_action_speech(speech, w)
     speech = apply_speech_frames(core["code"], speech, core)
     chat = dict(core["chat"])
+    if w.get("world"):
+        chat["world"] = list(w["world"])
     scrub_chat(core["code"], chat, w, greets)
     apply_news(core["code"], chat)
     colors = resolve_colors(core)
     and_words = list(w.get("and") or [])
-    numbers = expand_number_rows(core["code"], list(core.get("numbers", [])), and_words[0] if and_words else None)
+    extra_nums = [(str(k), int(v)) for k, v in (table("extra_numbers").get(core["code"]) or [])]
+    numbers = expand_number_rows(core["code"], list(core.get("numbers", [])) + extra_nums, and_words[0] if and_words else None)
     rooms = list(core.get("rooms", []))
     synonyms = [(native, canon) for native, canon in rooms]
     synonyms += list(core.get("synonyms", []))
@@ -88,6 +92,8 @@ def expand(core: dict) -> dict:
         verbs.append((word, "On"))
     for word in off:
         verbs.append((word, "Off"))
+    for word in w.get("toggle", []):
+        verbs.append((word, "Toggle"))
     for word in opn:
         verbs.append((word, "Open"))
     for word in close:
@@ -108,6 +114,8 @@ def expand(core: dict) -> dict:
         verbs.append((word, "Add"))
     for word in lexemes(w.get("done", [])):
         verbs.append((word, "ListComplete"))
+    for word in w.get("list_remove", []):
+        verbs.append((word, "ListRemove"))
     for word in fan:
         verbs.append((word, "FanNoun"))
     for word in vacuum:
@@ -132,6 +140,8 @@ def expand(core: dict) -> dict:
         verbs.append((word, "Next"))
     for word in w.get("pause", []):
         verbs.append((word, "Pause"))
+    for word in w.get("mute", []):
+        verbs.append((word, "Mute"))
     for word in w.get("switch_verbs", []):
         verbs.append((word, "Switch"))
     verbs.extend(core.get("extra_verbs", []))
@@ -226,7 +236,11 @@ def expand(core: dict) -> dict:
         "fixtures": {
             "island": w.get("island", []),
             "ceiling": w.get("ceiling", []),
-            "lamp_fixture": unique(w.get("lamp") or light[1:2] or ["lamp"]),
+            "lamp_fixture": unique(
+                w.get("lamp")
+                or [x for x in light[1:] if not (light and len(light[0]) >= 3 and x.startswith(light[0][:3]))][:1]
+                or ["lamp"]
+            ),
             "pendant": w.get("pendant", []),
             "bedside": w.get("bedside", []),
             "left": w.get("left", []),
@@ -280,7 +294,7 @@ def expand(core: dict) -> dict:
             "laundry_timer": unique(w.get("laundry", [])),
             "illuminate": [],
             "list_down": lst,
-            "chores": unique(lst[-1:]),
+            "chores": unique(w.get("chores") or (lst[-1:] if len(lst) > 1 else [])),
             "weak_scene": w["fillers"][:3],
             "timer_cancel": unique(off[:1] + w.get("stop", []) + w["timer_cancel"]),
             "timer_pause": unique(list(w.get("pause") or []) + ["hold", "halt"]),
@@ -302,10 +316,11 @@ def expand(core: dict) -> dict:
             "list_skip": unique(
                 w["fillers"][:4]
                 + w.get("add", [])
+                + w.get("list_remove", [])
                 + lexemes(w.get("done", []))
                 + ["add", "done", "fuege", "hinzu", "erledigt", "fertig"]
             ),
-            "shopping_names": lst[1:2] or lst[:1],
+            "shopping_names": unique(w.get("shopping") or lst[1:2] or lst[:1]),
             "status_words": w.get("status", query[:1]),
             "window_words": w.get("window", cover[:1]),
             "open_close": unique(opn[:1] + close[:1]),
@@ -351,6 +366,7 @@ def expand(core: dict) -> dict:
         },
         "chat": chat,
         "household": household_from(core, w, speech),
+        "morphology": table("morphology").get(core["code"]) or {},
         "smoke": list(core.get("smoke", [])) + calendar_smokes(cal) + music_smokes(w),
     }
     return thin_pack(full, core) if core.get("parent") else full

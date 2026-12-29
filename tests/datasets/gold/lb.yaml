@@ -59,4 +59,3 @@ cases:
   - text: "Wéi spéit ass et?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

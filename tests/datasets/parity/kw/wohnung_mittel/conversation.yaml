@@ -23,7 +23,7 @@ conversation/house::scene_all_off:
 conversation/lights::ambiguous_light:
 - enow golow
 conversation/lights::brightness_percent:
-- settya golow stafell 30 kans
+- settya golow stafell 30 kansran
 conversation/lights::color_red:
 - - enow golow stafell
   - red
