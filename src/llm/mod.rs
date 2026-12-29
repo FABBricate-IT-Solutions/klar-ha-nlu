@@ -41,7 +41,10 @@ pub use extract::{json_array, json_object};
 pub use probe::{grade_latency, probe_endpoint, ProbeOutcome, VoiceGrade};
 pub use refine::{refine, refine_on, RefineOutcome, RefineRequest};
 pub use refine_accept::{accept_refined, streams_refine_prefix, weather_claim};
-pub use refine_prompt::{personality_preview, personality_preview_for, refine_prompt, refine_prompt_for, usable_extra, PersonalityPreview};
+pub use refine_prompt::{
+    assist_voice_prompt_for, personality_preview, personality_preview_for, refine_prompt, refine_prompt_for, usable_extra,
+    PersonalityPreview,
+};
 pub use think::{strip_think_tags, ThinkStreamFilter};
 pub use trainer::{history_messages, system_prompt, TrainerTurn};
 pub use trainer_choices::{asks_operator, ensure_reply_choices, parse_lotse_choices, resolve_reply_choices, strip_lotse_marks};
