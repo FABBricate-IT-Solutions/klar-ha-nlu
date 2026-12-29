@@ -83,16 +83,16 @@ jobs:
         with:
           toolchain: "1.100"
           components: rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: ci-test
+          cache-on-failure: true
       # Every generator, then the whole tree must be unchanged (translations included).
       - name: Generators are a no-op
         run: bash scripts/check_generated.sh
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: nextest
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          shared-key: ci-test
-          cache-on-failure: true
       - name: Nextest profile
         id: nextest
         env:
@@ -223,13 +223,19 @@ jobs:
         run: npm run build
       - name: Bundle budget
         run: npm run budget
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-web-dist
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 1
 
-  # The built UI in a real browser against a real engine binary: first-run wizard, a
-  # settings round trip, a Lab parse, a stored house rule and the navigation.
-  web-smoke:
-    name: web-smoke
+  # Build the static Linux x86_64 musl release binary once and reuse it in benchmark,
+  # web-smoke, and the amd64 add-on image smoke test.
+  build-release-x86_64:
+    name: build-release-x86_64
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -237,26 +243,90 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100"
+          targets: x86_64-unknown-linux-musl
+      - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
+        with:
+          target: x86_64-unknown-linux-musl
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-web-smoke
+          shared-key: ci-release-x86_64-unknown-linux-musl
           cache-on-failure: true
+      - name: Build release binary (x86_64-musl)
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-klar-linux-x86_64
+          path: target/x86_64-unknown-linux-musl/release/klar
+          if-no-files-found: error
+          retention-days: 1
+
+  # Build the static Linux aarch64 musl release binary in parallel for the arm64 add-on image.
+  build-release-arm64:
+    name: build-release-arm64
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100"
+          targets: aarch64-unknown-linux-musl
+      - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
+        with:
+          target: aarch64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: ci-release-aarch64-unknown-linux-musl
+          cache-on-failure: true
+      - name: Build release binary (aarch64-musl)
+        run: cargo build --release --locked --target aarch64-unknown-linux-musl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-klar-linux-aarch64
+          path: target/aarch64-unknown-linux-musl/release/klar
+          if-no-files-found: error
+          retention-days: 1
+
+  # The built UI in a real browser against the pre-built release binary: first-run wizard,
+  # a settings round trip, a Lab parse, a stored house rule and the navigation.
+  web-smoke:
+    name: web-smoke
+    needs: [build-release-x86_64, web]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ci-klar-linux-x86_64
+          path: bin
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ci-web-dist
+          path: web/dist
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Build the engine
-        run: cargo build --locked
-      - name: Build the UI
+      - name: Install Playwright test runner
         working-directory: web
-        run: npm ci && npm run build
+        run: npm ci
       - name: Install the browser
         working-directory: web
         run: npx playwright install --with-deps --only-shell chromium
       - name: Smoke test
         working-directory: web
-        run: npm run e2e
+        env:
+          KLAR_BIN: ${{ github.workspace }}/bin/klar
+        run: |
+          set -euo pipefail
+          chmod +x "${KLAR_BIN}"
+          npm run e2e
 
   # The integration inside a real Home Assistant core: dispatch against the real service
   # registry, the config-entry lifecycle and the ChatLog path, plus lint and a type check.
@@ -290,21 +360,19 @@ jobs:
   # joins them and names the commit. benchmark_report.py refuses runs of different commits.
   benchmark:
     name: benchmark
+    needs: [build-release-x86_64]
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
       KLAR_COMMIT_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          toolchain: "1.100"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          shared-key: ci-benchmark
-          cache-on-failure: true
+          name: ci-klar-linux-x86_64
+          path: bin
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
@@ -314,7 +382,11 @@ jobs:
       - name: Install the Assist packages (pinned with Home Assistant)
         run: uv pip install -r scripts/requirements-assist-bench.txt
       - name: Klar scorecard gate
-        run: cargo run --locked --release -- eval gate --out target/benchmark/scorecard.json > /dev/null
+        run: |
+          set -euo pipefail
+          chmod +x bin/klar
+          mkdir -p target/benchmark
+          ./bin/klar eval gate --out target/benchmark/scorecard.json > /dev/null
       - name: Assist on the same held-out sentences
         run: python scripts/bench_assist.py --suite heldout_en --suite heldout_de --out target/benchmark/assist.json
       - name: Join both runs under the commit
@@ -376,48 +448,34 @@ jobs:
       - name: Links between the Markdown files
         run: python3 scripts/check_links.py
 
-  # Package 5.1 / V-09: release musl targets and the add-on Dockerfile on every PR.
+  # Package 5.1 / V-09: package the pre-built musl binaries and UI into the add-on images.
   release-targets:
     name: release-targets
+    needs: [build-release-x86_64, build-release-arm64, web]
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     strategy:
       fail-fast: true
       matrix:
         include:
-          - target: x86_64-unknown-linux-musl
-            name: linux-x86_64
+          - name: linux-x86_64
             ha_arch: amd64
             platform: linux/amd64
-          - target: aarch64-unknown-linux-musl
-            name: linux-aarch64
+          - name: linux-aarch64
             ha_arch: aarch64
             platform: linux/arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          toolchain: "1.100"
-          targets: ${{ matrix.target }}
-      - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
+          name: ci-klar-${{ matrix.name }}
+          path: bin
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          target: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          shared-key: ci-release-${{ matrix.target }}
-          cache-on-failure: true
-      - name: Release binary
-        run: cargo build --release --locked --target ${{ matrix.target }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Build UI
-        working-directory: web
-        run: npm ci && npm run build
+          name: ci-web-dist
+          path: web/dist
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Add-on image and SIGTERM smoke
@@ -426,7 +484,7 @@ jobs:
           python3 scripts/third-party-notices.py > THIRD_PARTY
           cp LICENSE docker/LICENSE
           cp THIRD_PARTY docker/THIRD_PARTY
-          cp "target/${{ matrix.target }}/release/klar" docker/klar
+          cp bin/klar docker/klar
           cp scripts/klar-entry.sh docker/klar-entry.sh
           rm -rf docker/ui
           cp -R web/dist docker/ui
@@ -436,7 +494,7 @@ jobs:
             -f docker/Dockerfile -t "$tag" docker/
           bash scripts/docker-smoke.sh "$tag"
 
-  # Package 5.1 / V-09: the root Dockerfile (source build) on every PR.
+  # Package 5.1 / V-09: the root Dockerfile (source build) on every PR with BuildKit GHA cache.
   dockerfile-root:
     name: dockerfile-root
     runs-on: ubuntu-26.04
@@ -449,7 +507,10 @@ jobs:
       - name: Root Dockerfile and SIGTERM smoke
         run: |
           set -euo pipefail
-          docker buildx build --load -f Dockerfile -t klar-nlu:ci .
+          docker buildx build \
+            --cache-from type=gha,scope=dockerfile-root \
+            --cache-to type=gha,mode=max,scope=dockerfile-root \
+            --load -f Dockerfile -t klar-nlu:ci .
           bash scripts/docker-smoke.sh klar-nlu:ci
 
   # Required check on staging. It passes only when every job it needs succeeded, so a new
@@ -457,7 +518,7 @@ jobs:
   # tests/test_ci_workflows.py fails when a job of this workflow is missing from the list.
   release-gates:
     name: release-gates
-    needs: [test, clippy, rustfmt, web, web-smoke, ha, datasets, budget, benchmark, guardrails, lint, release-targets, dockerfile-root]
+    needs: [test, clippy, rustfmt, web, build-release-x86_64, build-release-arm64, web-smoke, ha, datasets, budget, benchmark, guardrails, lint, release-targets, dockerfile-root]
     if: always()
     runs-on: ubuntu-26.04
     steps:
