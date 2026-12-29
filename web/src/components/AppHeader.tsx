@@ -139,12 +139,12 @@ export function AppHeader({
               title={`${tCopy.quickTrigger} (⌘K)`}
             >
               <SearchIcon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden md:inline">{tCopy.quickTrigger}</span>
+              <span className="hidden 2xl:inline">{tCopy.quickTrigger}</span>
               <kbd className="lotse-kbd hidden md:inline">⌘K</kbd>
             </button>
           ) : null}
           <div className="status">
-            {buildId ? <Badge variant="outline" className="hidden xl:inline-flex status-hide-when-dock" title="Build">{buildId}</Badge> : null}
+            {buildId ? <Badge variant="outline" className="hidden 2xl:inline-flex status-hide-when-dock" title="Build">{buildId}</Badge> : null}
             <button
               type="button"
               className="status-badge-btn inline-flex"

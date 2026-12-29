@@ -1,4 +1,4 @@
-import { PauseIcon, PlayIcon, Volume2Icon } from "lucide-react";
+import { PauseIcon, PlayIcon, SparklesIcon, Volume2Icon } from "lucide-react";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,10 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
 
   const activeVariant = variant === "clean" && session.has_clean_audio ? "clean" : "raw";
   const peaks = activeVariant === "clean" && session.clean_peaks.length > 0 ? session.clean_peaks : session.raw_peaks;
-  const totalDur = Math.max(0.1, activeVariant === "clean" ? session.summary.trimmed_speech_s || session.summary.audio_s : session.summary.audio_s);
+  const totalDur = Math.max(
+    0.1,
+    activeVariant === "clean" ? session.summary.trimmed_speech_s || session.summary.audio_s : session.summary.audio_s,
+  );
 
   const switchVariant = (next: "raw" | "clean") => {
     const el = audioRef.current;
@@ -58,12 +61,14 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
             {playing ? <PauseIcon className="size-3.5" /> : <PlayIcon className="size-3.5" />}
             <span>{playing ? "Pause" : "Play"}</span>
           </Button>
-          <div className="inline-flex rounded-lg border border-border/70 bg-background/60 p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-border/70 bg-background/70 p-0.5 text-xs">
             <button
               type="button"
               onClick={() => switchVariant("raw")}
               className={`rounded-md px-2.5 py-1 font-medium transition ${
-                activeVariant === "raw" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                activeVariant === "raw"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {copy.rawAudio} ({session.summary.audio_s.toFixed(1)}s)
@@ -73,7 +78,9 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
                 type="button"
                 onClick={() => switchVariant("clean")}
                 className={`rounded-md px-2.5 py-1 font-medium transition ${
-                  activeVariant === "clean" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  activeVariant === "clean"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {copy.cleanAudio} ({session.summary.trimmed_speech_s.toFixed(1)}s)
@@ -81,11 +88,14 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
             ) : null}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Volume2Icon className="size-3.5" />
-          <span className="mono">{(progress * totalDur).toFixed(1)}s / {totalDur.toFixed(1)}s</span>
+          <span className="mono font-medium text-foreground/90">
+            {(progress * totalDur).toFixed(1)}s / {totalDur.toFixed(1)}s
+          </span>
           {session.summary.isolated_by_voxlock ? (
-            <Badge variant="default" className="text-[11px]">
+            <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary text-[11px]">
+              <SparklesIcon className="size-3" />
               {copy.voxlockBadge} · {session.summary.isolation_ms}ms
             </Badge>
           ) : null}
@@ -114,7 +124,7 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
-        className="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg bg-background/80 px-1 py-2 select-none"
+        className="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg border border-border/60 bg-background/85 px-1.5 py-2.5 select-none"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           scrub((e.clientX - rect.left) / rect.width);
@@ -124,6 +134,9 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
           if (e.key === "ArrowLeft") scrub(progress - 0.05);
         }}
       >
+        {/* Subtle centerline */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-border/50" />
+
         {/* VAD & Excised overlays (aligned to raw timeline) */}
         {activeVariant === "raw" ? (
           <div className="pointer-events-none absolute inset-0">
@@ -147,17 +160,17 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
         {/* Peak bars */}
         <svg viewBox={`0 0 ${Math.max(1, peaks.length)} 100`} preserveAspectRatio="none" className="relative h-full w-full">
           {peaks.map((pk, idx) => {
-            const h = Math.max(4, Math.min(96, pk * 96));
+            const h = Math.max(5, Math.min(94, pk * 94));
             const y = (100 - h) / 2;
             const active = idx / Math.max(1, peaks.length) <= progress;
             return (
               <rect
                 key={idx}
-                x={idx + 0.15}
+                x={idx + 0.16}
                 y={y}
-                width={0.7}
+                width={0.68}
                 height={h}
-                rx={0.25}
+                rx={0.28}
                 fill={active ? "var(--primary)" : "currentColor"}
                 className={active ? "" : "text-muted-foreground/45"}
               />
@@ -167,7 +180,7 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
 
         {/* Playhead */}
         <div
-          className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-primary shadow-sm"
+          className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-primary shadow-[0_0_8px_var(--primary)]"
           style={{ left: `${progress * 100}%` }}
         />
       </div>
@@ -176,7 +189,7 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
       {activeVariant === "raw" ? (
         <div className="flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-emerald-500/40" /> Target speaker kept
+            <span className="size-2.5 rounded-sm bg-emerald-500/45" /> Target speaker kept
           </span>
           {session.summary.removed_segments.length > 0 ? (
             <span className="inline-flex items-center gap-1.5">

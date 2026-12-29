@@ -33,8 +33,10 @@ const BUDGET = {
   // plus 67-language consent reply vocabulary (~32 kB raw / ~10 kB gzip total; first-paint entry unchanged).
   // 4580/1575 JS + 175/28 CSS: lazy-loaded Klar Voice Studio (VoicePage, waveform A/B scrubber, guided
   // browser/satellite enrollment, satellite policies, Replay Lab, ONNX model manager; first-paint entry stays < 500 kB gzip).
-  js: { raw: 4580 * KB, gzip: 1575 * KB },
-  css: { raw: 175 * KB, gzip: 28 * KB },
+  // 4595/1580 JS + 185/30 CSS: Klar Voice Studio UI polish (studio masthead, visual signal-pipeline strip,
+  // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
+  js: { raw: 4595 * KB, gzip: 1580 * KB },
+  css: { raw: 185 * KB, gzip: 30 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

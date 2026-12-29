@@ -185,17 +185,34 @@ export type SessionRecord = {
 };
 
 export type VoiceLogEntry = {
-  ts_ms: number;
+  ts?: number;
+  ts_ms?: number;
   level: string;
-  source: string;
+  target?: string;
+  source?: string;
   message: string;
 };
 
 export type VoiceLiveEnvelope = {
   event: string;
-  ts_ms: number;
+  ts?: number;
+  ts_ms?: number;
   data: Record<string, unknown>;
 };
+
+export function formatVoiceTime(ts?: number, tsMs?: number): string {
+  const ms =
+    typeof tsMs === "number" && Number.isFinite(tsMs)
+      ? tsMs
+      : typeof ts === "number" && Number.isFinite(ts)
+        ? ts > 1e12
+          ? ts
+          : ts * 1000
+        : NaN;
+  if (!Number.isFinite(ms) || ms <= 0) return "—";
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleTimeString();
+}
 
 async function jsonReq<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(appPath(path), {
@@ -343,12 +360,17 @@ export const voiceApi = {
 
   logs: async (limit = 100) => (await jsonReq<{ logs: VoiceLogEntry[] }>(`/api/v2/voice/logs?limit=${limit}`)).logs,
 
-  subscribeLive: async (onEvent: (ev: VoiceLiveEnvelope) => void, signal: AbortSignal): Promise<void> => {
+  subscribeLive: async (
+    onEvent: (ev: VoiceLiveEnvelope) => void,
+    signal: AbortSignal,
+    onOpen?: () => void,
+  ): Promise<void> => {
     const res = await fetch(appPath("/api/v2/voice/live"), {
       headers: { accept: "text/event-stream", ...authHeaders() },
       signal,
     });
     if (!res.ok || !res.body) throw new Error(`Voice SSE ${res.status}`);
+    onOpen?.();
     const reader = res.body.getReader();
     const dec = new TextDecoder();
     let buf = "";
