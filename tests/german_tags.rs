@@ -40,7 +40,7 @@ fn casual_und_sonderfaelle_gehen_an_llm() {
         let result = parse(text, &home, &mut session, &[], &settings);
         assert!(!result.clarify, "{text}: {}", result.speech);
         assert!(result.intents.is_empty(), "{text}: {:?}", result.intents);
-        assert!(!result.chat, "{text}: OOD darf nicht chat sein");
+        assert!(result.chat, "{text}: OOD geht an den Chat");
     }
     {
         let text = "Wie ist das Wetter";

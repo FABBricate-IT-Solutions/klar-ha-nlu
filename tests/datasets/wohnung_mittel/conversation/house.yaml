@@ -109,7 +109,7 @@
     - Was ist die Hauptstadt von Frankreich
   nlu_expect:
     intents: []
-    reject: true
+    reject: false
     clarify: false
   speech_forbids:
     - Das ist erledigt

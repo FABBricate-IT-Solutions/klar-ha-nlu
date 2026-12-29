@@ -15,7 +15,7 @@ import { turnMatchesQuery } from "../lib/journalLive";
 import type { ConversationTurn, RefineBand } from "../types";
 import { refineBandLabel } from "./ParsePage";
 
-const DECISIONS = ["", "execute", "confirm", "clarify", "reject", "chat", "error"] as const;
+const DECISIONS = ["", "execute", "confirm", "clarify", "reject", "chat", "chat_data_external", "error"] as const;
 
 type DecisionFilter = (typeof DECISIONS)[number];
 
@@ -49,6 +49,8 @@ function decisionLabel(t: Messages, decision: DecisionFilter): string {
       return "reject";
     case "chat":
       return t.llmKindChat;
+    case "chat_data_external":
+      return "chat_data_external";
     case "error":
       return "error";
     default: {

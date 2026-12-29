@@ -22,7 +22,7 @@ pub const MIN_SLOT_MICRO_F1: f64 = 0.99;
 pub const MIN_PAIRING: f64 = 0.97;
 pub const MIN_ASR_RECOVERY: f64 = 0.92;
 pub const MIN_CLARIFY_PRECISION: f64 = 0.95;
-/// Out-of-domain sentences that must end in a reject. Chat counts as a miss; the corpus has 440 per language.
+/// Out-of-domain sentences that must end in reject or chat. Execute and clarify count as a miss; the corpus has 440 per language.
 pub const MAX_REJECT_FNR: f64 = 0.01;
 /// In-domain sentences that may be rejected. Typo items are in-domain, so this also caps typo-induced rejects.
 pub const MAX_REJECT_FPR: f64 = 0.02;

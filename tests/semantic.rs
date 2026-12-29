@@ -87,7 +87,7 @@ fn adapters_do_not_override_execute_or_rewrite_ood() {
     assert!(!execute.trace.stages.iter().any(|stage| stage.stage == "semantic_adapter"));
 
     let ood = parse_with("What is the capital of France", &home, &adapters_on(), hijack);
-    assert!(matches!(ood.decision, ParseDecision::Reject { .. }), "{ood:#?}");
+    assert!(matches!(ood.decision, ParseDecision::Chat), "{ood:#?}");
     assert!(ood.plan.is_none());
     assert!(!ood.trace.stages.iter().any(|stage| stage.stage == "semantic_adapter"));
 }

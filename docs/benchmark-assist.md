@@ -38,7 +38,7 @@ Klars Gates auf diesem Korpus (`src/eval/mod.rs`):
 | Gate | Grenze |
 |---|---|
 | Held-out-Sätze / In-Domain-Sätze je Sprache | ≥ 500 / ≥ 500 |
-| Out-of-Domain-Sätze ohne Reject (`reject_fnr`, Chat zählt als Fehler) | ≤ 1 % |
+| Out-of-Domain-Sätze ohne Reject oder Chat (`reject_fnr`) | ≤ 1 % |
 | Abgelehnte In-Domain-Sätze (`reject_fpr`) | ≤ 2 % |
 | Out-of-Domain-Sätze, auf die gehandelt oder nachgefragt wird (`reject_unsafe`) | 0 |
 | Tippfehler-Erholung (ein fehlender Buchstabe im Gerätenamen) | ≥ 70 % |

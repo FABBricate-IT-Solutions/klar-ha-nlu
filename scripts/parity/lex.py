@@ -150,7 +150,7 @@ def lex_of(core: dict) -> dict:
             "colors": spoken_color_map(core),
             "rooms": {key: unique(vals) for key, vals in rooms.items()},
             "floors": floors(core["code"]),
-            "reject": f"{((core.get('chat') or {}).get('world') or ['x'])[0]} france",
+            "reject": "asdfghjkl qwerty",
         }
     )
     return lex

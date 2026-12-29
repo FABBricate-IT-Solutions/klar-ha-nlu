@@ -102,12 +102,15 @@ class LookupClientTests(unittest.TestCase):
         ctx = asyncio.run(lookup.lookup_answer_context(None, "de", "Test?", url="http://127.0.0.1:10520", session=session))
         self.assertIsNone(ctx)
 
-    def test_conversation_looks_up_before_the_model(self) -> None:
+    def test_conversation_offers_lookup_as_a_chat_tool(self) -> None:
         src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(encoding="utf-8")
-        start = src.index('reason == "out_of_domain"')
-        block = src[start : src.index("fallback = await self._fallback", start)]
-        self.assertIn("self._web_lookup()", block)
-        self.assertIn("return await self._sourced_answer", block)
+        tools = (ROOT / "custom_components" / "klar_nlu" / "chat_tools.py").read_text(encoding="utf-8")
+        self.assertIn("chat_tool_schemas", src)
+        self.assertIn("stream_assist_with_chat_tools", src)
+        self.assertIn("self._web_lookup()", src)
+        self.assertNotIn('reason == "out_of_domain"', src)
+        self.assertIn("klar.lookup", tools)
+        self.assertIn("lookup_answer_context", tools)
         body = src[src.index("async def _sourced_answer") : src.index("async def _briefing")]
         self.assertIn("lookup_answer_context", body)
         self.assertIn("publish=False", body)

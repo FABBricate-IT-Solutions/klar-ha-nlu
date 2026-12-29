@@ -13,7 +13,7 @@ query_area/status::status_alle_lichter:
 query_area/status::status_licht_arbeitszimmer:
 - est-ce que la lumière du bureau est allumée
 query_area/status::status_licht_badezimmer:
-- quelle est la capitale de la France
+- asdfghjkl qwerty
 query_area/status::status_licht_esszimmer:
 - est-ce que la lumière de la salle à manger est allumée
 query_area/status::status_licht_kuche:
@@ -23,6 +23,6 @@ query_area/status::status_licht_wohnzimmer:
 query_area/status::status_wohn_und_esszimmer:
 - quel est l'état de wohn und esszimmer
 query_area/status::temperatur_wohnung:
-- quelle est la capitale de la France
+- asdfghjkl qwerty
 query_area/status::temperatur_wohnzimmer:
 - quel est l'état du chauffage du salon
