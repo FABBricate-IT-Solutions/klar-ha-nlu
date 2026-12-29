@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.15](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.14...2026.12.15) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **ha:** make klar.lookup and klar.news tool prompt mandatory across languages (#659)([f9a2e25](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f9a2e2550dd190c0ca19a180274d6656faa5deb5))
+
+
+### Miscellaneous
+
+- bring main into the promotion([9b506cf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9b506cf7fbce4794cd8f62b8427eee5c47d85576))
+
 ## [2026.12.14](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.13...2026.12.14) - 2026-12-29
 
 
