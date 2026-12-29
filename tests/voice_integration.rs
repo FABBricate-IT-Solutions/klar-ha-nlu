@@ -13,11 +13,11 @@ use klar_nlu::voice::audio::{
 use klar_nlu::voice::config::{SpeakerModelKey, SpeakerModelSpec, SAMPLE_RATE};
 use klar_nlu::voice::embedder::SpeakerEmbedder;
 use klar_nlu::voice::isolator::{fit_sample, loud_sample, VOXLOCK_SAMPLE_SAMPLES};
-use klar_nlu::voice::people::PeopleStore;
+use klar_nlu::voice::people::{PeopleStore, PersonThings};
 use klar_nlu::voice::scoring::{dot, l2_normalize, score_voiceprints};
 use klar_nlu::voice::stt_upstream::{read_wyoming_event, write_wyoming_event};
 use klar_nlu::voice::vad::EnergyVadModel;
-use klar_nlu::voice::voice_match::{AccessPolicy, VoiceMatchConfig, VoiceMatchSession};
+use klar_nlu::voice::voice_match::{AccessPolicy, RecognizedSpeaker, VoiceMatchConfig, VoiceMatchSession};
 use klar_nlu::voice::voice_match_audio::{classify_wake_chime_frame, WakeChimeKind};
 use klar_nlu::voice::wyoming_stt::serve_wyoming_stt_listener;
 use serde_json::{json, Value};
@@ -426,4 +426,75 @@ async fn voice_and_conversations_retention_and_bulk_delete_http_endpoints() {
     let cleared: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
     assert_eq!(cleared["deleted"], 1);
     assert_eq!(cleared["remaining"], 0);
+}
+
+#[tokio::test]
+async fn parse_knows_recognized_voice_speaker_and_builds_llm_context() {
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+
+    let person = state
+        .voice
+        .people
+        .add(
+            "lars",
+            None,
+            Some(PersonThings {
+                person_entity: Some("person.lars".into()),
+                calendar: Some("calendar.lars".into()),
+                todo_list: Some("todo.lars".into()),
+                playlist: None,
+            }),
+        )
+        .expect("add person");
+
+    state.voice.record_recent_speaker(
+        "assist_satellite.wohnzimmer",
+        "Wohnzimmer Satellite",
+        &RecognizedSpeaker {
+            id: Some(person.id.clone()),
+            name: Some("lars".into()),
+            color: Some(person.color.clone()),
+            person_entity: Some("person.lars".into()),
+            score: Some(0.55),
+            margin: Some(0.25),
+            method: Some("cosine".into()),
+        },
+    );
+
+    // 1. Direct NLU parse answers "Wer bin ich?" immediately with recognized speaker name.
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/v2/parse")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "text": "Wer bin ich?", "language": "de" })).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let out: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(out["decision"]["type"], "chat");
+    assert_eq!(out["speech"], "Du bist lars.");
+
+    // 2. LLM speaker context includes name, satellite, and linked HA entities.
+    let llm_ctx = state.voice.speaker_llm_context(30.0, "de").expect("llm context");
+    assert!(llm_ctx.contains("lars"), "{llm_ctx}");
+    assert!(llm_ctx.contains("person.lars"), "{llm_ctx}");
+    assert!(llm_ctx.contains("calendar.lars"), "{llm_ctx}");
+    assert!(llm_ctx.contains("todo.lars"), "{llm_ctx}");
+
+    // 3. Clearing speaker (unrecognized voice) never leaks the previous speaker.
+    state.voice.clear_recent_speaker();
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/v2/parse")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "text": "Wer bin ich?", "language": "de" })).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let out: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(out["speech"], "Ich habe gerade keine bekannte Stimme erkannt.");
 }

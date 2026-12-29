@@ -40,6 +40,9 @@ pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Dra
     if let Some(draft) = match_routine(context, &said) {
         return Some(draft);
     }
+    if is_speaker_identity_query(&said) {
+        return Some(speaker_identity(context));
+    }
     let phrases = household_phrases(cat);
     if is_any_tokenized(&said, &phrases.explain, cat, Slack::Question) {
         return Some(explain(context));
@@ -175,6 +178,59 @@ fn explain(context: &ParseContext<'_>) -> Draft {
         return chat(house.heard_nothing.into(), false, false);
     };
     chat(format_explain(heard, house), false, false)
+}
+
+const SPEAKER_IDENTITY_PHRASES: &[&[&str]] = &[
+    &["wer", "bin", "ich"],
+    &["wer", "bin", "ich", "eigentlich"],
+    &["wer", "bin", "ich", "denn"],
+    &["wer", "spricht"],
+    &["wer", "spricht", "hier"],
+    &["wer", "spricht", "gerade"],
+    &["wer", "redet"],
+    &["wer", "redet", "hier"],
+    &["wer", "redet", "gerade"],
+    &["wie", "heisse", "ich"],
+    &["erkennst", "du", "mich"],
+    &["erkennst", "du", "meine", "stimme"],
+    &["kennst", "du", "mich"],
+    &["kennst", "du", "meinen", "namen"],
+    &["weisst", "du", "wer", "ich", "bin"],
+    &["sag", "mir", "wer", "ich", "bin"],
+    &["who", "am", "i"],
+    &["who", "is", "speaking"],
+    &["whos", "speaking"],
+    &["who", "is", "talking"],
+    &["whos", "talking"],
+    &["what", "is", "my", "name"],
+    &["whats", "my", "name"],
+    &["do", "you", "recognize", "me"],
+    &["do", "you", "recognize", "my", "voice"],
+    &["do", "you", "know", "me"],
+    &["do", "you", "know", "who", "i", "am"],
+    &["do", "you", "know", "my", "name"],
+    &["tell", "me", "who", "i", "am"],
+];
+
+fn is_speaker_identity_query(said: &[String]) -> bool {
+    let stripped: Vec<&str> = said
+        .iter()
+        .map(String::as_str)
+        .filter(|w| !matches!(*w, "bitte" | "mal" | "please" | "hey" | "hallo" | "hello" | "klar"))
+        .collect();
+    SPEAKER_IDENTITY_PHRASES.contains(&stripped.as_slice())
+}
+
+fn speaker_identity(context: &ParseContext<'_>) -> Draft {
+    let pack = crate::lang::speech_lang().code().to_ascii_lowercase();
+    let de = pack == "de" || pack.starts_with("de-") || pack.starts_with("de_");
+    let reply = match context.session.active_speaker.as_ref() {
+        Some(spk) if de => format!("Du bist {}.", spk.name),
+        Some(spk) => format!("You are {}.", spk.name),
+        None if de => "Ich habe gerade keine bekannte Stimme erkannt.".to_string(),
+        None => "I didn't recognize a known voice just now.".to_string(),
+    };
+    chat(reply, false, false)
 }
 
 fn format_explain(heard: &LastHeard, house: &Household) -> String {

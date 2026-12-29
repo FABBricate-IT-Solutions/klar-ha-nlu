@@ -162,6 +162,7 @@ async fn api_parse(
         }
     };
     session.preferred_area = body.preferred_area.clone();
+    session.active_speaker = state.voice.active_speaker(20.0);
     let parsed = run_parse(
         &state.parse_limiter,
         ParseRequest { text: body.text.clone(), home, session, custom, settings, policies, speech_bank, match_controls },

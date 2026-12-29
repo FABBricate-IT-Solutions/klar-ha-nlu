@@ -176,6 +176,12 @@ kind = "logic"
 job = "Local conversation journal storage, retention pruning, bulk deletion, and HTTP routes."
 
 [[responsibility.module]]
+path = "src/io/llm.rs"
+owner = "engine"
+kind = "logic"
+job = "HTTP routes and endpoint storage for the engine-owned LLM chat, refine, and assist proxy."
+
+[[responsibility.module]]
 path = "web/src/App.tsx"
 owner = "operator-ui"
 kind = "logic"
