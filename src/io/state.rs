@@ -74,6 +74,8 @@ impl AppState {
                 build_asr_boost(&snap, &catalog, &cust, &language, DEFAULT_MAX_TOKENS).prompt
             })
         }));
+        let journal =
+            ConversationJournal::open_with_retention(&data_dir, loaded.settings.journal_retention_hours, loaded.settings.journal_max_turns);
         Self {
             home,
             sessions: Arc::new(Mutex::new(Sessions::default())),
@@ -82,7 +84,7 @@ impl AppState {
             policies: Arc::new(Mutex::new(loaded.policies)),
             speech_bank: Arc::new(Mutex::new(loaded.speech_bank)),
             match_controls: Arc::new(Mutex::new(loaded.match_controls)),
-            journal: ConversationJournal::open(&data_dir),
+            journal,
             bundle: BundleStore::open(&data_dir),
             wrong_cases: WrongCaseStore::open(&data_dir),
             metrics: Arc::new(MetricsStore::default()),

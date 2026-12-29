@@ -350,3 +350,80 @@ async fn wyoming_stt_server_describes_pings_and_shuts_down() {
     let _ = stop_tx.send(true);
     handle.await.expect("join").expect("clean shutdown");
 }
+
+#[tokio::test]
+async fn voice_and_conversations_retention_and_bulk_delete_http_endpoints() {
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+
+    // 1. Save 3 synthetic Voice sessions and test DELETE /api/v2/voice/sessions validation + bulk delete.
+    let samples = vec![0.0_f32; 1600];
+    for label in ["one", "two", "three"] {
+        state
+            .voice
+            .sessions
+            .save("sat.living", "Living Room", "de", label, 10, &samples, &samples, Default::default(), 14, 200)
+            .expect("save session");
+    }
+    assert_eq!(state.voice.sessions.len(), 3);
+
+    // Missing filter -> 400 Bad Request
+    let req = Request::builder().method("DELETE").uri("/api/v2/voice/sessions").extension(peer).body(Body::empty()).unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+
+    // Patching session_retention_days + max_stored_sessions prunes immediately.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri("/api/v2/voice/settings")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "session_retention_days": 7, "max_stored_sessions": 2 })).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let patched: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(patched["session_retention_days"], 7);
+    assert_eq!(patched["max_stored_sessions"], 2);
+    assert_eq!(state.voice.sessions.len(), 2);
+
+    // Delete all remaining Voice sessions via HTTP
+    let req = Request::builder().method("DELETE").uri("/api/v2/voice/sessions?all=true").extension(peer).body(Body::empty()).unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let cleared: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(cleared["deleted"], 2);
+    assert_eq!(cleared["remaining"], 0);
+    assert_eq!(state.voice.sessions.len(), 0);
+
+    // 2. Conversations retention PATCH + DELETE /api/v2/conversations
+    state.journal.note_spoken(Some("conv-a"), "Hallo A", "chat");
+    state.journal.note_spoken(Some("conv-b"), "Hallo B", "chat");
+    assert_eq!(state.journal.list().len(), 2);
+
+    let req = Request::builder()
+        .method("PATCH")
+        .uri("/api/settings")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "journal_retention_hours": 168, "journal_max_turns": 1 })).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let s: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(s["journal_retention_hours"], 168);
+    assert_eq!(s["journal_max_turns"], 1);
+    assert_eq!(state.journal.list().len(), 1);
+
+    let req = Request::builder().method("DELETE").uri("/api/v2/conversations").extension(peer).body(Body::empty()).unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+
+    let req = Request::builder().method("DELETE").uri("/api/v2/conversations?all=true").extension(peer).body(Body::empty()).unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let cleared: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(cleared["deleted"], 1);
+    assert_eq!(cleared["remaining"], 0);
+}

@@ -98,7 +98,7 @@ pub enum LiveEvent {
     EndOfSpeech { t: f32, reason: String },
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct VoiceMatchSummary {
     pub audio_s: f32,
     pub speech_s: f32,

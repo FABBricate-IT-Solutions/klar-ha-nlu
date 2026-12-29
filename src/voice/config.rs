@@ -116,6 +116,8 @@ pub struct VoiceSettings {
     pub voice_isolation: bool,
     pub max_session_s: f32,
     pub max_stored_sessions: usize,
+    /// Days to keep recorded Voice sessions (`0` = keep until `max_stored_sessions`).
+    pub session_retention_days: u32,
     pub publish_ha_sensors: bool,
     pub auto_asr_boost: bool,
     pub ha_url: String,
@@ -146,6 +148,7 @@ impl Default for VoiceSettings {
             voice_isolation: true,
             max_session_s: 30.0,
             max_stored_sessions: 200,
+            session_retention_days: 14,
             publish_ha_sensors: true,
             auto_asr_boost: true,
             ha_url: String::new(),
@@ -251,6 +254,7 @@ pub struct VoiceSettingsPatch {
     pub voice_isolation: Option<bool>,
     pub max_session_s: Option<f32>,
     pub max_stored_sessions: Option<usize>,
+    pub session_retention_days: Option<u32>,
     pub publish_ha_sensors: Option<bool>,
     pub auto_asr_boost: Option<bool>,
     pub ha_url: Option<String>,
@@ -323,7 +327,10 @@ impl VoiceSettingsStore {
             guard.max_session_s = v.clamp(5.0, 120.0);
         }
         if let Some(v) = patch.max_stored_sessions {
-            guard.max_stored_sessions = v.clamp(10, 2000);
+            guard.max_stored_sessions = v.clamp(0, 2000);
+        }
+        if let Some(v) = patch.session_retention_days {
+            guard.session_retention_days = v.clamp(0, 3650);
         }
         if let Some(v) = patch.publish_ha_sensors {
             guard.publish_ha_sensors = v;

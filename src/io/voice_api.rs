@@ -83,6 +83,10 @@ async fn get_settings(State(state): State<AppState>) -> ApiResult {
 
 async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSettingsPatch>) -> ApiResult {
     let updated = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    let pruned = state.voice.sessions.prune(updated.session_retention_days, updated.max_stored_sessions);
+    if pruned > 0 {
+        state.voice.events.emit("sessions_cleared", json!({ "deleted": pruned, "remaining": state.voice.sessions.len() }));
+    }
     Ok(Json(json!(updated.redacted())))
 }
 

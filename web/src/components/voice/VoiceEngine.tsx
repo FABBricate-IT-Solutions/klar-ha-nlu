@@ -231,6 +231,48 @@ export function VoiceEngine({
               </label>
             </div>
 
+            <div className="mt-1 border-t border-border/60 pt-3 flex flex-col gap-3">
+              <span className="text-sm font-medium">
+                {de ? "Aufbewahrung & automatische Bereinigung" : "Retention & automatic cleanup"}
+              </span>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="voice-field flex flex-col gap-1">
+                  <span className="text-muted-foreground font-medium">
+                    {de ? "Aufbewahrungsdauer (Tage)" : "Retention duration (days)"}
+                  </span>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="3650"
+                    value={form.session_retention_days ?? 14}
+                    onChange={(e) =>
+                      set("session_retention_days", Math.max(0, Math.min(3650, Math.trunc(Number(e.target.value) || 0))))
+                    }
+                  />
+                  <span className="text-[11px] text-muted-foreground">
+                    {de ? "0 = unbegrenzt (Standard: 14 Tage)" : "0 = unlimited (default: 14 days)"}
+                  </span>
+                </label>
+                <label className="voice-field flex flex-col gap-1">
+                  <span className="text-muted-foreground font-medium">
+                    {de ? "Max. gespeicherte Sessions" : "Max stored sessions"}
+                  </span>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="2000"
+                    value={form.max_stored_sessions ?? 200}
+                    onChange={(e) =>
+                      set("max_stored_sessions", Math.max(0, Math.min(2000, Math.trunc(Number(e.target.value) || 0))))
+                    }
+                  />
+                  <span className="text-[11px] text-muted-foreground">
+                    {de ? "0 = keine Aufnahmen speichern (Standard: 200)" : "0 = disable recording (default: 200)"}
+                  </span>
+                </label>
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center gap-2 pt-2">
               <Button type="button" onClick={() => void save()} disabled={saving}>
                 <SaveIcon className="size-4" />

@@ -71,7 +71,7 @@ export function VoicePage({
         voiceApi.status(),
         voiceApi.people(),
         voiceApi.satellites(),
-        voiceApi.sessions(60),
+        voiceApi.sessions(200),
         voiceApi.logs(100),
       ]);
       setStatus(st);
@@ -129,6 +129,7 @@ export function VoicePage({
             }
             if (
               ev.event === "session_created" ||
+              ev.event === "sessions_cleared" ||
               ev.event === "satellite_state" ||
               ev.event === "speaker" ||
               ev.event === "model_ready" ||

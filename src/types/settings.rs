@@ -183,6 +183,12 @@ pub struct Settings {
     /// Optional headline feeds, one http(s) URL per Assist pack. Empty uses the built-in feed.
     #[serde(default)]
     pub news_feeds: Vec<NewsFeed>,
+    /// Hours to keep Klar conversation journal entries (`0` = keep until `journal_max_turns`).
+    #[serde(default = "default_journal_retention_hours")]
+    pub journal_retention_hours: u32,
+    /// Maximum number of Klar conversation turns kept (`0` = disable recording).
+    #[serde(default = "default_journal_max_turns")]
+    pub journal_max_turns: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -250,6 +256,10 @@ struct SettingsJson {
     custom_voice_traits: VoiceTraits,
     #[serde(default)]
     news_feeds: Vec<NewsFeed>,
+    #[serde(default = "default_journal_retention_hours")]
+    journal_retention_hours: u32,
+    #[serde(default = "default_journal_max_turns")]
+    journal_max_turns: u32,
 }
 
 impl From<SettingsJson> for Settings {
@@ -289,6 +299,8 @@ impl From<SettingsJson> for Settings {
             custom_voice_seed: raw.custom_voice_seed,
             custom_voice_traits: raw.custom_voice_traits,
             news_feeds: kept_news_feeds(raw.news_feeds),
+            journal_retention_hours: raw.journal_retention_hours.min(MAX_JOURNAL_RETENTION_HOURS),
+            journal_max_turns: raw.journal_max_turns.min(MAX_JOURNAL_MAX_TURNS),
         }
     }
 }
@@ -325,8 +337,23 @@ impl Default for Settings {
             custom_voice_seed: String::new(),
             custom_voice_traits: VoiceTraits::default(),
             news_feeds: Vec::new(),
+            journal_retention_hours: DEFAULT_JOURNAL_RETENTION_HOURS,
+            journal_max_turns: DEFAULT_JOURNAL_MAX_TURNS,
         }
     }
+}
+
+pub const DEFAULT_JOURNAL_RETENTION_HOURS: u32 = 24;
+pub const MAX_JOURNAL_RETENTION_HOURS: u32 = 8760;
+pub const DEFAULT_JOURNAL_MAX_TURNS: u32 = 200;
+pub const MAX_JOURNAL_MAX_TURNS: u32 = 5000;
+
+fn default_journal_retention_hours() -> u32 {
+    DEFAULT_JOURNAL_RETENTION_HOURS
+}
+
+fn default_journal_max_turns() -> u32 {
+    DEFAULT_JOURNAL_MAX_TURNS
 }
 
 pub fn kept_news_feeds(feeds: Vec<NewsFeed>) -> Vec<NewsFeed> {

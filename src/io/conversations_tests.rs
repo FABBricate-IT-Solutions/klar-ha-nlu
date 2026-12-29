@@ -242,3 +242,96 @@ fn journal_append_keeps_prior_lines_readable() {
     assert!(lines[0].contains("\"c1\""), "{raw}");
     assert!(lines[1].contains("\"c2\""), "{raw}");
 }
+
+fn synthetic_turn(id: &str, ts_ms: u64) -> ConversationTurn {
+    ConversationTurn {
+        conversation_id: id.into(),
+        ts_ms,
+        text: Some(format!("turn {id}")),
+        tokens: Vec::new(),
+        decision: "chat".into(),
+        reject_reason: None,
+        speech: "ok".into(),
+        speech_source: None,
+        refine_band: None,
+        confidence: 1.0,
+        briefing: false,
+        evidence_kinds: Vec::new(),
+        last_names: Vec::new(),
+        entity_ids: Vec::new(),
+        confirm_prompt: None,
+        candidate_id: None,
+        preferred_area: None,
+        speaker_id: None,
+        speaker_name: None,
+        speaker_color: None,
+        speaker_score: None,
+    }
+}
+
+#[test]
+fn journal_retention_policy_prunes_by_age_and_count_and_supports_unlimited() {
+    let scratch = TestDir::new("journal-retention");
+    let dir = scratch.path().to_path_buf();
+    let now = now_ms();
+    let hour = 3_600_000u64;
+
+    // Unlimited age (0) keeps turns from 10 days ago.
+    let journal = ConversationJournal::open_with_retention(&dir, 0, 10);
+    journal.append(synthetic_turn("old", now.saturating_sub(240 * hour)));
+    journal.append(synthetic_turn("mid", now.saturating_sub(12 * hour)));
+    journal.append(synthetic_turn("fresh", now.saturating_sub(hour)));
+    assert_eq!(journal.list().len(), 3);
+
+    // Tighten retention to 24 h -> drops the 10-day-old turn immediately & persists to disk.
+    let pruned = journal.configure(24, 10);
+    assert_eq!(pruned, 1);
+    let ids: Vec<_> = journal.list().into_iter().map(|t| t.conversation_id).collect();
+    assert_eq!(ids, vec!["mid", "fresh"]);
+
+    // Tighten max_turns to 1 -> drops "mid", keeps only "fresh".
+    let pruned_cap = journal.configure(24, 1);
+    assert_eq!(pruned_cap, 1);
+    let reopened = ConversationJournal::open_with_retention(&dir, 24, 1);
+    assert_eq!(reopened.list().len(), 1);
+    assert_eq!(reopened.list()[0].conversation_id, "fresh");
+
+    // Setting max_turns = 0 clears existing entries and disables recording new ones.
+    assert_eq!(reopened.configure(24, 0), 1);
+    reopened.append(synthetic_turn("ignored", now));
+    assert!(reopened.list().is_empty());
+}
+
+#[test]
+fn journal_delete_matching_supports_age_range_and_all() {
+    let scratch = TestDir::new("journal-delete-matching");
+    let dir = scratch.path().to_path_buf();
+    let now = now_ms();
+    let hour = 3_600_000u64;
+
+    let journal = ConversationJournal::open_with_retention(&dir, 0, 50);
+    journal.append(synthetic_turn("t1", now.saturating_sub(100 * hour)));
+    journal.append(synthetic_turn("t2", now.saturating_sub(10 * hour)));
+    journal.append(synthetic_turn("t3", now.saturating_sub(2 * hour)));
+    journal.append(synthetic_turn("t4", now.saturating_sub(10 * 60_000)));
+
+    // Empty filter is refused to avoid accidental wipes.
+    assert!(journal.delete_matching_at(now, false, None, None, None).is_err());
+    assert!(journal.delete_matching_at(now, false, None, Some(now), Some(now - 1000)).is_err());
+
+    // Delete older than 24 h -> removes t1.
+    let (deleted, remaining) = journal.delete_matching_at(now, false, Some(24.0), None, None).unwrap();
+    assert_eq!((deleted, remaining), (1, 3));
+
+    // Delete custom range [now - 12h, now - 1h] -> removes t2 and t3, keeps t4.
+    let (deleted, remaining) =
+        journal.delete_matching_at(now, false, None, Some(now.saturating_sub(12 * hour)), Some(now.saturating_sub(hour))).unwrap();
+    assert_eq!((deleted, remaining), (2, 1));
+    assert_eq!(journal.list()[0].conversation_id, "t4");
+
+    // Delete all -> removes t4 and persists empty journal.
+    let (deleted, remaining) = journal.delete_matching_at(now, true, None, None, None).unwrap();
+    assert_eq!((deleted, remaining), (1, 0));
+    let reopened = ConversationJournal::open_with_retention(&dir, 0, 50);
+    assert!(reopened.list().is_empty());
+}

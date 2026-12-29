@@ -235,8 +235,11 @@ async fn set_settings(
     {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
+    body.journal_retention_hours = body.journal_retention_hours.min(crate::types::MAX_JOURNAL_RETENTION_HOURS);
+    body.journal_max_turns = body.journal_max_turns.min(crate::types::MAX_JOURNAL_MAX_TURNS);
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;
     *state.settings.lock().await = body.clone();
+    state.journal.configure(body.journal_retention_hours, body.journal_max_turns);
     Ok(Json(body))
 }
 
@@ -251,6 +254,7 @@ async fn patch_settings(
     let body = crate::io::trainer::patch_settings_http(&current, &patch).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;
     *state.settings.lock().await = body.clone();
+    state.journal.configure(body.journal_retention_hours, body.journal_max_turns);
     Ok(Json(body))
 }
 

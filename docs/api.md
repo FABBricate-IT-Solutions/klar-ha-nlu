@@ -40,6 +40,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/settings` | Write | Engine-Settings-Store (GET/POST vollständig, PATCH partiell). |
 | `GET` | `/api/ui` | Read | Persistenter UI-Zustand im Overlay. |
 | `POST` | `/api/ui` | Write | Persistenter UI-Zustand im Overlay. |
+| `DELETE` | `/api/v2/conversations` | Write | Gesprächsjournal (letzte 200 Turns / 24 h). |
 | `GET` | `/api/v2/conversations` | Read | Gesprächsjournal (letzte 200 Turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE-Stream der Journal-Turns (Snapshot, dann jeder neue Turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Journal-Turn mit gemeintem Intent/Ziel markieren; nlu_expect-Fall exportieren. |
@@ -109,6 +110,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Satelliten-Stimm-Training beenden und gesammelte Sprache optional speichern. |
+| `DELETE` | `/api/v2/voice/sessions` | Write | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `GET` | `/api/v2/voice/sessions` | Read | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Details einer Sprachsession abrufen oder Session löschen. |
 | `GET` | `/api/v2/voice/sessions/{id}` | Read | Details einer Sprachsession abrufen oder Session löschen. |

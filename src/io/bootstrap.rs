@@ -102,6 +102,7 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
 
     let (stop, stopping) = watch::channel(false);
     state.voice.spawn_background(stopping.clone());
+    spawn_journal_gc(state.journal.clone(), stopping.clone());
     tracing::info!("UI auf http://{}", args.http);
     let mut http = tokio::spawn(http_server::serve(http_listener, web::router(state.clone()), HttpLimits::default(), stopping.clone()));
     tracing::info!("Wyoming lauscht auf {}", args.wyoming);
@@ -248,6 +249,29 @@ fn write_token_file(path: &Path, token: &str) -> std::io::Result<()> {
     Ok(())
 }
 
+fn spawn_journal_gc(journal: crate::io::conversations::ConversationJournal, mut stop: watch::Receiver<bool>) {
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(Duration::from_secs(3600));
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        interval.tick().await;
+        loop {
+            tokio::select! {
+                _ = stop.changed() => {
+                    if *stop.borrow() {
+                        break;
+                    }
+                }
+                _ = interval.tick() => {
+                    let pruned = journal.prune_now();
+                    if pruned > 0 {
+                        tracing::info!("Gesprächsjournal-Bereinigung hat {pruned} abgelaufene Einträge entfernt");
+                    }
+                }
+            }
+        }
+    });
+}
+
 async fn reload_home(state: AppState, config_dir: PathBuf, data_dir: PathBuf) {
     let mut stamp = registry_stamp(&config_dir);
     loop {
@@ -261,7 +285,10 @@ async fn reload_home(state: AppState, config_dir: PathBuf, data_dir: PathBuf) {
         let n = loaded.graph.entities.len();
         state.home.replace(loaded.graph).await;
         *state.custom.lock().await = loaded.custom;
+        let journal_retention_hours = loaded.settings.journal_retention_hours;
+        let journal_max_turns = loaded.settings.journal_max_turns;
         *state.settings.lock().await = loaded.settings;
+        state.journal.configure(journal_retention_hours, journal_max_turns);
         crate::lang::install_user_overlay(if loaded.language.sets.is_empty() { None } else { Some(loaded.language) });
         tracing::info!("Home-Graph neu geladen ({n} Entitäten)");
     }
