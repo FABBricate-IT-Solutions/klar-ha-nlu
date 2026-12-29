@@ -2101,4 +2101,43 @@ button.klar-rail-node:hover {
   }
 }
 
+/* Klar Voice Studio — override unlayered label/select/range rules from theme.css */
+.voice-studio label {
+  margin: 0;
+}
+
+.voice-studio label.voice-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.voice-studio label.voice-toggle,
+.voice-studio label.voice-slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--foreground);
+}
+
+.voice-studio label.voice-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--foreground);
+}
+
+.voice-studio select {
+  padding: 0 0.625rem;
+  height: 2.25rem;
+  line-height: 2.25rem;
+}
+
+.voice-studio input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+
 

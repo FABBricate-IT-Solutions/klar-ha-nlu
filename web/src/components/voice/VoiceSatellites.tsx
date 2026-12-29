@@ -119,12 +119,12 @@ export function VoiceSatellites({
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 text-xs">
-                <label className="flex flex-col gap-1">
+                <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground flex items-center gap-1">
                     <ShieldIcon className="size-3" /> {copy.policyLabel}
                   </span>
                   <select
-                    className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                    className="h-9 rounded-md border border-input bg-background px-2.5 text-xs"
                     value={sat.policy}
                     onChange={(e) => void patch(sat.entity_id, { policy: e.target.value as AccessPolicy })}
                   >
@@ -134,10 +134,10 @@ export function VoiceSatellites({
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-1">
+                <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground">{copy.eosLabel}</span>
                   <select
-                    className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                    className="h-9 rounded-md border border-input bg-background px-2.5 text-xs"
                     value={sat.eos_override ?? ""}
                     onChange={(e) =>
                       void patch(sat.entity_id, {
@@ -192,7 +192,7 @@ function ToggleRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-2.5 py-2 text-xs cursor-pointer">
+    <label className="voice-toggle flex items-center justify-between gap-2 rounded-lg border border-border/60 px-2.5 py-2 text-xs cursor-pointer">
       <span>{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>

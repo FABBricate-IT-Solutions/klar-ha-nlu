@@ -1,8 +1,9 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultUi } from "../src/appDefaults";
+import { VoiceEngine } from "../src/components/voice/VoiceEngine";
 import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
-import { voiceApi, type SessionRecord, type VoiceStatus } from "../src/components/voice/voiceApi";
+import { formatVoiceTime, voiceApi, type SessionRecord, type VoiceStatus } from "../src/components/voice/voiceApi";
 import { voiceCopy } from "../src/components/voice/voiceCopy";
 import { VoicePage } from "../src/pages/VoicePage";
 import { hrefFor, parseHash } from "../src/routes";
@@ -158,5 +159,33 @@ describe("Klar Voice routing & Studio UI", () => {
     const rawBtn = screen.getByRole("button", { name: /Raw/i });
     await user.click(rawBtn);
     expect(screen.getByText(/other voice cut/i)).toBeInTheDocument();
+  });
+
+  it("formats Unix second/millisecond timestamps safely without Invalid Date", () => {
+    const formattedSec = formatVoiceTime(1_767_000_000);
+    expect(formattedSec).not.toContain("Invalid");
+    expect(formattedSec).not.toBe("—");
+    const formattedMs = formatVoiceTime(undefined, 1_767_000_000_000);
+    expect(formattedMs).toBe(formattedSec);
+    expect(formatVoiceTime(undefined, undefined)).toBe("—");
+    expect(formatVoiceTime(Number.NaN)).toBe("—");
+  });
+
+  it("renders rounded model sizes and Rust log entries with ts + target", () => {
+    const statusWithFloat: VoiceStatus = {
+      ...sampleStatus,
+      models: [{ ...sampleStatus.models[0], approx_mb: 2.299999952316284 }],
+    };
+    renderUi(
+      <VoiceEngine
+        status={statusWithFloat}
+        logs={[{ ts: 1_767_000_000, level: "info", target: "wyoming", message: "Wyoming STT listening" }]}
+        copy={voiceCopy("en")}
+        onRefresh={() => {}}
+      />,
+    );
+    expect(screen.getByText(/~2\.3 MB/)).toBeInTheDocument();
+    expect(screen.getByText("[wyoming]")).toBeInTheDocument();
+    expect(screen.queryByText(/Invalid Date/)).not.toBeInTheDocument();
   });
 });

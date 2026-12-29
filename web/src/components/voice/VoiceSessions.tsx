@@ -189,7 +189,7 @@ export function VoiceSessions({
               </CardHeader>
               <CardContent className="flex flex-col gap-2.5 text-xs">
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="voice-replay-rec" className="flex justify-between">
+                  <label htmlFor="voice-replay-rec" className="voice-slider-label flex justify-between">
                     <span>{copy.replayRecThr}</span>
                     <span className="mono">{recThr.toFixed(2)}</span>
                   </label>
@@ -204,7 +204,7 @@ export function VoiceSessions({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="voice-replay-other" className="flex justify-between">
+                  <label htmlFor="voice-replay-other" className="voice-slider-label flex justify-between">
                     <span>{copy.replayOtherThr}</span>
                     <span className="mono">{otherThr.toFixed(2)}</span>
                   </label>

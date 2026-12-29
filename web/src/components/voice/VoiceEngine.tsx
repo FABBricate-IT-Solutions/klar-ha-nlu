@@ -6,7 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { voiceApi, type VoiceLogEntry, type VoiceModelStatus, type VoiceSettings, type VoiceStatus } from "./voiceApi";
+import {
+  formatVoiceTime,
+  voiceApi,
+  type VoiceLogEntry,
+  type VoiceModelStatus,
+  type VoiceSettings,
+  type VoiceStatus,
+} from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
 
 export function VoiceEngine({
@@ -111,7 +118,7 @@ export function VoiceEngine({
             <CardTitle className="text-base">{copy.upstreamTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-xs">
-            <label className="flex flex-col gap-1">
+            <label className="voice-field flex flex-col gap-1">
               <span className="text-muted-foreground">{copy.upstreamMode}</span>
               <select
                 className="h-9 rounded-md border border-input bg-background px-2.5 text-sm"
@@ -128,14 +135,14 @@ export function VoiceEngine({
 
             {draft.stt_upstream_mode === "wyoming" ? (
               <div className="grid gap-2 sm:grid-cols-3">
-                <label className="flex flex-col gap-1 sm:col-span-2">
+                <label className="voice-field flex flex-col gap-1 sm:col-span-2">
                   <span className="text-muted-foreground">{copy.wyomingHost}</span>
                   <Input
                     value={draft.stt_upstream_wyoming_host}
                     onChange={(e) => setDraft({ ...draft, stt_upstream_wyoming_host: e.target.value })}
                   />
                 </label>
-                <label className="flex flex-col gap-1">
+                <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground">{copy.wyomingPort}</span>
                   <Input
                     type="number"
@@ -146,7 +153,7 @@ export function VoiceEngine({
               </div>
             ) : (
               <>
-                <label className="flex flex-col gap-1">
+                <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground">{copy.upstreamUrl}</span>
                   <Input
                     value={draft.stt_upstream_url}
@@ -154,14 +161,14 @@ export function VoiceEngine({
                   />
                 </label>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1">
+                  <label className="voice-field flex flex-col gap-1">
                     <span className="text-muted-foreground">{copy.upstreamModel}</span>
                     <Input
                       value={draft.stt_upstream_model}
                       onChange={(e) => setDraft({ ...draft, stt_upstream_model: e.target.value })}
                     />
                   </label>
-                  <label className="flex flex-col gap-1">
+                  <label className="voice-field flex flex-col gap-1">
                     <span className="text-muted-foreground">{copy.upstreamApiKey}</span>
                     <Input
                       type="password"
@@ -173,7 +180,7 @@ export function VoiceEngine({
               </>
             )}
 
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
+            <label className="voice-toggle flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
               <span>{copy.autoAsrBoost}</span>
               <Switch
                 checked={draft.auto_asr_boost}
@@ -181,7 +188,7 @@ export function VoiceEngine({
               />
             </label>
 
-            <label className="flex flex-col gap-1">
+            <label className="voice-field flex flex-col gap-1">
               <span className="text-muted-foreground">{copy.customPrompt}</span>
               <Input
                 value={draft.stt_prompt}
@@ -212,7 +219,7 @@ export function VoiceEngine({
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-xs">
-            <label className="flex flex-col gap-1">
+            <label className="voice-field flex flex-col gap-1">
               <span className="text-muted-foreground">{copy.haUrl}</span>
               <Input
                 placeholder="http://homeassistant.local:8123"
@@ -220,7 +227,7 @@ export function VoiceEngine({
                 onChange={(e) => setDraft({ ...draft, ha_url: e.target.value })}
               />
             </label>
-            <label className="flex flex-col gap-1">
+            <label className="voice-field flex flex-col gap-1">
               <span className="text-muted-foreground">{copy.haToken}</span>
               <Input
                 type="password"
@@ -228,7 +235,7 @@ export function VoiceEngine({
                 onChange={(e) => setDraft({ ...draft, ha_token: e.target.value })}
               />
             </label>
-            <label className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
+            <label className="voice-toggle flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
               <span>{copy.publishHaSensors}</span>
               <Switch
                 checked={draft.publish_ha_sensors}
@@ -237,7 +244,7 @@ export function VoiceEngine({
             </label>
 
             <div className="grid gap-2 sm:grid-cols-2 pt-2 border-t border-border/60">
-              <label className="flex flex-col gap-1">
+              <label className="voice-field flex flex-col gap-1">
                 <span className="text-muted-foreground">{copy.speakerModel}</span>
                 <select
                   className="h-9 rounded-md border border-input bg-background px-2 text-sm"
@@ -249,7 +256,7 @@ export function VoiceEngine({
                   <option value="light">Light (ReDimNet2 B1)</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1">
+              <label className="voice-field flex flex-col gap-1">
                 <span className="text-muted-foreground">{copy.finishedSpeaking}</span>
                 <select
                   className="h-9 rounded-md border border-input bg-background px-2 text-sm"
@@ -263,11 +270,11 @@ export function VoiceEngine({
             </div>
 
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
+              <label className="voice-toggle flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
                 <span>{copy.voxlockIsolation}</span>
                 <Switch checked={draft.voice_isolation} onCheckedChange={(v) => setDraft({ ...draft, voice_isolation: v })} />
               </label>
-              <label className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
+              <label className="voice-toggle flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2 cursor-pointer">
                 <span>{copy.denoise}</span>
                 <Switch checked={draft.spectral_denoise} onCheckedChange={(v) => setDraft({ ...draft, spectral_denoise: v })} />
               </label>
@@ -294,9 +301,9 @@ export function VoiceEngine({
               <span className="text-muted-foreground">—</span>
             ) : (
               logs.slice(-40).reverse().map((l, idx) => (
-                <div key={`${l.ts_ms}-${idx}`} className="flex gap-2">
-                  <span className="text-muted-foreground shrink-0">{new Date(l.ts_ms).toLocaleTimeString()}</span>
-                  <span className="text-primary shrink-0">[{l.source}]</span>
+                <div key={`${l.ts ?? l.ts_ms ?? idx}-${idx}`} className="flex gap-2">
+                  <span className="text-muted-foreground shrink-0">{formatVoiceTime(l.ts, l.ts_ms)}</span>
+                  <span className="text-primary shrink-0">[{l.target || l.source || l.level || "voice"}]</span>
                   <span className="break-all">{l.message}</span>
                 </div>
               ))
@@ -333,7 +340,7 @@ function ModelCard({
         <div>
           <p className="text-sm font-medium">{model.title}</p>
           <p className="mono text-[11px] text-muted-foreground">
-            {model.filename} · ~{model.approx_mb} MB · {model.license}
+            {model.filename} · ~{Number(model.approx_mb.toFixed(1))} MB · {model.license}
           </p>
         </div>
         {model.present ? (
@@ -360,7 +367,7 @@ function ModelCard({
             {prog?.downloading ? copy.downloading : copy.download}
           </Button>
         ) : null}
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent transition">
+        <label className="voice-upload-btn inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent transition">
           <UploadIcon className="size-3.5" />
           <span>{copy.uploadOnnx}</span>
           <input

@@ -83,22 +83,29 @@ export function VoicePage({
     const connect = () => {
       if (ctrl.signal.aborted) return;
       voiceApi
-        .subscribeLive((ev) => {
-          attempt = 0;
-          setLive(true);
-          enrollListenerRef.current?.(ev);
-          setFeed((prev) => [ev, ...prev].slice(0, 40));
-          if (
-            ev.event === "session_created" ||
-            ev.event === "satellite_state" ||
-            ev.event === "speaker" ||
-            ev.event === "model_ready" ||
-            ev.event === "model_progress" ||
-            ev.event === "ha_sync"
-          ) {
-            void refreshAll();
-          }
-        }, ctrl.signal)
+        .subscribeLive(
+          (ev) => {
+            attempt = 0;
+            setLive(true);
+            enrollListenerRef.current?.(ev);
+            setFeed((prev) => [ev, ...prev].slice(0, 40));
+            if (
+              ev.event === "session_created" ||
+              ev.event === "satellite_state" ||
+              ev.event === "speaker" ||
+              ev.event === "model_ready" ||
+              ev.event === "model_progress" ||
+              ev.event === "ha_sync"
+            ) {
+              void refreshAll();
+            }
+          },
+          ctrl.signal,
+          () => {
+            attempt = 0;
+            setLive(true);
+          },
+        )
         .catch(() => {
           if (ctrl.signal.aborted) return;
           setLive(false);
@@ -123,7 +130,7 @@ export function VoicePage({
   };
 
   return (
-    <div className="page">
+    <div className="page voice-studio">
       <section className="hero">
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2.5">

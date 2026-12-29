@@ -232,10 +232,10 @@ function EntitySelect({
   onChange: (next: string) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="voice-field flex flex-col gap-1">
       <span className="text-muted-foreground">{label}</span>
       <select
-        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+        className="h-9 rounded-md border border-input bg-background px-2.5 text-xs"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >

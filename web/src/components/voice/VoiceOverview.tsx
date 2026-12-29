@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { voiceApi, type VoiceLiveEnvelope, type VoiceStatus } from "./voiceApi";
+import { formatVoiceTime, voiceApi, type VoiceLiveEnvelope, type VoiceStatus } from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
 
 export function VoiceOverview({
@@ -158,7 +158,9 @@ export function VoiceOverview({
             <CardTitle className="text-base flex flex-wrap gap-1.5">
               <Badge variant={health.vad_backend === "silero_onnx" ? "default" : "outline"}>{health.vad_backend}</Badge>
               <Badge variant={health.voxlock_loaded ? "default" : "outline"}>
-                {health.voxlock_loaded ? `VoxLock${status.voxlock_last_rtf ? ` ${status.voxlock_last_rtf}×` : ""}` : "Trim + Denoise"}
+                {health.voxlock_loaded
+                  ? `VoxLock${status.voxlock_last_rtf ? ` ${status.voxlock_last_rtf.toFixed(2)}×` : ""}`
+                  : "Trim + Denoise"}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -184,15 +186,15 @@ export function VoiceOverview({
           ) : (
             <div className="flex flex-col divide-y divide-border/60">
               {feed.slice(0, 12).map((ev, idx) => (
-                <div key={`${ev.ts_ms}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="mono text-[11px]">{ev.event}</Badge>
+                <div key={`${ev.ts ?? ev.ts_ms ?? idx}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Badge variant="outline" className="mono text-[11px] shrink-0">{ev.event}</Badge>
                     <span className="text-foreground/90 truncate max-w-xl">
                       {formatFeedEvent(ev)}
                     </span>
                   </div>
-                  <span className="mono text-muted-foreground">
-                    {new Date(ev.ts_ms).toLocaleTimeString()}
+                  <span className="mono text-muted-foreground shrink-0">
+                    {formatVoiceTime(ev.ts, ev.ts_ms)}
                   </span>
                 </div>
               ))}
@@ -222,7 +224,8 @@ function formatFeedEvent(ev: VoiceLiveEnvelope): string {
     return `${String(d.filename || "")} ready`;
   }
   if (ev.event === "log") {
-    return `[${String(d.source || "")}] ${String(d.message || "")}`;
+    const scope = String(d.target || d.source || d.level || "voice");
+    return `[${scope}] ${String(d.message || "")}`;
   }
   return JSON.stringify(d).slice(0, 120);
 }
