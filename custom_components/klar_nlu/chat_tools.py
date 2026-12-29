@@ -20,7 +20,7 @@ def chat_tool_schemas(*, web_lookup: bool, news_briefing: bool) -> list[dict[str
         tools.append(
             _tool(
                 LOOKUP,
-                "Fetch Wikipedia or Wikidata for a world-fact question. Call this before answering facts about people, places, sizes, or offices.",
+                "Fetch Wikipedia or Wikidata for a world-fact question. Always call this before answering facts about people, places, sizes, or offices.",
                 {"query": {"type": "string", "description": "The factual question as asked."}},
                 ["query"],
             )
@@ -29,7 +29,7 @@ def chat_tool_schemas(*, web_lookup: bool, news_briefing: bool) -> list[dict[str
         tools.append(
             _tool(
                 NEWS,
-                "Fetch current news headlines or a named story from the configured feeds.",
+                "Fetch current news headlines or a named story from the configured feeds. Always call this when asked for news, headlines, or what is new.",
                 {
                     "topic": {"type": "string", "description": "Optional topic or story name."},
                     "follow_up": {"type": "boolean", "description": "True when the user asks about a story already briefed."},
@@ -42,21 +42,20 @@ def chat_tool_schemas(*, web_lookup: bool, news_briefing: bool) -> list[dict[str
 
 def chat_tool_prompt(pack: str, tools: list[dict[str, Any]]) -> str:
     names = [str(tool.get("function", {}).get("name") or "") for tool in tools]
-    german = pack == "de" or pack.startswith("de-")
-    if german:
-        lines = ["Du darfst diese Werkzeuge nutzen, bevor du antwortest:"]
+    if pack == "de" or pack.startswith("de-"):
+        lines = ["Du MUSST vor der Antwort das passende Werkzeug aufrufen:"]
         if LOOKUP in names:
-            lines.append("klar.lookup für Fakten von außen. Ohne Abruf keine Weltfakten erfinden.")
+            lines.append("Rufe klar.lookup auf bei Wissensfragen zu Personen, Ämtern, Orten, Zahlen oder Weltfakten — erfinde keine Fakten ohne Abruf.")
         if NEWS in names:
-            lines.append("klar.news für aktuelle Nachrichten und Folgen zu einer Meldung.")
-        lines.append("Smalltalk und Witze ohne Werkzeug beantworten.")
+            lines.append("Rufe klar.news auf bei Fragen nach Nachrichten, Schlagzeilen, Aktuellem oder was es Neues gibt (mit oder ohne Thema).")
+        lines.append("Antworte bei solchen Fragen niemals ohne Werkzeugaufruf und stelle keine Rückfrage stattdessen. Nenne nach dem Werkzeugaufruf die abgerufenen Fakten oder Schlagzeilen konkret in kurzen gesprochenen Sätzen ohne Markdown-Listen. Nur Smalltalk und Witze beantwortest du direkt ohne Werkzeug.")
         return " ".join(lines)
-    lines = ["You may use these tools before answering:"]
+    lines = ["You MUST call the matching tool before answering:"]
     if LOOKUP in names:
-        lines.append("klar.lookup for outside facts. Do not invent world facts without a fetch.")
+        lines.append("Call klar.lookup for factual questions about people, offices, places, numbers, or world facts — never answer world facts from memory without fetching.")
     if NEWS in names:
-        lines.append("klar.news for current headlines and follow-ups about a story.")
-    lines.append("Answer small talk and jokes without a tool.")
+        lines.append("Call klar.news when asked for news, headlines, current events, or what is new (with or without a topic).")
+    lines.append("Never answer such questions without calling the tool first and never ask a clarifying question instead. After a tool returns, state the fetched facts or headlines directly in short plain spoken sentences without markdown lists. Answer only small talk and jokes directly without a tool.")
     return " ".join(lines)
 
 
