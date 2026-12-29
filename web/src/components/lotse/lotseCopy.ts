@@ -19,10 +19,6 @@ export type LotseCopy = {
   allowedTools: string;
   contextLabel: string;
   composerHint: string;
-  consentBannerTitle: string;
-  consentBannerHint: string;
-  consentComposerPlaceholder: string;
-  consentReplyInvalid: string;
   openInLab: string;
   inspectEntity: string;
   askLotse: string;
@@ -70,10 +66,6 @@ const EN: LotseCopy = {
   allowedTools: "{n} tools allowed",
   contextLabel: "Viewing",
   composerHint: "Enter to send · Shift+Enter for new line",
-  consentBannerTitle: "Approval required: {tool}",
-  consentBannerHint: "Click an action above or reply “yes” / “do it” / “no”.",
-  consentComposerPlaceholder: "Approval pending — click above or type “yes” / “do it” / “no”…",
-  consentReplyInvalid: "Waiting for approval on “{tool}”: click an approval button or reply “yes” / “do it” / “no”.",
   openInLab: "Open in Lab",
   inspectEntity: "Inspect",
   askLotse: "Ask Lotse",
@@ -152,10 +144,6 @@ const DE: LotseCopy = {
   allowedTools: "{n} Tools erlaubt",
   contextLabel: "Ansicht",
   composerHint: "Enter senden · Shift+Enter Umbruch",
-  consentBannerTitle: "Freigabe erforderlich: {tool}",
-  consentBannerHint: "Button wählen oder „ja“ / „mach das“ / „nein“ antworten.",
-  consentComposerPlaceholder: "Freigabe offen — Button wählen oder „ja“ / „mach das“ / „nein“ tippen…",
-  consentReplyInvalid: "Freigabe für „{tool}“ ausstehend: Bitte Button wählen oder „ja“ / „mach das“ / „nein“ antworten.",
   openInLab: "Im Labor öffnen",
   inspectEntity: "Prüfen",
   askLotse: "Lotse fragen",

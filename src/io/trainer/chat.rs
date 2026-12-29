@@ -794,5 +794,17 @@ mod tests {
 
         // Report #7: strip LaTeX arrows.
         assert_eq!(sanitize_lotse_prose("Input $\\rightarrow$ Match"), "Input → Match");
+
+        // All 67 language packs' canonical `answers.yes` entries are recognized by `is_short_confirm`.
+        for id in crate::lang::LangId::all() {
+            for word in id.pack().answers.yes {
+                assert!(is_short_confirm(word), "pack {:?} yes word {:?} must be recognized", id, word);
+            }
+        }
+        for sample in ["Sí!", "Tak!", "Evet", "はい", "نعم", "हाँ", "네", "好", "hazlo", "doe het", "fais-le"] {
+            assert!(is_short_confirm(sample), "multilingual confirm {:?} must be recognized", sample);
+        }
+        assert!(!is_short_confirm("nein"));
+        assert!(!is_short_confirm("what about the kitchen?"));
     }
 }

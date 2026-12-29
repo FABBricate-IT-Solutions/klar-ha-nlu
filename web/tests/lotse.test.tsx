@@ -328,16 +328,23 @@ describe("Lotse frontend components", () => {
     expect(screen.queryByText(/Standardlicht/i)).not.toBeInTheDocument();
   });
 
-  it("parses natural approval and denial replies for pending tool consent", () => {
-    expect(parseConsentReply("ja")).toBe("allow_once");
-    expect(parseConsentReply("Mach das!")).toBe("allow_once");
-    expect(parseConsentReply("ja, mach das")).toBe("allow_once");
-    expect(parseConsentReply("yes please.")).toBe("allow_once");
-    expect(parseConsentReply("immer erlauben")).toBe("allow");
-    expect(parseConsentReply("Always")).toBe("allow");
-    expect(parseConsentReply("nein")).toBe("deny");
-    expect(parseConsentReply("Abbrechen!")).toBe("deny");
-    expect(parseConsentReply("was ist mit der küche?")).toBeNull();
+  it("parses natural approval and denial replies across languages for pending tool consent", () => {
+    expect(parseConsentReply("ja", de)).toBe("allow_once");
+    expect(parseConsentReply("Mach das!", de)).toBe("allow_once");
+    expect(parseConsentReply("ja, mach das", de)).toBe("allow_once");
+    expect(parseConsentReply("yes please.", en)).toBe("allow_once");
+    expect(parseConsentReply("immer erlauben", de)).toBe("allow");
+    expect(parseConsentReply("Always", en)).toBe("allow");
+    expect(parseConsentReply("nein", de)).toBe("deny");
+    expect(parseConsentReply("Abbrechen!", de)).toBe("deny");
+    // Multilingual coverage across Latin, Cyrillic, Arabic, Hebrew, CJK, Indic, Greek, Thai, Turkish
+    for (const yes of ["Sí!", "hazlo", "Oui", "fais-le", "Tak!", "Evet", "はい。", "好", "是", "نعم!", "כן", "हाँ", "네", "Так", "Ναι", "ใช่", "doe het", "Ndiyo"]) {
+      expect(parseConsentReply(yes), yes).toBe("allow_once");
+    }
+    for (const no of ["Hayır", "いいえ", "لا", "לא", "नहीं", "아니요", "否", "Ні", "Όχι", "Tidak", "Hapana", "Não"]) {
+      expect(parseConsentReply(no), no).toBe("deny");
+    }
+    expect(parseConsentReply("was ist mit der küche?", de)).toBeNull();
   });
 
   it("resolves pending consent from typed approvals like 'mach das' and warns on ambiguous text", async () => {
@@ -372,16 +379,16 @@ describe("Lotse frontend components", () => {
       await user.type(input, "Ordne Kugel dem Schlafzimmer zu{enter}");
 
       await waitFor(() => {
-        expect(screen.getByRole("status")).toHaveTextContent(/Freigabe erforderlich: Raum zuweisen/i);
+        expect(screen.getByRole("status")).toHaveTextContent(new RegExp(`${de.trainerPermit}: Raum zuweisen`, "i"));
       });
       expect(input).toHaveAttribute(
         "placeholder",
-        "Freigabe offen — Button wählen oder „ja“ / „mach das“ / „nein“ tippen…",
+        "Freigabe offen — klicken oder „ja“ / „mach das“ / „nein“ tippen…",
       );
 
       // Ambiguous input while consent is open must NOT be silently swallowed.
       await user.type(input, "was ist mit der küche?{enter}");
-      expect(await screen.findByRole("alert")).toHaveTextContent(/Freigabe für „Raum zuweisen“ ausstehend/i);
+      expect(await screen.findByRole("alert")).toHaveTextContent(/Freigabe für „Raum zuweisen“ offen/i);
       expect(consentSpy).not.toHaveBeenCalled();
 
       // Typing "mach das" resolves the pending consent as allow_once.

@@ -538,5 +538,8 @@
   "houseMap": "Affectation",
   "matchedRule": "Règle",
   "ragMode": "Contexte maison en cas d’incompréhension",
-  "sentences": "Phrases"
+  "sentences": "Phrases",
+  "trainerApprovalHint": "Cliquez sur un bouton ou répondez « {yes} » / « {no} ».",
+  "trainerApprovalPlaceholder": "Approbation en attente — cliquez ci-dessus ou tapez « {yes} » / « {no} »…",
+  "trainerApprovalInvalid": "Approbation requise ({tool}) : cliquez sur un bouton ou répondez « {yes} » / « {no} »."
 }

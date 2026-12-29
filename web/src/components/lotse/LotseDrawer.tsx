@@ -169,13 +169,19 @@ export function LotseDrawer({
     const message = (text ?? draft).trim();
     if (!message) return;
     if (consent) {
-      const decision = parseConsentReply(message);
+      const decision = parseConsentReply(message, t);
       if (decision) {
         setDraft("");
         setConsentHint("");
         await decide(decision);
       } else {
-        setConsentHint(fillLotse(copy.consentReplyInvalid, { tool: toolTitle(consent.tool, copy) }));
+        setConsentHint(
+          fillLotse(t.trainerApprovalInvalid, {
+            tool: toolTitle(consent.tool, copy),
+            yes: t.trainerYes.toLowerCase(),
+            no: t.trainerNo.toLowerCase(),
+          }),
+        );
         endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
       }
       return;
@@ -439,7 +445,7 @@ export function LotseDrawer({
             <span className="lotse-consent-bar-label">
               <ShieldAlertIcon className="size-3.5 text-primary shrink-0" />
               <span className="truncate">
-                {fillLotse(copy.consentBannerTitle, { tool: toolTitle(consent.tool, copy) })}
+                {`${t.trainerPermit}: ${toolTitle(consent.tool, copy)}`}
               </span>
             </span>
             <div className="lotse-consent-bar-actions">
@@ -464,7 +470,11 @@ export function LotseDrawer({
             id="trainer-draft"
             value={draft}
             disabled={busy && !consent}
-            placeholder={consent ? copy.consentComposerPlaceholder : t.trainerComposer}
+            placeholder={
+              consent
+                ? fillLotse(t.trainerApprovalPlaceholder, { yes: t.trainerYes.toLowerCase(), no: t.trainerNo.toLowerCase() })
+                : t.trainerComposer
+            }
             rows={1}
             onChange={(ev) => {
               setDraft(ev.target.value);
@@ -496,7 +506,11 @@ export function LotseDrawer({
         {consent && consentHint ? (
           <p className="lotse-composer-hint is-warn" role="alert">{consentHint}</p>
         ) : (
-          <p className="lotse-composer-hint">{consent ? copy.consentBannerHint : copy.composerHint}</p>
+          <p className="lotse-composer-hint">
+            {consent
+              ? fillLotse(t.trainerApprovalHint, { yes: t.trainerYes.toLowerCase(), no: t.trainerNo.toLowerCase() })
+              : copy.composerHint}
+          </p>
         )}
       </form>
 
