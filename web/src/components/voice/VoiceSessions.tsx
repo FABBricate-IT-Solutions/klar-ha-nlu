@@ -277,7 +277,11 @@ export function VoiceSessions({
             </CardHeader>
 
             <CardContent className="flex flex-col gap-4">
-              <VoiceWaveform key={active.id} session={active} copy={copy} />
+              <VoiceWaveform
+                key={active.id}
+                session={replay ? { ...active, summary: replay } : active}
+                copy={copy}
+              />
 
               {/* 1-Click Speaker Calibration */}
               <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5">

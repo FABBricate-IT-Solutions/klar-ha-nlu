@@ -18,6 +18,7 @@ use klar_nlu::voice::scoring::{dot, l2_normalize, score_voiceprints};
 use klar_nlu::voice::stt_upstream::{read_wyoming_event, write_wyoming_event};
 use klar_nlu::voice::vad::EnergyVadModel;
 use klar_nlu::voice::voice_match::{AccessPolicy, VoiceMatchConfig, VoiceMatchSession};
+use klar_nlu::voice::voice_match_audio::{classify_wake_chime_frame, WakeChimeKind};
 use klar_nlu::voice::wyoming_stt::serve_wyoming_stt_listener;
 use serde_json::{json, Value};
 use std::f32::consts::PI;
@@ -158,6 +159,116 @@ fn voice_match_identifies_speaker_and_crops_speech_span() {
 
     let span = session.speech_span_samples(0.18).expect("span");
     assert!(span.0 > 0 && span.1 <= session.raw_audio().len());
+}
+
+fn harmonic_voice(f0_hz: f32, dur_s: f32, amp: f32) -> Vec<f32> {
+    let n = (dur_s * SAMPLE_RATE as f32) as usize;
+    (0..n)
+        .map(|i| {
+            let t = i as f32 / SAMPLE_RATE as f32;
+            let mut v = 0.0_f32;
+            for k in 1..=10 {
+                v += (amp / k as f32) * (2.0 * PI * f0_hz * k as f32 * t).sin();
+            }
+            v.clamp(-0.95, 0.95)
+        })
+        .collect()
+}
+
+#[test]
+fn wake_chime_classifier_separates_chimes_from_human_voices() {
+    let chime_938 = sine_wave(938.0, 0.04, 0.25);
+    let chime_587 = sine_wave(587.0, 0.04, 0.25);
+    let two_tone: Vec<f32> = sine_wave(1046.0, 0.04, 0.16).into_iter().zip(sine_wave(1318.0, 0.04, 0.16)).map(|(a, b)| a + b).collect();
+    assert_eq!(classify_wake_chime_frame(&chime_938[..512]), WakeChimeKind::Direct);
+    assert_eq!(classify_wake_chime_frame(&chime_587[..512]), WakeChimeKind::Direct);
+    assert_eq!(classify_wake_chime_frame(&two_tone[..512]), WakeChimeKind::Direct);
+
+    let male = harmonic_voice(130.0, 0.04, 0.25);
+    let female = harmonic_voice(240.0, 0.04, 0.25);
+    let child = harmonic_voice(350.0, 0.04, 0.25);
+    assert_eq!(classify_wake_chime_frame(&male[..512]), WakeChimeKind::None);
+    assert_eq!(classify_wake_chime_frame(&female[..512]), WakeChimeKind::None);
+    assert_eq!(classify_wake_chime_frame(&child[..512]), WakeChimeKind::None);
+}
+
+#[test]
+fn voice_match_drops_pre_speech_blips_and_leading_wakeword_chime() {
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(SpectralMockEmbedder);
+
+    let alice = people.add("Alice", None, None).expect("add alice");
+    people.add_voice_sample(&alice.id, &harmonic_voice(160.0, 2.5, 0.35), "browser", &vad, emb.as_ref(), false).expect("alice sample");
+
+    // Case 1: 320 ms melodic 938 Hz wakeword chime at t=0.032..0.352s, silence gap, then Alice speaks at 0.70..1.70s.
+    let mut audio = vec![0.0_f32; 512]; // 32 ms
+    audio.extend(sine_wave(938.0, 0.32, 0.30));
+    audio.extend(vec![0.0_f32; (0.35 * SAMPLE_RATE as f32) as usize]);
+    let speech_start_expected = audio.len() as f32 / SAMPLE_RATE as f32;
+    audio.extend(harmonic_voice(160.0, 1.0, 0.35));
+    audio.extend(vec![0.0_f32; (0.8 * SAMPLE_RATE as f32) as usize]);
+
+    let cfg = VoiceMatchConfig {
+        policy: AccessPolicy::Enrolled,
+        recognition_threshold: 0.70,
+        other_voice_threshold: 0.40,
+        eos_silence_s: 0.55,
+        eos_min_speech_s: 0.55,
+        ..VoiceMatchConfig::default()
+    };
+    let mut session = VoiceMatchSession::new(cfg.clone(), Arc::clone(&emb), &vad, Arc::clone(&people));
+    for chunk in audio.chunks(1024) {
+        let _ = session.feed(chunk);
+        if session.is_ended() {
+            break;
+        }
+    }
+    let (cleaned, summary) = session.finish();
+    assert!(!summary.rejected, "real speaker should be accepted after chime suppression");
+    assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
+    assert!(!cleaned.is_empty());
+    assert_eq!(summary.kept_segments.len(), 1, "chime must not appear in kept_segments: {:?}", summary.kept_segments);
+    assert!(
+        summary.kept_segments[0].0 >= speech_start_expected - 0.04,
+        "kept segment started too early (included chime): {:?}",
+        summary.kept_segments
+    );
+    assert!(summary.timeline.iter().any(|ev| ev.kind == "wake_chime"), "expected wake_chime timeline marker");
+    let span = session.speech_span_samples(0.18).expect("span");
+    assert!(span.0 >= (0.35 * SAMPLE_RATE as f32) as usize, "speech_span_samples reached back into wakeword chime: {span:?}");
+
+    // Case 2: short 1-frame (32 ms) broadband click at t=0.00s before real speech at t=0.60s must never leak into kept_segments.
+    let mut blip_audio = harmonic_voice(160.0, 0.032, 0.35);
+    blip_audio.extend(vec![0.0_f32; (0.568 * SAMPLE_RATE as f32) as usize]);
+    blip_audio.extend(harmonic_voice(160.0, 1.0, 0.35));
+    blip_audio.extend(vec![0.0_f32; (0.8 * SAMPLE_RATE as f32) as usize]);
+
+    let mut blip_session = VoiceMatchSession::new(cfg.clone(), Arc::clone(&emb), &vad, Arc::clone(&people));
+    for chunk in blip_audio.chunks(1024) {
+        let _ = blip_session.feed(chunk);
+        if blip_session.is_ended() {
+            break;
+        }
+    }
+    let (_, blip_summary) = blip_session.finish();
+    assert_eq!(blip_summary.kept_segments.len(), 1, "pre-speech 1-frame blip leaked: {:?}", blip_summary.kept_segments);
+    assert!(blip_summary.kept_segments[0].0 >= 0.55, "pre-speech blip leaked: {:?}", blip_summary.kept_segments);
+
+    // Case 3: immediate human speech right at t=0.00s must NOT be clipped.
+    let mut immediate = harmonic_voice(230.0, 1.0, 0.35);
+    immediate.extend(vec![0.0_f32; (0.8 * SAMPLE_RATE as f32) as usize]);
+    let mut imm_session = VoiceMatchSession::new(VoiceMatchConfig { policy: AccessPolicy::Anyone, ..cfg }, emb, &vad, people);
+    for chunk in immediate.chunks(1024) {
+        let _ = imm_session.feed(chunk);
+        if imm_session.is_ended() {
+            break;
+        }
+    }
+    let (_, imm_summary) = imm_session.finish();
+    assert!(!imm_summary.kept_segments.is_empty());
+    assert!(imm_summary.kept_segments[0].0 <= 0.04, "immediate human speech was clipped: {:?}", imm_summary.kept_segments);
 }
 
 #[tokio::test]
