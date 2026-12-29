@@ -17,7 +17,11 @@ generators=(
 )
 
 echo "== cargo run --bin export_web_contract"
-cargo run --locked --bin export_web_contract >/dev/null
+if [[ -n "${KLAR_CARGO_PROFILE:-}" ]]; then
+  cargo run --locked --profile "${KLAR_CARGO_PROFILE}" --bin export_web_contract >/dev/null
+else
+  cargo run --locked --bin export_web_contract >/dev/null
+fi
 
 state() {
   git status --porcelain

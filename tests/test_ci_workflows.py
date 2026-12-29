@@ -89,6 +89,19 @@ class CiWorkflowTests(unittest.TestCase):
         self.assertGreaterEqual(len(keys), 4)
         self.assertEqual(len(set(keys.values())), len(keys), keys)
 
+    def test_test_jobs_reuse_single_nextest_archive(self) -> None:
+        self.assertIn("build-tests", self.jobs)
+        build_run = " ".join(step.get("run", "") for step in self.jobs["build-tests"]["steps"])
+        self.assertIn("cargo nextest archive", build_run)
+        for job_id in ("test", "datasets", "budget"):
+            job = self.jobs[job_id]
+            self.assertIn("build-tests", job.get("needs", []), f"{job_id} must reuse build-tests")
+            uses = [str(step.get("uses", "")) for step in job.get("steps", [])]
+            self.assertFalse(any(u.startswith("dtolnay/rust-toolchain@") for u in uses), f"{job_id} must not compile Rust")
+            self.assertFalse(any(u.startswith("Swatinem/rust-cache@") for u in uses), f"{job_id} must not own a rust-cache")
+            run = " ".join(step.get("run", "") for step in job.get("steps", []))
+            self.assertIn("--archive-file", run, f"{job_id} must run from the prebuilt nextest archive")
+
 
 class RequiredCheckNameTests(unittest.TestCase):
     def test_cut_release_checks_are_job_names(self) -> None:
