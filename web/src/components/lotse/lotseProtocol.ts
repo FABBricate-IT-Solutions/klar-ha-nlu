@@ -1,7 +1,96 @@
 import type { TrainerChatEvent, TrainerConsent, TrainerTurn, TrainerValidateOut } from "../../types";
 import { visibleLotseText } from "../LotseAnswer";
+import type { ConsentDecision } from "./LotseConsentCard";
 
 export type ToolStatus = "running" | "consent" | "done" | "error" | "denied";
+
+const CONSENT_ALLOW_ALWAYS = new Set([
+  "immer",
+  "immer erlauben",
+  "always",
+  "always allow",
+  "toujours",
+]);
+
+const CONSENT_ALLOW_ONCE = new Set([
+  "ja",
+  "jo",
+  "jup",
+  "jepp",
+  "yes",
+  "yep",
+  "yup",
+  "ok",
+  "okay",
+  "okey",
+  "mach",
+  "mach das",
+  "tu das",
+  "ja bitte",
+  "ja mach das",
+  "ok mach das",
+  "bitte",
+  "gerne",
+  "klar",
+  "passt",
+  "einverstanden",
+  "erlauben",
+  "einmal erlauben",
+  "genehmigen",
+  "bestätigen",
+  "übernehmen",
+  "weiter",
+  "go",
+  "do it",
+  "yes please",
+  "yes do it",
+  "allow",
+  "allow once",
+  "approve",
+  "confirm",
+  "sure",
+  "proceed",
+  "oui",
+  "d'accord",
+  "fais-le",
+]);
+
+const CONSENT_DENY = new Set([
+  "nein",
+  "ne",
+  "nee",
+  "nö",
+  "no",
+  "nope",
+  "abbrechen",
+  "abbruch",
+  "ablehnen",
+  "cancel",
+  "deny",
+  "stop",
+  "stopp",
+  "nicht",
+  "lass es",
+  "nicht machen",
+  "non",
+  "annuler",
+  "reject",
+]);
+
+export function parseConsentReply(message: string): ConsentDecision | null {
+  const norm = message
+    .trim()
+    .replace(/^[.,!?;:„"‚'()]+|[.,!?;:„"‚'()]+$/g, "")
+    .replace(/,/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  if (!norm) return null;
+  if (CONSENT_ALLOW_ALWAYS.has(norm)) return "allow";
+  if (CONSENT_ALLOW_ONCE.has(norm)) return "allow_once";
+  if (CONSENT_DENY.has(norm)) return "deny";
+  return null;
+}
 
 export type LotseLine =
   | { id: string; role: "user"; content: string }

@@ -120,6 +120,7 @@ export function LotseConsentCard({
           </Button>
         </div>
       )}
+      {!confirmYolo ? <p className="text-xs text-muted-foreground m-0">{copy.consentBannerHint}</p> : null}
     </section>
   );
 }

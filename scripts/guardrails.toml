@@ -68,6 +68,12 @@ kind = "logic"
 job = "Stream Lotse SSE chat turns, filter protocol markers, and coordinate write consent."
 
 [[responsibility.module]]
+path = "web/src/components/lotse/LotseDrawer.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Run the interactive Lotse drawer chat thread, approval bar, and composer."
+
+[[responsibility.module]]
 path = "src/io/trainer/entity.rs"
 owner = "engine"
 kind = "logic"

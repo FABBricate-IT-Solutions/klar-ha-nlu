@@ -28,8 +28,9 @@ const BUDGET = {
   // Dual-Engine Lotse Conversational Onboarding split-pane styles (gzip CSS stays under 27 kB).
   // 4455/1540 JS: opt-in web_lookup and news_briefing switch labels/hints synced across all 65 lazy
   // locale packs (~22 kB raw / ~14 kB gzip total; browsers load one pack, first-paint entry stays under 500 kB gzip).
+  // 166/27 CSS: pinned Lotse approval bar and consent-state composer styles (~0.5 kB raw).
   js: { raw: 4455 * KB, gzip: 1540 * KB },
-  css: { raw: 162 * KB, gzip: 27 * KB },
+  css: { raw: 166 * KB, gzip: 27 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
