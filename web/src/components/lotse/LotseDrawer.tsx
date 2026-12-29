@@ -163,7 +163,7 @@ export function LotseDrawer({
     } catch {
       onStatus(t.trainerFail);
     }
-  }, [consent?.call_id, onStatus, t.trainerFail]);
+  }, [consent, onStatus, t]);
 
   const send = useCallback(async (text?: string) => {
     const message = (text ?? draft).trim();
