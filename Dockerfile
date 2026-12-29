@@ -37,6 +37,7 @@ RUN touch src/lib.rs src/main.rs \
 
 FROM debian:trixie-slim
 RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates libstdc++6 \
     && rm -rf /var/lib/apt/lists/* \
