@@ -114,7 +114,7 @@ export function VoiceSessions({
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="pl-8 h-9 text-xs"
+              className="voice-search-input h-9 text-xs"
               placeholder={de ? "Transkript, Person oder Satellit filtern…" : "Filter transcript, speaker, satellite…"}
               value={query}
               onChange={(e) => setQuery(e.target.value)}

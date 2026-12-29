@@ -59,11 +59,11 @@ export function VoiceOverview({
   const enrolledRatio = status.people_count > 0 ? Math.min(100, Math.round((health.enrolled_people / status.people_count) * 100)) : 0;
   const filteredFeed = showRawLogs ? feed : feed.filter((ev) => ev.event !== "log");
 
+  const activeDownloads = models.filter((m) => m.progress?.downloading);
   const downloadMissing = async () => {
     try {
       await voiceApi.downloadAllModels();
-      toast.info(copy.downloading);
-      window.setTimeout(onRefresh, 1200);
+      onRefresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
     }
@@ -95,9 +95,16 @@ export function VoiceOverview({
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {downloadableMissing.length > 0 ? (
-              <Button type="button" size="sm" onClick={() => void downloadMissing()}>
+              <Button
+                type="button"
+                size="sm"
+                disabled={activeDownloads.length > 0}
+                onClick={() => void downloadMissing()}
+              >
                 <DownloadIcon className="size-4" />
-                {copy.downloadAvailable} ({downloadableMissing.length})
+                {activeDownloads.length > 0
+                  ? copy.downloading
+                  : `${copy.downloadAvailable} (${downloadableMissing.length})`}
               </Button>
             ) : null}
             <Button type="button" size="sm" variant="outline" onClick={() => onOpenView("engine")}>
