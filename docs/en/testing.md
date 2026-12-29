@@ -15,7 +15,7 @@ CI uses [cargo-nextest](https://nexte.st/) (`cargo nextest run --locked --profil
 
 | Test | Dataset | Threshold |
 |------|---------|-----------|
-| `tests/german.rs` / `german_except.rs` / `german_tags.rs` | fixed single sentences | all green |
+| `tests/integration/german.rs` / `german_except.rs` / `german_tags.rs` | fixed single sentences | all green |
 | `suite_deutsch` | `tests/datasets/wohnung_mittel` including `assist/` | ≥ 95%, target 100% |
 | `suite_wohnung_live_assist` | `tests/datasets/wohnung_live/assist` against `wohnung_live.json` | all green |
 | `suite_english_smoke` | `tests/datasets/wohnung_en` | ≥ 99%, target 100% |
@@ -25,10 +25,10 @@ CI uses [cargo-nextest](https://nexte.st/) (`cargo nextest run --locked --profil
 | `suite_conversation_german` / `suite_conversation_english` | `wohnung_*/conversation/` (handwritten, live review) | `fail == 0` |
 | `compiled_assist_packs_execute_home_commands` | 2 smokes per compiled locale, including de/en | all green (PR CI) |
 | `parity_*` + `voice_suite` | Wohn+Family+m0+m2+conversation overlays per locale | Job `dataset-suites` runs on every PR: own suites (`wohnung_*`, `parity_own_*`, `full_home` quick per locale, `full_home` full de/en), `fail == 0` or the ceiling in `tests/fixtures/suite_bounds.yaml`. Full `parity_*` rubric: profile `ci` on `main` and weekly `language-parity.yml`, which also runs `parity_conversation_*` and `full_home` full per locale (`#[ignore]`, `--run-ignored all`) |
-| `tests/contract.rs` | V2 `ParseOutcome` | all green |
-| `tests/policy.rs` | Confirm/OOD/multi-intent | all green |
-| `tests/eval.rs` held-out | `m7_heldout` EN/DE, ≥ 500 in-domain sentences each (generated part: `scripts/eval_heldout/generate.py`) | Intent-F1 ≥ 0.98, Slot-F1 ≥ 0.99, pairing ≥ 0.97, ASR ≥ 0.92, Clarify P ≥ 0.95, out-of-domain neither rejected nor chat ≤ 1 %, in-domain rejected ≤ 2 %, out-of-domain acted on = 0, typo recovery ≥ 70 % |
-| `tests/privacy.rs` / `tests/migrate.rs` | bundle redaction, V1 import | all green |
+| `tests/integration/contract.rs` | V2 `ParseOutcome` | all green |
+| `tests/integration/policy.rs` | Confirm/OOD/multi-intent | all green |
+| `tests/integration/eval.rs` held-out | `m7_heldout` EN/DE, ≥ 500 in-domain sentences each (generated part: `scripts/eval_heldout/generate.py`) | Intent-F1 ≥ 0.98, Slot-F1 ≥ 0.99, pairing ≥ 0.97, ASR ≥ 0.92, Clarify P ≥ 0.95, out-of-domain neither rejected nor chat ≤ 1 %, in-domain rejected ≤ 2 %, out-of-domain acted on = 0, typo recovery ≥ 70 % |
+| `tests/integration/privacy.rs` / `tests/integration/migrate.rs` | bundle redaction, V1 import | all green |
 
 Voice suites only:
 
@@ -154,4 +154,4 @@ klar eval gate          # full scorecard, exit 1 below thresholds; CI stamps it 
 klar migrate import --from /data/klar_nlu.json
 ```
 
-CI job `test` runs `cargo nextest run --locked --profile ci` (`[profile.test]` with `opt-level = 1`). `release-gates` stays as a required check; pack validation and the bench live in `tests/language.rs` and `tests/eval.rs`. Ship the engine and `custom_components/klar_nlu` in the same cut: the integration only calls `POST /api/v2/parse`.
+CI job `build` compiles the `x86_64-unknown-linux-musl` binaries and nextest archive once (`--cargo-profile gate`). `test`, `dataset-suites`, and `request-budget` run from that archive via `cargo nextest run --archive-file`; `web-smoke`, `benchmark`, and `release-targets` (amd64) reuse the same `klar` binary. Job `build-arm64` compiles only the `aarch64-unknown-linux-musl` `klar` binary for the arm64 container smoke test and Trivy scan (no full regression on arm64). Releases (`build.yml`) compile both `x86_64` and `aarch64` fresh with `--release`. `release-gates` stays as a required check; pack validation and the bench live in `tests/integration/language.rs` and `tests/integration/eval.rs`. Ship the engine and `custom_components/klar_nlu` in the same cut: the integration only calls `POST /api/v2/parse`.

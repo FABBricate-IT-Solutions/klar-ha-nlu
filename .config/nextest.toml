@@ -14,7 +14,7 @@ final-status-level = "flaky"
 default-filter = "not (binary(voice_suite) | binary(full_home))"
 
 [[profile.ci.overrides]]
-filter = 'binary(regional_overlays)'
+filter = 'binary(integration) & test(/^regional_overlays::/)'
 test-group = 'overlays'
 slow-timeout = { period = "300s", terminate-after = 3 }
 
@@ -30,7 +30,7 @@ default-filter = "not (binary(voice_suite) | binary(full_home) | binary(parity_l
 
 # Parent/child overlay suites walk 1k+ conversations twice; serialize on CI.
 [[profile.ci-staging.overrides]]
-filter = 'binary(regional_overlays)'
+filter = 'binary(integration) & test(/^regional_overlays::/)'
 test-group = 'overlays'
 slow-timeout = { period = "300s", terminate-after = 3 }
 

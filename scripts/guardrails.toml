@@ -284,7 +284,7 @@ paths = [
   "tests/ha/test_llm_endpoint.py",
   "tests/ha/test_stream.py",
   "tests/ha/test_rag_tools.py",
-  "tests/llm_key_host.rs",
+  "tests/integration/llm_key_host.rs",
   "tests/state_support/fake_llm.rs",
   "web/src/components/Llm*.tsx",
   "web/src/components/wizard/LlmStep.tsx",
