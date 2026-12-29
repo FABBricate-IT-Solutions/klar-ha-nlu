@@ -29,7 +29,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/voice/people/{id}/samples", post(post_upload_sample))
         .route("/api/v2/voice/people/{id}/samples/{sample_id}/audio", get(get_sample_audio))
         .route("/api/v2/voice/people/{id}/samples/{sample_id}", delete(delete_sample))
-        .route("/api/v2/voice/sessions", get(get_sessions))
+        .route("/api/v2/voice/sessions", get(get_sessions).delete(delete_sessions))
         .route("/api/v2/voice/sessions/{id}", get(get_session).delete(delete_session))
         .route("/api/v2/voice/sessions/{id}/audio", get(get_session_audio))
         .route("/api/v2/voice/sessions/{id}/assign", post(post_assign_session))
@@ -180,9 +180,30 @@ struct SessionsQuery {
     limit: Option<usize>,
 }
 
+#[derive(Deserialize)]
+struct DeleteSessionsQuery {
+    #[serde(default)]
+    all: bool,
+    older_than_hours: Option<f64>,
+    from_ms: Option<u64>,
+    to_ms: Option<u64>,
+}
+
 async fn get_sessions(State(state): State<AppState>, Query(q): Query<SessionsQuery>) -> ApiResult {
-    let limit = q.limit.unwrap_or(50).clamp(1, 200);
+    let limit = q.limit.unwrap_or(50).clamp(1, 2000);
     Ok(Json(json!({ "sessions": state.voice.sessions.list(limit) })))
+}
+
+async fn delete_sessions(State(state): State<AppState>, Query(q): Query<DeleteSessionsQuery>) -> ApiResult {
+    let (deleted, remaining) = state
+        .voice
+        .sessions
+        .delete_matching(q.all, q.older_than_hours, q.from_ms, q.to_ms)
+        .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    if deleted > 0 {
+        state.voice.events.emit("sessions_cleared", json!({ "deleted": deleted, "remaining": remaining }));
+    }
+    Ok(Json(json!({ "deleted": deleted, "remaining": remaining })))
 }
 
 async fn get_session(State(state): State<AppState>, Path(id): Path<String>) -> ApiResult {

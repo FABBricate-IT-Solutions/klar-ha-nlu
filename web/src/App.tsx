@@ -458,6 +458,9 @@ export function App() {
                 live={journalLive}
                 onReplay={replay}
                 onTeach={teach}
+                onRefresh={() => {
+                  api.conversations().then(setJournal).catch(() => undefined);
+                }}
               />
             )}
             {ui.tab === "rules" && (
@@ -502,7 +505,10 @@ export function App() {
                 onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
                 settings={settings}
                 loaded={loaded.settings}
-                onSettings={setSettings}
+                onSettings={(next) => {
+                  setSettings(next);
+                  api.conversations().then(setJournal).catch(() => undefined);
+                }}
                 onTokenApplied={() => void refresh()}
                 onReplayWizard={replayWizard}
                 onRestored={() => void reloadAfterRestore()}

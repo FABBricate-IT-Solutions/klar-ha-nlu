@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
+import { JournalRetentionCard } from "../components/JournalRetentionCard";
 import { LlmSettingsCard } from "../components/LlmSettingsCard";
 import { SettingsBackupCard } from "../components/SettingsBackupCard";
 import {
@@ -281,6 +282,9 @@ export function SettingsPage({
       {view === "backup" ? (
         <div className="flex min-w-0 flex-col gap-4">
           <SettingsBackupCard t={t} onSettings={onSettings} onRestored={afterRestore} />
+          {loaded ? (
+            <JournalRetentionCard locale={locale} settings={shown} onSettings={editDraft} />
+          ) : null}
           {loaded ? <SettingsJournalSection
             t={t}
             settings={shown}

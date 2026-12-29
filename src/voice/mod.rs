@@ -122,6 +122,13 @@ impl VoiceRuntime {
         let people = Arc::new(PeopleStore::load(&voice_dir));
         let satellites = Arc::new(SatelliteStore::load(&voice_dir));
         let sessions = Arc::new(SessionStore::load(&voice_dir));
+        {
+            let cfg = settings.get();
+            let pruned = sessions.prune(cfg.session_retention_days, cfg.max_stored_sessions);
+            if pruned > 0 {
+                info!("Voice startup retention GC removed {pruned} expired session(s)");
+            }
+        }
         let events = Arc::new(VoiceEventHub::new());
         let embedders = Arc::new(EmbedderManager::new(models_dir.clone(), threads));
         let models = Arc::new(ModelManager::new(models_dir.clone(), Arc::clone(&events)));
@@ -230,7 +237,35 @@ impl VoiceRuntime {
     }
 
     pub fn spawn_background(self: &Arc<Self>, shutdown: watch::Receiver<bool>) {
-        self.ha.spawn(shutdown);
+        self.ha.spawn(shutdown.clone());
+        let rt = Arc::clone(self);
+        let mut stop = shutdown;
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(std::time::Duration::from_secs(3600));
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+            // Skip immediate tick; startup init already pruned.
+            interval.tick().await;
+            loop {
+                tokio::select! {
+                    _ = stop.changed() => {
+                        if *stop.borrow() {
+                            break;
+                        }
+                    }
+                    _ = interval.tick() => {
+                        let cfg = rt.settings.get();
+                        let pruned = rt.sessions.prune(cfg.session_retention_days, cfg.max_stored_sessions);
+                        if pruned > 0 {
+                            info!("Voice periodic retention GC removed {pruned} expired session(s)");
+                            rt.events.emit(
+                                "sessions_cleared",
+                                serde_json::json!({ "deleted": pruned, "remaining": rt.sessions.len() }),
+                            );
+                        }
+                    }
+                }
+            }
+        });
     }
 
     pub fn health_summary(&self) -> VoiceHealthSummary {

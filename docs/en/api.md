@@ -40,6 +40,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/settings` | Write | Engine settings store (GET/POST full, PATCH partial). |
 | `GET` | `/api/ui` | Read | Persistent UI chrome state under the overlay. |
 | `POST` | `/api/ui` | Write | Persistent UI chrome state under the overlay. |
+| `DELETE` | `/api/v2/conversations` | Write | Conversation journal (last 200 turns / 24 h). |
 | `GET` | `/api/v2/conversations` | Read | Conversation journal (last 200 turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE stream of journal turns (snapshot, then each new turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Mark a journal turn with the intended intent/target; export an nlu_expect case. |
@@ -109,6 +110,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Re-open a satellite microphone with a spoken enrollment prompt. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Start guided voice enrollment via a Home Assistant Assist satellite. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Stop satellite voice enrollment and optionally save the collected speech. |
+| `DELETE` | `/api/v2/voice/sessions` | Write | List captured Wyoming STT voice sessions with waveforms and timelines. |
 | `GET` | `/api/v2/voice/sessions` | Read | List captured Wyoming STT voice sessions with waveforms and timelines. |
 | `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Fetch or delete a captured voice session. |
 | `GET` | `/api/v2/voice/sessions/{id}` | Read | Fetch or delete a captured voice session. |

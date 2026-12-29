@@ -76,6 +76,8 @@ export type Settings = {
   custom_voice_seed?: string;
   custom_voice_traits?: VoiceTraits;
   news_feeds?: { pack: string; url: string }[];
+  journal_retention_hours?: number;
+  journal_max_turns?: number;
 };
 
 export function effectiveRefineBands(settings: Settings): RefineBand[] {

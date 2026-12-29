@@ -164,6 +164,18 @@ kind = "logic"
 job = "The v2 parse outcome contract: plan, candidates, evidence and trace types."
 
 [[responsibility.module]]
+path = "src/types/settings.rs"
+owner = "engine"
+kind = "logic"
+job = "Engine settings schema, JSON backwards-compatible defaults, and validation."
+
+[[responsibility.module]]
+path = "src/io/conversations.rs"
+owner = "engine"
+kind = "logic"
+job = "Local conversation journal storage, retention pruning, bulk deletion, and HTTP routes."
+
+[[responsibility.module]]
 path = "web/src/App.tsx"
 owner = "operator-ui"
 kind = "logic"

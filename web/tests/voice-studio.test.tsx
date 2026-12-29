@@ -35,6 +35,7 @@ const sampleStatus: VoiceStatus = {
     voice_isolation: true,
     max_session_s: 30,
     max_stored_sessions: 120,
+    session_retention_days: 14,
     publish_ha_sensors: true,
     auto_asr_boost: true,
     ha_url: "http://ha.local:8123",

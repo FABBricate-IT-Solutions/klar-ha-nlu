@@ -1,6 +1,12 @@
 /** Typed REST + SSE client for Klar Voice endpoints (`/api/v2/voice/...`). */
 
-import { appPath, authHeaders, type VoiceHealthSummary } from "../../api";
+import {
+  appPath,
+  authHeaders,
+  retentionQueryString,
+  type RetentionDeleteParams,
+  type VoiceHealthSummary,
+} from "../../api";
 import { takeSseEvents } from "../../lib/sse";
 
 export type VoiceDownloadProgress = {
@@ -59,6 +65,7 @@ export type VoiceSettings = {
   voice_isolation: boolean;
   max_session_s: number;
   max_stored_sessions: number;
+  session_retention_days: number;
   publish_ha_sensors: boolean;
   auto_asr_boost: boolean;
   ha_url: string;
@@ -392,10 +399,14 @@ export const voiceApi = {
       { method: "POST", body: JSON.stringify({ save }) },
     ),
 
-  sessions: async (limit = 60) =>
+  sessions: async (limit = 200) =>
     (await jsonReq<{ sessions: SessionRecord[] }>(`/api/v2/voice/sessions?limit=${limit}`)).sessions,
   deleteSession: (id: string) =>
     jsonReq<{ deleted: string }>(`/api/v2/voice/sessions/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  deleteSessions: (params: RetentionDeleteParams) =>
+    jsonReq<{ deleted: number; remaining: number }>(`/api/v2/voice/sessions${retentionQueryString(params)}`, {
+      method: "DELETE",
+    }),
   sessionAudioUrl: (id: string, variant: "raw" | "clean") =>
     appPath(`/api/v2/voice/sessions/${encodeURIComponent(id)}/audio?variant=${variant}`),
   assignSession: (id: string, person_id: string, use_clean = true) =>

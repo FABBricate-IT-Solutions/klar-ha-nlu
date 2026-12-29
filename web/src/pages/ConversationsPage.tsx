@@ -2,8 +2,10 @@ import { SearchIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { api } from "../api";
 import { Empty } from "../components/common";
 import { DecisionBadge } from "../components/DecisionBadge";
+import { RetentionCleanupButton } from "../components/RetentionCleanupButton";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
 import { MarkWrong } from "../components/MarkWrong";
@@ -74,6 +76,7 @@ export function ConversationsPage({
   live,
   onReplay,
   onTeach,
+  onRefresh,
 }: {
   t: Messages;
   locale: string;
@@ -82,6 +85,7 @@ export function ConversationsPage({
   live?: boolean;
   onReplay: (text: string) => void;
   onTeach?: (heard: string) => void;
+  onRefresh?: () => void;
 }) {
   const [why, setWhy] = useState<ConversationTurn | null>(null);
   const [query, setQuery] = useState("");
@@ -122,10 +126,19 @@ export function ConversationsPage({
           ) : null}
         </div>
         {turns && turns.length > 0 ? (
-          <Button variant="outline" size="sm" type="button" onClick={() => askLotse(lCopy.promptRecentMisses)}>
-            <SparklesIcon data-icon="inline-start" className="size-3.5" />
-            {lCopy.askLotse}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <RetentionCleanupButton
+              locale={locale}
+              kind="conversations"
+              timestampsMs={turns.map((turn) => turn.ts_ms || 0).filter((ms) => ms > 0)}
+              onDelete={(params) => api.deleteConversations(params)}
+              onDeleted={() => onRefresh?.()}
+            />
+            <Button variant="outline" size="sm" type="button" onClick={() => askLotse(lCopy.promptRecentMisses)}>
+              <SparklesIcon data-icon="inline-start" className="size-3.5" />
+              {lCopy.askLotse}
+            </Button>
+          </div>
         ) : null}
       </section>
 

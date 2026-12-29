@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { RetentionCleanupButton } from "../RetentionCleanupButton";
 import { VoiceWaveform } from "./VoiceWaveform";
 import { formatVoiceTime, voiceApi, type PersonSummary, type SessionRecord, type VoiceMatchSummary } from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
@@ -111,13 +112,26 @@ export function VoiceSessions({
       {/* Left session stream with search & filter pills */}
       <div className="flex flex-col gap-3 lg:col-span-5">
         <div className="flex flex-col gap-2">
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="voice-search-input h-9 text-xs"
-              placeholder={de ? "Transkript, Person oder Satellit filtern…" : "Filter transcript, speaker, satellite…"}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 min-w-0">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="voice-search-input h-9 text-xs"
+                placeholder={de ? "Transkript, Person oder Satellit filtern…" : "Filter transcript, speaker, satellite…"}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <RetentionCleanupButton
+              locale={locale}
+              kind="sessions"
+              timestampsMs={sessions.map((s) => Math.round(s.created_at * 1000))}
+              onDelete={(params) => voiceApi.deleteSessions(params)}
+              onDeleted={() => {
+                setSelectedId(null);
+                setReplay(null);
+                onRefresh();
+              }}
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">

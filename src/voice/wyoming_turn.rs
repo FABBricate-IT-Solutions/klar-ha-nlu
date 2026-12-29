@@ -194,20 +194,32 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         ),
     );
 
-    let rt_bg = Arc::clone(rt);
-    let sat_id_bg = satellite_id.to_string();
-    let sat_name_bg = satellite_name.to_string();
-    let lang_bg = language.to_string();
     let max_stored = settings.max_stored_sessions;
-    tokio::spawn(async move {
-        if let Ok(rec) =
-            rt_bg.sessions.save(&sat_id_bg, &sat_name_bg, &lang_bg, &transcript, stt_ms, &raw, &final_cleaned, summary, max_stored)
-        {
-            if let Ok(val) = serde_json::to_value(&rec) {
-                rt_bg.events.emit("session_created", val);
+    let retention_days = settings.session_retention_days;
+    if max_stored > 0 {
+        let rt_bg = Arc::clone(rt);
+        let sat_id_bg = satellite_id.to_string();
+        let sat_name_bg = satellite_name.to_string();
+        let lang_bg = language.to_string();
+        tokio::spawn(async move {
+            if let Ok(rec) = rt_bg.sessions.save(
+                &sat_id_bg,
+                &sat_name_bg,
+                &lang_bg,
+                &transcript,
+                stt_ms,
+                &raw,
+                &final_cleaned,
+                summary,
+                retention_days,
+                max_stored,
+            ) {
+                if let Ok(val) = serde_json::to_value(&rec) {
+                    rt_bg.events.emit("session_created", val);
+                }
             }
-        }
-    });
+        });
+    }
 
     Ok(())
 }

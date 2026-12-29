@@ -81,6 +81,7 @@ impl SessionStore {
         raw_audio: &[f32],
         clean_audio: &[f32],
         summary: VoiceMatchSummary,
+        retention_days: u32,
         max_stored: usize,
     ) -> Result<SessionRecord, String> {
         let id = Uuid::new_v4().simple().to_string()[..12].to_string();
@@ -112,12 +113,105 @@ impl SessionStore {
 
         let mut guard = self.records.write();
         guard.insert(0, rec.clone());
-        while guard.len() > max_stored.max(10) {
-            if let Some(old) = guard.pop() {
-                let _ = fs::remove_dir_all(self.root.join(&old.id));
+        let _ = self.prune_locked(&mut guard, now_unix(), retention_days, max_stored);
+        Ok(rec)
+    }
+
+    /// Enforce age-based retention (`retention_days > 0`) and count cap (`max_stored`).
+    /// Returns the number of deleted sessions.
+    pub fn prune(&self, retention_days: u32, max_stored: usize) -> usize {
+        self.prune_at(now_unix(), retention_days, max_stored)
+    }
+
+    pub fn prune_at(&self, now_secs: f64, retention_days: u32, max_stored: usize) -> usize {
+        let mut guard = self.records.write();
+        self.prune_locked(&mut guard, now_secs, retention_days, max_stored)
+    }
+
+    fn prune_locked(&self, guard: &mut Vec<SessionRecord>, now_secs: f64, retention_days: u32, max_stored: usize) -> usize {
+        let mut removed = 0usize;
+        if retention_days > 0 {
+            let cutoff = now_secs - (retention_days as f64) * 86_400.0;
+            let mut i = 0;
+            while i < guard.len() {
+                if guard[i].created_at < cutoff {
+                    let old = guard.remove(i);
+                    let _ = fs::remove_dir_all(self.root.join(&old.id));
+                    removed += 1;
+                } else {
+                    i += 1;
+                }
             }
         }
-        Ok(rec)
+        while guard.len() > max_stored {
+            if let Some(old) = guard.pop() {
+                let _ = fs::remove_dir_all(self.root.join(&old.id));
+                removed += 1;
+            }
+        }
+        removed
+    }
+
+    /// Delete sessions matching a bulk/time-range filter.
+    /// At least one filter (`all`, `older_than_hours`, `from_ms`, or `to_ms`) must be provided.
+    pub fn delete_matching(
+        &self,
+        all: bool,
+        older_than_hours: Option<f64>,
+        from_ms: Option<u64>,
+        to_ms: Option<u64>,
+    ) -> Result<(usize, usize), String> {
+        self.delete_matching_at(now_unix(), all, older_than_hours, from_ms, to_ms)
+    }
+
+    pub fn delete_matching_at(
+        &self,
+        now_secs: f64,
+        all: bool,
+        older_than_hours: Option<f64>,
+        from_ms: Option<u64>,
+        to_ms: Option<u64>,
+    ) -> Result<(usize, usize), String> {
+        if !all && older_than_hours.is_none() && from_ms.is_none() && to_ms.is_none() {
+            return Err("specify all=true, older_than_hours, from_ms, or to_ms".to_string());
+        }
+        if let Some(h) = older_than_hours {
+            if !h.is_finite() || h < 0.0 {
+                return Err("older_than_hours must be a non-negative finite number".to_string());
+            }
+        }
+        if let (Some(from), Some(to)) = (from_ms, to_ms) {
+            if from > to {
+                return Err("from_ms must be <= to_ms".to_string());
+            }
+        }
+
+        let cutoff = older_than_hours.map(|h| now_secs - h * 3600.0);
+        let from_secs = from_ms.map(|ms| (ms as f64) / 1000.0);
+        let to_secs = to_ms.map(|ms| (ms as f64) / 1000.0);
+
+        let mut guard = self.records.write();
+        let mut deleted = 0usize;
+        let mut i = 0;
+        while i < guard.len() {
+            let ts = guard[i].created_at;
+            let matches = if all {
+                true
+            } else {
+                let age_ok = cutoff.is_none_or(|c| ts < c);
+                let from_ok = from_secs.is_none_or(|f| ts >= f);
+                let to_ok = to_secs.is_none_or(|t| ts <= t);
+                age_ok && from_ok && to_ok
+            };
+            if matches {
+                let old = guard.remove(i);
+                let _ = fs::remove_dir_all(self.root.join(&old.id));
+                deleted += 1;
+            } else {
+                i += 1;
+            }
+        }
+        Ok((deleted, guard.len()))
     }
 
     pub fn wav_path(&self, id: &str, clean: bool) -> Option<PathBuf> {
@@ -149,5 +243,70 @@ impl SessionStore {
         }
         let _ = fs::remove_dir_all(self.root.join(id));
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::home::test_dir::TestDir;
+
+    fn seed_session(store: &SessionStore, id: &str, created_at: f64) {
+        let dir = store.root.join(id);
+        fs::create_dir_all(&dir).unwrap();
+        let rec = SessionRecord {
+            id: id.to_string(),
+            created_at,
+            satellite_id: "sat.test".to_string(),
+            satellite_name: "Test".to_string(),
+            language: "de".to_string(),
+            transcript: id.to_string(),
+            stt_ms: 10,
+            has_clean_audio: false,
+            raw_peaks: Vec::new(),
+            clean_peaks: Vec::new(),
+            summary: VoiceMatchSummary::default(),
+            assigned_person_id: None,
+        };
+        fs::write(dir.join("meta.json"), serde_json::to_string(&rec).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn prune_and_delete_matching_remove_disk_dirs() {
+        let scratch = TestDir::new("voice-sessions-retention");
+        let day = 86_400.0;
+        let now = 1_800_000_000.0;
+
+        let init = SessionStore::load(scratch.path());
+        seed_session(&init, "s_30d", now - 30.0 * day);
+        seed_session(&init, "s_10d", now - 10.0 * day);
+        seed_session(&init, "s_2d", now - 2.0 * day);
+        seed_session(&init, "s_1h", now - 3600.0);
+
+        let store = SessionStore::load(scratch.path());
+        assert_eq!(store.len(), 4);
+
+        // retention_days = 0 keeps all 4
+        assert_eq!(store.prune_at(now, 0, 100), 0);
+        assert_eq!(store.len(), 4);
+
+        // retention_days = 14 removes s_30d and its directory on disk
+        assert_eq!(store.prune_at(now, 14, 100), 1);
+        assert!(!store.root.join("s_30d").exists());
+        assert_eq!(store.len(), 3);
+
+        // delete_matching_at custom window [now - 11d, now - 1d] deletes s_10d and s_2d
+        let from_ms = ((now - 11.0 * day) * 1000.0) as u64;
+        let to_ms = ((now - 1.0 * day) * 1000.0) as u64;
+        let (deleted, remaining) = store.delete_matching_at(now, false, None, Some(from_ms), Some(to_ms)).unwrap();
+        assert_eq!((deleted, remaining), (2, 1));
+        assert!(!store.root.join("s_10d").exists());
+        assert!(!store.root.join("s_2d").exists());
+        assert!(store.root.join("s_1h").exists());
+
+        // delete all
+        let (deleted, remaining) = store.delete_matching_at(now, true, None, None, None).unwrap();
+        assert_eq!((deleted, remaining), (1, 0));
+        assert!(!store.root.join("s_1h").exists());
     }
 }

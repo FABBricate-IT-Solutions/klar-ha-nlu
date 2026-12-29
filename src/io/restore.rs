@@ -147,7 +147,10 @@ pub(crate) async fn reload_from_disk(state: &AppState) {
         None => loaded.graph,
     };
     state.home.replace(graph).await;
+    let journal_retention_hours = loaded.settings.journal_retention_hours;
+    let journal_max_turns = loaded.settings.journal_max_turns;
     *state.settings.lock().await = loaded.settings;
+    state.journal.configure(journal_retention_hours, journal_max_turns);
     *state.custom.lock().await = loaded.custom;
     *state.policies.lock().await = loaded.policies;
     *state.speech_bank.lock().await = loaded.speech_bank;
