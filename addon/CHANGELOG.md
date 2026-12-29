@@ -6,6 +6,57 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.10](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.9...2026.12.10) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **lang,nlu,lookup:** P0 67-language chat/OOD determinism and multilingual Wikidata lookup (#635)([526a624](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/526a6241018d0d623c511d5895fb80a200eaf52a))
+
+- **lotse:** JSON-safe tool clipping and direct smalltalk/joke replies (#633)([130b707](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/130b707b9e7f8aa8e0796c6dc555fa2f44db2aac))
+
+- **lotse:** live states, timezone journal, compound search, health card & stream polish (#631)([d97acf5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d97acf5668617141ffbb521118f8c16154ce4b84))
+
+- **lotse:** fix multi-turn house search, loose TRAINER_TOOL parsing, and live page context (#630)([99d4706](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/99d4706d0762766f3efade73c4e773f7bec5f82a))
+
+
+### Documentation
+
+- **api:** document /api/v2/onboarding/interview route([9ec6db9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9ec6db981ea15b204457998ec723f542d3ddc242))
+
+- **api:** document /api/v2/llm/probe route([de9d760](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/de9d760417d1bdb36217d4057e94fe79f2618a4d))
+
+
+### Features
+
+- **lotse:** support all 67 languages for approval UI and typed consent replies (#638)([414dd22](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/414dd220ab8c7522587369dfcfe1e53d1a7cf043))
+
+- **lotse:** clear approval UI and natural typed consent replies (#636)([55586f9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/55586f94e0da1f682a6d2b9923173b48fda2c130))
+
+- **web:** expose opt-in web_lookup and news_briefing switches in Engine settings (#634)([db9b4eb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/db9b4ebcca8d7fafdcf252e1809f2b2c4e2bc74b))
+
+- **lotse:** action-first tool execution, no duplicate replies, full No-Code & Policy mastery (#629)([8b374ac](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8b374ac1a881f9555a3b71a8531b9ae7797f5bc3))
+
+- **ui:** consolidate policies workbench into unified signal-rail studio([5a8b023](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5a8b023c19caea7fee2b4393f6484bc8737a71ea))
+
+- **onboarding:** dual-engine Lotse conversational onboarding studio([632ba5e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/632ba5e5b636267ae56eb1acdacd4623a39be111))
+
+- **web:** add NLU-First & Fast No-Thinking Voice-LLM Studio in Settings([feea889](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/feea889c93c8d9ade34681cb1fd5171c7f645a37))
+
+- **llm:** add No-Thinking stream guard, Ollama think:false, reasoning trap detection & live voice probe([903a692](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/903a692449193a4e1e89d3098a128395306a0e43))
+
+- **web:** add Visual Signal-Rail Studio & No-Code Pattern Builder([a05d12c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a05d12c9c29d532dea9afbac6d11f1e2d7f73839))
+
+- **nlu:** add language-agnostic No-Code concept/slot pattern engine([30c8296](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/30c8296efaf0482904051ffdf04a36e9afbd6db8))
+
+- **ui,telemetry:** next-gen command hero, correlation suite, and Cmd+K live palette([539350b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/539350bfd7063a67589c52362ef1ea5bf302b53d))
+
+
+### Testing
+
+- **e2e:** update policies panel scroll assertion for 2-column workbench([17f2a00](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/17f2a00ca86cd3c25cfc57ca50fcefeb0d46df2b))
+
 ## [2026.12.9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.8...2026.12.9) - 2026-12-28
 
 
