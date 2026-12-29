@@ -1,5 +1,10 @@
 //! Pure heuristics for Lotse chat nudges, short confirmations, and entity-id detection.
 
+use crate::lang::LangId;
+use crate::parse::normalize::fold_latin;
+use std::collections::HashSet;
+use std::sync::OnceLock;
+
 pub(super) fn extract_entity_id(text: &str) -> Option<String> {
     const DOMAINS: &[&str] = &[
         "light.",
@@ -34,54 +39,120 @@ pub(super) fn looks_like_entity_id(text: &str) -> bool {
     extract_entity_id(text).is_some()
 }
 
-pub(super) fn is_short_confirm(text: &str) -> bool {
-    let clean: String = text
-        .trim()
+fn normalize_confirm(text: &str) -> String {
+    text.trim()
         .trim_matches(|c: char| !c.is_alphanumeric())
         .to_lowercase()
-        .replace(',', " ")
+        .replace([',', ';', '،', '、'], " ")
         .split_whitespace()
         .collect::<Vec<_>>()
-        .join(" ");
-    matches!(
-        clean.as_str(),
-        "ja" | "jo"
-            | "jup"
-            | "ok"
-            | "okay"
-            | "okey"
-            | "mach"
-            | "mach das"
-            | "tu das"
-            | "ja bitte"
-            | "ja mach das"
-            | "ok mach das"
-            | "gerne"
-            | "bitte"
-            | "klar"
-            | "passt"
-            | "einverstanden"
-            | "weiter"
-            | "erlauben"
-            | "genehmigen"
-            | "bestätigen"
-            | "übernehmen"
-            | "yes"
-            | "yep"
-            | "yup"
-            | "yes please"
-            | "yes do it"
-            | "do it"
-            | "sure"
-            | "go"
-            | "allow"
-            | "approve"
-            | "confirm"
-            | "proceed"
-            | "oui"
-            | "d'accord"
-            | "fais-le"
-    )
+        .join(" ")
+}
+
+fn short_confirm_vocab() -> &'static HashSet<String> {
+    static VOCAB: OnceLock<HashSet<String>> = OnceLock::new();
+    VOCAB.get_or_init(|| {
+        let mut set = HashSet::new();
+        // Pull every language's canonical confirmation vocabulary from all 67 packs.
+        for id in LangId::all() {
+            for word in id.pack().answers.yes {
+                let norm = normalize_confirm(word);
+                if !norm.is_empty() {
+                    set.insert(fold_latin(&norm));
+                    set.insert(norm);
+                }
+            }
+        }
+        // Extra natural short confirmations across major languages ("do it", "go ahead", etc.).
+        for extra in [
+            "okey",
+            "jup",
+            "jepp",
+            "mach",
+            "ja mach das",
+            "ok mach das",
+            "passt",
+            "weiter",
+            "erlauben",
+            "genehmigen",
+            "übernehmen",
+            "uebernehmen",
+            "allow",
+            "approve",
+            "proceed",
+            "go",
+            "yes do it",
+            "d'accord",
+            "fais-le",
+            "fais le",
+            "hazlo",
+            "dale",
+            "adelante",
+            "fallo",
+            "procedi",
+            "vai",
+            "doe het",
+            "ga door",
+            "faz isso",
+            "pode fazer",
+            "zrób to",
+            "zrob to",
+            "сделай это",
+            "зроби це",
+            "yap",
+            "devam",
+            "gör det",
+            "gor det",
+            "gjør det",
+            "gjor det",
+            "gør det",
+            "tee se",
+            "csináld",
+            "csinald",
+            "udělej to",
+            "udelej to",
+            "urob to",
+            "fă-o",
+            "fa-o",
+            "κάνε το",
+            "κανε το",
+            "افعلها",
+            "موافق",
+            "تأكيد",
+            "בצע",
+            "תעשה את זה",
+            "やって",
+            "実行",
+            "해줘",
+            "진행해",
+            "是",
+            "确认",
+            "执行",
+            "確認",
+            "執行",
+            "करो",
+            "lakukan",
+            "làm đi",
+            "lam di",
+            "ทำเลย",
+        ] {
+            let norm = normalize_confirm(extra);
+            if !norm.is_empty() {
+                set.insert(fold_latin(&norm));
+                set.insert(norm);
+            }
+        }
+        set
+    })
+}
+
+pub(super) fn is_short_confirm(text: &str) -> bool {
+    let clean = normalize_confirm(text);
+    if clean.is_empty() {
+        return false;
+    }
+    let vocab = short_confirm_vocab();
+    vocab.contains(&clean) || vocab.contains(&fold_latin(&clean))
 }
 
 pub(super) fn mentions_unmapped_gaps(text: &str) -> bool {

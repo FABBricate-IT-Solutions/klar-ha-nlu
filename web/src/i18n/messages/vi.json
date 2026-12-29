@@ -538,5 +538,8 @@
   "webLookup": "Wikipedia & Wikidata on chat",
   "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
   "newsBriefing": "News briefing",
-  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch."
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "Nhấn một nút hoặc trả lời “{yes}” / “{no}”.",
+  "trainerApprovalPlaceholder": "Đang chờ phê duyệt — nhấn ở trên hoặc nhập “{yes}” / “{no}”…",
+  "trainerApprovalInvalid": "Cần phê duyệt ({tool}): nhấn một nút hoặc trả lời “{yes}” / “{no}”."
 }

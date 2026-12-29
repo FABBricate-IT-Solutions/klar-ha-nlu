@@ -538,5 +538,8 @@
   "webLookup": "Wikipedia & Wikidata on chat",
   "webLookupHint": "Off by default. On: for out-of-domain knowledge questions, Klar looks up facts in Wikipedia and Wikidata. Off: no outbound lookup.",
   "newsBriefing": "News briefing",
-  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch."
+  "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
+  "trainerApprovalHint": "Սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։",
+  "trainerApprovalPlaceholder": "Սպասում է հաստատման — սեղմեք վերևում կամ մուտքագրեք «{yes}» / «{no}»…",
+  "trainerApprovalInvalid": "Պահանջվում է հաստատում ({tool}). սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։"
 }
