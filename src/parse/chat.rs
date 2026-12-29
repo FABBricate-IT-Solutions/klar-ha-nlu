@@ -7,10 +7,10 @@ pub fn wants_llm(tokens: &[String], home: &HomeGraph) -> bool {
     if only_thanks(tokens) {
         return true;
     }
-    if tokens.is_empty() || looks_like_home(tokens, home) || has_home_domain_cue(tokens) {
+    if tokens.is_empty() || (!is_casual(tokens) && !is_special(tokens)) {
         return false;
     }
-    is_casual(tokens) || is_special(tokens)
+    !has_home_domain_cue(tokens) && !looks_like_home(tokens, home)
 }
 
 /// Nothing but a thank-you. Vietnamese "cảm ơn" folds to "cam on", and "on" is a command in English.
@@ -19,11 +19,10 @@ fn only_thanks(tokens: &[String]) -> bool {
 }
 
 pub fn is_ood(tokens: &[String], home: &HomeGraph) -> bool {
-    if tokens.is_empty() || looks_like_home(tokens, home) || wants_llm(tokens, home) || is_news(tokens, home) || has_home_domain_cue(tokens)
-    {
+    if tokens.is_empty() || (!is_world_or_advice(tokens) && !is_open_question(tokens)) {
         return false;
     }
-    is_world_or_advice(tokens) || is_open_question(tokens)
+    !has_home_domain_cue(tokens) && !looks_like_home(tokens, home) && !wants_llm(tokens, home) && !is_news(tokens, home)
 }
 
 fn has_home_domain_cue(tokens: &[String]) -> bool {

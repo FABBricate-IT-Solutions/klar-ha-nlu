@@ -20,6 +20,10 @@ struct Seen {
     links: HashMap<(String, String), LinkedNames>,
     scenes: HashMap<String, Option<String>>,
     names: HashMap<(), Rc<HomeNames>>,
+    areas: HashMap<String, Vec<String>>,
+    floors: HashMap<String, Vec<String>>,
+    mentions: HashMap<String, bool>,
+    fuzzy: HashMap<String, Vec<String>>,
 }
 
 thread_local! {
@@ -74,6 +78,22 @@ pub(super) fn remembered_names(read: impl FnOnce() -> HomeNames) -> Rc<HomeNames
     remembered(|seen| &mut seen.names, || (), || Rc::new(read()))
 }
 
+pub(super) fn remembered_areas(tokens: &[String], read: impl FnOnce() -> Vec<String>) -> Vec<String> {
+    remembered(|seen| &mut seen.areas, || joined(tokens), read)
+}
+
+pub(super) fn remembered_floors(tokens: &[String], read: impl FnOnce() -> Vec<String>) -> Vec<String> {
+    remembered(|seen| &mut seen.floors, || joined(tokens), read)
+}
+
+pub(super) fn remembered_mentions(tokens: &[String], read: impl FnOnce() -> bool) -> bool {
+    remembered(|seen| &mut seen.mentions, || joined(tokens), read)
+}
+
+fn remembered_fuzzy(tokens: &[String], read: impl FnOnce() -> Vec<String>) -> Vec<String> {
+    remembered(|seen| &mut seen.fuzzy, || joined(tokens), read)
+}
+
 fn joined(words: &[String]) -> String {
     let mut text = String::new();
     for word in words {
@@ -103,7 +123,8 @@ pub(crate) fn resolve_scored(tokens: &[String], home: &HomeGraph, domain: Option
 }
 
 fn score_and_resolve(tokens: &[String], home: &HomeGraph, domain: Option<&str>) -> ResolveReport {
-    let fuzzy = fuzzy_tokens(tokens, home);
+    let fuzzy_owned = remembered_fuzzy(tokens, || fuzzy_tokens(tokens, home).into_iter().map(str::to_string).collect());
+    let fuzzy: Vec<&str> = fuzzy_owned.iter().map(String::as_str).collect();
     let scored = collect_scored(tokens, home, domain, &fuzzy);
     let candidates = scored.iter().filter(|(_, entity)| !crate::parse::calendar::is_calendar_control(entity)).cloned().collect();
     let resolved = resolve_from_candidates(tokens, home, domain, candidates);

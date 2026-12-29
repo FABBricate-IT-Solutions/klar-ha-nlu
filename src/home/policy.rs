@@ -1,8 +1,8 @@
 use crate::home::expose::assist_visible;
 use crate::lang::Catalog;
-use crate::parse::memo::Memo;
 use crate::parse::normalize::compact;
 use crate::types::{AreaRec, EntityRec, HomeGraph};
+use std::borrow::Cow;
 use std::sync::OnceLock;
 
 /// Platform helpers (Adaptive Lighting, Voice LEDs, cloud). Apartment IDs live on the overlay.
@@ -91,19 +91,46 @@ fn tagged_infra(entity: &EntityRec) -> bool {
     entity.tags.iter().any(|tag| tag.eq_ignore_ascii_case("infra"))
 }
 
-fn platform_needles() -> &'static [&'static str] {
+struct PlatformNeedles {
+    all: Vec<&'static str>,
+    compact: Vec<&'static str>,
+}
+
+fn platform_needles() -> &'static PlatformNeedles {
     static RAW: &str = include_str!("../../custom_components/klar_nlu/infra_needles.txt");
-    static NEEDLES: OnceLock<Vec<&'static str>> = OnceLock::new();
-    NEEDLES.get_or_init(|| RAW.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')).collect()).as_slice()
+    static NEEDLES: OnceLock<PlatformNeedles> = OnceLock::new();
+    NEEDLES.get_or_init(|| {
+        let all: Vec<&'static str> = RAW.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')).collect();
+        let compact = all.iter().copied().filter(|needle| !needle.contains('_')).collect();
+        PlatformNeedles { all, compact }
+    })
 }
 
 fn infra_hit(entity: &EntityRec) -> bool {
-    static HITS: Memo<bool> = Memo::new();
-    HITS.get(&format!("{}\u{1f}{}", entity.entity_id, entity.name), || {
-        let id = entity.entity_id.to_ascii_lowercase();
-        let name = compact(&entity.name);
-        platform_needles().iter().any(|needle| id.contains(needle) || name.contains(needle))
-    })
+    let needles = platform_needles();
+    let id: Cow<'_, str> = if entity.entity_id.bytes().all(|b| !b.is_ascii_uppercase()) {
+        Cow::Borrowed(&entity.entity_id)
+    } else {
+        Cow::Owned(entity.entity_id.to_ascii_lowercase())
+    };
+    if needles.all.iter().any(|needle| id.contains(needle)) {
+        return true;
+    }
+    if entity.name.is_ascii() && entity.name.len() <= 128 {
+        let mut buf = [0u8; 128];
+        let mut len = 0;
+        for byte in entity.name.bytes() {
+            if byte.is_ascii_alphanumeric() {
+                buf[len] = byte.to_ascii_lowercase();
+                len += 1;
+            }
+        }
+        if let Ok(name) = std::str::from_utf8(&buf[..len]) {
+            return needles.compact.iter().any(|needle| name.contains(needle));
+        }
+    }
+    let name = compact(&entity.name);
+    needles.compact.iter().any(|needle| name.contains(needle))
 }
 
 pub fn preferred_named<'a>(named: &[&'a EntityRec], cat: &Catalog) -> Option<&'a EntityRec> {

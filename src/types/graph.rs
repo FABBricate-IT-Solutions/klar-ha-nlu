@@ -82,7 +82,23 @@ pub struct HomeGraph {
 pub struct StoredLabel {
     pub raw: String,
     pub folded: String,
+    pub compact: String,
     pub tag: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct IndexedArea {
+    pub area_id: String,
+    pub folded_labels: Vec<String>,
+    pub compact_labels: Vec<String>,
+    pub fuzzy_labels: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct IndexedFloor {
+    pub floor_id: String,
+    pub folded_labels: Vec<String>,
+    pub compact_labels: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -91,6 +107,39 @@ pub struct LabelIndex {
     pub entities: HashMap<String, Vec<StoredLabel>>,
     /// Entity indices that mention a folded label token. Built at load (R-09).
     pub by_token: HashMap<String, Vec<usize>>,
+    /// Entity indices keyed by exact `mentions_home` tokens (folded name parts & raw aliases).
+    pub mention_by_token: HashMap<String, Vec<usize>>,
+    /// Entity indices keyed by non-tag label tokens and compact label forms (for span linking).
+    pub span_by_token: HashMap<String, Vec<usize>>,
+    pub areas: Vec<IndexedArea>,
+    pub floors: Vec<IndexedFloor>,
+    pub area_prefixes: Vec<(String, String)>,
+    pub area_multiword: Vec<(Vec<String>, String)>,
+    pub has_script_area: bool,
+    pub multiword_labels: Vec<Vec<String>>,
+    pub area_compact_set: HashSet<String>,
+    pub area_home_names: HashSet<String>,
+    pub entity_home_names: HashMap<String, Vec<String>>,
+    pub area_count: usize,
+    pub area_alias_count: usize,
+    pub floor_count: usize,
+    pub floor_alias_count: usize,
+    pub entity_count: usize,
+    pub entity_alias_count: usize,
+}
+
+impl LabelIndex {
+    pub fn areas_fresh(&self, areas: &[AreaRec]) -> bool {
+        self.area_count == areas.len() && self.area_alias_count == areas.iter().map(|a| a.aliases.len()).sum::<usize>()
+    }
+
+    pub fn floors_fresh(&self, floors: &[FloorRec]) -> bool {
+        self.floor_count == floors.len() && self.floor_alias_count == floors.iter().map(|f| f.aliases.len()).sum::<usize>()
+    }
+
+    pub fn entities_fresh(&self, entities: &[EntityRec]) -> bool {
+        self.entity_count == entities.len() && self.entity_alias_count == entities.iter().map(|e| e.aliases.len()).sum::<usize>()
+    }
 }
 
 impl HomeGraph {

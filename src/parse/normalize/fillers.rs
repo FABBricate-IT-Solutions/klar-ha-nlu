@@ -2,8 +2,10 @@
 
 use crate::lang::catalog;
 use crate::parse::memo::Memo;
-use crate::parse::normalize::token::tokenize;
-use crate::types::AreaRec;
+use crate::parse::normalize::fold::fold_latin;
+use crate::parse::normalize::token::{is_word_char, tokenize};
+use crate::types::{AreaRec, HomeGraph};
+use std::borrow::Cow;
 
 /// Like [`strip_fillers`], but a multi-word area name that contains a filler ("living room",
 /// "tv room") is first collapsed to one compact `area_id` token ("livingroom"), the form area
@@ -17,15 +19,55 @@ pub fn strip_fillers_for_areas(tokens: &[String], areas: &[AreaRec]) -> Vec<Stri
     AreaNames::read(areas).strip_fillers(tokens)
 }
 
+pub(crate) fn strip_fillers_for_home(tokens: &[String], home: &HomeGraph) -> Vec<String> {
+    if tokens.len() < 2 {
+        return strip_fillers(tokens);
+    }
+    if let Some(index) = home.label_index.as_ref().filter(|idx| !idx.has_script_area && idx.areas_fresh(&home.areas)) {
+        if index.area_multiword.is_empty() {
+            return strip_fillers(tokens);
+        }
+        let cat = &catalog();
+        let active: Vec<&(Vec<String>, String)> = index
+            .area_multiword
+            .iter()
+            .filter(|(words, _)| words.iter().any(|w| cat.is_filler(w)) && !words.iter().all(|w| cat.is_filler(w)))
+            .collect();
+        if active.is_empty() {
+            return strip_fillers(tokens);
+        }
+        return strip_fillers(&collapse_area_refs(tokens, &active));
+    }
+    AreaNames::read(&home.areas).strip_fillers(tokens)
+}
+
+fn collapse_area_refs(tokens: &[String], names: &[&(Vec<String>, String)]) -> Vec<String> {
+    let mut out = Vec::with_capacity(tokens.len());
+    let mut i = 0;
+    while i < tokens.len() {
+        match names.iter().find(|(words, _)| tokens[i..].starts_with(words)) {
+            Some((words, token)) => {
+                out.push(token.clone());
+                i += words.len();
+            }
+            None => {
+                out.push(tokens[i].clone());
+                i += 1;
+            }
+        }
+    }
+    out
+}
+
 /// The room names [`strip_fillers_for_areas`] collapses, to clean many word lists for one home.
-pub(crate) struct AreaNames(Vec<(Vec<String>, String)>);
+struct AreaNames(Vec<(Vec<String>, String)>);
 
 impl AreaNames {
-    pub(crate) fn read(areas: &[AreaRec]) -> Self {
+    fn read(areas: &[AreaRec]) -> Self {
         Self(collapsible_names(areas))
     }
 
-    pub(crate) fn strip_fillers(&self, tokens: &[String]) -> Vec<String> {
+    fn strip_fillers(&self, tokens: &[String]) -> Vec<String> {
         strip_fillers(&collapse_area_names(tokens, &self.0))
     }
 }
@@ -97,13 +139,18 @@ pub fn join_tokens(tokens: &[String]) -> String {
 }
 
 pub fn compact(s: &str) -> String {
-    use crate::parse::normalize::fold::fold_latin;
-    use crate::parse::normalize::token::is_word_char;
+    compact_cow(s).into_owned()
+}
+
+pub(crate) fn compact_cow(s: &str) -> Cow<'_, str> {
+    if s.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()) {
+        return Cow::Borrowed(s);
+    }
     if s.is_ascii() {
-        return s.bytes().filter(u8::is_ascii_alphanumeric).map(|byte| char::from(byte.to_ascii_lowercase())).collect();
+        return Cow::Owned(s.bytes().filter(u8::is_ascii_alphanumeric).map(|byte| char::from(byte.to_ascii_lowercase())).collect());
     }
     static COMPACT: Memo<String> = Memo::new();
-    COMPACT.get(s, || fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect())
+    Cow::Owned(COMPACT.get(s, || fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect()))
 }
 
 /// "Schlafzimmern" / "Wohnzimmers" / "bedrooms" match the room stem.

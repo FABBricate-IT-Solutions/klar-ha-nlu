@@ -1,13 +1,13 @@
 //! Longest device labels first: find name spans, consume those tokens, leave verbs/numbers/colours.
 
-use super::index_lookup::{content_candidates, entities_for_indices};
+use super::index_lookup::{entities_for_indices, span_index_candidates};
 use super::report::remembered_links;
 use super::{token_eq, token_hit};
 use crate::home::classify::is_generic_room_light;
 use crate::home::expose::assist_visible;
 use crate::home::policy::{is_infra, is_nlu_ignored};
 use crate::lang::catalog;
-use crate::parse::normalize::{compact, fold_label, inflected_eq, umlaut_eq};
+use crate::parse::normalize::{compact, compact_cow, fold_label, inflected_eq, umlaut_eq};
 use crate::types::{EntityRec, HomeGraph};
 use std::collections::BTreeSet;
 
@@ -158,12 +158,12 @@ fn span_candidates<'a>(tokens: &[String], home: &'a HomeGraph) -> Vec<&'a Entity
             && entity.domain != "scene"
             && entity.domain != "script"
     };
-    let Some(index) = home.label_index.as_ref() else {
+    let Some(index) = home.label_index.as_ref().filter(|idx| idx.entities_fresh(&home.entities)) else {
         return home.entities.iter().filter(&keep).collect();
     };
-    let hits = content_candidates(tokens, index);
+    let hits = span_index_candidates(tokens, index);
     if hits.is_empty() {
-        return home.entities.iter().filter(&keep).collect();
+        return Vec::new();
     }
     entities_for_indices(home, &hits).into_iter().filter(keep).collect()
 }
@@ -210,15 +210,27 @@ fn is_tv_word(word: &str) -> bool {
 }
 
 fn names_floor_or_area(word: &str, home: &HomeGraph) -> bool {
-    home.floors.iter().any(|floor| {
-        token_eq(word, &floor.floor_id)
-            || token_eq(word, &fold_label(&floor.name))
-            || floor.aliases.iter().any(|alias| token_eq(word, &fold_label(alias)))
-    }) || home.areas.iter().any(|area| {
-        token_eq(word, &area.area_id)
-            || token_eq(word, &fold_label(&area.name))
-            || area.aliases.iter().any(|alias| token_eq(word, &fold_label(alias)))
-    })
+    let floor_hit = if let Some(index) = home.label_index.as_ref().filter(|idx| idx.floors_fresh(&home.floors)) {
+        index.floors.iter().any(|floor| floor.folded_labels.iter().any(|label| token_eq(word, label)))
+    } else {
+        home.floors.iter().any(|floor| {
+            token_eq(word, &floor.floor_id)
+                || token_eq(word, &fold_label(&floor.name))
+                || floor.aliases.iter().any(|alias| token_eq(word, &fold_label(alias)))
+        })
+    };
+    if floor_hit {
+        return true;
+    }
+    if let Some(index) = home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas)) {
+        index.areas.iter().any(|area| area.folded_labels.iter().any(|label| token_eq(word, label)))
+    } else {
+        home.areas.iter().any(|area| {
+            token_eq(word, &area.area_id)
+                || token_eq(word, &fold_label(&area.name))
+                || area.aliases.iter().any(|alias| token_eq(word, &fold_label(alias)))
+        })
+    }
 }
 
 fn word_count(label: &str) -> usize {
@@ -228,12 +240,12 @@ fn word_count(label: &str) -> usize {
 fn label_spans(tokens: &[String], label: &str) -> Vec<Span> {
     let folded_label = fold_label(label);
     let parts: Vec<&str> = folded_label.split([' ', '_', '-']).filter(|part| !part.is_empty()).collect();
-    let squeezed = compact(label);
+    let squeezed = compact_cow(label);
     if parts.is_empty() || squeezed.is_empty() {
         return Vec::new();
     }
     let whole = |token: &String| {
-        let folded = compact(token);
+        let folded = compact_cow(token);
         token_eq(token, label) || (!folded.is_empty() && (folded == squeezed || umlaut_eq(&folded, &squeezed)))
     };
     let mut found: Vec<Span> = tokens.iter().enumerate().filter(|(_, token)| whole(token)).map(|(at, _)| (at, 1)).collect();

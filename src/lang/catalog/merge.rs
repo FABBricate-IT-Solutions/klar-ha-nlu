@@ -1,9 +1,11 @@
 use super::keys::WordKey;
+use super::words::WordSet;
 use super::Catalog;
 use crate::lang::groups::GroupClarify;
 use crate::lang::groups::LanguagePack as Pack;
 use crate::lang::morphology::Morphology;
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 type WordPick = fn(&Pack) -> &'static [&'static str];
 
@@ -174,10 +176,14 @@ impl Catalog {
             c.news_open &= layer.base.unwrap_or(p).chat.news.open;
         }
         for extra in ["aufgabenliste", "liste"] {
-            c.sets.entry(WordKey::ListNouns).or_default().insert(extra);
+            c.words_mut(WordKey::ListNouns).insert(extra);
         }
         c.typo_surfaces.sort_unstable();
         c.typo_surfaces.dedup();
+        for &(left, right) in &c.synonym_pairs {
+            c.synonym_map.entry(left).or_default().push(right);
+            c.synonym_map.entry(right).or_default().push(left);
+        }
         c.max_script_surface = c.measure_script_surfaces();
         c.surfaces = c.all_surfaces();
         c
@@ -192,7 +198,7 @@ impl Catalog {
         all.extend(self.colors.keys());
         all.extend(self.numbers.keys());
         all.extend(self.fixture_aliases.keys());
-        all.extend(self.sets.values().flatten());
+        all.extend(self.sets.iter().flat_map(|set| set.iter().copied()));
         all.extend(self.news_topics.keys());
         all
     }
@@ -216,8 +222,8 @@ impl Catalog {
         for word in self.numbers.keys() {
             note(word);
         }
-        for set in self.sets.values() {
-            for word in set {
+        for set in &self.sets {
+            for word in set.iter() {
                 note(word);
             }
         }
@@ -286,7 +292,7 @@ impl Catalog {
             self.fixture_aliases.insert(w, aliases);
         }
         for (key, pick) in WORD_SOURCES {
-            self.sets.entry(*key).or_default().extend(pick(p).iter().copied());
+            self.words_mut(*key).extend_words(pick(p).iter().copied());
         }
         for &(word, query) in p.chat.news.topics {
             self.news_topics.insert(word, query);
@@ -309,9 +315,10 @@ impl Catalog {
             strip_pairs: Vec::new(),
             keep_after: Vec::new(),
             synonym_pairs: Vec::new(),
+            synonym_map: HashMap::new(),
             scene_synonyms: Vec::new(),
             speech: Vec::new(),
-            sets: HashMap::new(),
+            sets: (0..WordKey::COUNT).map(|_| WordSet::default()).collect(),
             news_intro: "",
             news_nudge: "",
             news_done: "",
@@ -322,6 +329,7 @@ impl Catalog {
             max_script_surface: 1,
             surfaces: HashSet::new(),
             ask: None,
+            household_phrases_cache: OnceLock::new(),
         }
     }
 }
