@@ -129,6 +129,7 @@ button { cursor: pointer; }
 .topbar-brand-link {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   text-decoration: none;
   padding-inline-end: 6px;
 }
@@ -147,7 +148,6 @@ button { cursor: pointer; }
   border: 1px solid color-mix(in srgb, var(--brand) 42%, var(--line));
 }
 .status-badge-btn {
-  display: inline-flex;
   padding: 0;
   border: 0;
   background: transparent;
@@ -550,9 +550,10 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
 }
 @media (max-width: 860px) {
   .topbar { align-items: center; padding: 12px; gap: 12px; }
+  .topbar .status { display: none; }
   .page { width: calc(100% - 24px); padding: 16px 0 40px; }
   h1 { font-size: 22px; }
-  .hero { display: block; }
+  .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
   .inbox-card { grid-template-columns: minmax(0, 1fr); }
   .grid.two, .grid.three, .pipeline, .timeline-item { grid-template-columns: 1fr; }
   .policy-lanes > .card { display: none; }

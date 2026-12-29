@@ -127,6 +127,24 @@ test("the navigation menu opens on a phone-sized screen and leads to Settings", 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(engine.url);
 
+  // Header status badges ("X open" and mode) stay hidden on mobile so they never overlap the brand.
+  await expect(page.locator("header.topbar .status")).toBeHidden();
+
+  // Dashboard cards must fit inside the 390px mobile viewport without horizontal clipping.
+  await expect(page.locator('.page [data-slot="card"]').first()).toBeVisible();
+  const dashboardOverflow = await page.evaluate(() => {
+    const vw = window.innerWidth;
+    return [...document.querySelectorAll('.page [data-slot="card"]')].filter(
+      (node) => node.getBoundingClientRect().right > vw + 1,
+    ).length;
+  });
+  expect(dashboardOverflow).toBe(0);
+
+  // Conversations search input stays usable (not squished beside the decision select) on mobile.
+  await page.goto(`${engine.url}/#/conversations`);
+  const searchWidth = await page.getByLabel(en.journalSearch).evaluate((node) => node.getBoundingClientRect().width);
+  expect(searchWidth).toBeGreaterThan(200);
+
   await page.getByRole("button", { name: en.menu, exact: true }).click();
   await page.getByRole("navigation", { name: "Klar!" }).getByRole("link", { name: en.settings, exact: true }).click();
 

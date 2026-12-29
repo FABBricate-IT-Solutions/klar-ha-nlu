@@ -13,13 +13,36 @@ export function MarkWrong({
   t: Messages;
 }) {
   const [open, setOpen] = useState(false);
+  const heard = journalHeard(turn);
+
+  if (!open) {
+    return (
+      <button className="secondary" type="button" onClick={() => setOpen(true)} disabled={!heard.trim()}>
+        {t.markWrong}
+      </button>
+    );
+  }
+
+  return <MarkWrongForm turn={turn} heard={heard} t={t} onClose={() => setOpen(false)} />;
+}
+
+function MarkWrongForm({
+  turn,
+  heard,
+  t,
+  onClose,
+}: {
+  turn: ConversationTurn;
+  heard: string;
+  t: Messages;
+  onClose: () => void;
+}) {
   const [intent, setIntent] = useState("HassTurnOn");
   const [target, setTarget] = useState("");
   const [intents, setIntents] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const { entities, rooms } = useHouseCatalog();
-  const heard = journalHeard(turn);
 
   useEffect(() => {
     api.intents().then((rows) => setIntents(Array.isArray(rows) ? rows : [])).catch(() => undefined);
@@ -71,7 +94,7 @@ export function MarkWrong({
       link.download = `klar-wrong-${out.id}.yaml`;
       link.click();
       URL.revokeObjectURL(url);
-      setOpen(false);
+      onClose();
     } catch (err) {
       setStatus(String(err));
     } finally {
@@ -79,17 +102,9 @@ export function MarkWrong({
     }
   };
 
-  if (!open) {
-    return (
-      <button className="secondary" type="button" onClick={() => setOpen(true)} disabled={!heard.trim()}>
-        {t.markWrong}
-      </button>
-    );
-  }
-
   return (
-    <div className="flow" style={{ gap: 8, marginTop: 8 }}>
-      <div>
+    <div className="flow w-full min-w-0" style={{ gap: 8, marginTop: 8 }}>
+      <div className="min-w-0 flex-1 basis-44 max-w-full">
         <label>{t.intent}</label>
         <SearchSelect
           value={intent}
@@ -99,7 +114,7 @@ export function MarkWrong({
           placeholder={t.intent}
         />
       </div>
-      <div>
+      <div className="min-w-0 flex-1 basis-44 max-w-full">
         <label>{t.intendedTarget}</label>
         <SearchSelect
           value={target}
@@ -113,7 +128,7 @@ export function MarkWrong({
         <button className="secondary" type="button" disabled={busy || !target} onClick={() => void save()}>
           {t.markWrongSave}
         </button>
-        <button className="ghost" type="button" onClick={() => setOpen(false)}>{t.close}</button>
+        <button className="ghost" type="button" onClick={onClose}>{t.close}</button>
       </div>
       {status ? <p className="muted">{status}</p> : null}
     </div>

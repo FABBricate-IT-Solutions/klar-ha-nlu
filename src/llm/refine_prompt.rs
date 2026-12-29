@@ -21,6 +21,19 @@ pub fn refine_prompt_for(pack: &str, personality: &str, custom_voice: &str) -> S
     format!("{lock}\n\n{rules_text}\n\n{voice_text}\n\n{lock}")
 }
 
+/// Voice-only prompt for Assist chat turns. Omits the NLU-template rewrite rules
+/// (such as keeping questions as questions and forbidding tools) and rewrite arrow
+/// few-shots so chat models answer directly instead of echoing the user's question.
+pub fn assist_voice_prompt_for(pack: &str, personality: &str, custom_voice: &str) -> String {
+    let lock = language_lock(pack);
+    let voice_text = if is_custom(personality) && !custom_voice.trim().is_empty() {
+        custom_voice.trim().to_string()
+    } else {
+        assist_voice_block(pack, normalize_personality(personality))
+    };
+    format!("{lock}\n\n{voice_text}")
+}
+
 fn is_custom(personality: &str) -> bool {
     personality.trim().eq_ignore_ascii_case("custom")
 }
@@ -59,6 +72,25 @@ fn stock_voice_pack(pack: &str) -> &str {
     } else {
         pack
     }
+}
+
+fn assist_voice_block(pack: &str, personality: &str) -> String {
+    let stock = stock_voice_pack(pack);
+    if stock == "de" {
+        let block = voice(personality, Lane::De);
+        return format!(
+            "Stimme: {}.\nKlinge wie diese Figur. Variiere die Formulierung. Klebe nicht jedes Mal dieselbe Eröffnung davor.\n\
+Antworte direkt und natürlich auf die Frage oder Aussage des Nutzers. Wiederhole die Frage des Nutzers nicht als Antwort.",
+            trim_dot(block.flavor)
+        );
+    }
+    let lane = if stock == "en" { Lane::En } else { Lane::Meta };
+    let block = voice(personality, lane);
+    format!(
+        "Voice: {}.\nSound like this character. Vary the wording. Do not stamp the same opening every time.\n\
+Answer the user's question or message directly and naturally. Do not repeat the user's question back as the reply.",
+        trim_dot(block.flavor)
+    )
 }
 
 fn voice_block(pack: &str, personality: &str) -> String {
@@ -265,5 +297,29 @@ mod tests {
         assert!(!prompt.contains("Butler"));
         assert_eq!(refine_prompt_for("de", "custom", ""), refine_prompt("de", "default"));
         assert_eq!(refine_prompt("de", "custom"), refine_prompt("de", "default"));
+    }
+
+    #[test]
+    fn assist_voice_omits_nlu_refine_rewrite_rules() {
+        let de = assist_voice_prompt_for("de", "jarvis", "");
+        assert!(de.contains("Antworte nur auf Deutsch"));
+        assert!(de.contains("Stimme:"));
+        assert!(de.contains("Jarvis"));
+        assert!(!de.contains("Ist die Vorlage eine Frage"), "{de}");
+        assert!(!de.contains("Länge folgt der NLU-Vorlage"), "{de}");
+        assert!(!de.contains("Keine Home-Assistant-Werkzeuge"), "{de}");
+        assert!(!de.contains('→'), "{de}");
+
+        let en = assist_voice_prompt_for("en", "butler", "");
+        assert!(en.contains("Answer only in English"));
+        assert!(en.contains("Voice:"));
+        assert!(!en.contains("If the input is a question"), "{en}");
+        assert!(!en.contains("Do not call Home Assistant tools"), "{en}");
+        assert!(!en.contains('→'), "{en}");
+
+        let custom = assist_voice_prompt_for("de", "custom", "Stimme: knochentrocken.");
+        assert!(custom.contains("Antworte nur auf Deutsch"));
+        assert!(custom.contains("Stimme: knochentrocken."));
+        assert!(!custom.contains("Ist die Vorlage eine Frage"), "{custom}");
     }
 }

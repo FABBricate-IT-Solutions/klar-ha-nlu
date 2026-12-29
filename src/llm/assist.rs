@@ -5,7 +5,7 @@ use super::assist_rag::{holds_klar_tool_prefix, parse_tool_reply, KlarTool};
 use super::assist_yarn::{yarn_asks_permission, yarn_canned, yarn_nudge};
 use super::client::chat;
 use super::endpoint::LlmEndpoint;
-use super::refine_prompt::{language_lock, refine_prompt_for, usable_extra};
+use super::refine_prompt::{assist_voice_prompt_for, language_lock, usable_extra};
 use super::types::{ChatEvent, ChatMessage, ChatRequest, CompletionTurn, LlmError, TokenUsage, ToolCall};
 use serde::Deserialize;
 
@@ -184,7 +184,7 @@ impl SanitizedAssist {
         }
         let own = self.system_prompt.trim();
         let voice = if own.is_empty() {
-            refine_prompt_for(&self.language, &self.personality, &self.custom_voice)
+            assist_voice_prompt_for(&self.language, &self.personality, &self.custom_voice)
         } else {
             // The operator decides the language too, so the task text drops its lock.
             base = base.replace(&language_lock(&self.language), "").trim().to_string();
@@ -581,5 +581,9 @@ mod tests {
         assert_eq!(tools.len(), 1);
         assert_eq!(tools[0]["function"]["name"], "klar.lookup");
         assert!(body.uses_ha_tools());
+        let prompt = body.system_prompt();
+        assert!(!prompt.contains("Ist die Vorlage eine Frage"), "{prompt}");
+        assert!(!prompt.contains("Keine Home-Assistant-Werkzeuge"), "{prompt}");
+        assert!(!prompt.contains('→'), "{prompt}");
     }
 }

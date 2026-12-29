@@ -145,7 +145,7 @@ export function AppHeader({
             {buildId ? <Badge variant="outline" className="hidden xl:inline-flex status-hide-when-dock" title="Build">{buildId}</Badge> : null}
             <button
               type="button"
-              className="status-badge-btn"
+              className="status-badge-btn inline-flex"
               onClick={() => onGo("house", { house_view: "calibrate" })}
             >
               <Badge variant={leftover > 0 ? "default" : "outline"}>
