@@ -143,9 +143,9 @@ Operator-Chrome (die offizielle Klar-App) ist **nicht** der Assist-Pin und **nic
 - `tests/assist_langs.rs` — Execute-Smoke je kompilierter Locale (inkl. de/en)
 - `tests/parity_langs.rs` — dieselbe Wohn+Familie+m0+m2-Rubrik je kompilierter Locale
 - `tests/datasets/assist/{code}/representative.yaml` — Representative-Gate
-- `tests/language.rs` — Pin, Isolation, Overlays, Household-Cues
-- `tests/regional_overlays.rs` — ein regionales Pack entscheidet auf den Suiten des Elternpacks wie dieses
-- `tests/language_tiers.rs` — Minimalpaare je Locale entscheiden die Stufe; leeres `languages` bindet das Standardpack
+- `tests/integration/language.rs` — Pin, Isolation, Overlays, Household-Cues
+- `tests/integration/regional_overlays.rs` — ein regionales Pack entscheidet auf den Suiten des Elternpacks wie dieses
+- `tests/integration/language_tiers.rs` — Minimalpaare je Locale entscheiden die Stufe; leeres `languages` bindet das Standardpack
 - DE/EN-Voice-Suiten (`wohnung_mittel`, `wohnung_en`, `familienhaus_de`, `family_home_en`) sind die **Oracle**-Graphen; andere Locales legen native Sätze auf dieselben Graphen
 
 ## Datensatz-Generator (jede Locale, lokal)
