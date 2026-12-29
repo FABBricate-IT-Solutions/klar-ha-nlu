@@ -1,57 +1,188 @@
 {
-  "color_names": {"red": "piros", "blue": "kék", "green": "zöld", "yellow": "sárga", "orange": "narancssárga", "pink": "rózsaszín", "black": "fekete", "white": "fehér", "purple": "lila", "warmwhite": "meleg fehér"},
+  "color_names": {
+    "red": "piros",
+    "blue": "kék",
+    "green": "zöld",
+    "yellow": "sárga",
+    "orange": "narancssárga",
+    "pink": "rózsaszín",
+    "black": "fekete",
+    "white": "fehér",
+    "purple": "lila",
+    "warmwhite": "meleg fehér"
+  },
   "color_forms": [
-    ["piros", "red"],
-    ["kék", "blue"],
-    ["zöld", "green"],
-    ["sárga", "yellow"],
-    ["narancssárga", "orange"],
-    ["rózsaszín", "pink"],
-    ["fekete", "black"],
-    ["fehér", "white"],
-    ["lila", "purple"],
-    ["pirosra", "red"],
-    ["vörös", "red"],
-    ["vörösre", "red"],
-    ["kékre", "blue"],
-    ["zöldre", "green"],
-    ["sárgára", "yellow"],
-    ["narancssárgára", "orange"],
-    ["narancs", "orange"],
-    ["rózsaszínre", "pink"],
-    ["rózsaszínűre", "pink"],
-    ["feketére", "black"],
-    ["fehérre", "white"],
-    ["lilára", "purple"]
+    [
+      "piros",
+      "red"
+    ],
+    [
+      "kék",
+      "blue"
+    ],
+    [
+      "zöld",
+      "green"
+    ],
+    [
+      "sárga",
+      "yellow"
+    ],
+    [
+      "narancssárga",
+      "orange"
+    ],
+    [
+      "rózsaszín",
+      "pink"
+    ],
+    [
+      "fekete",
+      "black"
+    ],
+    [
+      "fehér",
+      "white"
+    ],
+    [
+      "lila",
+      "purple"
+    ],
+    [
+      "pirosra",
+      "red"
+    ],
+    [
+      "vörös",
+      "red"
+    ],
+    [
+      "vörösre",
+      "red"
+    ],
+    [
+      "kékre",
+      "blue"
+    ],
+    [
+      "zöldre",
+      "green"
+    ],
+    [
+      "sárgára",
+      "yellow"
+    ],
+    [
+      "narancssárgára",
+      "orange"
+    ],
+    [
+      "narancs",
+      "orange"
+    ],
+    [
+      "rózsaszínre",
+      "pink"
+    ],
+    [
+      "rózsaszínűre",
+      "pink"
+    ],
+    [
+      "feketére",
+      "black"
+    ],
+    [
+      "fehérre",
+      "white"
+    ],
+    [
+      "lilára",
+      "purple"
+    ]
   ],
   "notes": [
     "lexicon.extra_verbs: \"kapcsold be/fel\" switches on, \"kapcsold ki/le\" switches off. The verb is dropped in front of its particle, so the particle alone names the direction."
   ],
   "lexicon": {
     "native": "Magyar",
-    "variants": ["hu", "hu-HU"],
-    "on": ["kapcsold"],
-    "off": ["oltsd"],
-    "open": ["nyisd"],
-    "close": ["csukd"],
-    "query": ["mi", "hogy", "van", "vannak"],
-    "set": ["állítsd"],
-    "light": ["villany"],
-    "cover": ["függöny"],
-    "climate": ["fűtés", "hőmérséklet"],
-    "media": ["tv", "zene"],
-    "lock": ["zár"],
-    "door": ["ajtó"],
-    "timer": ["időmér"],
-    "list": ["lista"],
-    "fan": ["ventilátor"],
-    "vacuum": ["porszívó"],
-    "scene": ["jelenet"],
-    "fillers": ["a", "az"],
-    "and": ["és"],
-    "or": ["vagy"],
-    "yes": ["igen", "ok"],
-    "all": ["mind"],
+    "variants": [
+      "hu",
+      "hu-HU"
+    ],
+    "on": [
+      "kapcsold"
+    ],
+    "off": [
+      "oltsd"
+    ],
+    "open": [
+      "nyisd"
+    ],
+    "close": [
+      "csukd"
+    ],
+    "query": [
+      "mi",
+      "hogy",
+      "van",
+      "vannak"
+    ],
+    "set": [
+      "állítsd"
+    ],
+    "light": [
+      "villany"
+    ],
+    "cover": [
+      "függöny"
+    ],
+    "climate": [
+      "fűtés",
+      "hőmérséklet"
+    ],
+    "media": [
+      "tv",
+      "zene"
+    ],
+    "lock": [
+      "zár"
+    ],
+    "door": [
+      "ajtó"
+    ],
+    "timer": [
+      "időmér"
+    ],
+    "list": [
+      "lista"
+    ],
+    "fan": [
+      "ventilátor"
+    ],
+    "vacuum": [
+      "porszívó"
+    ],
+    "scene": [
+      "jelenet"
+    ],
+    "fillers": [
+      "a",
+      "az"
+    ],
+    "and": [
+      "és"
+    ],
+    "or": [
+      "vagy"
+    ],
+    "yes": [
+      "igen",
+      "ok"
+    ],
+    "all": [
+      "mind"
+    ],
     "living": "nappali",
     "kitchen": "konyha",
     "unknown": "Nem értettem. Mondd meg például, melyik villanyt kapcsoljam fel.",
@@ -75,32 +206,214 @@
       "list_add": "Felkerült a listára."
     },
     "personality": {
-      "butler": ["Nagyon jól. ", "Szívesen. ", ""],
-      "locker": ["Oké. ", "Kész. ", ""],
-      "fuersorglich": ["Azonnal megcsinálom. ", "Minden rendben. ", ""],
-      "party": ["Gyerünk. ", "Szép. ", ""],
-      "grantig": ["Hát jó. ", "Ha muszáj. ", ""],
-      "sarkastisch": ["Persze. ", "Micsoda meglepetés. ", ""],
-      "pirat": ["Aye. ", "Kapitány. ", ""],
-      "hippie": ["Laza. ", "Nyugi. ", ""],
-      "gollum": ["Igen. ", "Igen, kincsem. ", ""]
+      "butler": [
+        "Nagyon jól. ",
+        "Szívesen. ",
+        ""
+      ],
+      "locker": [
+        "Oké. ",
+        "Kész. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Azonnal megcsinálom. ",
+        "Minden rendben. ",
+        ""
+      ],
+      "party": [
+        "Gyerünk. ",
+        "Szép. ",
+        ""
+      ],
+      "grantig": [
+        "Hát jó. ",
+        "Ha muszáj. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Persze. ",
+        "Micsoda meglepetés. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitány. ",
+        ""
+      ],
+      "hippie": [
+        "Laza. ",
+        "Nyugi. ",
+        ""
+      ],
+      "gollum": [
+        "Igen. ",
+        "Igen, kincsem. ",
+        ""
+      ]
     },
     "numbers": [
-      "nulla", "egy", "kettő", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz", "tizenegy", "tizenkettő",
-      "tizenhárom", "tizennégy", "tizenöt", "tizenhat", "tizenhét", "tizennyolc", "tizenkilenc", "húsz", "harminc", "negyven",
-      "ötven", "hatvan", "hetven", "nyolcvan", "kilencven", "száz"
+      "nulla",
+      "egy",
+      "kettő",
+      "három",
+      "négy",
+      "öt",
+      "hat",
+      "hét",
+      "nyolc",
+      "kilenc",
+      "tíz",
+      "tizenegy",
+      "tizenkettő",
+      "tizenhárom",
+      "tizennégy",
+      "tizenöt",
+      "tizenhat",
+      "tizenhét",
+      "tizennyolc",
+      "tizenkilenc",
+      "húsz",
+      "harminc",
+      "negyven",
+      "ötven",
+      "hatvan",
+      "hetven",
+      "nyolcvan",
+      "kilencven",
+      "száz"
     ],
     "extra_w": {
-      "on_particles": ["be", "fel"],
-      "off_particles": ["ki", "le"]
+      "on_particles": [
+        "be",
+        "fel"
+      ],
+      "off_particles": [
+        "ki",
+        "le"
+      ]
     },
-    "extra_verbs": [["be", "OnParticle"], ["fel", "OnParticle"], ["ki", "Off"], ["le", "Off"]],
-    "strip_pairs": [["kapcsold", "be"], ["kapcsold", "fel"], ["kapcsold", "ki"], ["kapcsold", "le"]],
+    "extra_verbs": [
+      [
+        "be",
+        "OnParticle"
+      ],
+      [
+        "fel",
+        "OnParticle"
+      ],
+      [
+        "ki",
+        "Off"
+      ],
+      [
+        "le",
+        "Off"
+      ]
+    ],
+    "strip_pairs": [
+      [
+        "kapcsold",
+        "be"
+      ],
+      [
+        "kapcsold",
+        "fel"
+      ],
+      [
+        "kapcsold",
+        "ki"
+      ],
+      [
+        "kapcsold",
+        "le"
+      ]
+    ],
     "and_join": " és ",
     "or_join": " vagy "
   },
   "everyday": {
-    "pause": ["szüneteltesd"]
+    "pause": [
+      "szüneteltesd"
+    ],
+    "toggle": [
+      "átkapcsol",
+      "vált"
+    ],
+    "mute": [
+      "némít",
+      "elnémít"
+    ],
+    "stop": [
+      "állj",
+      "leállít"
+    ],
+    "list_remove": [
+      "töröl",
+      "eltávolít"
+    ],
+    "add": [
+      "hozzáad",
+      "tegyél"
+    ],
+    "done": [
+      "kész",
+      "pipálva"
+    ],
+    "lock_v": [
+      "bezár",
+      "lezár"
+    ],
+    "unlock": [
+      "kinyitás",
+      "felold"
+    ],
+    "bedside": [
+      "éjjeliszekrény"
+    ],
+    "left": [
+      "bal",
+      "balra"
+    ],
+    "right": [
+      "jobb",
+      "jobbra"
+    ],
+    "wrong": [
+      "rossz",
+      "téves"
+    ],
+    "world": [
+      "főváros",
+      "bolygó",
+      "történelem",
+      "óceán"
+    ],
+    "light": [
+      "villanyt"
+    ],
+    "climate": [
+      "futest",
+      "fok"
+    ],
+    "set": [
+      "allitsd",
+      "allits"
+    ],
+    "query": [
+      "eg",
+      "hany"
+    ],
+    "one": [
+      "egy"
+    ],
+    "minutes": [
+      "percre"
+    ],
+    "cover": [
+      "redőny",
+      "redőnyt"
+    ]
   },
   "speech": {
     "list_remove": "Lekerült a listáról: {item}.",
@@ -124,7 +437,11 @@
     "cool_noun": "klíma",
     "loc_home": "otthon",
     "fan_set": "A ventilátor {n} százalékon megy.",
-    "jarvis": ["Persze, uram. ", "Azonnal. ", ""],
+    "jarvis": [
+      "Persze, uram. ",
+      "Azonnal. ",
+      ""
+    ],
     "need_which": "Mondd meg, melyik eszközre gondolsz.",
     "correction": "Rendben, az utolsó mondatot kihagyom.",
     "toggle": "{target} átkapcsolva.",
@@ -219,13 +536,29 @@
   },
   "empty_place": "Nincs eszköz.",
   "calendar": {
-    "nouns": ["naptar", "talalkozo"],
-    "query": ["kovetkezo"],
-    "create": ["hozzaad", "tervezz"],
-    "today": ["ma"],
-    "tomorrow": ["holnap"],
-    "when": ["kor"],
-    "resume": ["folytat"],
+    "nouns": [
+      "naptar",
+      "talalkozo"
+    ],
+    "query": [
+      "kovetkezo"
+    ],
+    "create": [
+      "hozzaad",
+      "tervezz"
+    ],
+    "today": [
+      "ma"
+    ],
+    "tomorrow": [
+      "holnap"
+    ],
+    "when": [
+      "kor"
+    ],
+    "resume": [
+      "folytat"
+    ],
     "list_smoke": "mi van a naptarban",
     "create_smoke": "hozzaad fogorvos holnap 15 naptar",
     "speech": {
@@ -242,8 +575,12 @@
       "calendar_which": "Melyik esemény?",
       "calendar_no_uid": "Ennek az eseménynek nincs azonosítója."
     },
-    "delete": ["torol"],
-    "move": ["athelyez"],
+    "delete": [
+      "torol"
+    ],
+    "move": [
+      "athelyez"
+    ],
     "delete_smoke": "torol fogorvos naptar",
     "move_smoke": "athelyez fogorvos holnap 16 naptar"
   },
@@ -255,15 +592,51 @@
     "at_minute": "{h}:{mm}-kor"
   },
   "household": {
-    "clock": ["mennyi az ido", "hány óra"],
-    "weekday": ["milyen nap", "melyik nap"],
-    "weather": ["milyen az ido", "idojaras"],
-    "explain": ["mit hallottal", "miert alltal le"],
-    "greet": ["szia", "jo napot"],
-    "thanks": ["koszonom", "koszi", "koszonjuk", "köszönöm", "köszi", "köszönjük"],
-    "date": ["hanyadika van", "hanyadika van ma", "mi a mai datum", "mi a datum", "milyen datum van ma"],
-    "undo": ["vond vissza", "vond vissza ezt", "csinald vissza"],
-    "teach": ["legyen a neve ", "a neve legyen ", "ennek a neve "],
+    "clock": [
+      "mennyi az ido",
+      "hány óra"
+    ],
+    "weekday": [
+      "milyen nap",
+      "melyik nap"
+    ],
+    "weather": [
+      "milyen az ido",
+      "idojaras"
+    ],
+    "explain": [
+      "mit hallottal",
+      "miert alltal le"
+    ],
+    "greet": [
+      "szia",
+      "jo napot"
+    ],
+    "thanks": [
+      "koszonom",
+      "koszi",
+      "koszonjuk",
+      "köszönöm",
+      "köszi",
+      "köszönjük"
+    ],
+    "date": [
+      "hanyadika van",
+      "hanyadika van ma",
+      "mi a mai datum",
+      "mi a datum",
+      "milyen datum van ma"
+    ],
+    "undo": [
+      "vond vissza",
+      "vond vissza ezt",
+      "csinald vissza"
+    ],
+    "teach": [
+      "legyen a neve ",
+      "a neve legyen ",
+      "ennek a neve "
+    ],
     "heard_nothing": "Még nem hallottam semmit.",
     "heard": "Ezt hallottam: {text}.",
     "executed": " Végrehajtva: {names}.",
@@ -284,25 +657,60 @@
     "today_ok": "Ma {weekday} van, {date}.",
     "no_weather": "Nem találok időjárási adatokat."
   },
-  "except": ["kiveve", "nelkul"],
+  "except": [
+    "kiveve",
+    "nelkul"
+  ],
   "floors": {
-    "upper": ["emelet", "fent"],
-    "ground": ["foldszint", "lent"]
+    "upper": [
+      "emelet",
+      "fent"
+    ],
+    "ground": [
+      "foldszint",
+      "lent"
+    ]
   },
   "rooms": {
-    "entryway": ["eloter"],
-    "family_room": ["nappalifam"],
-    "laundry": ["mosokonyha"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["haloszoba2"],
-    "bedroom_3": ["haloszoba3"],
-    "bedroom_4": ["haloszoba4"],
-    "master_bath": ["furdomaster"],
-    "kids": ["haloszobakids"],
-    "dining": ["nappalifamess"],
-    "master_bedroom": ["haloszoba"],
-    "hallway": ["elotergang"]
+    "entryway": [
+      "eloter"
+    ],
+    "family_room": [
+      "nappalifam"
+    ],
+    "laundry": [
+      "mosokonyha"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "haloszoba2"
+    ],
+    "bedroom_3": [
+      "haloszoba3"
+    ],
+    "bedroom_4": [
+      "haloszoba4"
+    ],
+    "master_bath": [
+      "furdomaster"
+    ],
+    "kids": [
+      "haloszobakids"
+    ],
+    "dining": [
+      "nappalifamess"
+    ],
+    "master_bedroom": [
+      "haloszoba"
+    ],
+    "hallway": [
+      "elotergang"
+    ]
   },
   "things": {
     "island": "sziget",
@@ -327,28 +735,75 @@
     "warmwhite": "melegfeher",
     "quiet": "halkabban"
   },
-  "dock": ["allomas", "haza"],
-  "play": ["jatszd"],
+  "dock": [
+    "allomas",
+    "haza"
+  ],
+  "play": [
+    "jatszd"
+  ],
   "timer": {
-    "decrease": ["csokkent"],
+    "decrease": [
+      "csokkent"
+    ],
     "how_long": "Mennyi ideig?",
     "units": {
-      "hours": ["ora"],
-      "minutes": ["perc"],
-      "seconds": ["masodperc"]
+      "hours": [
+        "ora"
+      ],
+      "minutes": [
+        "perc"
+      ],
+      "seconds": [
+        "masodperc"
+      ]
     },
-    "cancel": ["töröld", "szakítsd", "törlés", "leállítás", "mégse"],
-    "nouns": ["időzítő", "időzítőt", "időmérőt"]
+    "cancel": [
+      "töröld",
+      "szakítsd",
+      "törlés",
+      "leállítás",
+      "mégse"
+    ],
+    "nouns": [
+      "időzítő",
+      "időzítőt",
+      "időmérőt"
+    ]
   },
-  "negation": ["nem", "ne", "soha", "sosem", "nincs", "nincsen"],
+  "negation": [
+    "nem",
+    "ne",
+    "soha",
+    "sosem",
+    "nincs",
+    "nincsen"
+  ],
   "mood": {
-    "openers": ["vajon"],
-    "requests": ["tudnád", "tudnál"]
+    "openers": [
+      "vajon"
+    ],
+    "requests": [
+      "tudnád",
+      "tudnál"
+    ],
+    "refers": [
+      "azt",
+      "azokat"
+    ]
   },
   "no": "Nem",
   "news": {
-    "news": ["hirek", "hir", "briefing"],
-    "news_dismiss": ["stop", "eleg", "nem"],
+    "news": [
+      "hirek",
+      "hir",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "eleg",
+      "nem"
+    ],
     "news_intro": "Megnézem a friss híreket.",
     "news_nudge": "Szeretnél valamelyikről többet hallani?",
     "news_done": "Rendben."
@@ -361,14 +816,50 @@
     "topics": "sport=sport politika=politika politikai=politika gazdaság=gazdaság gazdasági=gazdaság technológia=technológia tech=tech tudomány=tudomány tudományos=tudomány kultúra=kultúra kulturális=kultúra",
     "glue": "mi mik milyen mit vannak van a az el mondd mondj mesélj adj olvasd mutasd szeretném szeretnék akarok tudsz hallani tudni nekem mai ma napi legfrissebb friss legújabb aktuális összes minden legfontosabb rövid összefoglaló most világban történt történik és",
     "say": [
-      "Mik a mai hírek?", "Mesélj többet az iskolákról", "Mi történt az iskolákban?", "Mondd el az összes friss hírt erről",
-      "sporthírek", "Teslával kapcsolatos hírek"
+      "Mik a mai hírek?",
+      "Mesélj többet az iskolákról",
+      "Mi történt az iskolákban?",
+      "Mondd el az összes friss hírt erről",
+      "sporthírek",
+      "Teslával kapcsolatos hírek"
     ],
-    "want": ["sport", "teslaval"]
+    "want": [
+      "sport",
+      "teslaval"
+    ]
   },
   "dates": {
-    "weekdays": ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"],
-    "months": ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"],
+    "weekdays": [
+      "hétfő",
+      "kedd",
+      "szerda",
+      "csütörtök",
+      "péntek",
+      "szombat",
+      "vasárnap"
+    ],
+    "months": [
+      "január",
+      "február",
+      "március",
+      "április",
+      "május",
+      "június",
+      "július",
+      "augusztus",
+      "szeptember",
+      "október",
+      "november",
+      "december"
+    ],
     "pattern": "{y}. {month} {d}"
+  },
+  "morphology": {
+    "room_suffixes": [
+      "ban",
+      "ben",
+      "on",
+      "en"
+    ]
   }
 }

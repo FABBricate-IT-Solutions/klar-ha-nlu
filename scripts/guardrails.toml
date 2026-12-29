@@ -16,12 +16,6 @@ line_slack = 300
 # A new site, a new file or a raised ceiling fails CI. Utterance matching does not get a new kind.
 
 [[boundary.allow]]
-file = "reminders.py"
-sites = 1
-kind = "debt"
-reason = "Spots reminder words in the utterance to hand the turn to the default agent. This is utterance matching: move it into the engine (a delegate flag on the parse outcome) and delete the regex."
-
-[[boundary.allow]]
 file = "refine.py"
 sites = 3
 kind = "output"
@@ -204,6 +198,36 @@ path = "web/src/pages/RulesPage.tsx"
 owner = "operator-ui"
 kind = "logic"
 job = "Rules workbench orchestrating routines, custom phrases, and the signal-rail policy studio."
+
+[[responsibility.module]]
+path = "scripts/lang_packs/expand.py"
+owner = "language-data"
+kind = "logic"
+job = "Expand a locale word spec JSON into normalized pack dictionaries for code emission."
+
+[[responsibility.module]]
+path = "src/eval/benchmark/rooms.rs"
+owner = "language-data"
+kind = "table"
+job = "Static 67-locale table of localized floor and room names for the reference smart home."
+
+[[responsibility.module]]
+path = "src/eval/benchmark/lexicon.rs"
+owner = "engine"
+kind = "logic"
+job = "Extract native-script verbs, nouns, colors, and phrases from a compiled LanguagePack for benchmark synthesis."
+
+[[responsibility.module]]
+path = "src/eval/benchmark/cases_core.rs"
+owner = "engine"
+kind = "logic"
+job = "Synthesize core single-turn device-control benchmark cases across lights, covers, climate, fans, locks, switches, and vacuums."
+
+[[responsibility.module]]
+path = "src/parse/clause.rs"
+owner = "engine"
+kind = "logic"
+job = "Resolve a single normalized clause into concrete Home Assistant intents and slots."
 
 [focus]
 # Non-core areas are frozen: their defaults stay off and a fix or feature that mostly touches

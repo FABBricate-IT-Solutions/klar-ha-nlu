@@ -49,14 +49,20 @@ verbs:
   - VacuumNoun
 - - veedu
   - Dock
+- - അടയ്ക്കൂ
+  - Close
 - - അടയ്ക്ക്
   - Close
+- - അടുത്തത്
+  - Next
 - - അണയ്ക്ക്
   - 'Off'
 - - അൺലോക്ക്
   - Unlock
 - - ആയി
   - ListComplete
+- - ഇടവേള
+  - Pause
 - - ഇടൂ
   - 'On'
 - - എന്ത്
@@ -69,22 +75,30 @@ verbs:
   - 'On'
 - - കറുപ്പ്
   - Color
+- - കളയൂ
+  - ListRemove
 - - ചുവപ്പ്
   - Color
 - - ചേർക്കൂ
   - Add
 - - ടൈമർ
   - Timer
+- - ടോഗിൾ
+  - Toggle
 - - തുറക്കൂ
   - Open
 - - തുറക്ക്
   - Open
 - - തെളി
   - 'On'
+- - നിശബ്ദം
+  - Mute
 - - നിർത്തൂ
-  - Pause
+  - Stop
 - - നിർത്ത്
   - Pause
+- - നീക്കം
+  - ListRemove
 - - നീല
   - Color
 - - പച്ച
@@ -97,6 +111,8 @@ verbs:
   - Lock
 - - പൂട്ട്
   - Lock
+- - പോസ്
+  - Pause
 - - പ്ലേ
   - Play
 - - പർപ്പിൾ
@@ -105,6 +121,10 @@ verbs:
   - FanNoun
 - - മഞ്ഞ
   - Color
+- - മാറ്റൂ
+  - Toggle
+- - മ്യൂട്ട്
+  - Mute
 - - രംഗം
   - Scene
 - - ലോക്ക്
@@ -155,7 +175,8 @@ talk:
   question_words:
   - എന്ത്
   - enth
-  correction: []
+  correction:
+  - തെറ്റ്
   clarify_pick: []
 nouns:
   light_nouns:
@@ -180,6 +201,7 @@ nouns:
   media_nouns:
   - ടിവി
   - tivi
+  - സംഗീതം
   lock_nouns:
   - പൂട്ട്
   - poott
@@ -443,6 +465,8 @@ numbers:
   - 4
 - - anchu
   - 5
+- - അഞ്ച്
+  - 5
 - - aaru
   - 6
 - - ezhu
@@ -660,7 +684,9 @@ answers:
   - റദ്ദാക്കൂ
   - നിർത്തുക
 household:
-  teach: []
+  teach:
+  - 'ഇതിനെ വിളിക്കൂ '
+  - 'ഇതിന്റെ പേര് '
   explain:
   - എന്ത് കേട്ടു
   - എന്തിന് നിർത്തി
@@ -672,6 +698,8 @@ household:
   clock:
   - എന്ത് സമയം
   - ഇപ്പോൾ എത്ര മണി
+  - ഇപ്പോൾ സമയം എത്രയായി
+  - സമയം എത്രയായി
   date:
   - ഇന്ന് എത്രയാണ് തീയതി
   - ഇന്ന് എന്താണ് തീയതി

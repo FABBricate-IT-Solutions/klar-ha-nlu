@@ -48,6 +48,8 @@ verbs:
   - Dim
 - - zyada
   - Dim
+- - ਅਗਲਾ
+  - Next
 - - ਅਨਲਾਕ
   - Unlock
 - - ਕਾਲਾ
@@ -68,12 +70,20 @@ verbs:
   - 'On'
 - - ਚਿੱਟਾ
   - Color
+- - ਚੁੱਪ
+  - Mute
 - - ਜਗਾਓ
   - 'On'
+- - ਜੋੜੋ
+  - Add
 - - ਝਾੜੂ
   - VacuumNoun
 - - ਟਾਈਮਰ
   - Timer
+- - ਟੌਗਲ
+  - Toggle
+- - ਠਹਿਰੋ
+  - Pause
 - - ਤਾਲਾ
   - Lock
 - - ਦ੍ਰਿਸ਼
@@ -82,16 +92,26 @@ verbs:
   - Color
 - - ਪੀਲਾ
   - Color
+- - ਪੌਜ਼
+  - Pause
 - - ਪੱਖਾ
   - FanNoun
+- - ਬਦਲੋ
+  - Toggle
 - - ਬੈਂਗਣੀ
   - Color
 - - ਬੰਦ
   - 'Off'
 - - ਬੰਦਕਰ
   - Close
+- - ਮਿਊਟ
+  - Mute
+- - ਰੁਕੋ
+  - Stop
 - - ਰੋਕੋ
   - Pause
+- - ਲਗਾਓ
+  - Set
 - - ਲਾਕ
   - Lock
 - - ਲਾਲ
@@ -102,6 +122,8 @@ verbs:
   - Set
 - - ਸੰਤਰੀ
   - Color
+- - ਹਟਾਓ
+  - ListRemove
 - - ਹਰਾ
   - Color
 - - ਹੋ
@@ -147,7 +169,8 @@ talk:
   question_words:
   - ਕੀ
   - ki
-  correction: []
+  correction:
+  - ਗਲਤ
   clarify_pick: []
 nouns:
   light_nouns:
@@ -172,6 +195,7 @@ nouns:
   media_nouns:
   - ਟੀਵੀ
   - tivi
+  - ਸੰਗੀਤ
   lock_nouns:
   - ਤਾਲਾ
   - tala
@@ -435,6 +459,8 @@ numbers:
   - 4
 - - panj
   - 5
+- - ਪੰਜ
+  - 5
 - - che
   - 6
 - - satt
@@ -650,7 +676,9 @@ answers:
   cancel:
   - ਰੱਦ
 household:
-  teach: []
+  teach:
+  - 'ਇਸਨੂੰ ਕਹੋ '
+  - 'ਇਸਦਾ ਨਾਮ '
   explain:
   - ਕੀ ਸੁਣਿਆ
   - ਕਿਉਂ ਰੁਕੇ
@@ -662,6 +690,8 @@ household:
   clock:
   - ਕਿੰਨੇ ਵਜੇ
   - ਸਮਾਂ ਕੀ ਹੈ
+  - ਹੁਣ ਕਿੰਨੇ ਵੱਜੇ ਹਨ
+  - ਕਿੰਨੇ ਵੱਜੇ ਹਨ
   date:
   - ਅੱਜ ਕੀ ਤਾਰੀਖ ਹੈ
   - ਅੱਜ ਦੀ ਤਾਰੀਖ ਕੀ ਹੈ

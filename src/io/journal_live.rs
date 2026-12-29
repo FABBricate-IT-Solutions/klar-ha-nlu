@@ -87,6 +87,7 @@ mod tests {
             retrieval: None,
             policy_trace: None,
             clock_answer: false,
+            delegate_default: false,
             quiet_ack_eligible: false,
             refine_band: None,
             teach: None,

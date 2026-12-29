@@ -195,6 +195,14 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             contracts.validate_v2_payload(payload)
 
+    def test_delegate_default_must_be_boolean(self) -> None:
+        payload = _payload({"type": "reject", "reason": "out_of_domain"})
+        payload["delegate_default"] = True
+        self.assertTrue(contracts.validate_v2_payload(payload)["delegate_default"])
+        payload["delegate_default"] = "yes"
+        with self.assertRaises(ValueError):
+            contracts.validate_v2_payload(payload)
+
     def test_ignores_unknown_optional_fields(self) -> None:
         # H-13: a newer engine may add fields; the turn must still parse.
         payload = _payload({"type": "chat"})

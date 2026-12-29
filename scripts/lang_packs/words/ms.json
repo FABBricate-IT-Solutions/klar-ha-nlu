@@ -1,42 +1,131 @@
 {
-  "color_names": {"red": "merah", "blue": "biru", "green": "hijau", "yellow": "kuning", "orange": "oren", "pink": "merah jambu", "black": "hitam", "white": "putih", "purple": "ungu", "warmwhite": "putih hangat"},
+  "color_names": {
+    "red": "merah",
+    "blue": "biru",
+    "green": "hijau",
+    "yellow": "kuning",
+    "orange": "oren",
+    "pink": "merah jambu",
+    "black": "hitam",
+    "white": "putih",
+    "purple": "ungu",
+    "warmwhite": "putih hangat"
+  },
   "color_forms": [
-    ["merah", "red"],
-    ["biru", "blue"],
-    ["hijau", "green"],
-    ["kuning", "yellow"],
-    ["oren", "orange"],
-    ["hitam", "black"],
-    ["putih", "white"],
-    ["ungu", "purple"],
-    ["jingga", "orange"],
-    ["pink", "pink"]
+    [
+      "merah",
+      "red"
+    ],
+    [
+      "biru",
+      "blue"
+    ],
+    [
+      "hijau",
+      "green"
+    ],
+    [
+      "kuning",
+      "yellow"
+    ],
+    [
+      "oren",
+      "orange"
+    ],
+    [
+      "hitam",
+      "black"
+    ],
+    [
+      "putih",
+      "white"
+    ],
+    [
+      "ungu",
+      "purple"
+    ],
+    [
+      "jingga",
+      "orange"
+    ],
+    [
+      "pink",
+      "pink"
+    ]
   ],
   "lexicon": {
     "native": "Bahasa Melayu",
-    "variants": ["ms", "ms-MY"],
-    "on": ["hidupkan"],
-    "off": ["matikan"],
-    "open": ["buka"],
-    "close": ["tutup"],
-    "query": ["apa"],
-    "set": ["tetapkan"],
-    "light": ["lampu"],
-    "cover": ["langsir"],
-    "climate": ["pendingin"],
-    "media": ["tv"],
-    "lock": ["kunci"],
-    "door": ["pintu"],
-    "timer": ["pemasa"],
-    "list": ["senarai"],
-    "fan": ["kipas"],
-    "vacuum": ["vakum"],
-    "scene": ["adegan"],
-    "fillers": ["yang", "di"],
-    "and": ["dan"],
-    "or": ["atau"],
-    "yes": ["ya"],
-    "all": ["semua"],
+    "variants": [
+      "ms",
+      "ms-MY"
+    ],
+    "on": [
+      "hidupkan"
+    ],
+    "off": [
+      "matikan"
+    ],
+    "open": [
+      "buka"
+    ],
+    "close": [
+      "tutup"
+    ],
+    "query": [
+      "apa"
+    ],
+    "set": [
+      "tetapkan"
+    ],
+    "light": [
+      "lampu"
+    ],
+    "cover": [
+      "langsir"
+    ],
+    "climate": [
+      "pendingin"
+    ],
+    "media": [
+      "tv"
+    ],
+    "lock": [
+      "kunci"
+    ],
+    "door": [
+      "pintu"
+    ],
+    "timer": [
+      "pemasa"
+    ],
+    "list": [
+      "senarai"
+    ],
+    "fan": [
+      "kipas"
+    ],
+    "vacuum": [
+      "vakum"
+    ],
+    "scene": [
+      "adegan"
+    ],
+    "fillers": [
+      "yang",
+      "di"
+    ],
+    "and": [
+      "dan"
+    ],
+    "or": [
+      "atau"
+    ],
+    "yes": [
+      "ya"
+    ],
+    "all": [
+      "semua"
+    ],
     "living": "ruang",
     "kitchen": "dapur",
     "unknown": "Maaf, saya tidak faham.",
@@ -60,31 +149,149 @@
       "list_add": "Ada dalam senarai."
     },
     "personality": {
-      "butler": ["Baik. ", "Dengan senang. ", ""],
-      "locker": ["Faham. ", "Siap. ", ""],
-      "fuersorglich": ["Saya buat sekarang. ", "Semua baik. ", ""],
-      "party": ["Jom. ", "Cantik. ", ""],
-      "grantig": ["Baiklah. ", "Kalau perlu. ", ""],
-      "sarkastisch": ["Sudah tentu. ", "Alamak kejutan. ", ""],
-      "pirat": ["Aye. ", "Kapten. ", ""],
-      "hippie": ["Santai. ", "Tenang. ", ""],
-      "gollum": ["Ya. ", "Ya, permata ku. ", ""]
+      "butler": [
+        "Baik. ",
+        "Dengan senang. ",
+        ""
+      ],
+      "locker": [
+        "Faham. ",
+        "Siap. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Saya buat sekarang. ",
+        "Semua baik. ",
+        ""
+      ],
+      "party": [
+        "Jom. ",
+        "Cantik. ",
+        ""
+      ],
+      "grantig": [
+        "Baiklah. ",
+        "Kalau perlu. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Sudah tentu. ",
+        "Alamak kejutan. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapten. ",
+        ""
+      ],
+      "hippie": [
+        "Santai. ",
+        "Tenang. ",
+        ""
+      ],
+      "gollum": [
+        "Ya. ",
+        "Ya, permata ku. ",
+        ""
+      ]
     },
     "numbers": [
-      "kosong", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "lapan", "sembilan", "sepuluh", "sebelas", "duabelas",
-      "tigabelas", "empatbelas", "limabelas", "enambelas", "tujuhbelas", "lapanbelas", "sembilanbelas", "duapuluh",
-      "tigapuluh", "empatpuluh", "limapuluh", "enampuluh", "tujuhpuluh", "lapanpuluh", "sembilanpuluh", "seratus"
+      "kosong",
+      "satu",
+      "dua",
+      "tiga",
+      "empat",
+      "lima",
+      "enam",
+      "tujuh",
+      "lapan",
+      "sembilan",
+      "sepuluh",
+      "sebelas",
+      "duabelas",
+      "tigabelas",
+      "empatbelas",
+      "limabelas",
+      "enambelas",
+      "tujuhbelas",
+      "lapanbelas",
+      "sembilanbelas",
+      "duapuluh",
+      "tigapuluh",
+      "empatpuluh",
+      "limapuluh",
+      "enampuluh",
+      "tujuhpuluh",
+      "lapanpuluh",
+      "sembilanpuluh",
+      "seratus"
     ],
     "and_join": " dan ",
     "or_join": " atau ",
     "extra_w": {
-      "lock_v": ["kuncikan"]
+      "lock_v": [
+        "kuncikan"
+      ]
     }
   },
   "everyday": {
-    "pause": ["jeda"],
-    "lock_v": ["kunci"],
-    "on": ["pasang"]
+    "pause": [
+      "jeda"
+    ],
+    "lock_v": [
+      "kunci"
+    ],
+    "on": [
+      "pasang"
+    ],
+    "toggle": [
+      "togol",
+      "tukar"
+    ],
+    "mute": [
+      "senyapkan",
+      "bisu"
+    ],
+    "stop": [
+      "berhenti",
+      "hentikan"
+    ],
+    "list_remove": [
+      "padam",
+      "buang"
+    ],
+    "add": [
+      "tambah"
+    ],
+    "done": [
+      "selesai",
+      "siap"
+    ],
+    "unlock": [
+      "bukakunci"
+    ],
+    "bedside": [
+      "mejasisi"
+    ],
+    "left": [
+      "kiri"
+    ],
+    "right": [
+      "kanan"
+    ],
+    "wrong": [
+      "salah",
+      "silap"
+    ],
+    "world": [
+      "ibunegara",
+      "planet",
+      "sejarah",
+      "lautan"
+    ],
+    "media": [
+      "muzik"
+    ]
   },
   "speech": {
     "light_suffix": "lampu ",
@@ -109,7 +316,11 @@
     "cool_noun": "penyaman udara",
     "loc_home": "di rumah",
     "fan_set": "Kipas ditetapkan pada {n} peratus.",
-    "jarvis": ["Sudah tentu, tuan. ", "Sekarang. ", ""],
+    "jarvis": [
+      "Sudah tentu, tuan. ",
+      "Sekarang. ",
+      ""
+    ],
     "need_which": "Beritahu saya peranti mana yang anda maksudkan.",
     "turn_on": "{target} sudah dihidupkan.",
     "turn_off": "{target} sudah dimatikan.",
@@ -206,13 +417,28 @@
   },
   "empty_place": "Tiada peranti.",
   "calendar": {
-    "nouns": ["kalendar", "temujanji"],
-    "query": ["akan"],
-    "create": ["tambah"],
-    "today": ["hariini"],
-    "tomorrow": ["esok"],
-    "when": ["pukul"],
-    "resume": ["sambung"],
+    "nouns": [
+      "kalendar",
+      "temujanji"
+    ],
+    "query": [
+      "akan"
+    ],
+    "create": [
+      "tambah"
+    ],
+    "today": [
+      "hariini"
+    ],
+    "tomorrow": [
+      "esok"
+    ],
+    "when": [
+      "pukul"
+    ],
+    "resume": [
+      "sambung"
+    ],
     "list_smoke": "apa dalam kalendar",
     "create_smoke": "tambah doktor esok pukul 15 kalendar",
     "speech": {
@@ -229,8 +455,12 @@
       "calendar_which": "Acara yang mana?",
       "calendar_no_uid": "Acara itu tiada pengecam."
     },
-    "delete": ["padam"],
-    "move": ["alih"],
+    "delete": [
+      "padam"
+    ],
+    "move": [
+      "alih"
+    ],
     "delete_smoke": "padam doktor kalendar",
     "move_smoke": "alih doktor esok pukul 16 kalendar"
   },
@@ -242,15 +472,50 @@
     "at_minute": "pukul {h}:{mm}"
   },
   "household": {
-    "clock": ["pukul berapa", "jam berapa"],
-    "weekday": ["hari apa", "hari apakah"],
-    "weather": ["cuaca bagaimana", "cuaca"],
-    "explain": ["apa yang kau dengar", "kenapa berhenti"],
-    "greet": ["halo", "hai"],
-    "thanks": ["terima kasih", "terimakasih", "thanks", "tq"],
-    "date": ["berapa hari bulan", "hari ini berapa hari bulan", "apa tarikh hari ini", "apakah tarikh hari ini", "tarikh hari ini"],
-    "undo": ["buat asal", "batalkan yang tadi", "kembalikan seperti asal"],
-    "teach": ["panggil ini ", "namakan ini ", "gelar ini "],
+    "clock": [
+      "pukul berapa",
+      "jam berapa",
+      "pukul berapa sekarang"
+    ],
+    "weekday": [
+      "hari apa",
+      "hari apakah"
+    ],
+    "weather": [
+      "cuaca bagaimana",
+      "cuaca"
+    ],
+    "explain": [
+      "apa yang kau dengar",
+      "kenapa berhenti"
+    ],
+    "greet": [
+      "halo",
+      "hai"
+    ],
+    "thanks": [
+      "terima kasih",
+      "terimakasih",
+      "thanks",
+      "tq"
+    ],
+    "date": [
+      "berapa hari bulan",
+      "hari ini berapa hari bulan",
+      "apa tarikh hari ini",
+      "apakah tarikh hari ini",
+      "tarikh hari ini"
+    ],
+    "undo": [
+      "buat asal",
+      "batalkan yang tadi",
+      "kembalikan seperti asal"
+    ],
+    "teach": [
+      "panggil ini ",
+      "namakan ini ",
+      "gelar ini "
+    ],
     "heard_nothing": "Saya belum dengar apa-apa.",
     "heard": "Saya dengar: {text}.",
     "executed": " Dilaksanakan: {names}.",
@@ -271,25 +536,60 @@
     "today_ok": "Hari ini {weekday}, {date}.",
     "no_weather": "Saya tidak menemui maklumat cuaca."
   },
-  "except": ["kecuali", "selain"],
+  "except": [
+    "kecuali",
+    "selain"
+  ],
   "floors": {
-    "upper": ["atas", "tingkat"],
-    "ground": ["bawah", "dasar"]
+    "upper": [
+      "atas",
+      "tingkat"
+    ],
+    "ground": [
+      "bawah",
+      "dasar"
+    ]
   },
   "rooms": {
-    "entryway": ["lobi"],
-    "family_room": ["ruankeluarga"],
-    "laundry": ["dobi"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["bilik2"],
-    "bedroom_3": ["bilik3"],
-    "bedroom_4": ["bilik4"],
-    "master_bath": ["bilikmandimaster"],
-    "kids": ["bilikkids"],
-    "dining": ["ruankeluargaess"],
-    "master_bedroom": ["bilik"],
-    "hallway": ["lobigang"]
+    "entryway": [
+      "lobi"
+    ],
+    "family_room": [
+      "ruankeluarga"
+    ],
+    "laundry": [
+      "dobi"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "bilik2"
+    ],
+    "bedroom_3": [
+      "bilik3"
+    ],
+    "bedroom_4": [
+      "bilik4"
+    ],
+    "master_bath": [
+      "bilikmandimaster"
+    ],
+    "kids": [
+      "bilikkids"
+    ],
+    "dining": [
+      "ruankeluargaess"
+    ],
+    "master_bedroom": [
+      "bilik"
+    ],
+    "hallway": [
+      "lobigang"
+    ]
   },
   "things": {
     "island": "pulau",
@@ -314,27 +614,75 @@
     "warmwhite": "putihhangat",
     "quiet": "lebihperlahan"
   },
-  "dock": ["pangkalan", "stesen"],
-  "play": ["mainkan"],
+  "dock": [
+    "pangkalan",
+    "stesen"
+  ],
+  "play": [
+    "mainkan"
+  ],
   "timer": {
-    "decrease": ["kurang"],
+    "decrease": [
+      "kurang"
+    ],
     "how_long": "Berapa lama?",
     "units": {
-      "hours": ["jam"],
-      "minutes": ["minit"],
-      "seconds": ["saat"]
+      "hours": [
+        "jam"
+      ],
+      "minutes": [
+        "minit"
+      ],
+      "seconds": [
+        "saat"
+      ]
     },
-    "cancel": ["batalkan", "batal", "hentikan", "henti", "padam"]
+    "cancel": [
+      "batalkan",
+      "batal",
+      "hentikan",
+      "henti",
+      "padam"
+    ]
   },
-  "negation": ["tidak", "tak", "bukan", "jangan", "belum", "tiada"],
+  "negation": [
+    "tidak",
+    "tak",
+    "bukan",
+    "jangan",
+    "belum",
+    "tiada"
+  ],
   "mood": {
-    "openers": ["adakah", "apakah"],
-    "requests": ["bolehkah", "bolehkah awak", "bolehkah anda", "boleh tolong", "boleh awak", "boleh"]
+    "openers": [
+      "adakah",
+      "apakah"
+    ],
+    "requests": [
+      "bolehkah",
+      "bolehkah awak",
+      "bolehkah anda",
+      "boleh tolong",
+      "boleh awak",
+      "boleh"
+    ],
+    "refers": [
+      "itu",
+      "ia"
+    ]
   },
   "no": "Tidak",
   "news": {
-    "news": ["berita", "khabar", "briefing"],
-    "news_dismiss": ["stop", "cukup", "tidak"],
+    "news": [
+      "berita",
+      "khabar",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "cukup",
+      "tidak"
+    ],
     "news_intro": "Saya cari berita terkini.",
     "news_nudge": "Nak dengar lagi satu?",
     "news_done": "Baik."
@@ -347,14 +695,42 @@
     "topics": "sukan=sukan politik=politik ekonomi=ekonomi perniagaan=perniagaan teknologi=teknologi sains=sains hiburan=hiburan budaya=budaya dunia=dunia",
     "glue": "apa apakah ada yang berikan beri bagi ceritakan bacakan tunjukkan tolong saya aku nak mahu ingin dengar tahu boleh awak kepada terkini terbaru hari pagi malam sekarang semua seluruh utama penting ringkasan ringkas baru berlaku sedang di dan ya",
     "say": [
-      "Apakah berita hari ini?", "Ceritakan lebih lanjut tentang sekolah-sekolah itu", "Apa yang berlaku di sekolah?",
-      "Berikan semua berita terkini tentang itu", "berita sukan", "berita tentang Tesla"
+      "Apakah berita hari ini?",
+      "Ceritakan lebih lanjut tentang sekolah-sekolah itu",
+      "Apa yang berlaku di sekolah?",
+      "Berikan semua berita terkini tentang itu",
+      "berita sukan",
+      "berita tentang Tesla"
     ],
-    "want": ["sukan", "tesla"]
+    "want": [
+      "sukan",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"],
-    "months": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"],
+    "weekdays": [
+      "Isnin",
+      "Selasa",
+      "Rabu",
+      "Khamis",
+      "Jumaat",
+      "Sabtu",
+      "Ahad"
+    ],
+    "months": [
+      "Januari",
+      "Februari",
+      "Mac",
+      "April",
+      "Mei",
+      "Jun",
+      "Julai",
+      "Ogos",
+      "September",
+      "Oktober",
+      "November",
+      "Disember"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

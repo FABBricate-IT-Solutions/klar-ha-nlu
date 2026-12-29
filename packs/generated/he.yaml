@@ -15,20 +15,32 @@ verbs:
   - Percent
 - - איך
   - Query
+- - בוצע
+  - ListComplete
 - - בינוני
   - Dim
 - - בסיס
   - Dock
+- - הבא
+  - Next
 - - הדלק
   - 'On'
 - - הוסף
   - Add
+- - הושלם
+  - ListComplete
+- - החלף
+  - Toggle
 - - הטיימר
   - Timer
+- - הסר
+  - ListRemove
 - - הפחת
   - Lower
 - - השהה
   - Pause
+- - השתק
+  - Mute
 - - ורוד
   - Color
 - - טיימר
@@ -41,6 +53,8 @@ verbs:
   - 'Off'
 - - כהה
   - Dim
+- - כוון
+  - Set
 - - כחול
   - Color
 - - כתום
@@ -53,6 +67,8 @@ verbs:
   - FanNoun
 - - מה
   - Query
+- - מחק
+  - ListRemove
 - - מנעול
   - Lock
 - - נגן
@@ -67,6 +83,8 @@ verbs:
   - Scene
 - - עמעם
   - Dim
+- - עצור
+  - Stop
 - - פתח
   - Open
 - - צהוב
@@ -77,6 +95,8 @@ verbs:
   - VacuumNoun
 - - שחור
   - Color
+- - שחרר
+  - Unlock
 - - שים
   - Set
 - - תדליק
@@ -124,13 +144,17 @@ talk:
   question_words:
   - מה
   - איך
-  correction: []
+  correction:
+  - טעות
+  - שגוי
   clarify_pick: []
 nouns:
   light_nouns:
   - אור
+  - האור
   light_singular:
   - אור
+  - האור
   light_plural: []
   cover_nouns:
   - וילון
@@ -145,6 +169,7 @@ nouns:
   climate_nouns:
   - חימום
   - טמפרטורה
+  - החימום
   media_nouns:
   - טלוויזיה
   - מוזיקה
@@ -173,6 +198,7 @@ nouns:
   switch_plural: []
   device_side:
   - אור
+  - האור
   - מאוורר
   - טלוויזיה
   - וילון
@@ -403,6 +429,8 @@ numbers:
 - - ארבע
   - 4
 - - חמש
+  - 5
+- - לחמש
   - 5
 - - שש
   - 6

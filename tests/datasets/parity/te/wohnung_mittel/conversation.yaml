@@ -48,7 +48,7 @@ conversation/media::music_play_in_room:
 conversation/media::next_and_pause:
 - - ప్లే tivi వంటగది
   - next
-  - ఆపు
+  - పాజ్
 conversation/media::tv_not_light:
 - వెలిగించు tv గది
 conversation/media::volume_down:

@@ -1,40 +1,133 @@
 {
-  "color_names": {"red": "punainen", "blue": "sininen", "green": "vihreä", "yellow": "keltainen", "orange": "oranssi", "pink": "vaaleanpunainen", "black": "musta", "white": "valkoinen", "purple": "violetti", "warmwhite": "lämmin valkoinen"},
+  "color_names": {
+    "red": "punainen",
+    "blue": "sininen",
+    "green": "vihreä",
+    "yellow": "keltainen",
+    "orange": "oranssi",
+    "pink": "vaaleanpunainen",
+    "black": "musta",
+    "white": "valkoinen",
+    "purple": "violetti",
+    "warmwhite": "lämmin valkoinen"
+  },
   "color_forms": [
-    ["punaiseksi", "red"],
-    ["siniseksi", "blue"],
-    ["vihreäksi", "green"],
-    ["keltaiseksi", "yellow"],
-    ["oranssiksi", "orange"],
-    ["vaaleanpunaiseksi", "pink"],
-    ["valkoiseksi", "white"],
-    ["violetiksi", "purple"]
+    [
+      "punaiseksi",
+      "red"
+    ],
+    [
+      "siniseksi",
+      "blue"
+    ],
+    [
+      "vihreäksi",
+      "green"
+    ],
+    [
+      "keltaiseksi",
+      "yellow"
+    ],
+    [
+      "oranssiksi",
+      "orange"
+    ],
+    [
+      "vaaleanpunaiseksi",
+      "pink"
+    ],
+    [
+      "valkoiseksi",
+      "white"
+    ],
+    [
+      "violetiksi",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Suomi",
-    "variants": ["fi", "fi-FI"],
-    "on": ["sytytä", "sytyta"],
-    "off": ["sammuta"],
-    "open": ["avaa"],
-    "close": ["sulje"],
-    "query": ["mikä", "mika", "miten"],
-    "set": ["aseta"],
-    "light": ["valo"],
-    "cover": ["verho"],
-    "climate": ["lämpö", "lampo", "lämmitys", "lammitys"],
-    "media": ["tv", "musiikki"],
-    "lock": ["lukko"],
-    "door": ["ovi"],
-    "timer": ["ajastin"],
-    "list": ["lista"],
-    "fan": ["tuuletin"],
-    "vacuum": ["imuri"],
-    "scene": ["kohtaus"],
-    "fillers": ["se", "on", "ja"],
-    "and": ["ja"],
-    "or": ["tai"],
-    "yes": ["kyllä", "kylla", "ok"],
-    "all": ["kaikki"],
+    "variants": [
+      "fi",
+      "fi-FI"
+    ],
+    "on": [
+      "sytytä",
+      "sytyta"
+    ],
+    "off": [
+      "sammuta"
+    ],
+    "open": [
+      "avaa"
+    ],
+    "close": [
+      "sulje"
+    ],
+    "query": [
+      "mikä",
+      "mika",
+      "miten"
+    ],
+    "set": [
+      "aseta"
+    ],
+    "light": [
+      "valo"
+    ],
+    "cover": [
+      "verho"
+    ],
+    "climate": [
+      "lämpö",
+      "lampo",
+      "lämmitys",
+      "lammitys"
+    ],
+    "media": [
+      "tv",
+      "musiikki"
+    ],
+    "lock": [
+      "lukko"
+    ],
+    "door": [
+      "ovi"
+    ],
+    "timer": [
+      "ajastin"
+    ],
+    "list": [
+      "lista"
+    ],
+    "fan": [
+      "tuuletin"
+    ],
+    "vacuum": [
+      "imuri"
+    ],
+    "scene": [
+      "kohtaus"
+    ],
+    "fillers": [
+      "se",
+      "on",
+      "ja"
+    ],
+    "and": [
+      "ja"
+    ],
+    "or": [
+      "tai"
+    ],
+    "yes": [
+      "kyllä",
+      "kylla",
+      "ok"
+    ],
+    "all": [
+      "kaikki"
+    ],
     "living": "olohuone",
     "kitchen": "keittiö",
     "unknown": "En saanut tuosta kiinni. Sano vaikka, mikä valo pitää sytyttää.",
@@ -58,43 +151,190 @@
       "list_add": "On listalla."
     },
     "personality": {
-      "butler": ["Hyvä on. ", "Mielelläni. ", ""],
-      "locker": ["Okei. ", "Hoidettu. ", ""],
-      "fuersorglich": ["Teen sen heti. ", "Kaikki hyvin. ", ""],
-      "party": ["Mennään. ", "Hienoa. ", ""],
-      "grantig": ["No selvä. ", "Jos on pakko. ", ""],
-      "sarkastisch": ["Totta kai. ", "Mikä yllätys. ", ""],
-      "pirat": ["Aye. ", "Kapteeni. ", ""],
-      "hippie": ["Rennosti. ", "Rauhallisesti. ", ""],
-      "gollum": ["Kyllä. ", "Kyllä, kultaseni. ", ""]
+      "butler": [
+        "Hyvä on. ",
+        "Mielelläni. ",
+        ""
+      ],
+      "locker": [
+        "Okei. ",
+        "Hoidettu. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Teen sen heti. ",
+        "Kaikki hyvin. ",
+        ""
+      ],
+      "party": [
+        "Mennään. ",
+        "Hienoa. ",
+        ""
+      ],
+      "grantig": [
+        "No selvä. ",
+        "Jos on pakko. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Totta kai. ",
+        "Mikä yllätys. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapteeni. ",
+        ""
+      ],
+      "hippie": [
+        "Rennosti. ",
+        "Rauhallisesti. ",
+        ""
+      ],
+      "gollum": [
+        "Kyllä. ",
+        "Kyllä, kultaseni. ",
+        ""
+      ]
     },
     "numbers": [
-      "nolla", "yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän", "kymmenen",
-      "yksitoista", "kaksitoista", "kolmetoista", "neljätoista", "viisitoista", "kuusitoista", "seitsemäntoista",
-      "kahdeksantoista", "yhdeksäntoista", "kaksikymmentä", "kolmekymmentä", "neljäkymmentä", "viisikymmentä", "kuusikymmentä",
-      "seitsemänkymmentä", "kahdeksankymmentä", "yhdeksänkymmentä", "sata"
+      "nolla",
+      "yksi",
+      "kaksi",
+      "kolme",
+      "neljä",
+      "viisi",
+      "kuusi",
+      "seitsemän",
+      "kahdeksan",
+      "yhdeksän",
+      "kymmenen",
+      "yksitoista",
+      "kaksitoista",
+      "kolmetoista",
+      "neljätoista",
+      "viisitoista",
+      "kuusitoista",
+      "seitsemäntoista",
+      "kahdeksantoista",
+      "yhdeksäntoista",
+      "kaksikymmentä",
+      "kolmekymmentä",
+      "neljäkymmentä",
+      "viisikymmentä",
+      "kuusikymmentä",
+      "seitsemänkymmentä",
+      "kahdeksankymmentä",
+      "yhdeksänkymmentä",
+      "sata"
     ],
     "colors": [
-      ["punainen", "red"],
-      ["sininen", "blue"],
-      ["vihreä", "green"],
-      ["keltainen", "yellow"],
-      ["oranssi", "orange"],
-      ["vaaleanpunainen", "pink"],
-      ["musta", "black"],
-      ["valkoinen", "white"],
-      ["violetti", "purple"]
+      [
+        "punainen",
+        "red"
+      ],
+      [
+        "sininen",
+        "blue"
+      ],
+      [
+        "vihreä",
+        "green"
+      ],
+      [
+        "keltainen",
+        "yellow"
+      ],
+      [
+        "oranssi",
+        "orange"
+      ],
+      [
+        "vaaleanpunainen",
+        "pink"
+      ],
+      [
+        "musta",
+        "black"
+      ],
+      [
+        "valkoinen",
+        "white"
+      ],
+      [
+        "violetti",
+        "purple"
+      ]
     ],
     "and_join": " ja ",
     "or_join": " tai "
   },
   "everyday": {
-    "pause": ["keskeytä"],
-    "add": ["lisää"],
-    "lock_v": ["lukitse"],
-    "on": ["päälle"],
-    "off": ["pois"],
-    "unlock_particles": ["auki"]
+    "pause": [
+      "tauko"
+    ],
+    "add": [
+      "lisää"
+    ],
+    "lock_v": [
+      "lukitse"
+    ],
+    "on": [
+      "päälle"
+    ],
+    "off": [
+      "pois"
+    ],
+    "unlock_particles": [
+      "auki"
+    ],
+    "toggle": [
+      "vaihda",
+      "vuorottele"
+    ],
+    "mute": [
+      "mykistä",
+      "hiljennä"
+    ],
+    "stop": [
+      "pysäytä",
+      "seis",
+      "keskeyta"
+    ],
+    "list_remove": [
+      "poista",
+      "pyyhi"
+    ],
+    "done": [
+      "valmis",
+      "tehty"
+    ],
+    "unlock": [
+      "lukituspois",
+      "avaalukko"
+    ],
+    "bedside": [
+      "yöpöytä"
+    ],
+    "left": [
+      "vasen"
+    ],
+    "right": [
+      "oikea"
+    ],
+    "wrong": [
+      "väärin",
+      "virhe"
+    ],
+    "world": [
+      "pääkaupunki",
+      "planeetta",
+      "historia",
+      "valtameri"
+    ],
+    "minutes": [
+      "minuutiksi"
+    ]
   },
   "speech": {
     "list_remove": "Poistin listalta: {item}.",
@@ -118,7 +358,11 @@
     "cool_noun": "ilmastointi",
     "loc_home": "kotona",
     "fan_set": "Tuuletin on {n} prosentin teholla.",
-    "jarvis": ["Totta kai, sir. ", "Heti. ", ""],
+    "jarvis": [
+      "Totta kai, sir. ",
+      "Heti. ",
+      ""
+    ],
     "need_which": "Kerro, mitä laitetta tarkoitat.",
     "turn_off": "{target} on pois päältä.",
     "toggle": "{target}: tila vaihdettu.",
@@ -216,13 +460,32 @@
   },
   "empty_place": "Ei laitteita.",
   "calendar": {
-    "nouns": ["kalenteri", "tapaaminen", "ajat"],
-    "query": ["tulevat", "ajat"],
-    "create": ["lisaa", "varaa"],
-    "today": ["tanaan"],
-    "tomorrow": ["huomenna"],
-    "when": ["klo", "maanantai"],
-    "resume": ["jatka"],
+    "nouns": [
+      "kalenteri",
+      "tapaaminen",
+      "ajat"
+    ],
+    "query": [
+      "tulevat",
+      "ajat"
+    ],
+    "create": [
+      "lisaa",
+      "varaa"
+    ],
+    "today": [
+      "tanaan"
+    ],
+    "tomorrow": [
+      "huomenna"
+    ],
+    "when": [
+      "klo",
+      "maanantai"
+    ],
+    "resume": [
+      "jatka"
+    ],
     "list_smoke": "mita kalenterissa",
     "create_smoke": "lisaa hammaslaakari huomenna klo 15 kalenteri",
     "speech": {
@@ -239,8 +502,12 @@
       "calendar_which": "Mikä tapahtuma?",
       "calendar_no_uid": "Tällä tapahtumalla ei ole tunnistetta."
     },
-    "delete": ["poista"],
-    "move": ["siirra"],
+    "delete": [
+      "poista"
+    ],
+    "move": [
+      "siirra"
+    ],
     "delete_smoke": "poista hammaslaakari kalenteri",
     "move_smoke": "siirra hammaslaakari huomenna klo 16 kalenteri"
   },
@@ -252,18 +519,50 @@
     "at_minute": "klo {h}:{mm}"
   },
   "household": {
-    "clock": ["mita kello on", "paljonko kello"],
-    "weekday": ["mika paiva", "mika viikonpaiva", "mikä päivä tänään on", "mikä viikonpäivä tänään on"],
-    "weather": ["millainen saa", "saa"],
-    "explain": ["mita kuulit", "miksi pysahdyit"],
-    "greet": ["hei", "moi"],
-    "thanks": ["kiitos", "kiitoksia", "kiitti"],
-    "date": [
-      "mika paivamaara on", "mika paivamaara tanaan on", "mika on taman paivan paivamaara", "monesko paiva tanaan on",
-      "mikä on päivämäärä", "mikä päivämäärä tänään on"
+    "clock": [
+      "mita kello on",
+      "paljonko kello"
     ],
-    "undo": ["kumoa se", "kumoa tuo", "kumoa viimeisin toiminto"],
-    "teach": ["anna talle nimeksi ", "taman nimi on "],
+    "weekday": [
+      "mika paiva",
+      "mika viikonpaiva",
+      "mikä päivä tänään on",
+      "mikä viikonpäivä tänään on"
+    ],
+    "weather": [
+      "millainen saa",
+      "saa"
+    ],
+    "explain": [
+      "mita kuulit",
+      "miksi pysahdyit"
+    ],
+    "greet": [
+      "hei",
+      "moi"
+    ],
+    "thanks": [
+      "kiitos",
+      "kiitoksia",
+      "kiitti"
+    ],
+    "date": [
+      "mika paivamaara on",
+      "mika paivamaara tanaan on",
+      "mika on taman paivan paivamaara",
+      "monesko paiva tanaan on",
+      "mikä on päivämäärä",
+      "mikä päivämäärä tänään on"
+    ],
+    "undo": [
+      "kumoa se",
+      "kumoa tuo",
+      "kumoa viimeisin toiminto"
+    ],
+    "teach": [
+      "anna talle nimeksi ",
+      "taman nimi on "
+    ],
     "heard_nothing": "En ole vielä kuullut mitään.",
     "heard": "Kuulin: {text}.",
     "executed": " Suoritin: {names}.",
@@ -284,25 +583,60 @@
     "today_ok": "Tänään on {weekday}, {date}.",
     "no_weather": "En löydä säätietoja."
   },
-  "except": ["paitsi", "ilman"],
+  "except": [
+    "paitsi",
+    "ilman"
+  ],
   "floors": {
-    "upper": ["yla", "kerros"],
-    "ground": ["ala", "pohja"]
+    "upper": [
+      "yla",
+      "kerros"
+    ],
+    "ground": [
+      "ala",
+      "pohja"
+    ]
   },
   "rooms": {
-    "entryway": ["eteinen"],
-    "family_room": ["olohuonefam"],
-    "laundry": ["kodinhoito"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["makuuhuone2"],
-    "bedroom_3": ["makuuhuone3"],
-    "bedroom_4": ["makuuhuone4"],
-    "master_bath": ["kylpymaster"],
-    "kids": ["makuuhuonekids"],
-    "dining": ["olohuonefamess"],
-    "master_bedroom": ["makuuhuone"],
-    "hallway": ["eteinengang"]
+    "entryway": [
+      "eteinen"
+    ],
+    "family_room": [
+      "olohuonefam"
+    ],
+    "laundry": [
+      "kodinhoito"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "makuuhuone2"
+    ],
+    "bedroom_3": [
+      "makuuhuone3"
+    ],
+    "bedroom_4": [
+      "makuuhuone4"
+    ],
+    "master_bath": [
+      "kylpymaster"
+    ],
+    "kids": [
+      "makuuhuonekids"
+    ],
+    "dining": [
+      "olohuonefamess"
+    ],
+    "master_bedroom": [
+      "makuuhuone"
+    ],
+    "hallway": [
+      "eteinengang"
+    ]
   },
   "things": {
     "island": "saareke",
@@ -327,28 +661,83 @@
     "warmwhite": "lamminvalkoinen",
     "quiet": "hiljaisempi"
   },
-  "dock": ["asema", "kotiin"],
-  "play": ["soita"],
+  "dock": [
+    "asema",
+    "kotiin"
+  ],
+  "play": [
+    "soita"
+  ],
   "timer": {
-    "decrease": ["vahenna"],
+    "decrease": [
+      "vahenna"
+    ],
     "how_long": "Kuinka kauan?",
     "units": {
-      "hours": ["tunti"],
-      "minutes": ["minuutti"],
-      "seconds": ["sekunti"]
+      "hours": [
+        "tunti"
+      ],
+      "minutes": [
+        "minuutti"
+      ],
+      "seconds": [
+        "sekunti"
+      ]
     },
-    "cancel": ["peruuta", "peru", "keskeytä", "pysäytä", "lopeta", "poista"],
-    "nouns": ["ajastimen", "ajastinta"]
+    "cancel": [
+      "peruuta",
+      "peru",
+      "keskeytä",
+      "pysäytä",
+      "lopeta",
+      "poista"
+    ],
+    "nouns": [
+      "ajastimen",
+      "ajastinta"
+    ]
   },
-  "negation": ["ei", "en", "et", "emme", "ette", "eivät", "älä", "koskaan"],
+  "negation": [
+    "ei",
+    "en",
+    "et",
+    "emme",
+    "ette",
+    "eivät",
+    "älä",
+    "koskaan"
+  ],
   "mood": {
-    "openers": ["onko", "ovatko", "oliko", "eikö"],
-    "requests": ["voitko", "voisitko", "voitteko", "viitsitkö"]
+    "openers": [
+      "onko",
+      "ovatko",
+      "oliko",
+      "eikö"
+    ],
+    "requests": [
+      "voitko",
+      "voisitko",
+      "voitteko",
+      "viitsitkö"
+    ],
+    "refers": [
+      "se",
+      "ne",
+      "sen"
+    ]
   },
   "no": "Ei",
   "news": {
-    "news": ["uutiset", "uutinen", "briefing"],
-    "news_dismiss": ["stop", "riittaa", "ei"],
+    "news": [
+      "uutiset",
+      "uutinen",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "riittaa",
+      "ei"
+    ],
     "news_intro": "Haen tuoreet uutiset.",
     "news_nudge": "Haluatko kuulla yhdestä lisää?",
     "news_done": "Selvä."
@@ -362,17 +751,48 @@
     "topics": "urheilu=urheilu urheilusta=urheilu politiikka=politiikka politiikasta=politiikka talous=talous taloudesta=talous teknologia=teknologia tiede=tiede kulttuuri=kulttuuri",
     "glue": "mitä mikä mitkä ovat on kerro anna lue näytä haluan haluaisin voitko kuulla tietää minulle päivän tämän tänään uusimmat tuoreimmat viimeisimmät ajankohtaiset kaikki tärkeimmät lyhyt yhteenveto nyt maailmalla tapahtui tapahtunut tapahtuu ja",
     "say": [
-      "Mitkä ovat päivän uutiset?", "Kerro lisää kouluista", "Mitä kouluissa tapahtui?",
-      "Anna kaikki ajankohtaiset uutiset siitä", "urheilu-uutiset", "uutisia aiheesta Tesla"
+      "Mitkä ovat päivän uutiset?",
+      "Kerro lisää kouluista",
+      "Mitä kouluissa tapahtui?",
+      "Anna kaikki ajankohtaiset uutiset siitä",
+      "urheilu-uutiset",
+      "uutisia aiheesta Tesla"
     ],
-    "want": ["urheilu", "tesla"]
+    "want": [
+      "urheilu",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"],
+    "weekdays": [
+      "maanantai",
+      "tiistai",
+      "keskiviikko",
+      "torstai",
+      "perjantai",
+      "lauantai",
+      "sunnuntai"
+    ],
     "months": [
-      "tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta",
-      "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"
+      "tammikuuta",
+      "helmikuuta",
+      "maaliskuuta",
+      "huhtikuuta",
+      "toukokuuta",
+      "kesäkuuta",
+      "heinäkuuta",
+      "elokuuta",
+      "syyskuuta",
+      "lokakuuta",
+      "marraskuuta",
+      "joulukuuta"
     ],
     "pattern": "{d}. {month} {y}"
-  }
+  },
+  "extra_numbers": [
+    [
+      "viideksi",
+      5
+    ]
+  ]
 }

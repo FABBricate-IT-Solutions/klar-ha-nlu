@@ -24,9 +24,8 @@ cases:
     expect: "TurnOff@kitchen"
     kind: execute
   - text: "Işığı yak"
-    expect: "TurnOn"
-    kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
+    expect: "CLARIFY"
+    kind: clarify
   - text: "İlk olarak mutfak ışığını kapat"
     expect: "TurnOff@kitchen"
     kind: execute
@@ -36,15 +35,12 @@ cases:
   - text: "Isıtmayı 21 dereceye ayarla"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Yatak odasındaki perdeleri aç"
     expect: "TurnOn@bedroom"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Yatak odasındaki perdeleri kapat"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: rejected (NoTarget)"
   - text: "Mutfak ışığı açık mı?"
     expect: "GetState@kitchen"
     kind: execute

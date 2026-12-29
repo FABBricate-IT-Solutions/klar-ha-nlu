@@ -17,8 +17,12 @@ verbs:
   - Color
 - - blue
   - Color
+- - eemalda
+  - ListRemove
 - - green
   - Color
+- - haeaeletu
+  - Mute
 - - haemarda
   - Dim
 - - jaam
@@ -70,7 +74,7 @@ verbs:
 - - pausile
   - Pause
 - - peata
-  - Pause
+  - Stop
 - - pink
   - Color
 - - play
@@ -101,8 +105,12 @@ verbs:
   - Color
 - - siniseks
   - Color
+- - sisse
+  - 'On'
 - - soevalge
   - Color
+- - stopp
+  - Stop
 - - stseen
   - Scene
 - - sueueta
@@ -115,16 +123,28 @@ verbs:
   - Timer
 - - taimerit
   - Timer
+- - tehtud
+  - ListComplete
 - - tolmuimeja
   - VacuumNoun
 - - tumedam
   - Dim
+- - uember
+  - Toggle
+- - vaelja
+  - 'Off'
 - - vahenda
   - Lower
+- - vaheta
+  - Toggle
+- - vaigista
+  - Mute
 - - valge
   - Color
 - - valgeks
   - Color
+- - valmis
+  - ListComplete
 - - ventilaator
   - FanNoun
 - - white
@@ -139,6 +159,7 @@ talk:
   - lulita
   - süüta
   - kustuta
+  - välja
   - ava
   - sulge
   conjunctions:
@@ -163,7 +184,9 @@ talk:
   - mis
   question_words:
   - mis
-  correction: []
+  correction:
+  - vale
+  - viga
   clarify_pick: []
 nouns:
   light_nouns:
@@ -443,6 +466,8 @@ numbers:
   - 3
 - - neli
   - 4
+- - viieks
+  - 5
 - - viis
   - 5
 - - kuus

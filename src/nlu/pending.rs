@@ -120,6 +120,7 @@ pub(super) fn ask_again(context: &ParseContext<'_>) -> Draft {
         response_briefing: false,
         competing: false,
         clock_answer: false,
+        delegate_default: false,
         commit: SessionCommit::default(),
         policy_trace: None,
     }

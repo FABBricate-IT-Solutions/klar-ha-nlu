@@ -17,19 +17,15 @@ cases:
   - text: "لونگ روم کی لائٹ جلاؤ"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: resolves as KlarGetCalendarEvents (read only)"
   - text: "باورچی خانے کی لائٹ بند کرو"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: resolves as KlarGetCalendarEvents (read only)"
   - text: "لونگ روم کی لائٹ آن کرو"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: resolves as KlarGetCalendarEvents (read only)"
   - text: "لونگ روم کی لائٹ 50 فیصد پر کرو"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: resolves as KlarGetCalendarEvents (read only)"
   - text: "ہیٹر 21 ڈگری پر سیٹ کرو"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
@@ -42,7 +38,6 @@ cases:
   - text: "کیا باورچی خانے کی لائٹ جل رہی ہے؟"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: resolves as KlarGetCalendarEvents (read only)"
   - text: "لونگ روم کا درجہ حرارت کتنا ہے؟"
     expect: "GetTemp@living"
     kind: execute
@@ -61,4 +56,3 @@ cases:
   - text: "اس وقت کیا بجا ہے؟"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

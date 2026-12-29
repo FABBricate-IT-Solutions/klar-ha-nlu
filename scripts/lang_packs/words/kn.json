@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "ಬೆಚ್ಚಗಿನ ಬಿಳಿ"},
+  "color_names": {
+    "warmwhite": "ಬೆಚ್ಚಗಿನ ಬಿಳಿ"
+  },
   "lexicon": {
     "native": "ಕನ್ನಡ",
-    "variants": ["kn", "kn-IN"],
+    "variants": [
+      "kn",
+      "kn-IN"
+    ],
     "script": "Knda",
-    "on": ["hachchu"],
-    "off": ["arisu"],
-    "open": ["tere"],
-    "close": ["muchchu"],
-    "query": ["enu"],
-    "set": ["hondisu"],
-    "light": ["belaku"],
-    "cover": ["parade"],
-    "climate": ["bisi"],
-    "media": ["tivi"],
-    "lock": ["biga"],
-    "door": ["bagilu"],
-    "timer": ["timer"],
-    "list": ["patti"],
-    "fan": ["fanu"],
-    "vacuum": ["gudisu"],
-    "scene": ["drishya"],
-    "fillers": ["annu", "alli"],
-    "and": ["mattu"],
-    "or": ["athava"],
-    "yes": ["haudu"],
-    "all": ["ella"],
+    "on": [
+      "hachchu"
+    ],
+    "off": [
+      "arisu"
+    ],
+    "open": [
+      "tere"
+    ],
+    "close": [
+      "muchchu"
+    ],
+    "query": [
+      "enu"
+    ],
+    "set": [
+      "hondisu"
+    ],
+    "light": [
+      "belaku"
+    ],
+    "cover": [
+      "parade"
+    ],
+    "climate": [
+      "bisi"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "biga"
+    ],
+    "door": [
+      "bagilu"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "patti"
+    ],
+    "fan": [
+      "fanu"
+    ],
+    "vacuum": [
+      "gudisu"
+    ],
+    "scene": [
+      "drishya"
+    ],
+    "fillers": [
+      "annu",
+      "alli"
+    ],
+    "and": [
+      "mattu"
+    ],
+    "or": [
+      "athava"
+    ],
+    "yes": [
+      "haudu"
+    ],
+    "all": [
+      "ella"
+    ],
     "living": "hallige",
     "kitchen": "aduge",
     "unknown": "ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ.",
@@ -49,50 +99,156 @@
       "list_add": "Pattiyalli ide."
     },
     "personality": {
-      "butler": ["Chennagide. ", "Santosha. ", ""],
-      "locker": ["Tiliyitu. ", "Aayitu. ", ""],
-      "fuersorglich": ["Eega maduttene. ", "Ella chennagide. ", ""],
-      "party": ["Hogona. ", "Chennagide. ", ""],
-      "grantig": ["Sari. ", "Aagabekadre. ", ""],
-      "sarkastisch": ["Khandita. ", "Enu surprise. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Nidhanavagide. ", "Shaanta. ", ""],
-      "gollum": ["Haudu. ", "Haudu, nanna ratna. ", ""]
+      "butler": [
+        "Chennagide. ",
+        "Santosha. ",
+        ""
+      ],
+      "locker": [
+        "Tiliyitu. ",
+        "Aayitu. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Eega maduttene. ",
+        "Ella chennagide. ",
+        ""
+      ],
+      "party": [
+        "Hogona. ",
+        "Chennagide. ",
+        ""
+      ],
+      "grantig": [
+        "Sari. ",
+        "Aagabekadre. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Khandita. ",
+        "Enu surprise. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Nidhanavagide. ",
+        "Shaanta. ",
+        ""
+      ],
+      "gollum": [
+        "Haudu. ",
+        "Haudu, nanna ratna. ",
+        ""
+      ]
     },
     "numbers": [
-      "sonne", "ondu", "eradu", "muru", "nalku", "aidu", "aru", "elu", "entu", "ombattu", "hattu", "hannondu", "hanneradu",
-      "hadimuru", "hadinalku", "hadinaidu", "hadinaru", "hadinelu", "hadinentu", "hattombattu", "ipattu", "muvattu",
-      "nalavattu", "aivattu", "aravattu", "eppattu", "embattu", "tombattu", "nuru"
+      "sonne",
+      "ondu",
+      "eradu",
+      "muru",
+      "nalku",
+      "aidu",
+      "aru",
+      "elu",
+      "entu",
+      "ombattu",
+      "hattu",
+      "hannondu",
+      "hanneradu",
+      "hadimuru",
+      "hadinalku",
+      "hadinaidu",
+      "hadinaru",
+      "hadinelu",
+      "hadinentu",
+      "hattombattu",
+      "ipattu",
+      "muvattu",
+      "nalavattu",
+      "aivattu",
+      "aravattu",
+      "eppattu",
+      "embattu",
+      "tombattu",
+      "nuru"
     ],
     "and_join": " mattu ",
     "or_join": " athava "
   },
   "native_script": {
-    "on": ["ಹಚ್ಚು"],
-    "off": ["ಆರಿಸು"],
-    "open": ["ತೆರೆ"],
-    "close": ["ಮುಚ್ಚು"],
-    "query": ["ಏನು"],
-    "set": ["ಹೊಂದಿಸು"],
-    "light": ["ಬೆಳಕು"],
-    "cover": ["ಪರದೆ"],
-    "climate": ["ಬಿಸಿ"],
-    "media": ["ಟಿವಿ"],
-    "lock": ["ಬೀಗ"],
-    "door": ["ಬಾಗಿಲು"],
-    "timer": ["ಟೈಮರ್"],
-    "list": ["ಪಟ್ಟಿ"],
-    "fan": ["ಫ್ಯಾನ್"],
-    "vacuum": ["ಗುಡಿಸು"],
-    "scene": ["ದೃಶ್ಯ"],
-    "yes": ["ಹೌದು"],
-    "all": ["ಎಲ್ಲ"],
+    "on": [
+      "ಹಚ್ಚು"
+    ],
+    "off": [
+      "ಆರಿಸು"
+    ],
+    "open": [
+      "ತೆರೆ"
+    ],
+    "close": [
+      "ಮುಚ್ಚು"
+    ],
+    "query": [
+      "ಏನು"
+    ],
+    "set": [
+      "ಹೊಂದಿಸು"
+    ],
+    "light": [
+      "ಬೆಳಕು"
+    ],
+    "cover": [
+      "ಪರದೆ"
+    ],
+    "climate": [
+      "ಬಿಸಿ"
+    ],
+    "media": [
+      "ಟಿವಿ"
+    ],
+    "lock": [
+      "ಬೀಗ"
+    ],
+    "door": [
+      "ಬಾಗಿಲು"
+    ],
+    "timer": [
+      "ಟೈಮರ್"
+    ],
+    "list": [
+      "ಪಟ್ಟಿ"
+    ],
+    "fan": [
+      "ಫ್ಯಾನ್"
+    ],
+    "vacuum": [
+      "ಗುಡಿಸು"
+    ],
+    "scene": [
+      "ದೃಶ್ಯ"
+    ],
+    "yes": [
+      "ಹೌದು"
+    ],
+    "all": [
+      "ಎಲ್ಲ"
+    ],
     "living": "ಹಾಲ್",
     "kitchen": "ಅಡುಗೆ",
     "extra_w": {
-      "play": ["ಹಾಡು"],
-      "pause": ["ನಿಲ್ಲಿಸು"],
-      "done": ["ಆಯಿತು"]
+      "play": [
+        "ಹಾಡು"
+      ],
+      "pause": [
+        "ನಿಲ್ಲಿಸು"
+      ],
+      "done": [
+        "ಆಯಿತು"
+      ]
     },
     "speech": {
       "list_remove": "{item} ಪಟ್ಟಿಯಿಂದ ತೆಗೆಯಲಾಗಿದೆ.",
@@ -110,29 +266,122 @@
       "turn_on": "{target} ಆನ್ ಆಗಿದೆ.",
       "turn_off": "{target} ಆಫ್ ಆಗಿದೆ."
     },
-    "and": ["ಮತ್ತು"],
-    "or": ["ಅಥವಾ"]
+    "and": [
+      "ಮತ್ತು"
+    ],
+    "or": [
+      "ಅಥವಾ"
+    ]
   },
   "everyday": {
-    "pause": ["ವಿರಾಮಗೊಳಿಸಿ"],
-    "add": ["ಸೇರಿಸಿ"],
-    "lock_v": ["ಲಾಕ್"],
-    "on": ["ಆನ್", "ಹಚ್ಚಿ"],
-    "off": ["ಆಫ್"],
-    "open": ["ತೆರೆಯಿರಿ"],
-    "unlock": ["ಅನ್ಲಾಕ್"],
-    "unlock_particles": ["ಅನ್"]
+    "pause": [
+      "ವಿರಾಮಗೊಳಿಸಿ"
+    ],
+    "add": [
+      "ಸೇರಿಸಿ"
+    ],
+    "lock_v": [
+      "ಲಾಕ್"
+    ],
+    "on": [
+      "ಆನ್",
+      "ಹಚ್ಚಿ"
+    ],
+    "off": [
+      "ಆಫ್"
+    ],
+    "open": [
+      "ತೆರೆಯಿರಿ"
+    ],
+    "unlock": [
+      "ಅನ್ಲಾಕ್"
+    ],
+    "unlock_particles": [
+      "ಅನ್"
+    ],
+    "toggle": [
+      "ಬದಲಿಸಿ",
+      "ಟಾಗಲ್"
+    ],
+    "mute": [
+      "ಮ್ಯೂಟ್",
+      "ನಿಶ್ಯಬ್ದ"
+    ],
+    "stop": [
+      "ನಿಲ್ಲಿಸಿ"
+    ],
+    "list_remove": [
+      "ತೆಗೆಯಿರಿ",
+      "ಅಳಿಸಿ"
+    ],
+    "next": [
+      "ಮುಂದಿನ"
+    ],
+    "bedside": [
+      "ಹಾಸಿಗೆಪಕ್ಕ"
+    ],
+    "left": [
+      "ಎಡ"
+    ],
+    "right": [
+      "ಬಲ"
+    ],
+    "wrong": [
+      "ತಪ್ಪು"
+    ],
+    "world": [
+      "ರಾಜಧಾನಿ",
+      "ಗ್ರಹ",
+      "ಇತಿಹಾಸ",
+      "ಸಾಗರ"
+    ],
+    "chores": [
+      "ಮನೆಕೆಲಸ"
+    ],
+    "close": [
+      "ಮುಚ್ಚಿ"
+    ],
+    "minutes": [
+      "ನಿಮಿಷಗಳ"
+    ]
   },
   "colors": [
-    ["ಕೆಂಪು", "red"],
-    ["ನೀಲಿ", "blue"],
-    ["ಹಸಿರು", "green"],
-    ["ಹಳದಿ", "yellow"],
-    ["ಕಿತ್ತಳೆ", "orange"],
-    ["ಗುಲಾಬಿ", "pink"],
-    ["ಕಪ್ಪು", "black"],
-    ["ಬಿಳಿ", "white"],
-    ["ನೇರಳೆ", "purple"]
+    [
+      "ಕೆಂಪು",
+      "red"
+    ],
+    [
+      "ನೀಲಿ",
+      "blue"
+    ],
+    [
+      "ಹಸಿರು",
+      "green"
+    ],
+    [
+      "ಹಳದಿ",
+      "yellow"
+    ],
+    [
+      "ಕಿತ್ತಳೆ",
+      "orange"
+    ],
+    [
+      "ಗುಲಾಬಿ",
+      "pink"
+    ],
+    [
+      "ಕಪ್ಪು",
+      "black"
+    ],
+    [
+      "ಬಿಳಿ",
+      "white"
+    ],
+    [
+      "ನೇರಳೆ",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "ಟೈಮರ್ ಓಡುತ್ತಿದೆ.",
@@ -169,16 +418,56 @@
     "get_state": "ನಾನು {target} ನೋಡುತ್ತಿದ್ದೇನೆ.",
     "confirm": "ನಾನು ನಿಜವಾಗಿಯೂ ಇದನ್ನು ಮಾಡಲೇ?",
     "personality": {
-      "butler": ["ಚೆನ್ನಾಗಿದೆ. ", "ಸಂತೋಷ. ", ""],
-      "locker": ["ತಿಳಿಯಿತು. ", "ಆಯಿತು. ", ""],
-      "fuersorglich": ["ಈಗ ಮಾಡುತ್ತೇನೆ. ", "ಎಲ್ಲ ಚೆನ್ನಾಗಿದೆ. ", ""],
-      "party": ["ಹೋಗೋಣ. ", "ಚೆನ್ನಾಗಿದೆ. ", ""],
-      "grantig": ["ಸರಿ. ", "ಆಗಬೇಕಾದರೆ. ", ""],
-      "sarkastisch": ["ಖಂಡಿತ. ", "ಏನು ಆಶ್ಚರ್ಯ. ", ""],
-      "pirat": ["Aye. ", "ಕ್ಯಾಪ್ಟನ್. ", ""],
-      "hippie": ["ನಿಧಾನ. ", "ಶಾಂತ. ", ""],
-      "gollum": ["ಹೌದು. ", "ಹೌದು, ನನ್ನ ರತ್ನ. ", ""],
-      "jarvis": ["ಹೌದು, ಸರ್. ", "ತಕ್ಷಣ. ", ""]
+      "butler": [
+        "ಚೆನ್ನಾಗಿದೆ. ",
+        "ಸಂತೋಷ. ",
+        ""
+      ],
+      "locker": [
+        "ತಿಳಿಯಿತು. ",
+        "ಆಯಿತು. ",
+        ""
+      ],
+      "fuersorglich": [
+        "ಈಗ ಮಾಡುತ್ತೇನೆ. ",
+        "ಎಲ್ಲ ಚೆನ್ನಾಗಿದೆ. ",
+        ""
+      ],
+      "party": [
+        "ಹೋಗೋಣ. ",
+        "ಚೆನ್ನಾಗಿದೆ. ",
+        ""
+      ],
+      "grantig": [
+        "ಸರಿ. ",
+        "ಆಗಬೇಕಾದರೆ. ",
+        ""
+      ],
+      "sarkastisch": [
+        "ಖಂಡಿತ. ",
+        "ಏನು ಆಶ್ಚರ್ಯ. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "ಕ್ಯಾಪ್ಟನ್. ",
+        ""
+      ],
+      "hippie": [
+        "ನಿಧಾನ. ",
+        "ಶಾಂತ. ",
+        ""
+      ],
+      "gollum": [
+        "ಹೌದು. ",
+        "ಹೌದು, ನನ್ನ ರತ್ನ. ",
+        ""
+      ],
+      "jarvis": [
+        "ಹೌದು, ಸರ್. ",
+        "ತಕ್ಷಣ. ",
+        ""
+      ]
     },
     "and_join": " ಮತ್ತು ",
     "clarify_or": " ಅಥವಾ ",
@@ -277,13 +566,32 @@
   },
   "empty_place": "ಯಾವುದೇ ಸಾಧನವಿಲ್ಲ.",
   "calendar": {
-    "nouns": ["ಕ್ಯಾಲೆಂಡರ್", "calendar", "bheti"],
-    "query": ["baruvud"],
-    "create": ["ಸೇರಿಸು", "serisu"],
-    "today": ["ಇಂದು", "indu"],
-    "tomorrow": ["ನಾಳೆ", "nale"],
-    "when": ["gante"],
-    "resume": ["munde"],
+    "nouns": [
+      "ಕ್ಯಾಲೆಂಡರ್",
+      "calendar",
+      "bheti"
+    ],
+    "query": [
+      "baruvud"
+    ],
+    "create": [
+      "ಸೇರಿಸು",
+      "serisu"
+    ],
+    "today": [
+      "ಇಂದು",
+      "indu"
+    ],
+    "tomorrow": [
+      "ನಾಳೆ",
+      "nale"
+    ],
+    "when": [
+      "gante"
+    ],
+    "resume": [
+      "munde"
+    ],
     "list_smoke": "ಕ್ಯಾಲೆಂಡರ್ ಅಲ್ಲಿ ಏನು",
     "create_smoke": "ಸೇರಿಸು ದಂತ ನಾಳೆ 15 ಕ್ಯಾಲೆಂಡರ್",
     "speech": {
@@ -300,8 +608,14 @@
       "calendar_which": "ಯಾವ ಕಾರ್ಯಕ್ರಮ?",
       "calendar_no_uid": "ಆ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಗುರುತಿನ ಸಂಖ್ಯೆ ಇಲ್ಲ."
     },
-    "delete": ["ಅನಿಸು", "anisu"],
-    "move": ["ಸರಿಸು", "sarisu"],
+    "delete": [
+      "ಅನಿಸು",
+      "anisu"
+    ],
+    "move": [
+      "ಸರಿಸು",
+      "sarisu"
+    ],
     "delete_smoke": "ಅನಿಸು ದಂತ ಕ್ಯಾಲೆಂಡರ್",
     "move_smoke": "ಸರಿಸು ದಂತ ನಾಳೆ 16 ಕ್ಯಾಲೆಂಡರ್"
   },
@@ -313,14 +627,46 @@
     "at_minute": "{h}:{mm}ಕ್ಕೆ"
   },
   "household": {
-    "clock": ["ಎಷ್ಟು ಗಂಟೆ", "ಸಮಯ ಎಷ್ಟು"],
-    "weekday": ["ಯಾವ ದಿನ", "ಇಂದು ಯಾವ ದಿನ"],
-    "weather": ["ಹವಾಮಾನ ಹೇಗಿದೆ", "ಹವಾಮಾನ"],
-    "explain": ["ಏನು ಕೇಳಿದೆ", "ಯಾಕೆ ನಿಂತೆ"],
-    "greet": ["ನಮಸ್ಕಾರ", "ಹಲೋ"],
-    "thanks": ["ಧನ್ಯವಾದ", "ಧನ್ಯವಾದಗಳು", "ಥ್ಯಾಂಕ್ಸ್", "ಥ್ಯಾಂಕ್ಯೂ"],
-    "date": ["ಇಂದು ಯಾವ ದಿನಾಂಕ", "ಇಂದಿನ ದಿನಾಂಕ ಏನು", "ಇವತ್ತು ತಾರೀಖು ಎಷ್ಟು", "ಇಂದಿನ ತಾರೀಖು ಎಷ್ಟು", "ದಿನಾಂಕ ಏನು"],
-    "undo": ["ಅದನ್ನು ಹಿಂಪಡೆ", "ಅದನ್ನು ಮೊದಲಿನಂತೆ ಮಾಡು", "ಅದನ್ನು ಮೊದಲಿನ ಹಾಗೆ ಮಾಡು", "ಅನ್‌ಡೂ ಮಾಡು"],
+    "clock": [
+      "ಎಷ್ಟು ಗಂಟೆ",
+      "ಸಮಯ ಎಷ್ಟು",
+      "ಈಗ ಸಮಯ ಎಷ್ಟು"
+    ],
+    "weekday": [
+      "ಯಾವ ದಿನ",
+      "ಇಂದು ಯಾವ ದಿನ"
+    ],
+    "weather": [
+      "ಹವಾಮಾನ ಹೇಗಿದೆ",
+      "ಹವಾಮಾನ"
+    ],
+    "explain": [
+      "ಏನು ಕೇಳಿದೆ",
+      "ಯಾಕೆ ನಿಂತೆ"
+    ],
+    "greet": [
+      "ನಮಸ್ಕಾರ",
+      "ಹಲೋ"
+    ],
+    "thanks": [
+      "ಧನ್ಯವಾದ",
+      "ಧನ್ಯವಾದಗಳು",
+      "ಥ್ಯಾಂಕ್ಸ್",
+      "ಥ್ಯಾಂಕ್ಯೂ"
+    ],
+    "date": [
+      "ಇಂದು ಯಾವ ದಿನಾಂಕ",
+      "ಇಂದಿನ ದಿನಾಂಕ ಏನು",
+      "ಇವತ್ತು ತಾರೀಖು ಎಷ್ಟು",
+      "ಇಂದಿನ ತಾರೀಖು ಎಷ್ಟು",
+      "ದಿನಾಂಕ ಏನು"
+    ],
+    "undo": [
+      "ಅದನ್ನು ಹಿಂಪಡೆ",
+      "ಅದನ್ನು ಮೊದಲಿನಂತೆ ಮಾಡು",
+      "ಅದನ್ನು ಮೊದಲಿನ ಹಾಗೆ ಮಾಡು",
+      "ಅನ್‌ಡೂ ಮಾಡು"
+    ],
     "heard_nothing": "ನನಗೆ ಇನ್ನೂ ಏನೂ ಕೇಳಿಸಿಲ್ಲ.",
     "heard": "ನನಗೆ ಕೇಳಿಸಿದ್ದು: {text}.",
     "executed": " ಮಾಡಿದ್ದು: {names}.",
@@ -339,27 +685,66 @@
     "date_ok": "ಇಂದು {weekday}, {date}.",
     "weekday_ok": "ಇಂದು {weekday}.",
     "today_ok": "ಇಂದು {weekday}, {date}.",
-    "no_weather": "ಹವಾಮಾನದ ಮಾಹಿತಿ ಸಿಗುತ್ತಿಲ್ಲ."
+    "no_weather": "ಹವಾಮಾನದ ಮಾಹಿತಿ ಸಿಗುತ್ತಿಲ್ಲ.",
+    "teach": [
+      "ಇದನ್ನು ಕರೆಯಿರಿ ",
+      "ಇದರ ಹೆಸರು "
+    ]
   },
-  "except": ["hodake", "illade"],
+  "except": [
+    "hodake",
+    "illade"
+  ],
   "floors": {
-    "upper": ["mele", "antastu"],
-    "ground": ["kelage", "nelada"]
+    "upper": [
+      "mele",
+      "antastu"
+    ],
+    "ground": [
+      "kelage",
+      "nelada"
+    ]
   },
   "rooms": {
-    "entryway": ["pravesha"],
-    "family_room": ["kutumba"],
-    "laundry": ["ogeyuva"],
-    "powder_room": ["shauchalaya"],
-    "garage": ["garage"],
-    "bedroom_2": ["shayanakone2"],
-    "bedroom_3": ["shayanakone3"],
-    "bedroom_4": ["shayanakone4"],
-    "master_bath": ["mukhyasnana"],
-    "kids": ["shayanakonekids"],
-    "dining": ["kutumbaess"],
-    "master_bedroom": ["shayanakone"],
-    "hallway": ["praveshagang"]
+    "entryway": [
+      "pravesha"
+    ],
+    "family_room": [
+      "kutumba"
+    ],
+    "laundry": [
+      "ogeyuva"
+    ],
+    "powder_room": [
+      "shauchalaya"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "shayanakone2"
+    ],
+    "bedroom_3": [
+      "shayanakone3"
+    ],
+    "bedroom_4": [
+      "shayanakone4"
+    ],
+    "master_bath": [
+      "mukhyasnana"
+    ],
+    "kids": [
+      "shayanakonekids"
+    ],
+    "dining": [
+      "kutumbaess"
+    ],
+    "master_bedroom": [
+      "shayanakone"
+    ],
+    "hallway": [
+      "praveshagang"
+    ]
   },
   "things": {
     "island": "dweepa",
@@ -384,23 +769,52 @@
     "warmwhite": "bisibili",
     "quiet": "nidhanavagi"
   },
-  "dock": ["station", "mane"],
-  "play": ["bajisu"],
+  "dock": [
+    "station",
+    "mane"
+  ],
+  "play": [
+    "bajisu"
+  ],
   "timer": {
-    "decrease": ["tagisu"],
+    "decrease": [
+      "tagisu"
+    ],
     "how_long": "ಎಷ್ಟು ಹೊತ್ತು?",
     "units": {
-      "hours": ["gante"],
-      "minutes": ["minute"],
-      "seconds": ["second"]
+      "hours": [
+        "gante"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "second"
+      ]
     },
-    "cancel": ["ರದ್ದು", "ನಿಲ್ಲಿಸಿ"]
+    "cancel": [
+      "ರದ್ದು",
+      "ನಿಲ್ಲಿಸಿ"
+    ]
   },
-  "negation": ["ಬೇಡ", "ಇಲ್ಲ", "ಅಲ್ಲ", "ಬೇಡಿ"],
+  "negation": [
+    "ಬೇಡ",
+    "ಇಲ್ಲ",
+    "ಅಲ್ಲ",
+    "ಬೇಡಿ"
+  ],
   "no": "ಇಲ್ಲ",
   "news": {
-    "news": ["ಸುದ್ದಿ", "ವಾರ್ತೆ", "news"],
-    "news_dismiss": ["stop", "ಸಾಕು", "ಇಲ್ಲ"],
+    "news": [
+      "ಸುದ್ದಿ",
+      "ವಾರ್ತೆ",
+      "news"
+    ],
+    "news_dismiss": [
+      "stop",
+      "ಸಾಕು",
+      "ಇಲ್ಲ"
+    ],
     "news_intro": "ಇತ್ತೀಚಿನ ಸುದ್ದಿ ನೋಡುತ್ತೇನೆ.",
     "news_nudge": "ಒಂದರ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು?",
     "news_done": "ಸರಿ."
@@ -413,14 +827,54 @@
     "topics": "ಕ್ರೀಡಾ=ಕ್ರೀಡೆ ಕ್ರೀಡೆ=ಕ್ರೀಡೆ ರಾಜಕೀಯ=ರಾಜಕೀಯ ಆರ್ಥಿಕ=ಆರ್ಥಿಕತೆ ವ್ಯಾಪಾರ=ವ್ಯಾಪಾರ ತಂತ್ರಜ್ಞಾನ=ತಂತ್ರಜ್ಞಾನ ವಿಜ್ಞಾನ=ವಿಜ್ಞಾನ ಮನರಂಜನೆ=ಮನರಂಜನೆ",
     "glue": "ಏನು ಯಾವ ಯಾವುವು ಇದೆ ಇವೆ ಆಯಿತು ಏನಾಯಿತು ಹೇಳಿ ಹೇಳು ತಿಳಿಸಿ ಓದಿ ತೋರಿಸಿ ಕೊಡಿ ಕೊಡು ನನಗೆ ನಾನು ಬೇಕು ಕೇಳಬೇಕು ತಾಜಾ ಇತ್ತೀಚಿನ ಹೊಸ ಇಂದಿನ ಇಂದು ಈಗ ಎಲ್ಲಾ ಎಲ್ಲ ಪ್ರಮುಖ ಮುಖ್ಯ ಸಂಕ್ಷಿಪ್ತ ಸಾರಾಂಶ ಜಗತ್ತು ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ",
     "say": [
-      "ಇಂದಿನ ಸುದ್ದಿ ಏನು?", "ಶಾಲೆಗಳ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ಹೇಳಿ", "ಶಾಲೆಗಳಲ್ಲಿ ಏನಾಯಿತು?", "ಅದರ ಬಗ್ಗೆ ಎಲ್ಲಾ ತಾಜಾ ಸುದ್ದಿ ಕೊಡಿ",
-      "ಕ್ರೀಡಾ ಸುದ್ದಿ", "Tesla ಬಗ್ಗೆ ಸುದ್ದಿ"
+      "ಇಂದಿನ ಸುದ್ದಿ ಏನು?",
+      "ಶಾಲೆಗಳ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ಹೇಳಿ",
+      "ಶಾಲೆಗಳಲ್ಲಿ ಏನಾಯಿತು?",
+      "ಅದರ ಬಗ್ಗೆ ಎಲ್ಲಾ ತಾಜಾ ಸುದ್ದಿ ಕೊಡಿ",
+      "ಕ್ರೀಡಾ ಸುದ್ದಿ",
+      "Tesla ಬಗ್ಗೆ ಸುದ್ದಿ"
     ],
-    "want": ["ಕ್ರೀಡೆ", "tesla"]
+    "want": [
+      "ಕ್ರೀಡೆ",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ", "ಭಾನುವಾರ"],
-    "months": ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"],
+    "weekdays": [
+      "ಸೋಮವಾರ",
+      "ಮಂಗಳವಾರ",
+      "ಬುಧವಾರ",
+      "ಗುರುವಾರ",
+      "ಶುಕ್ರವಾರ",
+      "ಶನಿವಾರ",
+      "ಭಾನುವಾರ"
+    ],
+    "months": [
+      "ಜನವರಿ",
+      "ಫೆಬ್ರವರಿ",
+      "ಮಾರ್ಚ್",
+      "ಏಪ್ರಿಲ್",
+      "ಮೇ",
+      "ಜೂನ್",
+      "ಜುಲೈ",
+      "ಆಗಸ್ಟ್",
+      "ಸೆಪ್ಟೆಂಬರ್",
+      "ಅಕ್ಟೋಬರ್",
+      "ನವೆಂಬರ್",
+      "ಡಿಸೆಂಬರ್"
+    ],
     "pattern": "{month} {d}, {y}"
-  }
+  },
+  "mood": {
+    "refers": [
+      "ಅದನ್ನು",
+      "ಇದನ್ನು"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "ಐದು",
+      5
+    ]
+  ]
 }

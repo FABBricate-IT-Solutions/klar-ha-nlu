@@ -9,6 +9,8 @@ extends: el
 native: Ελληνικά
 script: Grek
 verbs:
+- - αλλαξε
+  - Toggle
 - - αναψε
   - 'On'
 - - αναψτε
@@ -19,10 +21,24 @@ verbs:
   - Open
 - - ασπρο
   - Color
+- - αφαιρεσε
+  - ListRemove
 - - βαλε
   - Set
 - - βαση
   - Dock
+- - διεγραψε
+  - ListRemove
+- - εγινε
+  - ListComplete
+- - εναλλαγη
+  - Toggle
+- - επομενη
+  - Next
+- - επομενο
+  - Next
+- - ετοιμο
+  - ListComplete
 - - ζεστολευκο
   - Color
 - - κιτρινο
@@ -63,6 +79,8 @@ verbs:
   - Color
 - - πρασινο
   - Color
+- - προσθεσε
+  - Add
 - - πως
   - Query
 - - ροζ
@@ -71,6 +89,8 @@ verbs:
   - 'Off'
 - - σβηστε
   - 'Off'
+- - σιγαση
+  - Mute
 - - σκηνη
   - Scene
 - - σκοτεινα
@@ -79,6 +99,10 @@ verbs:
   - VacuumNoun
 - - σταθμος
   - Dock
+- - σταματα
+  - Stop
+- - στοπ
+  - Stop
 - - τι
   - Query
 - - τοισεκατο
@@ -123,7 +147,8 @@ talk:
   question_words:
   - τι
   - πως
-  correction: []
+  correction:
+  - λάθος
   clarify_pick: []
 nouns:
   light_nouns:

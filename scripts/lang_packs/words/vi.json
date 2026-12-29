@@ -1,41 +1,127 @@
 {
-  "color_names": {"red": "đỏ", "blue": "xanh dương", "green": "xanh lục", "yellow": "vàng", "orange": "cam", "pink": "hồng", "black": "đen", "white": "trắng", "purple": "tím", "warmwhite": "trắng ấm"},
+  "color_names": {
+    "red": "đỏ",
+    "blue": "xanh dương",
+    "green": "xanh lục",
+    "yellow": "vàng",
+    "orange": "cam",
+    "pink": "hồng",
+    "black": "đen",
+    "white": "trắng",
+    "purple": "tím",
+    "warmwhite": "trắng ấm"
+  },
   "color_forms": [
-    ["vàng", "yellow"],
-    ["cam", "orange"],
-    ["hồng", "pink"],
-    ["trắng", "white"],
-    ["tím", "purple"],
-    ["dương", "blue"],
-    ["lục", "green"],
-    ["màu đỏ", "red"],
-    ["màu đen", "black"]
+    [
+      "vàng",
+      "yellow"
+    ],
+    [
+      "cam",
+      "orange"
+    ],
+    [
+      "hồng",
+      "pink"
+    ],
+    [
+      "trắng",
+      "white"
+    ],
+    [
+      "tím",
+      "purple"
+    ],
+    [
+      "dương",
+      "blue"
+    ],
+    [
+      "lục",
+      "green"
+    ],
+    [
+      "màu đỏ",
+      "red"
+    ],
+    [
+      "màu đen",
+      "black"
+    ]
   ],
   "lexicon": {
     "native": "Tieng Viet",
-    "variants": ["vi", "vi-VN"],
-    "on": ["bat"],
-    "off": ["tat"],
-    "open": ["mo"],
-    "close": ["dong"],
-    "query": ["gi"],
-    "set": ["dat"],
-    "light": ["bongden"],
-    "cover": ["rem"],
-    "climate": ["dieuhoa"],
-    "media": ["tivi"],
-    "lock": ["khoa"],
-    "door": ["cua"],
-    "timer": ["hen"],
-    "list": ["danhsach"],
-    "fan": ["quat"],
-    "vacuum": ["hutbui"],
-    "scene": ["canh"],
-    "fillers": ["cai", "o"],
-    "and": ["va"],
-    "or": ["hoac"],
-    "yes": ["co"],
-    "all": ["tatca"],
+    "variants": [
+      "vi",
+      "vi-VN"
+    ],
+    "on": [
+      "bat"
+    ],
+    "off": [
+      "tat"
+    ],
+    "open": [
+      "mo"
+    ],
+    "close": [
+      "dong"
+    ],
+    "query": [
+      "gi"
+    ],
+    "set": [
+      "dat"
+    ],
+    "light": [
+      "bongden"
+    ],
+    "cover": [
+      "rem"
+    ],
+    "climate": [
+      "dieuhoa"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "khoa"
+    ],
+    "door": [
+      "cua"
+    ],
+    "timer": [
+      "hen"
+    ],
+    "list": [
+      "danhsach"
+    ],
+    "fan": [
+      "quat"
+    ],
+    "vacuum": [
+      "hutbui"
+    ],
+    "scene": [
+      "canh"
+    ],
+    "fillers": [
+      "cai",
+      "o"
+    ],
+    "and": [
+      "va"
+    ],
+    "or": [
+      "hoac"
+    ],
+    "yes": [
+      "co"
+    ],
+    "all": [
+      "tatca"
+    ],
     "living": "phongkhach",
     "kitchen": "bep",
     "unknown": "Tôi chưa hiểu ý bạn.",
@@ -59,27 +145,160 @@
       "list_add": "Da vao danhsach."
     },
     "personality": {
-      "butler": ["Tot. ", "San long. ", ""],
-      "locker": ["Hieu. ", "Xong. ", ""],
-      "fuersorglich": ["Toi lam ngay. ", "On het. ", ""],
-      "party": ["Di nao. ", "Hay. ", ""],
-      "grantig": ["Thoi duoc. ", "Neu bat buoc. ", ""],
-      "sarkastisch": ["Duong nhien. ", "That bat ngo. ", ""],
-      "pirat": ["Aye. ", "Thuyen truong. ", ""],
-      "hippie": ["De. ", "Yen. ", ""],
-      "gollum": ["Co. ", "Co, kho bau cua toi. ", ""]
+      "butler": [
+        "Tot. ",
+        "San long. ",
+        ""
+      ],
+      "locker": [
+        "Hieu. ",
+        "Xong. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Toi lam ngay. ",
+        "On het. ",
+        ""
+      ],
+      "party": [
+        "Di nao. ",
+        "Hay. ",
+        ""
+      ],
+      "grantig": [
+        "Thoi duoc. ",
+        "Neu bat buoc. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Duong nhien. ",
+        "That bat ngo. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Thuyen truong. ",
+        ""
+      ],
+      "hippie": [
+        "De. ",
+        "Yen. ",
+        ""
+      ],
+      "gollum": [
+        "Co. ",
+        "Co, kho bau cua toi. ",
+        ""
+      ]
     },
     "numbers": [
-      "khong", "mot", "hai", "ba", "bon", "nam", "sau", "bay", "tam", "chin", "muoi", "muoimot", "muoihai", "muoiba",
-      "muoibon", "muoinam", "muoisau", "muoibay", "muoitam", "muoichin", "haimuoi", "bamuoi", "bonmuoi", "nammuoi", "saumuoi",
-      "baymuoi", "tammuoi", "chinmuoi", "tram"
+      "khong",
+      "mot",
+      "hai",
+      "ba",
+      "bon",
+      "nam",
+      "sau",
+      "bay",
+      "tam",
+      "chin",
+      "muoi",
+      "muoimot",
+      "muoihai",
+      "muoiba",
+      "muoibon",
+      "muoinam",
+      "muoisau",
+      "muoibay",
+      "muoitam",
+      "muoichin",
+      "haimuoi",
+      "bamuoi",
+      "bonmuoi",
+      "nammuoi",
+      "saumuoi",
+      "baymuoi",
+      "tammuoi",
+      "chinmuoi",
+      "tram"
     ],
     "and_join": " và ",
     "or_join": " hoac "
   },
   "everyday": {
-    "pause": ["tạm"],
-    "add": ["thêm"]
+    "pause": [
+      "tamdung"
+    ],
+    "add": [
+      "thêm"
+    ],
+    "toggle": [
+      "chuyen"
+    ],
+    "mute": [
+      "tatam",
+      "imlang"
+    ],
+    "stop": [
+      "dunglai",
+      "ngung"
+    ],
+    "list_remove": [
+      "xoa",
+      "bo"
+    ],
+    "done": [
+      "xong",
+      "hoanthanh"
+    ],
+    "lock_v": [
+      "khoalai"
+    ],
+    "unlock": [
+      "mokhoa"
+    ],
+    "bedside": [
+      "daugiuong"
+    ],
+    "left": [
+      "trai"
+    ],
+    "right": [
+      "phai"
+    ],
+    "wrong": [
+      "sai",
+      "nham"
+    ],
+    "world": [
+      "thudo",
+      "hanhtinh",
+      "lichsu",
+      "daiduong"
+    ],
+    "media": [
+      "nhac"
+    ],
+    "set": [
+      "dat"
+    ],
+    "light": [
+      "den"
+    ],
+    "percent": [
+      "phantram"
+    ],
+    "query": [
+      "co",
+      "khong"
+    ],
+    "on_particles": [
+      "bat"
+    ],
+    "fillers": [
+      "o",
+      "muc"
+    ]
   },
   "speech": {
     "list_remove": "Đã xóa {item} khỏi danh sách.",
@@ -103,7 +322,11 @@
     "cool_noun": "điều hòa",
     "loc_home": "trong nhà",
     "fan_set": "Quạt đang ở mức {n} phần trăm.",
-    "jarvis": ["Dạ, thưa ông. ", "Ngay. ", ""],
+    "jarvis": [
+      "Dạ, thưa ông. ",
+      "Ngay. ",
+      ""
+    ],
     "need_which": "Hãy cho tôi biết bạn muốn nói thiết bị nào.",
     "correction": "Được rồi, tôi sẽ bỏ qua câu vừa rồi.",
     "clarify_or": " hoặc ",
@@ -208,13 +431,28 @@
   },
   "empty_place": "Không có thiết bị.",
   "calendar": {
-    "nouns": ["lich", "cuochen"],
-    "query": ["saptoi"],
-    "create": ["them"],
-    "today": ["homnay"],
-    "tomorrow": ["ngaymai"],
-    "when": ["luc"],
-    "resume": ["tiep"],
+    "nouns": [
+      "lich",
+      "cuochen"
+    ],
+    "query": [
+      "saptoi"
+    ],
+    "create": [
+      "them"
+    ],
+    "today": [
+      "homnay"
+    ],
+    "tomorrow": [
+      "ngaymai"
+    ],
+    "when": [
+      "luc"
+    ],
+    "resume": [
+      "tiep"
+    ],
     "list_smoke": "lich co gi",
     "create_smoke": "them nha si ngaymai 15 lich",
     "speech": {
@@ -231,8 +469,12 @@
       "calendar_which": "Sự kiện nào?",
       "calendar_no_uid": "Sự kiện này không có mã định danh."
     },
-    "delete": ["xoa"],
-    "move": ["chuyen"],
+    "delete": [
+      "xoa"
+    ],
+    "move": [
+      "chuyen"
+    ],
     "delete_smoke": "xoa nha si lich",
     "move_smoke": "chuyen nha si ngaymai 16 lich"
   },
@@ -244,15 +486,51 @@
     "at_minute": "lúc {h}:{mm}"
   },
   "household": {
-    "clock": ["may gio", "bay gio la may gio"],
-    "weekday": ["thu may", "hom nay thu may"],
-    "weather": ["thoi tiet the nao", "thoi tiet"],
-    "explain": ["ban da nghe gi", "tai sao dung"],
-    "greet": ["xin chao", "chao"],
-    "thanks": ["cam on", "cam on ban", "thanks", "camon"],
-    "date": ["hom nay ngay may", "hom nay la ngay may", "hom nay ngay bao nhieu", "hom nay la ngay bao nhieu"],
-    "undo": ["hoan tac", "hoan tac viec do", "rut lai lenh vua roi", "tra lai nhu cu"],
-    "teach": ["goi cai nay la ", "goi no la ", "goi thiet bi nay la "],
+    "clock": [
+      "may gio",
+      "bay gio la may gio",
+      "may gio roi",
+      "mấy giờ rồi"
+    ],
+    "weekday": [
+      "thu may",
+      "hom nay thu may"
+    ],
+    "weather": [
+      "thoi tiet the nao",
+      "thoi tiet"
+    ],
+    "explain": [
+      "ban da nghe gi",
+      "tai sao dung"
+    ],
+    "greet": [
+      "xin chao",
+      "chao"
+    ],
+    "thanks": [
+      "cam on",
+      "cam on ban",
+      "thanks",
+      "camon"
+    ],
+    "date": [
+      "hom nay ngay may",
+      "hom nay la ngay may",
+      "hom nay ngay bao nhieu",
+      "hom nay la ngay bao nhieu"
+    ],
+    "undo": [
+      "hoan tac",
+      "hoan tac viec do",
+      "rut lai lenh vua roi",
+      "tra lai nhu cu"
+    ],
+    "teach": [
+      "goi cai nay la ",
+      "goi no la ",
+      "goi thiet bi nay la "
+    ],
     "heard_nothing": "Tôi chưa nghe thấy gì cả.",
     "heard": "Tôi nghe được: {text}.",
     "executed": " Đã thực hiện: {names}.",
@@ -273,25 +551,60 @@
     "today_ok": "Hôm nay là {weekday}, {date}.",
     "no_weather": "Tôi không thấy thông tin thời tiết nào."
   },
-  "except": ["tru", "ngoai"],
+  "except": [
+    "tru",
+    "ngoai"
+  ],
   "floors": {
-    "upper": ["tang", "tren"],
-    "ground": ["duoi", "tret"]
+    "upper": [
+      "tang",
+      "tren"
+    ],
+    "ground": [
+      "duoi",
+      "tret"
+    ]
   },
   "rooms": {
-    "entryway": ["loivao"],
-    "family_room": ["phonggiadinh"],
-    "laundry": ["phonggiat"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["phongngu2"],
-    "bedroom_3": ["phongngu3"],
-    "bedroom_4": ["phongngu4"],
-    "master_bath": ["phongtamchinh"],
-    "kids": ["phongngukids"],
-    "dining": ["phonggiadinhess"],
-    "master_bedroom": ["phongngu"],
-    "hallway": ["loivaogang"]
+    "entryway": [
+      "loivao"
+    ],
+    "family_room": [
+      "phonggiadinh"
+    ],
+    "laundry": [
+      "phonggiat"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "phongngu2"
+    ],
+    "bedroom_3": [
+      "phongngu3"
+    ],
+    "bedroom_4": [
+      "phongngu4"
+    ],
+    "master_bath": [
+      "phongtamchinh"
+    ],
+    "kids": [
+      "phongngukids"
+    ],
+    "dining": [
+      "phonggiadinhess"
+    ],
+    "master_bedroom": [
+      "phongngu"
+    ],
+    "hallway": [
+      "loivaogang"
+    ]
   },
   "things": {
     "island": "dao",
@@ -316,26 +629,64 @@
     "warmwhite": "trangam",
     "quiet": "nhohon"
   },
-  "dock": ["tram", "ve"],
-  "play": ["phat"],
+  "dock": [
+    "tram",
+    "ve"
+  ],
+  "play": [
+    "phat"
+  ],
   "timer": {
-    "decrease": ["giam"],
+    "decrease": [
+      "giam"
+    ],
     "how_long": "Bao lâu?",
     "units": {
-      "hours": ["gio"],
-      "minutes": ["phut"],
-      "seconds": ["giay"]
+      "hours": [
+        "gio"
+      ],
+      "minutes": [
+        "phut"
+      ],
+      "seconds": [
+        "giay"
+      ]
     },
-    "cancel": ["huy", "xoa"]
+    "cancel": [
+      "huy",
+      "xoa"
+    ]
   },
-  "negation": ["không", "đừng", "chưa", "chẳng"],
+  "negation": [
+    "không",
+    "đừng",
+    "chưa",
+    "chẳng"
+  ],
   "mood": {
-    "endings": ["không", "chưa", "hả", "nhỉ"]
+    "endings": [
+      "không",
+      "chưa",
+      "hả",
+      "nhỉ"
+    ],
+    "refers": [
+      "no",
+      "chung"
+    ]
   },
   "no": "Không",
   "news": {
-    "news": ["tintuc", "tin tuc", "briefing"],
-    "news_dismiss": ["stop", "du", "khong"],
+    "news": [
+      "tintuc",
+      "tin tuc",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "du",
+      "khong"
+    ],
     "news_intro": "Tôi xem tin mới.",
     "news_nudge": "Bạn muốn nghe thêm một tin?",
     "news_done": "Được."
@@ -348,14 +699,42 @@
     "topics": "thể+thao=thể+thao kinh+tế=kinh+tế chính+trị=chính+trị công+nghệ=công+nghệ giải+trí=giải+trí thế+giới=thế+giới khoa+học=khoa+học văn+hóa=văn+hóa",
     "glue": "gì nào có là những các cho tôi mình em anh nghe đọc kể nói xem biết muốn hãy xin vui lòng giúp với mới nhất hôm nay sáng tối bây giờ hiện tại tất cả toàn bộ chính quan trọng tóm tắt ngắn gọn xảy ra chuyện đã ở và của một",
     "say": [
-      "Hôm nay có tin tức gì?", "Kể thêm về các trường học", "Chuyện gì đã xảy ra ở các trường học?",
-      "Cho tôi tất cả tin tức mới nhất về chuyện đó", "tin tức thể thao", "tin tức về Tesla"
+      "Hôm nay có tin tức gì?",
+      "Kể thêm về các trường học",
+      "Chuyện gì đã xảy ra ở các trường học?",
+      "Cho tôi tất cả tin tức mới nhất về chuyện đó",
+      "tin tức thể thao",
+      "tin tức về Tesla"
     ],
-    "want": ["thể thao", "tesla"]
+    "want": [
+      "thể thao",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"],
-    "months": ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"],
+    "weekdays": [
+      "Thứ Hai",
+      "Thứ Ba",
+      "Thứ Tư",
+      "Thứ Năm",
+      "Thứ Sáu",
+      "Thứ Bảy",
+      "Chủ Nhật"
+    ],
+    "months": [
+      "tháng 1",
+      "tháng 2",
+      "tháng 3",
+      "tháng 4",
+      "tháng 5",
+      "tháng 6",
+      "tháng 7",
+      "tháng 8",
+      "tháng 9",
+      "tháng 10",
+      "tháng 11",
+      "tháng 12"
+    ],
     "pattern": "{d} {month}, {y}"
   }
 }

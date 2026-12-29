@@ -17,6 +17,8 @@ verbs:
   - 'On'
 - - active
   - 'On'
+- - alternar
+  - Toggle
 - - amarela
   - Color
 - - amarelo
@@ -41,20 +43,30 @@ verbs:
   - Lock
 - - blue
   - Color
+- - borrar
+  - ListRemove
 - - branca
   - Color
 - - branco
   - Color
 - - brancocalido
   - Color
+- - conmutar
+  - Toggle
 - - desbloquea
   - Unlock
 - - desbloquear
   - Unlock
+- - deter
+  - Stop
+- - engade
+  - Add
 - - escena
   - Scene
 - - estacion
   - Dock
+- - feito
+  - ListComplete
 - - green
   - Color
 - - laranxa
@@ -69,6 +81,8 @@ verbs:
   - Color
 - - morado
   - Color
+- - mudo
+  - Mute
 - - negra
   - Color
 - - negro
@@ -77,6 +91,8 @@ verbs:
   - Next
 - - orange
   - Color
+- - parar
+  - Stop
 - - pausa
   - Pause
 - - pecha
@@ -97,14 +113,20 @@ verbs:
   - Color
 - - que
   - Query
+- - quitar
+  - ListRemove
 - - red
   - Color
 - - reduce
   - Lower
+- - rematado
+  - ListComplete
 - - reproduce
   - Play
 - - rosa
   - Color
+- - silenciar
+  - Mute
 - - temporizador
   - Timer
 - - ventilador
@@ -153,7 +175,9 @@ talk:
   - que
   question_words:
   - que
-  correction: []
+  correction:
+  - incorrecto
+  - erro
   clarify_pick: []
 nouns:
   light_nouns:

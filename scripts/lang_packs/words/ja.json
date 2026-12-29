@@ -1,40 +1,116 @@
 {
-  "color_names": {"warmwhite": "電球色"},
-  "notes": ["negation: every character is a token, so a phrase is listed as the word and as its characters in a row."],
+  "color_names": {
+    "warmwhite": "電球色"
+  },
+  "notes": [
+    "negation: every character is a token, so a phrase is listed as the word and as its characters in a row."
+  ],
   "lexicon": {
     "native": "日本語",
-    "variants": ["ja", "ja-JP"],
+    "variants": [
+      "ja",
+      "ja-JP"
+    ],
     "script": "Jpan",
-    "on": ["tsukete"],
-    "off": ["keshite"],
-    "open": ["akete"],
-    "close": ["shimete"],
-    "query": ["nani", "dou"],
-    "set": ["setto"],
-    "light": ["raito"],
-    "cover": ["kaaten"],
-    "climate": ["eakon"],
-    "media": ["terebi", "ongaku"],
-    "lock": ["kagi"],
-    "door": ["doa"],
-    "timer": ["taimaa"],
-    "list": ["risuto"],
-    "fan": ["fan"],
-    "vacuum": ["soujiki"],
-    "scene": ["shiin"],
-    "fillers": ["を", "に", "の"],
-    "and": ["と"],
-    "or": ["か"],
-    "yes": ["ok", "hai"],
-    "all": ["全部"],
+    "on": [
+      "tsukete"
+    ],
+    "off": [
+      "keshite"
+    ],
+    "open": [
+      "akete"
+    ],
+    "close": [
+      "shimete"
+    ],
+    "query": [
+      "nani",
+      "dou"
+    ],
+    "set": [
+      "setto"
+    ],
+    "light": [
+      "raito"
+    ],
+    "cover": [
+      "kaaten"
+    ],
+    "climate": [
+      "eakon"
+    ],
+    "media": [
+      "terebi",
+      "ongaku"
+    ],
+    "lock": [
+      "kagi"
+    ],
+    "door": [
+      "doa"
+    ],
+    "timer": [
+      "taimaa"
+    ],
+    "list": [
+      "risuto"
+    ],
+    "fan": [
+      "fan"
+    ],
+    "vacuum": [
+      "soujiki"
+    ],
+    "scene": [
+      "shiin"
+    ],
+    "fillers": [
+      "を",
+      "に",
+      "の"
+    ],
+    "and": [
+      "と"
+    ],
+    "or": [
+      "か"
+    ],
+    "yes": [
+      "ok",
+      "hai"
+    ],
+    "all": [
+      "全部"
+    ],
     "extra_w": {
-      "play": ["play"],
-      "pause": ["pause"],
-      "add": ["add"],
-      "done": ["done"],
-      "minutes": ["fun", "minutes"]
+      "play": [
+        "play"
+      ],
+      "pause": [
+        "pause"
+      ],
+      "add": [
+        "add"
+      ],
+      "done": [
+        "done"
+      ],
+      "minutes": [
+        "fun",
+        "minutes"
+      ]
     },
-    "extra_verbs": [["next", "Next"], ["tsugi", "Next"]],
+    "extra_verbs": [
+      [
+        "next",
+        "Next"
+      ],
+      [
+        "tsugi",
+        "Next"
+      ]
+    ],
     "living": "ribingu",
     "kitchen": "kitchin",
     "unknown": "すみません、聞き取れませんでした。",
@@ -58,62 +134,219 @@
       "list_add": "リストに追加しました：{item}。"
     },
     "personality": {
-      "butler": ["わかりました。 ", "喜んで。 ", ""],
-      "locker": ["了解。 ", "できた。 ", ""],
-      "fuersorglich": ["今やります。 ", "大丈夫です。 ", ""],
-      "party": ["いこう。 ", "いいね。 ", ""],
-      "grantig": ["わかった。 ", "仕方ない。 ", ""],
-      "sarkastisch": ["もちろん。 ", "驚いたな。 ", ""],
-      "pirat": ["Aye. ", "船長。 ", ""],
-      "hippie": ["のんびり。 ", "ゆっくり。 ", ""],
-      "gollum": ["はい。 ", "はい、宝物。 ", ""]
+      "butler": [
+        "わかりました。 ",
+        "喜んで。 ",
+        ""
+      ],
+      "locker": [
+        "了解。 ",
+        "できた。 ",
+        ""
+      ],
+      "fuersorglich": [
+        "今やります。 ",
+        "大丈夫です。 ",
+        ""
+      ],
+      "party": [
+        "いこう。 ",
+        "いいね。 ",
+        ""
+      ],
+      "grantig": [
+        "わかった。 ",
+        "仕方ない。 ",
+        ""
+      ],
+      "sarkastisch": [
+        "もちろん。 ",
+        "驚いたな。 ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "船長。 ",
+        ""
+      ],
+      "hippie": [
+        "のんびり。 ",
+        "ゆっくり。 ",
+        ""
+      ],
+      "gollum": [
+        "はい。 ",
+        "はい、宝物。 ",
+        ""
+      ]
     },
     "numbers": [
-      "ゼロ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう", "じゅう", "じゅういち", "じゅうに", "じゅうさん", "じゅうよん", "じゅうご", "じゅうろく",
-      "じゅうなな", "じゅうはち", "じゅうきゅう", "にじゅう", "さんじゅう", "よんじゅう", "ごじゅう", "ろくじゅう", "ななじゅう", "はちじゅう", "きゅうじゅう", "ひゃく"
+      "ゼロ",
+      "いち",
+      "に",
+      "さん",
+      "よん",
+      "ご",
+      "ろく",
+      "なな",
+      "はち",
+      "きゅう",
+      "じゅう",
+      "じゅういち",
+      "じゅうに",
+      "じゅうさん",
+      "じゅうよん",
+      "じゅうご",
+      "じゅうろく",
+      "じゅうなな",
+      "じゅうはち",
+      "じゅうきゅう",
+      "にじゅう",
+      "さんじゅう",
+      "よんじゅう",
+      "ごじゅう",
+      "ろくじゅう",
+      "ななじゅう",
+      "はちじゅう",
+      "きゅうじゅう",
+      "ひゃく"
     ],
     "and_join": "と",
     "or_join": "か"
   },
   "native_script": {
-    "on": ["つけて", "点ける", "オン"],
-    "off": ["消して", "消す", "オフ"],
-    "open": ["開けて", "開いて"],
-    "close": ["閉めて", "閉じて"],
-    "query": ["何", "どう"],
-    "set": ["セット", "設定"],
-    "light": ["電気", "ライト"],
-    "cover": ["カーテン"],
-    "climate": ["エアコン"],
-    "media": ["テレビ", "音楽"],
-    "lock": ["鍵"],
-    "door": ["ドア"],
-    "timer": ["タイマー"],
-    "list": ["リスト"],
-    "fan": ["ファン"],
-    "vacuum": ["掃除機"],
-    "scene": ["シーン"],
-    "yes": ["はい", "オーケー"],
+    "on": [
+      "つけて",
+      "点ける",
+      "オン"
+    ],
+    "off": [
+      "消して",
+      "消す",
+      "オフ"
+    ],
+    "open": [
+      "開けて",
+      "開いて"
+    ],
+    "close": [
+      "閉めて",
+      "閉じて"
+    ],
+    "query": [
+      "何",
+      "どう"
+    ],
+    "set": [
+      "セット",
+      "設定"
+    ],
+    "light": [
+      "電気",
+      "ライト"
+    ],
+    "cover": [
+      "カーテン"
+    ],
+    "climate": [
+      "エアコン"
+    ],
+    "media": [
+      "テレビ",
+      "音楽"
+    ],
+    "lock": [
+      "鍵"
+    ],
+    "door": [
+      "ドア"
+    ],
+    "timer": [
+      "タイマー"
+    ],
+    "list": [
+      "リスト"
+    ],
+    "fan": [
+      "ファン"
+    ],
+    "vacuum": [
+      "掃除機"
+    ],
+    "scene": [
+      "シーン"
+    ],
+    "yes": [
+      "はい",
+      "オーケー"
+    ],
     "living": "リビング",
     "kitchen": "キッチン",
     "extra_w": {
-      "play": ["再生", "プレイ"],
-      "pause": ["一時停止"],
-      "add": ["追加"],
-      "done": ["完了"],
-      "minutes": ["分"]
+      "play": [
+        "再生",
+        "プレイ"
+      ],
+      "pause": [
+        "一時停止"
+      ],
+      "add": [
+        "追加"
+      ],
+      "done": [
+        "完了"
+      ],
+      "minutes": [
+        "分"
+      ]
     },
-    "extra_verbs": [["次", "Next"], ["つぎ", "Next"]],
+    "extra_verbs": [
+      [
+        "次",
+        "Next"
+      ],
+      [
+        "つぎ",
+        "Next"
+      ]
+    ],
     "colors": [
-      ["赤", "red"],
-      ["青", "blue"],
-      ["緑", "green"],
-      ["黄", "yellow"],
-      ["オレンジ", "orange"],
-      ["ピンク", "pink"],
-      ["黒", "black"],
-      ["白", "white"],
-      ["紫", "purple"]
+      [
+        "赤",
+        "red"
+      ],
+      [
+        "青",
+        "blue"
+      ],
+      [
+        "緑",
+        "green"
+      ],
+      [
+        "黄",
+        "yellow"
+      ],
+      [
+        "オレンジ",
+        "orange"
+      ],
+      [
+        "ピンク",
+        "pink"
+      ],
+      [
+        "黒",
+        "black"
+      ],
+      [
+        "白",
+        "white"
+      ],
+      [
+        "紫",
+        "purple"
+      ]
     ],
     "speech": {
       "list_remove": "リストから削除しました：{item}。",
@@ -131,8 +364,67 @@
     }
   },
   "everyday": {
-    "lock_v": ["ロック", "施錠"],
-    "unlock": ["解除", "解錠", "アンロック"]
+    "lock_v": [
+      "ロック",
+      "施錠"
+    ],
+    "unlock": [
+      "解除",
+      "解錠",
+      "アンロック"
+    ],
+    "toggle": [
+      "切替"
+    ],
+    "mute": [
+      "ミュート",
+      "消音"
+    ],
+    "stop": [
+      "停止"
+    ],
+    "list_remove": [
+      "削除"
+    ],
+    "bedside": [
+      "枕元"
+    ],
+    "left": [
+      "左"
+    ],
+    "right": [
+      "右"
+    ],
+    "wrong": [
+      "間違い"
+    ],
+    "world": [
+      "首都",
+      "惑星",
+      "歴史",
+      "海洋"
+    ],
+    "chores": [
+      "家事"
+    ],
+    "set": [
+      "にして",
+      "して"
+    ],
+    "percent": [
+      "パーセント"
+    ],
+    "minutes": [
+      "分",
+      "分の"
+    ],
+    "light": [
+      "電気"
+    ],
+    "fillers": [
+      "の",
+      "を"
+    ]
   },
   "speech": {
     "timer_start": "タイマーを開始しました。",
@@ -152,18 +444,62 @@
     "area_light": "{loc}のライト",
     "or_home": "機器",
     "list_add": "リストに追加しました：{item}。",
-    "jarvis": ["承知しました。 ", "すぐに。 ", ""],
+    "jarvis": [
+      "承知しました。 ",
+      "すぐに。 ",
+      ""
+    ],
     "personality": {
-      "butler": ["わかりました。 ", "喜んで。 ", ""],
-      "locker": ["了解。 ", "できた。 ", ""],
-      "fuersorglich": ["今やります。 ", "大丈夫です。 ", ""],
-      "party": ["いこう。 ", "いいね。 ", ""],
-      "grantig": ["わかった。 ", "仕方ない。 ", ""],
-      "sarkastisch": ["もちろん。 ", "驚いたな。 ", ""],
-      "pirat": ["Aye. ", "船長。 ", ""],
-      "hippie": ["のんびり。 ", "ゆっくり。 ", ""],
-      "gollum": ["はい。 ", "はい、宝物。 ", ""],
-      "jarvis": ["承知しました。 ", "すぐに。 ", ""]
+      "butler": [
+        "わかりました。 ",
+        "喜んで。 ",
+        ""
+      ],
+      "locker": [
+        "了解。 ",
+        "できた。 ",
+        ""
+      ],
+      "fuersorglich": [
+        "今やります。 ",
+        "大丈夫です。 ",
+        ""
+      ],
+      "party": [
+        "いこう。 ",
+        "いいね。 ",
+        ""
+      ],
+      "grantig": [
+        "わかった。 ",
+        "仕方ない。 ",
+        ""
+      ],
+      "sarkastisch": [
+        "もちろん。 ",
+        "驚いたな。 ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "船長。 ",
+        ""
+      ],
+      "hippie": [
+        "のんびり。 ",
+        "ゆっくり。 ",
+        ""
+      ],
+      "gollum": [
+        "はい。 ",
+        "はい、宝物。 ",
+        ""
+      ],
+      "jarvis": [
+        "承知しました。 ",
+        "すぐに。 ",
+        ""
+      ]
     },
     "need_which": "どの機器のことか教えてください。",
     "toggle": "{target}を切り替えました。",
@@ -277,16 +613,46 @@
       "locked": "施錠",
       "unlocked": "解錠"
     },
-    "sensors": ["窓", "ドア", "人感センサー", "火災報知器"]
+    "sensors": [
+      "窓",
+      "ドア",
+      "人感センサー",
+      "火災報知器"
+    ]
   },
   "calendar": {
-    "nouns": ["カレンダー", "予定", "karendaa", "yotei"],
-    "query": ["予定", "yotei"],
-    "create": ["追加", "入れて", "irete", "tsuika"],
-    "today": ["今日", "kyou"],
-    "tomorrow": ["明日", "ashita"],
-    "when": ["時", "ji"],
-    "resume": ["saikai", "tsuzuke"],
+    "nouns": [
+      "カレンダー",
+      "予定",
+      "karendaa",
+      "yotei"
+    ],
+    "query": [
+      "予定",
+      "yotei"
+    ],
+    "create": [
+      "追加",
+      "入れて",
+      "irete",
+      "tsuika"
+    ],
+    "today": [
+      "今日",
+      "kyou"
+    ],
+    "tomorrow": [
+      "明日",
+      "ashita"
+    ],
+    "when": [
+      "時",
+      "ji"
+    ],
+    "resume": [
+      "saikai",
+      "tsuzuke"
+    ],
     "list_smoke": "何 予定",
     "create_smoke": "追加 歯医者 明日 15 カレンダー",
     "speech": {
@@ -303,8 +669,14 @@
       "calendar_which": "どの予定ですか？",
       "calendar_no_uid": "この予定には識別子がありません。"
     },
-    "delete": ["削除", "sakujo"],
-    "move": ["移動", "ido"],
+    "delete": [
+      "削除",
+      "sakujo"
+    ],
+    "move": [
+      "移動",
+      "ido"
+    ],
     "delete_smoke": "削除 歯医者 カレンダー",
     "move_smoke": "移動 歯医者 明日 16 カレンダー"
   },
@@ -316,14 +688,44 @@
     "at_minute": "{h}時{m}分"
   },
   "household": {
-    "clock": ["何時", "今何時"],
-    "weekday": ["何曜日", "今日は何曜日"],
-    "weather": ["天気はどう", "天気予報"],
-    "explain": ["何を聞いた", "なぜ止めた"],
-    "greet": ["こんにちは", "やあ"],
-    "thanks": ["ありがとう", "ありがとうございます", "サンキュー"],
-    "date": ["今日は何日", "今日何日", "今日は何月何日", "今日の日付は", "今日の日付"],
-    "undo": ["元に戻して", "今のを元に戻して", "さっきのを元に戻して", "今のなしにして"],
+    "clock": [
+      "何時",
+      "今何時"
+    ],
+    "weekday": [
+      "何曜日",
+      "今日は何曜日"
+    ],
+    "weather": [
+      "天気はどう",
+      "天気予報"
+    ],
+    "explain": [
+      "何を聞いた",
+      "なぜ止めた"
+    ],
+    "greet": [
+      "こんにちは",
+      "やあ"
+    ],
+    "thanks": [
+      "ありがとう",
+      "ありがとうございます",
+      "サンキュー"
+    ],
+    "date": [
+      "今日は何日",
+      "今日何日",
+      "今日は何月何日",
+      "今日の日付は",
+      "今日の日付"
+    ],
+    "undo": [
+      "元に戻して",
+      "今のを元に戻して",
+      "さっきのを元に戻して",
+      "今のなしにして"
+    ],
     "heard_nothing": "まだ何も聞いていません。",
     "heard": "「{text}」と聞こえました。",
     "executed": "実行した操作：{names}。",
@@ -342,27 +744,66 @@
     "date_ok": "今日は{date}、{weekday}です。",
     "weekday_ok": "今日は{weekday}です。",
     "today_ok": "今日は{date}、{weekday}です。",
-    "no_weather": "天気の情報が見つかりません。"
+    "no_weather": "天気の情報が見つかりません。",
+    "teach": [
+      "これを呼んで ",
+      "これの名前は "
+    ]
   },
-  "except": ["以外", "除く"],
+  "except": [
+    "以外",
+    "除く"
+  ],
   "floors": {
-    "upper": ["joukai", "ue"],
-    "ground": ["kakai", "shita"]
+    "upper": [
+      "joukai",
+      "ue"
+    ],
+    "ground": [
+      "kakai",
+      "shita"
+    ]
   },
   "rooms": {
-    "entryway": ["genkan"],
-    "family_room": ["famirii"],
-    "laundry": ["sentakushitsu"],
-    "powder_room": ["toire"],
-    "garage": ["garage"],
-    "bedroom_2": ["shinshitsu2"],
-    "bedroom_3": ["shinshitsu3"],
-    "bedroom_4": ["shinshitsu4"],
-    "master_bath": ["shuyokushitsu"],
-    "kids": ["shinshitsukids"],
-    "dining": ["famiriiess"],
-    "master_bedroom": ["shinshitsu"],
-    "hallway": ["genkangang"]
+    "entryway": [
+      "genkan"
+    ],
+    "family_room": [
+      "famirii"
+    ],
+    "laundry": [
+      "sentakushitsu"
+    ],
+    "powder_room": [
+      "toire"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "shinshitsu2"
+    ],
+    "bedroom_3": [
+      "shinshitsu3"
+    ],
+    "bedroom_4": [
+      "shinshitsu4"
+    ],
+    "master_bath": [
+      "shuyokushitsu"
+    ],
+    "kids": [
+      "shinshitsukids"
+    ],
+    "dining": [
+      "famiriiess"
+    ],
+    "master_bedroom": [
+      "shinshitsu"
+    ],
+    "hallway": [
+      "genkangang"
+    ]
   },
   "things": {
     "island": "shima",
@@ -388,26 +829,67 @@
     "warmwhite": "暖色",
     "quiet": "小さく"
   },
-  "dock": ["kidou", "kaiki"],
-  "play": ["saisei"],
+  "dock": [
+    "kidou",
+    "kaiki"
+  ],
+  "play": [
+    "saisei"
+  ],
   "timer": {
-    "decrease": ["減らす"],
+    "decrease": [
+      "減らす"
+    ],
     "how_long": "どのくらい？",
     "units": {
-      "hours": ["時間"],
-      "minutes": ["分"],
-      "seconds": ["秒"]
+      "hours": [
+        "時間"
+      ],
+      "minutes": [
+        "分"
+      ],
+      "seconds": [
+        "秒"
+      ]
     },
-    "cancel": ["キャンセル", "取り消し", "取り消して", "止めて", "停止", "中止"]
+    "cancel": [
+      "キャンセル",
+      "取り消し",
+      "取り消して",
+      "止めて",
+      "停止",
+      "中止"
+    ]
   },
-  "negation": ["ない", "な い", "ません", "ま せ ん"],
+  "negation": [
+    "ない",
+    "な い",
+    "ません",
+    "ま せ ん"
+  ],
   "mood": {
-    "endings": ["か", "かな", "かしら", "かい"]
+    "endings": [
+      "か",
+      "かな",
+      "かしら",
+      "かい"
+    ],
+    "refers": [
+      "それ",
+      "それら"
+    ]
   },
   "no": "いいえ",
   "news": {
-    "news": ["ニュース", "報道"],
-    "news_dismiss": ["stop", "十分", "いいえ"],
+    "news": [
+      "ニュース",
+      "報道"
+    ],
+    "news_dismiss": [
+      "stop",
+      "十分",
+      "いいえ"
+    ],
     "news_intro": "最新のニュースを見るね。",
     "news_nudge": "どれか詳しく聞く？",
     "news_done": "わかった。"
@@ -419,12 +901,53 @@
     "after": "について に関して に関する の",
     "topics": "スポーツ=スポーツ 経済=経済 政治=政治 国際=国際 国内=国内 芸能=芸能 エンタメ=エンタメ テクノロジー=テクノロジー 科学=科学 地域=地域 ビジネス=ビジネス",
     "glue": "何 なに 何か どんな は が を に で も と か ね よ です ます ある あります 教えて 聞かせて 読んで 読み上げて 流して 見せて ください 下さい 欲しい ほしい 聞きたい 知りたい 最新 最近 今日 きょう 本日 今朝 今夜 今 全部 すべて 全て 主な 重要 簡単 まとめ 要約 新しい 世界 起きた 起きて あった こと 私 お願い お願いします ちょうだい 件",
-    "say": ["今日のニュースは何ですか？", "学校の件をもっと詳しく教えて", "学校で何があったの？", "それについての最新ニュースを全部教えて", "スポーツニュース", "Teslaについてのニュース"],
-    "want": ["スポーツ", "tesla"]
+    "say": [
+      "今日のニュースは何ですか？",
+      "学校の件をもっと詳しく教えて",
+      "学校で何があったの？",
+      "それについての最新ニュースを全部教えて",
+      "スポーツニュース",
+      "Teslaについてのニュース"
+    ],
+    "want": [
+      "スポーツ",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日"],
-    "months": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "weekdays": [
+      "月曜日",
+      "火曜日",
+      "水曜日",
+      "木曜日",
+      "金曜日",
+      "土曜日",
+      "日曜日"
+    ],
+    "months": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
     "pattern": "{y}年{month}月{d}日"
-  }
+  },
+  "extra_numbers": [
+    [
+      "五",
+      5
+    ],
+    [
+      "二十五",
+      25
+    ]
+  ]
 }

@@ -1,6 +1,6 @@
 use crate::home::expose::assist_visible;
 use crate::lang::Catalog;
-use crate::parse::normalize::compact;
+use crate::parse::normalize::{compact, fold_label};
 use crate::types::{AreaRec, EntityRec, HomeGraph};
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -41,6 +41,7 @@ pub fn laundry_areas(home: &HomeGraph, cat: &Catalog) -> Vec<String> {
         .iter()
         .filter(|area| {
             cat.laundry_area().contains(area.area_id.as_str())
+                || cat.laundry_area().contains(fold_label(&area.name).as_str())
                 || area.aliases.iter().any(|alias| cat.laundry_area().contains(alias.as_str()))
         })
         .map(|area| area.area_id.clone())

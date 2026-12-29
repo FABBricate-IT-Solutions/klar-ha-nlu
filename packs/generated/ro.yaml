@@ -35,6 +35,8 @@ verbs:
   - Lock
 - - ce
   - Query
+- - comuta
+  - Toggle
 - - cronometru
   - Timer
 - - cronometrul
@@ -47,12 +49,16 @@ verbs:
   - Open
 - - descuie
   - Unlock
+- - elimina
+  - ListRemove
 - - galben
   - Color
 - - galbena
   - Color
 - - gata
   - ListComplete
+- - inceteaza
+  - Stop
 - - inchide
   - Close
 - - incuie
@@ -67,6 +73,8 @@ verbs:
   - Dim
 - - mov
   - Color
+- - mut
+  - Mute
 - - negru
   - Color
 - - next
@@ -99,6 +107,14 @@ verbs:
   - Lower
 - - scena
   - Scene
+- - schimba
+  - Toggle
+- - scoate
+  - ListRemove
+- - seteaza
+  - Set
+- - silentios
+  - Mute
 - - stare
   - Query
 - - statie
@@ -107,6 +123,8 @@ verbs:
   - 'Off'
 - - stingeti
   - 'Off'
+- - stop
+  - Stop
 - - temporizator
   - Timer
 - - temporizatorul
@@ -157,7 +175,9 @@ talk:
   - ce
   - cum
   - stare
-  correction: []
+  correction:
+  - gresit
+  - eroare
   clarify_pick: []
 nouns:
   light_nouns:
@@ -183,6 +203,7 @@ nouns:
   - incalzire
   - temperatura
   - aer
+  - incalzirea
   media_nouns:
   - tv
   - muzica

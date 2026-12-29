@@ -13,6 +13,8 @@ verbs:
   - 'On'
 - - asilimia
   - Percent
+- - badilisha
+  - Toggle
 - - black
   - Color
 - - blue
@@ -29,20 +31,34 @@ verbs:
   - FanNoun
 - - funga
   - Close
+- - fungia
+  - Lock
 - - fungua
   - Open
+- - funguakuf
+  - Unlock
+- - futa
+  - ListRemove
+- - geuza
+  - Toggle
 - - gizazaidi
   - Dim
 - - green
   - Color
+- - imekamilika
+  - ListComplete
 - - kifagio
   - VacuumNoun
 - - kijani
   - Color
+- - kimya
+  - Mute
 - - kipima
   - Timer
 - - kituo
   - Dock
+- - komesha
+  - Stop
 - - kufuli
   - Lock
 - - machungwa
@@ -55,6 +71,8 @@ verbs:
   - Query
 - - njano
   - Color
+- - nyamazisha
+  - Mute
 - - nyekundu
   - Color
 - - nyeupe
@@ -65,6 +83,10 @@ verbs:
   - Color
 - - nyumbani
   - Dock
+- - ondoa
+  - ListRemove
+- - ongeza
+  - Add
 - - orange
   - Color
 - - orodha
@@ -83,10 +105,16 @@ verbs:
   - Color
 - - samawati
   - Color
+- - simama
+  - Stop
 - - sitisha
   - Pause
+- - tayari
+  - ListComplete
 - - tukio
   - Scene
+- - uzime
+  - 'Off'
 - - waridi
   - Color
 - - washa
@@ -110,6 +138,7 @@ talk:
   action_keep:
   - washa
   - zima
+  - uzime
   - fungua
   - funga
   conjunctions:
@@ -133,7 +162,9 @@ talk:
   - nini
   question_words:
   - nini
-  correction: []
+  correction:
+  - kosa
+  - makosa
   clarify_pick: []
 nouns:
   light_nouns:

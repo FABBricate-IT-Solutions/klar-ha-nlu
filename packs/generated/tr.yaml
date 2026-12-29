@@ -21,20 +21,32 @@ verbs:
   - Color
 - - beyaza
   - Color
+- - bitti
+  - ListComplete
 - - black
   - Color
 - - blue
   - Color
+- - cevir
+  - Toggle
 - - daha
   - Dim
+- - degistir
+  - Toggle
+- - dur
+  - Stop
 - - duraklat
   - Pause
+- - durdur
+  - Stop
 - - ekle
   - Add
 - - green
   - Color
 - - istasyon
   - Dock
+- - kaldir
+  - ListRemove
 - - kapat
   - Close
 - - karanlik
@@ -91,8 +103,12 @@ verbs:
   - Color
 - - sariya
   - Color
+- - sessize
+  - Mute
 - - sicakbeyaz
   - Color
+- - sil
+  - ListRemove
 - - siyah
   - Color
 - - siyaha
@@ -101,6 +117,10 @@ verbs:
   - 'Off'
 - - suepuerge
   - VacuumNoun
+- - sustur
+  - Mute
+- - tamamlandi
+  - ListComplete
 - - turuncu
   - Color
 - - turuncuya
@@ -160,7 +180,9 @@ talk:
   question_words:
   - ne
   - nasıl
-  correction: []
+  correction:
+  - yanlış
+  - hata
   clarify_pick: []
 nouns:
   light_nouns:
@@ -170,13 +192,17 @@ nouns:
   light_plural: []
   cover_nouns:
   - perde
+  - perdeleri
   curtain_nouns:
   - perde
+  - perdeleri
   fan_nouns:
   - vantilatör
   climate_nouns:
   - sıcaklık
   - klima
+  - isitmayi
+  - dereceye
   media_nouns:
   - televizyon
   - müzik
@@ -652,7 +678,9 @@ answers:
   - durdur
   - sil
 household:
-  teach: []
+  teach:
+  - 'buna de '
+  - 'bunun adı '
   explain:
   - ne duydun
   - neden durdun

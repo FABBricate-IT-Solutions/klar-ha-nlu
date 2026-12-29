@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "उबदार पांढरा"},
+  "color_names": {
+    "warmwhite": "उबदार पांढरा"
+  },
   "lexicon": {
     "native": "मराठी",
-    "variants": ["mr", "mr-IN"],
+    "variants": [
+      "mr",
+      "mr-IN"
+    ],
     "script": "Deva",
-    "on": ["chalu"],
-    "off": ["band"],
-    "open": ["ughad"],
-    "close": ["bandkar"],
-    "query": ["kay"],
-    "set": ["set"],
-    "light": ["diva"],
-    "cover": ["padda"],
-    "climate": ["ushnata"],
-    "media": ["tivi"],
-    "lock": ["kulup"],
-    "door": ["darwaja"],
-    "timer": ["timer"],
-    "list": ["yadi"],
-    "fan": ["pankha"],
-    "vacuum": ["jhadu"],
-    "scene": ["drishya"],
-    "fillers": ["la", "madhye"],
-    "and": ["ani"],
-    "or": ["kinva"],
-    "yes": ["ho"],
-    "all": ["sarva"],
+    "on": [
+      "chalu"
+    ],
+    "off": [
+      "band"
+    ],
+    "open": [
+      "ughad"
+    ],
+    "close": [
+      "bandkar"
+    ],
+    "query": [
+      "kay"
+    ],
+    "set": [
+      "set"
+    ],
+    "light": [
+      "diva"
+    ],
+    "cover": [
+      "padda"
+    ],
+    "climate": [
+      "ushnata"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "kulup"
+    ],
+    "door": [
+      "darwaja"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "yadi"
+    ],
+    "fan": [
+      "pankha"
+    ],
+    "vacuum": [
+      "jhadu"
+    ],
+    "scene": [
+      "drishya"
+    ],
+    "fillers": [
+      "la",
+      "madhye"
+    ],
+    "and": [
+      "ani"
+    ],
+    "or": [
+      "kinva"
+    ],
+    "yes": [
+      "ho"
+    ],
+    "all": [
+      "sarva"
+    ],
     "living": "baithak",
     "kitchen": "svayampak",
     "unknown": "मला ते समजले नाही.",
@@ -49,50 +99,156 @@
       "list_add": "Yadi var aahe."
     },
     "personality": {
-      "butler": ["Theek. ", "Anandane. ", ""],
-      "locker": ["Kalale. ", "Zale. ", ""],
-      "fuersorglich": ["Aata karto. ", "Sagla theek. ", ""],
-      "party": ["Chala. ", "Chhan. ", ""],
-      "grantig": ["Theek aahe. ", "Jar garaj asel. ", ""],
-      "sarkastisch": ["Nakkich. ", "Kay surprise. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Shant. ", "Soppa. ", ""],
-      "gollum": ["Ho. ", "Ho, majhya khajinaya. ", ""]
+      "butler": [
+        "Theek. ",
+        "Anandane. ",
+        ""
+      ],
+      "locker": [
+        "Kalale. ",
+        "Zale. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Aata karto. ",
+        "Sagla theek. ",
+        ""
+      ],
+      "party": [
+        "Chala. ",
+        "Chhan. ",
+        ""
+      ],
+      "grantig": [
+        "Theek aahe. ",
+        "Jar garaj asel. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Nakkich. ",
+        "Kay surprise. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Shant. ",
+        "Soppa. ",
+        ""
+      ],
+      "gollum": [
+        "Ho. ",
+        "Ho, majhya khajinaya. ",
+        ""
+      ]
     },
     "numbers": [
-      "shunya", "ek", "don", "tin", "char", "pach", "saha", "sat", "aath", "nau", "daha", "akra", "bara", "tera", "chauda",
-      "pandhra", "sola", "satra", "athra", "ekonis", "vis", "tis", "chalis", "pannas", "sath", "sattar", "aishi", "navvad",
+      "shunya",
+      "ek",
+      "don",
+      "tin",
+      "char",
+      "pach",
+      "saha",
+      "sat",
+      "aath",
+      "nau",
+      "daha",
+      "akra",
+      "bara",
+      "tera",
+      "chauda",
+      "pandhra",
+      "sola",
+      "satra",
+      "athra",
+      "ekonis",
+      "vis",
+      "tis",
+      "chalis",
+      "pannas",
+      "sath",
+      "sattar",
+      "aishi",
+      "navvad",
       "shambhar"
     ],
     "and_join": " ani ",
     "or_join": " kinva "
   },
   "native_script": {
-    "on": ["चालू"],
-    "off": ["बंद"],
-    "open": ["उघड"],
-    "close": ["बंदकर"],
-    "query": ["काय"],
-    "set": ["सेट"],
-    "light": ["दिवा"],
-    "cover": ["पडदा"],
-    "climate": ["उष्णता"],
-    "media": ["टीव्ही"],
-    "lock": ["कुलूप"],
-    "door": ["दरवाजा"],
-    "timer": ["टाइमर"],
-    "list": ["यादी"],
-    "fan": ["पंखा"],
-    "vacuum": ["झाडू"],
-    "scene": ["दृश्य"],
-    "yes": ["हो"],
-    "all": ["सर्व"],
+    "on": [
+      "चालू"
+    ],
+    "off": [
+      "बंद"
+    ],
+    "open": [
+      "उघड"
+    ],
+    "close": [
+      "बंदकर"
+    ],
+    "query": [
+      "काय"
+    ],
+    "set": [
+      "सेट"
+    ],
+    "light": [
+      "दिवा"
+    ],
+    "cover": [
+      "पडदा"
+    ],
+    "climate": [
+      "उष्णता"
+    ],
+    "media": [
+      "टीव्ही"
+    ],
+    "lock": [
+      "कुलूप"
+    ],
+    "door": [
+      "दरवाजा"
+    ],
+    "timer": [
+      "टाइमर"
+    ],
+    "list": [
+      "यादी"
+    ],
+    "fan": [
+      "पंखा"
+    ],
+    "vacuum": [
+      "झाडू"
+    ],
+    "scene": [
+      "दृश्य"
+    ],
+    "yes": [
+      "हो"
+    ],
+    "all": [
+      "सर्व"
+    ],
     "living": "बैठक",
     "kitchen": "स्वयंपाक",
     "extra_w": {
-      "play": ["चालव"],
-      "pause": ["थांबव"],
-      "done": ["झाले"]
+      "play": [
+        "चालव"
+      ],
+      "pause": [
+        "थांबव"
+      ],
+      "done": [
+        "झाले"
+      ]
     },
     "speech": {
       "list_remove": "{item} यादीतून काढले आहे.",
@@ -110,29 +266,131 @@
       "turn_on": "{target} चालू आहे।",
       "turn_off": "{target} बंद आहे।"
     },
-    "and": ["आणि"],
-    "or": ["किंवा"]
+    "and": [
+      "आणि"
+    ],
+    "or": [
+      "किंवा"
+    ]
   },
   "everyday": {
-    "pause": ["थांबवा"],
-    "add": ["जोडा"],
-    "lock_v": ["लॉक"],
-    "on": ["लावा"],
-    "open": ["उघडा"],
-    "unlock": ["अनलॉक"],
-    "unlock_particles": ["अन"],
-    "close_also": ["बंद"]
+    "pause": [
+      "पॉझ",
+      "विराम"
+    ],
+    "add": [
+      "जोडा"
+    ],
+    "lock_v": [
+      "लॉक"
+    ],
+    "on": [
+      "लावा"
+    ],
+    "open": [
+      "उघडा"
+    ],
+    "unlock": [
+      "अनलॉक"
+    ],
+    "unlock_particles": [
+      "अन"
+    ],
+    "close_also": [
+      "बंद"
+    ],
+    "toggle": [
+      "बदला",
+      "टॉगल"
+    ],
+    "mute": [
+      "म्यूट",
+      "शांत"
+    ],
+    "stop": [
+      "थांबवा"
+    ],
+    "list_remove": [
+      "काढा",
+      "हटवा"
+    ],
+    "next": [
+      "पुढचे"
+    ],
+    "bedside": [
+      "बेडजवळ"
+    ],
+    "left": [
+      "डावा",
+      "डावे"
+    ],
+    "right": [
+      "उजवा",
+      "उजवे"
+    ],
+    "wrong": [
+      "चूक",
+      "चुकीचे"
+    ],
+    "world": [
+      "राजधानी",
+      "ग्रह",
+      "इतिहास",
+      "महासागर"
+    ],
+    "chores": [
+      "घरकाम"
+    ],
+    "set": [
+      "लावा"
+    ],
+    "media": [
+      "संगीत"
+    ],
+    "minutes": [
+      "मिनिटांचा"
+    ],
+    "timer": [
+      "टायमर"
+    ]
   },
   "colors": [
-    ["लाल", "red"],
-    ["निळा", "blue"],
-    ["हिरवा", "green"],
-    ["पिवळा", "yellow"],
-    ["नारिंगी", "orange"],
-    ["गुलाबी", "pink"],
-    ["काळा", "black"],
-    ["पांढरा", "white"],
-    ["जांभळा", "purple"]
+    [
+      "लाल",
+      "red"
+    ],
+    [
+      "निळा",
+      "blue"
+    ],
+    [
+      "हिरवा",
+      "green"
+    ],
+    [
+      "पिवळा",
+      "yellow"
+    ],
+    [
+      "नारिंगी",
+      "orange"
+    ],
+    [
+      "गुलाबी",
+      "pink"
+    ],
+    [
+      "काळा",
+      "black"
+    ],
+    [
+      "पांढरा",
+      "white"
+    ],
+    [
+      "जांभळा",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "टाइमर चालू आहे.",
@@ -169,16 +427,56 @@
     "get_state": "मी {target} तपासत आहे.",
     "confirm": "हे खरंच करू का?",
     "personality": {
-      "butler": ["ठीक. ", "आनंदाने. ", ""],
-      "locker": ["कळाले. ", "झाले. ", ""],
-      "fuersorglich": ["आता करतो. ", "सगळं ठीक. ", ""],
-      "party": ["चला. ", "छान. ", ""],
-      "grantig": ["ठीक आहे. ", "जर गरज असेल. ", ""],
-      "sarkastisch": ["नक्कीच. ", "काय आश्चर्य. ", ""],
-      "pirat": ["Aye. ", "कॅप्टन. ", ""],
-      "hippie": ["शांत. ", "सोपं. ", ""],
-      "gollum": ["हो. ", "हो, माझ्या खजिन्या. ", ""],
-      "jarvis": ["हो, सर. ", "ताबडतोब. ", ""]
+      "butler": [
+        "ठीक. ",
+        "आनंदाने. ",
+        ""
+      ],
+      "locker": [
+        "कळाले. ",
+        "झाले. ",
+        ""
+      ],
+      "fuersorglich": [
+        "आता करतो. ",
+        "सगळं ठीक. ",
+        ""
+      ],
+      "party": [
+        "चला. ",
+        "छान. ",
+        ""
+      ],
+      "grantig": [
+        "ठीक आहे. ",
+        "जर गरज असेल. ",
+        ""
+      ],
+      "sarkastisch": [
+        "नक्कीच. ",
+        "काय आश्चर्य. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "कॅप्टन. ",
+        ""
+      ],
+      "hippie": [
+        "शांत. ",
+        "सोपं. ",
+        ""
+      ],
+      "gollum": [
+        "हो. ",
+        "हो, माझ्या खजिन्या. ",
+        ""
+      ],
+      "jarvis": [
+        "हो, सर. ",
+        "ताबडतोब. ",
+        ""
+      ]
     },
     "and_join": " आणि ",
     "clarify_or": " किंवा ",
@@ -274,13 +572,32 @@
   },
   "empty_place": "कोणतीही उपकरणे नाहीत.",
   "calendar": {
-    "nouns": ["दिनदर्शिका", "calendar", "bhet"],
-    "query": ["yenare"],
-    "create": ["भर", "bhar"],
-    "today": ["आज", "aaj"],
-    "tomorrow": ["उद्या", "udya"],
-    "when": ["vajta"],
-    "resume": ["chalu"],
+    "nouns": [
+      "दिनदर्शिका",
+      "calendar",
+      "bhet"
+    ],
+    "query": [
+      "yenare"
+    ],
+    "create": [
+      "भर",
+      "bhar"
+    ],
+    "today": [
+      "आज",
+      "aaj"
+    ],
+    "tomorrow": [
+      "उद्या",
+      "udya"
+    ],
+    "when": [
+      "vajta"
+    ],
+    "resume": [
+      "chalu"
+    ],
     "list_smoke": "दिनदर्शिका मध्ये काय",
     "create_smoke": "भर दंत उद्या 15 दिनदर्शिका",
     "speech": {
@@ -297,8 +614,14 @@
       "calendar_which": "कोणता कार्यक्रम?",
       "calendar_no_uid": "या कार्यक्रमाला ओळख क्रमांक नाही."
     },
-    "delete": ["काढ", "kad"],
-    "move": ["हलव", "halav"],
+    "delete": [
+      "काढ",
+      "kad"
+    ],
+    "move": [
+      "हलव",
+      "halav"
+    ],
     "delete_smoke": "काढ दंत दिनदर्शिका",
     "move_smoke": "हलव दंत उद्या 16 दिनदर्शिका"
   },
@@ -310,14 +633,46 @@
     "at_minute": "{h}:{mm} वाजता"
   },
   "household": {
-    "clock": ["किती वाजले", "वेळ काय आहे"],
-    "weekday": ["कोणता दिवस", "आज कोणता दिवस"],
-    "weather": ["हवामान कसे आहे", "हवामान"],
-    "explain": ["काय ऐकले", "का थांबलात"],
-    "greet": ["नमस्कार", "हॅलो"],
-    "thanks": ["धन्यवाद", "आभार", "थँक्स", "थँक्यू"],
-    "date": ["आज तारीख काय आहे", "आजची तारीख काय आहे", "आज कोणती तारीख आहे", "आज किती तारीख आहे", "तारीख काय आहे"],
-    "undo": ["ते पूर्ववत करा", "हे पूर्ववत करा", "ते पूर्ववत कर", "ते पहिल्यासारखे करा"],
+    "clock": [
+      "किती वाजले",
+      "वेळ काय आहे",
+      "आता किती वाजले"
+    ],
+    "weekday": [
+      "कोणता दिवस",
+      "आज कोणता दिवस"
+    ],
+    "weather": [
+      "हवामान कसे आहे",
+      "हवामान"
+    ],
+    "explain": [
+      "काय ऐकले",
+      "का थांबलात"
+    ],
+    "greet": [
+      "नमस्कार",
+      "हॅलो"
+    ],
+    "thanks": [
+      "धन्यवाद",
+      "आभार",
+      "थँक्स",
+      "थँक्यू"
+    ],
+    "date": [
+      "आज तारीख काय आहे",
+      "आजची तारीख काय आहे",
+      "आज कोणती तारीख आहे",
+      "आज किती तारीख आहे",
+      "तारीख काय आहे"
+    ],
+    "undo": [
+      "ते पूर्ववत करा",
+      "हे पूर्ववत करा",
+      "ते पूर्ववत कर",
+      "ते पहिल्यासारखे करा"
+    ],
     "heard_nothing": "मी अजून काहीही ऐकलेले नाही.",
     "heard": "मी ऐकले: {text}.",
     "executed": " केलेली कृती: {names}.",
@@ -336,27 +691,66 @@
     "date_ok": "आज {weekday}, {date} आहे.",
     "weekday_ok": "आज {weekday} आहे.",
     "today_ok": "आज {weekday}, {date} आहे.",
-    "no_weather": "मला हवामानाची माहिती सापडत नाही."
+    "no_weather": "मला हवामानाची माहिती सापडत नाही.",
+    "teach": [
+      "याला म्हण ",
+      "याचे नाव "
+    ]
   },
-  "except": ["vagal", "sivay"],
+  "except": [
+    "vagal",
+    "sivay"
+  ],
   "floors": {
-    "upper": ["var", "majla"],
-    "ground": ["khali", "bhumi"]
+    "upper": [
+      "var",
+      "majla"
+    ],
+    "ground": [
+      "khali",
+      "bhumi"
+    ]
   },
   "rooms": {
-    "entryway": ["pravesh"],
-    "family_room": ["kutumb"],
-    "laundry": ["dhune"],
-    "powder_room": ["swachhata"],
-    "garage": ["garage"],
-    "bedroom_2": ["shayankaksh2"],
-    "bedroom_3": ["shayankaksh3"],
-    "bedroom_4": ["shayankaksh4"],
-    "master_bath": ["mukhyasnan"],
-    "kids": ["shayankakshkids"],
-    "dining": ["kutumbess"],
-    "master_bedroom": ["shayankaksh"],
-    "hallway": ["praveshgang"]
+    "entryway": [
+      "pravesh"
+    ],
+    "family_room": [
+      "kutumb"
+    ],
+    "laundry": [
+      "dhune"
+    ],
+    "powder_room": [
+      "swachhata"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "shayankaksh2"
+    ],
+    "bedroom_3": [
+      "shayankaksh3"
+    ],
+    "bedroom_4": [
+      "shayankaksh4"
+    ],
+    "master_bath": [
+      "mukhyasnan"
+    ],
+    "kids": [
+      "shayankakshkids"
+    ],
+    "dining": [
+      "kutumbess"
+    ],
+    "master_bedroom": [
+      "shayankaksh"
+    ],
+    "hallway": [
+      "praveshgang"
+    ]
   },
   "things": {
     "island": "dweep",
@@ -381,26 +775,62 @@
     "warmwhite": "garampandhra",
     "quiet": "halu"
   },
-  "dock": ["station", "ghar"],
-  "play": ["vajav"],
+  "dock": [
+    "station",
+    "ghar"
+  ],
+  "play": [
+    "vajav"
+  ],
   "timer": {
-    "decrease": ["kami"],
+    "decrease": [
+      "kami"
+    ],
     "how_long": "किती वेळ?",
     "units": {
-      "hours": ["tas"],
-      "minutes": ["minute"],
-      "seconds": ["second"]
+      "hours": [
+        "tas"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "second"
+      ]
     },
-    "cancel": ["रद्द", "बंद"]
+    "cancel": [
+      "रद्द",
+      "बंद"
+    ]
   },
-  "negation": ["नको", "नका", "नाही", "नये", "न"],
+  "negation": [
+    "नको",
+    "नका",
+    "नाही",
+    "नये",
+    "न"
+  ],
   "mood": {
-    "particles": ["का"]
+    "particles": [
+      "का"
+    ],
+    "refers": [
+      "ते",
+      "त्याला"
+    ]
   },
   "no": "नाही",
   "news": {
-    "news": ["बातम्या", "बातमी", "news"],
-    "news_dismiss": ["stop", "पुरे", "नाही"],
+    "news": [
+      "बातम्या",
+      "बातमी",
+      "news"
+    ],
+    "news_dismiss": [
+      "stop",
+      "पुरे",
+      "नाही"
+    ],
     "news_intro": "ताज्या बातम्या बघतो.",
     "news_nudge": "एकाबद्दल आणखी?",
     "news_done": "ठीक."
@@ -413,14 +843,48 @@
     "topics": "क्रीडा=क्रीडा खेळ=क्रीडा राजकारण=राजकारण राजकीय=राजकारण अर्थव्यवस्था=अर्थव्यवस्था आर्थिक=अर्थव्यवस्था व्यापार=व्यापार तंत्रज्ञान=तंत्रज्ञान विज्ञान=विज्ञान मनोरंजन=मनोरंजन",
     "glue": "काय कोणत्या कोणती आहेत आहे झाले झालं झाली सांगा सांग ऐकवा वाचा दाखवा द्या दे मला मी हवे हव्या ऐकायच्या ताज्या नवीन आजच्या आज आत्ता आता सर्व सगळ्या सगळे मुख्य ठळक महत्त्वाच्या थोडक्यात सारांश जग कृपया जरा च्या ची चे",
     "say": [
-      "आजच्या ताज्या बातम्या काय आहेत?", "शाळांबद्दल आणखी सांगा", "शाळांमध्ये काय झाले?", "त्याबद्दल सर्व ताज्या बातम्या द्या",
-      "क्रीडा बातम्या", "Tesla संबंधित बातम्या"
+      "आजच्या ताज्या बातम्या काय आहेत?",
+      "शाळांबद्दल आणखी सांगा",
+      "शाळांमध्ये काय झाले?",
+      "त्याबद्दल सर्व ताज्या बातम्या द्या",
+      "क्रीडा बातम्या",
+      "Tesla संबंधित बातम्या"
     ],
-    "want": ["क्रीडा", "tesla"]
+    "want": [
+      "क्रीडा",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
-    "months": ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
+    "weekdays": [
+      "सोमवार",
+      "मंगळवार",
+      "बुधवार",
+      "गुरुवार",
+      "शुक्रवार",
+      "शनिवार",
+      "रविवार"
+    ],
+    "months": [
+      "जानेवारी",
+      "फेब्रुवारी",
+      "मार्च",
+      "एप्रिल",
+      "मे",
+      "जून",
+      "जुलै",
+      "ऑगस्ट",
+      "सप्टेंबर",
+      "ऑक्टोबर",
+      "नोव्हेंबर",
+      "डिसेंबर"
+    ],
     "pattern": "{d} {month}, {y}"
-  }
+  },
+  "extra_numbers": [
+    [
+      "पाच",
+      5
+    ]
+  ]
 }

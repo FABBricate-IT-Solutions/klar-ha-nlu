@@ -49,6 +49,8 @@ verbs:
   - Color
 - - green
   - Color
+- - hotovo
+  - ListComplete
 - - modra
   - Color
 - - modro
@@ -59,12 +61,16 @@ verbs:
   - Set
 - - next
   - Next
+- - odober
+  - ListRemove
 - - odomkni
   - Unlock
 - - odomknite
   - Unlock
 - - odomknut
   - Unlock
+- - odstran
+  - ListRemove
 - - orange
   - Color
 - - oranzova
@@ -83,6 +89,10 @@ verbs:
   - Play
 - - pozastav
   - Pause
+- - prepni
+  - Toggle
+- - prepnut
+  - Toggle
 - - pridaj
   - Add
 - - purple
@@ -101,10 +111,18 @@ verbs:
   - Color
 - - scena
   - Scene
+- - splnene
+  - ListComplete
 - - stanica
   - Dock
+- - stisit
+  - Mute
+- - stlmit
+  - Mute
 - - stmievaj
   - Dim
+- - stop
+  - Stop
 - - stredne
   - Dim
 - - teplabela
@@ -139,6 +157,8 @@ verbs:
   - 'On'
 - - zapnut
   - 'On'
+- - zastav
+  - Stop
 - - zatvor
   - Close
 - - zelena
@@ -193,7 +213,9 @@ talk:
   question_words:
   - co
   - ako
-  correction: []
+  correction:
+  - zle
+  - chyba
   clarify_pick: []
 nouns:
   light_nouns:
@@ -466,6 +488,8 @@ numbers:
   - 3
 - - styri
   - 4
+- - paet
+  - 5
 - - pat
   - 5
 - - sest

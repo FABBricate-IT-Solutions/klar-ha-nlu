@@ -18,5 +18,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
         "ไหมคะ",
         "ไหมค่ะ",
     ],
+    refers: &["มัน", "อันนั้น"],
     ..MoodWords::EMPTY
 };

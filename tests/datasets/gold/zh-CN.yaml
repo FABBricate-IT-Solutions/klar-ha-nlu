@@ -50,7 +50,6 @@ cases:
   - text: "设置一个五分钟的计时器"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "把牛奶加到购物清单"
     expect: "ListAdd:item=牛奶"
     kind: execute

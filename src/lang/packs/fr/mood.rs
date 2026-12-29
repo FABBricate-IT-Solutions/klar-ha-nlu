@@ -18,5 +18,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
         "vous pouvez",
     ],
     question_openers: &["est ce"],
+    refers: &["ca", "la", "le", "les"],
     ..MoodWords::EMPTY
 };

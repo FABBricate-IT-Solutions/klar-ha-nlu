@@ -21,8 +21,14 @@ verbs:
   - Color
 - - вентилятор
   - FanNoun
+- - видали
+  - ListRemove
+- - виконано
+  - ListComplete
 - - вимкни
   - 'Off'
+- - вимкнизвук
+  - Mute
 - - вимкніть
   - 'Off'
 - - відкрии
@@ -33,6 +39,8 @@ verbs:
   - Unlock
 - - відімкніть
   - Unlock
+- - готово
+  - ListComplete
 - - граи
   - Play
 - - додаи
@@ -47,6 +55,8 @@ verbs:
   - Color
 - - заблокуи
   - Lock
+- - заглуши
+  - Mute
 - - закрии
   - Close
 - - замкни
@@ -67,10 +77,18 @@ verbs:
   - Color
 - - зменш
   - Lower
+- - зупини
+  - Stop
+- - наступна
+  - Next
+- - наступнии
+  - Next
 - - оранжевии
   - Color
 - - паузу
   - Pause
+- - перемкни
+  - Toggle
 - - пилосос
   - VacuumNoun
 - - помаранчеве
@@ -79,6 +97,8 @@ verbs:
   - Color
 - - постав
   - Set
+- - прибери
+  - ListRemove
 - - рожеве
   - Color
 - - рожевии
@@ -101,6 +121,8 @@ verbs:
   - List
 - - станція
   - Dock
+- - стоп
+  - Stop
 - - сцена
   - Scene
 - - таимер
@@ -171,7 +193,9 @@ talk:
   question_words:
   - що
   - як
-  correction: []
+  correction:
+  - неправильно
+  - помилка
   clarify_pick: []
 nouns:
   light_nouns:

@@ -99,7 +99,7 @@ An explicit short list such as `["de", "en"]` still merges those packs for unpin
 
 A regional pack holds only what the region says differently. In `scripts/lang_packs/words/{code}.json` that is `lexicon.like` (a regional word and the standard word it stands for: `"aa": "an"`; the generator writes it into every parent list that holds the standard word, with the same verb class) and `add` (words with no single standard counterpart, by pack path). The generator refuses a regional word the parent already knows.
 
-A regional pack has no sentences of its own. `tests/regional_overlays.rs`, the parity matrix and the full-home tiers run the parent's sentences under the regional code and expect the same decisions.
+A regional pack has no sentences of its own. `tests/regional_overlays.rs`, the parity matrix, and the pure-Rust benchmark (`tests/benchmark.rs`) run the parent's sentences under the regional code and expect the same decisions.
 
 `parse()` binds `Settings.languages`; helpers read `catalog()`. New engine fields belong on `LanguagePack` and in the existing `extend_sets!` merge.
 

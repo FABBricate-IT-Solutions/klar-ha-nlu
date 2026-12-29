@@ -1,61 +1,212 @@
 {
-  "color_names": {"red": "crvena", "blue": "plava", "green": "zelena", "yellow": "žuta", "orange": "narančasta", "pink": "ružičasta", "black": "crna", "white": "bijela", "purple": "ljubičasta", "warmwhite": "topla bijela"},
+  "color_names": {
+    "red": "crvena",
+    "blue": "plava",
+    "green": "zelena",
+    "yellow": "žuta",
+    "orange": "narančasta",
+    "pink": "ružičasta",
+    "black": "crna",
+    "white": "bijela",
+    "purple": "ljubičasta",
+    "warmwhite": "topla bijela"
+  },
   "color_forms": [
-    ["crvena", "red"],
-    ["plava", "blue"],
-    ["zelena", "green"],
-    ["žuta", "yellow"],
-    ["narančasta", "orange"],
-    ["ružičasta", "pink"],
-    ["crna", "black"],
-    ["bijela", "white"],
-    ["ljubičasta", "purple"],
-    ["crveno", "red"],
-    ["crvenu", "red"],
-    ["crvenom", "red"],
-    ["plavo", "blue"],
-    ["plavu", "blue"],
-    ["zeleno", "green"],
-    ["zelenu", "green"],
-    ["žuto", "yellow"],
-    ["žutu", "yellow"],
-    ["narančasto", "orange"],
-    ["narančastu", "orange"],
-    ["ružičasto", "pink"],
-    ["ružičastu", "pink"],
-    ["roza", "pink"],
-    ["crno", "black"],
-    ["crnu", "black"],
-    ["bijelo", "white"],
-    ["bijelu", "white"],
-    ["ljubičasto", "purple"],
-    ["ljubičastu", "purple"]
+    [
+      "crvena",
+      "red"
+    ],
+    [
+      "plava",
+      "blue"
+    ],
+    [
+      "zelena",
+      "green"
+    ],
+    [
+      "žuta",
+      "yellow"
+    ],
+    [
+      "narančasta",
+      "orange"
+    ],
+    [
+      "ružičasta",
+      "pink"
+    ],
+    [
+      "crna",
+      "black"
+    ],
+    [
+      "bijela",
+      "white"
+    ],
+    [
+      "ljubičasta",
+      "purple"
+    ],
+    [
+      "crveno",
+      "red"
+    ],
+    [
+      "crvenu",
+      "red"
+    ],
+    [
+      "crvenom",
+      "red"
+    ],
+    [
+      "plavo",
+      "blue"
+    ],
+    [
+      "plavu",
+      "blue"
+    ],
+    [
+      "zeleno",
+      "green"
+    ],
+    [
+      "zelenu",
+      "green"
+    ],
+    [
+      "žuto",
+      "yellow"
+    ],
+    [
+      "žutu",
+      "yellow"
+    ],
+    [
+      "narančasto",
+      "orange"
+    ],
+    [
+      "narančastu",
+      "orange"
+    ],
+    [
+      "ružičasto",
+      "pink"
+    ],
+    [
+      "ružičastu",
+      "pink"
+    ],
+    [
+      "roza",
+      "pink"
+    ],
+    [
+      "crno",
+      "black"
+    ],
+    [
+      "crnu",
+      "black"
+    ],
+    [
+      "bijelo",
+      "white"
+    ],
+    [
+      "bijelu",
+      "white"
+    ],
+    [
+      "ljubičasto",
+      "purple"
+    ],
+    [
+      "ljubičastu",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Hrvatski",
-    "variants": ["hr", "hr-HR"],
-    "on": ["upali"],
-    "off": ["ugasi"],
-    "open": ["otvori"],
-    "close": ["zatvori"],
-    "query": ["kako", "sto"],
-    "set": ["stavi"],
-    "light": ["svjetlo"],
-    "cover": ["zavjesa"],
-    "climate": ["grijanje", "temperatura"],
-    "media": ["televizor", "glazba"],
-    "lock": ["brava"],
-    "door": ["vrata"],
-    "timer": ["tajmer"],
-    "list": ["lista"],
-    "fan": ["ventilator"],
-    "vacuum": ["usisivac"],
-    "scene": ["scena"],
-    "fillers": ["to", "u", "na"],
-    "and": ["i"],
-    "or": ["ili"],
-    "yes": ["da", "ok"],
-    "all": ["sve"],
+    "variants": [
+      "hr",
+      "hr-HR"
+    ],
+    "on": [
+      "upali"
+    ],
+    "off": [
+      "ugasi"
+    ],
+    "open": [
+      "otvori"
+    ],
+    "close": [
+      "zatvori"
+    ],
+    "query": [
+      "kako",
+      "sto"
+    ],
+    "set": [
+      "stavi"
+    ],
+    "light": [
+      "svjetlo"
+    ],
+    "cover": [
+      "zavjesa"
+    ],
+    "climate": [
+      "grijanje",
+      "temperatura"
+    ],
+    "media": [
+      "televizor",
+      "glazba"
+    ],
+    "lock": [
+      "brava"
+    ],
+    "door": [
+      "vrata"
+    ],
+    "timer": [
+      "tajmer"
+    ],
+    "list": [
+      "lista"
+    ],
+    "fan": [
+      "ventilator"
+    ],
+    "vacuum": [
+      "usisivac"
+    ],
+    "scene": [
+      "scena"
+    ],
+    "fillers": [
+      "to",
+      "u",
+      "na"
+    ],
+    "and": [
+      "i"
+    ],
+    "or": [
+      "ili"
+    ],
+    "yes": [
+      "da",
+      "ok"
+    ],
+    "all": [
+      "sve"
+    ],
     "living": "dnevni",
     "kitchen": "kuhinja",
     "unknown": "Nisam razumio. Reci, na primjer, koje svjetlo da upalim.",
@@ -79,31 +230,156 @@
       "list_add": "Na je popisu."
     },
     "personality": {
-      "butler": ["Vrlo dobro. ", "Rado. ", ""],
-      "locker": ["U redu. ", "Gotovo. ", ""],
-      "fuersorglich": ["Odmah to radim. ", "Sve je u redu. ", ""],
-      "party": ["Idemo. ", "Super. ", ""],
-      "grantig": ["Dobro. ", "Ako moram. ", ""],
-      "sarkastisch": ["Naravno. ", "Kakvo iznenadenje. ", ""],
-      "pirat": ["Aye. ", "Kapetane. ", ""],
-      "hippie": ["Opusteno. ", "Mirno. ", ""],
-      "gollum": ["Da. ", "Da, slatko moje. ", ""]
+      "butler": [
+        "Vrlo dobro. ",
+        "Rado. ",
+        ""
+      ],
+      "locker": [
+        "U redu. ",
+        "Gotovo. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Odmah to radim. ",
+        "Sve je u redu. ",
+        ""
+      ],
+      "party": [
+        "Idemo. ",
+        "Super. ",
+        ""
+      ],
+      "grantig": [
+        "Dobro. ",
+        "Ako moram. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Naravno. ",
+        "Kakvo iznenadenje. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapetane. ",
+        ""
+      ],
+      "hippie": [
+        "Opusteno. ",
+        "Mirno. ",
+        ""
+      ],
+      "gollum": [
+        "Da. ",
+        "Da, slatko moje. ",
+        ""
+      ]
     },
     "numbers": [
-      "nula", "jedan", "dva", "tri", "cetiri", "pet", "sest", "sedam", "osam", "devet", "deset", "jedanaest", "dvanaest",
-      "trinaest", "cetrnaest", "petnaest", "sesnaest", "sedamnaest", "osamnaest", "devetnaest", "dvadeset", "trideset",
-      "cetrdeset", "pedeset", "sezdeset", "sedamdeset", "osamdeset", "devedeset", "sto"
+      "nula",
+      "jedan",
+      "dva",
+      "tri",
+      "cetiri",
+      "pet",
+      "sest",
+      "sedam",
+      "osam",
+      "devet",
+      "deset",
+      "jedanaest",
+      "dvanaest",
+      "trinaest",
+      "cetrnaest",
+      "petnaest",
+      "sesnaest",
+      "sedamnaest",
+      "osamnaest",
+      "devetnaest",
+      "dvadeset",
+      "trideset",
+      "cetrdeset",
+      "pedeset",
+      "sezdeset",
+      "sedamdeset",
+      "osamdeset",
+      "devedeset",
+      "sto"
     ],
     "and_join": " i ",
     "or_join": " ili "
   },
   "everyday": {
-    "pause": ["pauziraj"],
-    "add": ["dodaj"],
-    "lock_v": ["zaključaj", "zaključajte", "zaključati"],
-    "on": ["uključi", "uključite", "uključiti"],
-    "off": ["isključi", "isključite", "isključiti"],
-    "unlock": ["otključaj", "otključajte", "otključati"]
+    "pause": [
+      "pauziraj"
+    ],
+    "add": [
+      "dodaj"
+    ],
+    "lock_v": [
+      "zaključaj",
+      "zaključajte",
+      "zaključati"
+    ],
+    "on": [
+      "uključi",
+      "uključite",
+      "uključiti"
+    ],
+    "off": [
+      "isključi",
+      "isključite",
+      "isključiti"
+    ],
+    "unlock": [
+      "otključaj",
+      "otključajte",
+      "otključati"
+    ],
+    "toggle": [
+      "prebaci",
+      "promijeni"
+    ],
+    "mute": [
+      "utišaj",
+      "isključizvuk"
+    ],
+    "stop": [
+      "stani",
+      "zaustavi"
+    ],
+    "list_remove": [
+      "ukloni",
+      "obriši"
+    ],
+    "done": [
+      "gotovo",
+      "obavljeno"
+    ],
+    "bedside": [
+      "noćni"
+    ],
+    "left": [
+      "lijeva",
+      "lijevi",
+      "lijevo"
+    ],
+    "right": [
+      "desna",
+      "desni",
+      "desno"
+    ],
+    "wrong": [
+      "krivo",
+      "pogrešno"
+    ],
+    "world": [
+      "planeta",
+      "povijest",
+      "ocean",
+      "predsjednik"
+    ]
   },
   "speech": {
     "light_suffix": "svjetlo ",
@@ -128,7 +404,11 @@
     "cool_noun": "klima",
     "loc_home": "kod kuće",
     "fan_set": "Ventilator je na {n} posto.",
-    "jarvis": ["Naravno, gospodine. ", "Odmah. ", ""],
+    "jarvis": [
+      "Naravno, gospodine. ",
+      "Odmah. ",
+      ""
+    ],
     "need_which": "Reci mi na koji uređaj misliš.",
     "correction": "U redu, zadnju rečenicu preskačem.",
     "turn_on": "{target}: uključeno.",
@@ -225,13 +505,29 @@
   },
   "empty_place": "Nema uređaja.",
   "calendar": {
-    "nouns": ["kalendar", "sastanak"],
-    "query": ["nadolazeci"],
-    "create": ["dodaj", "zakazi"],
-    "today": ["danas"],
-    "tomorrow": ["sutra"],
-    "when": ["u"],
-    "resume": ["nastavi"],
+    "nouns": [
+      "kalendar",
+      "sastanak"
+    ],
+    "query": [
+      "nadolazeci"
+    ],
+    "create": [
+      "dodaj",
+      "zakazi"
+    ],
+    "today": [
+      "danas"
+    ],
+    "tomorrow": [
+      "sutra"
+    ],
+    "when": [
+      "u"
+    ],
+    "resume": [
+      "nastavi"
+    ],
     "list_smoke": "sto je u kalendaru",
     "create_smoke": "dodaj zubara sutra u 15 kalendar",
     "speech": {
@@ -248,8 +544,12 @@
       "calendar_which": "Koji događaj?",
       "calendar_no_uid": "Taj događaj nema identifikator."
     },
-    "delete": ["obrisi"],
-    "move": ["premjesti"],
+    "delete": [
+      "obrisi"
+    ],
+    "move": [
+      "premjesti"
+    ],
     "delete_smoke": "obrisi zubara kalendar",
     "move_smoke": "premjesti zubara sutra u 16 kalendar"
   },
@@ -261,15 +561,48 @@
     "at_minute": "u {h}:{mm}"
   },
   "household": {
-    "clock": ["koliko je sati", "koje je vrijeme"],
-    "weekday": ["koji dan", "koji je dan"],
-    "weather": ["kakvo je vrijeme", "vrijeme"],
-    "explain": ["sto si cuo", "zasto si stao"],
-    "greet": ["bok", "dobar dan"],
-    "thanks": ["hvala", "zahvaljujem"],
-    "date": ["koji je datum", "koji je danas datum", "koji je datum danas", "koji datum je danas"],
-    "undo": ["ponisti to", "ponisti zadnju radnju", "vrati to natrag", "vrati kako je bilo"],
-    "teach": ["nazovi to ", "nazovi ovo ", "zovi to ", "zovi ovo "],
+    "clock": [
+      "koliko je sati",
+      "koje je vrijeme"
+    ],
+    "weekday": [
+      "koji dan",
+      "koji je dan"
+    ],
+    "weather": [
+      "kakvo je vrijeme",
+      "vrijeme"
+    ],
+    "explain": [
+      "sto si cuo",
+      "zasto si stao"
+    ],
+    "greet": [
+      "bok",
+      "dobar dan"
+    ],
+    "thanks": [
+      "hvala",
+      "zahvaljujem"
+    ],
+    "date": [
+      "koji je datum",
+      "koji je danas datum",
+      "koji je datum danas",
+      "koji datum je danas"
+    ],
+    "undo": [
+      "ponisti to",
+      "ponisti zadnju radnju",
+      "vrati to natrag",
+      "vrati kako je bilo"
+    ],
+    "teach": [
+      "nazovi to ",
+      "nazovi ovo ",
+      "zovi to ",
+      "zovi ovo "
+    ],
     "heard_nothing": "Još ništa nisam čuo.",
     "heard": "Čuo sam: {text}.",
     "executed": " Izvršeno: {names}.",
@@ -290,25 +623,60 @@
     "today_ok": "Danas je {weekday}, {date}.",
     "no_weather": "Ne vidim vremensku prognozu."
   },
-  "except": ["osim", "bez"],
+  "except": [
+    "osim",
+    "bez"
+  ],
   "floors": {
-    "upper": ["kat", "gore"],
-    "ground": ["prizemlje", "dolje"]
+    "upper": [
+      "kat",
+      "gore"
+    ],
+    "ground": [
+      "prizemlje",
+      "dolje"
+    ]
   },
   "rooms": {
-    "entryway": ["hodnik"],
-    "family_room": ["dnevnifam"],
-    "laundry": ["perionica"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["spavaca2"],
-    "bedroom_3": ["spavaca3"],
-    "bedroom_4": ["spavaca4"],
-    "master_bath": ["kupaonicamaster"],
-    "kids": ["spavacakids"],
-    "dining": ["dnevnifamess"],
-    "master_bedroom": ["spavaca"],
-    "hallway": ["hodnikgang"]
+    "entryway": [
+      "hodnik"
+    ],
+    "family_room": [
+      "dnevnifam"
+    ],
+    "laundry": [
+      "perionica"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "spavaca2"
+    ],
+    "bedroom_3": [
+      "spavaca3"
+    ],
+    "bedroom_4": [
+      "spavaca4"
+    ],
+    "master_bath": [
+      "kupaonicamaster"
+    ],
+    "kids": [
+      "spavacakids"
+    ],
+    "dining": [
+      "dnevnifamess"
+    ],
+    "master_bedroom": [
+      "spavaca"
+    ],
+    "hallway": [
+      "hodnikgang"
+    ]
   },
   "things": {
     "island": "otok",
@@ -333,28 +701,84 @@
     "warmwhite": "toplabijela",
     "quiet": "tise"
   },
-  "dock": ["stanica", "baza"],
-  "play": ["pokreni"],
+  "dock": [
+    "stanica",
+    "baza"
+  ],
+  "play": [
+    "pokreni"
+  ],
   "timer": {
-    "decrease": ["smanji"],
+    "decrease": [
+      "smanji"
+    ],
     "how_long": "Koliko dugo?",
     "units": {
-      "hours": ["sat"],
-      "minutes": ["minuta"],
-      "seconds": ["sekunda"]
+      "hours": [
+        "sat"
+      ],
+      "minutes": [
+        "minuta"
+      ],
+      "seconds": [
+        "sekunda"
+      ]
     },
-    "cancel": ["otkazi", "ponisti", "prekini", "zaustavi", "obrisi"],
-    "nouns": ["timer", "timera", "tajmera"]
+    "cancel": [
+      "otkazi",
+      "ponisti",
+      "prekini",
+      "zaustavi",
+      "obrisi"
+    ],
+    "nouns": [
+      "timer",
+      "timera",
+      "tajmera"
+    ]
   },
-  "negation": ["ne", "ni", "nikad", "nikada", "ništa", "nitko", "nijedan", "nijedna", "nemoj"],
+  "negation": [
+    "ne",
+    "ni",
+    "nikad",
+    "nikada",
+    "ništa",
+    "nitko",
+    "nijedan",
+    "nijedna",
+    "nemoj"
+  ],
   "mood": {
-    "openers": ["je li", "da li", "jel"],
-    "requests": ["možeš li", "možeš", "možete li", "bi li mogao", "bi li mogla"]
+    "openers": [
+      "je li",
+      "da li",
+      "jel"
+    ],
+    "requests": [
+      "možeš li",
+      "možeš",
+      "možete li",
+      "bi li mogao",
+      "bi li mogla"
+    ],
+    "refers": [
+      "to",
+      "ga",
+      "ih"
+    ]
   },
   "no": "Ne",
   "news": {
-    "news": ["vijesti", "vijest", "briefing"],
-    "news_dismiss": ["stop", "dosta", "ne"],
+    "news": [
+      "vijesti",
+      "vijest",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "dosta",
+      "ne"
+    ],
     "news_intro": "Gledam aktualne vijesti.",
     "news_nudge": "Želiš li više o nekoj?",
     "news_done": "U redu."
@@ -367,14 +791,42 @@
     "topics": "sport=sport sportske=sport sporta=sport politika=politika političke=politika politike=politika gospodarstvo=gospodarstvo gospodarske=gospodarstvo ekonomija=ekonomija tehnologija=tehnologija znanost=znanost kultura=kultura",
     "glue": "što koje koja koji su je reci kaži daj pročitaj pokaži želim htio bih možeš čuti znati mi meni današnje danas dana najnovije aktualne zadnje sve svi glavne najvažnije kratko sažetak pregled sada u svijetu dogodilo događa se i na s sa",
     "say": [
-      "Koje su današnje vijesti?", "Reci mi više o školama", "Što se dogodilo u školama?",
-      "Daj mi sve aktualne vijesti o tome", "sportske vijesti", "vijesti o Tesli"
+      "Koje su današnje vijesti?",
+      "Reci mi više o školama",
+      "Što se dogodilo u školama?",
+      "Daj mi sve aktualne vijesti o tome",
+      "sportske vijesti",
+      "vijesti o Tesli"
     ],
-    "want": ["sport", "tesli"]
+    "want": [
+      "sport",
+      "tesli"
+    ]
   },
   "dates": {
-    "weekdays": ["ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja"],
-    "months": ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"],
+    "weekdays": [
+      "ponedjeljak",
+      "utorak",
+      "srijeda",
+      "četvrtak",
+      "petak",
+      "subota",
+      "nedjelja"
+    ],
+    "months": [
+      "siječnja",
+      "veljače",
+      "ožujka",
+      "travnja",
+      "svibnja",
+      "lipnja",
+      "srpnja",
+      "kolovoza",
+      "rujna",
+      "listopada",
+      "studenoga",
+      "prosinca"
+    ],
     "pattern": "{d}. {month} {y}"
   }
 }

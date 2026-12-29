@@ -1,3 +1,5 @@
+use klar_nlu::eval::benchmark::reference_home;
+use klar_nlu::lang::LangId;
 use klar_nlu::nlu::parse;
 use klar_nlu::session::Session;
 use klar_nlu::types::{AreaRec, EntityRec, HomeGraph, ParseDecision, Settings};
@@ -179,7 +181,25 @@ fn requested_commands_work_with_the_reference_home_graph() {
 
 #[test]
 fn dutch_switch_verbs_ask_which_laundry_appliance() {
-    let graph = klar_nlu::home::load_home_config(std::path::Path::new("tests/datasets/full_home/nl/home_config.yaml")).expect("dutch home");
+    let mut graph = reference_home(LangId::from_code("nl").expect("nl"));
+    graph.states.clear();
+    if let Some(washer) = graph.entities.iter_mut().find(|entity| entity.entity_id == "switch.washing_machine") {
+        washer.name = "Wasruimte Wasmachine".into();
+        washer.aliases.extend(["wasruimte wasmachine".into(), "wasmachine".into(), "washer".into()]);
+        washer.tags.push("washer".into());
+    }
+    graph.entities.push(EntityRec {
+        entity_id: "switch.dryer".into(),
+        name: "Wasruimte Droger".into(),
+        domain: "switch".into(),
+        platform: None,
+        area: Some("laundry".into()),
+        aliases: vec!["wasruimte droger".into(), "droger".into(), "dryer".into()],
+        tags: vec!["dryer".into(), "droger".into()],
+    });
+    if let Some(assist) = graph.assist.as_mut() {
+        assist.insert("switch.dryer".into());
+    }
     for text in ["doe apparaat wasruimte", "zet apparaat wasruimte"] {
         let out = parse(text, &graph, &mut Session::new(), &[], &Settings::pinned("nl"));
         let ParseDecision::Clarify { options, .. } = out.decision else {

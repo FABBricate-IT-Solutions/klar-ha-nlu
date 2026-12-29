@@ -59,17 +59,18 @@ zones = _load("time_zone")
 
 
 class ReminderDelegateTests(unittest.TestCase):
-    def test_device_plan_for_a_reminder_sentence_is_delegated(self) -> None:
+    def test_engine_delegate_flag_delegates_even_with_device_plan(self) -> None:
         intents = [{"name": "HassLightSet", "slots": []}]
-        self.assertTrue(reminders.should_delegate("remind me in 20 minutes to feed the cats", intents))
+        self.assertTrue(reminders.should_delegate({"delegate_default": True}, intents))
 
     def test_parsed_reminder_intent_is_delegated(self) -> None:
         # H-12: SetReminder* is not a Home Assistant intent; Klar must hand the turn over.
         intents = [{"name": "SetReminderRelative", "slots": []}]
-        self.assertTrue(reminders.should_delegate("remind me in 20 minutes to feed the cats", intents))
+        self.assertTrue(reminders.should_delegate({}, intents))
 
     def test_ordinary_play_is_not_a_reminder(self) -> None:
-        self.assertFalse(reminders.should_delegate("play katelyn tarver in the bedroom", []))
+        self.assertFalse(reminders.should_delegate({}, []))
+        self.assertFalse(reminders.should_delegate({"delegate_default": False}, []))
 
     def test_error_from_the_default_agent_is_not_accepted(self) -> None:
         result = SimpleNamespace(response=SimpleNamespace(response_type="error", speech={"plain": {"speech": "Sorry"}}))

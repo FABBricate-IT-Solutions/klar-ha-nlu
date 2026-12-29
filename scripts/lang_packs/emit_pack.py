@@ -361,8 +361,24 @@ pub const PACK: LanguagePack = LanguagePack {{
         many: "",
     }},
     speech: SPEECH,
-    morphology: PackMorphology::EMPTY,
+    morphology: {emit_morphology(lang)},
     mood: MOOD,
 }};
 """
+
+
+def emit_morphology(lang: dict) -> str:
+    m = lang.get("morphology") or {}
+    rs = m.get("room_suffixes") or []
+    rp = m.get("room_prefixes") or []
+    cs = m.get("color_suffixes") or []
+    if not rs and not rp and not cs:
+        return "PackMorphology::EMPTY"
+    return (
+        "PackMorphology { "
+        f"room_suffixes: {rust_list(rs)}, "
+        f"room_prefixes: {rust_list(rp)}, "
+        f"color_suffixes: {rust_list(cs)}, "
+        "linking: &[] }"
+    )
 

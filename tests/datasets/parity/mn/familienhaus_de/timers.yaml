@@ -13,7 +13,7 @@ timers/timers::timer_laundry_decrease:
 timers/timers::timer_laundry_increase:
 - асаа таймер laundry 16 min
 timers/timers::timer_laundry_pause:
-- зогсоо таймер laundry
+- түрзогс таймер laundry
 timers/timers::timer_laundry_start:
 - асаа таймер laundry 90 sec
 timers/timers::timer_laundry_status:
@@ -27,7 +27,7 @@ timers/timers::timer_oven_decrease:
 timers/timers::timer_oven_increase:
 - асаа таймер oven 30 min
 timers/timers::timer_oven_pause:
-- зогсоо таймер oven
+- түрзогс таймер oven
 timers/timers::timer_oven_start:
 - асаа таймер oven 2 min
 timers/timers::timer_oven_status:

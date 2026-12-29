@@ -1,55 +1,183 @@
 {
-  "color_names": {"red": "raudona", "blue": "mėlyna", "green": "žalia", "yellow": "geltona", "orange": "oranžinė", "pink": "rožinė", "black": "juoda", "white": "balta", "purple": "violetinė", "warmwhite": "šiltai balta"},
+  "color_names": {
+    "red": "raudona",
+    "blue": "mėlyna",
+    "green": "žalia",
+    "yellow": "geltona",
+    "orange": "oranžinė",
+    "pink": "rožinė",
+    "black": "juoda",
+    "white": "balta",
+    "purple": "violetinė",
+    "warmwhite": "šiltai balta"
+  },
   "color_forms": [
-    ["raudona", "red"],
-    ["mėlyna", "blue"],
-    ["žalia", "green"],
-    ["geltona", "yellow"],
-    ["oranžinė", "orange"],
-    ["rožinė", "pink"],
-    ["juoda", "black"],
-    ["balta", "white"],
-    ["violetinė", "purple"],
-    ["raudoną", "red"],
-    ["raudonai", "red"],
-    ["mėlyną", "blue"],
-    ["mėlynai", "blue"],
-    ["žalią", "green"],
-    ["žaliai", "green"],
-    ["geltoną", "yellow"],
-    ["geltonai", "yellow"],
-    ["oranžinę", "orange"],
-    ["rožinę", "pink"],
-    ["juodą", "black"],
-    ["baltą", "white"],
-    ["baltai", "white"],
-    ["violetinę", "purple"]
+    [
+      "raudona",
+      "red"
+    ],
+    [
+      "mėlyna",
+      "blue"
+    ],
+    [
+      "žalia",
+      "green"
+    ],
+    [
+      "geltona",
+      "yellow"
+    ],
+    [
+      "oranžinė",
+      "orange"
+    ],
+    [
+      "rožinė",
+      "pink"
+    ],
+    [
+      "juoda",
+      "black"
+    ],
+    [
+      "balta",
+      "white"
+    ],
+    [
+      "violetinė",
+      "purple"
+    ],
+    [
+      "raudoną",
+      "red"
+    ],
+    [
+      "raudonai",
+      "red"
+    ],
+    [
+      "mėlyną",
+      "blue"
+    ],
+    [
+      "mėlynai",
+      "blue"
+    ],
+    [
+      "žalią",
+      "green"
+    ],
+    [
+      "žaliai",
+      "green"
+    ],
+    [
+      "geltoną",
+      "yellow"
+    ],
+    [
+      "geltonai",
+      "yellow"
+    ],
+    [
+      "oranžinę",
+      "orange"
+    ],
+    [
+      "rožinę",
+      "pink"
+    ],
+    [
+      "juodą",
+      "black"
+    ],
+    [
+      "baltą",
+      "white"
+    ],
+    [
+      "baltai",
+      "white"
+    ],
+    [
+      "violetinę",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Lietuviu",
-    "variants": ["lt", "lt-LT"],
-    "on": ["ijunk"],
-    "off": ["isjunk"],
-    "open": ["atidaryk"],
-    "close": ["uzdaryk"],
-    "query": ["kas"],
-    "set": ["nustatyk"],
-    "light": ["sviesa"],
-    "cover": ["uzuolaida"],
-    "climate": ["sildymas"],
-    "media": ["televizorius"],
-    "lock": ["spyna"],
-    "door": ["durys"],
-    "timer": ["laikmatis"],
-    "list": ["sarasas"],
-    "fan": ["ventiliatorius"],
-    "vacuum": ["siurblys"],
-    "scene": ["scena"],
-    "fillers": ["tai", "ir"],
-    "and": ["ir"],
-    "or": ["arba"],
-    "yes": ["taip"],
-    "all": ["viskas"],
+    "variants": [
+      "lt",
+      "lt-LT"
+    ],
+    "on": [
+      "ijunk"
+    ],
+    "off": [
+      "isjunk"
+    ],
+    "open": [
+      "atidaryk"
+    ],
+    "close": [
+      "uzdaryk"
+    ],
+    "query": [
+      "kas"
+    ],
+    "set": [
+      "nustatyk"
+    ],
+    "light": [
+      "sviesa"
+    ],
+    "cover": [
+      "uzuolaida"
+    ],
+    "climate": [
+      "sildymas"
+    ],
+    "media": [
+      "televizorius"
+    ],
+    "lock": [
+      "spyna"
+    ],
+    "door": [
+      "durys"
+    ],
+    "timer": [
+      "laikmatis"
+    ],
+    "list": [
+      "sarasas"
+    ],
+    "fan": [
+      "ventiliatorius"
+    ],
+    "vacuum": [
+      "siurblys"
+    ],
+    "scene": [
+      "scena"
+    ],
+    "fillers": [
+      "tai",
+      "ir"
+    ],
+    "and": [
+      "ir"
+    ],
+    "or": [
+      "arba"
+    ],
+    "yes": [
+      "taip"
+    ],
+    "all": [
+      "viskas"
+    ],
     "living": "svetaine",
     "kitchen": "virtuve",
     "unknown": "Nesupratau. Pasakyk, pavyzdžiui, kurią šviesą įjungti.",
@@ -73,32 +201,162 @@
       "list_add": "Sarase."
     },
     "personality": {
-      "butler": ["Labai gerai. ", "Mielai. ", ""],
-      "locker": ["Aisku. ", "Atlikta. ", ""],
-      "fuersorglich": ["Padarysiu iskart. ", "Viskas gerai. ", ""],
-      "party": ["Vaziuojam. ", "Smagu. ", ""],
-      "grantig": ["Gerai. ", "Jei reikia. ", ""],
-      "sarkastisch": ["Zinoma. ", "Koks netiketumas. ", ""],
-      "pirat": ["Aye. ", "Kapitone. ", ""],
-      "hippie": ["Ramiai. ", "Lengva. ", ""],
-      "gollum": ["Taip. ", "Taip, mano brangusis. ", ""]
+      "butler": [
+        "Labai gerai. ",
+        "Mielai. ",
+        ""
+      ],
+      "locker": [
+        "Aisku. ",
+        "Atlikta. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Padarysiu iskart. ",
+        "Viskas gerai. ",
+        ""
+      ],
+      "party": [
+        "Vaziuojam. ",
+        "Smagu. ",
+        ""
+      ],
+      "grantig": [
+        "Gerai. ",
+        "Jei reikia. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Zinoma. ",
+        "Koks netiketumas. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitone. ",
+        ""
+      ],
+      "hippie": [
+        "Ramiai. ",
+        "Lengva. ",
+        ""
+      ],
+      "gollum": [
+        "Taip. ",
+        "Taip, mano brangusis. ",
+        ""
+      ]
     },
     "numbers": [
-      "nulis", "vienas", "du", "trys", "keturi", "penki", "sesi", "septyni", "astuoni", "devyni", "desimt", "vienuolika",
-      "dvylika", "trylika", "keturiolika", "penkiolika", "sesiolika", "septyniolika", "astuoniolika", "devyniolika",
-      "dvidesimt", "trisdesimt", "keturiasdesimt", "penkiasdesimt", "sesiasdesimt", "septyniasdesimt", "astuoniasdesimt",
-      "devyniasdesimt", "simtas"
+      "nulis",
+      "vienas",
+      "du",
+      "trys",
+      "keturi",
+      "penki",
+      "sesi",
+      "septyni",
+      "astuoni",
+      "devyni",
+      "desimt",
+      "vienuolika",
+      "dvylika",
+      "trylika",
+      "keturiolika",
+      "penkiolika",
+      "sesiolika",
+      "septyniolika",
+      "astuoniolika",
+      "devyniolika",
+      "dvidesimt",
+      "trisdesimt",
+      "keturiasdesimt",
+      "penkiasdesimt",
+      "sesiasdesimt",
+      "septyniasdesimt",
+      "astuoniasdesimt",
+      "devyniasdesimt",
+      "simtas"
     ],
     "and_join": " ir ",
     "or_join": " arba "
   },
   "everyday": {
-    "pause": ["sustabdyk", "pristabdyk"],
-    "add": ["pridėk"],
-    "lock_v": ["užrakink", "užrakinti"],
-    "unlock": ["atrakink", "atrakinti"],
-    "on": ["įjungti"],
-    "off": ["išjungti"]
+    "pause": [
+      "sustabdyk",
+      "pristabdyk"
+    ],
+    "add": [
+      "pridėk"
+    ],
+    "lock_v": [
+      "užrakink",
+      "užrakinti"
+    ],
+    "unlock": [
+      "atrakink",
+      "atrakinti"
+    ],
+    "on": [
+      "įjungti",
+      "uzdek"
+    ],
+    "off": [
+      "išjungti"
+    ],
+    "toggle": [
+      "perjunk",
+      "pakeisk"
+    ],
+    "mute": [
+      "nutildyk"
+    ],
+    "stop": [
+      "stop",
+      "stabdyk"
+    ],
+    "list_remove": [
+      "pašalink",
+      "ištrink"
+    ],
+    "done": [
+      "atlikta",
+      "baigta"
+    ],
+    "bedside": [
+      "naktinis"
+    ],
+    "left": [
+      "kairė",
+      "kairys"
+    ],
+    "right": [
+      "dešinė",
+      "dešinys"
+    ],
+    "wrong": [
+      "neteisingai",
+      "klaida"
+    ],
+    "world": [
+      "sostinė",
+      "planeta",
+      "istorija",
+      "vandenynas"
+    ],
+    "query": [
+      "kokia",
+      "ar"
+    ],
+    "minutes": [
+      "minutems"
+    ],
+    "on_particles": [
+      "ijungta"
+    ],
+    "climate": [
+      "temperatura"
+    ]
   },
   "speech": {
     "list_remove": "Pašalinta iš sąrašo: {item}.",
@@ -122,7 +380,11 @@
     "cool_noun": "vėsinimas",
     "loc_home": "namie",
     "fan_set": "Ventiliatorius veikia {n} procentų galia.",
-    "jarvis": ["Žinoma, pone. ", "Iškart. ", ""],
+    "jarvis": [
+      "Žinoma, pone. ",
+      "Iškart. ",
+      ""
+    ],
     "need_which": "Pasakyk, kurį įrenginį turi omenyje.",
     "correction": "Gerai, paskutinį sakinį praleidžiu.",
     "turn_on": "{target}: įjungta.",
@@ -225,13 +487,28 @@
   },
   "empty_place": "Nėra įrenginių.",
   "calendar": {
-    "nouns": ["kalendorius", "susitikimas"],
-    "query": ["ateinantys"],
-    "create": ["prideti"],
-    "today": ["siandien"],
-    "tomorrow": ["rytoj"],
-    "when": ["val"],
-    "resume": ["testi"],
+    "nouns": [
+      "kalendorius",
+      "susitikimas"
+    ],
+    "query": [
+      "ateinantys"
+    ],
+    "create": [
+      "prideti"
+    ],
+    "today": [
+      "siandien"
+    ],
+    "tomorrow": [
+      "rytoj"
+    ],
+    "when": [
+      "val"
+    ],
+    "resume": [
+      "testi"
+    ],
     "list_smoke": "kas kalendoriuje",
     "create_smoke": "prideti odontologa rytoj 15 kalendorius",
     "speech": {
@@ -248,8 +525,12 @@
       "calendar_which": "Kuris įvykis?",
       "calendar_no_uid": "Šis įvykis neturi identifikatoriaus."
     },
-    "delete": ["istrink"],
-    "move": ["perkelk"],
+    "delete": [
+      "istrink"
+    ],
+    "move": [
+      "perkelk"
+    ],
     "delete_smoke": "istrink odontologa kalendorius",
     "move_smoke": "perkelk odontologa rytoj 16 kalendorius"
   },
@@ -261,15 +542,47 @@
     "at_minute": "{h}:{mm}"
   },
   "household": {
-    "clock": ["kiek valandu", "koks laikas"],
-    "weekday": ["kokia diena", "kuri diena"],
-    "weather": ["koks oras", "oras"],
-    "explain": ["ka girdėjai", "kodel sustojai"],
-    "greet": ["labas", "sveiki"],
-    "thanks": ["aciu", "dekui", "dekoju"],
-    "date": ["kokia siandien data", "kokia dabar data", "kokia data", "kelinta siandien diena"],
-    "undo": ["atsauk tai", "atsauk paskutini veiksma", "grazink kaip buvo"],
-    "teach": ["tegul tai vadinasi ", "duok pavadinima "],
+    "clock": [
+      "kiek valandu",
+      "koks laikas",
+      "kiek dabar valandu"
+    ],
+    "weekday": [
+      "kokia diena",
+      "kuri diena"
+    ],
+    "weather": [
+      "koks oras",
+      "oras"
+    ],
+    "explain": [
+      "ka girdėjai",
+      "kodel sustojai"
+    ],
+    "greet": [
+      "labas",
+      "sveiki"
+    ],
+    "thanks": [
+      "aciu",
+      "dekui",
+      "dekoju"
+    ],
+    "date": [
+      "kokia siandien data",
+      "kokia dabar data",
+      "kokia data",
+      "kelinta siandien diena"
+    ],
+    "undo": [
+      "atsauk tai",
+      "atsauk paskutini veiksma",
+      "grazink kaip buvo"
+    ],
+    "teach": [
+      "tegul tai vadinasi ",
+      "duok pavadinima "
+    ],
     "heard_nothing": "Dar nieko negirdėjau.",
     "heard": "Išgirdau: {text}.",
     "executed": " Įvykdžiau: {names}.",
@@ -290,25 +603,60 @@
     "today_ok": "Šiandien {weekday}, {date}.",
     "no_weather": "Nerandu orų duomenų."
   },
-  "except": ["iskyrus", "be"],
+  "except": [
+    "iskyrus",
+    "be"
+  ],
   "floors": {
-    "upper": ["aukstas", "virsuj"],
-    "ground": ["pirmas", "apacioje"]
+    "upper": [
+      "aukstas",
+      "virsuj"
+    ],
+    "ground": [
+      "pirmas",
+      "apacioje"
+    ]
   },
   "rooms": {
-    "entryway": ["prieskambaris"],
-    "family_room": ["svetainefam"],
-    "laundry": ["skalbykla"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["miegamasis2"],
-    "bedroom_3": ["miegamasis3"],
-    "bedroom_4": ["miegamasis4"],
-    "master_bath": ["voniamaster"],
-    "kids": ["miegamasiskids"],
-    "dining": ["svetainefamess"],
-    "master_bedroom": ["miegamasis"],
-    "hallway": ["prieskambarisgang"]
+    "entryway": [
+      "prieskambaris"
+    ],
+    "family_room": [
+      "svetainefam"
+    ],
+    "laundry": [
+      "skalbykla"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "miegamasis2"
+    ],
+    "bedroom_3": [
+      "miegamasis3"
+    ],
+    "bedroom_4": [
+      "miegamasis4"
+    ],
+    "master_bath": [
+      "voniamaster"
+    ],
+    "kids": [
+      "miegamasiskids"
+    ],
+    "dining": [
+      "svetainefamess"
+    ],
+    "master_bedroom": [
+      "miegamasis"
+    ],
+    "hallway": [
+      "prieskambarisgang"
+    ]
   },
   "things": {
     "island": "sala",
@@ -333,29 +681,81 @@
     "warmwhite": "siltabalta",
     "quiet": "tyliau"
   },
-  "dock": ["stotele", "namo"],
-  "play": ["grotu"],
+  "dock": [
+    "stotele",
+    "namo"
+  ],
+  "play": [
+    "grotu"
+  ],
   "timer": {
-    "decrease": ["sumazink"],
+    "decrease": [
+      "sumazink"
+    ],
     "how_long": "Kaip ilgai?",
     "units": {
-      "hours": ["valanda"],
-      "minutes": ["minute"],
-      "seconds": ["sekunde"]
+      "hours": [
+        "valanda"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "sekunde"
+      ]
     },
-    "music": ["muzika"],
-    "cancel": ["atsauk", "atsaukti", "nutrauk", "istrink"],
-    "nouns": ["laikmatį", "laikmačio"]
+    "music": [
+      "muzika"
+    ],
+    "cancel": [
+      "atsauk",
+      "atsaukti",
+      "nutrauk",
+      "istrink"
+    ],
+    "nouns": [
+      "laikmatį",
+      "laikmačio"
+    ]
   },
-  "negation": ["ne", "nė", "niekada", "niekas", "nieko", "nėra", "nebūk"],
+  "negation": [
+    "ne",
+    "nė",
+    "niekada",
+    "niekas",
+    "nieko",
+    "nėra",
+    "nebūk"
+  ],
   "mood": {
-    "openers": ["ar"],
-    "requests": ["ar gali", "ar galite", "ar galėtum", "gal gali"]
+    "openers": [
+      "ar"
+    ],
+    "requests": [
+      "ar gali",
+      "ar galite",
+      "ar galėtum",
+      "gal gali"
+    ],
+    "refers": [
+      "tai",
+      "jį",
+      "juos"
+    ]
   },
   "no": "Ne",
   "news": {
-    "news": ["naujienos", "naujiena", "zinios", "briefing"],
-    "news_dismiss": ["stop", "gana", "ne"],
+    "news": [
+      "naujienos",
+      "naujiena",
+      "zinios",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "gana",
+      "ne"
+    ],
     "news_intro": "Žiūriu naujienas.",
     "news_nudge": "Nori daugiau apie vieną?",
     "news_done": "Gerai."
@@ -368,14 +768,58 @@
     "topics": "sporto=sportas sportas=sportas politika=politika politikos=politika ekonomika=ekonomika ekonomikos=ekonomika verslo=verslas technologijos=technologijos technologijų=technologijos mokslo=mokslas kultūros=kultūra",
     "glue": "kas kokios kokia yra papasakok pasakyk duok perskaityk parodyk noriu norėčiau gali išgirsti žinoti man šiandien šiandienos dienos naujausios naujausias paskutinės aktualios visas visos viską svarbiausios trumpai santrauka dabar pasaulyje nutiko vyksta įvyko ir",
     "say": [
-      "Kokios šiandienos naujienos?", "Papasakok daugiau apie mokyklas", "Kas nutiko mokyklose?",
-      "Duok man visas naujausias naujienas apie tai", "sporto naujienos", "naujienos apie Tesla"
+      "Kokios šiandienos naujienos?",
+      "Papasakok daugiau apie mokyklas",
+      "Kas nutiko mokyklose?",
+      "Duok man visas naujausias naujienas apie tai",
+      "sporto naujienos",
+      "naujienos apie Tesla"
     ],
-    "want": ["sportas", "tesla"]
+    "want": [
+      "sportas",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["pirmadienis", "antradienis", "trečiadienis", "ketvirtadienis", "penktadienis", "šeštadienis", "sekmadienis"],
-    "months": ["sausio", "vasario", "kovo", "balandžio", "gegužės", "birželio", "liepos", "rugpjūčio", "rugsėjo", "spalio", "lapkričio", "gruodžio"],
+    "weekdays": [
+      "pirmadienis",
+      "antradienis",
+      "trečiadienis",
+      "ketvirtadienis",
+      "penktadienis",
+      "šeštadienis",
+      "sekmadienis"
+    ],
+    "months": [
+      "sausio",
+      "vasario",
+      "kovo",
+      "balandžio",
+      "gegužės",
+      "birželio",
+      "liepos",
+      "rugpjūčio",
+      "rugsėjo",
+      "spalio",
+      "lapkričio",
+      "gruodžio"
+    ],
     "pattern": "{y} m. {month} {d} d"
-  }
+  },
+  "morphology": {
+    "room_suffixes": [
+      "je",
+      "e",
+      "a",
+      "os",
+      "us",
+      "is"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "penkioms",
+      5
+    ]
+  ]
 }

@@ -284,9 +284,8 @@ jobs:
             --workspace-remap "${GITHUB_WORKSPACE}" \
             --no-fail-fast -E 'binary(request_budget)'
 
-  # Klar's own dataset suites (wohnung_*, full_home, per-locale wohnung overlay).
-  # The filter lives in .config/nextest.toml, profile ci-datasets. The full tier is
-  # `#[ignore]`, so it only runs because of --run-ignored all.
+  # Klar's own dataset suites (wohnung_*, all-67-language Rust benchmark, per-locale wohnung overlay).
+  # The filter lives in .config/nextest.toml, profile ci-datasets.
   datasets:
     name: dataset-suites
     needs: [build]
@@ -308,7 +307,7 @@ jobs:
           cargo-nextest nextest run --archive-file archives/klar-tests.tar.zst \
             --workspace-remap "${GITHUB_WORKSPACE}" \
             --profile ci-datasets --run-ignored all --no-fail-fast \
-            -E 'binary(voice_suite) | binary(full_home) | binary(parity_langs)' \
+            -E 'binary(voice_suite) | binary(benchmark) | binary(parity_langs)' \
             --status-level pass --success-output final
 
   # The operator UI: types, lint, component tests against a mocked engine API, the build

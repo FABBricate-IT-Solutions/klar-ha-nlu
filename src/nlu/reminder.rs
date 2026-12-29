@@ -13,15 +13,18 @@ use super::context::ParseContext;
 use super::draft::{execute, reject, Draft};
 
 pub(super) fn route(context: &ParseContext<'_>, tokens: &[String]) -> Option<Draft> {
-    if !reminder_shaped(tokens) {
+    if !is_shaped(tokens) {
         return None;
     }
     let Some(intent) = reminder_intent(tokens) else {
-        return Some(reject(RejectReason::OutOfDomain, speak_unknown()));
+        let mut draft = reject(RejectReason::OutOfDomain, speak_unknown());
+        draft.delegate_default = true;
+        return Some(draft);
     };
     let task = intent.slot("task").unwrap_or("reminder").to_string();
     let mut draft = execute(context, vec![intent], "reminder", 1.0, 1.0, true, true);
     draft.speech = ack(tokens, &task);
+    draft.delegate_default = true;
     Some(draft)
 }
 
@@ -29,8 +32,21 @@ fn ack(_tokens: &[String], task: &str) -> String {
     catalog().speech().reminder.replace("{task}", task)
 }
 
-fn reminder_shaped(tokens: &[String]) -> bool {
+pub(super) fn is_shaped(tokens: &[String]) -> bool {
     tokens.iter().any(|token| matches!(token.as_str(), "remind" | "reminder" | "reminders") || token.starts_with("erinner"))
+}
+
+pub(super) fn is_reminder_intent(name: &str) -> bool {
+    matches!(
+        name,
+        "SetReminderRelative"
+            | "SetReminderAbsolute"
+            | "SetReminderDaypart"
+            | "OpenReminderList"
+            | "CancelReminder"
+            | "CancelNextReminder"
+            | "CancelAllReminders"
+    )
 }
 
 fn reminder_intent(tokens: &[String]) -> Option<Intent> {

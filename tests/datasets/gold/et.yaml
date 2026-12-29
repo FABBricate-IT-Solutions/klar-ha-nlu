@@ -44,7 +44,6 @@ cases:
   - text: "Pane taimer viieks minutiks"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Lisa piim ostunimekirja"
     expect: "ListAdd:item=piim"
     kind: execute
@@ -54,7 +53,6 @@ cases:
   - text: "Lülita elutoa lamp sisse ja köögi lamp välja"
     expect: "TurnOn@living+TurnOff@kitchen"
     kind: execute
-    soft: "known gap: resolves as HassTurnOn"
   - text: "Lukusta välisuks"
     expect: "CONFIRM"
     kind: confirm

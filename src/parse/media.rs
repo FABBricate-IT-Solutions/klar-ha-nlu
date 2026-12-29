@@ -113,7 +113,10 @@ fn volume_intent(tokens: &[String], session: &Session, number: Option<i32>) -> O
         Intent::new("HassSetVolumeRelative").with("volume_step", "up")
     } else if any(tokens, &["leiser", "quieter", "runter"]) || (any(tokens, &["down"]) && has_volume_word(tokens)) {
         Intent::new("HassSetVolumeRelative").with("volume_step", "down")
-    } else if any(tokens, &["stumm", "lautlos", "mute", "silence", "quiet"]) && media_context(tokens) {
+    } else if (any(tokens, &["stumm", "lautlos", "mute", "silence", "quiet"])
+        || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Mute))))
+        && media_context(tokens)
+    {
         Intent::new("HassMediaPlayerMute")
     } else if any(tokens, &["ton", "unmute"]) && any(tokens, &["an", "on"]) {
         Intent::new("HassMediaPlayerUnmute")
@@ -137,7 +140,9 @@ fn transport_intent(tokens: &[String], action: Action, home: &HomeGraph, resolve
         "HassMediaNext"
     } else if (matches!(action, Action::MediaPlay) && !has_search_tail(tokens, home, resolved))
         || (matches!(action, Action::On) && music_resume(tokens))
-        || (catalog().any(tokens, catalog().playback_resume()) && music_context(tokens) && !has_search_tail(tokens, home, resolved))
+        || (catalog().any(tokens, catalog().playback_resume())
+            && (music_context(tokens) || (media_context(tokens) && !catalog().any(tokens, catalog().tv_words())))
+            && !has_search_tail(tokens, home, resolved))
     {
         "HassMediaUnpause"
     } else {

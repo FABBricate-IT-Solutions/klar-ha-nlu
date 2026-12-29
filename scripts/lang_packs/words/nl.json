@@ -1,5 +1,16 @@
 {
-  "color_names": {"red": "rood", "blue": "blauw", "green": "groen", "yellow": "geel", "orange": "oranje", "pink": "roze", "black": "zwart", "white": "wit", "purple": "paars", "warmwhite": "warmwit"},
+  "color_names": {
+    "red": "rood",
+    "blue": "blauw",
+    "green": "groen",
+    "yellow": "geel",
+    "orange": "oranje",
+    "pink": "roze",
+    "black": "zwart",
+    "white": "wit",
+    "purple": "paars",
+    "warmwhite": "warmwit"
+  },
   "notes": [
     "lexicon.w.list: boodschappenlijst is the spoken compound; keep lijst and boodschappen too.",
     "everyday.pause: \"Pauzeer de muziek\" must pause, never start a search for \"pauzeer muziek\"."
@@ -9,48 +20,181 @@
       "mod": "nl",
       "native": "Nederlands",
       "script": "Latn",
-      "variants": ["nl", "nl-NL", "nl-BE"],
+      "variants": [
+        "nl",
+        "nl-NL",
+        "nl-BE"
+      ],
       "w": {
-        "on": ["aanzetten", "aandoen", "inschakelen", "start", "activeer"],
-        "off": ["uitzetten", "uitdoen", "uitschakelen", "deactiveer", "stop"],
-        "open": ["open", "openen"],
-        "close": ["dicht", "sluit", "sluiten"],
-        "query": ["wat", "hoe", "status", "staat", "staan", "welk", "welke", "is", "zijn"],
-        "set": ["stel"],
-        "light": ["licht", "lamp", "verlichting", "lichten", "lampen"],
-        "cover": ["gordijn", "gordijnen", "jaloezie", "rolluik"],
-        "climate": ["verwarming", "temperatuur", "airco", "graden"],
-        "media": ["tv", "muziek", "volume"],
-        "lock": ["slot"],
-        "door": ["deur"],
-        "timer": ["timer"],
-        "list": ["lijst", "boodschappenlijst", "boodschappen"],
-        "fan": ["ventilator"],
-        "vacuum": ["stofzuiger"],
-        "scene": ["scene"],
-        "fillers": [
-          "de", "het", "een", "in", "alsjeblieft", "alstublieft", "me", "mijn", "kun", "kan", "kunt", "wil", "wilt", "zou", "je",
-          "jij", "u", "even", "eens", "er"
+        "on": [
+          "aanzetten",
+          "aandoen",
+          "inschakelen",
+          "start",
+          "activeer"
         ],
-        "and": ["en"],
-        "or": ["of"],
-        "yes": ["ja", "ok"],
-        "all": ["alle", "overal"],
-        "unlock": ["ontgrendel"],
-        "lock_v": ["vergrendel"],
-        "add": ["voeg"],
-        "done": ["klaar"],
-        "pause": ["pauze"],
-        "kitchen": ["keuken"],
-        "hours": ["uur"],
-        "minutes": ["minuut", "minuten"],
-        "seconds": ["seconde"],
-        "one": ["een"],
-        "window": ["raam", "ramen"],
-        "on_particles": ["aan"],
-        "off_particles": ["uit"],
-        "play": ["speel"],
-        "dock": ["terug", "station", "thuis"]
+        "off": [
+          "uitzetten",
+          "uitdoen",
+          "uitschakelen",
+          "deactiveer",
+          "stop"
+        ],
+        "open": [
+          "open",
+          "openen"
+        ],
+        "close": [
+          "dicht",
+          "sluit",
+          "sluiten"
+        ],
+        "query": [
+          "wat",
+          "hoe",
+          "status",
+          "staat",
+          "staan",
+          "welk",
+          "welke",
+          "is",
+          "zijn"
+        ],
+        "set": [
+          "stel"
+        ],
+        "light": [
+          "licht",
+          "lamp",
+          "verlichting",
+          "lichten",
+          "lampen"
+        ],
+        "cover": [
+          "gordijn",
+          "gordijnen",
+          "jaloezie",
+          "rolluik"
+        ],
+        "climate": [
+          "verwarming",
+          "temperatuur",
+          "airco",
+          "graden"
+        ],
+        "media": [
+          "tv",
+          "muziek",
+          "volume"
+        ],
+        "lock": [
+          "slot"
+        ],
+        "door": [
+          "deur"
+        ],
+        "timer": [
+          "timer"
+        ],
+        "list": [
+          "lijst",
+          "boodschappenlijst",
+          "boodschappen"
+        ],
+        "fan": [
+          "ventilator"
+        ],
+        "vacuum": [
+          "stofzuiger"
+        ],
+        "scene": [
+          "scene"
+        ],
+        "fillers": [
+          "de",
+          "het",
+          "een",
+          "in",
+          "alsjeblieft",
+          "alstublieft",
+          "me",
+          "mijn",
+          "kun",
+          "kan",
+          "kunt",
+          "wil",
+          "wilt",
+          "zou",
+          "je",
+          "jij",
+          "u",
+          "even",
+          "eens",
+          "er"
+        ],
+        "and": [
+          "en"
+        ],
+        "or": [
+          "of"
+        ],
+        "yes": [
+          "ja",
+          "ok"
+        ],
+        "all": [
+          "alle",
+          "overal"
+        ],
+        "unlock": [
+          "ontgrendel"
+        ],
+        "lock_v": [
+          "vergrendel"
+        ],
+        "add": [
+          "voeg"
+        ],
+        "done": [
+          "klaar"
+        ],
+        "pause": [
+          "pauze"
+        ],
+        "kitchen": [
+          "keuken"
+        ],
+        "hours": [
+          "uur"
+        ],
+        "minutes": [
+          "minuut",
+          "minuten"
+        ],
+        "seconds": [
+          "seconde"
+        ],
+        "one": [
+          "een"
+        ],
+        "window": [
+          "raam",
+          "ramen"
+        ],
+        "on_particles": [
+          "aan"
+        ],
+        "off_particles": [
+          "uit"
+        ],
+        "play": [
+          "speel"
+        ],
+        "dock": [
+          "terug",
+          "station",
+          "thuis"
+        ]
       },
       "speech": {
         "unknown": "Dat begreep ik niet. Zeg bijvoorbeeld welk licht aan moet.",
@@ -111,90 +255,352 @@
         "confirm": "Moet ik dat echt doen?"
       },
       "chat": {
-        "greet": ["hallo", "hoi"],
-        "thanks": ["dank"],
+        "greet": [
+          "hallo",
+          "hoi"
+        ],
+        "thanks": [
+          "dank"
+        ],
         "feeling": [],
-        "identity": ["wie"],
+        "identity": [
+          "wie"
+        ],
         "tell": [],
-        "yarn": ["verhaal"],
+        "yarn": [
+          "verhaal"
+        ],
         "world": [],
         "advice": [],
-        "open": ["wie"],
-        "news": ["nieuws"],
+        "open": [
+          "wie"
+        ],
+        "news": [
+          "nieuws"
+        ],
         "news_dismiss": [],
         "news_intro": "Kort nieuws.",
         "news_nudge": "Meer?",
         "news_done": "Ok."
       },
       "rooms": [
-        ["woonkamer", "wohnzimmer"],
-        ["keuken", "kuche"],
-        ["slaapkamer", "schlafzimmer"],
-        ["badkamer", "badezimmer"],
-        ["kantoor", "arbeitszimmer"],
-        ["gang", "flur"],
-        ["huis", "wohnung"]
+        [
+          "woonkamer",
+          "wohnzimmer"
+        ],
+        [
+          "keuken",
+          "kuche"
+        ],
+        [
+          "slaapkamer",
+          "schlafzimmer"
+        ],
+        [
+          "badkamer",
+          "badezimmer"
+        ],
+        [
+          "kantoor",
+          "arbeitszimmer"
+        ],
+        [
+          "gang",
+          "flur"
+        ],
+        [
+          "huis",
+          "wohnung"
+        ]
       ],
       "colors": [
-        ["rood", "red"],
-        ["blauw", "blue"],
-        ["groen", "green"],
-        ["geel", "yellow"],
-        ["oranje", "orange"],
-        ["roze", "pink"],
-        ["zwart", "black"],
-        ["wit", "white"],
-        ["paars", "purple"]
+        [
+          "rood",
+          "red"
+        ],
+        [
+          "blauw",
+          "blue"
+        ],
+        [
+          "groen",
+          "green"
+        ],
+        [
+          "geel",
+          "yellow"
+        ],
+        [
+          "oranje",
+          "orange"
+        ],
+        [
+          "roze",
+          "pink"
+        ],
+        [
+          "zwart",
+          "black"
+        ],
+        [
+          "wit",
+          "white"
+        ],
+        [
+          "paars",
+          "purple"
+        ]
       ],
       "numbers": [
-        ["nul", 0],
-        ["een", 1],
-        ["twee", 2],
-        ["drie", 3],
-        ["vier", 4],
-        ["vijf", 5],
-        ["zes", 6],
-        ["zeven", 7],
-        ["acht", 8],
-        ["negen", 9],
-        ["tien", 10],
-        ["elf", 11],
-        ["twaalf", 12],
-        ["dertien", 13],
-        ["veertien", 14],
-        ["vijftien", 15],
-        ["zestien", 16],
-        ["zeventien", 17],
-        ["achttien", 18],
-        ["negentien", 19],
-        ["twintig", 20],
-        ["dertig", 30],
-        ["veertig", 40],
-        ["vijftig", 50],
-        ["zestig", 60],
-        ["zeventig", 70],
-        ["tachtig", 80],
-        ["negentig", 90],
-        ["honderd", 100]
+        [
+          "nul",
+          0
+        ],
+        [
+          "een",
+          1
+        ],
+        [
+          "twee",
+          2
+        ],
+        [
+          "drie",
+          3
+        ],
+        [
+          "vier",
+          4
+        ],
+        [
+          "vijf",
+          5
+        ],
+        [
+          "zes",
+          6
+        ],
+        [
+          "zeven",
+          7
+        ],
+        [
+          "acht",
+          8
+        ],
+        [
+          "negen",
+          9
+        ],
+        [
+          "tien",
+          10
+        ],
+        [
+          "elf",
+          11
+        ],
+        [
+          "twaalf",
+          12
+        ],
+        [
+          "dertien",
+          13
+        ],
+        [
+          "veertien",
+          14
+        ],
+        [
+          "vijftien",
+          15
+        ],
+        [
+          "zestien",
+          16
+        ],
+        [
+          "zeventien",
+          17
+        ],
+        [
+          "achttien",
+          18
+        ],
+        [
+          "negentien",
+          19
+        ],
+        [
+          "twintig",
+          20
+        ],
+        [
+          "dertig",
+          30
+        ],
+        [
+          "veertig",
+          40
+        ],
+        [
+          "vijftig",
+          50
+        ],
+        [
+          "zestig",
+          60
+        ],
+        [
+          "zeventig",
+          70
+        ],
+        [
+          "tachtig",
+          80
+        ],
+        [
+          "negentig",
+          90
+        ],
+        [
+          "honderd",
+          100
+        ]
       ],
-      "smoke": [["zet het licht woonkamer aan", "HassTurnOn"], ["zet het licht keuken uit", "HassTurnOff"]],
+      "smoke": [
+        [
+          "zet het licht woonkamer aan",
+          "HassTurnOn"
+        ],
+        [
+          "zet het licht keuken uit",
+          "HassTurnOff"
+        ]
+      ],
       "personality": {
-        "butler": ["Goed. ", "Graag. ", ""],
-        "locker": ["Oké. ", "Prima. ", ""],
-        "fuersorglich": ["Ik doe het meteen. ", "Alles goed. ", ""],
-        "party": ["Lekker bezig. ", "Mooi. ", ""],
-        "grantig": ["Nou goed. ", "Als het moet. ", ""],
-        "sarkastisch": ["Natuurlijk. ", "Wat een verrassing. ", ""],
-        "pirat": ["Aye. ", "Kapitein. ", ""],
-        "hippie": ["Relax. ", "Rustig. ", ""],
-        "gollum": ["Ja. ", "Ja, mijn schat. ", ""],
-        "jarvis": ["Natuurlijk. ", "Ik doe het meteen. ", ""]
+        "butler": [
+          "Goed. ",
+          "Graag. ",
+          ""
+        ],
+        "locker": [
+          "Oké. ",
+          "Prima. ",
+          ""
+        ],
+        "fuersorglich": [
+          "Ik doe het meteen. ",
+          "Alles goed. ",
+          ""
+        ],
+        "party": [
+          "Lekker bezig. ",
+          "Mooi. ",
+          ""
+        ],
+        "grantig": [
+          "Nou goed. ",
+          "Als het moet. ",
+          ""
+        ],
+        "sarkastisch": [
+          "Natuurlijk. ",
+          "Wat een verrassing. ",
+          ""
+        ],
+        "pirat": [
+          "Aye. ",
+          "Kapitein. ",
+          ""
+        ],
+        "hippie": [
+          "Relax. ",
+          "Rustig. ",
+          ""
+        ],
+        "gollum": [
+          "Ja. ",
+          "Ja, mijn schat. ",
+          ""
+        ],
+        "jarvis": [
+          "Natuurlijk. ",
+          "Ik doe het meteen. ",
+          ""
+        ]
       },
-      "extra_verbs": [["zet", "Switch"], ["doe", "Switch"], ["doen", "Switch"], ["schakel", "Switch"], ["aan", "OnParticle"], ["uit", "Off"]]
+      "extra_verbs": [
+        [
+          "zet",
+          "Switch"
+        ],
+        [
+          "doe",
+          "Switch"
+        ],
+        [
+          "doen",
+          "Switch"
+        ],
+        [
+          "schakel",
+          "Switch"
+        ],
+        [
+          "aan",
+          "OnParticle"
+        ],
+        [
+          "uit",
+          "Off"
+        ]
+      ]
     }
   },
   "everyday": {
-    "pause": ["pauzeer"]
+    "pause": [
+      "pauzeer"
+    ],
+    "toggle": [
+      "wissel",
+      "omschakelen"
+    ],
+    "mute": [
+      "dempen",
+      "stil"
+    ],
+    "stop": [
+      "stop",
+      "stoppen"
+    ],
+    "list_remove": [
+      "verwijder",
+      "haal"
+    ],
+    "bedside": [
+      "nachtkastje"
+    ],
+    "left": [
+      "links",
+      "linker"
+    ],
+    "right": [
+      "rechts",
+      "rechter"
+    ],
+    "wrong": [
+      "fout",
+      "verkeerd",
+      "laatmaar"
+    ],
+    "world": [
+      "hoofdstad",
+      "planeet",
+      "geschiedenis",
+      "oceaan"
+    ]
   },
   "speech": {
     "timer_start": "De timer loopt.",
@@ -293,16 +699,49 @@
       "paused": "gepauzeerd",
       "idle": "inactief"
     },
-    "sensors": ["raamsensoren", "deursensoren", "bewegingssensoren", "rookmelders"]
+    "sensors": [
+      "raamsensoren",
+      "deursensoren",
+      "bewegingssensoren",
+      "rookmelders"
+    ]
   },
   "calendar": {
-    "nouns": ["kalender", "agenda", "afspraak", "afspraken"],
-    "query": ["komende", "agenda"],
-    "create": ["voeg", "plan", "zet"],
-    "today": ["vandaag"],
-    "tomorrow": ["morgen"],
-    "when": ["om", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
-    "resume": ["hervat", "verder"],
+    "nouns": [
+      "kalender",
+      "agenda",
+      "afspraak",
+      "afspraken"
+    ],
+    "query": [
+      "komende",
+      "agenda"
+    ],
+    "create": [
+      "voeg",
+      "plan",
+      "zet"
+    ],
+    "today": [
+      "vandaag"
+    ],
+    "tomorrow": [
+      "morgen"
+    ],
+    "when": [
+      "om",
+      "maandag",
+      "dinsdag",
+      "woensdag",
+      "donderdag",
+      "vrijdag",
+      "zaterdag",
+      "zondag"
+    ],
+    "resume": [
+      "hervat",
+      "verder"
+    ],
     "list_smoke": "wat staat in de agenda",
     "create_smoke": "voeg tandarts morgen om 15 kalender",
     "speech": {
@@ -319,8 +758,14 @@
       "calendar_which": "Welke afspraak?",
       "calendar_no_uid": "Deze afspraak heeft geen kenmerk."
     },
-    "delete": ["verwijder", "wis"],
-    "move": ["verplaats", "verschuif"],
+    "delete": [
+      "verwijder",
+      "wis"
+    ],
+    "move": [
+      "verplaats",
+      "verschuif"
+    ],
     "delete_smoke": "verwijder tandarts kalender",
     "move_smoke": "verplaats tandarts morgen om 16 kalender"
   },
@@ -332,19 +777,56 @@
     "at_minute": "om {h}:{mm}"
   },
   "household": {
-    "clock": ["hoe laat", "hoe laat is het"],
-    "weekday": ["welke dag", "welke weekdag", "welke dag is het", "welke dag is het vandaag"],
-    "weather": ["hoe is het weer", "weerbericht"],
-    "explain": ["wat heb je gehoord", "waarom gestopt"],
-    "greet": ["hallo", "hoi"],
-    "date": ["welke datum", "wat is de datum"],
-    "today": ["wat is vandaag"],
+    "clock": [
+      "hoe laat",
+      "hoe laat is het"
+    ],
+    "weekday": [
+      "welke dag",
+      "welke weekdag",
+      "welke dag is het",
+      "welke dag is het vandaag"
+    ],
+    "weather": [
+      "hoe is het weer",
+      "weerbericht"
+    ],
+    "explain": [
+      "wat heb je gehoord",
+      "waarom gestopt"
+    ],
+    "greet": [
+      "hallo",
+      "hoi"
+    ],
+    "date": [
+      "welke datum",
+      "wat is de datum"
+    ],
+    "today": [
+      "wat is vandaag"
+    ],
     "date_ok": "Vandaag is {weekday}, {date}.",
     "weekday_ok": "Vandaag is {weekday}.",
     "today_ok": "Vandaag is {weekday}, {date}.",
-    "thanks": ["dank", "bedankt", "dankjewel", "dankje"],
-    "undo": ["maak dat ongedaan", "maak het ongedaan", "maak dit ongedaan", "neem dat terug"],
-    "teach": ["noem dit ", "noem dat ", "noem het ", "dit heet "],
+    "thanks": [
+      "dank",
+      "bedankt",
+      "dankjewel",
+      "dankje"
+    ],
+    "undo": [
+      "maak dat ongedaan",
+      "maak het ongedaan",
+      "maak dit ongedaan",
+      "neem dat terug"
+    ],
+    "teach": [
+      "noem dit ",
+      "noem dat ",
+      "noem het ",
+      "dit heet "
+    ],
     "heard_nothing": "Ik heb nog niets gehoord.",
     "heard": "Ik hoorde: {text}.",
     "executed": " Uitgevoerd: {names}.",
@@ -362,25 +844,60 @@
     "clock_missing": "De tijd is nu even niet beschikbaar.",
     "no_weather": "Ik zie geen weergegevens."
   },
-  "except": ["behalve", "uitgezonderd"],
+  "except": [
+    "behalve",
+    "uitgezonderd"
+  ],
   "floors": {
-    "upper": ["boven", "verdieping"],
-    "ground": ["beneden", "begane"]
+    "upper": [
+      "boven",
+      "verdieping"
+    ],
+    "ground": [
+      "beneden",
+      "begane"
+    ]
   },
   "rooms": {
-    "entryway": ["hal"],
-    "family_room": ["huiskamer"],
-    "laundry": ["wasruimte"],
-    "powder_room": ["toilet"],
-    "garage": ["garage"],
-    "bedroom_2": ["slaapkamer2"],
-    "bedroom_3": ["slaapkamer3"],
-    "bedroom_4": ["slaapkamer4"],
-    "master_bath": ["badmaster"],
-    "kids": ["slaapkamerkids"],
-    "dining": ["huiskameress"],
-    "master_bedroom": ["slaapkamer"],
-    "hallway": ["halgang"]
+    "entryway": [
+      "hal"
+    ],
+    "family_room": [
+      "huiskamer"
+    ],
+    "laundry": [
+      "wasruimte"
+    ],
+    "powder_room": [
+      "toilet"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "slaapkamer2"
+    ],
+    "bedroom_3": [
+      "slaapkamer3"
+    ],
+    "bedroom_4": [
+      "slaapkamer4"
+    ],
+    "master_bath": [
+      "badmaster"
+    ],
+    "kids": [
+      "slaapkamerkids"
+    ],
+    "dining": [
+      "huiskameress"
+    ],
+    "master_bedroom": [
+      "slaapkamer"
+    ],
+    "hallway": [
+      "halgang"
+    ]
   },
   "things": {
     "island": "eiland",
@@ -406,26 +923,79 @@
     "warmwhite": "warmwit",
     "quiet": "zachter"
   },
-  "dock": ["terug", "station", "thuis"],
-  "play": ["speel"],
+  "dock": [
+    "terug",
+    "station",
+    "thuis"
+  ],
+  "play": [
+    "speel"
+  ],
   "timer": {
-    "decrease": ["verlaag"],
+    "decrease": [
+      "verlaag"
+    ],
     "how_long": "Hoe lang?",
     "units": {
-      "hours": ["uur"],
-      "minutes": ["minuut"],
-      "seconds": ["seconde"]
+      "hours": [
+        "uur"
+      ],
+      "minutes": [
+        "minuut"
+      ],
+      "seconds": [
+        "seconde"
+      ]
     },
-    "cancel": ["annuleer", "annuleren", "stop", "stoppen", "verwijder", "beeindig"]
+    "cancel": [
+      "annuleer",
+      "annuleren",
+      "stop",
+      "stoppen",
+      "verwijder",
+      "beeindig"
+    ]
   },
-  "negation": ["niet", "nee", "geen", "nooit", "niks", "niets", "nergens", "noch"],
+  "negation": [
+    "niet",
+    "nee",
+    "geen",
+    "nooit",
+    "niks",
+    "niets",
+    "nergens",
+    "noch"
+  ],
   "mood": {
-    "requests": ["kun je", "kan je", "kun jij", "kunt u", "wil je", "zou je", "zou u", "kunnen we"]
+    "requests": [
+      "kun je",
+      "kan je",
+      "kun jij",
+      "kunt u",
+      "wil je",
+      "zou je",
+      "zou u",
+      "kunnen we"
+    ],
+    "refers": [
+      "het",
+      "ze",
+      "die"
+    ]
   },
   "no": "Nee",
   "news": {
-    "news": ["nieuws", "berichten", "koppen", "briefing"],
-    "news_dismiss": ["stop", "genoeg", "nee"],
+    "news": [
+      "nieuws",
+      "berichten",
+      "koppen",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "genoeg",
+      "nee"
+    ],
     "news_intro": "Ik zoek het laatste nieuws even op.",
     "news_nudge": "Wil je over een bericht meer horen?",
     "news_done": "Ok."
@@ -438,14 +1008,42 @@
     "topics": "sport=sport politiek=politiek politieke=politiek economie=economie economische=economie tech=tech technologie=technologie wetenschap=wetenschap cultuur=cultuur",
     "glue": "wat welke welk is zijn er geef vertel lees laat zeg wil ik we graag horen weten zien kun kan je jij mij me het de een nieuwste actuele actueel belangrijkste vandaag van dag alle al allemaal kort korte samenvatting overzicht aan op in en wereld speelt gebeurt gebeurd gaande voor even eens",
     "say": [
-      "Wat is het laatste nieuws van vandaag?", "Vertel me meer over de scholen", "Wat is er op de scholen gebeurd?",
-      "Geef me al het actuele nieuws daarover", "sportnieuws", "nieuws over Tesla"
+      "Wat is het laatste nieuws van vandaag?",
+      "Vertel me meer over de scholen",
+      "Wat is er op de scholen gebeurd?",
+      "Geef me al het actuele nieuws daarover",
+      "sportnieuws",
+      "nieuws over Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
-    "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
+    "weekdays": [
+      "maandag",
+      "dinsdag",
+      "woensdag",
+      "donderdag",
+      "vrijdag",
+      "zaterdag",
+      "zondag"
+    ],
+    "months": [
+      "januari",
+      "februari",
+      "maart",
+      "april",
+      "mei",
+      "juni",
+      "juli",
+      "augustus",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

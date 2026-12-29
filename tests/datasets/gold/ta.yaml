@@ -29,26 +29,21 @@ cases:
   - text: "ஹீட்டரை 21 டிகிரிக்கு அமை"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "படுக்கையறை திரைச்சீலையைத் திற"
     expect: "TurnOn@bedroom"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "படுக்கையறை திரைச்சீலையை மூடு"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: rejected (NoTarget)"
   - text: "சமையலறை விளக்கு எரிகிறதா?"
     expect: "GetState@kitchen"
     kind: execute
   - text: "வரவேற்பறையில் வெப்பநிலை என்ன?"
     expect: "GetTemp@living"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "ஐந்து நிமிட டைமரை அமை"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "ஷாப்பிங் பட்டியலில் பால் சேர்"
     expect: "ListAdd:item=பால்"
     kind: execute
@@ -61,4 +56,3 @@ cases:
   - text: "இப்போது மணி என்ன?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

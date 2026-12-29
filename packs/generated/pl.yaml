@@ -45,6 +45,8 @@ verbs:
   - Color
 - - fioletowy
   - Color
+- - gotowe
+  - ListComplete
 - - jak
   - Query
 - - lista
@@ -83,6 +85,10 @@ verbs:
   - Color
 - - procent
   - Percent
+- - przelacz
+  - Toggle
+- - przelacznik
+  - Toggle
 - - rozowe
   - Color
 - - rozowo
@@ -93,14 +99,22 @@ verbs:
   - Scene
 - - sciemniaj
   - Dim
+- - scisz
+  - Mute
+- - skresl
+  - ListRemove
 - - srednio
   - Dim
 - - stacja
   - Dock
+- - stop
+  - Stop
 - - timer
   - Timer
 - - ustaw
   - Set
+- - usun
+  - ListRemove
 - - wentylator
   - FanNoun
 - - wlacz
@@ -109,6 +123,8 @@ verbs:
   - 'On'
 - - wstrzymaj
   - Pause
+- - wycisz
+  - Mute
 - - wylacz
   - 'Off'
 - - wylaczyc
@@ -123,6 +139,8 @@ verbs:
   - Close
 - - zapal
   - 'On'
+- - zatrzymaj
+  - Stop
 - - zgas
   - 'Off'
 - - zielona
@@ -143,6 +161,8 @@ verbs:
   - Color
 - - zolty
   - Color
+- - zrobione
+  - ListComplete
 talk:
   fillers:
   - to
@@ -180,7 +200,9 @@ talk:
   question_words:
   - co
   - jak
-  correction: []
+  correction:
+  - źle
+  - błąd
   clarify_pick: []
 nouns:
   light_nouns:

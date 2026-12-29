@@ -1,10 +1,9 @@
 name: Language parity
 # Pin Ubuntu 26.04. ubuntu-latest moves to this image through November 2026.
 
-# Every compiled locale: the full parity rubric, the conversation overlay and both
-# full-home tiers. Too slow for every pull request (about 15 CPU minutes for the
-# full tier alone), so weekly or by hand. Locales that are not at zero have a
-# recorded ceiling in tests/fixtures/suite_bounds.yaml; more failures fail the run.
+# Every compiled locale: the full parity rubric, the conversation overlay, and the
+# pure-Rust 67-language reference-home benchmark (strict 100% gate). Parity locales
+# that are not at zero have a recorded ceiling in tests/fixtures/suite_bounds.yaml.
 on:
   schedule:
     - cron: "27 4 * * 1"
@@ -37,6 +36,6 @@ jobs:
           cache-on-failure: true
       - name: Per-locale parity and conversation overlay
         run: cargo nextest run --locked --profile ci-lang --no-fail-fast --run-ignored all --test parity_langs
-      - name: Full-home quick and full (every locale)
+      - name: Pure-Rust all-language benchmark (every locale, 100% strict)
         if: ${{ !cancelled() }}
-        run: cargo nextest run --locked --profile ci-lang --no-fail-fast --run-ignored all --test full_home
+        run: cargo nextest run --locked --profile ci-lang --no-fail-fast --test benchmark

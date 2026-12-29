@@ -5,6 +5,7 @@
 
 use crate::common::home::{area, ent, home};
 use crate::voice_suite_support::{conversations, suite_home};
+use klar_nlu::eval::benchmark::{benchmark_sentences, reference_home};
 use klar_nlu::lang::LangId;
 use klar_nlu::nlu::parse;
 use klar_nlu::session::Session;
@@ -23,7 +24,6 @@ const WOHNUNG_DE: &[&str] = &[
 ];
 const WOHNUNG_EN: &[&str] =
     &["area", "assist", "conversation", "devices", "multiple_intents", "query_area", "query_devices", "state_persistance"];
-const TIERS: &[&str] = &["quick", "full"];
 
 fn steps(plan: Option<&IntentPlan>) -> String {
     let intents = plan.map(IntentPlan::intents).unwrap_or_default();
@@ -88,28 +88,53 @@ fn assert_inherits(parent: &str, child: &str, suites: &[(&str, &[&str])], at_lea
     );
 }
 
-const GERMAN: &[(&str, &[&str])] = &[("wohnung_mittel", WOHNUNG_DE), ("full_home/de", TIERS)];
-const ENGLISH: &[(&str, &[&str])] = &[("wohnung_en", WOHNUNG_EN), ("full_home/en", TIERS)];
-const PORTUGUESE: &[(&str, &[&str])] = &[("full_home/pt", TIERS)];
+fn assert_inherits_benchmark(parent: LangId, child: LangId, at_least: usize) {
+    let home = reference_home(parent);
+    let mut differences = Vec::new();
+    let cases = benchmark_sentences(parent);
+    let seen = cases.len();
+    for (label, turns) in cases {
+        let want = talk(parent.code(), &home, &turns);
+        let got = talk(child.code(), &home, &turns);
+        if got != want {
+            differences.push(format!("benchmark/{label} {turns:?}\n    {}: {want:?}\n    {}: {got:?}", parent.code(), child.code()));
+        }
+    }
+    assert!(seen >= at_least, "{}: only {seen} benchmark cases", child.code());
+    assert!(
+        differences.is_empty(),
+        "{} decides differently from {} in {} of {seen} benchmark cases:\n{}",
+        child.code(),
+        parent.code(),
+        differences.len(),
+        differences.join("\n")
+    );
+}
+
+const GERMAN: &[(&str, &[&str])] = &[("wohnung_mittel", WOHNUNG_DE)];
+const ENGLISH: &[(&str, &[&str])] = &[("wohnung_en", WOHNUNG_EN)];
 
 #[test]
 fn german_suites_decide_the_same_under_de_at() {
-    assert_inherits("de", "de-AT", GERMAN, 1000);
+    assert_inherits("de", "de-AT", GERMAN, 400);
+    assert_inherits_benchmark(LangId::from_code("de").expect("de"), LangId::from_code("de-AT").expect("de-AT"), 100);
 }
 
 #[test]
 fn german_suites_decide_the_same_under_de_ch() {
-    assert_inherits("de", "de-CH", GERMAN, 1000);
+    assert_inherits("de", "de-CH", GERMAN, 400);
+    assert_inherits_benchmark(LangId::from_code("de").expect("de"), LangId::from_code("de-CH").expect("de-CH"), 100);
 }
 
 #[test]
 fn english_suites_decide_the_same_under_en_gb() {
-    assert_inherits("en", "en-GB", ENGLISH, 1000);
+    assert_inherits("en", "en-GB", ENGLISH, 150);
+    assert_inherits_benchmark(LangId::from_code("en").expect("en"), LangId::from_code("en-GB").expect("en-GB"), 100);
 }
 
 #[test]
 fn portuguese_suites_decide_the_same_under_pt_br() {
-    assert_inherits("pt", "pt-BR", PORTUGUESE, 100);
+    assert_inherits_benchmark(LangId::from_code("pt").expect("pt"), LangId::from_code("pt-BR").expect("pt-BR"), 100);
 }
 
 fn german_home() -> HomeGraph {

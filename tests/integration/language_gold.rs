@@ -252,7 +252,7 @@ fn family_violation(expect: &str, run: &Run) -> Option<String> {
     }
     let writes = run.intents.iter().filter(|intent| !is_read(&intent.name));
     match expect {
-        "CHAT" | "CONFIRM" => writes.map(|intent| format!("{expect} sentence executed {} instead", intent.name)).next(),
+        "CHAT" | "CONFIRM" | "CLARIFY" => writes.map(|intent| format!("{expect} sentence executed {} instead", intent.name)).next(),
         _ => {
             let heads: Vec<_> = expect.split('+').map(|part| head_names(&parse_want(part).head)).collect();
             let families: Vec<Family> = heads.iter().map(|(_, family)| *family).collect();
@@ -276,6 +276,7 @@ fn exact_match(expect: &str, run: &Run) -> bool {
     match expect {
         "CONFIRM" => matches!(run.decision, ParseDecision::Confirm { .. }),
         "CHAT" => matches!(run.decision, ParseDecision::Chat),
+        "CLARIFY" => matches!(run.decision, ParseDecision::Clarify { .. }),
         _ => {
             let wants: Vec<Want> = expect.split('+').map(parse_want).collect();
             matches!(run.decision, ParseDecision::Execute)
@@ -313,7 +314,7 @@ fn every_locale_has_a_gold_file_with_natural_cases() {
                 assert!(!reason.trim().is_empty(), "{code} soft case {:?} needs a reason", case.text);
             }
             if let Some(kind) = &case.kind {
-                assert!(matches!(kind.as_str(), "execute" | "confirm" | "chat"), "{code} unknown kind {kind}");
+                assert!(matches!(kind.as_str(), "execute" | "confirm" | "chat" | "clarify"), "{code} unknown kind {kind}");
             }
             for part in case.expect.split('+') {
                 heads.insert(parse_want(part).head);
@@ -393,6 +394,7 @@ fn gold_cases_without_soft_reason_match_exactly() {
     println!("GOLD_TOTAL hard={hard} soft={soft}");
     assert!(bad.is_empty(), "gold cases without a soft reason must match exactly:\n{}", bad.join("\n"));
     assert!(stale.is_empty(), "soft gold cases that pass now:\n{}", stale.join("\n"));
+    assert_eq!(soft, 0, "all 67 locales reached 100% hard gold; do not reintroduce soft waivers");
 }
 
 /// A locale may not hide behind soft cases: some natural sentences must be exact gates.

@@ -1,37 +1,125 @@
 {
-  "color_names": {"red": "vermell", "blue": "blau", "green": "verd", "yellow": "groc", "orange": "taronja", "pink": "rosa", "black": "negre", "white": "blanc", "purple": "lila", "warmwhite": "blanc càlid"},
+  "color_names": {
+    "red": "vermell",
+    "blue": "blau",
+    "green": "verd",
+    "yellow": "groc",
+    "orange": "taronja",
+    "pink": "rosa",
+    "black": "negre",
+    "white": "blanc",
+    "purple": "lila",
+    "warmwhite": "blanc càlid"
+  },
   "color_forms": [
-    ["vermella", "red"],
-    ["blava", "blue"],
-    ["verda", "green"],
-    ["groga", "yellow"],
-    ["blanca", "white"]
+    [
+      "vermella",
+      "red"
+    ],
+    [
+      "blava",
+      "blue"
+    ],
+    [
+      "verda",
+      "green"
+    ],
+    [
+      "groga",
+      "yellow"
+    ],
+    [
+      "blanca",
+      "white"
+    ]
   ],
   "lexicon": {
     "native": "Català",
-    "variants": ["ca", "ca-ES"],
-    "on": ["encen", "activa"],
-    "off": ["apaga", "desactiva"],
-    "open": ["obri"],
-    "close": ["tanca"],
-    "query": ["que", "com", "estat"],
-    "set": ["posa"],
-    "light": ["llum", "lampada"],
-    "cover": ["cortina", "persiana"],
-    "climate": ["calefaccio", "temperatura", "aire"],
-    "media": ["tv", "musica"],
-    "lock": ["pany"],
-    "door": ["porta"],
-    "timer": ["temporitzador"],
-    "list": ["llista"],
-    "fan": ["ventilador"],
-    "vacuum": ["aspiradora"],
-    "scene": ["escena"],
-    "fillers": ["el", "la", "els", "les", "siusplau"],
-    "and": ["i"],
-    "or": ["o"],
-    "yes": ["si", "ok"],
-    "all": ["tot", "tots"],
+    "variants": [
+      "ca",
+      "ca-ES"
+    ],
+    "on": [
+      "encen",
+      "activa"
+    ],
+    "off": [
+      "apaga",
+      "desactiva"
+    ],
+    "open": [
+      "obri"
+    ],
+    "close": [
+      "tanca"
+    ],
+    "query": [
+      "que",
+      "com",
+      "estat"
+    ],
+    "set": [
+      "posa"
+    ],
+    "light": [
+      "llum",
+      "lampada"
+    ],
+    "cover": [
+      "cortina",
+      "persiana"
+    ],
+    "climate": [
+      "calefaccio",
+      "temperatura",
+      "aire"
+    ],
+    "media": [
+      "tv",
+      "musica"
+    ],
+    "lock": [
+      "pany"
+    ],
+    "door": [
+      "porta"
+    ],
+    "timer": [
+      "temporitzador"
+    ],
+    "list": [
+      "llista"
+    ],
+    "fan": [
+      "ventilador"
+    ],
+    "vacuum": [
+      "aspiradora"
+    ],
+    "scene": [
+      "escena"
+    ],
+    "fillers": [
+      "el",
+      "la",
+      "els",
+      "les",
+      "siusplau"
+    ],
+    "and": [
+      "i"
+    ],
+    "or": [
+      "o"
+    ],
+    "yes": [
+      "si",
+      "ok"
+    ],
+    "all": [
+      "tot",
+      "tots"
+    ],
     "living": "sala",
     "kitchen": "cuina",
     "unknown": "No ho he entès. Digues-me, per exemple, quin llum vols encendre.",
@@ -55,51 +143,209 @@
       "list_add": "A la llista."
     },
     "personality": {
-      "butler": ["Molt be. ", "Amb gust. ", ""],
-      "locker": ["Fet. ", "D'acord. ", ""],
-      "fuersorglich": ["Ara mateix. ", "Tot be. ", ""],
-      "party": ["Som-hi. ", "Genial. ", ""],
-      "grantig": ["Be. ", "Si cal. ", ""],
-      "sarkastisch": ["Esclar. ", "Quina sorpresa. ", ""],
-      "pirat": ["Aye. ", "Capita. ", ""],
-      "hippie": ["Tranqui. ", "Suaument. ", ""],
-      "gollum": ["Si. ", "Si, el meu tesoro. ", ""]
+      "butler": [
+        "Molt be. ",
+        "Amb gust. ",
+        ""
+      ],
+      "locker": [
+        "Fet. ",
+        "D'acord. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Ara mateix. ",
+        "Tot be. ",
+        ""
+      ],
+      "party": [
+        "Som-hi. ",
+        "Genial. ",
+        ""
+      ],
+      "grantig": [
+        "Be. ",
+        "Si cal. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Esclar. ",
+        "Quina sorpresa. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Capita. ",
+        ""
+      ],
+      "hippie": [
+        "Tranqui. ",
+        "Suaument. ",
+        ""
+      ],
+      "gollum": [
+        "Si. ",
+        "Si, el meu tesoro. ",
+        ""
+      ]
     },
     "numbers": [
-      "zero", "un", "dos", "tres", "quatre", "cinc", "sis", "set", "vuit", "nou", "deu", "onze", "dotze", "tretze", "catorze",
-      "quinze", "setze", "disset", "divuit", "dinou", "vint", "trenta", "quaranta", "cinquanta", "seixanta", "setanta",
-      "vuitanta", "noranta", "cent"
+      "zero",
+      "un",
+      "dos",
+      "tres",
+      "quatre",
+      "cinc",
+      "sis",
+      "set",
+      "vuit",
+      "nou",
+      "deu",
+      "onze",
+      "dotze",
+      "tretze",
+      "catorze",
+      "quinze",
+      "setze",
+      "disset",
+      "divuit",
+      "dinou",
+      "vint",
+      "trenta",
+      "quaranta",
+      "cinquanta",
+      "seixanta",
+      "setanta",
+      "vuitanta",
+      "noranta",
+      "cent"
     ],
     "colors": [
-      ["vermell", "red"],
-      ["blau", "blue"],
-      ["verd", "green"],
-      ["groc", "yellow"],
-      ["taronja", "orange"],
-      ["rosa", "pink"],
-      ["negre", "black"],
-      ["blanc", "white"],
-      ["lila", "purple"]
+      [
+        "vermell",
+        "red"
+      ],
+      [
+        "blau",
+        "blue"
+      ],
+      [
+        "verd",
+        "green"
+      ],
+      [
+        "groc",
+        "yellow"
+      ],
+      [
+        "taronja",
+        "orange"
+      ],
+      [
+        "rosa",
+        "pink"
+      ],
+      [
+        "negre",
+        "black"
+      ],
+      [
+        "blanc",
+        "white"
+      ],
+      [
+        "lila",
+        "purple"
+      ]
     ],
     "and_join": " i ",
     "or_join": " o ",
     "extra_w": {
-      "unlock": ["obri"],
-      "lock_v": ["bloqueja"],
-      "add": ["afegeix"],
-      "done": ["fet"],
-      "pause": ["pausa"],
-      "hours": ["hora"],
-      "minutes": ["minut"],
-      "seconds": ["segon"]
+      "unlock": [
+        "obri"
+      ],
+      "lock_v": [
+        "bloqueja"
+      ],
+      "add": [
+        "afegeix"
+      ],
+      "done": [
+        "fet"
+      ],
+      "pause": [
+        "pausa"
+      ],
+      "hours": [
+        "hora"
+      ],
+      "minutes": [
+        "minut"
+      ],
+      "seconds": [
+        "segon"
+      ]
     }
   },
   "everyday": {
-    "on": ["engega", "encendre"],
-    "open": ["obre"],
-    "unlock": ["desbloqueja", "desbloquejar"],
-    "lock_v": ["bloquejar"],
-    "off": ["apagar"]
+    "on": [
+      "engega",
+      "encendre"
+    ],
+    "open": [
+      "obre"
+    ],
+    "unlock": [
+      "desbloqueja",
+      "desbloquejar"
+    ],
+    "lock_v": [
+      "bloquejar"
+    ],
+    "off": [
+      "apagar"
+    ],
+    "toggle": [
+      "commuta",
+      "alterna"
+    ],
+    "mute": [
+      "silencia",
+      "mut"
+    ],
+    "stop": [
+      "atura",
+      "para"
+    ],
+    "list_remove": [
+      "treu",
+      "elimina"
+    ],
+    "bedside": [
+      "tauleta"
+    ],
+    "left": [
+      "esquerra",
+      "esquerre"
+    ],
+    "right": [
+      "dreta",
+      "dret"
+    ],
+    "wrong": [
+      "incorrecte",
+      "equivocat"
+    ],
+    "world": [
+      "capital",
+      "planeta",
+      "historia",
+      "ocea"
+    ],
+    "one": [
+      "un",
+      "una"
+    ]
   },
   "speech": {
     "list_remove": "He tret {item} de la llista.",
@@ -126,7 +372,11 @@
     "light_suffix": "la llum ",
     "area_light": "la llum {loc}",
     "or_home": "l'aparell",
-    "jarvis": ["És clar, senyor. ", "Ara mateix. ", ""],
+    "jarvis": [
+      "És clar, senyor. ",
+      "Ara mateix. ",
+      ""
+    ],
     "need_which": "Digues-me quin aparell vols dir.",
     "correction": "D'acord, descarto la darrera frase.",
     "turn_on": "He encès {target}.",
@@ -226,13 +476,34 @@
   },
   "empty_place": "No hi ha cap aparell.",
   "calendar": {
-    "nouns": ["calendari", "agenda", "cita"],
-    "query": ["propers", "agenda"],
-    "create": ["afegeix", "planifica"],
-    "today": ["avui"],
-    "tomorrow": ["dema"],
-    "when": ["a", "dilluns", "dimarts"],
-    "resume": ["repren", "continua"],
+    "nouns": [
+      "calendari",
+      "agenda",
+      "cita"
+    ],
+    "query": [
+      "propers",
+      "agenda"
+    ],
+    "create": [
+      "afegeix",
+      "planifica"
+    ],
+    "today": [
+      "avui"
+    ],
+    "tomorrow": [
+      "dema"
+    ],
+    "when": [
+      "a",
+      "dilluns",
+      "dimarts"
+    ],
+    "resume": [
+      "repren",
+      "continua"
+    ],
     "list_smoke": "que hi ha al calendari",
     "create_smoke": "afegeix dentista dema a 15 calendari",
     "speech": {
@@ -249,8 +520,12 @@
       "calendar_which": "Quina cita?",
       "calendar_no_uid": "Aquesta cita no té identificador."
     },
-    "delete": ["esborra"],
-    "move": ["mou"],
+    "delete": [
+      "esborra"
+    ],
+    "move": [
+      "mou"
+    ],
     "delete_smoke": "esborra dentista calendari",
     "move_smoke": "mou dentista dema a 16 calendari"
   },
@@ -262,15 +537,46 @@
     "at_minute": "a les {h}:{mm}"
   },
   "household": {
-    "clock": ["quina hora", "quina hora es"],
-    "weekday": ["quin dia", "quin dia es"],
-    "weather": ["quin temps", "el temps"],
-    "explain": ["que has sentit", "per que has parat"],
-    "greet": ["hola", "bon dia"],
-    "thanks": ["gracies", "merci"],
-    "date": ["quina data es", "quina data es avui", "quina es la data", "a quina data som", "a quants som"],
-    "undo": ["desfes aixo", "desfes-ho", "desfes el que has fet"],
-    "teach": ["anomena aixo ", "aixo es diu "],
+    "clock": [
+      "quina hora",
+      "quina hora es"
+    ],
+    "weekday": [
+      "quin dia",
+      "quin dia es"
+    ],
+    "weather": [
+      "quin temps",
+      "el temps"
+    ],
+    "explain": [
+      "que has sentit",
+      "per que has parat"
+    ],
+    "greet": [
+      "hola",
+      "bon dia"
+    ],
+    "thanks": [
+      "gracies",
+      "merci"
+    ],
+    "date": [
+      "quina data es",
+      "quina data es avui",
+      "quina es la data",
+      "a quina data som",
+      "a quants som"
+    ],
+    "undo": [
+      "desfes aixo",
+      "desfes-ho",
+      "desfes el que has fet"
+    ],
+    "teach": [
+      "anomena aixo ",
+      "aixo es diu "
+    ],
     "heard_nothing": "Encara no he sentit res.",
     "heard": "He sentit: {text}.",
     "executed": " Executat: {names}.",
@@ -291,25 +597,60 @@
     "today_ok": "Avui és {weekday}, {date}.",
     "no_weather": "No veig cap informació del temps."
   },
-  "except": ["excepte", "tret"],
+  "except": [
+    "excepte",
+    "tret"
+  ],
   "floors": {
-    "upper": ["pis", "dalt"],
-    "ground": ["baix", "terra"]
+    "upper": [
+      "pis",
+      "dalt"
+    ],
+    "ground": [
+      "baix",
+      "terra"
+    ]
   },
   "rooms": {
-    "entryway": ["entrada"],
-    "family_room": ["salaestar"],
-    "laundry": ["bugaderia"],
-    "powder_room": ["lavabo"],
-    "garage": ["garage"],
-    "bedroom_2": ["habitacio2"],
-    "bedroom_3": ["habitacio3"],
-    "bedroom_4": ["habitacio4"],
-    "master_bath": ["banymaster"],
-    "kids": ["habitaciokids"],
-    "dining": ["salaestaress"],
-    "master_bedroom": ["habitacio"],
-    "hallway": ["entradagang"]
+    "entryway": [
+      "entrada"
+    ],
+    "family_room": [
+      "salaestar"
+    ],
+    "laundry": [
+      "bugaderia"
+    ],
+    "powder_room": [
+      "lavabo"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "habitacio2"
+    ],
+    "bedroom_3": [
+      "habitacio3"
+    ],
+    "bedroom_4": [
+      "habitacio4"
+    ],
+    "master_bath": [
+      "banymaster"
+    ],
+    "kids": [
+      "habitaciokids"
+    ],
+    "dining": [
+      "salaestaress"
+    ],
+    "master_bedroom": [
+      "habitacio"
+    ],
+    "hallway": [
+      "entradagang"
+    ]
   },
   "things": {
     "island": "illa",
@@ -334,26 +675,72 @@
     "warmwhite": "blanccalent",
     "quiet": "mesbaix"
   },
-  "dock": ["base", "estacio"],
-  "play": ["reprodueix"],
+  "dock": [
+    "base",
+    "estacio"
+  ],
+  "play": [
+    "reprodueix"
+  ],
   "timer": {
-    "decrease": ["redueix"],
+    "decrease": [
+      "redueix"
+    ],
     "how_long": "Quant de temps?",
     "units": {
-      "hours": ["hora"],
-      "minutes": ["minut"],
-      "seconds": ["segon"]
+      "hours": [
+        "hora"
+      ],
+      "minutes": [
+        "minut"
+      ],
+      "seconds": [
+        "segon"
+      ]
     },
-    "cancel": ["cancel", "cancela", "cancella", "atura", "esborra"]
+    "cancel": [
+      "cancel",
+      "cancela",
+      "cancella",
+      "atura",
+      "esborra"
+    ]
   },
-  "negation": ["no", "mai", "ningú", "res", "tampoc", "ni"],
+  "negation": [
+    "no",
+    "mai",
+    "ningú",
+    "res",
+    "tampoc",
+    "ni"
+  ],
   "mood": {
-    "requests": ["pots", "podries", "pot", "podria"]
+    "requests": [
+      "pots",
+      "podries",
+      "pot",
+      "podria"
+    ],
+    "refers": [
+      "ho",
+      "el",
+      "la",
+      "els"
+    ]
   },
   "no": "No",
   "news": {
-    "news": ["noticies", "noticia", "actualitat", "briefing"],
-    "news_dismiss": ["stop", "prou", "no"],
+    "news": [
+      "noticies",
+      "noticia",
+      "actualitat",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "prou",
+      "no"
+    ],
     "news_intro": "Miro les notícies d'ara.",
     "news_nudge": "En vols saber més d'alguna?",
     "news_done": "D'acord."
@@ -366,16 +753,41 @@
     "topics": "esports=esports d'esports=esports esport=esports esportives=esports política=política polítiques=política economia=economia econòmiques=economia tecnologia=tecnologia ciència=ciència cultura=cultura",
     "glue": "què quines quina quins són és hi ha dona'm digue'm explica'm llegeix vull voldria pots sentir escoltar saber les els la el un una unes de del dels avui d'avui dia últimes últims actuals actual totes tots tot principals importants resum breu ara món passa passat em me a en i",
     "say": [
-      "Quines són les notícies d'avui?", "Explica'm més sobre les escoles", "Què ha passat a les escoles?",
-      "Dona'm totes les notícies actuals sobre això", "notícies d'esports", "notícies sobre Tesla"
+      "Quines són les notícies d'avui?",
+      "Explica'm més sobre les escoles",
+      "Què ha passat a les escoles?",
+      "Dona'm totes les notícies actuals sobre això",
+      "notícies d'esports",
+      "notícies sobre Tesla"
     ],
-    "want": ["esports", "tesla"]
+    "want": [
+      "esports",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"],
+    "weekdays": [
+      "dilluns",
+      "dimarts",
+      "dimecres",
+      "dijous",
+      "divendres",
+      "dissabte",
+      "diumenge"
+    ],
     "months": [
-      "de gener", "de febrer", "de març", "d’abril", "de maig", "de juny", "de juliol", "d’agost", "de setembre", "d’octubre",
-      "de novembre", "de desembre"
+      "de gener",
+      "de febrer",
+      "de març",
+      "d’abril",
+      "de maig",
+      "de juny",
+      "de juliol",
+      "d’agost",
+      "de setembre",
+      "d’octubre",
+      "de novembre",
+      "de desembre"
     ],
     "pattern": "{d} {month} del {y}"
   }

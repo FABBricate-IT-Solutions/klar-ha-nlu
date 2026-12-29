@@ -15,5 +15,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
         "dapatkah kamu",
     ],
     question_openers: &["apa", "apakah"],
+    refers: &["itu", "nya"],
     ..MoodWords::EMPTY
 };

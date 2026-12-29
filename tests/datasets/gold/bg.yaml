@@ -29,15 +29,12 @@ cases:
   - text: "Задай отоплението на 21 градуса"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Отвори щорите в спалнята"
     expect: "TurnOn@bedroom"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Затвори щорите в спалнята"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: rejected (NoTarget)"
   - text: "Включена ли е лампата в кухнята?"
     expect: "GetState@kitchen"
     kind: execute

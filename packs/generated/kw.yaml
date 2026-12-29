@@ -20,24 +20,34 @@ verbs:
   - Color
 - - blue
   - Color
+- - chanjya
+  - Toggle
 - - degea
   - Close
 - - dialhwedha
   - Unlock
 - - diffyg
   - 'Off'
+- - dilea
+  - ListRemove
 - - du
   - Color
 - - enow
   - 'On'
+- - enowi
+  - 'On'
 - - glas
   - Color
+- - golowi
+  - 'On'
 - - green
   - Color
 - - gwari
   - Play
 - - gweles
   - Scene
+- - gwrys
+  - ListComplete
 - - gwynn
   - Color
 - - gwynnrudh
@@ -48,16 +58,24 @@ verbs:
   - FanNoun
 - - gwyrdh
   - Color
+- - hedhi
+  - Stop
 - - igeri
   - Open
-- - kans
+- - kansran
   - Percent
+- - keworra
+  - Add
+- - kowlwrys
+  - ListComplete
 - - kres
   - Dim
 - - lehe
   - Lower
 - - melyn
   - Color
+- - mud
+  - Mute
 - - next
   - Next
 - - orange
@@ -88,8 +106,18 @@ verbs:
   - Dock
 - - settya
   - Set
+- - sevel
+  - Stop
+- - skwychya
+  - Toggle
+- - studhya
+  - 'Off'
 - - sughva
   - VacuumNoun
+- - tawelhe
+  - Mute
+- - tenna
+  - ListRemove
 - - termyn
   - Timer
 - - termynell
@@ -108,7 +136,9 @@ talk:
   - yn
   action_keep:
   - enow
+  - golowi
   - diffyg
+  - studhya
   - igeri
   - degea
   conjunctions:
@@ -132,7 +162,9 @@ talk:
   - pyth
   question_words:
   - pyth
-  correction: []
+  correction:
+  - kamm
+  - gwag
   clarify_pick: []
 nouns:
   light_nouns:
@@ -148,6 +180,7 @@ nouns:
   - gwyns
   climate_nouns:
   - tomder
+  - tomheans
   media_nouns:
   - ilow
   - pellwolok
@@ -404,6 +437,8 @@ numbers:
   - 3
 - - peswar
   - 4
+- - bymp
+  - 5
 - - pymp
   - 5
 - - hwegh
@@ -436,7 +471,7 @@ numbers:
   - 19
 - - ugens
   - 20
-- - ugensonan
+- - unnek
   - 21
 - - ugensdew
   - 22
@@ -495,6 +530,8 @@ numbers:
 - - dewgensnaw
   - 49
 - - deghadewgens
+  - 50
+- - hanter kans
   - 50
 - - deghadewgensonan
   - 51
@@ -634,6 +671,7 @@ household:
   clock:
   - py eur yw
   - py dermyn
+  - pyth yw an eur
   date:
   - py dydhyas yw
   - py dedhyas yw

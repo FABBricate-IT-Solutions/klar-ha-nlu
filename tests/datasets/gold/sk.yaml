@@ -44,7 +44,6 @@ cases:
   - text: "Nastav časovač na päť minút"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Pridaj mlieko do nákupného zoznamu"
     expect: "ListAdd:item=mlieko"
     kind: execute

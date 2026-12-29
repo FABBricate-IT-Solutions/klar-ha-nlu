@@ -59,8 +59,12 @@ verbs:
   - Set
 - - ตั้งเวลา
   - Timer
+- - ถัดไป
+  - Next
 - - น้ําเงิน
   - Color
+- - ปรับ
+  - Set
 - - ปลด
   - Unlock
 - - ปลดล็อก
@@ -71,6 +75,10 @@ verbs:
   - Dim
 - - ปิด
   - 'Off'
+- - ปิดเสียง
+  - Mute
+- - พัก
+  - Pause
 - - พัดลม
   - FanNoun
 - - มืดลง
@@ -83,10 +91,14 @@ verbs:
   - List
 - - ลด
   - Lower
+- - ลบ
+  - ListRemove
 - - ล็อก
   - Lock
 - - ล็อค
   - Lock
+- - สลับ
+  - Toggle
 - - ส้ม
   - Color
 - - หยุด
@@ -103,6 +115,8 @@ verbs:
   - 'On'
 - - เพิ่ม
   - Add
+- - เลิก
+  - Stop
 - - เล่น
   - Play
 - - เสร็จ
@@ -116,6 +130,8 @@ talk:
   - ที่
   - ใน
   - หน่อย
+  - ช่วย
+  - เป็น
   action_keep:
   - เปิด
   - poetfai
@@ -155,7 +171,8 @@ talk:
   - ยังไง
   - arai
   - yangngai
-  correction: []
+  correction:
+  - ผิด
   clarify_pick: []
 nouns:
   light_nouns:

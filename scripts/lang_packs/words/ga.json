@@ -1,42 +1,131 @@
 {
-  "color_names": {"red": "dearg", "blue": "gorm", "green": "glas", "yellow": "buí", "orange": "oráiste", "pink": "bándearg", "black": "dubh", "white": "bán", "purple": "corcra", "warmwhite": "bán te"},
+  "color_names": {
+    "red": "dearg",
+    "blue": "gorm",
+    "green": "glas",
+    "yellow": "buí",
+    "orange": "oráiste",
+    "pink": "bándearg",
+    "black": "dubh",
+    "white": "bán",
+    "purple": "corcra",
+    "warmwhite": "bán te"
+  },
   "color_forms": [
-    ["dearg", "red"],
-    ["gorm", "blue"],
-    ["glas", "green"],
-    ["buí", "yellow"],
-    ["oráiste", "orange"],
-    ["bándearg", "pink"],
-    ["dubh", "black"],
-    ["bán", "white"],
-    ["corcra", "purple"],
-    ["uaine", "green"]
+    [
+      "dearg",
+      "red"
+    ],
+    [
+      "gorm",
+      "blue"
+    ],
+    [
+      "glas",
+      "green"
+    ],
+    [
+      "buí",
+      "yellow"
+    ],
+    [
+      "oráiste",
+      "orange"
+    ],
+    [
+      "bándearg",
+      "pink"
+    ],
+    [
+      "dubh",
+      "black"
+    ],
+    [
+      "bán",
+      "white"
+    ],
+    [
+      "corcra",
+      "purple"
+    ],
+    [
+      "uaine",
+      "green"
+    ]
   ],
   "lexicon": {
     "native": "Gaeilge",
-    "variants": ["ga", "ga-IE"],
-    "on": ["cas"],
-    "off": ["much"],
-    "open": ["oscail"],
-    "close": ["dun"],
-    "query": ["cad"],
-    "set": ["socraigh"],
-    "light": ["solas"],
-    "cover": ["cuirtin"],
-    "climate": ["teas"],
-    "media": ["teilifis"],
-    "lock": ["glas"],
-    "door": ["doras"],
-    "timer": ["amadoir"],
-    "list": ["liosta"],
-    "fan": ["fean"],
-    "vacuum": ["folusaire"],
-    "scene": ["radharc"],
-    "fillers": ["an", "sa"],
-    "and": ["agus"],
-    "or": ["no"],
-    "yes": ["ta"],
-    "all": ["uile"],
+    "variants": [
+      "ga",
+      "ga-IE"
+    ],
+    "on": [
+      "cas"
+    ],
+    "off": [
+      "much"
+    ],
+    "open": [
+      "oscail"
+    ],
+    "close": [
+      "dun"
+    ],
+    "query": [
+      "cad"
+    ],
+    "set": [
+      "socraigh"
+    ],
+    "light": [
+      "solas"
+    ],
+    "cover": [
+      "cuirtin"
+    ],
+    "climate": [
+      "teas"
+    ],
+    "media": [
+      "teilifis"
+    ],
+    "lock": [
+      "glas"
+    ],
+    "door": [
+      "doras"
+    ],
+    "timer": [
+      "amadoir"
+    ],
+    "list": [
+      "liosta"
+    ],
+    "fan": [
+      "fean"
+    ],
+    "vacuum": [
+      "folusaire"
+    ],
+    "scene": [
+      "radharc"
+    ],
+    "fillers": [
+      "an",
+      "sa"
+    ],
+    "and": [
+      "agus"
+    ],
+    "or": [
+      "no"
+    ],
+    "yes": [
+      "ta"
+    ],
+    "all": [
+      "uile"
+    ],
     "living": "seomra",
     "kitchen": "cistin",
     "unknown": "Níor thuig mé é sin.",
@@ -60,29 +149,144 @@
       "list_add": "Ar an liosta."
     },
     "personality": {
-      "butler": ["Go maith. ", "Le pleisiur. ", ""],
-      "locker": ["Faighte. ", "Deanta. ", ""],
-      "fuersorglich": ["Deanaim e anois. ", "Ta gach rud ceart. ", ""],
-      "party": ["Ar aghaidh linn. ", "Deas. ", ""],
-      "grantig": ["Ceart go leor. ", "Mas eigean. ", ""],
-      "sarkastisch": ["Ar ndoigh. ", "Nach ionadh. ", ""],
-      "pirat": ["Aye. ", "Captaen. ", ""],
-      "hippie": ["Easca. ", "Socair. ", ""],
-      "gollum": ["Ta. ", "Ta, a stor. ", ""]
+      "butler": [
+        "Go maith. ",
+        "Le pleisiur. ",
+        ""
+      ],
+      "locker": [
+        "Faighte. ",
+        "Deanta. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Deanaim e anois. ",
+        "Ta gach rud ceart. ",
+        ""
+      ],
+      "party": [
+        "Ar aghaidh linn. ",
+        "Deas. ",
+        ""
+      ],
+      "grantig": [
+        "Ceart go leor. ",
+        "Mas eigean. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Ar ndoigh. ",
+        "Nach ionadh. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captaen. ",
+        ""
+      ],
+      "hippie": [
+        "Easca. ",
+        "Socair. ",
+        ""
+      ],
+      "gollum": [
+        "Ta. ",
+        "Ta, a stor. ",
+        ""
+      ]
     },
     "numbers": [
-      "naid", "aon", "do", "tri", "ceathair", "cuig", "se", "seacht", "ocht", "naoi", "deich", "aonndead", "doceag", "triceag",
-      "ceathairdeag", "cuigdeag", "sedeag", "seachtdead", "ochtdead", "naoideag", "fiche", "triocha", "daichead", "caoga",
-      "seasca", "seachtod", "ochto", "nocad", "cead"
+      "naid",
+      "aon",
+      "do",
+      "tri",
+      "ceathair",
+      "cuig",
+      "se",
+      "seacht",
+      "ocht",
+      "naoi",
+      "deich",
+      "aonndead",
+      "doceag",
+      "triceag",
+      "ceathairdeag",
+      "cuigdeag",
+      "sedeag",
+      "seachtdead",
+      "ochtdead",
+      "naoideag",
+      "fiche",
+      "triocha",
+      "daichead",
+      "caoga",
+      "seasca",
+      "seachtod",
+      "ochto",
+      "nocad",
+      "cead"
     ],
     "and_join": " agus ",
     "or_join": " no "
   },
   "everyday": {
-    "pause": ["sos"],
-    "on": ["las", "siúl"],
-    "lock_v": ["glasáil"],
-    "unlock": ["díghlasáil"]
+    "pause": [
+      "sos"
+    ],
+    "on": [
+      "las",
+      "siúl"
+    ],
+    "lock_v": [
+      "glasáil",
+      "ghlas",
+      "glas"
+    ],
+    "unlock": [
+      "díghlasáil"
+    ],
+    "toggle": [
+      "scoránaigh",
+      "athraigh"
+    ],
+    "mute": [
+      "balbhaigh",
+      "ciúin"
+    ],
+    "stop": [
+      "stad",
+      "stop"
+    ],
+    "list_remove": [
+      "bain",
+      "scrios"
+    ],
+    "add": [
+      "cuirleis"
+    ],
+    "done": [
+      "críochnaithe",
+      "déanta"
+    ],
+    "bedside": [
+      "taobhleapa"
+    ],
+    "left": [
+      "clé"
+    ],
+    "right": [
+      "deas"
+    ],
+    "wrong": [
+      "mícheart",
+      "botún"
+    ],
+    "world": [
+      "príomhchathair",
+      "pláinéad",
+      "stair",
+      "aigéan"
+    ]
   },
   "speech": {
     "light_suffix": "solas ",
@@ -107,7 +311,11 @@
     "cool_noun": "aerchóiriú",
     "loc_home": "sa bhaile",
     "fan_set": "Tá an gaothrán ag {n} faoin gcéad.",
-    "jarvis": ["Ar ndóigh, a dhuine uasail. ", "Láithreach. ", ""],
+    "jarvis": [
+      "Ar ndóigh, a dhuine uasail. ",
+      "Láithreach. ",
+      ""
+    ],
     "need_which": "Abair liom cén gléas atá i gceist agat.",
     "correction": "Ceart go leor, fágfaidh mé an abairt dheireanach ar lár.",
     "clarify_or": " nó ",
@@ -209,13 +417,28 @@
   },
   "empty_place": "Níl aon ghléas ann.",
   "calendar": {
-    "nouns": ["feilire", "coinne"],
-    "query": ["ata"],
-    "create": ["cuir"],
-    "today": ["inniu"],
-    "tomorrow": ["amarach"],
-    "when": ["ag"],
-    "resume": ["atchuir"],
+    "nouns": [
+      "feilire",
+      "coinne"
+    ],
+    "query": [
+      "ata"
+    ],
+    "create": [
+      "cuir"
+    ],
+    "today": [
+      "inniu"
+    ],
+    "tomorrow": [
+      "amarach"
+    ],
+    "when": [
+      "ag"
+    ],
+    "resume": [
+      "atchuir"
+    ],
     "list_smoke": "cad ata ar an fheilire",
     "create_smoke": "cuir fiacloir amarach ag 15 feilire",
     "speech": {
@@ -232,8 +455,12 @@
       "calendar_which": "Cén t-imeacht?",
       "calendar_no_uid": "Níl aon aitheantóir ag an imeacht sin."
     },
-    "delete": ["scrios"],
-    "move": ["bog"],
+    "delete": [
+      "scrios"
+    ],
+    "move": [
+      "bog"
+    ],
     "delete_smoke": "scrios fiacloir feilire",
     "move_smoke": "bog fiacloir amarach ag 16 feilire"
   },
@@ -245,14 +472,44 @@
     "at_minute": "ag {h}:{mm}"
   },
   "household": {
-    "clock": ["cen t-am e", "cad e an t-am"],
-    "weekday": ["cen la e", "cad e an la"],
-    "weather": ["cen chuma ata ar an aimsir", "aimsir"],
-    "explain": ["cad a chuala tu", "cen fath ar stop tu"],
-    "greet": ["dia duit", "haigh"],
-    "thanks": ["go raibh maith agat", "go raibh maith agaibh", "buiochas", "grma"],
-    "date": ["cen data e", "cad e an data", "cen data ata ann", "cen data ata ann inniu", "cad e data an lae inniu"],
-    "undo": ["cealaigh e sin", "tarraing siar e sin", "cuir ar ais mar a bhi se"],
+    "clock": [
+      "cen t-am e",
+      "cad e an t-am"
+    ],
+    "weekday": [
+      "cen la e",
+      "cad e an la"
+    ],
+    "weather": [
+      "cen chuma ata ar an aimsir",
+      "aimsir"
+    ],
+    "explain": [
+      "cad a chuala tu",
+      "cen fath ar stop tu"
+    ],
+    "greet": [
+      "dia duit",
+      "haigh"
+    ],
+    "thanks": [
+      "go raibh maith agat",
+      "go raibh maith agaibh",
+      "buiochas",
+      "grma"
+    ],
+    "date": [
+      "cen data e",
+      "cad e an data",
+      "cen data ata ann",
+      "cen data ata ann inniu",
+      "cad e data an lae inniu"
+    ],
+    "undo": [
+      "cealaigh e sin",
+      "tarraing siar e sin",
+      "cuir ar ais mar a bhi se"
+    ],
     "heard_nothing": "Níor chuala mé aon rud fós.",
     "heard": "Chuala mé: {text}.",
     "executed": " Curtha i gcrích: {names}.",
@@ -271,27 +528,66 @@
     "date_ok": "{weekday}, {date}, atá ann inniu.",
     "weekday_ok": "{weekday} atá ann inniu.",
     "today_ok": "{weekday}, {date}, atá ann inniu.",
-    "no_weather": "Ní fheicim aon eolas faoin aimsir."
+    "no_weather": "Ní fheicim aon eolas faoin aimsir.",
+    "teach": [
+      "glaoigh air seo ",
+      "tabhair air "
+    ]
   },
-  "except": ["ach", "seachas"],
+  "except": [
+    "ach",
+    "seachas"
+  ],
   "floors": {
-    "upper": ["urlár", "thuas"],
-    "ground": ["bun", "thios"]
+    "upper": [
+      "urlár",
+      "thuas"
+    ],
+    "ground": [
+      "bun",
+      "thios"
+    ]
   },
   "rooms": {
-    "entryway": ["halla"],
-    "family_room": ["seomrateaghlaigh"],
-    "laundry": ["seomraniochta"],
-    "powder_room": ["leithreas"],
-    "garage": ["garage"],
-    "bedroom_2": ["seomraleong2"],
-    "bedroom_3": ["seomraleong3"],
-    "bedroom_4": ["seomraleong4"],
-    "master_bath": ["folcadanmaster"],
-    "kids": ["seomraleongkids"],
-    "dining": ["seomrateaghlaighess"],
-    "master_bedroom": ["seomraleong"],
-    "hallway": ["hallagang"]
+    "entryway": [
+      "halla"
+    ],
+    "family_room": [
+      "seomrateaghlaigh"
+    ],
+    "laundry": [
+      "seomraniochta"
+    ],
+    "powder_room": [
+      "leithreas"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "seomraleong2"
+    ],
+    "bedroom_3": [
+      "seomraleong3"
+    ],
+    "bedroom_4": [
+      "seomraleong4"
+    ],
+    "master_bath": [
+      "folcadanmaster"
+    ],
+    "kids": [
+      "seomraleongkids"
+    ],
+    "dining": [
+      "seomrateaghlaighess"
+    ],
+    "master_bedroom": [
+      "seomraleong"
+    ],
+    "hallway": [
+      "hallagang"
+    ]
   },
   "things": {
     "island": "oilean",
@@ -316,28 +612,75 @@
     "warmwhite": "bante",
     "quiet": "nios ciúine"
   },
-  "dock": ["staisiun", "abhaile"],
-  "play": ["seinn"],
+  "dock": [
+    "staisiun",
+    "abhaile"
+  ],
+  "play": [
+    "seinn"
+  ],
   "timer": {
-    "decrease": ["laghdaigh"],
+    "decrease": [
+      "laghdaigh"
+    ],
     "how_long": "Cá fhad?",
     "units": {
-      "hours": ["uair"],
-      "minutes": ["noimead"],
-      "seconds": ["soicind"]
+      "hours": [
+        "uair"
+      ],
+      "minutes": [
+        "noimead"
+      ],
+      "seconds": [
+        "soicind"
+      ]
     },
-    "music": ["ceol"],
-    "cancel": ["cealaigh", "stad", "scrios"]
+    "music": [
+      "ceol"
+    ],
+    "cancel": [
+      "cealaigh",
+      "stad",
+      "scrios"
+    ]
   },
-  "negation": ["ní", "níl", "ná", "nach", "riamh"],
+  "negation": [
+    "ní",
+    "níl",
+    "ná",
+    "nach",
+    "riamh"
+  ],
   "mood": {
-    "openers": ["an bhfuil", "an raibh", "nach bhfuil", "nach raibh"],
-    "requests": ["an féidir leat", "an bhféadfá", "ar mhiste leat"]
+    "openers": [
+      "an bhfuil",
+      "an raibh",
+      "nach bhfuil",
+      "nach raibh"
+    ],
+    "requests": [
+      "an féidir leat",
+      "an bhféadfá",
+      "ar mhiste leat"
+    ],
+    "refers": [
+      "é",
+      "í",
+      "iad"
+    ]
   },
   "no": "Níl",
   "news": {
-    "news": ["nuacht", "nuachta", "briefing"],
-    "news_dismiss": ["stop", "leor", "ni"],
+    "news": [
+      "nuacht",
+      "nuachta",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "leor",
+      "ni"
+    ],
     "news_intro": "Féachfaidh mé ar an nuacht.",
     "news_nudge": "An dteastaíonn níos mó faoi cheann?",
     "news_done": "Ceart go leor."
@@ -350,16 +693,41 @@
     "topics": "spóirt=spórt spórt=spórt polaitíocht=polaitíocht polaitíochta=polaitíocht gnó=gnó eacnamaíocht=eacnamaíocht teicneolaíocht=teicneolaíocht eolaíocht=eolaíocht cultúr=cultúr",
     "glue": "cad céard cén é í iad atá tá bhfuil an na inniu tabhair dom inis léigh ba mhaith liom teastaíonn uaim cloisteáil is déanaí reatha uile go léir príomh achoimre gearr anois domhan tharla ar sa sna i le agus a",
     "say": [
-      "Cad é an nuacht is déanaí inniu?", "Inis dom tuilleadh faoi na scoileanna", "Cad a tharla sna scoileanna?",
-      "Tabhair dom an nuacht reatha go léir faoi sin", "nuacht spóirt", "nuacht faoi Tesla"
+      "Cad é an nuacht is déanaí inniu?",
+      "Inis dom tuilleadh faoi na scoileanna",
+      "Cad a tharla sna scoileanna?",
+      "Tabhair dom an nuacht reatha go léir faoi sin",
+      "nuacht spóirt",
+      "nuacht faoi Tesla"
     ],
-    "want": ["spórt", "tesla"]
+    "want": [
+      "spórt",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Dé Luain", "Dé Máirt", "Dé Céadaoin", "Déardaoin", "Dé hAoine", "Dé Sathairn", "Dé Domhnaigh"],
+    "weekdays": [
+      "Dé Luain",
+      "Dé Máirt",
+      "Dé Céadaoin",
+      "Déardaoin",
+      "Dé hAoine",
+      "Dé Sathairn",
+      "Dé Domhnaigh"
+    ],
     "months": [
-      "Eanáir", "Feabhra", "Márta", "Aibreán", "Bealtaine", "Meitheamh", "Iúil", "Lúnasa", "Meán Fómhair", "Deireadh Fómhair",
-      "Samhain", "Nollaig"
+      "Eanáir",
+      "Feabhra",
+      "Márta",
+      "Aibreán",
+      "Bealtaine",
+      "Meitheamh",
+      "Iúil",
+      "Lúnasa",
+      "Meán Fómhair",
+      "Deireadh Fómhair",
+      "Samhain",
+      "Nollaig"
     ],
     "pattern": "{d} {month} {y}"
   }

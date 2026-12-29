@@ -1,36 +1,120 @@
 {
-  "color_names": {"red": "roșu", "blue": "albastru", "green": "verde", "yellow": "galben", "orange": "portocaliu", "pink": "roz", "black": "negru", "white": "alb", "purple": "mov", "warmwhite": "alb cald"},
+  "color_names": {
+    "red": "roșu",
+    "blue": "albastru",
+    "green": "verde",
+    "yellow": "galben",
+    "orange": "portocaliu",
+    "pink": "roz",
+    "black": "negru",
+    "white": "alb",
+    "purple": "mov",
+    "warmwhite": "alb cald"
+  },
   "color_forms": [
-    ["roșie", "red"],
-    ["albă", "white"],
-    ["galbenă", "yellow"]
+    [
+      "roșie",
+      "red"
+    ],
+    [
+      "albă",
+      "white"
+    ],
+    [
+      "galbenă",
+      "yellow"
+    ]
   ],
-  "notes": ["everyday.cover: \"jaluzelele\" is the blinds, never the bedroom light."],
+  "notes": [
+    "everyday.cover: \"jaluzelele\" is the blinds, never the bedroom light."
+  ],
   "lexicon": {
     "native": "Română",
-    "variants": ["ro", "ro-RO"],
-    "on": ["aprinde", "porneste"],
-    "off": ["stinge", "opreste"],
-    "open": ["deschide"],
-    "close": ["inchide"],
-    "query": ["ce", "cum", "stare"],
-    "set": ["pune"],
-    "light": ["lumina", "lampa"],
-    "cover": ["perdea", "jaluzea"],
-    "climate": ["incalzire", "temperatura", "aer"],
-    "media": ["tv", "muzica"],
-    "lock": ["yala"],
-    "door": ["usa"],
-    "timer": ["cronometru"],
-    "list": ["lista"],
-    "fan": ["ventilator"],
-    "vacuum": ["aspirator"],
-    "scene": ["scena"],
-    "fillers": ["o", "un", "in", "te", "rog"],
-    "and": ["si"],
-    "or": ["sau"],
-    "yes": ["da", "ok"],
-    "all": ["tot", "toate"],
+    "variants": [
+      "ro",
+      "ro-RO"
+    ],
+    "on": [
+      "aprinde",
+      "porneste"
+    ],
+    "off": [
+      "stinge",
+      "opreste"
+    ],
+    "open": [
+      "deschide"
+    ],
+    "close": [
+      "inchide"
+    ],
+    "query": [
+      "ce",
+      "cum",
+      "stare"
+    ],
+    "set": [
+      "pune"
+    ],
+    "light": [
+      "lumina",
+      "lampa"
+    ],
+    "cover": [
+      "perdea",
+      "jaluzea"
+    ],
+    "climate": [
+      "incalzire",
+      "temperatura",
+      "aer"
+    ],
+    "media": [
+      "tv",
+      "muzica"
+    ],
+    "lock": [
+      "yala"
+    ],
+    "door": [
+      "usa"
+    ],
+    "timer": [
+      "cronometru"
+    ],
+    "list": [
+      "lista"
+    ],
+    "fan": [
+      "ventilator"
+    ],
+    "vacuum": [
+      "aspirator"
+    ],
+    "scene": [
+      "scena"
+    ],
+    "fillers": [
+      "o",
+      "un",
+      "in",
+      "te",
+      "rog"
+    ],
+    "and": [
+      "si"
+    ],
+    "or": [
+      "sau"
+    ],
+    "yes": [
+      "da",
+      "ok"
+    ],
+    "all": [
+      "tot",
+      "toate"
+    ],
     "living": "sufragerie",
     "kitchen": "bucatarie",
     "unknown": "Nu am înțeles. Spune-mi, de exemplu, ce lumină să aprind.",
@@ -54,51 +138,215 @@
       "list_add": "E pe lista."
     },
     "personality": {
-      "butler": ["Foarte bine. ", "Cu placere. ", ""],
-      "locker": ["Gata. ", "Ok. ", ""],
-      "fuersorglich": ["Imediat. ", "Totul e bine. ", ""],
-      "party": ["Hai. ", "Super. ", ""],
-      "grantig": ["Bine. ", "Daca trebuie. ", ""],
-      "sarkastisch": ["Sigur. ", "Ce surpriza. ", ""],
-      "pirat": ["Aye. ", "Capitane. ", ""],
-      "hippie": ["Relax. ", "Linistit. ", ""],
-      "gollum": ["Da. ", "Da, comoara mea. ", ""]
+      "butler": [
+        "Foarte bine. ",
+        "Cu placere. ",
+        ""
+      ],
+      "locker": [
+        "Gata. ",
+        "Ok. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Imediat. ",
+        "Totul e bine. ",
+        ""
+      ],
+      "party": [
+        "Hai. ",
+        "Super. ",
+        ""
+      ],
+      "grantig": [
+        "Bine. ",
+        "Daca trebuie. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Sigur. ",
+        "Ce surpriza. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Capitane. ",
+        ""
+      ],
+      "hippie": [
+        "Relax. ",
+        "Linistit. ",
+        ""
+      ],
+      "gollum": [
+        "Da. ",
+        "Da, comoara mea. ",
+        ""
+      ]
     },
     "numbers": [
-      "zero", "unu", "doi", "trei", "patru", "cinci", "sase", "sapte", "opt", "noua", "zece", "unsprezece", "doisprezece",
-      "treisprezece", "paisprezece", "cincisprezece", "saisprezece", "saptesprezece", "optsprezece", "nouasprezece",
-      "douazeci", "treizeci", "patruzeci", "cincizeci", "saizeci", "saptezeci", "optzeci", "nouazeci", "suta"
+      "zero",
+      "unu",
+      "doi",
+      "trei",
+      "patru",
+      "cinci",
+      "sase",
+      "sapte",
+      "opt",
+      "noua",
+      "zece",
+      "unsprezece",
+      "doisprezece",
+      "treisprezece",
+      "paisprezece",
+      "cincisprezece",
+      "saisprezece",
+      "saptesprezece",
+      "optsprezece",
+      "nouasprezece",
+      "douazeci",
+      "treizeci",
+      "patruzeci",
+      "cincizeci",
+      "saizeci",
+      "saptezeci",
+      "optzeci",
+      "nouazeci",
+      "suta"
     ],
     "colors": [
-      ["rosu", "red"],
-      ["albastru", "blue"],
-      ["verde", "green"],
-      ["galben", "yellow"],
-      ["portocaliu", "orange"],
-      ["roz", "pink"],
-      ["negru", "black"],
-      ["alb", "white"],
-      ["mov", "purple"]
+      [
+        "rosu",
+        "red"
+      ],
+      [
+        "albastru",
+        "blue"
+      ],
+      [
+        "verde",
+        "green"
+      ],
+      [
+        "galben",
+        "yellow"
+      ],
+      [
+        "portocaliu",
+        "orange"
+      ],
+      [
+        "roz",
+        "pink"
+      ],
+      [
+        "negru",
+        "black"
+      ],
+      [
+        "alb",
+        "white"
+      ],
+      [
+        "mov",
+        "purple"
+      ]
     ],
     "and_join": " și ",
     "or_join": " sau ",
     "extra_w": {
-      "unlock": ["deschide"],
-      "lock_v": ["blocheaza"],
-      "add": ["adauga"],
-      "done": ["gata"],
-      "pause": ["pauza"],
-      "hours": ["ora"],
-      "minutes": ["minut"],
-      "seconds": ["secunda"]
+      "unlock": [
+        "deschide"
+      ],
+      "lock_v": [
+        "blocheaza"
+      ],
+      "add": [
+        "adauga"
+      ],
+      "done": [
+        "gata"
+      ],
+      "pause": [
+        "pauza"
+      ],
+      "hours": [
+        "ora"
+      ],
+      "minutes": [
+        "minut"
+      ],
+      "seconds": [
+        "secunda"
+      ]
     }
   },
   "everyday": {
-    "cover": ["jaluzele", "jaluzelele", "perdele", "perdelele"],
-    "lock_v": ["încuie"],
-    "unlock": ["descuie", "deblochează"],
-    "on": ["aprindeți", "porniți"],
-    "off": ["stingeți", "opriți"]
+    "cover": [
+      "jaluzele",
+      "jaluzelele",
+      "perdele",
+      "perdelele"
+    ],
+    "lock_v": [
+      "încuie"
+    ],
+    "unlock": [
+      "descuie",
+      "deblochează"
+    ],
+    "on": [
+      "aprindeți",
+      "porniți"
+    ],
+    "off": [
+      "stingeți",
+      "opriți"
+    ],
+    "toggle": [
+      "comuta",
+      "schimba"
+    ],
+    "mute": [
+      "mut",
+      "silentios"
+    ],
+    "stop": [
+      "stop",
+      "inceteaza"
+    ],
+    "list_remove": [
+      "elimina",
+      "scoate"
+    ],
+    "bedside": [
+      "noptiera"
+    ],
+    "left": [
+      "stanga",
+      "stang"
+    ],
+    "right": [
+      "dreapta",
+      "drept"
+    ],
+    "wrong": [
+      "gresit",
+      "eroare"
+    ],
+    "world": [
+      "capitala",
+      "planeta",
+      "istorie",
+      "ocean"
+    ],
+    "set": [
+      "seteaza"
+    ],
+    "climate": [
+      "incalzirea"
+    ]
   },
   "speech": {
     "list_remove": "Am scos {item} de pe listă.",
@@ -125,7 +373,11 @@
     "light_suffix": "lumina ",
     "area_light": "lumina {loc}",
     "or_home": "aparatul",
-    "jarvis": ["Sigur, domnule. ", "Imediat. ", ""],
+    "jarvis": [
+      "Sigur, domnule. ",
+      "Imediat. ",
+      ""
+    ],
     "need_which": "Spune-mi la ce aparat te referi.",
     "correction": "Bine, ignor ultima frază.",
     "turn_on": "Am pornit {target}.",
@@ -223,13 +475,34 @@
   },
   "empty_place": "Nu există niciun aparat.",
   "calendar": {
-    "nouns": ["calendar", "agenda", "programare"],
-    "query": ["urmatoare", "agenda"],
-    "create": ["adauga", "programeaza"],
-    "today": ["azi"],
-    "tomorrow": ["maine"],
-    "when": ["la", "luni", "marti"],
-    "resume": ["reia", "continua"],
+    "nouns": [
+      "calendar",
+      "agenda",
+      "programare"
+    ],
+    "query": [
+      "urmatoare",
+      "agenda"
+    ],
+    "create": [
+      "adauga",
+      "programeaza"
+    ],
+    "today": [
+      "azi"
+    ],
+    "tomorrow": [
+      "maine"
+    ],
+    "when": [
+      "la",
+      "luni",
+      "marti"
+    ],
+    "resume": [
+      "reia",
+      "continua"
+    ],
     "list_smoke": "ce e in calendar",
     "create_smoke": "adauga dentist maine la 15 calendar",
     "speech": {
@@ -246,8 +519,12 @@
       "calendar_which": "Ce eveniment?",
       "calendar_no_uid": "Acest eveniment nu are identificator."
     },
-    "delete": ["sterge"],
-    "move": ["muta"],
+    "delete": [
+      "sterge"
+    ],
+    "move": [
+      "muta"
+    ],
     "delete_smoke": "sterge dentist calendar",
     "move_smoke": "muta dentist maine la 16 calendar"
   },
@@ -259,15 +536,47 @@
     "at_minute": "la {h}:{mm}"
   },
   "household": {
-    "clock": ["ce ora", "cat este ceasul"],
-    "weekday": ["ce zi", "ce zi este"],
-    "weather": ["ce vreme", "vremea"],
-    "explain": ["ce ai auzit", "de ce te-ai oprit"],
-    "greet": ["salut", "buna"],
-    "thanks": ["multumesc", "mersi"],
-    "date": ["ce data este", "ce data este azi", "ce data e azi", "care este data", "in ce data suntem"],
-    "undo": ["anuleaza asta", "anuleaza ultima actiune", "anuleaza ce ai facut"],
-    "teach": ["numeste asta ", "numeste-l ", "asta se numeste "],
+    "clock": [
+      "ce ora",
+      "cat este ceasul"
+    ],
+    "weekday": [
+      "ce zi",
+      "ce zi este"
+    ],
+    "weather": [
+      "ce vreme",
+      "vremea"
+    ],
+    "explain": [
+      "ce ai auzit",
+      "de ce te-ai oprit"
+    ],
+    "greet": [
+      "salut",
+      "buna"
+    ],
+    "thanks": [
+      "multumesc",
+      "mersi"
+    ],
+    "date": [
+      "ce data este",
+      "ce data este azi",
+      "ce data e azi",
+      "care este data",
+      "in ce data suntem"
+    ],
+    "undo": [
+      "anuleaza asta",
+      "anuleaza ultima actiune",
+      "anuleaza ce ai facut"
+    ],
+    "teach": [
+      "numeste asta ",
+      "numeste-l ",
+      "asta se numeste "
+    ],
     "heard_nothing": "Încă nu am auzit nimic.",
     "heard": "Am auzit: {text}.",
     "executed": " Executat: {names}.",
@@ -288,25 +597,60 @@
     "today_ok": "Astăzi este {weekday}, {date}.",
     "no_weather": "Nu văd informații despre vreme."
   },
-  "except": ["exceptand", "fara"],
+  "except": [
+    "exceptand",
+    "fara"
+  ],
   "floors": {
-    "upper": ["etaj", "sus"],
-    "ground": ["parter", "jos"]
+    "upper": [
+      "etaj",
+      "sus"
+    ],
+    "ground": [
+      "parter",
+      "jos"
+    ]
   },
   "rooms": {
-    "entryway": ["hol"],
-    "family_room": ["sufrageriefam"],
-    "laundry": ["spalatorie"],
-    "powder_room": ["toaleta"],
-    "garage": ["garage"],
-    "bedroom_2": ["dormitor2"],
-    "bedroom_3": ["dormitor3"],
-    "bedroom_4": ["dormitor4"],
-    "master_bath": ["baiemaster"],
-    "kids": ["dormitorkids"],
-    "dining": ["sufrageriefamess"],
-    "master_bedroom": ["dormitor"],
-    "hallway": ["holgang"]
+    "entryway": [
+      "hol"
+    ],
+    "family_room": [
+      "sufrageriefam"
+    ],
+    "laundry": [
+      "spalatorie"
+    ],
+    "powder_room": [
+      "toaleta"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "dormitor2"
+    ],
+    "bedroom_3": [
+      "dormitor3"
+    ],
+    "bedroom_4": [
+      "dormitor4"
+    ],
+    "master_bath": [
+      "baiemaster"
+    ],
+    "kids": [
+      "dormitorkids"
+    ],
+    "dining": [
+      "sufrageriefamess"
+    ],
+    "master_bedroom": [
+      "dormitor"
+    ],
+    "hallway": [
+      "holgang"
+    ]
   },
   "things": {
     "island": "insula",
@@ -331,28 +675,78 @@
     "warmwhite": "albcald",
     "quiet": "maincet"
   },
-  "dock": ["baza", "statie"],
-  "play": ["redata"],
+  "dock": [
+    "baza",
+    "statie"
+  ],
+  "play": [
+    "redata"
+  ],
   "timer": {
-    "decrease": ["scade"],
+    "decrease": [
+      "scade"
+    ],
     "how_long": "Cât timp?",
     "units": {
-      "hours": ["ora"],
-      "minutes": ["minut"],
-      "seconds": ["secunda"]
+      "hours": [
+        "ora"
+      ],
+      "minutes": [
+        "minut"
+      ],
+      "seconds": [
+        "secunda"
+      ]
     },
-    "cancel": ["anuleaza", "opreste", "sterge", "renunta"],
-    "nouns": ["cronometrul", "temporizator", "temporizatorul"]
+    "cancel": [
+      "anuleaza",
+      "opreste",
+      "sterge",
+      "renunta"
+    ],
+    "nouns": [
+      "cronometrul",
+      "temporizator",
+      "temporizatorul"
+    ]
   },
-  "negation": ["nu", "nici", "niciodată", "niciun", "nicio", "nimic", "nimeni"],
+  "negation": [
+    "nu",
+    "nici",
+    "niciodată",
+    "niciun",
+    "nicio",
+    "nimic",
+    "nimeni"
+  ],
   "mood": {
-    "openers": ["oare"],
-    "requests": ["poți", "ai putea", "puteți"]
+    "openers": [
+      "oare"
+    ],
+    "requests": [
+      "poți",
+      "ai putea",
+      "puteți"
+    ],
+    "refers": [
+      "il",
+      "o",
+      "le"
+    ]
   },
   "no": "Nu",
   "news": {
-    "news": ["stiri", "stire", "actualitati", "briefing"],
-    "news_dismiss": ["stop", "ajunge", "nu"],
+    "news": [
+      "stiri",
+      "stire",
+      "actualitati",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "ajunge",
+      "nu"
+    ],
     "news_intro": "Caut știrile de acum.",
     "news_nudge": "Vrei mai multe despre una?",
     "news_done": "Bine."
@@ -365,14 +759,42 @@
     "topics": "sport=sport sportive=sport sportivă=sport politică=politică politice=politică economie=economie economice=economie tehnologie=tehnologie știință=știință cultură=cultură",
     "glue": "ce care sunt e este există dă mi spune zi citește arată vreau aș vrea poți auzi asculta ști afla un o niște de din la azi astăzi zilei ultimele recente actuale toate tot principalele importante rezumat scurt acum lume întâmplat întâmplă s a se îmi pe în și cu mai",
     "say": [
-      "Care sunt știrile de azi?", "Spune-mi mai multe despre școli", "Ce s-a întâmplat la școli?",
-      "Dă-mi toate știrile actuale despre asta", "știri sportive", "știri despre Tesla"
+      "Care sunt știrile de azi?",
+      "Spune-mi mai multe despre școli",
+      "Ce s-a întâmplat la școli?",
+      "Dă-mi toate știrile actuale despre asta",
+      "știri sportive",
+      "știri despre Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"],
-    "months": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
+    "weekdays": [
+      "luni",
+      "marți",
+      "miercuri",
+      "joi",
+      "vineri",
+      "sâmbătă",
+      "duminică"
+    ],
+    "months": [
+      "ianuarie",
+      "februarie",
+      "martie",
+      "aprilie",
+      "mai",
+      "iunie",
+      "iulie",
+      "august",
+      "septembrie",
+      "octombrie",
+      "noiembrie",
+      "decembrie"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

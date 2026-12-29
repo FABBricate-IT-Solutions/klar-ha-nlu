@@ -11,12 +11,18 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - ar
+  - Query
 - - atidaryk
   - Open
+- - atlikta
+  - ListComplete
 - - atrakink
   - Unlock
 - - atrakinti
   - Unlock
+- - baigta
+  - ListComplete
 - - balta
   - Color
 - - baltai
@@ -41,9 +47,13 @@ verbs:
   - 'Off'
 - - isjunk
   - 'Off'
+- - istrink
+  - ListRemove
 - - juoda
   - Color
 - - kas
+  - Query
+- - kokia
   - Query
 - - laikmacio
   - Timer
@@ -61,10 +71,18 @@ verbs:
   - Next
 - - nustatyk
   - Set
+- - nutildyk
+  - Mute
 - - orange
   - Color
 - - oranzine
   - Color
+- - pakeisk
+  - Toggle
+- - pasalink
+  - ListRemove
+- - perjunk
+  - Toggle
 - - pink
   - Color
 - - play
@@ -97,6 +115,10 @@ verbs:
   - VacuumNoun
 - - spyna
   - Lock
+- - stabdyk
+  - Stop
+- - stop
+  - Stop
 - - stotele
   - Dock
 - - sumazink
@@ -107,6 +129,8 @@ verbs:
   - Dim
 - - uzdaryk
   - Close
+- - uzdek
+  - 'On'
 - - uzrakink
   - Lock
 - - uzrakinti
@@ -139,7 +163,8 @@ talk:
   conjunctions:
   - ir
   - then
-  particles: []
+  particles:
+  - ijungta
   affirm:
   - taip
   or_words:
@@ -152,11 +177,19 @@ talk:
   - viskas
   query_hint:
   - kas
+  - kokia
+  - ar
   question_starts:
   - kas
+  - kokia
+  - ar
   question_words:
   - kas
-  correction: []
+  - kokia
+  - ar
+  correction:
+  - neteisingai
+  - klaida
   clarify_pick: []
 nouns:
   light_nouns:
@@ -172,6 +205,7 @@ nouns:
   - ventiliatorius
   climate_nouns:
   - sildymas
+  - temperatura
   media_nouns:
   - muzika
   - televizorius
@@ -431,6 +465,8 @@ numbers:
   - 4
 - - penki
   - 5
+- - penkioms
+  - 5
 - - sesi
   - 6
 - - septyni
@@ -661,6 +697,7 @@ household:
   clock:
   - kiek valandu
   - koks laikas
+  - kiek dabar valandu
   date:
   - kokia siandien data
   - kokia dabar data

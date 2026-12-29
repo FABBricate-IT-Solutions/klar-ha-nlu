@@ -1,44 +1,139 @@
 {
-  "color_names": {"red": "rout", "blue": "blo", "green": "gréng", "yellow": "giel", "orange": "orange", "pink": "rosa", "black": "schwaarz", "white": "wäiss", "purple": "mof", "warmwhite": "waarmwäiss"},
+  "color_names": {
+    "red": "rout",
+    "blue": "blo",
+    "green": "gréng",
+    "yellow": "giel",
+    "orange": "orange",
+    "pink": "rosa",
+    "black": "schwaarz",
+    "white": "wäiss",
+    "purple": "mof",
+    "warmwhite": "waarmwäiss"
+  },
   "color_forms": [
-    ["rout", "red"],
-    ["blo", "blue"],
-    ["gréng", "green"],
-    ["giel", "yellow"],
-    ["orange", "orange"],
-    ["rosa", "pink"],
-    ["schwaarz", "black"],
-    ["wäiss", "white"],
-    ["mof", "purple"],
-    ["waarmwäiss", "warmwhite"],
-    ["violett", "purple"]
+    [
+      "rout",
+      "red"
+    ],
+    [
+      "blo",
+      "blue"
+    ],
+    [
+      "gréng",
+      "green"
+    ],
+    [
+      "giel",
+      "yellow"
+    ],
+    [
+      "orange",
+      "orange"
+    ],
+    [
+      "rosa",
+      "pink"
+    ],
+    [
+      "schwaarz",
+      "black"
+    ],
+    [
+      "wäiss",
+      "white"
+    ],
+    [
+      "mof",
+      "purple"
+    ],
+    [
+      "waarmwäiss",
+      "warmwhite"
+    ],
+    [
+      "violett",
+      "purple"
+    ]
   ],
-  "notes": ["everyday: \"Maach d'Rolllueden zou\" must close the blinds, not open them; \"Pauséier d'Musek\" must pause."],
+  "notes": [
+    "everyday: \"Maach d'Rolllueden zou\" must close the blinds, not open them; \"Pauséier d'Musek\" must pause."
+  ],
   "lexicon": {
     "native": "Letzebuergesch",
-    "variants": ["lb", "lb-LU"],
-    "on": ["un"],
-    "off": ["maachaus"],
-    "open": ["opmaachen"],
-    "close": ["zoumaachen"],
-    "query": ["wat"],
-    "set": ["stell"],
-    "light": ["luucht"],
-    "cover": ["riddo"],
-    "climate": ["heizung", "ac"],
-    "media": ["tele"],
-    "lock": ["schlass"],
-    "door": ["dir"],
-    "timer": ["timer"],
-    "list": ["lescht"],
-    "fan": ["ventilator"],
-    "vacuum": ["staubsauger"],
-    "scene": ["szen"],
-    "fillers": ["d", "am"],
-    "and": ["an"],
-    "or": ["oder"],
-    "yes": ["jo"],
-    "all": ["all"],
+    "variants": [
+      "lb",
+      "lb-LU"
+    ],
+    "on": [
+      "un"
+    ],
+    "off": [
+      "maachaus"
+    ],
+    "open": [
+      "opmaachen"
+    ],
+    "close": [
+      "zoumaachen"
+    ],
+    "query": [
+      "wat"
+    ],
+    "set": [
+      "stell"
+    ],
+    "light": [
+      "luucht"
+    ],
+    "cover": [
+      "riddo"
+    ],
+    "climate": [
+      "heizung",
+      "ac"
+    ],
+    "media": [
+      "tele"
+    ],
+    "lock": [
+      "schlass"
+    ],
+    "door": [
+      "dir"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "lescht"
+    ],
+    "fan": [
+      "ventilator"
+    ],
+    "vacuum": [
+      "staubsauger"
+    ],
+    "scene": [
+      "szen"
+    ],
+    "fillers": [
+      "d",
+      "am"
+    ],
+    "and": [
+      "an"
+    ],
+    "or": [
+      "oder"
+    ],
+    "yes": [
+      "jo"
+    ],
+    "all": [
+      "all"
+    ],
     "living": "wunnen",
     "kitchen": "kichen",
     "unknown": "Dat hunn ech net verstanen. So zum Beispill, wéi eng Luucht ugoe soll.",
@@ -62,37 +157,164 @@
       "list_add": "Steet op der Lescht."
     },
     "personality": {
-      "butler": ["Ganz gutt. ", "Garen. ", ""],
-      "locker": ["Geet. ", "Passt. ", ""],
-      "fuersorglich": ["Machen ech direkt. ", "Alles gutt. ", ""],
-      "party": ["Loosst eis. ", "Schein. ", ""],
-      "grantig": ["Schon gutt. ", "Wann et muss sinn. ", ""],
-      "sarkastisch": ["Natierlech. ", "Wat eng Iwwerraschung. ", ""],
-      "pirat": ["Aye. ", "Kapitan. ", ""],
-      "hippie": ["Easy. ", "Roueg. ", ""],
-      "gollum": ["Jo. ", "Jo, meng Schatz. ", ""]
+      "butler": [
+        "Ganz gutt. ",
+        "Garen. ",
+        ""
+      ],
+      "locker": [
+        "Geet. ",
+        "Passt. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Machen ech direkt. ",
+        "Alles gutt. ",
+        ""
+      ],
+      "party": [
+        "Loosst eis. ",
+        "Schein. ",
+        ""
+      ],
+      "grantig": [
+        "Schon gutt. ",
+        "Wann et muss sinn. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Natierlech. ",
+        "Wat eng Iwwerraschung. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitan. ",
+        ""
+      ],
+      "hippie": [
+        "Easy. ",
+        "Roueg. ",
+        ""
+      ],
+      "gollum": [
+        "Jo. ",
+        "Jo, meng Schatz. ",
+        ""
+      ]
     },
     "numbers": [
-      "null", "eent", "zwee", "drai", "veier", "fennef", "sechs", "siwen", "aacht", "neng", "zeng", "eelf", "zwielef",
-      "draizeng", "veierzeng", "fofzeng", "siechzeng", "siwwenzeng", "uechtzeng", "nonzeng", "zwanzeg", "dresseg", "veierzeg",
-      "fofzeg", "sechzeg", "siwwenzeg", "achtzeg", "nonzeg", "honnert"
+      "null",
+      "eent",
+      "zwee",
+      "drai",
+      "veier",
+      "fennef",
+      "sechs",
+      "siwen",
+      "aacht",
+      "neng",
+      "zeng",
+      "eelf",
+      "zwielef",
+      "draizeng",
+      "veierzeng",
+      "fofzeng",
+      "siechzeng",
+      "siwwenzeng",
+      "uechtzeng",
+      "nonzeng",
+      "zwanzeg",
+      "dresseg",
+      "veierzeg",
+      "fofzeg",
+      "sechzeg",
+      "siwwenzeg",
+      "achtzeg",
+      "nonzeg",
+      "honnert"
     ],
     "extra_w": {
-      "on_particles": ["un"],
-      "off_particles": ["aus"]
+      "on_particles": [
+        "un"
+      ],
+      "off_particles": [
+        "aus"
+      ]
     },
     "and_join": " an ",
     "or_join": " oder "
   },
   "everyday": {
-    "pause": ["paus", "pauséier"],
-    "cover": ["rolllueden"],
-    "close": ["zou"],
-    "add": ["setz"],
-    "lock_v": ["spär"],
-    "off": ["aus"],
-    "switch_verbs": ["maach", "schalt"],
-    "unlock_particles": ["op"]
+    "pause": [
+      "paus",
+      "pauséier"
+    ],
+    "cover": [
+      "rolllueden"
+    ],
+    "close": [
+      "zou"
+    ],
+    "add": [
+      "setz"
+    ],
+    "lock_v": [
+      "spär",
+      "spären"
+    ],
+    "off": [
+      "aus"
+    ],
+    "switch_verbs": [
+      "maach",
+      "schalt"
+    ],
+    "unlock_particles": [
+      "op"
+    ],
+    "toggle": [
+      "ëmschalten",
+      "wiesselen"
+    ],
+    "mute": [
+      "stomm",
+      "roueg"
+    ],
+    "stop": [
+      "stopp",
+      "halen"
+    ],
+    "list_remove": [
+      "ewechhuelen",
+      "läschen"
+    ],
+    "done": [
+      "fäerdeg",
+      "erleedegt"
+    ],
+    "unlock": [
+      "opspären"
+    ],
+    "bedside": [
+      "nuetsdësch"
+    ],
+    "left": [
+      "lénks"
+    ],
+    "right": [
+      "riets"
+    ],
+    "wrong": [
+      "falsch",
+      "feeler"
+    ],
+    "world": [
+      "haaptstad",
+      "planéit",
+      "geschicht",
+      "ozean"
+    ]
   },
   "speech": {
     "list_remove": "{item} ass vun der Lëscht geholl.",
@@ -116,7 +338,11 @@
     "cool_noun": "Klimaanlag",
     "loc_home": "doheem",
     "fan_set": "De Ventilator ass op {n} Prozent.",
-    "jarvis": ["Natierlech, Här. ", "Direkt. ", ""],
+    "jarvis": [
+      "Natierlech, Här. ",
+      "Direkt. ",
+      ""
+    ],
     "need_which": "Wéi e Gerät mengs du?",
     "toggle": "{target} ass ëmgeschalt.",
     "cover_open": "{target} ass op.",
@@ -215,13 +441,28 @@
   },
   "empty_place": "Keng Geräter.",
   "calendar": {
-    "nouns": ["kalenner", "termin"],
-    "query": ["kommen"],
-    "create": ["derbai"],
-    "today": ["haut"],
-    "tomorrow": ["moien"],
-    "when": ["um"],
-    "resume": ["virun"],
+    "nouns": [
+      "kalenner",
+      "termin"
+    ],
+    "query": [
+      "kommen"
+    ],
+    "create": [
+      "derbai"
+    ],
+    "today": [
+      "haut"
+    ],
+    "tomorrow": [
+      "moien"
+    ],
+    "when": [
+      "um"
+    ],
+    "resume": [
+      "virun"
+    ],
     "list_smoke": "wat steet am kalenner",
     "create_smoke": "termin zahnarzt moien um 15 kalenner",
     "speech": {
@@ -238,8 +479,12 @@
       "calendar_which": "Wéi een Termin?",
       "calendar_no_uid": "Dësen Termin huet keng ID."
     },
-    "delete": ["lasch"],
-    "move": ["rekleck"],
+    "delete": [
+      "lasch"
+    ],
+    "move": [
+      "rekleck"
+    ],
     "delete_smoke": "lasch zahnarzt kalenner",
     "move_smoke": "rekleck zahnarzt moien um 16 kalenner"
   },
@@ -251,15 +496,47 @@
     "at_minute": "um {h}:{mm} Uhr"
   },
   "household": {
-    "clock": ["wéi spéit", "wéi vill auer"],
-    "weekday": ["wéi en dag", "wéi e wochendag", "wéi en dag ass haut", "wat fir en dag ass haut"],
-    "weather": ["wéi ass d wetter", "wetter"],
-    "explain": ["wat hues de héieren", "firwat hues de gestoppt"],
-    "greet": ["moien", "hallo"],
-    "thanks": ["merci"],
-    "date": ["wéi en datum ass haut", "wéi en datum hu mir", "wat ass den datum", "de wéivillten ass haut"],
-    "undo": ["huel dat zréck"],
-    "teach": ["nenn dat ", "nenn et ", "dat heescht "],
+    "clock": [
+      "wéi spéit",
+      "wéi vill auer",
+      "wei speit ass et",
+      "wéi spéit ass et"
+    ],
+    "weekday": [
+      "wéi en dag",
+      "wéi e wochendag",
+      "wéi en dag ass haut",
+      "wat fir en dag ass haut"
+    ],
+    "weather": [
+      "wéi ass d wetter",
+      "wetter"
+    ],
+    "explain": [
+      "wat hues de héieren",
+      "firwat hues de gestoppt"
+    ],
+    "greet": [
+      "moien",
+      "hallo"
+    ],
+    "thanks": [
+      "merci"
+    ],
+    "date": [
+      "wéi en datum ass haut",
+      "wéi en datum hu mir",
+      "wat ass den datum",
+      "de wéivillten ass haut"
+    ],
+    "undo": [
+      "huel dat zréck"
+    ],
+    "teach": [
+      "nenn dat ",
+      "nenn et ",
+      "dat heescht "
+    ],
     "heard_nothing": "Ech hunn nach näischt héieren.",
     "heard": "Ech hunn héieren: {text}.",
     "executed": " Ausgefouert: {names}.",
@@ -280,25 +557,60 @@
     "today_ok": "Haut ass {weekday}, {date}.",
     "no_weather": "Ech gesi keng Wiederdaten."
   },
-  "except": ["ausser", "ouni"],
+  "except": [
+    "ausser",
+    "ouni"
+  ],
   "floors": {
-    "upper": ["iwwer", "uewen"],
-    "ground": ["ierd", "ënnen"]
+    "upper": [
+      "iwwer",
+      "uewen"
+    ],
+    "ground": [
+      "ierd",
+      "ënnen"
+    ]
   },
   "rooms": {
-    "entryway": ["entrada"],
-    "family_room": ["wunnsall"],
-    "laundry": ["waschraum"],
-    "powder_room": ["toilette"],
-    "garage": ["garage"],
-    "bedroom_2": ["schlofzëmmer2"],
-    "bedroom_3": ["schlofzëmmer3"],
-    "bedroom_4": ["schlofzëmmer4"],
-    "master_bath": ["bademaster"],
-    "kids": ["schlofzëmmerkids"],
-    "dining": ["wunnsalless"],
-    "master_bedroom": ["schlofzëmmer"],
-    "hallway": ["entradagang"]
+    "entryway": [
+      "entrada"
+    ],
+    "family_room": [
+      "wunnsall"
+    ],
+    "laundry": [
+      "waschraum"
+    ],
+    "powder_room": [
+      "toilette"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "schlofzëmmer2"
+    ],
+    "bedroom_3": [
+      "schlofzëmmer3"
+    ],
+    "bedroom_4": [
+      "schlofzëmmer4"
+    ],
+    "master_bath": [
+      "bademaster"
+    ],
+    "kids": [
+      "schlofzëmmerkids"
+    ],
+    "dining": [
+      "wunnsalless"
+    ],
+    "master_bedroom": [
+      "schlofzëmmer"
+    ],
+    "hallway": [
+      "entradagang"
+    ]
   },
   "things": {
     "island": "eiland",
@@ -323,27 +635,71 @@
     "warmwhite": "waarmwäiss",
     "quiet": "méi lues"
   },
-  "dock": ["statioun", "zeréck"],
-  "play": ["spill"],
+  "dock": [
+    "statioun",
+    "zeréck"
+  ],
+  "play": [
+    "spill"
+  ],
   "timer": {
-    "decrease": ["verringer"],
+    "decrease": [
+      "verringer"
+    ],
     "how_long": "Wéi laang?",
     "units": {
-      "hours": ["stonn"],
-      "minutes": ["minutt"],
-      "seconds": ["sekonn"]
+      "hours": [
+        "stonn"
+      ],
+      "minutes": [
+        "minutt"
+      ],
+      "seconds": [
+        "sekonn"
+      ]
     },
-    "music": ["musek"],
-    "cancel": ["annuléier", "ofbriechen", "stopp", "läsch"]
+    "music": [
+      "musek"
+    ],
+    "cancel": [
+      "annuléier",
+      "ofbriechen",
+      "stopp",
+      "läsch"
+    ]
   },
-  "negation": ["net", "nee", "nie", "keen", "keng", "näischt"],
+  "negation": [
+    "net",
+    "nee",
+    "nie",
+    "keen",
+    "keng",
+    "näischt"
+  ],
   "mood": {
-    "requests": ["kanns du", "kënns du", "géifs du"]
+    "requests": [
+      "kanns du",
+      "kënns du",
+      "géifs du"
+    ],
+    "refers": [
+      "et",
+      "si"
+    ]
   },
   "no": "Nee",
   "news": {
-    "news": ["neiegkeeten", "noriichten", "news", "briefing"],
-    "news_dismiss": ["stop", "genuch", "neen"],
+    "news": [
+      "neiegkeeten",
+      "noriichten",
+      "news",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "genuch",
+      "neen"
+    ],
     "news_intro": "Ech kucken d'Neiegkeeten.",
     "news_nudge": "Wëlls du méi iwwer eng?",
     "news_done": "Ok."
@@ -356,14 +712,42 @@
     "topics": "sport=sport politik=politik politesch=politik wirtschaft=wirtschaft ekonomie=wirtschaft technologie=technologie wëssenschaft=wëssenschaft kultur=kultur",
     "glue": "wat wéi wéieng sinn ass gëtt et gitt gëff so sot erziel lies wëll ech mir mech gär héieren wëssen kanns du de déi den dem eng en neiste aktuell aktuellen haut vun vum dag all kuerz iwwerbléck un aus op an a lass geschitt passéiert welt fir",
     "say": [
-      "Wat sinn d'Neiegkeeten vun haut?", "Erziel mir méi iwwer d'Schoulen", "Wat ass an de Schoule geschitt?",
-      "Gëff mir all déi aktuell Neiegkeeten doriwwer", "Sportneiegkeeten", "Neiegkeeten iwwer Tesla"
+      "Wat sinn d'Neiegkeeten vun haut?",
+      "Erziel mir méi iwwer d'Schoulen",
+      "Wat ass an de Schoule geschitt?",
+      "Gëff mir all déi aktuell Neiegkeeten doriwwer",
+      "Sportneiegkeeten",
+      "Neiegkeeten iwwer Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Méindeg", "Dënschdeg", "Mëttwoch", "Donneschdeg", "Freideg", "Samschdeg", "Sonndeg"],
-    "months": ["Januar", "Februar", "Mäerz", "Abrëll", "Mee", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    "weekdays": [
+      "Méindeg",
+      "Dënschdeg",
+      "Mëttwoch",
+      "Donneschdeg",
+      "Freideg",
+      "Samschdeg",
+      "Sonndeg"
+    ],
+    "months": [
+      "Januar",
+      "Februar",
+      "Mäerz",
+      "Abrëll",
+      "Mee",
+      "Juni",
+      "Juli",
+      "August",
+      "September",
+      "Oktober",
+      "November",
+      "Dezember"
+    ],
     "pattern": "{d}. {month} {y}"
   }
 }

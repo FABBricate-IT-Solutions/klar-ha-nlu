@@ -26,7 +26,6 @@ cases:
   - text: "Setează încălzirea la 21 de grade"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Deschide jaluzelele din dormitor"
     expect: "TurnOn@bedroom"
     kind: execute

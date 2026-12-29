@@ -13,7 +13,7 @@ timers/timers::timer_laundry_decrease:
 timers/timers::timer_laundry_increase:
 - వెలిగించు టైమర్ laundry 16 min
 timers/timers::timer_laundry_pause:
-- ఆపు టైమర్ laundry
+- పాజ్ టైమర్ laundry
 timers/timers::timer_laundry_start:
 - వెలిగించు టైమర్ laundry 90 sec
 timers/timers::timer_laundry_status:
@@ -27,7 +27,7 @@ timers/timers::timer_oven_decrease:
 timers/timers::timer_oven_increase:
 - వెలిగించు టైమర్ oven 30 min
 timers/timers::timer_oven_pause:
-- ఆపు టైమర్ oven
+- పాజ్ టైమర్ oven
 timers/timers::timer_oven_start:
 - వెలిగించు టైమర్ oven 2 min
 timers/timers::timer_oven_status:

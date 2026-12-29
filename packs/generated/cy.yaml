@@ -16,6 +16,8 @@ verbs:
   - Open
 - - amserydd
   - Timer
+- - aros
+  - Stop
 - - beth
   - Query
 - - binc
@@ -50,6 +52,8 @@ verbs:
   - Color
 - - diffodd
   - 'Off'
+- - dileu
+  - ListRemove
 - - du
   - Color
 - - felyn
@@ -60,6 +64,8 @@ verbs:
   - Color
 - - golygfa
   - Scene
+- - gorffen
+  - ListComplete
 - - gorsaf
   - Dock
 - - gosod
@@ -80,6 +86,10 @@ verbs:
   - Lower
 - - melyn
   - Color
+- - mud
+  - Mute
+- - newid
+  - Toggle
 - - next
   - Next
 - - oedi
@@ -104,12 +114,22 @@ verbs:
   - Color
 - - rhestr
   - List
+- - stopia
+  - Stop
 - - sugnwr
   - VacuumNoun
+- - tewi
+  - Mute
+- - toglo
+  - Toggle
 - - tro
   - 'On'
+- - tynnu
+  - ListRemove
 - - tywyllach
   - Dim
+- - wedi
+  - ListComplete
 - - white
   - Color
 - - wyn
@@ -118,6 +138,8 @@ verbs:
   - Color
 - - ycant
   - Percent
+- - ychwanegu
+  - Add
 - - yellow
   - Color
 - - ymlaen
@@ -153,7 +175,9 @@ talk:
   - beth
   question_words:
   - beth
-  correction: []
+  correction:
+  - anghywir
+  - cam
   clarify_pick: []
 nouns:
   light_nouns:
@@ -163,8 +187,10 @@ nouns:
   light_plural: []
   cover_nouns:
   - llen
+  - bleindiau
   curtain_nouns:
   - llen
+  - bleindiau
   fan_nouns:
   - gwyntyll
   climate_nouns:
@@ -172,6 +198,7 @@ nouns:
   media_nouns:
   - cerddoriaeth
   - teledu
+  - gerddoriaeth
   lock_nouns:
   - clo
   door_nouns:
@@ -424,6 +451,8 @@ numbers:
   - 3
 - - pedwar
   - 4
+- - bum
+  - 5
 - - pump
   - 5
 - - chwech
@@ -660,6 +689,9 @@ household:
   clock:
   - faint o'r gloch
   - pa amser
+  - faint o'r gloch yw hi
+  - faint or gloch yw hi
+  - faint o gloch yw hi
   date:
   - pa ddyddiad ydy hi
   - beth ydy r dyddiad

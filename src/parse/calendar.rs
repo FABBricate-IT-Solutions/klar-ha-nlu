@@ -33,7 +33,7 @@ pub(crate) fn calendar_clause(
     if cat.any(tokens, cat.list_nouns()) && !has_noun {
         return None;
     }
-    let question = looks_like_question(tokens);
+    let question = looks_like_question(tokens) && !(has_create && !has_query && any_exact(tokens, cat.calendar_when()));
     let when = when_slots(tokens, number);
     let summary = title_from_tokens(tokens);
     let follow = has_noun || has_query || summary.is_some() || has_anaphora(tokens);
@@ -69,7 +69,7 @@ fn stem_hit(token: &str, word: &str) -> bool {
     if token == word {
         return true;
     }
-    if word.len() < 4 || token.len() < word.len() {
+    if word.chars().count() < 4 || token.len() < word.len() {
         return false;
     }
     token.starts_with(word)
@@ -87,7 +87,7 @@ fn lexeme_hit(token: &str, word: &str) -> bool {
     if token == word {
         return true;
     }
-    if token.len() < 4 || word.len() < 4 {
+    if token.chars().count() < 4 || word.chars().count() < 4 {
         return false;
     }
     if token.starts_with(word) || word.starts_with(token) || token.ends_with(word) {

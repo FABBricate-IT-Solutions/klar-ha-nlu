@@ -16,6 +16,8 @@ verbs:
   - 'On'
 - - active
   - 'On'
+- - alternar
+  - Toggle
 - - amarilla
   - Color
 - - amarillo
@@ -52,6 +54,8 @@ verbs:
   - Close
 - - como
   - Query
+- - conmutar
+  - Toggle
 - - desactiva
   - 'Off'
 - - desbloquea
@@ -60,6 +64,8 @@ verbs:
   - Unlock
 - - desbloquee
   - Unlock
+- - deten
+  - Stop
 - - encender
   - 'On'
 - - encienda
@@ -90,6 +96,8 @@ verbs:
   - Color
 - - next
   - Next
+- - parar
+  - Stop
 - - pausa
   - Pause
 - - play
@@ -102,6 +110,8 @@ verbs:
   - 'On'
 - - que
   - Query
+- - quitar
+  - ListRemove
 - - reduce
   - Lower
 - - reproduce
@@ -112,6 +122,12 @@ verbs:
   - Color
 - - rosa
   - Color
+- - sacar
+  - ListRemove
+- - silenciar
+  - Mute
+- - silencio
+  - Mute
 - - temporizador
   - Timer
 - - ventilador
@@ -162,7 +178,9 @@ talk:
   - que
   - como
   - estado
-  correction: []
+  correction:
+  - incorrecto
+  - equivocado
   clarify_pick: []
 nouns:
   light_nouns:
@@ -475,41 +493,23 @@ numbers:
   - 19
 - - veinte
   - 20
-- - veinte y uno
+- - veintiuno
   - 21
-- - veinteuno
-  - 21
-- - veinte y dos
+- - veintidos
   - 22
-- - veintedos
-  - 22
-- - veinte y tres
+- - veintitres
   - 23
-- - veintetres
-  - 23
-- - veinte y cuatro
+- - veinticuatro
   - 24
-- - veintecuatro
-  - 24
-- - veinte y cinco
+- - veinticinco
   - 25
-- - veintecinco
-  - 25
-- - veinte y seis
+- - veintiseis
   - 26
-- - veinteseis
-  - 26
-- - veinte y siete
+- - veintisiete
   - 27
-- - veintesiete
-  - 27
-- - veinte y ocho
+- - veintiocho
   - 28
-- - veinteocho
-  - 28
-- - veinte y nueve
-  - 29
-- - veintenueve
+- - veintinueve
   - 29
 - - treinta
   - 30

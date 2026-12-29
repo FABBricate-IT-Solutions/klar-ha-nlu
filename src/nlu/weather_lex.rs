@@ -53,7 +53,7 @@ impl WordIndex {
             if self.non_ascii_phrases.iter().any(|phrase| bounded_contains(fold, phrase)) {
                 return true;
             }
-            if self.non_ascii_words.iter().any(|word| fold.contains(word.as_str())) {
+            if self.non_ascii_words.iter().any(|word| non_ascii_word_hit(fold, toks, word)) {
                 return true;
             }
         }
@@ -68,7 +68,8 @@ impl WordIndex {
             if self.non_ascii_phrases.iter().any(|phrase| bounded_contains(fold, phrase)) {
                 return true;
             }
-            if self.non_ascii_words.iter().any(|word| fold.contains(word.as_str())) {
+            let toks: Vec<&str> = tokens(fold).collect();
+            if self.non_ascii_words.iter().any(|word| non_ascii_word_hit(fold, &toks, word)) {
                 return true;
             }
         }
@@ -228,7 +229,10 @@ pub(super) fn classify(blob: &str, pack_weather: bool) -> Option<WeatherClass> {
     let idx = indexes();
     let is_ascii = fold.is_ascii();
     let toks: Vec<&str> = tokens(&fold).collect();
-    let rain = idx.rain.hits(&fold, &toks, is_ascii);
+    // Vietnamese "mua sắm" (shopping) folds identically to "mưa" (rain).
+    let vi_shopping = bounded_contains(&fold, "mua sam") || bounded_contains(&fold, "danh sach");
+    let rain = idx.rain.hits(&fold, &toks, is_ascii)
+        && !(vi_shopping && !toks.iter().any(|t| *t != "mua" && idx.rain.hits(t, &[*t], t.is_ascii())));
     let snow = idx.snow.hits(&fold, &toks, is_ascii);
     let umbrella = umbrella_hit(&fold, &toks, is_ascii, rain || snow, pack_weather);
     let outdoor_temp = idx.outdoor.hits(&fold, &toks, is_ascii) && idx.outdoor_temp.hits(&fold, &toks, is_ascii);
@@ -460,9 +464,42 @@ fn hit(fold: &str, words: &[&str]) -> bool {
         if needle.is_ascii() {
             // Splitting the sentence is the dear part, and most words are not in it at all.
             fold.contains(needle.as_ref()) && tokens(fold).any(|token| token == needle)
+        } else if is_spaced_script(&needle) {
+            // Match whole tokens or Arabic/Semitic prefixed forms (e.g. س+تمطر), while
+            // blocking short roots like Malayalam "കുട" inside "കുടുംബമുറി".
+            fold.contains(needle.as_ref())
+                && tokens(fold).any(|token| token == needle || (needle.chars().count() >= 4 && token.ends_with(needle.as_ref())))
         } else {
             fold.contains(needle.as_ref())
         }
+    })
+}
+
+/// Scripts that separate words with spaces (unlike CJK, Kana, Thai, Lao, Khmer, Myanmar).
+/// Matching whole tokens (or >=4-char suffix for Semitic prefixes like Arabic س+تمطر)
+/// prevents short native words like Malayalam "കുട" from matching inside "കുടുംബമുറി".
+fn non_ascii_word_hit(fold: &str, toks: &[&str], word: &str) -> bool {
+    if !fold.contains(word) {
+        return false;
+    }
+    if is_spaced_script(word) {
+        toks.iter().any(|token| *token == word || (word.chars().count() >= 4 && token.ends_with(word)))
+    } else {
+        true
+    }
+}
+
+fn is_spaced_script(word: &str) -> bool {
+    !word.chars().any(|ch| {
+        matches!(
+            ch as u32,
+            0x0E00..=0x0EFF // Thai & Lao
+                | 0x1000..=0x109F // Myanmar
+                | 0x1780..=0x17FF // Khmer
+                | 0x3040..=0x30FF // Hiragana & Katakana
+                | 0x3400..=0x9FFF // CJK Unified Ideographs
+                | 0xF900..=0xFAFF // CJK Compatibility Ideographs
+        )
     })
 }
 

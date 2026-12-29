@@ -49,10 +49,14 @@ verbs:
   - Query
 - - 上锁
   - Lock
+- - 下一首
+  - Next
 - - 中等
   - Dim
 - - 什么
   - Query
+- - 停止
+  - Stop
 - - 关
   - 'Off'
 - - 关上
@@ -61,6 +65,8 @@ verbs:
   - 'Off'
 - - 减少
   - Lower
+- - 切换
+  - Toggle
 - - 加
   - Add
 - - 合上
@@ -105,6 +111,8 @@ verbs:
   - Color
 - - 百分之
   - Percent
+- - 移除
+  - ListRemove
 - - 粉
   - Color
 - - 紫
@@ -129,6 +137,8 @@ verbs:
   - Lock
 - - 锁定
   - Lock
+- - 静音
+  - Mute
 - - 风扇
   - FanNoun
 - - 黄
@@ -181,7 +191,8 @@ talk:
   - 怎么
   - shenme
   - zenme
-  correction: []
+  correction:
+  - 错了
   clarify_pick: []
 nouns:
   light_nouns:

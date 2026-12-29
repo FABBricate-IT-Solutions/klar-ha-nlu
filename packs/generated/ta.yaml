@@ -48,12 +48,18 @@ verbs:
   - Color
 - - visiri
   - FanNoun
+- - அடுத்தது
+  - Next
 - - அணை
   - 'Off'
 - - அன்லாக்
   - Unlock
 - - அமை
   - Set
+- - அமைதி
+  - Mute
+- - அழி
+  - ListRemove
 - - ஆஃப்
   - 'Off'
 - - ஆச்சு
@@ -88,12 +94,18 @@ verbs:
   - Timer
 - - டைமர்
   - Timer
+- - டோகிள்
+  - Toggle
 - - திற
   - Open
 - - துடைப்பு
   - VacuumNoun
 - - நிறுத்து
   - Pause
+- - நில்
+  - Stop
+- - நீக்கு
+  - ListRemove
 - - நீலம்
   - Color
 - - பச்சை
@@ -104,6 +116,10 @@ verbs:
   - Lock
 - - மஞ்சள்
   - Color
+- - மாற்று
+  - Toggle
+- - மியூட்
+  - Mute
 - - மூடு
   - Close
 - - லாக்
@@ -153,7 +169,8 @@ talk:
   question_words:
   - என்ன
   - enna
-  correction: []
+  correction:
+  - தவறு
   clarify_pick: []
 nouns:
   light_nouns:
@@ -166,6 +183,7 @@ nouns:
   cover_nouns:
   - திரை
   - thirai
+  - திரைச்சீலையை
   curtain_nouns:
   - திரை
   - thirai
@@ -175,6 +193,8 @@ nouns:
   climate_nouns:
   - வெப்பம்
   - veppam
+  - ஹீட்டரை
+  - வெப்பநிலை
   media_nouns:
   - டிவி
   - tivi
@@ -442,6 +462,8 @@ numbers:
   - 4
 - - ainthu
   - 5
+- - ஐந்து
+  - 5
 - - aaru
   - 6
 - - ezhu
@@ -658,7 +680,9 @@ answers:
   - ரத்து
   - நிறுத்தவும்
 household:
-  teach: []
+  teach:
+  - 'இதை அழை '
+  - 'இதன் பெயர் '
   explain:
   - என்ன கேட்டாய்
   - ஏன் நின்றாய்
@@ -670,6 +694,8 @@ household:
   clock:
   - என்ன நேரம்
   - இப்போது எத்தனை மணி
+  - இப்போது மணி என்ன
+  - மணி என்ன
   date:
   - இன்று என்ன தேதி
   - இன்னைக்கு என்ன தேதி

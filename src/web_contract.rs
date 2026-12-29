@@ -72,6 +72,7 @@ pub fn parse_outcome_fields() -> &'static [&'static str] {
         "policy_trace",
         "quiet_ack_eligible",
         "clock_answer",
+        "delegate_default",
         "refine_band",
         "teach",
     ]
@@ -86,6 +87,7 @@ pub fn parse_outcome_optional_fields() -> &'static [&'static str] {
         "policy_trace",
         "quiet_ack_eligible",
         "clock_answer",
+        "delegate_default",
         "refine_band",
         "teach",
     ]
@@ -390,6 +392,7 @@ mod tests {
             retrieval: None,
             policy_trace: None,
             clock_answer: false,
+            delegate_default: true,
             quiet_ack_eligible: false,
             refine_band: Some(RefineBand::Status),
             teach: None,

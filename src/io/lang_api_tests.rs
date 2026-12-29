@@ -182,6 +182,7 @@ fn explain_speech_speaks_path_ids() {
             ..crate::types::PolicyTrace::default()
         }),
         clock_answer: false,
+        delegate_default: false,
         quiet_ack_eligible: false,
         refine_band: None,
         teach: None,

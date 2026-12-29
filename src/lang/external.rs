@@ -48,6 +48,8 @@ pub struct ExternalMorphology {
     #[serde(default)]
     pub room_suffixes: Vec<String>,
     #[serde(default)]
+    pub room_prefixes: Vec<String>,
+    #[serde(default)]
     pub color_suffixes: Vec<String>,
     #[serde(default)]
     pub linking: Vec<ExternalLinking>,
@@ -140,6 +142,7 @@ impl ExternalPack {
     pub fn morphology(&self) -> Morphology {
         Morphology {
             room_suffixes: self.morphology.room_suffixes.iter().map(|item| leak(item)).collect(),
+            room_prefixes: self.morphology.room_prefixes.iter().map(|item| leak(item)).collect(),
             color_suffixes: self.morphology.color_suffixes.iter().map(|item| leak(item)).collect(),
             linking: self
                 .morphology

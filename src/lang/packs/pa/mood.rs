@@ -2,4 +2,6 @@
 use crate::lang::mood::MoodWords;
 
 pub(super) const MOOD: MoodWords =
-    MoodWords { negation: &["ਨਹੀ", "ਨਹੀਂ", "ਨਾ", "ਮਤ"], question_openers: &["ਕੀ"], ..MoodWords::EMPTY };
+    MoodWords {
+        negation: &["ਨਹੀ", "ਨਹੀਂ", "ਨਾ", "ਮਤ"], question_openers: &["ਕੀ"], refers: &["ਇਸਨੂੰ", "ਉਸਨੂੰ"], ..MoodWords::EMPTY
+    };

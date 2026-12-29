@@ -7,6 +7,7 @@ pub(super) const NUMBERS: &[(&str, i32)] = &[
     ("gurav", 3),
     ("dorov", 4),
     ("tav", 5),
+    ("таван", 5),
     ("zurgaa", 6),
     ("doloo", 7),
     ("naim", 8),

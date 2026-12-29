@@ -7,6 +7,7 @@ pub(super) const NUMBERS: &[(&str, i32)] = &[
     ("moondru", 3),
     ("naangu", 4),
     ("ainthu", 5),
+    ("ஐந்து", 5),
     ("aaru", 6),
     ("ezhu", 7),
     ("ettu", 8),

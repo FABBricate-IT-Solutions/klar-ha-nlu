@@ -44,7 +44,6 @@ cases:
   - text: "ਪੰਜ ਮਿੰਟ ਦਾ ਟਾਈਮਰ ਲਗਾਓ"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "ਖਰੀਦਦਾਰੀ ਦੀ ਸੂਚੀ ਵਿੱਚ ਦੁੱਧ ਜੋੜੋ"
     expect: "ListAdd:item=ਦੁੱਧ"
     kind: execute
@@ -57,4 +56,3 @@ cases:
   - text: "ਹੁਣ ਕਿੰਨੇ ਵੱਜੇ ਹਨ?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

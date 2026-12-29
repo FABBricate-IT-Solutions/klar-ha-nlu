@@ -55,6 +55,8 @@ verbs:
   - Open
 - - उघडा
   - Open
+- - काढा
+  - ListRemove
 - - काय
   - Query
 - - काळा
@@ -77,10 +79,14 @@ verbs:
   - ListComplete
 - - टाइमर
   - Timer
+- - टायमर
+  - Timer
+- - टॉगल
+  - Toggle
 - - थांबव
   - Pause
 - - थांबवा
-  - Pause
+  - Stop
 - - दृश्य
   - Scene
 - - नारिंगी
@@ -93,10 +99,18 @@ verbs:
   - Color
 - - पिवळा
   - Color
+- - पुढचे
+  - Next
+- - पॉझ
+  - Pause
 - - बंद
   - 'Off'
 - - बंदकर
   - Close
+- - बदला
+  - Toggle
+- - म्यूट
+  - Mute
 - - यादी
   - List
 - - लाल
@@ -105,8 +119,14 @@ verbs:
   - 'On'
 - - लॉक
   - Lock
+- - विराम
+  - Pause
+- - शांत
+  - Mute
 - - सेट
   - Set
+- - हटवा
+  - ListRemove
 - - हिरवा
   - Color
 talk:
@@ -150,7 +170,9 @@ talk:
   question_words:
   - काय
   - kay
-  correction: []
+  correction:
+  - चूक
+  - चुकीचे
   clarify_pick: []
 nouns:
   light_nouns:
@@ -175,6 +197,7 @@ nouns:
   media_nouns:
   - टीव्ही
   - tivi
+  - संगीत
   lock_nouns:
   - कुलूप
   - kulup
@@ -187,6 +210,7 @@ nouns:
   timer_nouns:
   - टाइमर
   - timer
+  - टायमर
   list_nouns:
   - यादी
   - yadi
@@ -438,6 +462,8 @@ numbers:
   - 4
 - - pach
   - 5
+- - पाच
+  - 5
 - - saha
   - 6
 - - sat
@@ -653,7 +679,9 @@ answers:
   cancel:
   - रद्द
 household:
-  teach: []
+  teach:
+  - 'याला म्हण '
+  - 'याचे नाव '
   explain:
   - काय ऐकले
   - का थांबलात
@@ -665,6 +693,7 @@ household:
   clock:
   - किती वाजले
   - वेळ काय आहे
+  - आता किती वाजले
   date:
   - आज तारीख काय आहे
   - आजची तारीख काय आहे

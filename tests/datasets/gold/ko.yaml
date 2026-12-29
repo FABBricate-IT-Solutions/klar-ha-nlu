@@ -44,7 +44,6 @@ cases:
   - text: "거실 온도 몇 도야?"
     expect: "GetTemp@living"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "5분 타이머 맞춰 줘"
     expect: "StartTimer:minutes=5"
     kind: execute
@@ -60,4 +59,3 @@ cases:
   - text: "지금 몇 시야?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

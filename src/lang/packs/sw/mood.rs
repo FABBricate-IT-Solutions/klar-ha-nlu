@@ -5,5 +5,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["hakuna", "hapana", "kamwe", "si", "sio", "usi"],
     request_frames: &["je unaweza", "unaweza"],
     question_openers: &["je"],
+    refers: &["hiyo", "hizo"],
     ..MoodWords::EMPTY
 };

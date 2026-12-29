@@ -217,7 +217,7 @@ devices/lock_garage_entry::lock_garage_entry_unlock:
 devices/media_player_family_tv::media_player_family_tv_mute:
 - వెలిగించు tv kutumbam
 devices/media_player_family_tv::media_player_family_tv_pause:
-- ఆపు tv kutumbam
+- పాజ్ tv kutumbam
 devices/media_player_family_tv::media_player_family_tv_turn_off:
 - ఆర్పు tv kutumbam
 devices/media_player_family_tv::media_player_family_tv_turn_on:
@@ -229,7 +229,7 @@ devices/media_player_family_tv::media_player_family_tv_unpause:
 devices/media_player_living_tv::media_player_living_tv_mute:
 - వెలిగించు tv గది
 devices/media_player_living_tv::media_player_living_tv_pause:
-- ఆపు tv గది
+- పాజ్ tv గది
 devices/media_player_living_tv::media_player_living_tv_turn_off:
 - ఆర్పు tv గది
 devices/media_player_living_tv::media_player_living_tv_turn_on:
