@@ -221,13 +221,7 @@ impl ConversationJournal {
     }
 
     pub fn list(&self) -> Vec<ConversationTurn> {
-        let policy = *self.policy.read();
-        let now = now_ms();
-        let turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        match policy.ttl_ms() {
-            Some(ttl) => turns.iter().filter(|item| now.saturating_sub(item.ts_ms) <= ttl).cloned().collect(),
-            None => turns.clone(),
-        }
+        self.lock.lock().unwrap_or_else(|err| err.into_inner()).clone()
     }
 
     pub fn by_id(&self, conversation_id: &str) -> Vec<ConversationTurn> {
