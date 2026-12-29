@@ -101,11 +101,11 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("Lower boundary.line_budget", problems[0])
 
-    def test_repository_is_clean_and_the_one_known_debt_is_named(self) -> None:
+    def test_repository_is_clean_and_has_no_utterance_regex_debt(self) -> None:
         config = load()
         self.assertEqual(boundary.check(config), [])
         debt = [entry["file"] for entry in config["boundary"]["allow"] if entry["kind"] == "debt"]
-        self.assertEqual(debt, ["reminders.py"])
+        self.assertEqual(debt, [])
 
 
 def module_config(*modules: dict[str, Any], review: int = 500, ceiling: int = 1000) -> dict[str, Any]:

@@ -16,12 +16,6 @@ line_slack = 300
 # A new site, a new file or a raised ceiling fails CI. Utterance matching does not get a new kind.
 
 [[boundary.allow]]
-file = "reminders.py"
-sites = 1
-kind = "debt"
-reason = "Spots reminder words in the utterance to hand the turn to the default agent. This is utterance matching: move it into the engine (a delegate flag on the parse outcome) and delete the regex."
-
-[[boundary.allow]]
 file = "refine.py"
 sites = 3
 kind = "output"

@@ -168,6 +168,8 @@ export type ParseResult = {
   retrieval?: Retrieval;
   policy_trace?: PolicyTrace;
   quiet_ack_eligible?: boolean;
+  clock_answer?: boolean;
+  delegate_default?: boolean;
   refine_band?: RefineBand | null;
 };
 

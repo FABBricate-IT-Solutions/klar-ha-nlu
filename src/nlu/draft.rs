@@ -43,6 +43,8 @@ pub(super) struct Draft {
     pub competing: bool,
     /// Local clock, weekday or date speech from the household route.
     pub clock_answer: bool,
+    /// Hand the turn to Home Assistant's default Assist agent (e.g. spoken reminders).
+    pub delegate_default: bool,
     pub commit: SessionCommit,
     pub policy_trace: Option<crate::types::PolicyTrace>,
 }
@@ -181,6 +183,7 @@ pub(super) fn replay_or_decide(
                 response_briefing: false,
                 competing: false,
                 clock_answer: false,
+                delegate_default: false,
                 commit: SessionCommit { briefing: Some(false), ..SessionCommit::default() },
                 policy_trace: None,
             };
@@ -362,6 +365,7 @@ pub(super) fn reject(reason: RejectReason, speech: String) -> Draft {
         response_briefing: false,
         competing: false,
         clock_answer: false,
+        delegate_default: false,
         commit: SessionCommit::default(),
         policy_trace: None,
     }
@@ -434,6 +438,7 @@ pub(super) fn execute_plan(
         response_briefing: false,
         competing: false,
         clock_answer: false,
+        delegate_default: false,
         commit: SessionCommit { remember: intents, clear_pending, briefing: Some(false), ..SessionCommit::default() },
         policy_trace: None,
     }
@@ -453,6 +458,7 @@ pub(super) fn chat(speech: String, response_briefing: bool, next_briefing: bool)
         response_briefing,
         competing: false,
         clock_answer: false,
+        delegate_default: false,
         commit: SessionCommit { briefing: Some(next_briefing), ..SessionCommit::default() },
         policy_trace: None,
     }

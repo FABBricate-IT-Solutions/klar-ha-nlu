@@ -118,6 +118,7 @@ export const PARSE_OUTCOME_FIELDS = [
   "policy_trace",
   "quiet_ack_eligible",
   "clock_answer",
+  "delegate_default",
   "refine_band",
   "teach",
 ] as const;
@@ -130,6 +131,7 @@ export const PARSE_OUTCOME_OPTIONAL_FIELDS = [
   "policy_trace",
   "quiet_ack_eligible",
   "clock_answer",
+  "delegate_default",
   "refine_band",
   "teach",
 ] as const;

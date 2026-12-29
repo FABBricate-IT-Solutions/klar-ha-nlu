@@ -40,7 +40,6 @@ select = [
 "custom_components/klar_nlu/policy_actions.py" = ["PLC0415"]
 "custom_components/klar_nlu/quiet.py" = ["PLC0415"]
 "custom_components/klar_nlu/refine.py" = ["PLC0415"]
-"custom_components/klar_nlu/reminders.py" = ["PLC0415"]
 "custom_components/klar_nlu/speech_render.py" = ["PLC0415"]
 "custom_components/klar_nlu/sync.py" = ["PLC0415", "S110"]
 
