@@ -1,18 +1,17 @@
 """Hand reminder sentences to Home Assistant when Klar has no reminder intent.
 
 The voice-reminder package registers ``SetReminder*`` intent scripts on the
-default conversation agent. Klar used to read "in 20 minutes" as a brightness
-and never reached those scripts.
+default conversation agent. The engine flags reminder turns with
+``delegate_default`` on the parse outcome so the integration can hand them over
+without reading the utterance itself (ADR 0003).
 """
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from .passthrough import async_delegate_default_agent, delegation_accepted
 
-_REMINDER = re.compile(r"\b(remind(?:er|ers)?|erinner\w*)\b", re.IGNORECASE)
 _REMINDER_INTENTS = {
     "SetReminderRelative",
     "SetReminderAbsolute",
@@ -24,10 +23,6 @@ _REMINDER_INTENTS = {
 }
 
 
-def reminder_shaped(text: str) -> bool:
-    return bool(_REMINDER.search(text or ""))
-
-
 def keep_parsed_speech_for_reminders(intents: list[Any], speech: str) -> bool:
     """Keep the engine's reminder confirmation instead of generic execute speech."""
     if not speech.strip() or not intents:
@@ -35,11 +30,11 @@ def keep_parsed_speech_for_reminders(intents: list[Any], speech: str) -> bool:
     return all(_is_reminder_intent(item) for item in intents)
 
 
-def should_delegate(text: str, intents: list[Any]) -> bool:
+def should_delegate(payload: dict[str, Any], intents: list[Any]) -> bool:
     # H-12: SetReminder* is not a Home Assistant intent — always hand the turn over.
-    if any(_is_reminder_intent(item) for item in intents):
+    if bool(payload.get("delegate_default")):
         return True
-    return reminder_shaped(text)
+    return any(_is_reminder_intent(item) for item in intents)
 
 
 async def async_delegate_reminder(hass: Any, user_input: Any) -> Any | None:
@@ -56,6 +51,5 @@ __all__ = [
     "async_delegate_reminder",
     "delegation_accepted",
     "keep_parsed_speech_for_reminders",
-    "reminder_shaped",
     "should_delegate",
 ]

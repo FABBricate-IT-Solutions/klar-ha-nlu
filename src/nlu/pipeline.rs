@@ -92,7 +92,9 @@ fn replaces_question(result: &PipelineResult, asking: bool) -> bool {
     match &result.outcome.decision {
         ParseDecision::Execute | ParseDecision::Confirm { .. } | ParseDecision::Chat => true,
         ParseDecision::Clarify { .. } => asking && result.commit.clarify.is_some(),
-        ParseDecision::Reject { .. } | ParseDecision::Error { .. } => result.commit.clear_pending || result.commit.mark_wrong,
+        ParseDecision::Reject { .. } | ParseDecision::Error { .. } => {
+            result.commit.clear_pending || result.commit.mark_wrong || result.outcome.delegate_default
+        }
     }
 }
 
@@ -128,14 +130,15 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
     // get no way around validation, the user's rules or the confirmation.
     // A sentence that takes something out of its command ("… except the oven") is read
     // without it, or changes nothing. Only a sentence the user taught is taken as taught.
-    let excepted = super::except::read(context, &raw_tokens);
+    let reminder_shaped = super::reminder::is_shaped(&raw_tokens);
+    let excepted = (!reminder_shaped).then(|| super::except::read(context, &raw_tokens)).flatten();
     let heed = |draft: Draft| match &excepted {
         Some(excepted) => excepted.heed(context, draft),
         None => draft,
     };
     let special = || {
         super::dutch::route(context, &raw_tokens, &split.tokens)
-            .or_else(|| super::sensor_query::route(context, &split.tokens))
+            .or_else(|| (!reminder_shaped).then(|| super::sensor_query::route(context, &split.tokens)).flatten())
             .or_else(|| route_special(context, &raw_tokens, &split))
     };
     let taught = || route_custom(context, &split.tokens);
@@ -188,6 +191,7 @@ fn decide(context: &ParseContext<'_>) -> PipelineResult {
             response_briefing: false,
             competing: ranking.competing,
             clock_answer: false,
+            delegate_default: false,
             commit: SessionCommit { clarify: Some((options, template)), briefing: Some(false), ..SessionCommit::default() },
             policy_trace: None,
         }
@@ -367,6 +371,7 @@ fn finish(
         policy_trace: draft.policy_trace.clone(),
         quiet_ack_eligible: false,
         clock_answer: draft.clock_answer,
+        delegate_default: draft.delegate_default,
         refine_band: None,
         teach: None,
     };
@@ -397,6 +402,8 @@ fn finish(
     outcome.enforce_output_caps();
     outcome.quiet_ack_eligible =
         matches!(outcome.decision, ParseDecision::Execute) && outcome.plan.as_ref().is_some_and(IntentPlan::quiet_ack_eligible);
+    outcome.delegate_default = outcome.delegate_default
+        || outcome.plan.as_ref().is_some_and(|plan| plan.steps.iter().any(|step| super::reminder::is_reminder_intent(&step.intent.name)));
     outcome.refine_band = ParseOutcome::classify_refine_band(&outcome.decision, outcome.plan.as_ref());
     PipelineResult { outcome, commit: draft.commit }
 }

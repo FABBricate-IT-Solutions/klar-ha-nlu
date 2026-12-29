@@ -67,6 +67,12 @@ export function parseV2Response(value: unknown): ParseResult {
   if (payload.quiet_ack_eligible !== undefined && typeof payload.quiet_ack_eligible !== "boolean") {
     throw new Error("quiet_ack_eligible must be boolean");
   }
+  if (payload.clock_answer !== undefined && typeof payload.clock_answer !== "boolean") {
+    throw new Error("clock_answer must be boolean");
+  }
+  if (payload.delegate_default !== undefined && typeof payload.delegate_default !== "boolean") {
+    throw new Error("delegate_default must be boolean");
+  }
   if (payload.refine_band !== undefined && payload.refine_band !== null) {
     if (typeof payload.refine_band !== "string" || !(REFINE_BANDS as readonly string[]).includes(payload.refine_band)) {
       throw new Error("refine_band must be a spoken reply kind");

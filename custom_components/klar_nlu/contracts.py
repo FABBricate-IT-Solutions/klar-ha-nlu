@@ -44,6 +44,7 @@ def validate_v2_payload(value: Any) -> dict[str, Any]:
             "refine_band",
             "teach",
             "clock_answer",
+            "delegate_default",
         },
         "response",
         optional={
@@ -56,6 +57,7 @@ def validate_v2_payload(value: Any) -> dict[str, Any]:
             "refine_band",
             "teach",
             "clock_answer",
+            "delegate_default",
         },
     )
     if payload.get("schema_version") != "2.0":
@@ -113,6 +115,9 @@ def validate_v2_payload(value: Any) -> dict[str, Any]:
     clock = payload.get("clock_answer")
     if clock is not None and not isinstance(clock, bool):
         raise ValueError("clock_answer must be boolean")
+    delegate = payload.get("delegate_default")
+    if delegate is not None and not isinstance(delegate, bool):
+        raise ValueError("delegate_default must be boolean")
     return payload
 
 

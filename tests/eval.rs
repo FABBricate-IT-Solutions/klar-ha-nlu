@@ -128,6 +128,7 @@ fn metrics_are_not_vacuous_on_mismatched_gold() {
         policy_trace: None,
         quiet_ack_eligible: false,
         clock_answer: false,
+        delegate_default: false,
         refine_band: None,
         teach: None,
     };

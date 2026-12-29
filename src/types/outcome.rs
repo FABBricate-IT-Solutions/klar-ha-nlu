@@ -48,6 +48,9 @@ pub struct ParseOutcome {
     /// Engine clock/date/weekday speech. Assist only rewrites clock lines when this is set.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clock_answer: bool,
+    /// Engine asks the integration to hand the turn to Home Assistant's default Assist agent.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub delegate_default: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refine_band: Option<RefineBand>,
     /// Teach proposal from “call it …”. Assist confirms via the write-gated entities route.

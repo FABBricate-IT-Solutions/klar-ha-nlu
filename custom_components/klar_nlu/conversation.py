@@ -312,7 +312,7 @@ class KlarConversationEntity(ConversationEntity):
         decision = payload.get("decision") if isinstance(payload.get("decision"), dict) else {}
         decision_type = str(decision.get("type") or "")
         intents = keep_lab_plan(executable_intents(payload), registered_intent_names(self.hass))
-        if should_delegate(user_input.text, intents):
+        if should_delegate(payload, intents):
             delegated = await async_delegate_reminder(self.hass, user_input)
             if delegated is not None:
                 return delegated

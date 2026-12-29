@@ -92,17 +92,17 @@ class PassthroughChainTests(unittest.TestCase):
     def test_reminder_and_media_still_reach_default_agent(self) -> None:
         # Acceptance: Reminder package + MA blueprint path stay open.
         self.assertTrue(
-            reminders.should_delegate("remind me in 20 minutes to feed the cats", [])
+            reminders.should_delegate({"delegate_default": True}, [])
         )
         self.assertTrue(
             reminders.should_delegate(
-                "remind me tomorrow morning",
+                {},
                 [{"name": "SetReminderAbsolute", "slots": []}],
             )
         )
         # Ordinary play is not a reminder; sentence triggers / reject handoff cover MA.
         self.assertFalse(
-            reminders.should_delegate("play katelyn tarver in the bedroom", [])
+            reminders.should_delegate({}, [])
         )
         self.assertTrue(policy.continues_after_reject("reject", "no_action"))
 

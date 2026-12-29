@@ -61,6 +61,7 @@ fn sample_outcome() -> ParseOutcome {
         policy_trace: None,
         quiet_ack_eligible: false,
         clock_answer: false,
+        delegate_default: false,
         refine_band: None,
         teach: None,
     }
