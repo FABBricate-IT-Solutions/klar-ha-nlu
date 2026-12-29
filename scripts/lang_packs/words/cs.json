@@ -1,59 +1,200 @@
 {
-  "color_names": {"red": "červená", "blue": "modrá", "green": "zelená", "yellow": "žlutá", "orange": "oranžová", "pink": "růžová", "black": "černá", "white": "bílá", "purple": "fialová", "warmwhite": "teplá bílá"},
+  "color_names": {
+    "red": "červená",
+    "blue": "modrá",
+    "green": "zelená",
+    "yellow": "žlutá",
+    "orange": "oranžová",
+    "pink": "růžová",
+    "black": "černá",
+    "white": "bílá",
+    "purple": "fialová",
+    "warmwhite": "teplá bílá"
+  },
   "color_forms": [
-    ["červenou", "red"],
-    ["červeně", "red"],
-    ["červeno", "red"],
-    ["modrou", "blue"],
-    ["modře", "blue"],
-    ["zelenou", "green"],
-    ["zeleně", "green"],
-    ["žlutou", "yellow"],
-    ["žlutě", "yellow"],
-    ["oranžovou", "orange"],
-    ["oranžově", "orange"],
-    ["růžovou", "pink"],
-    ["růžově", "pink"],
-    ["bílou", "white"],
-    ["bíle", "white"],
-    ["fialovou", "purple"],
-    ["fialově", "purple"]
+    [
+      "červenou",
+      "red"
+    ],
+    [
+      "červeně",
+      "red"
+    ],
+    [
+      "červeno",
+      "red"
+    ],
+    [
+      "modrou",
+      "blue"
+    ],
+    [
+      "modře",
+      "blue"
+    ],
+    [
+      "zelenou",
+      "green"
+    ],
+    [
+      "zeleně",
+      "green"
+    ],
+    [
+      "žlutou",
+      "yellow"
+    ],
+    [
+      "žlutě",
+      "yellow"
+    ],
+    [
+      "oranžovou",
+      "orange"
+    ],
+    [
+      "oranžově",
+      "orange"
+    ],
+    [
+      "růžovou",
+      "pink"
+    ],
+    [
+      "růžově",
+      "pink"
+    ],
+    [
+      "bílou",
+      "white"
+    ],
+    [
+      "bíle",
+      "white"
+    ],
+    [
+      "fialovou",
+      "purple"
+    ],
+    [
+      "fialově",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Čeština",
-    "variants": ["cs", "cs-CZ"],
-    "on": ["zapni"],
-    "off": ["vypni"],
-    "open": ["otevri"],
-    "close": ["zavri"],
-    "query": ["co", "jak"],
-    "set": ["nastav"],
-    "light": ["svetlo"],
-    "cover": ["zaves"],
-    "climate": ["topeni", "teplota", "klima"],
-    "media": ["televize", "hudba"],
-    "lock": ["zamek"],
-    "door": ["dvere"],
-    "timer": ["casovac"],
-    "list": ["seznam"],
-    "fan": ["ventilator"],
-    "vacuum": ["vysavac"],
-    "scene": ["scena"],
-    "fillers": ["to", "v", "na"],
-    "and": ["a"],
-    "or": ["nebo"],
-    "yes": ["ano", "ok"],
-    "all": ["vse"],
+    "variants": [
+      "cs",
+      "cs-CZ"
+    ],
+    "on": [
+      "zapni"
+    ],
+    "off": [
+      "vypni"
+    ],
+    "open": [
+      "otevri"
+    ],
+    "close": [
+      "zavri"
+    ],
+    "query": [
+      "co",
+      "jak"
+    ],
+    "set": [
+      "nastav"
+    ],
+    "light": [
+      "svetlo"
+    ],
+    "cover": [
+      "zaves"
+    ],
+    "climate": [
+      "topeni",
+      "teplota",
+      "klima"
+    ],
+    "media": [
+      "televize",
+      "hudba"
+    ],
+    "lock": [
+      "zamek"
+    ],
+    "door": [
+      "dvere"
+    ],
+    "timer": [
+      "casovac"
+    ],
+    "list": [
+      "seznam"
+    ],
+    "fan": [
+      "ventilator"
+    ],
+    "vacuum": [
+      "vysavac"
+    ],
+    "scene": [
+      "scena"
+    ],
+    "fillers": [
+      "to",
+      "v",
+      "na"
+    ],
+    "and": [
+      "a"
+    ],
+    "or": [
+      "nebo"
+    ],
+    "yes": [
+      "ano",
+      "ok"
+    ],
+    "all": [
+      "vse"
+    ],
     "extra_w": {
-      "play": ["play", "pust"],
-      "pause": ["pause"],
-      "lock_v": ["zamkni"],
-      "unlock": ["odemkni"],
-      "add": ["pridej"],
-      "done": ["hotovo"],
-      "minutes": ["minut", "minuty"]
+      "play": [
+        "play",
+        "pust"
+      ],
+      "pause": [
+        "pause"
+      ],
+      "lock_v": [
+        "zamkni"
+      ],
+      "unlock": [
+        "odemkni"
+      ],
+      "add": [
+        "pridej"
+      ],
+      "done": [
+        "hotovo"
+      ],
+      "minutes": [
+        "minut",
+        "minuty"
+      ]
     },
-    "extra_verbs": [["next", "Next"], ["dalsi", "Next"]],
+    "extra_verbs": [
+      [
+        "next",
+        "Next"
+      ],
+      [
+        "dalsi",
+        "Next"
+      ]
+    ],
     "living": "obyvak",
     "kitchen": "kuchyne",
     "unknown": "Nerozuměl jsem. Řekněte třeba, které světlo mám zapnout.",
@@ -77,41 +218,186 @@
       "list_add": "Je na seznamu."
     },
     "personality": {
-      "butler": ["Velmi dobre. ", "Rád. ", ""],
-      "locker": ["Jasne. ", "Hotovo. ", ""],
-      "fuersorglich": ["Hned to udelam. ", "Vsechno v poradku. ", ""],
-      "party": ["Jedeme. ", "Super. ", ""],
-      "grantig": ["No dobre. ", "Kdyz musim. ", ""],
-      "sarkastisch": ["Samozrejme. ", "Jake prekvapeni. ", ""],
-      "pirat": ["Aye. ", "Kapitane. ", ""],
-      "hippie": ["Pohoda. ", "V klidu. ", ""],
-      "gollum": ["Ano. ", "Ano, muj poklade. ", ""]
+      "butler": [
+        "Velmi dobre. ",
+        "Rád. ",
+        ""
+      ],
+      "locker": [
+        "Jasne. ",
+        "Hotovo. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Hned to udelam. ",
+        "Vsechno v poradku. ",
+        ""
+      ],
+      "party": [
+        "Jedeme. ",
+        "Super. ",
+        ""
+      ],
+      "grantig": [
+        "No dobre. ",
+        "Kdyz musim. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Samozrejme. ",
+        "Jake prekvapeni. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapitane. ",
+        ""
+      ],
+      "hippie": [
+        "Pohoda. ",
+        "V klidu. ",
+        ""
+      ],
+      "gollum": [
+        "Ano. ",
+        "Ano, muj poklade. ",
+        ""
+      ]
     },
     "numbers": [
-      "nula", "jedna", "dva", "tri", "ctyri", "pet", "sest", "sedm", "osm", "devet", "deset", "jedenact", "dvanact", "trinact",
-      "ctrnact", "patnact", "sestnact", "sedmnact", "osmnact", "devatenact", "dvacet", "tricet", "ctyricet", "padesat",
-      "sedesat", "sedmdesat", "osmdesat", "devadesat", "sto"
+      "nula",
+      "jedna",
+      "dva",
+      "tri",
+      "ctyri",
+      "pet",
+      "sest",
+      "sedm",
+      "osm",
+      "devet",
+      "deset",
+      "jedenact",
+      "dvanact",
+      "trinact",
+      "ctrnact",
+      "patnact",
+      "sestnact",
+      "sedmnact",
+      "osmnact",
+      "devatenact",
+      "dvacet",
+      "tricet",
+      "ctyricet",
+      "padesat",
+      "sedesat",
+      "sedmdesat",
+      "osmdesat",
+      "devadesat",
+      "sto"
     ],
     "colors": [
-      ["cervena", "red"],
-      ["modra", "blue"],
-      ["zelena", "green"],
-      ["zluta", "yellow"],
-      ["oranzova", "orange"],
-      ["ruzova", "pink"],
-      ["cerna", "black"],
-      ["bila", "white"],
-      ["fialova", "purple"]
+      [
+        "cervena",
+        "red"
+      ],
+      [
+        "modra",
+        "blue"
+      ],
+      [
+        "zelena",
+        "green"
+      ],
+      [
+        "zluta",
+        "yellow"
+      ],
+      [
+        "oranzova",
+        "orange"
+      ],
+      [
+        "ruzova",
+        "pink"
+      ],
+      [
+        "cerna",
+        "black"
+      ],
+      [
+        "bila",
+        "white"
+      ],
+      [
+        "fialova",
+        "purple"
+      ]
     ],
     "and_join": " a ",
     "or_join": " nebo "
   },
   "everyday": {
-    "pause": ["pozastav"],
-    "on": ["rozsviť", "zapněte", "zapnout"],
-    "off": ["zhasni", "vypněte", "vypnout"],
-    "unlock": ["odemkněte", "odemknout", "odemkni"],
-    "lock_v": ["zamkněte", "zamknout"]
+    "pause": [
+      "pozastav"
+    ],
+    "on": [
+      "rozsviť",
+      "zapněte",
+      "zapnout"
+    ],
+    "off": [
+      "zhasni",
+      "vypněte",
+      "vypnout"
+    ],
+    "unlock": [
+      "odemkněte",
+      "odemknout",
+      "odemkni"
+    ],
+    "lock_v": [
+      "zamkněte",
+      "zamknout"
+    ],
+    "toggle": [
+      "přepni",
+      "přepnout"
+    ],
+    "mute": [
+      "ztlumit",
+      "ztišit"
+    ],
+    "stop": [
+      "zastav",
+      "stop"
+    ],
+    "list_remove": [
+      "odeber",
+      "smazat"
+    ],
+    "bedside": [
+      "noční"
+    ],
+    "left": [
+      "levá",
+      "levý",
+      "vlevo"
+    ],
+    "right": [
+      "pravá",
+      "pravý",
+      "vpravo"
+    ],
+    "wrong": [
+      "špatně",
+      "chyba"
+    ],
+    "world": [
+      "hlavní",
+      "planeta",
+      "historie",
+      "oceán"
+    ]
   },
   "speech": {
     "list_remove": "Odebráno ze seznamu: {item}.",
@@ -135,7 +421,11 @@
     "cool_noun": "klimatizace",
     "loc_home": "doma",
     "fan_set": "Ventilátor běží na {n} procent.",
-    "jarvis": ["Samozřejmě, pane. ", "Hned. ", ""],
+    "jarvis": [
+      "Samozřejmě, pane. ",
+      "Hned. ",
+      ""
+    ],
     "need_which": "Řekněte mi, které zařízení myslíte.",
     "correction": "Dobře, poslední větu vynechám.",
     "turn_on": "{target}: zapnuto.",
@@ -238,13 +528,30 @@
   },
   "empty_place": "Žádná zařízení.",
   "calendar": {
-    "nouns": ["kalendar", "schuzka", "termin"],
-    "query": ["nadchazejici"],
-    "create": ["pridej", "naplanuj"],
-    "today": ["dnes"],
-    "tomorrow": ["zitra"],
-    "when": ["v"],
-    "resume": ["pokracuj"],
+    "nouns": [
+      "kalendar",
+      "schuzka",
+      "termin"
+    ],
+    "query": [
+      "nadchazejici"
+    ],
+    "create": [
+      "pridej",
+      "naplanuj"
+    ],
+    "today": [
+      "dnes"
+    ],
+    "tomorrow": [
+      "zitra"
+    ],
+    "when": [
+      "v"
+    ],
+    "resume": [
+      "pokracuj"
+    ],
     "list_smoke": "co je v kalendari",
     "create_smoke": "pridej zubare zitra v 15 kalendar",
     "speech": {
@@ -261,8 +568,12 @@
       "calendar_which": "Která událost?",
       "calendar_no_uid": "Tato událost nemá identifikátor."
     },
-    "delete": ["smaz"],
-    "move": ["presun"],
+    "delete": [
+      "smaz"
+    ],
+    "move": [
+      "presun"
+    ],
     "delete_smoke": "smaz zubare kalendar",
     "move_smoke": "presun zubare zitra v 16 kalendar"
   },
@@ -274,15 +585,50 @@
     "at_minute": "v {h}:{mm}"
   },
   "household": {
-    "clock": ["kolik je hodin", "jaky cas"],
-    "weekday": ["jaky den", "ktery den"],
-    "weather": ["jake je pocasi", "pocasi"],
-    "explain": ["co jsi slysel", "proc jsi zastavil"],
-    "greet": ["ahoj", "dobry den"],
-    "thanks": ["dekuji", "dekuju", "diky", "dik"],
-    "date": ["jake je datum", "jake je dnes datum", "kolikateho je", "kolikateho je dnes", "kolikateho dnes je"],
-    "undo": ["vrat to zpet", "vratte to zpet", "vezmi to zpet"],
-    "teach": ["rikej tomu ", "rikejte tomu ", "nazvi to ", "pojmenuj to "],
+    "clock": [
+      "kolik je hodin",
+      "jaky cas"
+    ],
+    "weekday": [
+      "jaky den",
+      "ktery den"
+    ],
+    "weather": [
+      "jake je pocasi",
+      "pocasi"
+    ],
+    "explain": [
+      "co jsi slysel",
+      "proc jsi zastavil"
+    ],
+    "greet": [
+      "ahoj",
+      "dobry den"
+    ],
+    "thanks": [
+      "dekuji",
+      "dekuju",
+      "diky",
+      "dik"
+    ],
+    "date": [
+      "jake je datum",
+      "jake je dnes datum",
+      "kolikateho je",
+      "kolikateho je dnes",
+      "kolikateho dnes je"
+    ],
+    "undo": [
+      "vrat to zpet",
+      "vratte to zpet",
+      "vezmi to zpet"
+    ],
+    "teach": [
+      "rikej tomu ",
+      "rikejte tomu ",
+      "nazvi to ",
+      "pojmenuj to "
+    ],
     "heard_nothing": "Zatím jsem nic neslyšel.",
     "heard": "Slyšel jsem: {text}.",
     "executed": " Provedeno: {names}.",
@@ -303,25 +649,60 @@
     "today_ok": "Dnes je {weekday}, {date}.",
     "no_weather": "Nevidím žádné údaje o počasí."
   },
-  "except": ["krome", "mimo"],
+  "except": [
+    "krome",
+    "mimo"
+  ],
   "floors": {
-    "upper": ["patro", "nahore"],
-    "ground": ["prizemi", "dole"]
+    "upper": [
+      "patro",
+      "nahore"
+    ],
+    "ground": [
+      "prizemi",
+      "dole"
+    ]
   },
   "rooms": {
-    "entryway": ["predsin"],
-    "family_room": ["obyvakfam"],
-    "laundry": ["pradelna"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["loznice2"],
-    "bedroom_3": ["loznice3"],
-    "bedroom_4": ["loznice4"],
-    "master_bath": ["koupelmaster"],
-    "kids": ["loznicekids"],
-    "dining": ["obyvakfamess"],
-    "master_bedroom": ["loznice"],
-    "hallway": ["predsingang"]
+    "entryway": [
+      "predsin"
+    ],
+    "family_room": [
+      "obyvakfam"
+    ],
+    "laundry": [
+      "pradelna"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "loznice2"
+    ],
+    "bedroom_3": [
+      "loznice3"
+    ],
+    "bedroom_4": [
+      "loznice4"
+    ],
+    "master_bath": [
+      "koupelmaster"
+    ],
+    "kids": [
+      "loznicekids"
+    ],
+    "dining": [
+      "obyvakfamess"
+    ],
+    "master_bedroom": [
+      "loznice"
+    ],
+    "hallway": [
+      "predsingang"
+    ]
   },
   "things": {
     "island": "ostrov",
@@ -347,27 +728,79 @@
     "warmwhite": "teplabila",
     "quiet": "tiseji"
   },
-  "dock": ["stanice", "domu", "zpet"],
-  "play": ["pust", "play"],
+  "dock": [
+    "stanice",
+    "domu",
+    "zpet"
+  ],
+  "play": [
+    "pust",
+    "play"
+  ],
   "timer": {
-    "decrease": ["sniz"],
+    "decrease": [
+      "sniz"
+    ],
     "how_long": "Jak dlouho?",
     "units": {
-      "hours": ["hodina"],
-      "minutes": ["minuta"],
-      "seconds": ["sekunda"]
+      "hours": [
+        "hodina"
+      ],
+      "minutes": [
+        "minuta"
+      ],
+      "seconds": [
+        "sekunda"
+      ]
     },
-    "cancel": ["zrus", "zrusit", "zastav", "ukonci", "smaz"],
-    "nouns": ["časovače"]
+    "cancel": [
+      "zrus",
+      "zrusit",
+      "zastav",
+      "ukonci",
+      "smaz"
+    ],
+    "nouns": [
+      "časovače"
+    ]
   },
-  "negation": ["ne", "nikdy", "nic", "nikdo", "žádný", "žádná", "žádné", "není"],
+  "negation": [
+    "ne",
+    "nikdy",
+    "nic",
+    "nikdo",
+    "žádný",
+    "žádná",
+    "žádné",
+    "není"
+  ],
   "mood": {
-    "requests": ["můžeš", "můžete", "mohl bys", "mohla bys", "mohli byste"]
+    "requests": [
+      "můžeš",
+      "můžete",
+      "mohl bys",
+      "mohla bys",
+      "mohli byste"
+    ],
+    "refers": [
+      "to",
+      "ho",
+      "je"
+    ]
   },
   "no": "Ne",
   "news": {
-    "news": ["zpravy", "zprava", "aktuality", "briefing"],
-    "news_dismiss": ["stop", "dost", "ne"],
+    "news": [
+      "zpravy",
+      "zprava",
+      "aktuality",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "dost",
+      "ne"
+    ],
     "news_intro": "Podívám se na aktuální zprávy.",
     "news_nudge": "Chceš o některé vědět víc?",
     "news_done": "Dobře."
@@ -380,14 +813,42 @@
     "topics": "sport=sport sportovní=sport sportu=sport politika=politika politické=politika politice=politika ekonomika=ekonomika ekonomické=ekonomika technologie=technologie věda=věda kultura=kultura",
     "glue": "co jaké jaká jaký jsou je řekni pověz dej přečti ukaž chci chtěl bych můžeš slyšet vědět mi mně dnešní dnes dne nejnovější aktuální všechny všechno hlavní nejdůležitější krátce shrnutí přehled teď ve světě stalo děje se a v na",
     "say": [
-      "Jaké jsou dnešní zprávy?", "Řekni mi víc o školách", "Co se stalo ve školách?", "Dej mi všechny aktuální zprávy o tom",
-      "sportovní zprávy", "zprávy o Tesle"
+      "Jaké jsou dnešní zprávy?",
+      "Řekni mi víc o školách",
+      "Co se stalo ve školách?",
+      "Dej mi všechny aktuální zprávy o tom",
+      "sportovní zprávy",
+      "zprávy o Tesle"
     ],
-    "want": ["sport", "tesle"]
+    "want": [
+      "sport",
+      "tesle"
+    ]
   },
   "dates": {
-    "weekdays": ["pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota", "neděle"],
-    "months": ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"],
+    "weekdays": [
+      "pondělí",
+      "úterý",
+      "středa",
+      "čtvrtek",
+      "pátek",
+      "sobota",
+      "neděle"
+    ],
+    "months": [
+      "ledna",
+      "února",
+      "března",
+      "dubna",
+      "května",
+      "června",
+      "července",
+      "srpna",
+      "září",
+      "října",
+      "listopadu",
+      "prosince"
+    ],
     "pattern": "{d}. {month} {y}"
   }
 }

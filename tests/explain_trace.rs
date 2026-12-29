@@ -1,72 +1,63 @@
-//! Package 6.4: every full-home catalog case exposes the action trigger word in the trace.
+//! Package 6.4: every benchmark catalog case exposes the action trigger word in the trace.
 
+use klar_nlu::eval::benchmark::{benchmark_sentences, reference_home};
+use klar_nlu::lang::LangId;
 use klar_nlu::nlu;
 use klar_nlu::session::Session;
 use klar_nlu::types::{ParseDecision, Settings};
-use serde::Deserialize;
-use std::fs;
-use std::path::PathBuf;
 
-mod voice_suite_support;
-
-use voice_suite_support::suite_home;
-
-#[derive(Debug, Deserialize)]
-struct CatalogCase {
-    name: String,
-    #[serde(default)]
-    sentences: Vec<String>,
+#[test]
+fn benchmark_de_trace_shows_trigger_word() {
+    assert_catalog_triggers(LangId::from_code("de").expect("de"));
 }
 
-fn quick_cases(lang: &str) -> Vec<(String, String)> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("tests/datasets/full_home/{lang}/quick"));
-    let mut out = Vec::new();
-    for entry in fs::read_dir(&root).unwrap_or_else(|err| panic!("read {root:?}: {err}")) {
-        let path = entry.expect("dir entry").path();
-        if path.extension().and_then(|ext| ext.to_str()) != Some("yaml") {
+#[test]
+fn benchmark_en_trace_shows_trigger_word() {
+    assert_catalog_triggers(LangId::from_code("en").expect("en"));
+}
+
+fn assert_catalog_triggers(lang: LangId) {
+    let home = reference_home(lang);
+    let settings = Settings::pinned(lang.code());
+    let mut missing = Vec::new();
+    let action_prefixes = [
+        "light_",
+        "floor_",
+        "except_",
+        "cover_",
+        "climate_set",
+        "fan_",
+        "lock_",
+        "unlock_",
+        "switch_",
+        "vacuum_",
+        "media_",
+        "timer_",
+        "list_",
+        "scene_",
+        "script_",
+    ];
+    for (label, turns) in benchmark_sentences(lang) {
+        if !action_prefixes.iter().any(|prefix| label.starts_with(prefix)) {
             continue;
         }
-        let raw = fs::read_to_string(&path).unwrap_or_else(|err| panic!("read {path:?}: {err}"));
-        let cases: Vec<CatalogCase> = serde_yaml::from_str(&raw).unwrap_or_else(|err| panic!("parse {path:?}: {err}"));
-        for case in cases {
-            for sentence in case.sentences {
-                out.push((format!("{}::{}", case.name, sentence), sentence));
-            }
-        }
-    }
-    assert!(!out.is_empty(), "no quick catalog cases for {lang}");
-    out
-}
-
-#[test]
-fn full_home_quick_de_trace_shows_trigger_word() {
-    assert_catalog_triggers("de");
-}
-
-#[test]
-fn full_home_quick_en_trace_shows_trigger_word() {
-    assert_catalog_triggers("en");
-}
-
-fn assert_catalog_triggers(lang: &str) {
-    let home = suite_home(&format!("full_home/{lang}"));
-    let settings = Settings::pinned(lang);
-    let mut missing = Vec::new();
-    for (label, sentence) in quick_cases(lang) {
+        let Some(sentence) = turns.first() else {
+            continue;
+        };
         let mut session = Session::new();
-        let outcome = nlu::parse(&sentence, &home, &mut session, &[], &settings);
+        let outcome = nlu::parse(sentence, &home, &mut session, &[], &settings);
         if !matches!(outcome.decision, ParseDecision::Execute | ParseDecision::Confirm { .. }) {
             continue;
         }
         let Some(word) = outcome.trace.trigger_word.as_deref().filter(|word| !word.is_empty()) else {
-            missing.push(format!("{label}: no trigger_word (decision={})", outcome.decision.type_name()));
+            missing.push(format!("{label}::{sentence}: no trigger_word (decision={})", outcome.decision.type_name()));
             continue;
         };
         let in_tokens = outcome.trace.tokens.iter().any(|token| token == word);
         let in_remaining = outcome.trace.remaining_tokens.iter().any(|token| token == word);
         let in_text = outcome.trace.normalized.contains(word) || sentence.to_lowercase().contains(&word.to_lowercase());
         if !(in_tokens || in_remaining || in_text) {
-            missing.push(format!("{label}: trigger_word={word:?} missing from tokens/normalized"));
+            missing.push(format!("{label}::{sentence}: trigger_word={word:?} missing from tokens/normalized"));
         }
     }
     assert!(missing.is_empty(), "catalog cases without a speakable trigger word:\n{}", missing.join("\n"));
@@ -74,7 +65,7 @@ fn assert_catalog_triggers(lang: &str) {
 
 #[test]
 fn warum_speaks_trigger_word_from_last_turn() {
-    let home = suite_home("full_home/de");
+    let home = reference_home(LangId::from_code("de").expect("de"));
     let settings = Settings::pinned("de");
     let mut session = Session::new();
     let first = nlu::parse("lichter wohnzimmer an", &home, &mut session, &[], &settings);
@@ -87,7 +78,7 @@ fn warum_speaks_trigger_word_from_last_turn() {
 
 #[test]
 fn discarded_clause_reason_is_traced() {
-    let home = suite_home("full_home/de");
+    let home = reference_home(LangId::from_code("de").expect("de"));
     let settings = Settings::pinned("de");
     let mut session = Session::new();
     let negated = nlu::parse("schalte das licht nicht an", &home, &mut session, &[], &settings);
@@ -108,7 +99,7 @@ fn discarded_clause_reason_is_traced() {
 
 #[test]
 fn stage_timings_include_mood_guard() {
-    let home = suite_home("full_home/de");
+    let home = reference_home(LangId::from_code("de").expect("de"));
     let settings = Settings::pinned("de");
     let mut session = Session::new();
     let outcome = nlu::parse("lichter wohnzimmer an", &home, &mut session, &[], &settings);

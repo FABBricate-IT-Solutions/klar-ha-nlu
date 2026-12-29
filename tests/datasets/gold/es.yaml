@@ -26,7 +26,6 @@ cases:
   - text: "Pon la luz del salón al veinticinco por ciento"
     expect: "LightSet@living:brightness=25"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Pon la calefacción a 21 grados"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute

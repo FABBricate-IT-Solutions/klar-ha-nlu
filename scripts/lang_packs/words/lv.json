@@ -1,57 +1,191 @@
 {
-  "color_names": {"red": "sarkans", "blue": "zils", "green": "zaļš", "yellow": "dzeltens", "orange": "oranžs", "pink": "rozā", "black": "melns", "white": "balts", "purple": "violets", "warmwhite": "silti balts"},
+  "color_names": {
+    "red": "sarkans",
+    "blue": "zils",
+    "green": "zaļš",
+    "yellow": "dzeltens",
+    "orange": "oranžs",
+    "pink": "rozā",
+    "black": "melns",
+    "white": "balts",
+    "purple": "violets",
+    "warmwhite": "silti balts"
+  },
   "color_forms": [
-    ["sarkans", "red"],
-    ["zils", "blue"],
-    ["zaļš", "green"],
-    ["dzeltens", "yellow"],
-    ["oranžs", "orange"],
-    ["rozā", "pink"],
-    ["melns", "black"],
-    ["balts", "white"],
-    ["violets", "purple"],
-    ["sarkanu", "red"],
-    ["sarkana", "red"],
-    ["sarkanā", "red"],
-    ["zilu", "blue"],
-    ["zila", "blue"],
-    ["zaļu", "green"],
-    ["zaļa", "green"],
-    ["dzeltenu", "yellow"],
-    ["dzeltena", "yellow"],
-    ["oranžu", "orange"],
-    ["oranža", "orange"],
-    ["melnu", "black"],
-    ["baltu", "white"],
-    ["balta", "white"],
-    ["violetu", "purple"],
-    ["violeta", "purple"]
+    [
+      "sarkans",
+      "red"
+    ],
+    [
+      "zils",
+      "blue"
+    ],
+    [
+      "zaļš",
+      "green"
+    ],
+    [
+      "dzeltens",
+      "yellow"
+    ],
+    [
+      "oranžs",
+      "orange"
+    ],
+    [
+      "rozā",
+      "pink"
+    ],
+    [
+      "melns",
+      "black"
+    ],
+    [
+      "balts",
+      "white"
+    ],
+    [
+      "violets",
+      "purple"
+    ],
+    [
+      "sarkanu",
+      "red"
+    ],
+    [
+      "sarkana",
+      "red"
+    ],
+    [
+      "sarkanā",
+      "red"
+    ],
+    [
+      "zilu",
+      "blue"
+    ],
+    [
+      "zila",
+      "blue"
+    ],
+    [
+      "zaļu",
+      "green"
+    ],
+    [
+      "zaļa",
+      "green"
+    ],
+    [
+      "dzeltenu",
+      "yellow"
+    ],
+    [
+      "dzeltena",
+      "yellow"
+    ],
+    [
+      "oranžu",
+      "orange"
+    ],
+    [
+      "oranža",
+      "orange"
+    ],
+    [
+      "melnu",
+      "black"
+    ],
+    [
+      "baltu",
+      "white"
+    ],
+    [
+      "balta",
+      "white"
+    ],
+    [
+      "violetu",
+      "purple"
+    ],
+    [
+      "violeta",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Latviesu",
-    "variants": ["lv", "lv-LV"],
-    "on": ["iesledz"],
-    "off": ["izsledz"],
-    "open": ["atver"],
-    "close": ["aizver"],
-    "query": ["kas"],
-    "set": ["iestati"],
-    "light": ["gaisma"],
-    "cover": ["aizkars"],
-    "climate": ["apkure"],
-    "media": ["televizors"],
-    "lock": ["sledzene"],
-    "door": ["durvis"],
-    "timer": ["taimeris"],
-    "list": ["saraksts"],
-    "fan": ["ventilators"],
-    "vacuum": ["puteklusucejs"],
-    "scene": ["scena"],
-    "fillers": ["to", "un"],
-    "and": ["un"],
-    "or": ["vai"],
-    "yes": ["ja"],
-    "all": ["viss"],
+    "variants": [
+      "lv",
+      "lv-LV"
+    ],
+    "on": [
+      "iesledz"
+    ],
+    "off": [
+      "izsledz"
+    ],
+    "open": [
+      "atver"
+    ],
+    "close": [
+      "aizver"
+    ],
+    "query": [
+      "kas"
+    ],
+    "set": [
+      "iestati"
+    ],
+    "light": [
+      "gaisma"
+    ],
+    "cover": [
+      "aizkars"
+    ],
+    "climate": [
+      "apkure"
+    ],
+    "media": [
+      "televizors"
+    ],
+    "lock": [
+      "sledzene"
+    ],
+    "door": [
+      "durvis"
+    ],
+    "timer": [
+      "taimeris"
+    ],
+    "list": [
+      "saraksts"
+    ],
+    "fan": [
+      "ventilators"
+    ],
+    "vacuum": [
+      "puteklusucejs"
+    ],
+    "scene": [
+      "scena"
+    ],
+    "fillers": [
+      "to",
+      "un"
+    ],
+    "and": [
+      "un"
+    ],
+    "or": [
+      "vai"
+    ],
+    "yes": [
+      "ja"
+    ],
+    "all": [
+      "viss"
+    ],
     "living": "istaba",
     "kitchen": "virtuve",
     "unknown": "Nesapratu. Pasaki, piemēram, kuru gaismu ieslēgt.",
@@ -75,32 +209,152 @@
       "list_add": "Saraksta."
     },
     "personality": {
-      "butler": ["Labi. ", "Ar prieku. ", ""],
-      "locker": ["Skaidrs. ", "Gatavs. ", ""],
-      "fuersorglich": ["Darisu tulit. ", "Viss kartiba. ", ""],
-      "party": ["Ejam. ", "Jauki. ", ""],
-      "grantig": ["Labi. ", "Ja vajag. ", ""],
-      "sarkastisch": ["Protams. ", "Kads parsteigums. ", ""],
-      "pirat": ["Aye. ", "Kapteini. ", ""],
-      "hippie": ["Mierigi. ", "Viegli. ", ""],
-      "gollum": ["Ja. ", "Ja, mans dargums. ", ""]
+      "butler": [
+        "Labi. ",
+        "Ar prieku. ",
+        ""
+      ],
+      "locker": [
+        "Skaidrs. ",
+        "Gatavs. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Darisu tulit. ",
+        "Viss kartiba. ",
+        ""
+      ],
+      "party": [
+        "Ejam. ",
+        "Jauki. ",
+        ""
+      ],
+      "grantig": [
+        "Labi. ",
+        "Ja vajag. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Protams. ",
+        "Kads parsteigums. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapteini. ",
+        ""
+      ],
+      "hippie": [
+        "Mierigi. ",
+        "Viegli. ",
+        ""
+      ],
+      "gollum": [
+        "Ja. ",
+        "Ja, mans dargums. ",
+        ""
+      ]
     },
     "numbers": [
-      "nulle", "viens", "divi", "tris", "cetri", "pieci", "sesi", "septini", "astoni", "devini", "desmit", "vienpadsmit",
-      "divpadsmit", "trispadsmit", "cetrpadsmit", "piecpadsmit", "sespadsmit", "septinpadsmit", "astonpadsmit", "devinpadsmit",
-      "divdesmit", "trisdesmit", "cetrdesmit", "piecdesmit", "sesdesmit", "septindesmit", "astondesmit", "devindesmit",
+      "nulle",
+      "viens",
+      "divi",
+      "tris",
+      "cetri",
+      "pieci",
+      "sesi",
+      "septini",
+      "astoni",
+      "devini",
+      "desmit",
+      "vienpadsmit",
+      "divpadsmit",
+      "trispadsmit",
+      "cetrpadsmit",
+      "piecpadsmit",
+      "sespadsmit",
+      "septinpadsmit",
+      "astonpadsmit",
+      "devinpadsmit",
+      "divdesmit",
+      "trisdesmit",
+      "cetrdesmit",
+      "piecdesmit",
+      "sesdesmit",
+      "septindesmit",
+      "astondesmit",
+      "devindesmit",
       "simts"
     ],
     "and_join": " un ",
     "or_join": " vai "
   },
   "everyday": {
-    "pause": ["pauzē"],
-    "add": ["pievieno"],
-    "lock_v": ["aizslēdz", "aizslēgt"],
-    "on": ["iededz", "ieslēgt"],
-    "unlock": ["atslēdz", "atslēgt"],
-    "off": ["izslēgt"]
+    "pause": [
+      "pauzē"
+    ],
+    "add": [
+      "pievieno"
+    ],
+    "lock_v": [
+      "aizslēdz",
+      "aizslēgt"
+    ],
+    "on": [
+      "iededz",
+      "ieslēgt"
+    ],
+    "unlock": [
+      "atslēdz",
+      "atslēgt"
+    ],
+    "off": [
+      "izslēgt"
+    ],
+    "toggle": [
+      "pārslēgt",
+      "mainīt"
+    ],
+    "mute": [
+      "apklusināt",
+      "klusums"
+    ],
+    "stop": [
+      "apturēt",
+      "stop"
+    ],
+    "list_remove": [
+      "noņemt",
+      "dzēst"
+    ],
+    "done": [
+      "gatavs",
+      "pabeigts"
+    ],
+    "bedside": [
+      "nakts"
+    ],
+    "left": [
+      "kreisā",
+      "kreisais"
+    ],
+    "right": [
+      "labā",
+      "labais"
+    ],
+    "wrong": [
+      "nepareizi",
+      "kļūda"
+    ],
+    "world": [
+      "galvaspilsēta",
+      "planēta",
+      "vēsture",
+      "okeāns"
+    ],
+    "minutes": [
+      "minutem"
+    ]
   },
   "speech": {
     "list_remove": "Izņēmu no saraksta: {item}.",
@@ -124,7 +378,11 @@
     "cool_noun": "dzesēšana",
     "loc_home": "mājās",
     "fan_set": "Ventilators darbojas ar {n} procentu jaudu.",
-    "jarvis": ["Protams, kungs. ", "Tūlīt. ", ""],
+    "jarvis": [
+      "Protams, kungs. ",
+      "Tūlīt. ",
+      ""
+    ],
     "need_which": "Pasaki, kuru ierīci tu domā.",
     "correction": "Labi, pēdējo teikumu izlaidīšu.",
     "turn_on": "Ieslēdzu: {target}.",
@@ -230,13 +488,28 @@
   },
   "empty_place": "Nav ierīču.",
   "calendar": {
-    "nouns": ["kalendars", "tiksanos"],
-    "query": ["nakamie"],
-    "create": ["pievieno"],
-    "today": ["sodien"],
-    "tomorrow": ["rit"],
-    "when": ["plkst"],
-    "resume": ["turpini"],
+    "nouns": [
+      "kalendars",
+      "tiksanos"
+    ],
+    "query": [
+      "nakamie"
+    ],
+    "create": [
+      "pievieno"
+    ],
+    "today": [
+      "sodien"
+    ],
+    "tomorrow": [
+      "rit"
+    ],
+    "when": [
+      "plkst"
+    ],
+    "resume": [
+      "turpini"
+    ],
     "list_smoke": "kas ir kalendara",
     "create_smoke": "pievieno zobarstu rit 15 kalendars",
     "speech": {
@@ -253,8 +526,12 @@
       "calendar_which": "Kurš notikums?",
       "calendar_no_uid": "Šim notikumam nav identifikatora."
     },
-    "delete": ["dzes"],
-    "move": ["parvietot"],
+    "delete": [
+      "dzes"
+    ],
+    "move": [
+      "parvietot"
+    ],
     "delete_smoke": "dzes zobarstu kalendars",
     "move_smoke": "parvietot zobarstu rit 16 kalendars"
   },
@@ -266,15 +543,47 @@
     "at_minute": "plkst. {h}:{mm}"
   },
   "household": {
-    "clock": ["cik ir pulkstenis", "kads laiks"],
-    "weekday": ["kada diena", "kura diena"],
-    "weather": ["kads ir laiks", "laikapstakli"],
-    "explain": ["ko tu dzirdeji", "kapec tu apstajas"],
-    "greet": ["sveiki", "labdien"],
-    "thanks": ["paldies", "pateicos"],
-    "date": ["kads sodien datums", "kads sodien ir datums", "kads ir sodienas datums", "kads ir datums"],
-    "undo": ["atsauc to", "atsauc pedejo darbibu", "atliec ka bija"],
-    "teach": ["to sauc ", "so sauc ", "lai to sauc "],
+    "clock": [
+      "cik ir pulkstenis",
+      "kads laiks",
+      "cik pulkstenis"
+    ],
+    "weekday": [
+      "kada diena",
+      "kura diena"
+    ],
+    "weather": [
+      "kads ir laiks",
+      "laikapstakli"
+    ],
+    "explain": [
+      "ko tu dzirdeji",
+      "kapec tu apstajas"
+    ],
+    "greet": [
+      "sveiki",
+      "labdien"
+    ],
+    "thanks": [
+      "paldies",
+      "pateicos"
+    ],
+    "date": [
+      "kads sodien datums",
+      "kads sodien ir datums",
+      "kads ir sodienas datums",
+      "kads ir datums"
+    ],
+    "undo": [
+      "atsauc to",
+      "atsauc pedejo darbibu",
+      "atliec ka bija"
+    ],
+    "teach": [
+      "to sauc ",
+      "so sauc ",
+      "lai to sauc "
+    ],
     "heard_nothing": "Pagaidām nekas nav dzirdēts.",
     "heard": "Dzirdēju: {text}.",
     "executed": " Izpildīju: {names}.",
@@ -295,25 +604,60 @@
     "today_ok": "Šodien ir {weekday}, {date}.",
     "no_weather": "Neredzu laikapstākļu datus."
   },
-  "except": ["iznemot", "bez"],
+  "except": [
+    "iznemot",
+    "bez"
+  ],
   "floors": {
-    "upper": ["stavs", "augsa"],
-    "ground": ["pirmais", "apaks"]
+    "upper": [
+      "stavs",
+      "augsa"
+    ],
+    "ground": [
+      "pirmais",
+      "apaks"
+    ]
   },
   "rooms": {
-    "entryway": ["prieksnams"],
-    "family_room": ["dzivojamafam"],
-    "laundry": ["velas"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["gulamistaba2"],
-    "bedroom_3": ["gulamistaba3"],
-    "bedroom_4": ["gulamistaba4"],
-    "master_bath": ["vannamaster"],
-    "kids": ["gulamistabakids"],
-    "dining": ["dzivojamafamess"],
-    "master_bedroom": ["gulamistaba"],
-    "hallway": ["prieksnamsgang"]
+    "entryway": [
+      "prieksnams"
+    ],
+    "family_room": [
+      "dzivojamafam"
+    ],
+    "laundry": [
+      "velas"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "gulamistaba2"
+    ],
+    "bedroom_3": [
+      "gulamistaba3"
+    ],
+    "bedroom_4": [
+      "gulamistaba4"
+    ],
+    "master_bath": [
+      "vannamaster"
+    ],
+    "kids": [
+      "gulamistabakids"
+    ],
+    "dining": [
+      "dzivojamafamess"
+    ],
+    "master_bedroom": [
+      "gulamistaba"
+    ],
+    "hallway": [
+      "prieksnamsgang"
+    ]
   },
   "things": {
     "island": "sala",
@@ -338,29 +682,82 @@
     "warmwhite": "siltibalts",
     "quiet": "klusak"
   },
-  "dock": ["stacija", "maja"],
-  "play": ["atskanot"],
+  "dock": [
+    "stacija",
+    "maja"
+  ],
+  "play": [
+    "atskanot"
+  ],
   "timer": {
-    "decrease": ["samazini"],
+    "decrease": [
+      "samazini"
+    ],
     "how_long": "Cik ilgi?",
     "units": {
-      "hours": ["stunda"],
-      "minutes": ["minute"],
-      "seconds": ["sekunde"]
+      "hours": [
+        "stunda"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "sekunde"
+      ]
     },
-    "music": ["muzika"],
-    "cancel": ["atcel", "atcelt", "aptur", "apturi", "izdzes", "partrauc"],
-    "nouns": ["taimeri", "taimera"]
+    "music": [
+      "muzika"
+    ],
+    "cancel": [
+      "atcel",
+      "atcelt",
+      "aptur",
+      "apturi",
+      "izdzes",
+      "partrauc"
+    ],
+    "nouns": [
+      "taimeri",
+      "taimera"
+    ]
   },
-  "negation": ["nē", "ne", "nekad", "neviens", "nekas", "nav", "nedrīkst"],
+  "negation": [
+    "nē",
+    "ne",
+    "nekad",
+    "neviens",
+    "nekas",
+    "nav",
+    "nedrīkst"
+  ],
   "mood": {
-    "openers": ["vai"],
-    "requests": ["vai vari", "vai tu vari", "vai varētu", "vai tu varētu", "vai jūs varētu"]
+    "openers": [
+      "vai"
+    ],
+    "requests": [
+      "vai vari",
+      "vai tu vari",
+      "vai varētu",
+      "vai tu varētu",
+      "vai jūs varētu"
+    ],
+    "refers": [
+      "to",
+      "tos"
+    ]
   },
   "no": "Nē",
   "news": {
-    "news": ["zinas", "jaunumi", "briefing"],
-    "news_dismiss": ["stop", "diezgan", "ne"],
+    "news": [
+      "zinas",
+      "jaunumi",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "diezgan",
+      "ne"
+    ],
     "news_intro": "Apskatu jaunākās ziņas.",
     "news_nudge": "Gribi vairāk par kādu?",
     "news_done": "Labi."
@@ -373,14 +770,48 @@
     "topics": "sporta=sports sports=sports politikas=politika politika=politika ekonomikas=ekonomika ekonomika=ekonomika biznesa=bizness tehnoloģiju=tehnoloģijas zinātnes=zinātne kultūras=kultūra",
     "glue": "kas kādas kāda ir pastāsti pasaki dod nolasi parādi gribu vēlos vari dzirdēt zināt man šodien šodienas dienas jaunākās pēdējās aktuālās visas visu svarīgākās īsi kopsavilkums tagad pasaulē notika notiek noticis un",
     "say": [
-      "Kādas ir šodienas ziņas?", "Pastāsti vairāk par skolām", "Kas notika skolās?", "Dod man visas jaunākās ziņas par to",
-      "sporta ziņas", "ziņas par Tesla"
+      "Kādas ir šodienas ziņas?",
+      "Pastāsti vairāk par skolām",
+      "Kas notika skolās?",
+      "Dod man visas jaunākās ziņas par to",
+      "sporta ziņas",
+      "ziņas par Tesla"
     ],
-    "want": ["sports", "tesla"]
+    "want": [
+      "sports",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Pirmdiena", "Otrdiena", "Trešdiena", "Ceturtdiena", "Piektdiena", "Sestdiena", "Svētdiena"],
-    "months": ["janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs", "jūlijs", "augusts", "septembris", "oktobris", "novembris", "decembris"],
+    "weekdays": [
+      "Pirmdiena",
+      "Otrdiena",
+      "Trešdiena",
+      "Ceturtdiena",
+      "Piektdiena",
+      "Sestdiena",
+      "Svētdiena"
+    ],
+    "months": [
+      "janvāris",
+      "februāris",
+      "marts",
+      "aprīlis",
+      "maijs",
+      "jūnijs",
+      "jūlijs",
+      "augusts",
+      "septembris",
+      "oktobris",
+      "novembris",
+      "decembris"
+    ],
     "pattern": "{y}. gada {d}. {month}"
-  }
+  },
+  "extra_numbers": [
+    [
+      "piecam",
+      5
+    ]
+  ]
 }

@@ -13,24 +13,46 @@ verbs:
   - Color
 - - اضافه
   - Add
+- - انجامشد
+  - ListComplete
+- - ایست
+  - Stop
 - - ایستگاه
   - Dock
 - - باز
   - Open
+- - بازکنقفل
+  - Unlock
 - - ببند
   - Close
+- - ببندقف
+  - Lock
+- - بردار
+  - ListRemove
 - - بسته
   - Close
+- - بعدی
+  - Next
 - - بنفش
   - Color
 - - بگذار
   - Set
+- - بیصدا
+  - Mute
 - - تایمر
   - Timer
+- - تغییربده
+  - Toggle
+- - تمام
+  - ListComplete
+- - توقف
+  - Stop
 - - تیرهتر
   - Dim
 - - جارو
   - VacuumNoun
+- - حذف
+  - ListRemove
 - - خاموش
   - 'Off'
 - - درصد
@@ -39,6 +61,8 @@ verbs:
   - 'On'
 - - زرد
   - Color
+- - ساکت
+  - Mute
 - - سبز
   - Color
 - - سفید
@@ -51,12 +75,16 @@ verbs:
   - Scene
 - - صورتی
   - Color
+- - عوض
+  - Toggle
 - - فهرست
   - List
 - - قرمز
   - Color
 - - قفل
   - Lock
+- - قفلگشا
+  - Unlock
 - - متوسط
   - Dim
 - - متوقف
@@ -113,7 +141,9 @@ talk:
   question_words:
   - چی
   - چطور
-  correction: []
+  correction:
+  - اشتباه
+  - غلط
   clarify_pick: []
 nouns:
   light_nouns:
@@ -619,6 +649,7 @@ household:
   clock:
   - ساعت چنده
   - چه ساعتی
+  - ساعت چند است
   date:
   - امروز چندمه
   - امروز چندم است

@@ -257,6 +257,7 @@ impl Catalog {
         }
         self.number_styles.push(p.maps.number_style);
         self.morphology.room_suffixes.extend(p.morphology.room_suffixes.iter().copied());
+        self.morphology.room_prefixes.extend(p.morphology.room_prefixes.iter().copied());
         self.morphology.color_suffixes.extend(p.morphology.color_suffixes.iter().copied());
         self.morphology.linking.extend(p.morphology.linking.iter().copied());
     }

@@ -217,7 +217,7 @@ devices/lock_garage_entry::lock_garage_entry_unlock:
 devices/media_player_family_tv::media_player_family_tv_mute:
 - асаа tv gerbul
 devices/media_player_family_tv::media_player_family_tv_pause:
-- зогсоо tv gerbul
+- түрзогс tv gerbul
 devices/media_player_family_tv::media_player_family_tv_turn_off:
 - унтраа tv gerbul
 devices/media_player_family_tv::media_player_family_tv_turn_on:
@@ -229,7 +229,7 @@ devices/media_player_family_tv::media_player_family_tv_unpause:
 devices/media_player_living_tv::media_player_living_tv_mute:
 - асаа tv зочны
 devices/media_player_living_tv::media_player_living_tv_pause:
-- зогсоо tv зочны
+- түрзогс tv зочны
 devices/media_player_living_tv::media_player_living_tv_turn_off:
 - унтраа tv зочны
 devices/media_player_living_tv::media_player_living_tv_turn_on:

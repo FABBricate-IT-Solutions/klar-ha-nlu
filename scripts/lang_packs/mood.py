@@ -58,6 +58,7 @@ def mood_rs(lang: dict) -> str:
         ("question_openers", row.get("openers", [])),
         ("question_particles", row.get("particles", [])),
         ("question_endings", row.get("endings", [])),
+        ("refers", row.get("refers", [])),
     ]
     body = "".join(f"    {name}: {rust_slice(values, '    ')},\n" for name, values in fields if values)
     if not body:

@@ -64,9 +64,9 @@ def check_regional(pack: Path, tag: str, parent: str) -> None:
     for word, kind in verb.findall((pack / "verbs.rs").read_text(encoding="utf-8")):
         if standard.get(word, kind) != kind:
             fail(f"{pack.name} makes {word} a {kind} verb, {parent} says {standard[word]}")
-    for own in (PARITY / tag / "wohnung_mittel", ROOT / "tests" / "datasets" / "full_home" / tag):
-        if own.exists():
-            fail(f"{pack.name} is regional and runs its parent's sentences; remove {own.relative_to(ROOT)}")
+    own = PARITY / tag / "wohnung_mittel"
+    if own.exists():
+        fail(f"{pack.name} is regional and runs its parent's sentences; remove {own.relative_to(ROOT)}")
 
 
 def check_complete(name: str, verbs: str, body: str, numbers: str = "") -> None:

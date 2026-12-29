@@ -69,6 +69,8 @@ verbs:
   - 'On'
 - - ঝাড়ু
   - VacuumNoun
+- - টগল
+  - Toggle
 - - টাইমার
   - Timer
 - - তালা
@@ -76,19 +78,35 @@ verbs:
 - - তালিকা
   - List
 - - থামাও
-  - Pause
+  - Stop
+- - থামো
+  - Stop
 - - দৃশ্য
   - Scene
+- - নিঃশব্দ
+  - Mute
 - - নিভাও
   - 'Off'
 - - নীল
   - Color
+- - পজ
+  - Pause
+- - পরবর্তী
+  - Next
 - - পাখা
   - FanNoun
+- - বদলাও
+  - Toggle
 - - বন্ধ
   - Close
+- - বিরতি
+  - Pause
 - - বেগুনি
   - Color
+- - মিউট
+  - Mute
+- - মুছে
+  - ListRemove
 - - যোগ
   - Add
 - - লক
@@ -97,6 +115,8 @@ verbs:
   - Color
 - - সবুজ
   - Color
+- - সরাও
+  - ListRemove
 - - সাদা
   - Color
 - - সেট
@@ -143,7 +163,8 @@ talk:
   question_words:
   - কি
   - ki
-  correction: []
+  correction:
+  - ভুল
   clarify_pick: []
 nouns:
   light_nouns:
@@ -168,6 +189,7 @@ nouns:
   media_nouns:
   - টিভি
   - tivi
+  - গান
   lock_nouns:
   - তালা
   - tala
@@ -431,6 +453,8 @@ numbers:
   - 4
 - - panch
   - 5
+- - পাঁচ
+  - 5
 - - chhoy
   - 6
 - - sat
@@ -647,7 +671,9 @@ answers:
   - বাতিল
   - মুছে
 household:
-  teach: []
+  teach:
+  - 'এটাকে বলো '
+  - 'এর নাম '
   explain:
   - কী শুনলে
   - কেন থামলে
@@ -659,6 +685,8 @@ household:
   clock:
   - কয়টা বাজে
   - সময় কত
+  - এখন কটা বাজে
+  - কটা বাজে
   date:
   - আজ কত তারিখ
   - আজকে কত তারিখ

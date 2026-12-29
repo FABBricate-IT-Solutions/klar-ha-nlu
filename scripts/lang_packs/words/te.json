@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "వెచ్చని తెలుపు"},
+  "color_names": {
+    "warmwhite": "వెచ్చని తెలుపు"
+  },
   "lexicon": {
     "native": "తెలుగు",
-    "variants": ["te", "te-IN"],
+    "variants": [
+      "te",
+      "te-IN"
+    ],
     "script": "Telu",
-    "on": ["veliginchu"],
-    "off": ["arpu"],
-    "open": ["theruvu"],
-    "close": ["mooyi"],
-    "query": ["emi"],
-    "set": ["set"],
-    "light": ["velugu"],
-    "cover": ["thera"],
-    "climate": ["vedi"],
-    "media": ["tivi"],
-    "lock": ["talam"],
-    "door": ["talupu"],
-    "timer": ["timer"],
-    "list": ["jabita"],
-    "fan": ["fanu"],
-    "vacuum": ["udchu"],
-    "scene": ["drishyam"],
-    "fillers": ["ni", "lo"],
-    "and": ["mariyu"],
-    "or": ["leda"],
-    "yes": ["avunu"],
-    "all": ["anni"],
+    "on": [
+      "veliginchu"
+    ],
+    "off": [
+      "arpu"
+    ],
+    "open": [
+      "theruvu"
+    ],
+    "close": [
+      "mooyi"
+    ],
+    "query": [
+      "emi"
+    ],
+    "set": [
+      "set"
+    ],
+    "light": [
+      "velugu"
+    ],
+    "cover": [
+      "thera"
+    ],
+    "climate": [
+      "vedi"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "talam"
+    ],
+    "door": [
+      "talupu"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "jabita"
+    ],
+    "fan": [
+      "fanu"
+    ],
+    "vacuum": [
+      "udchu"
+    ],
+    "scene": [
+      "drishyam"
+    ],
+    "fillers": [
+      "ni",
+      "lo"
+    ],
+    "and": [
+      "mariyu"
+    ],
+    "or": [
+      "leda"
+    ],
+    "yes": [
+      "avunu"
+    ],
+    "all": [
+      "anni"
+    ],
     "living": "gadi",
     "kitchen": "vantagadi",
     "unknown": "నాకు అర్థం కాలేదు.",
@@ -49,50 +99,157 @@
       "list_add": "Jabitallo undi."
     },
     "personality": {
-      "butler": ["Baagundi. ", "Santoshamga. ", ""],
-      "locker": ["Ardham ayindi. ", "Ayindi. ", ""],
-      "fuersorglich": ["Ippudu chestunnanu. ", "Anni baagunnayi. ", ""],
-      "party": ["Podam. ", "Bagundi. ", ""],
-      "grantig": ["Sare. ", "Avassaram aithe. ", ""],
-      "sarkastisch": ["Kesam. ", "Emi surprise. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Prashantam. ", "Easy. ", ""],
-      "gollum": ["Avunu. ", "Avunu, naa nidhi. ", ""]
+      "butler": [
+        "Baagundi. ",
+        "Santoshamga. ",
+        ""
+      ],
+      "locker": [
+        "Ardham ayindi. ",
+        "Ayindi. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Ippudu chestunnanu. ",
+        "Anni baagunnayi. ",
+        ""
+      ],
+      "party": [
+        "Podam. ",
+        "Bagundi. ",
+        ""
+      ],
+      "grantig": [
+        "Sare. ",
+        "Avassaram aithe. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Kesam. ",
+        "Emi surprise. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Prashantam. ",
+        "Easy. ",
+        ""
+      ],
+      "gollum": [
+        "Avunu. ",
+        "Avunu, naa nidhi. ",
+        ""
+      ]
     },
     "numbers": [
-      "sunna", "okati", "rendu", "moodu", "nalugu", "aidu", "aaru", "edu", "enimidi", "tommidi", "padi", "padakond",
-      "pannendu", "padamudu", "padhnalugu", "padihenu", "padaharu", "padihedu", "paddenimidi", "pandommidi", "iravai",
-      "muppai", "nalabhai", "yabhai", "aravai", "debbhai", "enabhai", "tombhai", "vanda"
+      "sunna",
+      "okati",
+      "rendu",
+      "moodu",
+      "nalugu",
+      "aidu",
+      "aaru",
+      "edu",
+      "enimidi",
+      "tommidi",
+      "padi",
+      "padakond",
+      "pannendu",
+      "padamudu",
+      "padhnalugu",
+      "padihenu",
+      "padaharu",
+      "padihedu",
+      "paddenimidi",
+      "pandommidi",
+      "iravai",
+      "muppai",
+      "nalabhai",
+      "yabhai",
+      "aravai",
+      "debbhai",
+      "enabhai",
+      "tombhai",
+      "vanda"
     ],
     "and_join": " mariyu ",
     "or_join": " leda "
   },
   "native_script": {
-    "on": ["వెలిగించు"],
-    "off": ["ఆర్పు"],
-    "open": ["తెరువు"],
-    "close": ["మూయి"],
-    "query": ["ఏమి"],
-    "set": ["సెట్"],
-    "light": ["వెలుగు"],
-    "cover": ["తెర"],
-    "climate": ["వేడి"],
-    "media": ["టీవీ"],
-    "lock": ["తాళం"],
-    "door": ["తలుపు"],
-    "timer": ["టైమర్"],
-    "list": ["జాబితా"],
-    "fan": ["ఫ్యాన్"],
-    "vacuum": ["ఊడ్చు"],
-    "scene": ["దృశ్యం"],
-    "yes": ["అవును"],
-    "all": ["అన్ని"],
+    "on": [
+      "వెలిగించు"
+    ],
+    "off": [
+      "ఆర్పు"
+    ],
+    "open": [
+      "తెరువు"
+    ],
+    "close": [
+      "మూయి"
+    ],
+    "query": [
+      "ఏమి"
+    ],
+    "set": [
+      "సెట్"
+    ],
+    "light": [
+      "వెలుగు"
+    ],
+    "cover": [
+      "తెర"
+    ],
+    "climate": [
+      "వేడి"
+    ],
+    "media": [
+      "టీవీ"
+    ],
+    "lock": [
+      "తాళం"
+    ],
+    "door": [
+      "తలుపు"
+    ],
+    "timer": [
+      "టైమర్"
+    ],
+    "list": [
+      "జాబితా"
+    ],
+    "fan": [
+      "ఫ్యాన్"
+    ],
+    "vacuum": [
+      "ఊడ్చు"
+    ],
+    "scene": [
+      "దృశ్యం"
+    ],
+    "yes": [
+      "అవును"
+    ],
+    "all": [
+      "అన్ని"
+    ],
     "living": "గది",
     "kitchen": "వంటగది",
     "extra_w": {
-      "play": ["ప్లే"],
-      "pause": ["ఆపు"],
-      "done": ["అయింది"]
+      "play": [
+        "ప్లే"
+      ],
+      "pause": [
+        "పాజ్",
+        "విరామం"
+      ],
+      "done": [
+        "అయింది"
+      ]
     },
     "speech": {
       "list_remove": "{item} జాబితా నుండి తీసేశాను.",
@@ -110,28 +267,118 @@
       "turn_on": "{target} ఆన్‌లో ఉంది.",
       "turn_off": "{target} ఆఫ్‌లో ఉంది."
     },
-    "and": ["మరియు"],
-    "or": ["లేదా"]
+    "and": [
+      "మరియు"
+    ],
+    "or": [
+      "లేదా"
+    ]
   },
   "everyday": {
-    "pause": ["పాజ్"],
-    "add": ["చేర్చు"],
-    "lock_v": ["లాక్"],
-    "on": ["ఆన్"],
-    "off": ["ఆఫ్"],
-    "unlock": ["అన్లాక్"],
-    "unlock_particles": ["అన్"]
+    "pause": [
+      "పాజ్",
+      "విరామం"
+    ],
+    "add": [
+      "చేర్చు"
+    ],
+    "lock_v": [
+      "లాక్"
+    ],
+    "on": [
+      "ఆన్"
+    ],
+    "off": [
+      "ఆఫ్"
+    ],
+    "unlock": [
+      "అన్లాక్"
+    ],
+    "unlock_particles": [
+      "అన్"
+    ],
+    "toggle": [
+      "మార్చు",
+      "టాగుల్"
+    ],
+    "mute": [
+      "మ్యూట్",
+      "నిశ్శబ్దం"
+    ],
+    "stop": [
+      "ఆపు"
+    ],
+    "list_remove": [
+      "తొలగించు"
+    ],
+    "next": [
+      "తదుపరి"
+    ],
+    "bedside": [
+      "మంచంపక్క"
+    ],
+    "left": [
+      "ఎడమ"
+    ],
+    "right": [
+      "కుడి"
+    ],
+    "wrong": [
+      "తప్పు"
+    ],
+    "world": [
+      "రాజధాని",
+      "గ్రహం",
+      "చరిత్ర",
+      "సముద్రం"
+    ],
+    "chores": [
+      "ఇంటిపని"
+    ],
+    "close": [
+      "మూసివేయి"
+    ],
+    "minutes": [
+      "నిమిషాల"
+    ]
   },
   "colors": [
-    ["ఎరుపు", "red"],
-    ["నీలం", "blue"],
-    ["ఆకుపచ్చ", "green"],
-    ["పసుపు", "yellow"],
-    ["నారింజ", "orange"],
-    ["గులాబీ", "pink"],
-    ["నలుపు", "black"],
-    ["తెలుపు", "white"],
-    ["ఊదా", "purple"]
+    [
+      "ఎరుపు",
+      "red"
+    ],
+    [
+      "నీలం",
+      "blue"
+    ],
+    [
+      "ఆకుపచ్చ",
+      "green"
+    ],
+    [
+      "పసుపు",
+      "yellow"
+    ],
+    [
+      "నారింజ",
+      "orange"
+    ],
+    [
+      "గులాబీ",
+      "pink"
+    ],
+    [
+      "నలుపు",
+      "black"
+    ],
+    [
+      "తెలుపు",
+      "white"
+    ],
+    [
+      "ఊదా",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "టైమర్ నడుస్తోంది.",
@@ -168,16 +415,56 @@
     "get_state": "నేను {target} చూస్తున్నాను.",
     "confirm": "నిజంగా ఇది చేయమంటారా?",
     "personality": {
-      "butler": ["బాగుంది. ", "సంతోషంగా. ", ""],
-      "locker": ["అర్థమైంది. ", "అయింది. ", ""],
-      "fuersorglich": ["ఇప్పుడు చేస్తున్నాను. ", "అన్నీ బాగున్నాయి. ", ""],
-      "party": ["పోదాం. ", "బాగుంది. ", ""],
-      "grantig": ["సరే. ", "అవసరమైతే. ", ""],
-      "sarkastisch": ["కచ్చితం. ", "ఏమి ఆశ్చర్యం. ", ""],
-      "pirat": ["Aye. ", "క్యాప్టెన్. ", ""],
-      "hippie": ["ప్రశాంతం. ", "నెమ్మదిగా. ", ""],
-      "gollum": ["అవును. ", "అవును, నా నిధి. ", ""],
-      "jarvis": ["అవును, సర్. ", "వెంటనే. ", ""]
+      "butler": [
+        "బాగుంది. ",
+        "సంతోషంగా. ",
+        ""
+      ],
+      "locker": [
+        "అర్థమైంది. ",
+        "అయింది. ",
+        ""
+      ],
+      "fuersorglich": [
+        "ఇప్పుడు చేస్తున్నాను. ",
+        "అన్నీ బాగున్నాయి. ",
+        ""
+      ],
+      "party": [
+        "పోదాం. ",
+        "బాగుంది. ",
+        ""
+      ],
+      "grantig": [
+        "సరే. ",
+        "అవసరమైతే. ",
+        ""
+      ],
+      "sarkastisch": [
+        "కచ్చితం. ",
+        "ఏమి ఆశ్చర్యం. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "క్యాప్టెన్. ",
+        ""
+      ],
+      "hippie": [
+        "ప్రశాంతం. ",
+        "నెమ్మదిగా. ",
+        ""
+      ],
+      "gollum": [
+        "అవును. ",
+        "అవును, నా నిధి. ",
+        ""
+      ],
+      "jarvis": [
+        "అవును, సర్. ",
+        "వెంటనే. ",
+        ""
+      ]
     },
     "and_join": " మరియు ",
     "clarify_or": " లేదా ",
@@ -276,13 +563,32 @@
   },
   "empty_place": "పరికరాలు లేవు.",
   "calendar": {
-    "nouns": ["క్యాలెండర్", "calendar", "kalayika"],
-    "query": ["vacce"],
-    "create": ["ఏక్కు", "ekku"],
-    "today": ["ఈరోజు", "eeroju"],
-    "tomorrow": ["రేపు", "repu"],
-    "when": ["gantala"],
-    "resume": ["kotesu"],
+    "nouns": [
+      "క్యాలెండర్",
+      "calendar",
+      "kalayika"
+    ],
+    "query": [
+      "vacce"
+    ],
+    "create": [
+      "ఏక్కు",
+      "ekku"
+    ],
+    "today": [
+      "ఈరోజు",
+      "eeroju"
+    ],
+    "tomorrow": [
+      "రేపు",
+      "repu"
+    ],
+    "when": [
+      "gantala"
+    ],
+    "resume": [
+      "kotesu"
+    ],
     "list_smoke": "క్యాలెండర్ లో ఏమి",
     "create_smoke": "ఏక్కు దంత రేపు 15 క్యాలెండర్",
     "speech": {
@@ -299,8 +605,14 @@
       "calendar_which": "Edi event?",
       "calendar_no_uid": "ఆ ఈవెంట్‌కు గుర్తింపు సంఖ్య లేదు."
     },
-    "delete": ["తీయు", "teeyu"],
-    "move": ["మారుపు", "marupu"],
+    "delete": [
+      "తీయు",
+      "teeyu"
+    ],
+    "move": [
+      "మారుపు",
+      "marupu"
+    ],
     "delete_smoke": "తీయు దంత క్యాలెండర్",
     "move_smoke": "మారుపు దంత రేపు 16 క్యాలెండర్"
   },
@@ -312,14 +624,47 @@
     "at_minute": "{h}:{mm}కి"
   },
   "household": {
-    "clock": ["ఎంత సమయం", "ఇప్పుడు ఎన్ని గంటలు"],
-    "weekday": ["ఏ రోజు", "ఈరోజు ఏ రోజు"],
-    "weather": ["వాతావరణం ఎలా ఉంది", "వాతావరణం"],
-    "explain": ["ఏమి విన్నావు", "ఎందుకు ఆపావు"],
-    "greet": ["నమస్కారం", "హలో"],
-    "thanks": ["ధన్యవాదాలు", "కృతజ్ఞతలు", "థాంక్స్", "థాంక్యూ"],
-    "date": ["ఈరోజు తేదీ ఎంత", "ఈరోజు తేదీ ఏమిటి", "ఈరోజు ఏ తేదీ", "ఇవాళ తేదీ ఎంత", "తేదీ ఎంత"],
-    "undo": ["దాన్ని వెనక్కి తీసుకో", "దాన్ని ముందులా మార్చు", "దాన్ని మళ్లీ ముందులా చెయ్యి", "అన్‌డూ చెయ్యి"],
+    "clock": [
+      "ఎంత సమయం",
+      "ఇప్పుడు ఎన్ని గంటలు",
+      "ఇప్పుడు సమయం ఎంత",
+      "సమయం ఎంత"
+    ],
+    "weekday": [
+      "ఏ రోజు",
+      "ఈరోజు ఏ రోజు"
+    ],
+    "weather": [
+      "వాతావరణం ఎలా ఉంది",
+      "వాతావరణం"
+    ],
+    "explain": [
+      "ఏమి విన్నావు",
+      "ఎందుకు ఆపావు"
+    ],
+    "greet": [
+      "నమస్కారం",
+      "హలో"
+    ],
+    "thanks": [
+      "ధన్యవాదాలు",
+      "కృతజ్ఞతలు",
+      "థాంక్స్",
+      "థాంక్యూ"
+    ],
+    "date": [
+      "ఈరోజు తేదీ ఎంత",
+      "ఈరోజు తేదీ ఏమిటి",
+      "ఈరోజు ఏ తేదీ",
+      "ఇవాళ తేదీ ఎంత",
+      "తేదీ ఎంత"
+    ],
+    "undo": [
+      "దాన్ని వెనక్కి తీసుకో",
+      "దాన్ని ముందులా మార్చు",
+      "దాన్ని మళ్లీ ముందులా చెయ్యి",
+      "అన్‌డూ చెయ్యి"
+    ],
     "heard_nothing": "నేను ఇంకా ఏమీ వినలేదు.",
     "heard": "నేను విన్నది: {text}.",
     "executed": " అమలు చేసినవి: {names}.",
@@ -338,27 +683,66 @@
     "date_ok": "ఈరోజు {weekday}, {date}.",
     "weekday_ok": "ఈరోజు {weekday}.",
     "today_ok": "ఈరోజు {weekday}, {date}.",
-    "no_weather": "వాతావరణ సమాచారం ఏదీ కనిపించడం లేదు."
+    "no_weather": "వాతావరణ సమాచారం ఏదీ కనిపించడం లేదు.",
+    "teach": [
+      "దీన్ని పిలువు ",
+      "దీని పేరు "
+    ]
   },
-  "except": ["tapp", "lekunda"],
+  "except": [
+    "tapp",
+    "lekunda"
+  ],
   "floors": {
-    "upper": ["paina", "anta"],
-    "ground": ["kinda", "bhumi"]
+    "upper": [
+      "paina",
+      "anta"
+    ],
+    "ground": [
+      "kinda",
+      "bhumi"
+    ]
   },
   "rooms": {
-    "entryway": ["pravesham"],
-    "family_room": ["kutumbam"],
-    "laundry": ["laundry"],
-    "powder_room": ["toilet"],
-    "garage": ["garage"],
-    "bedroom_2": ["padakagadi2"],
-    "bedroom_3": ["padakagadi3"],
-    "bedroom_4": ["padakagadi4"],
-    "master_bath": ["masterbath"],
-    "kids": ["padakagadikids"],
-    "dining": ["kutumbamess"],
-    "master_bedroom": ["padakagadi"],
-    "hallway": ["praveshamgang"]
+    "entryway": [
+      "pravesham"
+    ],
+    "family_room": [
+      "kutumbam"
+    ],
+    "laundry": [
+      "laundry"
+    ],
+    "powder_room": [
+      "toilet"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "padakagadi2"
+    ],
+    "bedroom_3": [
+      "padakagadi3"
+    ],
+    "bedroom_4": [
+      "padakagadi4"
+    ],
+    "master_bath": [
+      "masterbath"
+    ],
+    "kids": [
+      "padakagadikids"
+    ],
+    "dining": [
+      "kutumbamess"
+    ],
+    "master_bedroom": [
+      "padakagadi"
+    ],
+    "hallway": [
+      "praveshamgang"
+    ]
   },
   "things": {
     "island": "dweepam",
@@ -383,23 +767,57 @@
     "warmwhite": "veditelupu",
     "quiet": "mellaga"
   },
-  "dock": ["station", "illu"],
-  "play": ["vadu"],
+  "dock": [
+    "station",
+    "illu"
+  ],
+  "play": [
+    "vadu"
+  ],
   "timer": {
-    "decrease": ["tagginchu"],
+    "decrease": [
+      "tagginchu"
+    ],
     "how_long": "ఎంతసేపు?",
     "units": {
-      "hours": ["ganta"],
-      "minutes": ["minute"],
-      "seconds": ["second"]
+      "hours": [
+        "ganta"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "second"
+      ]
     },
-    "cancel": ["రద్దు", "ఆపండి"]
+    "cancel": [
+      "రద్దు",
+      "ఆపండి"
+    ],
+    "pause": [
+      "పాజ్",
+      "విరామం"
+    ]
   },
-  "negation": ["వద్దు", "కాదు", "లేదు", "లేవు", "వద్దండి"],
+  "negation": [
+    "వద్దు",
+    "కాదు",
+    "లేదు",
+    "లేవు",
+    "వద్దండి"
+  ],
   "no": "కాదు",
   "news": {
-    "news": ["వార్తలు", "వార్త", "news"],
-    "news_dismiss": ["stop", "చాలు", "వద్దు"],
+    "news": [
+      "వార్తలు",
+      "వార్త",
+      "news"
+    ],
+    "news_dismiss": [
+      "stop",
+      "చాలు",
+      "వద్దు"
+    ],
     "news_intro": "తాజా వార్తలు చూస్తాను.",
     "news_nudge": "ఒకదాని గురించి ఇంకా?",
     "news_done": "సరే."
@@ -412,14 +830,54 @@
     "topics": "క్రీడా=క్రీడలు క్రీడలు=క్రీడలు క్రీడల=క్రీడలు రాజకీయ=రాజకీయాలు రాజకీయాలు=రాజకీయాలు ఆర్థిక=ఆర్థిక వ్యాపార=వ్యాపారం టెక్నాలజీ=టెక్నాలజీ సాంకేతిక=సాంకేతికత సైన్స్=సైన్స్ వినోద=వినోదం సినిమా=సినిమా",
     "glue": "ఏమి ఏంటి ఏమిటి ఏవి ఏ ఉన్నాయి ఉంది జరిగింది చెప్పు చెప్పండి వినిపించు చదువు చూపించు ఇవ్వు ఇవ్వండి నాకు నేను కావాలి వినాలి తాజా కొత్త నేటి ఈరోజు రోజు ఇప్పుడు అన్ని అన్నీ ముఖ్య ముఖ్యమైన సంక్షిప్తంగా సారాంశం ప్రపంచ దయచేసి కొంచెం",
     "say": [
-      "నేటి తాజా వార్తలు ఏమిటి?", "పాఠశాలల గురించి మరింత చెప్పు", "పాఠశాలల్లో ఏమి జరిగింది?",
-      "దాని గురించి అన్ని తాజా వార్తలు ఇవ్వు", "క్రీడా వార్తలు", "Tesla గురించి వార్తలు"
+      "నేటి తాజా వార్తలు ఏమిటి?",
+      "పాఠశాలల గురించి మరింత చెప్పు",
+      "పాఠశాలల్లో ఏమి జరిగింది?",
+      "దాని గురించి అన్ని తాజా వార్తలు ఇవ్వు",
+      "క్రీడా వార్తలు",
+      "Tesla గురించి వార్తలు"
     ],
-    "want": ["క్రీడలు", "tesla"]
+    "want": [
+      "క్రీడలు",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం", "ఆదివారం"],
-    "months": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జులై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"],
+    "weekdays": [
+      "సోమవారం",
+      "మంగళవారం",
+      "బుధవారం",
+      "గురువారం",
+      "శుక్రవారం",
+      "శనివారం",
+      "ఆదివారం"
+    ],
+    "months": [
+      "జనవరి",
+      "ఫిబ్రవరి",
+      "మార్చి",
+      "ఏప్రిల్",
+      "మే",
+      "జూన్",
+      "జులై",
+      "ఆగస్టు",
+      "సెప్టెంబర్",
+      "అక్టోబర్",
+      "నవంబర్",
+      "డిసెంబర్"
+    ],
     "pattern": "{d} {month}, {y}"
-  }
+  },
+  "mood": {
+    "refers": [
+      "దాన్ని",
+      "దీన్ని"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "ఐదు",
+      5
+    ]
+  ]
 }

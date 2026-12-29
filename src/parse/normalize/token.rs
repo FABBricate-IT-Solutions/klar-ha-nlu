@@ -83,7 +83,11 @@ fn tokenize_latin(folded: &str) -> Vec<String> {
                 continue;
             }
             let possessive = chars.get(i + 1) == Some(&'s') && chars.get(i + 2).is_none_or(|next| !is_word_char(*next) && *next != '\'');
-            if possessive {
+            // Welsh trailing article clitic: "Cloi'r" → "cloi", "Oedi'r" → "oedi".
+            let trailing_article = !buf.is_empty()
+                && chars.get(i + 1) == Some(&'r')
+                && chars.get(i + 2).is_none_or(|next| !is_word_char(*next) && *next != '\'');
+            if possessive || trailing_article {
                 i += 2;
                 flush(&mut buf, &mut out);
                 continue;

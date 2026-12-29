@@ -21,6 +21,8 @@ verbs:
   - 'On'
 - - adiciona
   - Add
+- - alternar
+  - Toggle
 - - amarela
   - Color
 - - amarelo
@@ -51,6 +53,8 @@ verbs:
   - Scene
 - - como
   - Query
+- - comutar
+  - Toggle
 - - desbloqueia
   - Unlock
 - - desliga
@@ -91,8 +95,14 @@ verbs:
   - Dim
 - - medio
   - Dim
+- - mudo
+  - Mute
 - - next
   - Next
+- - parar
+  - Stop
+- - pare
+  - Stop
 - - pausa
   - Pause
 - - play
@@ -105,12 +115,18 @@ verbs:
   - Color
 - - que
   - Query
+- - remover
+  - ListRemove
+- - retirar
+  - ListRemove
 - - rosa
   - Color
 - - roxa
   - Color
 - - roxo
   - Color
+- - silenciar
+  - Mute
 - - temporizador
   - Timer
 - - toca
@@ -176,7 +192,9 @@ talk:
   - que
   - como
   - estado
-  correction: []
+  correction:
+  - errado
+  - engano
   clarify_pick: []
 nouns:
   light_nouns:

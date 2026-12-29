@@ -35,10 +35,18 @@ verbs:
   - Color
 - - blue
   - Color
+- - buid
+  - ListComplete
 - - dekkra
   - Dim
 - - dimma
   - Dim
+- - er
+  - Query
+- - eyda
+  - ListRemove
+- - fjarlaegja
+  - ListRemove
 - - fjolublar
   - Color
 - - fjolublatt
@@ -61,6 +69,8 @@ verbs:
   - Dock
 - - heitthvitt
   - Color
+- - hljodlaust
+  - Mute
 - - hlyhvitt
   - Color
 - - hvad
@@ -81,6 +91,8 @@ verbs:
   - List
 - - lokadu
   - Close
+- - lokid
+  - ListComplete
 - - midlungs
   - Dim
 - - minnka
@@ -117,14 +129,22 @@ verbs:
   - Scene
 - - settu
   - Set
+- - skipta
+  - Toggle
 - - sloekktu
   - 'Off'
 - - slokktu
   - 'Off'
 - - spila
   - Play
+- - stilltu
+  - Set
 - - stod
   - Dock
+- - stoedva
+  - Stop
+- - stopp
+  - Stop
 - - svart
   - Color
 - - svartur
@@ -139,10 +159,14 @@ verbs:
   - Timer
 - - viftu
   - FanNoun
+- - vixla
+  - Toggle
 - - white
   - Color
 - - yellow
   - Color
+- - þagga
+  - Mute
 talk:
   fillers:
   - thad
@@ -156,7 +180,8 @@ talk:
   conjunctions:
   - og
   - then
-  particles: []
+  particles:
+  - kveikt
   affirm:
   - ja
   or_words:
@@ -169,17 +194,26 @@ talk:
   - allt
   query_hint:
   - hvad
+  - er
   question_starts:
   - hvad
+  - er
   question_words:
   - hvad
-  correction: []
+  - er
+  correction:
+  - rangt
+  - villa
   clarify_pick: []
 nouns:
   light_nouns:
   - ljos
+  - ljosid
+  - ljosinu
   light_singular:
   - ljos
+  - ljosid
+  - ljosinu
   light_plural: []
   cover_nouns:
   - gardina
@@ -189,6 +223,8 @@ nouns:
   - viftu
   climate_nouns:
   - hiti
+  - hitann
+  - hitastigid
   media_nouns:
   - tonlist
   - sjonvarp
@@ -218,6 +254,8 @@ nouns:
   switch_plural: []
   device_side:
   - ljos
+  - ljosid
+  - ljosinu
   - viftu
   - tonlist
   - gardina

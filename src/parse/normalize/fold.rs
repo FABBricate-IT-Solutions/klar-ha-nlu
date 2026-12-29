@@ -96,8 +96,10 @@ fn fold_char(c: char, out: &mut String) {
         return;
     }
     match c {
-        // Invisible / soft breaks (L-14). Soft hyphen is dropped; ASCII `-` stays for tokenize.
-        '\u{00AD}' | '\u{200B}' | '\u{200C}' | '\u{200D}' | '\u{FEFF}' => {}
+        // Invisible / soft breaks (L-14). Soft hyphen is dropped; ZWNJ separates Persian/Indic morphemes.
+        // Armenian inline punctuation (՞ question, ՛ emphasis, ՜ exclamation) sits inside words.
+        '\u{00AD}' | '\u{200B}' | '\u{200D}' | '\u{FEFF}' | '\u{055B}' | '\u{055C}' | '\u{055E}' => {}
+        '\u{200C}' => out.push(' '),
         // Apostrophe-like (phones, U+02BC) → ASCII apostrophe for clitic splits (L-14).
         '\u{2019}' | '\u{2018}' | '\u{02BC}' | '\u{2032}' | '`' => out.push('\''),
         // German digraphs (kept for de packs and typed ASCII).

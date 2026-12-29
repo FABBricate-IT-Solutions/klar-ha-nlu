@@ -23,6 +23,10 @@ verbs:
   - Set
 - - avaa
   - Open
+- - avaalukko
+  - Unlock
+- - hiljennae
+  - Mute
 - - himmenna
   - Dim
 - - imuri
@@ -31,8 +35,8 @@ verbs:
   - Color
 - - keltaiseksi
   - Color
-- - keskeytae
-  - Pause
+- - keskeyta
+  - Stop
 - - keskitaso
   - Dim
 - - kohtaus
@@ -47,6 +51,8 @@ verbs:
   - List
 - - lukitse
   - Lock
+- - lukituspois
+  - Unlock
 - - lukko
   - Lock
 - - mika
@@ -57,6 +63,8 @@ verbs:
   - Query
 - - musta
   - Color
+- - mykistae
+  - Mute
 - - next
   - Next
 - - oranssi
@@ -69,14 +77,22 @@ verbs:
   - Play
 - - pois
   - 'Off'
+- - poista
+  - ListRemove
 - - prosenttia
   - Percent
 - - punainen
   - Color
 - - punaiseksi
   - Color
+- - pysaeytae
+  - Stop
+- - pyyhi
+  - ListRemove
 - - sammuta
   - 'Off'
+- - seis
+  - Stop
 - - sininen
   - Color
 - - siniseksi
@@ -89,6 +105,10 @@ verbs:
   - 'On'
 - - sytytae
   - 'On'
+- - tauko
+  - Pause
+- - tehty
+  - ListComplete
 - - tummempi
   - Dim
 - - tuuletin
@@ -99,10 +119,14 @@ verbs:
   - Color
 - - vahenna
   - Lower
+- - vaihda
+  - Toggle
 - - valkoinen
   - Color
 - - valkoiseksi
   - Color
+- - valmis
+  - ListComplete
 - - vihreae
   - Color
 - - vihreaeksi
@@ -111,6 +135,8 @@ verbs:
   - Color
 - - violetti
   - Color
+- - vuorottele
+  - Toggle
 talk:
   fillers:
   - se
@@ -152,7 +178,9 @@ talk:
   - mikä
   - mika
   - miten
-  correction: []
+  correction:
+  - väärin
+  - virhe
   clarify_pick: []
 nouns:
   light_nouns:
@@ -429,6 +457,8 @@ numbers:
   - 3
 - - neljae
   - 4
+- - viideksi
+  - 5
 - - viisi
   - 5
 - - kuusi

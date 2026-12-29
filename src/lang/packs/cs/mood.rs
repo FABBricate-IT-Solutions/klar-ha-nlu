@@ -4,5 +4,6 @@ use crate::lang::mood::MoodWords;
 pub(super) const MOOD: MoodWords = MoodWords {
     negation: &["ne", "neni", "nic", "nikdo", "nikdy", "zadna", "zadne", "zadny"],
     request_frames: &["mohl bys", "mohla bys", "mohli byste", "muzes", "muzete"],
+    refers: &["ho", "je", "to"],
     ..MoodWords::EMPTY
 };

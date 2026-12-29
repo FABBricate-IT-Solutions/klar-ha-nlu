@@ -17,6 +17,8 @@ verbs:
   - 'On'
 - - aggiungi
   - Add
+- - alterna
+  - Toggle
 - - apri
   - Open
 - - arancione
@@ -45,12 +47,16 @@ verbs:
   - Close
 - - come
   - Query
+- - commuta
+  - Toggle
 - - cosa
   - Query
 - - disattiva
   - 'Off'
 - - fatto
   - ListComplete
+- - ferma
+  - Stop
 - - gialla
   - Color
 - - giallo
@@ -61,6 +67,8 @@ verbs:
   - Dim
 - - metti
   - Set
+- - muto
+  - Mute
 - - nero
   - Color
 - - next
@@ -75,6 +83,8 @@ verbs:
   - Play
 - - riduci
   - Lower
+- - rimuovi
+  - ListRemove
 - - riproduci
   - Play
 - - rosa
@@ -89,6 +99,8 @@ verbs:
   - Unlock
 - - scena
   - Scene
+- - silenzia
+  - Mute
 - - spegnere
   - 'Off'
 - - spegni
@@ -97,8 +109,12 @@ verbs:
   - Query
 - - stazione
   - Dock
+- - stop
+  - Stop
 - - timer
   - Timer
+- - togli
+  - ListRemove
 - - ventola
   - FanNoun
 - - verde
@@ -150,7 +166,9 @@ talk:
   - cosa
   - come
   - stato
-  correction: []
+  correction:
+  - sbagliato
+  - errore
   clarify_pick: []
 nouns:
   light_nouns:

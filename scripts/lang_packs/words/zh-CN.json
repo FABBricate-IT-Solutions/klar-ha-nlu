@@ -1,36 +1,101 @@
 {
-  "color_names": {"warmwhite": "暖白"},
+  "color_names": {
+    "warmwhite": "暖白"
+  },
   "lexicon": {
     "native": "简体中文",
-    "variants": ["zh-CN", "zh", "zh-Hans", "zh-Hans-CN"],
+    "variants": [
+      "zh-CN",
+      "zh",
+      "zh-Hans",
+      "zh-Hans-CN"
+    ],
     "script": "Hans",
-    "on": ["dakai"],
-    "off": ["guanbi"],
-    "open": ["kaiqi"],
-    "close": ["heshang"],
-    "query": ["shenme", "zenme"],
-    "set": ["shezhi"],
-    "light": ["deng"],
-    "cover": ["lianzi"],
-    "climate": ["kongtiao"],
-    "media": ["dianshi", "yinyue"],
-    "lock": ["suo"],
-    "door": ["men"],
-    "timer": ["dingshi"],
-    "list": ["qingdan"],
-    "fan": ["fengshan"],
-    "vacuum": ["saodi"],
-    "scene": ["changjing"],
-    "fillers": ["把", "的", "一下"],
-    "and": ["和"],
-    "or": ["或"],
-    "yes": ["好", "行"],
-    "all": ["全部"],
+    "on": [
+      "dakai"
+    ],
+    "off": [
+      "guanbi"
+    ],
+    "open": [
+      "kaiqi"
+    ],
+    "close": [
+      "heshang"
+    ],
+    "query": [
+      "shenme",
+      "zenme"
+    ],
+    "set": [
+      "shezhi"
+    ],
+    "light": [
+      "deng"
+    ],
+    "cover": [
+      "lianzi"
+    ],
+    "climate": [
+      "kongtiao"
+    ],
+    "media": [
+      "dianshi",
+      "yinyue"
+    ],
+    "lock": [
+      "suo"
+    ],
+    "door": [
+      "men"
+    ],
+    "timer": [
+      "dingshi"
+    ],
+    "list": [
+      "qingdan"
+    ],
+    "fan": [
+      "fengshan"
+    ],
+    "vacuum": [
+      "saodi"
+    ],
+    "scene": [
+      "changjing"
+    ],
+    "fillers": [
+      "把",
+      "的",
+      "一下"
+    ],
+    "and": [
+      "和"
+    ],
+    "or": [
+      "或"
+    ],
+    "yes": [
+      "好",
+      "行"
+    ],
+    "all": [
+      "全部"
+    ],
     "extra_w": {
-      "play": ["bofang"],
-      "dock": ["huijia", "jichong"],
-      "done": ["wancheng"],
-      "pause": ["zanting"]
+      "play": [
+        "bofang"
+      ],
+      "dock": [
+        "huijia",
+        "jichong"
+      ],
+      "done": [
+        "wancheng"
+      ],
+      "pause": [
+        "zanting"
+      ]
     },
     "living": "keting",
     "kitchen": "chufang",
@@ -55,70 +120,285 @@
       "list_add": "已加入清单。"
     },
     "personality": {
-      "butler": ["好的。 ", "乐意。 ", ""],
-      "locker": ["行。 ", "搞定。 ", ""],
-      "fuersorglich": ["马上就做。 ", "没事。 ", ""],
-      "party": ["走起。 ", "不错。 ", ""],
-      "grantig": ["行吧。 ", "非做不可。 ", ""],
-      "sarkastisch": ["当然。 ", "真是惊喜。 ", ""],
-      "pirat": ["Aye. ", "船长。 ", ""],
-      "hippie": ["放松。 ", "慢慢来。 ", ""],
-      "gollum": ["是。 ", "是的，我的宝贝。 ", ""]
+      "butler": [
+        "好的。 ",
+        "乐意。 ",
+        ""
+      ],
+      "locker": [
+        "行。 ",
+        "搞定。 ",
+        ""
+      ],
+      "fuersorglich": [
+        "马上就做。 ",
+        "没事。 ",
+        ""
+      ],
+      "party": [
+        "走起。 ",
+        "不错。 ",
+        ""
+      ],
+      "grantig": [
+        "行吧。 ",
+        "非做不可。 ",
+        ""
+      ],
+      "sarkastisch": [
+        "当然。 ",
+        "真是惊喜。 ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "船长。 ",
+        ""
+      ],
+      "hippie": [
+        "放松。 ",
+        "慢慢来。 ",
+        ""
+      ],
+      "gollum": [
+        "是。 ",
+        "是的，我的宝贝。 ",
+        ""
+      ]
     },
     "numbers": [
-      "零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "三十",
-      "四十", "五十", "六十", "七十", "八十", "九十", "百"
+      "零",
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "十一",
+      "十二",
+      "十三",
+      "十四",
+      "十五",
+      "十六",
+      "十七",
+      "十八",
+      "十九",
+      "二十",
+      "三十",
+      "四十",
+      "五十",
+      "六十",
+      "七十",
+      "八十",
+      "九十",
+      "百"
     ],
     "and_join": "和",
     "or_join": "或"
   },
   "native_script": {
-    "on": ["打开", "开"],
-    "off": ["关闭", "关"],
-    "open": ["开启", "打开"],
-    "close": ["合上", "关上"],
-    "query": ["什么", "怎么"],
-    "set": ["设置"],
-    "light": ["灯"],
-    "cover": ["帘子", "窗帘"],
-    "climate": ["空调"],
-    "media": ["电视", "音乐"],
-    "lock": ["锁"],
-    "door": ["门"],
-    "timer": ["定时"],
-    "list": ["清单"],
-    "fan": ["风扇"],
-    "vacuum": ["扫地"],
-    "scene": ["场景"],
+    "on": [
+      "打开",
+      "开"
+    ],
+    "off": [
+      "关闭",
+      "关"
+    ],
+    "open": [
+      "开启",
+      "打开"
+    ],
+    "close": [
+      "合上",
+      "关上"
+    ],
+    "query": [
+      "什么",
+      "怎么"
+    ],
+    "set": [
+      "设置"
+    ],
+    "light": [
+      "灯"
+    ],
+    "cover": [
+      "帘子",
+      "窗帘"
+    ],
+    "climate": [
+      "空调"
+    ],
+    "media": [
+      "电视",
+      "音乐"
+    ],
+    "lock": [
+      "锁"
+    ],
+    "door": [
+      "门"
+    ],
+    "timer": [
+      "定时"
+    ],
+    "list": [
+      "清单"
+    ],
+    "fan": [
+      "风扇"
+    ],
+    "vacuum": [
+      "扫地"
+    ],
+    "scene": [
+      "场景"
+    ],
     "living": "客厅",
     "kitchen": "厨房",
     "extra_w": {
-      "play": ["播放"],
-      "dock": ["回家", "回充"],
-      "done": ["完成"],
-      "pause": ["暂停"]
+      "play": [
+        "播放"
+      ],
+      "dock": [
+        "回家",
+        "回充"
+      ],
+      "done": [
+        "完成"
+      ],
+      "pause": [
+        "暂停"
+      ]
     },
     "colors": [
-      ["红", "red"],
-      ["蓝", "blue"],
-      ["绿", "green"],
-      ["黄", "yellow"],
-      ["橙", "orange"],
-      ["粉", "pink"],
-      ["黑", "black"],
-      ["白", "white"],
-      ["紫", "purple"]
+      [
+        "红",
+        "red"
+      ],
+      [
+        "蓝",
+        "blue"
+      ],
+      [
+        "绿",
+        "green"
+      ],
+      [
+        "黄",
+        "yellow"
+      ],
+      [
+        "橙",
+        "orange"
+      ],
+      [
+        "粉",
+        "pink"
+      ],
+      [
+        "黑",
+        "black"
+      ],
+      [
+        "白",
+        "white"
+      ],
+      [
+        "紫",
+        "purple"
+      ]
     ],
     "numbers": [
-      "零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "三十",
-      "四十", "五十", "六十", "七十", "八十", "九十", "百"
+      "零",
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "十一",
+      "十二",
+      "十三",
+      "十四",
+      "十五",
+      "十六",
+      "十七",
+      "十八",
+      "十九",
+      "二十",
+      "三十",
+      "四十",
+      "五十",
+      "六十",
+      "七十",
+      "八十",
+      "九十",
+      "百"
     ]
   },
   "everyday": {
-    "add": ["加"],
-    "unlock": ["解锁", "开锁"],
-    "lock_v": ["锁上", "上锁", "锁定"],
-    "close_also": ["关", "关闭"]
+    "add": [
+      "加"
+    ],
+    "unlock": [
+      "解锁",
+      "开锁"
+    ],
+    "lock_v": [
+      "锁上",
+      "上锁",
+      "锁定"
+    ],
+    "close_also": [
+      "关",
+      "关闭"
+    ],
+    "toggle": [
+      "切换"
+    ],
+    "mute": [
+      "静音"
+    ],
+    "stop": [
+      "停止"
+    ],
+    "list_remove": [
+      "移除"
+    ],
+    "next": [
+      "下一首"
+    ],
+    "bedside": [
+      "床头"
+    ],
+    "left": [
+      "左"
+    ],
+    "right": [
+      "右"
+    ],
+    "wrong": [
+      "错了"
+    ],
+    "world": [
+      "首都",
+      "历史",
+      "行星",
+      "海洋"
+    ],
+    "chores": [
+      "家务"
+    ]
   },
   "speech": {
     "list_remove": "{item}已从清单中删除。",
@@ -155,7 +435,11 @@
     "calendar_which": "哪个日程？",
     "calendar_no_uid": "这个日程没有标识符。",
     "no_music_player": "没有可用的音乐播放器。",
-    "jarvis": ["当然，先生。 ", "马上。 ", ""],
+    "jarvis": [
+      "当然，先生。 ",
+      "马上。 ",
+      ""
+    ],
     "need_which": "请告诉我是哪个设备。",
     "clarify_or": "还是",
     "toggle": "{target}已切换。",
@@ -262,16 +546,46 @@
       "locked": "已锁",
       "unlocked": "已开锁"
     },
-    "sensors": ["窗户", "门", "移动传感器", "烟雾报警器"]
+    "sensors": [
+      "窗户",
+      "门",
+      "移动传感器",
+      "烟雾报警器"
+    ]
   },
   "calendar": {
-    "nouns": ["日历", "日程", "rili", "richeng"],
-    "query": ["安排", "jiuyao", "anpai"],
-    "create": ["添加", "预约", "tianjia", "yuyue"],
-    "today": ["今天", "jintian"],
-    "tomorrow": ["明天", "mingtian"],
-    "when": ["点", "dian"],
-    "resume": ["jixu"],
+    "nouns": [
+      "日历",
+      "日程",
+      "rili",
+      "richeng"
+    ],
+    "query": [
+      "安排",
+      "jiuyao",
+      "anpai"
+    ],
+    "create": [
+      "添加",
+      "预约",
+      "tianjia",
+      "yuyue"
+    ],
+    "today": [
+      "今天",
+      "jintian"
+    ],
+    "tomorrow": [
+      "明天",
+      "mingtian"
+    ],
+    "when": [
+      "点",
+      "dian"
+    ],
+    "resume": [
+      "jixu"
+    ],
     "list_smoke": "日历 有 什么",
     "create_smoke": "添加 牙医 明天 15 日历",
     "speech": {
@@ -288,8 +602,14 @@
       "calendar_which": "哪个日程？",
       "calendar_no_uid": "这个日程没有标识符。"
     },
-    "delete": ["删除", "shanchu"],
-    "move": ["移动", "yidong"],
+    "delete": [
+      "删除",
+      "shanchu"
+    ],
+    "move": [
+      "移动",
+      "yidong"
+    ],
     "delete_smoke": "删除 牙医 日历",
     "move_smoke": "移动 牙医 明天 16 日历"
   },
@@ -301,15 +621,49 @@
     "at_minute": "{h}点{m}分"
   },
   "household": {
-    "clock": ["几点了", "现在几点"],
-    "weekday": ["星期几", "今天星期几"],
-    "weather": ["天气怎么样", "天气预报"],
-    "explain": ["你听到了什么", "为什么停下"],
-    "greet": ["你好", "您好"],
-    "thanks": ["谢谢", "谢谢你", "多谢", "感谢"],
-    "date": ["今天几号", "今天是几号", "今天几月几号", "今天的日期", "今天日期是多少"],
-    "undo": ["撤销刚才的操作", "撤销上一步", "还原刚才的操作"],
-    "teach": ["把这个叫做 ", "把它叫做 ", "把这个叫作 "],
+    "clock": [
+      "几点了",
+      "现在几点"
+    ],
+    "weekday": [
+      "星期几",
+      "今天星期几"
+    ],
+    "weather": [
+      "天气怎么样",
+      "天气预报"
+    ],
+    "explain": [
+      "你听到了什么",
+      "为什么停下"
+    ],
+    "greet": [
+      "你好",
+      "您好"
+    ],
+    "thanks": [
+      "谢谢",
+      "谢谢你",
+      "多谢",
+      "感谢"
+    ],
+    "date": [
+      "今天几号",
+      "今天是几号",
+      "今天几月几号",
+      "今天的日期",
+      "今天日期是多少"
+    ],
+    "undo": [
+      "撤销刚才的操作",
+      "撤销上一步",
+      "还原刚才的操作"
+    ],
+    "teach": [
+      "把这个叫做 ",
+      "把它叫做 ",
+      "把这个叫作 "
+    ],
     "heard_nothing": "我还没有听到任何内容。",
     "heard": "我听到的是：{text}。",
     "executed": "已执行：{names}。",
@@ -330,25 +684,60 @@
     "today_ok": "今天是{date}，{weekday}。",
     "no_weather": "没有找到天气信息。"
   },
-  "except": ["除了", "除外"],
+  "except": [
+    "除了",
+    "除外"
+  ],
   "floors": {
-    "upper": ["loushang", "shangceng"],
-    "ground": ["louxia", "diceng"]
+    "upper": [
+      "loushang",
+      "shangceng"
+    ],
+    "ground": [
+      "louxia",
+      "diceng"
+    ]
   },
   "rooms": {
-    "entryway": ["xuanguan"],
-    "family_room": ["jiatingfang"],
-    "laundry": ["xiyifang"],
-    "powder_room": ["kewei"],
-    "garage": ["garage"],
-    "bedroom_2": ["woshi2"],
-    "bedroom_3": ["woshi3"],
-    "bedroom_4": ["woshi4"],
-    "master_bath": ["zhuwei"],
-    "kids": ["woshikids"],
-    "dining": ["jiatingfangess"],
-    "master_bedroom": ["woshi"],
-    "hallway": ["xuanguangang"]
+    "entryway": [
+      "xuanguan"
+    ],
+    "family_room": [
+      "jiatingfang"
+    ],
+    "laundry": [
+      "xiyifang"
+    ],
+    "powder_room": [
+      "kewei"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "woshi2"
+    ],
+    "bedroom_3": [
+      "woshi3"
+    ],
+    "bedroom_4": [
+      "woshi4"
+    ],
+    "master_bath": [
+      "zhuwei"
+    ],
+    "kids": [
+      "woshikids"
+    ],
+    "dining": [
+      "jiatingfangess"
+    ],
+    "master_bedroom": [
+      "woshi"
+    ],
+    "hallway": [
+      "xuanguangang"
+    ]
   },
   "things": {
     "island": "daotai",
@@ -373,27 +762,71 @@
     "warmwhite": "暖白",
     "quiet": "小点声"
   },
-  "dock": ["huijia", "jichong"],
-  "play": ["bofang"],
+  "dock": [
+    "huijia",
+    "jichong"
+  ],
+  "play": [
+    "bofang"
+  ],
   "timer": {
-    "decrease": ["减少"],
+    "decrease": [
+      "减少"
+    ],
     "how_long": "多长时间？",
     "units": {
-      "hours": ["小时"],
-      "minutes": ["分钟"],
-      "seconds": ["秒"]
+      "hours": [
+        "小时"
+      ],
+      "minutes": [
+        "分钟"
+      ],
+      "seconds": [
+        "秒"
+      ]
     },
-    "cancel": ["取消", "停止", "删除"],
-    "nouns": ["计时器", "定时器"]
+    "cancel": [
+      "取消",
+      "停止",
+      "删除"
+    ],
+    "nouns": [
+      "计时器",
+      "定时器"
+    ]
   },
-  "negation": ["不", "别", "没", "勿", "莫", "甭"],
+  "negation": [
+    "不",
+    "别",
+    "没",
+    "勿",
+    "莫",
+    "甭"
+  ],
   "mood": {
-    "endings": ["吗", "嗎", "呢", "么"]
+    "endings": [
+      "吗",
+      "嗎",
+      "呢",
+      "么"
+    ],
+    "refers": [
+      "它",
+      "它们"
+    ]
   },
   "no": "否",
   "news": {
-    "news": ["新闻", "消息", "头条"],
-    "news_dismiss": ["stop", "够了", "不用"],
+    "news": [
+      "新闻",
+      "消息",
+      "头条"
+    ],
+    "news_dismiss": [
+      "stop",
+      "够了",
+      "不用"
+    ],
     "news_intro": "我去看一下最新消息。",
     "news_nudge": "想再听其中一条吗？",
     "news_done": "好。"
@@ -406,12 +839,43 @@
     "after": "的",
     "topics": "体育=体育 财经=财经 经济=经济 科技=科技 娱乐=娱乐 国际=国际 国内=国内 政治=政治 军事=军事 健康=健康 科学=科学 文化=文化 本地=本地",
     "glue": "什么 哪些 有 是 吗 呢 吧 了 给我 给 我 我想 我要 想 要 请 帮我 一下 讲讲 说说 讲 说 播报 播放 读 念 听 听听 看看 告诉 告诉我 来点 最新 最近 当前 现在 目前 今天 今日 今晚 早上 上午 下午 晚上 所有 全部 主要 重要 简短 摘要 新 一些 发生 世界 怎么 事 都 也 再 还 把",
-    "say": ["今天有什么新闻？", "详细说说学校那条", "学校发生了什么？", "把关于这件事的最新新闻都告诉我", "体育新闻", "关于Tesla的新闻"],
-    "want": ["体育", "tesla"]
+    "say": [
+      "今天有什么新闻？",
+      "详细说说学校那条",
+      "学校发生了什么？",
+      "把关于这件事的最新新闻都告诉我",
+      "体育新闻",
+      "关于Tesla的新闻"
+    ],
+    "want": [
+      "体育",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"],
-    "months": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "weekdays": [
+      "星期一",
+      "星期二",
+      "星期三",
+      "星期四",
+      "星期五",
+      "星期六",
+      "星期日"
+    ],
+    "months": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
     "pattern": "{y}年{month}月{d}日"
   }
 }

@@ -51,6 +51,8 @@ verbs:
   - Timer
 - - ಅನ್ಲಾಕ್
   - Unlock
+- - ಅಳಿಸಿ
+  - ListRemove
 - - ಆನ್
   - 'On'
 - - ಆಫ್
@@ -71,16 +73,24 @@ verbs:
   - VacuumNoun
 - - ಗುಲಾಬಿ
   - Color
+- - ಟಾಗಲ್
+  - Toggle
 - - ಟೈಮರ್
   - Timer
+- - ತೆಗೆಯಿರಿ
+  - ListRemove
 - - ತೆರೆ
   - Open
 - - ತೆರೆಯಿರಿ
   - Open
 - - ದೃಶ್ಯ
   - Scene
+- - ನಿಲ್ಲಿಸಿ
+  - Stop
 - - ನಿಲ್ಲಿಸು
   - Pause
+- - ನಿಶ್ಯಬ್ದ
+  - Mute
 - - ನೀಲಿ
   - Color
 - - ನೇರಳೆ
@@ -89,12 +99,20 @@ verbs:
   - List
 - - ಫ್ಯಾನ್
   - FanNoun
+- - ಬದಲಿಸಿ
+  - Toggle
 - - ಬಿಳಿ
   - Color
 - - ಬೀಗ
   - Lock
+- - ಮುಂದಿನ
+  - Next
+- - ಮುಚ್ಚಿ
+  - Close
 - - ಮುಚ್ಚು
   - Close
+- - ಮ್ಯೂಟ್
+  - Mute
 - - ಲಾಕ್
   - Lock
 - - ವಿರಾಮಗೊಳಿಸಿ
@@ -151,7 +169,8 @@ talk:
   question_words:
   - ಏನು
   - enu
-  correction: []
+  correction:
+  - ತಪ್ಪು
   clarify_pick: []
 nouns:
   light_nouns:
@@ -439,6 +458,8 @@ numbers:
   - 4
 - - aidu
   - 5
+- - ಐದು
+  - 5
 - - aru
   - 6
 - - elu
@@ -655,7 +676,9 @@ answers:
   - ರದ್ದು
   - ನಿಲ್ಲಿಸಿ
 household:
-  teach: []
+  teach:
+  - 'ಇದನ್ನು ಕರೆಯಿರಿ '
+  - 'ಇದರ ಹೆಸರು '
   explain:
   - ಏನು ಕೇಳಿದೆ
   - ಯಾಕೆ ನಿಂತೆ
@@ -667,6 +690,7 @@ household:
   clock:
   - ಎಷ್ಟು ಗಂಟೆ
   - ಸಮಯ ಎಷ್ಟು
+  - ಈಗ ಸಮಯ ಎಷ್ಟು
   date:
   - ಇಂದು ಯಾವ ದಿನಾಂಕ
   - ಇಂದಿನ ದಿನಾಂಕ ಏನು

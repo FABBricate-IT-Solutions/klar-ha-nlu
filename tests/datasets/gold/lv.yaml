@@ -44,7 +44,6 @@ cases:
   - text: "Iestati taimeri uz piecām minūtēm"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Pievieno pienu iepirkumu sarakstam"
     expect: "ListAdd:item=pien"
     kind: execute
@@ -60,4 +59,3 @@ cases:
   - text: "Cik pulkstenis?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

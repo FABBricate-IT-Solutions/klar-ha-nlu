@@ -44,7 +44,6 @@ cases:
   - text: "पाच मिनिटांचा टायमर लावा"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "खरेदी यादीत दूध जोडा"
     expect: "ListAdd:item=दूध"
     kind: execute
@@ -57,4 +56,3 @@ cases:
   - text: "आता किती वाजले?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

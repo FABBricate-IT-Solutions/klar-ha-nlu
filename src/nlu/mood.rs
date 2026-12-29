@@ -11,7 +11,7 @@ use super::draft::{execute, reject, safety_decision, Draft};
 use super::mood_plan::{changes_state, controls_device, same_step, sets_value, state_query, switches, PAYLOAD_SLOTS};
 use super::pipeline::probe;
 use crate::parse::mood::{question_ending, question_mark, Clause, Reading};
-use crate::parse::normalize::tokenize;
+use crate::parse::normalize::{tokenize, tokenize_home};
 use crate::parse::respond::speak_unknown;
 use crate::parse::split::split_clauses;
 use crate::types::{DiscardedClause, Intent, ParseDecision, RejectReason};
@@ -171,7 +171,7 @@ impl Sentence {
     fn read(context: &ParseContext<'_>, pending: &Pending) -> Self {
         let names = pending.names(context);
         let payloads = pending.payloads();
-        let clauses: Vec<(Vec<String>, Reading)> = split_clauses(&tokenize(context.text), context.home)
+        let clauses: Vec<(Vec<String>, Reading)> = split_clauses(&tokenize_home(context.text, context.home), context.home)
             .into_iter()
             .map(|tokens| {
                 let mut clause = Clause::new(&tokens);

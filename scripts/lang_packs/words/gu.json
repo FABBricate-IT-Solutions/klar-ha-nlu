@@ -1,31 +1,81 @@
 {
-  "color_names": {"warmwhite": "ગરમ સફેદ"},
+  "color_names": {
+    "warmwhite": "ગરમ સફેદ"
+  },
   "lexicon": {
     "native": "ગુજરાતી",
-    "variants": ["gu", "gu-IN"],
+    "variants": [
+      "gu",
+      "gu-IN"
+    ],
     "script": "Gujr",
-    "on": ["chalu"],
-    "off": ["bandh"],
-    "open": ["kholo"],
-    "close": ["bandhkaro"],
-    "query": ["shu"],
-    "set": ["set"],
-    "light": ["prakash"],
-    "cover": ["pado"],
-    "climate": ["garmi"],
-    "media": ["tivi"],
-    "lock": ["talu"],
-    "door": ["darwajo"],
-    "timer": ["timer"],
-    "list": ["yadi"],
-    "fan": ["pankho"],
-    "vacuum": ["jhadu"],
-    "scene": ["drashya"],
-    "fillers": ["ne", "ma"],
-    "and": ["ane"],
-    "or": ["athva"],
-    "yes": ["ha"],
-    "all": ["badhu"],
+    "on": [
+      "chalu"
+    ],
+    "off": [
+      "bandh"
+    ],
+    "open": [
+      "kholo"
+    ],
+    "close": [
+      "bandhkaro"
+    ],
+    "query": [
+      "shu"
+    ],
+    "set": [
+      "set"
+    ],
+    "light": [
+      "prakash"
+    ],
+    "cover": [
+      "pado"
+    ],
+    "climate": [
+      "garmi"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "talu"
+    ],
+    "door": [
+      "darwajo"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "yadi"
+    ],
+    "fan": [
+      "pankho"
+    ],
+    "vacuum": [
+      "jhadu"
+    ],
+    "scene": [
+      "drashya"
+    ],
+    "fillers": [
+      "ne",
+      "ma"
+    ],
+    "and": [
+      "ane"
+    ],
+    "or": [
+      "athva"
+    ],
+    "yes": [
+      "ha"
+    ],
+    "all": [
+      "badhu"
+    ],
     "living": "orado",
     "kitchen": "rasodu",
     "unknown": "મને સમજાયું નહીં.",
@@ -49,49 +99,156 @@
       "list_add": "Yadi par chhe."
     },
     "personality": {
-      "butler": ["Saras. ", "Anand thi. ", ""],
-      "locker": ["Samajyu. ", "Thayu. ", ""],
-      "fuersorglich": ["Have karu chhu. ", "Badhu saras. ", ""],
-      "party": ["Chalo. ", "Saru. ", ""],
-      "grantig": ["Theek. ", "Jo joiye. ", ""],
-      "sarkastisch": ["Chek. ", "Shu aashcharya. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Shaant. ", "Saral. ", ""],
-      "gollum": ["Ha. ", "Ha, mara khajana. ", ""]
+      "butler": [
+        "Saras. ",
+        "Anand thi. ",
+        ""
+      ],
+      "locker": [
+        "Samajyu. ",
+        "Thayu. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Have karu chhu. ",
+        "Badhu saras. ",
+        ""
+      ],
+      "party": [
+        "Chalo. ",
+        "Saru. ",
+        ""
+      ],
+      "grantig": [
+        "Theek. ",
+        "Jo joiye. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Chek. ",
+        "Shu aashcharya. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Shaant. ",
+        "Saral. ",
+        ""
+      ],
+      "gollum": [
+        "Ha. ",
+        "Ha, mara khajana. ",
+        ""
+      ]
     },
     "numbers": [
-      "shunya", "ek", "be", "tran", "char", "panch", "chha", "sat", "ath", "nav", "das", "agiyar", "bar", "ter", "chaud",
-      "pandar", "sol", "sattar", "adhar", "oganish", "vis", "tris", "chalis", "pachas", "sath", "sitter", "ensi", "nevu", "so"
+      "shunya",
+      "ek",
+      "be",
+      "tran",
+      "char",
+      "panch",
+      "chha",
+      "sat",
+      "ath",
+      "nav",
+      "das",
+      "agiyar",
+      "bar",
+      "ter",
+      "chaud",
+      "pandar",
+      "sol",
+      "sattar",
+      "adhar",
+      "oganish",
+      "vis",
+      "tris",
+      "chalis",
+      "pachas",
+      "sath",
+      "sitter",
+      "ensi",
+      "nevu",
+      "so"
     ],
     "and_join": " ane ",
     "or_join": " athva "
   },
   "native_script": {
-    "on": ["ચાલુ"],
-    "off": ["બંધ"],
-    "open": ["ખોલો"],
-    "close": ["બંધકરો"],
-    "query": ["શું"],
-    "set": ["સેટ"],
-    "light": ["પ્રકાશ"],
-    "cover": ["પડદો"],
-    "climate": ["ગરમી"],
-    "media": ["ટીવી"],
-    "lock": ["તાળું"],
-    "door": ["દરવાજો"],
-    "timer": ["ટાઈમર"],
-    "list": ["યાદી"],
-    "fan": ["પંખો"],
-    "vacuum": ["ઝાડુ"],
-    "scene": ["દ્રશ્ય"],
-    "yes": ["હા"],
-    "all": ["બધું"],
+    "on": [
+      "ચાલુ"
+    ],
+    "off": [
+      "બંધ"
+    ],
+    "open": [
+      "ખોલો"
+    ],
+    "close": [
+      "બંધકરો"
+    ],
+    "query": [
+      "શું"
+    ],
+    "set": [
+      "સેટ"
+    ],
+    "light": [
+      "પ્રકાશ"
+    ],
+    "cover": [
+      "પડદો"
+    ],
+    "climate": [
+      "ગરમી"
+    ],
+    "media": [
+      "ટીવી"
+    ],
+    "lock": [
+      "તાળું"
+    ],
+    "door": [
+      "દરવાજો"
+    ],
+    "timer": [
+      "ટાઈમર"
+    ],
+    "list": [
+      "યાદી"
+    ],
+    "fan": [
+      "પંખો"
+    ],
+    "vacuum": [
+      "ઝાડુ"
+    ],
+    "scene": [
+      "દ્રશ્ય"
+    ],
+    "yes": [
+      "હા"
+    ],
+    "all": [
+      "બધું"
+    ],
     "living": "ઓરડો",
     "kitchen": "રસોડું",
     "extra_w": {
-      "play": ["ચલાવો"],
-      "pause": ["અટકાવો"],
-      "done": ["થયું"]
+      "play": [
+        "ચલાવો"
+      ],
+      "pause": [
+        "અટકાવો"
+      ],
+      "done": [
+        "થયું"
+      ]
     },
     "speech": {
       "list_remove": "{item} યાદીમાંથી કાઢી નાખ્યું છે.",
@@ -109,27 +266,115 @@
       "turn_on": "{target} ચાલુ છે.",
       "turn_off": "{target} બંધ છે."
     },
-    "and": ["અને"],
-    "or": ["અથવા"]
+    "and": [
+      "અને"
+    ],
+    "or": [
+      "અથવા"
+    ]
   },
   "everyday": {
-    "pause": ["થોભાવો"],
-    "add": ["ઉમેરો"],
-    "lock_v": ["લોક"],
-    "unlock": ["અનલોક"],
-    "unlock_particles": ["અન"],
-    "close_also": ["બંધ"]
+    "pause": [
+      "થોભાવો"
+    ],
+    "add": [
+      "ઉમેરો"
+    ],
+    "lock_v": [
+      "લોક"
+    ],
+    "unlock": [
+      "અનલોક"
+    ],
+    "unlock_particles": [
+      "અન"
+    ],
+    "close_also": [
+      "બંધ"
+    ],
+    "toggle": [
+      "બદલો",
+      "ટોગલ"
+    ],
+    "mute": [
+      "મ્યૂટ",
+      "શાંત"
+    ],
+    "stop": [
+      "રોકો",
+      "થોભો"
+    ],
+    "list_remove": [
+      "દૂરકરો",
+      "કાઢો"
+    ],
+    "next": [
+      "આગલું"
+    ],
+    "bedside": [
+      "પલંગપાસે"
+    ],
+    "left": [
+      "ડાબું",
+      "ડાબે"
+    ],
+    "right": [
+      "જમણું",
+      "જમણે"
+    ],
+    "wrong": [
+      "ખોટું"
+    ],
+    "world": [
+      "રાજધાની",
+      "ગ્રહ",
+      "ઇતિહાસ",
+      "મહાસાગર"
+    ],
+    "chores": [
+      "ઘરકામ"
+    ],
+    "minutes": [
+      "મિનિટનો"
+    ]
   },
   "colors": [
-    ["લાલ", "red"],
-    ["વાદળી", "blue"],
-    ["લીલો", "green"],
-    ["પીળો", "yellow"],
-    ["નારંગી", "orange"],
-    ["ગુલાબી", "pink"],
-    ["કાળો", "black"],
-    ["સફેદ", "white"],
-    ["જાંબલી", "purple"]
+    [
+      "લાલ",
+      "red"
+    ],
+    [
+      "વાદળી",
+      "blue"
+    ],
+    [
+      "લીલો",
+      "green"
+    ],
+    [
+      "પીળો",
+      "yellow"
+    ],
+    [
+      "નારંગી",
+      "orange"
+    ],
+    [
+      "ગુલાબી",
+      "pink"
+    ],
+    [
+      "કાળો",
+      "black"
+    ],
+    [
+      "સફેદ",
+      "white"
+    ],
+    [
+      "જાંબલી",
+      "purple"
+    ]
   ],
   "speech": {
     "timer_start": "ટાઇમર ચાલે છે.",
@@ -166,16 +411,56 @@
     "get_state": "હું {target} તપાસું છું.",
     "confirm": "શું હું ખરેખર આ કરું?",
     "personality": {
-      "butler": ["સરસ. ", "આનંદથી. ", ""],
-      "locker": ["સમજાયું. ", "થયું. ", ""],
-      "fuersorglich": ["હવે કરું છું. ", "બધું સરસ. ", ""],
-      "party": ["ચાલો. ", "સારું. ", ""],
-      "grantig": ["ઠીક. ", "જો જોઈએ. ", ""],
-      "sarkastisch": ["ચોક્કસ. ", "શું આશ્ચર્ય. ", ""],
-      "pirat": ["Aye. ", "કેપ્ટન. ", ""],
-      "hippie": ["શાંત. ", "સરળ. ", ""],
-      "gollum": ["હા. ", "હા, મારા ખજાના. ", ""],
-      "jarvis": ["જી હા, સર. ", "તરત. ", ""]
+      "butler": [
+        "સરસ. ",
+        "આનંદથી. ",
+        ""
+      ],
+      "locker": [
+        "સમજાયું. ",
+        "થયું. ",
+        ""
+      ],
+      "fuersorglich": [
+        "હવે કરું છું. ",
+        "બધું સરસ. ",
+        ""
+      ],
+      "party": [
+        "ચાલો. ",
+        "સારું. ",
+        ""
+      ],
+      "grantig": [
+        "ઠીક. ",
+        "જો જોઈએ. ",
+        ""
+      ],
+      "sarkastisch": [
+        "ચોક્કસ. ",
+        "શું આશ્ચર્ય. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "કેપ્ટન. ",
+        ""
+      ],
+      "hippie": [
+        "શાંત. ",
+        "સરળ. ",
+        ""
+      ],
+      "gollum": [
+        "હા. ",
+        "હા, મારા ખજાના. ",
+        ""
+      ],
+      "jarvis": [
+        "જી હા, સર. ",
+        "તરત. ",
+        ""
+      ]
     },
     "and_join": " અને ",
     "clarify_or": " અથવા ",
@@ -272,13 +557,32 @@
   },
   "empty_place": "કોઈ ઉપકરણ નથી.",
   "calendar": {
-    "nouns": ["કેલેન્ડર", "calendar", "mulakat"],
-    "query": ["aavnar"],
-    "create": ["ઉમેરો", "umero"],
-    "today": ["આજે", "aaje"],
-    "tomorrow": ["કાલે", "kale"],
-    "when": ["vage"],
-    "resume": ["chalu"],
+    "nouns": [
+      "કેલેન્ડર",
+      "calendar",
+      "mulakat"
+    ],
+    "query": [
+      "aavnar"
+    ],
+    "create": [
+      "ઉમેરો",
+      "umero"
+    ],
+    "today": [
+      "આજે",
+      "aaje"
+    ],
+    "tomorrow": [
+      "કાલે",
+      "kale"
+    ],
+    "when": [
+      "vage"
+    ],
+    "resume": [
+      "chalu"
+    ],
     "list_smoke": "કેલેન્ડર મા શું",
     "create_smoke": "ઉમેરો દાંત કાલે 15 કેલેન્ડર",
     "speech": {
@@ -295,8 +599,14 @@
       "calendar_which": "કઈ ઇવેન્ટ?",
       "calendar_no_uid": "આ ઇવેન્ટનો કોઈ ઓળખ નંબર નથી."
     },
-    "delete": ["કાઢી", "kadhi"],
-    "move": ["ખસેવ", "khalav"],
+    "delete": [
+      "કાઢી",
+      "kadhi"
+    ],
+    "move": [
+      "ખસેવ",
+      "khalav"
+    ],
     "delete_smoke": "કાઢી દાંત કેલેન્ડર",
     "move_smoke": "ખસેવ દાંત કાલે 16 કેલેન્ડર"
   },
@@ -308,14 +618,47 @@
     "at_minute": "{h}:{mm} વાગ્યે"
   },
   "household": {
-    "clock": ["કેટલા વાગ્યા", "સમય શું છે"],
-    "weekday": ["કયો દિવસ", "આજે કયો દિવસ"],
-    "weather": ["હવામાન કેવું", "હવામાન"],
-    "explain": ["શું સાંભળ્યું", "શા માટે અટક્યા"],
-    "greet": ["નમસ્તે", "હેલો"],
-    "thanks": ["આભાર", "ધન્યવાદ", "થેંક્સ", "થેંક્યુ"],
-    "date": ["આજે કઈ તારીખ છે", "આજની તારીખ શું છે", "આજે શું તારીખ છે", "આજે કેટલામી તારીખ છે", "તારીખ શું છે"],
-    "undo": ["એને પહેલાં જેવું કરી દો", "એને પહેલા જેવું કરી દો", "એ પાછું ફેરવો", "અનડુ કરો"],
+    "clock": [
+      "કેટલા વાગ્યા",
+      "સમય શું છે",
+      "અત્યારે કેટલા વાગ્યા છે",
+      "કેટલા વાગ્યા છે"
+    ],
+    "weekday": [
+      "કયો દિવસ",
+      "આજે કયો દિવસ"
+    ],
+    "weather": [
+      "હવામાન કેવું",
+      "હવામાન"
+    ],
+    "explain": [
+      "શું સાંભળ્યું",
+      "શા માટે અટક્યા"
+    ],
+    "greet": [
+      "નમસ્તે",
+      "હેલો"
+    ],
+    "thanks": [
+      "આભાર",
+      "ધન્યવાદ",
+      "થેંક્સ",
+      "થેંક્યુ"
+    ],
+    "date": [
+      "આજે કઈ તારીખ છે",
+      "આજની તારીખ શું છે",
+      "આજે શું તારીખ છે",
+      "આજે કેટલામી તારીખ છે",
+      "તારીખ શું છે"
+    ],
+    "undo": [
+      "એને પહેલાં જેવું કરી દો",
+      "એને પહેલા જેવું કરી દો",
+      "એ પાછું ફેરવો",
+      "અનડુ કરો"
+    ],
     "heard_nothing": "મેં હજી સુધી કંઈ સાંભળ્યું નથી.",
     "heard": "મેં સાંભળ્યું: {text}.",
     "executed": " કરવામાં આવ્યું: {names}.",
@@ -334,27 +677,66 @@
     "date_ok": "આજે {weekday}, {date} છે.",
     "weekday_ok": "આજે {weekday} છે.",
     "today_ok": "આજે {weekday}, {date} છે.",
-    "no_weather": "મને હવામાનની કોઈ માહિતી દેખાતી નથી."
+    "no_weather": "મને હવામાનની કોઈ માહિતી દેખાતી નથી.",
+    "teach": [
+      "આને કહો ",
+      "આનું નામ "
+    ]
   },
-  "except": ["sivay", "vagar"],
+  "except": [
+    "sivay",
+    "vagar"
+  ],
   "floors": {
-    "upper": ["upar", "majla"],
-    "ground": ["niche", "zamin"]
+    "upper": [
+      "upar",
+      "majla"
+    ],
+    "ground": [
+      "niche",
+      "zamin"
+    ]
   },
   "rooms": {
-    "entryway": ["pravesh"],
-    "family_room": ["kutumb"],
-    "laundry": ["dhovanu"],
-    "powder_room": ["shauchalay"],
-    "garage": ["garage"],
-    "bedroom_2": ["shayankhand2"],
-    "bedroom_3": ["shayankhand3"],
-    "bedroom_4": ["shayankhand4"],
-    "master_bath": ["mukhyasnan"],
-    "kids": ["shayankhandkids"],
-    "dining": ["kutumbess"],
-    "master_bedroom": ["shayankhand"],
-    "hallway": ["praveshgang"]
+    "entryway": [
+      "pravesh"
+    ],
+    "family_room": [
+      "kutumb"
+    ],
+    "laundry": [
+      "dhovanu"
+    ],
+    "powder_room": [
+      "shauchalay"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "shayankhand2"
+    ],
+    "bedroom_3": [
+      "shayankhand3"
+    ],
+    "bedroom_4": [
+      "shayankhand4"
+    ],
+    "master_bath": [
+      "mukhyasnan"
+    ],
+    "kids": [
+      "shayankhandkids"
+    ],
+    "dining": [
+      "kutumbess"
+    ],
+    "master_bedroom": [
+      "shayankhand"
+    ],
+    "hallway": [
+      "praveshgang"
+    ]
   },
   "things": {
     "island": "tapu",
@@ -379,26 +761,62 @@
     "warmwhite": "garamsafed",
     "quiet": "dhime"
   },
-  "dock": ["station", "ghar"],
-  "play": ["vagad"],
+  "dock": [
+    "station",
+    "ghar"
+  ],
+  "play": [
+    "vagad"
+  ],
   "timer": {
-    "decrease": ["kami"],
+    "decrease": [
+      "kami"
+    ],
     "how_long": "કેટલી વાર?",
     "units": {
-      "hours": ["kalak"],
-      "minutes": ["minute"],
-      "seconds": ["second"]
+      "hours": [
+        "kalak"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "second"
+      ]
     },
-    "cancel": ["રદ", "બંધ", "રોકો"]
+    "cancel": [
+      "રદ",
+      "બંધ",
+      "રોકો"
+    ]
   },
-  "negation": ["ના", "નહીં", "નહિ", "નથી"],
+  "negation": [
+    "ના",
+    "નહીં",
+    "નહિ",
+    "નથી"
+  ],
   "mood": {
-    "openers": ["શું"]
+    "openers": [
+      "શું"
+    ],
+    "refers": [
+      "તે",
+      "તેને"
+    ]
   },
   "no": "ના",
   "news": {
-    "news": ["સમાચાર", "ખબર", "news"],
-    "news_dismiss": ["stop", "બસ", "ના"],
+    "news": [
+      "સમાચાર",
+      "ખબર",
+      "news"
+    ],
+    "news_dismiss": [
+      "stop",
+      "બસ",
+      "ના"
+    ],
     "news_intro": "હું તાજા સમાચાર જોઉં છું.",
     "news_nudge": "એક વિશે વધુ?",
     "news_done": "બરાબર."
@@ -411,14 +829,48 @@
     "topics": "રમતગમત=રમતગમત રમત=રમતગમત રમતના=રમતગમત રાજકારણ=રાજકારણ રાજકીય=રાજકારણ અર્થતંત્ર=અર્થતંત્ર વેપાર=વેપાર બિઝનેસ=બિઝનેસ ટેકનોલોજી=ટેકનોલોજી વિજ્ઞાન=વિજ્ઞાન મનોરંજન=મનોરંજન",
     "glue": "શું કયા કઈ છે છો થયું થયુ થઈ કહો કહે જણાવો સંભળાવો વાંચો બતાવો આપો મને હું સાંભળવા જાણવા તાજા તાજેતરના નવા આજના આજે આજ સવારના હમણાં બધા બધું તમામ મુખ્ય મહત્વના ટૂંકમાં સાર દુનિયા જરા કૃપા કરીને ના ની નું નો માં ને",
     "say": [
-      "આજના તાજા સમાચાર શું છે?", "શાળાઓ વિશે વધુ કહો", "શાળાઓમાં શું થયું?", "તેના વિશે બધા તાજા સમાચાર આપો", "રમતગમત સમાચાર",
+      "આજના તાજા સમાચાર શું છે?",
+      "શાળાઓ વિશે વધુ કહો",
+      "શાળાઓમાં શું થયું?",
+      "તેના વિશે બધા તાજા સમાચાર આપો",
+      "રમતગમત સમાચાર",
       "Tesla વિશે સમાચાર"
     ],
-    "want": ["રમતગમત", "tesla"]
+    "want": [
+      "રમતગમત",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર", "રવિવાર"],
-    "months": ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"],
+    "weekdays": [
+      "સોમવાર",
+      "મંગળવાર",
+      "બુધવાર",
+      "ગુરુવાર",
+      "શુક્રવાર",
+      "શનિવાર",
+      "રવિવાર"
+    ],
+    "months": [
+      "જાન્યુઆરી",
+      "ફેબ્રુઆરી",
+      "માર્ચ",
+      "એપ્રિલ",
+      "મે",
+      "જૂન",
+      "જુલાઈ",
+      "ઑગસ્ટ",
+      "સપ્ટેમ્બર",
+      "ઑક્ટોબર",
+      "નવેમ્બર",
+      "ડિસેમ્બર"
+    ],
     "pattern": "{d} {month}, {y}"
-  }
+  },
+  "extra_numbers": [
+    [
+      "પાંચ",
+      5
+    ]
+  ]
 }

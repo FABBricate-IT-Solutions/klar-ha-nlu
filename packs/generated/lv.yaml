@@ -17,8 +17,12 @@ verbs:
   - Lock
 - - aizver
   - Close
+- - apklusinat
+  - Mute
 - - aptumso
   - Dim
+- - apturet
+  - Stop
 - - atskanot
   - Play
 - - atsledz
@@ -43,6 +47,10 @@ verbs:
   - Color
 - - dzeltenu
   - Color
+- - dzest
+  - ListRemove
+- - gatavs
+  - ListComplete
 - - green
   - Color
 - - iededz
@@ -59,6 +67,10 @@ verbs:
   - 'Off'
 - - kas
   - Query
+- - klusums
+  - Mute
+- - mainit
+  - Toggle
 - - maja
   - Dock
 - - melns
@@ -67,6 +79,8 @@ verbs:
   - Color
 - - next
   - Next
+- - nonemt
+  - ListRemove
 - - orange
   - Color
 - - oranza
@@ -75,6 +89,10 @@ verbs:
   - Color
 - - oranzu
   - Color
+- - pabeigts
+  - ListComplete
+- - parslegt
+  - Toggle
 - - pauze
   - Pause
 - - pievieno
@@ -111,6 +129,8 @@ verbs:
   - Lock
 - - stacija
   - Dock
+- - stop
+  - Stop
 - - taimera
   - Timer
 - - taimeri
@@ -176,7 +196,9 @@ talk:
   - kas
   question_words:
   - kas
-  correction: []
+  correction:
+  - nepareizi
+  - kļūda
   clarify_pick: []
 nouns:
   light_nouns:
@@ -449,6 +471,8 @@ numbers:
   - 3
 - - cetri
   - 4
+- - piecam
+  - 5
 - - pieci
   - 5
 - - sesi
@@ -684,6 +708,7 @@ household:
   clock:
   - cik ir pulkstenis
   - kads laiks
+  - cik pulkstenis
   date:
   - kads sodien datums
   - kads sodien ir datums

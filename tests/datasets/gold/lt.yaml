@@ -20,11 +20,9 @@ cases:
   - text: "Išjunk šviesą virtuvėje"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Uždek šviesą svetainėje"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Nustatyk šviesą svetainėje į 50 procentų"
     expect: "LightSet@living:brightness=50"
     kind: execute
@@ -40,15 +38,12 @@ cases:
   - text: "Ar šviesa virtuvėje įjungta?"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Kokia temperatūra svetainėje?"
     expect: "GetTemp@living"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Nustatyk laikmatį penkioms minutėms"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Pridėk pieno į pirkinių sąrašą"
     expect: "ListAdd:item=pien"
     kind: execute
@@ -58,11 +53,9 @@ cases:
   - text: "Įjunk šviesą svetainėje ir išjunk šviesą virtuvėje"
     expect: "TurnOn@living+TurnOff@kitchen"
     kind: execute
-    soft: "known gap: resolves as HassTurnOn"
   - text: "Užrakink lauko duris"
     expect: "CONFIRM"
     kind: confirm
   - text: "Kiek dabar valandų?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

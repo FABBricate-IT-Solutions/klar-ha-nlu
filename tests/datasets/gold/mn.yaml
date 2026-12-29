@@ -17,31 +17,24 @@ cases:
   - text: "Зочны өрөөний гэрлийг асаа"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Гал тогооны гэрлийг унтраа"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Зочны өрөөний гэрлийг асаагаарай"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Зочны өрөөний гэрлийг 50 хувь болго"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Халаалтыг 21 градус болго"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Унтлагын өрөөний хөшгийг нээ"
     expect: "TurnOn@bedroom"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "Унтлагын өрөөний хөшгийг хаа"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: rejected (NoTarget)"
   - text: "Гал тогооны гэрэл асаалттай юу?"
     expect: "GetState@kitchen"
     kind: execute
@@ -51,7 +44,6 @@ cases:
   - text: "Таван минутын таймер тавь"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Худалдан авалтын жагсаалтад сүү нэм"
     expect: "ListAdd:item=сүү"
     kind: execute
@@ -64,4 +56,3 @@ cases:
   - text: "Одоо хэдэн цаг болж байна?"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

@@ -57,6 +57,8 @@ verbs:
   - Set
 - - next
   - Next
+- - odeber
+  - ListRemove
 - - odemknete
   - Unlock
 - - odemkni
@@ -77,6 +79,10 @@ verbs:
   - Play
 - - pozastav
   - Pause
+- - prepni
+  - Toggle
+- - prepnout
+  - Toggle
 - - pridej
   - Add
 - - procent
@@ -95,12 +101,16 @@ verbs:
   - Scene
 - - seznam
   - List
+- - smazat
+  - ListRemove
 - - sniz
   - Lower
 - - stanice
   - Dock
 - - stmiv
   - Dim
+- - stop
+  - Stop
 - - stredni
   - Dim
 - - teplabila
@@ -129,6 +139,8 @@ verbs:
   - 'On'
 - - zapnout
   - 'On'
+- - zastav
+  - Stop
 - - zavri
   - Close
 - - zelena
@@ -147,6 +159,10 @@ verbs:
   - Color
 - - zpet
   - Dock
+- - ztisit
+  - Mute
+- - ztlumit
+  - Mute
 talk:
   fillers:
   - to
@@ -183,7 +199,9 @@ talk:
   question_words:
   - co
   - jak
-  correction: []
+  correction:
+  - špatně
+  - chyba
   clarify_pick: []
 nouns:
   light_nouns:

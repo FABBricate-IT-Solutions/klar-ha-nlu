@@ -21,6 +21,8 @@ verbs:
   - Lock
 - - вентилатор
   - FanNoun
+- - готово
+  - ListComplete
 - - додај
   - Add
 - - жута
@@ -29,12 +31,16 @@ verbs:
   - Color
 - - жуту
   - Color
+- - завршено
+  - ListComplete
 - - закључај
   - Lock
 - - закључајте
   - Lock
 - - затвори
   - Close
+- - заустави
+  - Stop
 - - зелена
   - Color
 - - зелено
@@ -51,6 +57,8 @@ verbs:
   - Color
 - - наранџасто
   - Color
+- - обриши
+  - ListRemove
 - - отвори
   - Open
 - - откључај
@@ -65,8 +73,12 @@ verbs:
   - Color
 - - плаву
   - Color
+- - пребаци
+  - Toggle
 - - пригуши
   - Dim
+- - промени
+  - Toggle
 - - проценат
   - Percent
 - - пусти
@@ -75,12 +87,18 @@ verbs:
   - Color
 - - ружичасто
   - Color
+- - следећа
+  - Next
+- - следећи
+  - Next
 - - смањи
   - Lower
 - - средње
   - Dim
 - - стави
   - Set
+- - стани
+  - Stop
 - - станица
   - Dock
 - - сцена
@@ -95,12 +113,16 @@ verbs:
   - Color
 - - угаси
   - 'Off'
+- - уклони
+  - ListRemove
 - - укључи
   - 'On'
 - - упали
   - 'On'
 - - усисивач
   - VacuumNoun
+- - утишај
+  - Mute
 - - црвена
   - Color
 - - црвено
@@ -151,7 +173,9 @@ talk:
   question_words:
   - шта
   - како
-  correction: []
+  correction:
+  - погрешно
+  - грешка
   clarify_pick: []
 nouns:
   light_nouns:

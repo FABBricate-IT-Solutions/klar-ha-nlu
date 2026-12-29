@@ -47,30 +47,30 @@ pub(crate) fn assert_within_bound(suite: &str, code: &str, stats: &RunStats) {
 mod tests {
     use super::*;
 
-    const SAMPLE: &str = "full_home_full:\n  de: 1\n  cy: 57\n";
+    const SAMPLE: &str = "parity_conversation:\n  de: 1\n  cy: 57\n";
 
     #[test]
     fn more_failures_than_recorded_is_an_error() {
         let bounds = parse_bounds(SAMPLE);
-        let error = check_bound("full_home_full", "de", 2, bound_in(&bounds, "full_home_full", "de")).expect_err("2 > 1");
+        let error = check_bound("parity_conversation", "de", 2, bound_in(&bounds, "parity_conversation", "de")).expect_err("2 > 1");
         assert!(error.contains("2 failing sentences") && error.contains("ceiling is 1"), "{error}");
     }
 
     #[test]
     fn recorded_count_passes_and_fewer_asks_to_lower_the_ceiling() {
         let bounds = parse_bounds(SAMPLE);
-        let bound = bound_in(&bounds, "full_home_full", "cy");
-        assert_eq!(check_bound("full_home_full", "cy", 57, bound), Ok(false));
-        assert_eq!(check_bound("full_home_full", "cy", 12, bound), Ok(true));
+        let bound = bound_in(&bounds, "parity_conversation", "cy");
+        assert_eq!(check_bound("parity_conversation", "cy", 57, bound), Ok(false));
+        assert_eq!(check_bound("parity_conversation", "cy", 12, bound), Ok(true));
     }
 
     #[test]
     fn locale_or_suite_without_entry_must_be_at_zero() {
         let bounds = parse_bounds(SAMPLE);
-        assert_eq!(bound_in(&bounds, "full_home_full", "fr"), 0);
-        assert_eq!(bound_in(&bounds, "parity_conversation", "de"), 0);
-        assert!(check_bound("full_home_full", "fr", 1, 0).is_err());
-        assert_eq!(check_bound("full_home_full", "fr", 0, 0), Ok(false));
+        assert_eq!(bound_in(&bounds, "parity_conversation", "fr"), 0);
+        assert_eq!(bound_in(&bounds, "other_suite", "de"), 0);
+        assert!(check_bound("parity_conversation", "fr", 1, 0).is_err());
+        assert_eq!(check_bound("parity_conversation", "fr", 0, 0), Ok(false));
     }
 
     #[test]
@@ -83,7 +83,7 @@ mod tests {
     #[test]
     fn checked_in_file_lists_known_suites_and_no_zero_entries() {
         for (suite, locales) in checked_in_bounds() {
-            assert!(["full_home_full", "parity_conversation"].contains(&suite.as_str()), "unknown suite {suite} in {BOUNDS_FILE}");
+            assert!(["parity_conversation"].contains(&suite.as_str()), "unknown suite {suite} in {BOUNDS_FILE}");
             for (code, bound) in locales {
                 assert!(bound > 0, "{suite} {code}: drop the entry instead of recording 0");
             }

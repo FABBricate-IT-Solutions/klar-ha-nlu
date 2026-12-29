@@ -1,42 +1,133 @@
 {
-  "color_names": {"red": "merah", "blue": "biru", "green": "hijau", "yellow": "kuning", "orange": "oranye", "pink": "merah muda", "black": "hitam", "white": "putih", "purple": "ungu", "warmwhite": "putih hangat"},
+  "color_names": {
+    "red": "merah",
+    "blue": "biru",
+    "green": "hijau",
+    "yellow": "kuning",
+    "orange": "oranye",
+    "pink": "merah muda",
+    "black": "hitam",
+    "white": "putih",
+    "purple": "ungu",
+    "warmwhite": "putih hangat"
+  },
   "color_forms": [
-    ["merah", "red"],
-    ["biru", "blue"],
-    ["hijau", "green"],
-    ["kuning", "yellow"],
-    ["oranye", "orange"],
-    ["hitam", "black"],
-    ["putih", "white"],
-    ["ungu", "purple"],
-    ["jingga", "orange"],
-    ["pink", "pink"]
+    [
+      "merah",
+      "red"
+    ],
+    [
+      "biru",
+      "blue"
+    ],
+    [
+      "hijau",
+      "green"
+    ],
+    [
+      "kuning",
+      "yellow"
+    ],
+    [
+      "oranye",
+      "orange"
+    ],
+    [
+      "hitam",
+      "black"
+    ],
+    [
+      "putih",
+      "white"
+    ],
+    [
+      "ungu",
+      "purple"
+    ],
+    [
+      "jingga",
+      "orange"
+    ],
+    [
+      "pink",
+      "pink"
+    ]
   ],
   "lexicon": {
     "native": "Bahasa Indonesia",
-    "variants": ["id", "id-ID"],
-    "on": ["nyalakan"],
-    "off": ["matikan"],
-    "open": ["buka"],
-    "close": ["tutup"],
-    "query": ["apa"],
-    "set": ["setel"],
-    "light": ["lampu"],
-    "cover": ["tirai"],
-    "climate": ["pemanas", "suhu", "ac"],
-    "media": ["tv"],
-    "lock": ["kunci"],
-    "door": ["pintu"],
-    "timer": ["timer"],
-    "list": ["daftar"],
-    "fan": ["kipas"],
-    "vacuum": ["vakum"],
-    "scene": ["adegan"],
-    "fillers": ["yang", "di"],
-    "and": ["dan"],
-    "or": ["atau"],
-    "yes": ["ya"],
-    "all": ["semua"],
+    "variants": [
+      "id",
+      "id-ID"
+    ],
+    "on": [
+      "nyalakan"
+    ],
+    "off": [
+      "matikan"
+    ],
+    "open": [
+      "buka"
+    ],
+    "close": [
+      "tutup"
+    ],
+    "query": [
+      "apa"
+    ],
+    "set": [
+      "setel"
+    ],
+    "light": [
+      "lampu"
+    ],
+    "cover": [
+      "tirai"
+    ],
+    "climate": [
+      "pemanas",
+      "suhu",
+      "ac"
+    ],
+    "media": [
+      "tv"
+    ],
+    "lock": [
+      "kunci"
+    ],
+    "door": [
+      "pintu"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "daftar"
+    ],
+    "fan": [
+      "kipas"
+    ],
+    "vacuum": [
+      "vakum"
+    ],
+    "scene": [
+      "adegan"
+    ],
+    "fillers": [
+      "yang",
+      "di"
+    ],
+    "and": [
+      "dan"
+    ],
+    "or": [
+      "atau"
+    ],
+    "yes": [
+      "ya"
+    ],
+    "all": [
+      "semua"
+    ],
     "living": "ruang",
     "kitchen": "dapur",
     "unknown": "Maaf, saya tidak mengerti.",
@@ -60,27 +151,144 @@
       "list_add": "Ada di daftar."
     },
     "personality": {
-      "butler": ["Baik. ", "Dengan senang. ", ""],
-      "locker": ["Oke. ", "Selesai. ", ""],
-      "fuersorglich": ["Saya kerjakan sekarang. ", "Semua baik. ", ""],
-      "party": ["Ayo. ", "Bagus. ", ""],
-      "grantig": ["Ya sudah. ", "Kalau harus. ", ""],
-      "sarkastisch": ["Tentu saja. ", "Sungguh kejutan. ", ""],
-      "pirat": ["Aye. ", "Kapten. ", ""],
-      "hippie": ["Santai. ", "Tenang. ", ""],
-      "gollum": ["Ya. ", "Ya, hartaku. ", ""]
+      "butler": [
+        "Baik. ",
+        "Dengan senang. ",
+        ""
+      ],
+      "locker": [
+        "Oke. ",
+        "Selesai. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Saya kerjakan sekarang. ",
+        "Semua baik. ",
+        ""
+      ],
+      "party": [
+        "Ayo. ",
+        "Bagus. ",
+        ""
+      ],
+      "grantig": [
+        "Ya sudah. ",
+        "Kalau harus. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Tentu saja. ",
+        "Sungguh kejutan. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapten. ",
+        ""
+      ],
+      "hippie": [
+        "Santai. ",
+        "Tenang. ",
+        ""
+      ],
+      "gollum": [
+        "Ya. ",
+        "Ya, hartaku. ",
+        ""
+      ]
     },
     "numbers": [
-      "nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas", "duabelas",
-      "tigabelas", "empatbelas", "limabelas", "enambelas", "tujuhbelas", "delapanbelas", "sembilanbelas", "duapuluh",
-      "tigapuluh", "empatpuluh", "limapuluh", "enampuluh", "tujuhpuluh", "delapanpuluh", "sembilanpuluh", "seratus"
+      "nol",
+      "satu",
+      "dua",
+      "tiga",
+      "empat",
+      "lima",
+      "enam",
+      "tujuh",
+      "delapan",
+      "sembilan",
+      "sepuluh",
+      "sebelas",
+      "duabelas",
+      "tigabelas",
+      "empatbelas",
+      "limabelas",
+      "enambelas",
+      "tujuhbelas",
+      "delapanbelas",
+      "sembilanbelas",
+      "duapuluh",
+      "tigapuluh",
+      "empatpuluh",
+      "limapuluh",
+      "enampuluh",
+      "tujuhpuluh",
+      "delapanpuluh",
+      "sembilanpuluh",
+      "seratus"
     ],
     "and_join": " dan ",
     "or_join": " atau "
   },
   "everyday": {
-    "pause": ["jeda"],
-    "on": ["hidupkan"]
+    "pause": [
+      "jeda"
+    ],
+    "on": [
+      "hidupkan"
+    ],
+    "toggle": [
+      "balik",
+      "alihkan"
+    ],
+    "mute": [
+      "bisukan",
+      "senyap"
+    ],
+    "stop": [
+      "berhenti",
+      "hentikan"
+    ],
+    "list_remove": [
+      "hapus",
+      "buang"
+    ],
+    "add": [
+      "tambah"
+    ],
+    "done": [
+      "selesai",
+      "sudah"
+    ],
+    "lock_v": [
+      "kuncikan"
+    ],
+    "unlock": [
+      "bukakunci"
+    ],
+    "bedside": [
+      "nakas"
+    ],
+    "left": [
+      "kiri"
+    ],
+    "right": [
+      "kanan"
+    ],
+    "wrong": [
+      "salah",
+      "keliru"
+    ],
+    "world": [
+      "ibukota",
+      "planet",
+      "sejarah",
+      "samudra"
+    ],
+    "media": [
+      "musik"
+    ]
   },
   "speech": {
     "light_suffix": "lampu ",
@@ -105,7 +313,11 @@
     "cool_noun": "AC",
     "loc_home": "di rumah",
     "fan_set": "Kipas disetel ke {n} persen.",
-    "jarvis": ["Tentu, tuan. ", "Sekarang. ", ""],
+    "jarvis": [
+      "Tentu, tuan. ",
+      "Sekarang. ",
+      ""
+    ],
     "need_which": "Sebutkan perangkat mana yang Anda maksud.",
     "correction": "Baik, kalimat terakhir saya abaikan.",
     "toggle": "Status {target} sudah diubah.",
@@ -200,13 +412,28 @@
   },
   "empty_place": "Tidak ada perangkat.",
   "calendar": {
-    "nouns": ["kalender", "janji"],
-    "query": ["mendatang"],
-    "create": ["tambah"],
-    "today": ["hariini"],
-    "tomorrow": ["besok"],
-    "when": ["jam"],
-    "resume": ["lanjut"],
+    "nouns": [
+      "kalender",
+      "janji"
+    ],
+    "query": [
+      "mendatang"
+    ],
+    "create": [
+      "tambah"
+    ],
+    "today": [
+      "hariini"
+    ],
+    "tomorrow": [
+      "besok"
+    ],
+    "when": [
+      "jam"
+    ],
+    "resume": [
+      "lanjut"
+    ],
     "list_smoke": "apa di kalender",
     "create_smoke": "tambah dokter besok jam 15 kalender",
     "speech": {
@@ -223,8 +450,12 @@
       "calendar_which": "Acara yang mana?",
       "calendar_no_uid": "Acara itu tidak memiliki pengenal."
     },
-    "delete": ["hapus"],
-    "move": ["pindah"],
+    "delete": [
+      "hapus"
+    ],
+    "move": [
+      "pindah"
+    ],
     "delete_smoke": "hapus dokter kalender",
     "move_smoke": "pindah dokter besok jam 16 kalender"
   },
@@ -236,15 +467,52 @@
     "at_minute": "pukul {h}:{mm}"
   },
   "household": {
-    "clock": ["jam berapa", "pukul berapa"],
-    "weekday": ["hari apa", "hari apa sekarang"],
-    "weather": ["cuaca bagaimana", "cuaca"],
-    "explain": ["apa yang kau dengar", "kenapa berhenti"],
-    "greet": ["halo", "hai"],
-    "thanks": ["terima kasih", "makasih", "terimakasih", "trims"],
-    "date": ["tanggal berapa", "tanggal berapa sekarang", "tanggal berapa hari ini", "hari ini tanggal berapa", "sekarang tanggal berapa"],
-    "undo": ["urungkan itu", "batalkan yang tadi", "batalkan yang barusan", "kembalikan seperti semula"],
-    "teach": ["sebut ini ", "namai ini ", "namakan ini ", "panggil ini "],
+    "clock": [
+      "jam berapa",
+      "pukul berapa",
+      "jam berapa sekarang"
+    ],
+    "weekday": [
+      "hari apa",
+      "hari apa sekarang"
+    ],
+    "weather": [
+      "cuaca bagaimana",
+      "cuaca"
+    ],
+    "explain": [
+      "apa yang kau dengar",
+      "kenapa berhenti"
+    ],
+    "greet": [
+      "halo",
+      "hai"
+    ],
+    "thanks": [
+      "terima kasih",
+      "makasih",
+      "terimakasih",
+      "trims"
+    ],
+    "date": [
+      "tanggal berapa",
+      "tanggal berapa sekarang",
+      "tanggal berapa hari ini",
+      "hari ini tanggal berapa",
+      "sekarang tanggal berapa"
+    ],
+    "undo": [
+      "urungkan itu",
+      "batalkan yang tadi",
+      "batalkan yang barusan",
+      "kembalikan seperti semula"
+    ],
+    "teach": [
+      "sebut ini ",
+      "namai ini ",
+      "namakan ini ",
+      "panggil ini "
+    ],
     "heard_nothing": "Saya belum mendengar apa-apa.",
     "heard": "Saya mendengar: {text}.",
     "executed": " Dijalankan: {names}.",
@@ -265,25 +533,60 @@
     "today_ok": "Hari ini {weekday}, {date}.",
     "no_weather": "Saya tidak menemukan data cuaca."
   },
-  "except": ["kecuali", "selain"],
+  "except": [
+    "kecuali",
+    "selain"
+  ],
   "floors": {
-    "upper": ["atas", "lantai"],
-    "ground": ["bawah", "dasar"]
+    "upper": [
+      "atas",
+      "lantai"
+    ],
+    "ground": [
+      "bawah",
+      "dasar"
+    ]
   },
   "rooms": {
-    "entryway": ["lorong"],
-    "family_room": ["ruangkeluarga"],
-    "laundry": ["binatu"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["kamar2"],
-    "bedroom_3": ["kamar3"],
-    "bedroom_4": ["kamar4"],
-    "master_bath": ["kamarmandimaster"],
-    "kids": ["kamarkids"],
-    "dining": ["ruangkeluargaess"],
-    "master_bedroom": ["kamar"],
-    "hallway": ["loronggang"]
+    "entryway": [
+      "lorong"
+    ],
+    "family_room": [
+      "ruangkeluarga"
+    ],
+    "laundry": [
+      "binatu"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "kamar2"
+    ],
+    "bedroom_3": [
+      "kamar3"
+    ],
+    "bedroom_4": [
+      "kamar4"
+    ],
+    "master_bath": [
+      "kamarmandimaster"
+    ],
+    "kids": [
+      "kamarkids"
+    ],
+    "dining": [
+      "ruangkeluargaess"
+    ],
+    "master_bedroom": [
+      "kamar"
+    ],
+    "hallway": [
+      "loronggang"
+    ]
   },
   "things": {
     "island": "pulau",
@@ -308,27 +611,81 @@
     "warmwhite": "putihhangat",
     "quiet": "lebihpelan"
   },
-  "dock": ["pangkalan", "stasiun"],
-  "play": ["putar"],
+  "dock": [
+    "pangkalan",
+    "stasiun"
+  ],
+  "play": [
+    "putar"
+  ],
   "timer": {
-    "decrease": ["kurangi"],
+    "decrease": [
+      "kurangi"
+    ],
     "how_long": "Berapa lama?",
     "units": {
-      "hours": ["jam"],
-      "minutes": ["menit"],
-      "seconds": ["detik"]
+      "hours": [
+        "jam"
+      ],
+      "minutes": [
+        "menit"
+      ],
+      "seconds": [
+        "detik"
+      ]
     },
-    "cancel": ["batalkan", "batal", "hentikan", "stop", "hapus"]
+    "cancel": [
+      "batalkan",
+      "batal",
+      "hentikan",
+      "stop",
+      "hapus"
+    ]
   },
-  "negation": ["tidak", "tak", "bukan", "jangan", "belum", "nggak", "enggak", "gak"],
+  "negation": [
+    "tidak",
+    "tak",
+    "bukan",
+    "jangan",
+    "belum",
+    "nggak",
+    "enggak",
+    "gak"
+  ],
   "mood": {
-    "openers": ["apakah", "apa"],
-    "requests": ["bisakah", "bisakah kamu", "bisakah anda", "dapatkah", "dapatkah kamu", "dapatkah anda", "bisa tolong", "boleh tolong", "bisa"]
+    "openers": [
+      "apakah",
+      "apa"
+    ],
+    "requests": [
+      "bisakah",
+      "bisakah kamu",
+      "bisakah anda",
+      "dapatkah",
+      "dapatkah kamu",
+      "dapatkah anda",
+      "bisa tolong",
+      "boleh tolong",
+      "bisa"
+    ],
+    "refers": [
+      "itu",
+      "nya"
+    ]
   },
   "no": "Tidak",
   "news": {
-    "news": ["berita", "kabar", "warta", "briefing"],
-    "news_dismiss": ["stop", "cukup", "tidak"],
+    "news": [
+      "berita",
+      "kabar",
+      "warta",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "cukup",
+      "tidak"
+    ],
     "news_intro": "Saya cari berita terbaru.",
     "news_nudge": "Mau dengar lebih satu berita?",
     "news_done": "Baik."
@@ -341,14 +698,42 @@
     "topics": "olahraga=olahraga politik=politik ekonomi=ekonomi bisnis=bisnis teknologi=teknologi sains=sains hiburan=hiburan budaya=budaya dunia=dunia internasional=internasional",
     "glue": "apa saja ada yang berikan beri kasih ceritakan bacakan tunjukkan tolong saya aku mau ingin dengar tahu bisa kamu ke pada terbaru terkini hari pagi malam sekarang semua seluruh utama penting ringkasan singkat baru terjadi sedang di dan dong ya",
     "say": [
-      "Apa berita hari ini?", "Ceritakan lebih lanjut tentang sekolah-sekolah itu", "Apa yang terjadi di sekolah?",
-      "Berikan semua berita terbaru tentang itu", "berita olahraga", "berita tentang Tesla"
+      "Apa berita hari ini?",
+      "Ceritakan lebih lanjut tentang sekolah-sekolah itu",
+      "Apa yang terjadi di sekolah?",
+      "Berikan semua berita terbaru tentang itu",
+      "berita olahraga",
+      "berita tentang Tesla"
     ],
-    "want": ["olahraga", "tesla"]
+    "want": [
+      "olahraga",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
-    "months": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+    "weekdays": [
+      "Senin",
+      "Selasa",
+      "Rabu",
+      "Kamis",
+      "Jumat",
+      "Sabtu",
+      "Minggu"
+    ],
+    "months": [
+      "Januari",
+      "Februari",
+      "Maret",
+      "April",
+      "Mei",
+      "Juni",
+      "Juli",
+      "Agustus",
+      "September",
+      "Oktober",
+      "November",
+      "Desember"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

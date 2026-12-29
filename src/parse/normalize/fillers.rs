@@ -1,6 +1,6 @@
 //! Filler stripping and area-name collapse after tokenization.
 
-use crate::lang::catalog;
+use crate::lang::{catalog, Catalog};
 use crate::parse::memo::Memo;
 use crate::parse::normalize::fold::fold_latin;
 use crate::parse::normalize::token::{is_word_char, tokenize};
@@ -153,11 +153,48 @@ pub(crate) fn compact_cow(s: &str) -> Cow<'_, str> {
     Cow::Owned(COMPACT.get(s, || fold_latin(s).chars().filter(|c| is_word_char(*c) && *c != '\'').collect()))
 }
 
-/// "Schlafzimmern" / "Wohnzimmers" / "bedrooms" match the room stem.
+/// "Schlafzimmern" / "Wohnzimmers" / "stuen" / "nappaliban" / "בסלון" / "الصالون" match the room stem.
 pub fn inflected_eq(token: &str, label: &str) -> bool {
-    label.len() >= 6
-        && token.starts_with(label)
-        && catalog().morphology.effective_room_suffixes().iter().any(|suffix| token.strip_suffix(suffix).is_some_and(|stem| stem == label))
+    inflected_eq_with(&catalog(), token, label)
+}
+
+pub(crate) fn inflected_eq_with(cat: &Catalog, token: &str, label: &str) -> bool {
+    let prefixes = cat.morphology.effective_room_prefixes();
+    let suffixes = cat.morphology.effective_room_suffixes();
+    if prefixes.is_empty() && suffixes.is_empty() {
+        return false;
+    }
+    if label.chars().count() < 3 || token.chars().count() < 3 {
+        return false;
+    }
+    if !prefixes.is_empty()
+        && prefixes.iter().any(|prefix| {
+            token.strip_prefix(prefix).is_some_and(|stem| stem == label) || label.strip_prefix(prefix).is_some_and(|stem| stem == token)
+        })
+    {
+        return true;
+    }
+    if suffixes.is_empty() {
+        return false;
+    }
+    let trimmed_stem = drop_final_vowel(label);
+    suffixes
+        .iter()
+        .any(|suffix| token.strip_suffix(suffix).is_some_and(|stem| stem == label || trimmed_stem.is_some_and(|short| stem == short)))
+}
+
+/// Drop a single final vowel from stems of 4+ chars (e.g. `stue` → `stu` for `stua`,
+/// `stofa` → `stof` for `stofunni`, `მისაღები` → `მისაღებ` for `მისაღებში`).
+fn drop_final_vowel(label: &str) -> Option<&str> {
+    if label.chars().count() < 4 {
+        return None;
+    }
+    let last = label.chars().last()?;
+    if matches!(last, 'a' | 'e' | 'i' | 'o' | 'u' | 'y' | 'я' | 'а' | 'е' | 'и' | 'о' | 'у' | 'ი' | 'ა' | 'ე' | 'ო' | 'უ') {
+        Some(&label[..label.len() - last.len_utf8()])
+    } else {
+        None
+    }
 }
 
 pub(crate) fn is_time_unit(token: &str) -> bool {

@@ -35,11 +35,9 @@ cases:
   - text: "پرده‌های اتاق خواب را باز کن"
     expect: "TurnOn@bedroom"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "پرده‌های اتاق خواب را ببند"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: resolves as HassGetState (read only)"
   - text: "آیا چراغ آشپزخانه روشن است؟"
     expect: "GetState@kitchen"
     kind: execute
@@ -61,4 +59,3 @@ cases:
   - text: "ساعت چند است؟"
     expect: "CHAT"
     kind: chat
-    soft: "known gap: rejected (NoAction)"

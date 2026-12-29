@@ -3,5 +3,5 @@ use crate::lang::mood::MoodWords;
 
 pub(super) const MOOD: MoodWords =
     MoodWords {
-        negation: &["छैन", "नगर", "नगर्नु", "नगर्नुहोस्", "होइन"], question_openers: &["के"], ..MoodWords::EMPTY
+        negation: &["छैन", "नगर", "नगर्नु", "नगर्नुहोस्", "होइन"], question_openers: &["के"], refers: &["त्यो", "यो"], ..MoodWords::EMPTY
     };

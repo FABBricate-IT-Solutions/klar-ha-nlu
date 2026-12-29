@@ -15,18 +15,26 @@ verbs:
   - 'On'
 - - blou
   - Color
+- - demp
+  - Mute
 - - dim
   - Dim
 - - donkerder
   - Dim
 - - doof
   - 'Off'
+- - gedoen
+  - ListComplete
 - - geel
   - Color
 - - groen
   - Color
 - - hoe
   - Query
+- - keer
+  - Stop
+- - klaar
+  - ListComplete
 - - lys
   - List
 - - medium
@@ -53,10 +61,14 @@ verbs:
   - Pause
 - - rooi
   - Color
+- - ruil
+  - Toggle
 - - sit
   - Switch
 - - skakel
   - Switch
+- - skrap
+  - ListRemove
 - - slot
   - Lock
 - - sluit
@@ -67,8 +79,12 @@ verbs:
   - Dock
 - - stel
   - Set
+- - stilmaak
+  - Mute
 - - stofsuier
   - VacuumNoun
+- - stop
+  - Stop
 - - swart
   - Color
 - - terug
@@ -83,6 +99,8 @@ verbs:
   - Timer
 - - verminder
   - Lower
+- - verwyder
+  - ListRemove
 - - voeg
   - Add
 - - waaier
@@ -91,6 +109,8 @@ verbs:
   - Color
 - - wat
   - Query
+- - wissel
+  - Toggle
 - - wit
   - Color
 talk:
@@ -130,7 +150,9 @@ talk:
   question_words:
   - wat
   - hoe
-  correction: []
+  correction:
+  - verkeerd
+  - fout
   clarify_pick: []
 nouns:
   light_nouns:

@@ -1,32 +1,84 @@
 {
-  "color_names": {"warmwhite": "गर्म सफेद"},
-  "notes": ["everyday.off: in \"रसोई की बत्ती बुझा दो\" the word \"दो\" is the helper verb, not the number two."],
+  "color_names": {
+    "warmwhite": "गर्म सफेद"
+  },
+  "notes": [
+    "everyday.off: in \"रसोई की बत्ती बुझा दो\" the word \"दो\" is the helper verb, not the number two."
+  ],
   "lexicon": {
     "native": "हिन्दी",
-    "variants": ["hi", "hi-IN"],
+    "variants": [
+      "hi",
+      "hi-IN"
+    ],
     "script": "Deva",
-    "on": ["jalao"],
-    "off": ["bujhao"],
-    "open": ["kholo"],
-    "close": ["band"],
-    "query": ["kya"],
-    "set": ["set"],
-    "light": ["batti"],
-    "cover": ["parda"],
-    "climate": ["garmi"],
-    "media": ["tivi"],
-    "lock": ["tala"],
-    "door": ["darwaza"],
-    "timer": ["timer"],
-    "list": ["suchi"],
-    "fan": ["pankha"],
-    "vacuum": ["jhadu"],
-    "scene": ["drishya"],
-    "fillers": ["ko", "mein"],
-    "and": ["aur"],
-    "or": ["ya"],
-    "yes": ["haan"],
-    "all": ["sab"],
+    "on": [
+      "jalao"
+    ],
+    "off": [
+      "bujhao"
+    ],
+    "open": [
+      "kholo"
+    ],
+    "close": [
+      "band"
+    ],
+    "query": [
+      "kya"
+    ],
+    "set": [
+      "set"
+    ],
+    "light": [
+      "batti"
+    ],
+    "cover": [
+      "parda"
+    ],
+    "climate": [
+      "garmi"
+    ],
+    "media": [
+      "tivi"
+    ],
+    "lock": [
+      "tala"
+    ],
+    "door": [
+      "darwaza"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "suchi"
+    ],
+    "fan": [
+      "pankha"
+    ],
+    "vacuum": [
+      "jhadu"
+    ],
+    "scene": [
+      "drishya"
+    ],
+    "fillers": [
+      "ko",
+      "mein"
+    ],
+    "and": [
+      "aur"
+    ],
+    "or": [
+      "ya"
+    ],
+    "yes": [
+      "haan"
+    ],
+    "all": [
+      "sab"
+    ],
     "living": "baithak",
     "kitchen": "rasoi",
     "unknown": "यह मुझे समझ नहीं आया।",
@@ -50,50 +102,158 @@
       "list_add": "Suchi par hai."
     },
     "personality": {
-      "butler": ["Theek. ", "Khushi se. ", ""],
-      "locker": ["Samajh gaya. ", "Ho gaya. ", ""],
-      "fuersorglich": ["Abhi karta hoon. ", "Sab theek. ", ""],
-      "party": ["Chalo. ", "Achha. ", ""],
-      "grantig": ["Theek hai. ", "Agar zaroori hai. ", ""],
-      "sarkastisch": ["Zaroor. ", "Kya aashcharya. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["Aaram se. ", "Shaant. ", ""],
-      "gollum": ["Haan. ", "Haan, mere khazane. ", ""]
+      "butler": [
+        "Theek. ",
+        "Khushi se. ",
+        ""
+      ],
+      "locker": [
+        "Samajh gaya. ",
+        "Ho gaya. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Abhi karta hoon. ",
+        "Sab theek. ",
+        ""
+      ],
+      "party": [
+        "Chalo. ",
+        "Achha. ",
+        ""
+      ],
+      "grantig": [
+        "Theek hai. ",
+        "Agar zaroori hai. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Zaroor. ",
+        "Kya aashcharya. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "Aaram se. ",
+        "Shaant. ",
+        ""
+      ],
+      "gollum": [
+        "Haan. ",
+        "Haan, mere khazane. ",
+        ""
+      ]
     },
     "numbers": [
-      "shunya", "ek", "do", "teen", "char", "panch", "chhah", "saat", "aath", "nau", "das", "gyarah", "barah", "terah",
-      "chaudah", "pandrah", "solah", "satrah", "atharah", "unnis", "bees", "tees", "chalis", "pachas", "saath", "sattar",
-      "assi", "nabbe", "sau"
+      "shunya",
+      "ek",
+      "do",
+      "teen",
+      "char",
+      "panch",
+      "chhah",
+      "saat",
+      "aath",
+      "nau",
+      "das",
+      "gyarah",
+      "barah",
+      "terah",
+      "chaudah",
+      "pandrah",
+      "solah",
+      "satrah",
+      "atharah",
+      "unnis",
+      "bees",
+      "tees",
+      "chalis",
+      "pachas",
+      "saath",
+      "sattar",
+      "assi",
+      "nabbe",
+      "sau"
     ],
     "and_join": " aur ",
     "or_join": " ya "
   },
   "native_script": {
-    "on": ["जलाओ", "चालू"],
-    "off": ["बुझाओ", "बंद"],
-    "open": ["खोलो"],
-    "close": ["बंद"],
-    "query": ["क्या"],
-    "set": ["सेट"],
-    "light": ["बत्ती"],
-    "cover": ["पर्दा"],
-    "climate": ["गर्मी"],
-    "media": ["टीवी"],
-    "lock": ["ताला"],
-    "door": ["दरवाज़ा"],
-    "timer": ["टाइमर"],
-    "list": ["सूची"],
-    "fan": ["पंखा"],
-    "vacuum": ["झाड़ू"],
-    "scene": ["दृश्य"],
-    "yes": ["हाँ"],
-    "all": ["सब"],
+    "on": [
+      "जलाओ",
+      "चालू"
+    ],
+    "off": [
+      "बुझाओ",
+      "बंद"
+    ],
+    "open": [
+      "खोलो"
+    ],
+    "close": [
+      "बंद"
+    ],
+    "query": [
+      "क्या"
+    ],
+    "set": [
+      "सेट"
+    ],
+    "light": [
+      "बत्ती"
+    ],
+    "cover": [
+      "पर्दा"
+    ],
+    "climate": [
+      "गर्मी"
+    ],
+    "media": [
+      "टीवी"
+    ],
+    "lock": [
+      "ताला"
+    ],
+    "door": [
+      "दरवाज़ा"
+    ],
+    "timer": [
+      "टाइमर"
+    ],
+    "list": [
+      "सूची"
+    ],
+    "fan": [
+      "पंखा"
+    ],
+    "vacuum": [
+      "झाड़ू"
+    ],
+    "scene": [
+      "दृश्य"
+    ],
+    "yes": [
+      "हाँ"
+    ],
+    "all": [
+      "सब"
+    ],
     "living": "बैठक",
     "kitchen": "रसोई",
     "extra_w": {
-      "play": ["चलाओ"],
-      "pause": ["रोको"],
-      "done": ["हो गया"]
+      "play": [
+        "चलाओ"
+      ],
+      "pause": [
+        "रोको"
+      ],
+      "done": [
+        "हो गया"
+      ]
     },
     "speech": {
       "list_remove": "{item} सूची से हटा दिया गया है।",
@@ -112,28 +272,146 @@
       "turn_off": "{target} बंद है।"
     },
     "numbers": [
-      "शून्य", "एक", "दो", "तीन", "चार", "पांच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह",
-      "सोलह", "सत्रह", "अठारह", "उन्नीस", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर", "अस्सी", "नब्बे", "सौ"
+      "शून्य",
+      "एक",
+      "दो",
+      "तीन",
+      "चार",
+      "पांच",
+      "छह",
+      "सात",
+      "आठ",
+      "नौ",
+      "दस",
+      "ग्यारह",
+      "बारह",
+      "तेरह",
+      "चौदह",
+      "पंद्रह",
+      "सोलह",
+      "सत्रह",
+      "अठारह",
+      "उन्नीस",
+      "बीस",
+      "तीस",
+      "चालीस",
+      "पचास",
+      "साठ",
+      "सत्तर",
+      "अस्सी",
+      "नब्बे",
+      "सौ"
     ],
     "colors": [
-      ["लाल", "red"],
-      ["नीला", "blue"],
-      ["हरा", "green"],
-      ["पीला", "yellow"],
-      ["नारंगी", "orange"],
-      ["गुलाबी", "pink"],
-      ["काला", "black"],
-      ["सफेद", "white"],
-      ["बैंगनी", "purple"]
+      [
+        "लाल",
+        "red"
+      ],
+      [
+        "नीला",
+        "blue"
+      ],
+      [
+        "हरा",
+        "green"
+      ],
+      [
+        "पीला",
+        "yellow"
+      ],
+      [
+        "नारंगी",
+        "orange"
+      ],
+      [
+        "गुलाबी",
+        "pink"
+      ],
+      [
+        "काला",
+        "black"
+      ],
+      [
+        "सफेद",
+        "white"
+      ],
+      [
+        "बैंगनी",
+        "purple"
+      ]
     ],
-    "and": ["और"],
-    "or": ["या"]
+    "and": [
+      "और"
+    ],
+    "or": [
+      "या"
+    ]
   },
   "everyday": {
-    "off": ["बुझा"],
-    "lock_v": ["लॉक"],
-    "unlock": ["अनलॉक"],
-    "unlock_particles": ["अन"]
+    "off": [
+      "बुझा"
+    ],
+    "lock_v": [
+      "लॉक"
+    ],
+    "unlock": [
+      "अनलॉक"
+    ],
+    "unlock_particles": [
+      "अन"
+    ],
+    "toggle": [
+      "बदलो",
+      "टॉगल"
+    ],
+    "mute": [
+      "म्यूट",
+      "चुप"
+    ],
+    "stop": [
+      "रोको",
+      "रुको"
+    ],
+    "list_remove": [
+      "हटाओ",
+      "मिटाओ"
+    ],
+    "add": [
+      "जोड़ो"
+    ],
+    "next": [
+      "अगला"
+    ],
+    "bedside": [
+      "बेडसाइड"
+    ],
+    "left": [
+      "बायां",
+      "बाएं"
+    ],
+    "right": [
+      "दायां",
+      "दाएं"
+    ],
+    "wrong": [
+      "गलत"
+    ],
+    "world": [
+      "राजधानी",
+      "ग्रह",
+      "इतिहास",
+      "महासागर"
+    ],
+    "chores": [
+      "घरेलूकाम"
+    ],
+    "pause": [
+      "पॉज़",
+      "ठहरो"
+    ],
+    "media": [
+      "संगीत"
+    ]
   },
   "speech": {
     "timer_start": "टाइमर चल रहा है।",
@@ -177,16 +455,56 @@
     "media_volume": "आवाज़ सेट हो गई है।",
     "confirm": "क्या मैं सच में यह कर दूँ?",
     "personality": {
-      "butler": ["ठीक। ", "खुशी से। ", ""],
-      "locker": ["समझ गया। ", "हो गया। ", ""],
-      "fuersorglich": ["अभी करता हूँ। ", "सब ठीक। ", ""],
-      "party": ["चलो। ", "अच्छा। ", ""],
-      "grantig": ["ठीक है। ", "अगर ज़रूरी है। ", ""],
-      "sarkastisch": ["ज़रूर। ", "क्या आश्चर्य। ", ""],
-      "pirat": ["Aye. ", "कप्तान। ", ""],
-      "hippie": ["आराम से। ", "शांत। ", ""],
-      "gollum": ["हाँ। ", "हाँ, मेरे खज़ाने। ", ""],
-      "jarvis": ["जी हाँ, सर। ", "तुरंत। ", ""]
+      "butler": [
+        "ठीक। ",
+        "खुशी से। ",
+        ""
+      ],
+      "locker": [
+        "समझ गया। ",
+        "हो गया। ",
+        ""
+      ],
+      "fuersorglich": [
+        "अभी करता हूँ। ",
+        "सब ठीक। ",
+        ""
+      ],
+      "party": [
+        "चलो। ",
+        "अच्छा। ",
+        ""
+      ],
+      "grantig": [
+        "ठीक है। ",
+        "अगर ज़रूरी है। ",
+        ""
+      ],
+      "sarkastisch": [
+        "ज़रूर। ",
+        "क्या आश्चर्य। ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "कप्तान। ",
+        ""
+      ],
+      "hippie": [
+        "आराम से। ",
+        "शांत। ",
+        ""
+      ],
+      "gollum": [
+        "हाँ। ",
+        "हाँ, मेरे खज़ाने। ",
+        ""
+      ],
+      "jarvis": [
+        "जी हाँ, सर। ",
+        "तुरंत। ",
+        ""
+      ]
     },
     "and_join": " और ",
     "clarify_or": " या ",
@@ -292,16 +610,41 @@
       "playing": "चल रहा",
       "paused": "रुका"
     },
-    "sensors": ["खिड़कियाँ", "दरवाज़े", "मोशन सेंसर", "स्मोक अलार्म"]
+    "sensors": [
+      "खिड़कियाँ",
+      "दरवाज़े",
+      "मोशन सेंसर",
+      "स्मोक अलार्म"
+    ]
   },
   "calendar": {
-    "nouns": ["कैलेंडर", "calendar", "kalendar", "mulakat"],
-    "query": ["aane"],
-    "create": ["जोडो", "jodo"],
-    "today": ["आज", "aaj"],
-    "tomorrow": ["कल", "kal"],
-    "when": ["baje"],
-    "resume": ["jari"],
+    "nouns": [
+      "कैलेंडर",
+      "calendar",
+      "kalendar",
+      "mulakat"
+    ],
+    "query": [
+      "aane"
+    ],
+    "create": [
+      "जोडो",
+      "jodo"
+    ],
+    "today": [
+      "आज",
+      "aaj"
+    ],
+    "tomorrow": [
+      "कल",
+      "kal"
+    ],
+    "when": [
+      "baje"
+    ],
+    "resume": [
+      "jari"
+    ],
     "list_smoke": "कैलेंडर में क्या है",
     "create_smoke": "जोडो डेंटिस्ट कल 15 कैलेंडर",
     "speech": {
@@ -318,8 +661,14 @@
       "calendar_which": "Kaun sa event?",
       "calendar_no_uid": "इस इवेंट की कोई पहचान संख्या नहीं है।"
     },
-    "delete": ["हटाओ", "hatao"],
-    "move": ["सरकाओ", "sarkao"],
+    "delete": [
+      "हटाओ",
+      "hatao"
+    ],
+    "move": [
+      "सरकाओ",
+      "sarkao"
+    ],
     "delete_smoke": "हटाओ डेंटिस्ट कैलेंडर",
     "move_smoke": "सरकाओ डेंटिस्ट कल 16 कैलेंडर"
   },
@@ -331,14 +680,47 @@
     "at_minute": "{h}:{mm} बजे"
   },
   "household": {
-    "clock": ["क्या समय है", "अब कितने बजे"],
-    "weekday": ["कौन सा दिन", "आज कौन सा दिन"],
-    "weather": ["मौसम कैसा है", "मौसम"],
-    "explain": ["क्या सुना", "क्यों रुके"],
-    "greet": ["नमस्ते", "हैलो"],
-    "thanks": ["धन्यवाद", "शुक्रिया", "थैंक्स", "थैंक्यू"],
-    "date": ["आज क्या तारीख है", "आज की तारीख क्या है", "आज कौन सी तारीख है", "आज कितनी तारीख है", "तारीख क्या है"],
-    "undo": ["इसे वापस लो", "इसे पहले जैसा कर दो", "इसे पहले जैसा करो", "अनडू करो"],
+    "clock": [
+      "क्या समय है",
+      "अब कितने बजे",
+      "कितने बजे हैं",
+      "कितने बजे है"
+    ],
+    "weekday": [
+      "कौन सा दिन",
+      "आज कौन सा दिन"
+    ],
+    "weather": [
+      "मौसम कैसा है",
+      "मौसम"
+    ],
+    "explain": [
+      "क्या सुना",
+      "क्यों रुके"
+    ],
+    "greet": [
+      "नमस्ते",
+      "हैलो"
+    ],
+    "thanks": [
+      "धन्यवाद",
+      "शुक्रिया",
+      "थैंक्स",
+      "थैंक्यू"
+    ],
+    "date": [
+      "आज क्या तारीख है",
+      "आज की तारीख क्या है",
+      "आज कौन सी तारीख है",
+      "आज कितनी तारीख है",
+      "तारीख क्या है"
+    ],
+    "undo": [
+      "इसे वापस लो",
+      "इसे पहले जैसा कर दो",
+      "इसे पहले जैसा करो",
+      "अनडू करो"
+    ],
     "heard_nothing": "मैंने अभी तक कुछ नहीं सुना।",
     "heard": "मैंने सुना: {text}।",
     "executed": " किया गया: {names}।",
@@ -357,27 +739,66 @@
     "date_ok": "आज {weekday}, {date} है।",
     "weekday_ok": "आज {weekday} है।",
     "today_ok": "आज {weekday}, {date} है।",
-    "no_weather": "मुझे मौसम की कोई जानकारी नहीं मिल रही।"
+    "no_weather": "मुझे मौसम की कोई जानकारी नहीं मिल रही।",
+    "teach": [
+      "इसे कहो ",
+      "इसका नाम "
+    ]
   },
-  "except": ["sivay", "bina"],
+  "except": [
+    "sivay",
+    "bina"
+  ],
   "floors": {
-    "upper": ["upar", "manzil"],
-    "ground": ["neeche", "bhumi"]
+    "upper": [
+      "upar",
+      "manzil"
+    ],
+    "ground": [
+      "neeche",
+      "bhumi"
+    ]
   },
   "rooms": {
-    "entryway": ["pravesh"],
-    "family_room": ["parivarik"],
-    "laundry": ["dhobi"],
-    "powder_room": ["shauchalay"],
-    "garage": ["garage"],
-    "bedroom_2": ["shayankaksh2"],
-    "bedroom_3": ["shayankaksh3"],
-    "bedroom_4": ["shayankaksh4"],
-    "master_bath": ["mukhyasnan"],
-    "kids": ["shayankakshkids"],
-    "dining": ["parivarikess"],
-    "master_bedroom": ["shayankaksh"],
-    "hallway": ["praveshgang"]
+    "entryway": [
+      "pravesh"
+    ],
+    "family_room": [
+      "parivarik"
+    ],
+    "laundry": [
+      "dhobi"
+    ],
+    "powder_room": [
+      "shauchalay"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "shayankaksh2"
+    ],
+    "bedroom_3": [
+      "shayankaksh3"
+    ],
+    "bedroom_4": [
+      "shayankaksh4"
+    ],
+    "master_bath": [
+      "mukhyasnan"
+    ],
+    "kids": [
+      "shayankakshkids"
+    ],
+    "dining": [
+      "parivarikess"
+    ],
+    "master_bedroom": [
+      "shayankaksh"
+    ],
+    "hallway": [
+      "praveshgang"
+    ]
   },
   "things": {
     "island": "dweep",
@@ -402,26 +823,65 @@
     "warmwhite": "garamsafed",
     "quiet": "ahista"
   },
-  "dock": ["station", "ghar"],
-  "play": ["bajao"],
+  "dock": [
+    "station",
+    "ghar"
+  ],
+  "play": [
+    "bajao"
+  ],
   "timer": {
-    "decrease": ["ghatao"],
+    "decrease": [
+      "ghatao"
+    ],
     "how_long": "कितनी देर?",
     "units": {
-      "hours": ["ghanta"],
-      "minutes": ["minute"],
-      "seconds": ["second"]
+      "hours": [
+        "ghanta"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "second"
+      ]
     },
-    "cancel": ["रद्द", "बंद", "रोकें", "हटाओ"]
+    "cancel": [
+      "रद्द",
+      "बंद",
+      "रोकें",
+      "हटाओ"
+    ]
   },
-  "negation": ["नहीं", "नही", "न", "मत", "नहि"],
+  "negation": [
+    "नहीं",
+    "नही",
+    "न",
+    "मत",
+    "नहि"
+  ],
   "mood": {
-    "openers": ["क्या"]
+    "openers": [
+      "क्या"
+    ],
+    "refers": [
+      "इसे",
+      "उसे"
+    ]
   },
   "no": "नहीं",
   "news": {
-    "news": ["समाचार", "खबर", "खबरें", "news"],
-    "news_dismiss": ["stop", "बस", "नहीं"],
+    "news": [
+      "समाचार",
+      "खबर",
+      "खबरें",
+      "news"
+    ],
+    "news_dismiss": [
+      "stop",
+      "बस",
+      "नहीं"
+    ],
     "news_intro": "मैं ताज़ा खबरें देखता हूँ।",
     "news_nudge": "किसी खबर के बारे में और?",
     "news_done": "ठीक।"
@@ -434,14 +894,42 @@
     "topics": "खेल=खेल खेलकूद=खेल स्पोर्ट्स=खेल राजनीति=राजनीति राजनीतिक=राजनीति व्यापार=व्यापार बिज़नेस=बिज़नेस अर्थव्यवस्था=अर्थव्यवस्था आर्थिक=अर्थव्यवस्था तकनीक=तकनीक टेक्नोलॉजी=टेक्नोलॉजी विज्ञान=विज्ञान मनोरंजन=मनोरंजन बॉलीवुड=बॉलीवुड",
     "glue": "क्या कौन कौनसी सी हैं है हो रही रहा बताओ बताइए सुनाओ सुनाइए पढ़ो पढ़कर दिखाओ दो दीजिए मुझे मुझको मैं चाहता चाहती हूँ हूं सुनना जानना ताज़ा ताजा नई नयी नए आज की का के को में से सुबह शाम अभी सभी सारी सारे सब मुख्य ज़रूरी संक्षेप सार हुआ हुई हुए थी था दुनिया कुछ ज़रा कृपया",
     "say": [
-      "आज की ताज़ा खबरें क्या हैं?", "स्कूलों के बारे में और बताओ", "स्कूलों में क्या हुआ?",
-      "उसके बारे में सभी ताज़ा खबरें सुनाओ", "खेल समाचार", "Tesla के बारे में खबरें"
+      "आज की ताज़ा खबरें क्या हैं?",
+      "स्कूलों के बारे में और बताओ",
+      "स्कूलों में क्या हुआ?",
+      "उसके बारे में सभी ताज़ा खबरें सुनाओ",
+      "खेल समाचार",
+      "Tesla के बारे में खबरें"
     ],
-    "want": ["खेल", "tesla"]
+    "want": [
+      "खेल",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
-    "months": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+    "weekdays": [
+      "सोमवार",
+      "मंगलवार",
+      "बुधवार",
+      "गुरुवार",
+      "शुक्रवार",
+      "शनिवार",
+      "रविवार"
+    ],
+    "months": [
+      "जनवरी",
+      "फ़रवरी",
+      "मार्च",
+      "अप्रैल",
+      "मई",
+      "जून",
+      "जुलाई",
+      "अगस्त",
+      "सितंबर",
+      "अक्टूबर",
+      "नवंबर",
+      "दिसंबर"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

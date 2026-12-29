@@ -17,19 +17,15 @@ cases:
   - text: "Slå på lyset i stua"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Slå av lyset på kjøkkenet"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Skru på lyset i stua"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Skru av lyset på kjøkkenet"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "slå på lys stue"
     expect: "TurnOn@living"
     kind: execute
@@ -39,27 +35,21 @@ cases:
   - text: "Sett lyset i stua til 50 prosent"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Sett lyset i stua til tjuefem prosent"
     expect: "LightSet@living:brightness=25"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Sett varmen til 21 grader"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
-    soft: "known gap: rejected (NoAction)"
   - text: "Åpne gardinene på soverommet"
     expect: "TurnOn@bedroom"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Lukk gardinene på soverommet"
     expect: "CONFIRM"
     kind: confirm
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Er lyset på kjøkkenet på?"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Hva er temperaturen i stua?"
     expect: "GetTemp@living"
     kind: execute

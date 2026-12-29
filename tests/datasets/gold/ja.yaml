@@ -23,15 +23,12 @@ cases:
   - text: "リビングの電気を50パーセントにして"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "リビングの電気を５０パーセントにして"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "リビングの電気を二十五パーセントにして"
     expect: "LightSet@living:brightness=25"
     kind: execute
-    soft: "known gap: resolves as HassGetState (read only)"
   - text: "暖房を21度に設定して"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
@@ -53,7 +50,6 @@ cases:
   - text: "五分のタイマーをセットして"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "買い物リストに牛乳を追加して"
     expect: "ListAdd:item=牛乳"
     kind: execute

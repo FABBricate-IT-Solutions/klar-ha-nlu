@@ -23,7 +23,6 @@ cases:
   - text: "აანთე შუქი მისაღებში"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "დააყენე შუქი მისაღებში 50 პროცენტზე"
     expect: "LightSet@living:brightness=50"
     kind: execute
@@ -39,14 +38,12 @@ cases:
   - text: "ჩართულია შუქი სამზარეულოში?"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "რა ტემპერატურაა მისაღებში?"
     expect: "GetTemp@living"
     kind: execute
   - text: "დააყენე ტაიმერი ხუთი წუთით"
     expect: "StartTimer:minutes=5"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "დაამატე რძე საყიდლების სიაში"
     expect: "ListAdd:item=რძე"
     kind: execute

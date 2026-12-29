@@ -1,51 +1,168 @@
 {
-  "color_names": {"red": "punane", "blue": "sinine", "green": "roheline", "yellow": "kollane", "orange": "oranž", "pink": "roosa", "black": "must", "white": "valge", "purple": "lilla", "warmwhite": "soe valge"},
+  "color_names": {
+    "red": "punane",
+    "blue": "sinine",
+    "green": "roheline",
+    "yellow": "kollane",
+    "orange": "oranž",
+    "pink": "roosa",
+    "black": "must",
+    "white": "valge",
+    "purple": "lilla",
+    "warmwhite": "soe valge"
+  },
   "color_forms": [
-    ["punane", "red"],
-    ["sinine", "blue"],
-    ["roheline", "green"],
-    ["kollane", "yellow"],
-    ["oranž", "orange"],
-    ["roosa", "pink"],
-    ["must", "black"],
-    ["valge", "white"],
-    ["lilla", "purple"],
-    ["punaseks", "red"],
-    ["punast", "red"],
-    ["siniseks", "blue"],
-    ["roheliseks", "green"],
-    ["kollaseks", "yellow"],
-    ["oranžiks", "orange"],
-    ["roosaks", "pink"],
-    ["mustaks", "black"],
-    ["valgeks", "white"],
-    ["lillaks", "purple"]
+    [
+      "punane",
+      "red"
+    ],
+    [
+      "sinine",
+      "blue"
+    ],
+    [
+      "roheline",
+      "green"
+    ],
+    [
+      "kollane",
+      "yellow"
+    ],
+    [
+      "oranž",
+      "orange"
+    ],
+    [
+      "roosa",
+      "pink"
+    ],
+    [
+      "must",
+      "black"
+    ],
+    [
+      "valge",
+      "white"
+    ],
+    [
+      "lilla",
+      "purple"
+    ],
+    [
+      "punaseks",
+      "red"
+    ],
+    [
+      "punast",
+      "red"
+    ],
+    [
+      "siniseks",
+      "blue"
+    ],
+    [
+      "roheliseks",
+      "green"
+    ],
+    [
+      "kollaseks",
+      "yellow"
+    ],
+    [
+      "oranžiks",
+      "orange"
+    ],
+    [
+      "roosaks",
+      "pink"
+    ],
+    [
+      "mustaks",
+      "black"
+    ],
+    [
+      "valgeks",
+      "white"
+    ],
+    [
+      "lillaks",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "Eesti",
-    "variants": ["et", "et-EE"],
-    "on": ["lulita"],
-    "off": ["kustuta"],
-    "open": ["ava"],
-    "close": ["sulge"],
-    "query": ["mis"],
-    "set": ["sea"],
-    "light": ["vali"],
-    "cover": ["kardin"],
-    "climate": ["kyte", "küte"],
-    "media": ["teler"],
-    "lock": ["lukk"],
-    "door": ["uks"],
-    "timer": ["taimer"],
-    "list": ["nimekiri"],
-    "fan": ["ventilaator"],
-    "vacuum": ["tolmuimeja"],
-    "scene": ["stseen"],
-    "fillers": ["see", "ja"],
-    "and": ["ja"],
-    "or": ["voi"],
-    "yes": ["jah"],
-    "all": ["koik"],
+    "variants": [
+      "et",
+      "et-EE"
+    ],
+    "on": [
+      "lulita"
+    ],
+    "off": [
+      "kustuta"
+    ],
+    "open": [
+      "ava"
+    ],
+    "close": [
+      "sulge"
+    ],
+    "query": [
+      "mis"
+    ],
+    "set": [
+      "sea"
+    ],
+    "light": [
+      "vali"
+    ],
+    "cover": [
+      "kardin"
+    ],
+    "climate": [
+      "kyte",
+      "küte"
+    ],
+    "media": [
+      "teler"
+    ],
+    "lock": [
+      "lukk"
+    ],
+    "door": [
+      "uks"
+    ],
+    "timer": [
+      "taimer"
+    ],
+    "list": [
+      "nimekiri"
+    ],
+    "fan": [
+      "ventilaator"
+    ],
+    "vacuum": [
+      "tolmuimeja"
+    ],
+    "scene": [
+      "stseen"
+    ],
+    "fillers": [
+      "see",
+      "ja"
+    ],
+    "and": [
+      "ja"
+    ],
+    "or": [
+      "voi"
+    ],
+    "yes": [
+      "jah"
+    ],
+    "all": [
+      "koik"
+    ],
     "living": "elutuba",
     "kitchen": "kook",
     "unknown": "Ma ei saanud aru. Ütle näiteks, milline valgus sisse lülitada.",
@@ -69,34 +186,162 @@
       "list_add": "On nimekirjas."
     },
     "personality": {
-      "butler": ["Hasti. ", "Meelsasti. ", ""],
-      "locker": ["Selge. ", "Tehtud. ", ""],
-      "fuersorglich": ["Teen kohe. ", "Koik korras. ", ""],
-      "party": ["Laks. ", "Kenake. ", ""],
-      "grantig": ["Olgu. ", "Kui peab. ", ""],
-      "sarkastisch": ["Muidugi. ", "Milline ullatus. ", ""],
-      "pirat": ["Aye. ", "Kapten. ", ""],
-      "hippie": ["Rahulikult. ", "Kerge. ", ""],
-      "gollum": ["Jah. ", "Jah, mu kallis. ", ""]
+      "butler": [
+        "Hasti. ",
+        "Meelsasti. ",
+        ""
+      ],
+      "locker": [
+        "Selge. ",
+        "Tehtud. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Teen kohe. ",
+        "Koik korras. ",
+        ""
+      ],
+      "party": [
+        "Laks. ",
+        "Kenake. ",
+        ""
+      ],
+      "grantig": [
+        "Olgu. ",
+        "Kui peab. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Muidugi. ",
+        "Milline ullatus. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapten. ",
+        ""
+      ],
+      "hippie": [
+        "Rahulikult. ",
+        "Kerge. ",
+        ""
+      ],
+      "gollum": [
+        "Jah. ",
+        "Jah, mu kallis. ",
+        ""
+      ]
     },
     "numbers": [
-      "null", "uks", "kaks", "kolm", "neli", "viis", "kuus", "seitse", "kaheksa", "uheksa", "kymme", "uksteist", "kaksteist",
-      "kolmteist", "neliteist", "viisteist", "kuusteist", "seitseteist", "kaheksateist", "uheksateist", "kakskymmend",
-      "kolmkymmend", "nelikymmend", "viiskymmend", "kuuskymmend", "seitsekymmend", "kaheksakymmend", "uheksakymmend", "sada"
+      "null",
+      "uks",
+      "kaks",
+      "kolm",
+      "neli",
+      "viis",
+      "kuus",
+      "seitse",
+      "kaheksa",
+      "uheksa",
+      "kymme",
+      "uksteist",
+      "kaksteist",
+      "kolmteist",
+      "neliteist",
+      "viisteist",
+      "kuusteist",
+      "seitseteist",
+      "kaheksateist",
+      "uheksateist",
+      "kakskymmend",
+      "kolmkymmend",
+      "nelikymmend",
+      "viiskymmend",
+      "kuuskymmend",
+      "seitsekymmend",
+      "kaheksakymmend",
+      "uheksakymmend",
+      "sada"
     ],
     "and_join": " ja ",
     "or_join": " voi "
   },
   "everyday": {
-    "pause": ["pausile", "peata"],
-    "add": ["lisa"],
-    "lock_v": ["lukusta"],
-    "on": ["süüta"],
-    "light": ["lamp", "valgus"],
-    "on_particles": ["sisse"],
-    "off_particles": ["välja"],
-    "switch_verbs": ["lülita"],
-    "unlock": ["lukust"]
+    "pause": [
+      "pausile",
+      "peata"
+    ],
+    "add": [
+      "lisa"
+    ],
+    "lock_v": [
+      "lukusta"
+    ],
+    "on": [
+      "süüta",
+      "sisse"
+    ],
+    "light": [
+      "lamp",
+      "valgus"
+    ],
+    "on_particles": [
+      "sisse"
+    ],
+    "off_particles": [
+      "välja"
+    ],
+    "switch_verbs": [
+      "lülita"
+    ],
+    "unlock": [
+      "lukust"
+    ],
+    "toggle": [
+      "ümber",
+      "vaheta"
+    ],
+    "mute": [
+      "vaigista",
+      "hääletu"
+    ],
+    "stop": [
+      "peata",
+      "stopp"
+    ],
+    "list_remove": [
+      "eemalda",
+      "kustuta"
+    ],
+    "done": [
+      "tehtud",
+      "valmis"
+    ],
+    "bedside": [
+      "öökapp"
+    ],
+    "left": [
+      "vasak"
+    ],
+    "right": [
+      "parem"
+    ],
+    "wrong": [
+      "vale",
+      "viga"
+    ],
+    "world": [
+      "pealinn",
+      "planeet",
+      "ajalugu",
+      "ookean"
+    ],
+    "minutes": [
+      "minutiks"
+    ],
+    "off": [
+      "välja"
+    ]
   },
   "speech": {
     "list_remove": "Eemaldasin nimekirjast: {item}.",
@@ -120,7 +365,11 @@
     "cool_noun": "jahutus",
     "loc_home": "kodus",
     "fan_set": "Ventilaator on {n} protsendi peal.",
-    "jarvis": ["Muidugi, härra. ", "Kohe. ", ""],
+    "jarvis": [
+      "Muidugi, härra. ",
+      "Kohe. ",
+      ""
+    ],
     "need_which": "Ütle, millist seadet sa mõtled.",
     "correction": "Selge, viimase lause jätan välja.",
     "clarify_or": " või ",
@@ -220,13 +469,28 @@
   },
   "empty_place": "Seadmeid pole.",
   "calendar": {
-    "nouns": ["kalender", "kohtumine"],
-    "query": ["tulevased"],
-    "create": ["lisa"],
-    "today": ["taena"],
-    "tomorrow": ["homme"],
-    "when": ["kell"],
-    "resume": ["jatka"],
+    "nouns": [
+      "kalender",
+      "kohtumine"
+    ],
+    "query": [
+      "tulevased"
+    ],
+    "create": [
+      "lisa"
+    ],
+    "today": [
+      "taena"
+    ],
+    "tomorrow": [
+      "homme"
+    ],
+    "when": [
+      "kell"
+    ],
+    "resume": [
+      "jatka"
+    ],
     "list_smoke": "mis on kalendris",
     "create_smoke": "lisa hambaarst homme kell 15 kalender",
     "speech": {
@@ -243,8 +507,12 @@
       "calendar_which": "Milline sündmus?",
       "calendar_no_uid": "Sellel sündmusel pole tunnust."
     },
-    "delete": ["kustuta"],
-    "move": ["liiguta"],
+    "delete": [
+      "kustuta"
+    ],
+    "move": [
+      "liiguta"
+    ],
     "delete_smoke": "kustuta hambaarst kalender",
     "move_smoke": "liiguta hambaarst homme kell 16 kalender"
   },
@@ -256,18 +524,54 @@
     "at_minute": "kell {h}:{mm}"
   },
   "household": {
-    "clock": ["mis kell on", "kui palju on kell"],
-    "weekday": ["mis paev", "mis nadalapaev", "mis päev täna on"],
-    "weather": ["kuidas on ilm", "ilm"],
-    "explain": ["mida sa kuulsid", "miks sa peatusid"],
-    "greet": ["tere", "tsau"],
-    "thanks": ["aitah", "tanan", "tanud", "aituma", "aitäh", "tänan", "tänud"],
-    "date": [
-      "mis kuupaev on", "mis kuupaev tana on", "mis on tanane kuupaev", "mitmes kuupaev tana on", "mis kuupäev täna on",
-      "mis kuupäev on", "mis on tänane kuupäev"
+    "clock": [
+      "mis kell on",
+      "kui palju on kell"
     ],
-    "undo": ["vota see tagasi", "vota tagasi", "tuhista viimane tegevus"],
-    "teach": ["pane sellele nimeks ", "selle nimi on "],
+    "weekday": [
+      "mis paev",
+      "mis nadalapaev",
+      "mis päev täna on"
+    ],
+    "weather": [
+      "kuidas on ilm",
+      "ilm"
+    ],
+    "explain": [
+      "mida sa kuulsid",
+      "miks sa peatusid"
+    ],
+    "greet": [
+      "tere",
+      "tsau"
+    ],
+    "thanks": [
+      "aitah",
+      "tanan",
+      "tanud",
+      "aituma",
+      "aitäh",
+      "tänan",
+      "tänud"
+    ],
+    "date": [
+      "mis kuupaev on",
+      "mis kuupaev tana on",
+      "mis on tanane kuupaev",
+      "mitmes kuupaev tana on",
+      "mis kuupäev täna on",
+      "mis kuupäev on",
+      "mis on tänane kuupäev"
+    ],
+    "undo": [
+      "vota see tagasi",
+      "vota tagasi",
+      "tuhista viimane tegevus"
+    ],
+    "teach": [
+      "pane sellele nimeks ",
+      "selle nimi on "
+    ],
     "heard_nothing": "Ma pole veel midagi kuulnud.",
     "heard": "Kuulsin: {text}.",
     "executed": " Käivitasin: {names}.",
@@ -288,25 +592,60 @@
     "today_ok": "Täna on {weekday}, {date}.",
     "no_weather": "Ma ei leia ilmaandmeid."
   },
-  "except": ["peale", "valja"],
+  "except": [
+    "peale",
+    "valja"
+  ],
   "floors": {
-    "upper": ["korrus", "uleval"],
-    "ground": ["alumine", "allkorrus"]
+    "upper": [
+      "korrus",
+      "uleval"
+    ],
+    "ground": [
+      "alumine",
+      "allkorrus"
+    ]
   },
   "rooms": {
-    "entryway": ["esik"],
-    "family_room": ["peredetuba"],
-    "laundry": ["pesuruum"],
-    "powder_room": ["wc"],
-    "garage": ["garage"],
-    "bedroom_2": ["magamistuba2"],
-    "bedroom_3": ["magamistuba3"],
-    "bedroom_4": ["magamistuba4"],
-    "master_bath": ["vannmaster"],
-    "kids": ["magamistubakids"],
-    "dining": ["peredetubaess"],
-    "master_bedroom": ["magamistuba"],
-    "hallway": ["esikgang"]
+    "entryway": [
+      "esik"
+    ],
+    "family_room": [
+      "peredetuba"
+    ],
+    "laundry": [
+      "pesuruum"
+    ],
+    "powder_room": [
+      "wc"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "magamistuba2"
+    ],
+    "bedroom_3": [
+      "magamistuba3"
+    ],
+    "bedroom_4": [
+      "magamistuba4"
+    ],
+    "master_bath": [
+      "vannmaster"
+    ],
+    "kids": [
+      "magamistubakids"
+    ],
+    "dining": [
+      "peredetubaess"
+    ],
+    "master_bedroom": [
+      "magamistuba"
+    ],
+    "hallway": [
+      "esikgang"
+    ]
   },
   "things": {
     "island": "saar",
@@ -331,29 +670,78 @@
     "warmwhite": "soevalge",
     "quiet": "vaiksemalt"
   },
-  "dock": ["jaam", "koju"],
-  "play": ["mangi"],
+  "dock": [
+    "jaam",
+    "koju"
+  ],
+  "play": [
+    "mangi"
+  ],
   "timer": {
-    "decrease": ["vahenda"],
+    "decrease": [
+      "vahenda"
+    ],
     "how_long": "Kui kaua?",
     "units": {
-      "hours": ["tund"],
-      "minutes": ["minut"],
-      "seconds": ["sekund"]
+      "hours": [
+        "tund"
+      ],
+      "minutes": [
+        "minut"
+      ],
+      "seconds": [
+        "sekund"
+      ]
     },
-    "music": ["muusika"],
-    "cancel": ["tühista", "katkesta", "lopeta", "kustuta"],
-    "nouns": ["taimeri", "taimerit"]
+    "music": [
+      "muusika"
+    ],
+    "cancel": [
+      "tühista",
+      "katkesta",
+      "lopeta",
+      "kustuta"
+    ],
+    "nouns": [
+      "taimeri",
+      "taimerit"
+    ]
   },
-  "negation": ["ei", "ära", "ärge", "mitte", "pole", "ega"],
+  "negation": [
+    "ei",
+    "ära",
+    "ärge",
+    "mitte",
+    "pole",
+    "ega"
+  ],
   "mood": {
-    "openers": ["kas"],
-    "requests": ["kas sa saad", "kas sa saaksid", "kas saaksid", "saaksid"]
+    "openers": [
+      "kas"
+    ],
+    "requests": [
+      "kas sa saad",
+      "kas sa saaksid",
+      "kas saaksid",
+      "saaksid"
+    ],
+    "refers": [
+      "seda",
+      "need"
+    ]
   },
   "no": "Ei",
   "news": {
-    "news": ["uudised", "uudis", "briefing"],
-    "news_dismiss": ["stop", "aitab", "ei"],
+    "news": [
+      "uudised",
+      "uudis",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "aitab",
+      "ei"
+    ],
     "news_intro": "Vaatan värskeid uudiseid.",
     "news_nudge": "Tahad mõne kohta rohkem?",
     "news_done": "Selge."
@@ -366,14 +754,48 @@
     "topics": "sport=sport spordi=sport poliitika=poliitika majandus=majandus tehnoloogia=tehnoloogia teadus=teadus kultuur=kultuur",
     "glue": "mis millised mida on räägi anna loe näita tahan sooviksin kas saad kuulda teada mulle tänased tänane täna päeva värsked viimased uusimad kõik tähtsamad lühike kokkuvõte nüüd maailmas juhtus juhtunud toimub ja",
     "say": [
-      "Millised on tänased uudised?", "Räägi mulle koolidest rohkem", "Mis koolides juhtus?",
-      "Anna mulle kõik värsked uudised selle kohta", "spordiuudised", "uudised Tesla kohta"
+      "Millised on tänased uudised?",
+      "Räägi mulle koolidest rohkem",
+      "Mis koolides juhtus?",
+      "Anna mulle kõik värsked uudised selle kohta",
+      "spordiuudised",
+      "uudised Tesla kohta"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["esmaspäev", "teisipäev", "kolmapäev", "neljapäev", "reede", "laupäev", "pühapäev"],
-    "months": ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
+    "weekdays": [
+      "esmaspäev",
+      "teisipäev",
+      "kolmapäev",
+      "neljapäev",
+      "reede",
+      "laupäev",
+      "pühapäev"
+    ],
+    "months": [
+      "jaanuar",
+      "veebruar",
+      "märts",
+      "aprill",
+      "mai",
+      "juuni",
+      "juuli",
+      "august",
+      "september",
+      "oktoober",
+      "november",
+      "detsember"
+    ],
     "pattern": "{d}. {month} {y}"
-  }
+  },
+  "extra_numbers": [
+    [
+      "viieks",
+      5
+    ]
+  ]
 }

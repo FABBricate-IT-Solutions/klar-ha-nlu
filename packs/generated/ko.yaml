@@ -43,12 +43,18 @@ verbs:
   - 'Off'
 - - 노랑
   - Color
+- - 다음
+  - Next
 - - 닫아
   - Close
 - - 더어둡게
   - Dim
+- - 도야
+  - Query
 - - 따뜻한흰색
   - Color
+- - 몇
+  - Query
 - - 목록
   - List
 - - 뭔
@@ -59,6 +65,8 @@ verbs:
   - Color
 - - 빨강
   - Color
+- - 삭제
+  - ListRemove
 - - 선풍기
   - FanNoun
 - - 설정
@@ -71,6 +79,8 @@ verbs:
   - Open
 - - 완료
   - ListComplete
+- - 음소거
+  - Mute
 - - 일시정지
   - Pause
 - - 자물쇠
@@ -87,6 +97,12 @@ verbs:
   - Scene
 - - 재생
   - Play
+- - 전환
+  - Toggle
+- - 정지
+  - Stop
+- - 제거
+  - ListRemove
 - - 주황
   - Color
 - - 줄여
@@ -97,6 +113,8 @@ verbs:
   - VacuumNoun
 - - 초록
   - Color
+- - 추가
+  - Add
 - - 충전
   - Dock
 - - 켜
@@ -155,17 +173,25 @@ talk:
   - 어떻게
   - mwo
   - eotteoke
+  - 몇
+  - 도야
   question_starts:
   - 뭔
   - 어떻게
   - mwo
   - eotteoke
+  - 몇
+  - 도야
   question_words:
   - 뭔
   - 어떻게
   - mwo
   - eotteoke
-  correction: []
+  - 몇
+  - 도야
+  correction:
+  - 틀렸어
+  - 잘못
   clarify_pick: []
 nouns:
   light_nouns:
@@ -678,7 +704,9 @@ answers:
   - 중지
   - 멈춰
 household:
-  teach: []
+  teach:
+  - '이것을 불러 '
+  - '이거 이름 '
   explain:
   - 뭐 들었어
   - 왜 멈췄어
@@ -690,6 +718,7 @@ household:
   clock:
   - 몇 시야
   - 지금 몇 시
+  - 지금 몇 시야
   date:
   - 오늘 며칠이야
   - 오늘 며칠

@@ -47,8 +47,14 @@ verbs:
   - Query
 - - 上鎖
   - Lock
+- - 下一首
+  - Next
 - - 中等
   - Dim
+- - 停止
+  - Stop
+- - 切換
+  - Toggle
 - - 加
   - Add
 - - 合上
@@ -93,6 +99,8 @@ verbs:
   - Color
 - - 百分之
   - Percent
+- - 移除
+  - ListRemove
 - - 粉
   - Color
 - - 紅
@@ -129,6 +137,8 @@ verbs:
   - Close
 - - 關閉
   - 'Off'
+- - 靜音
+  - Mute
 - - 風扇
   - FanNoun
 - - 黃
@@ -183,7 +193,8 @@ talk:
   - 點
   - shenme
   - zenme
-  correction: []
+  correction:
+  - 錯咗
   clarify_pick: []
 nouns:
   light_nouns:

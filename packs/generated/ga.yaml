@@ -15,6 +15,12 @@ verbs:
   - 'On'
 - - amadoir
   - Timer
+- - athraigh
+  - Toggle
+- - bain
+  - ListRemove
+- - balbhaigh
+  - Mute
 - - ban
   - Color
 - - bandearg
@@ -31,8 +37,16 @@ verbs:
   - Query
 - - cas
   - 'On'
+- - ciuin
+  - Mute
 - - corcra
   - Color
+- - criochnaithe
+  - ListComplete
+- - cuirleis
+  - Add
+- - deanta
+  - ListComplete
 - - dearg
   - Color
 - - dighlasail
@@ -49,6 +63,8 @@ verbs:
   - FanNoun
 - - folusaire
   - VacuumNoun
+- - ghlas
+  - Lock
 - - glas
   - Lock
 - - glasail
@@ -87,6 +103,10 @@ verbs:
   - Scene
 - - red
   - Color
+- - scoranaigh
+  - Toggle
+- - scrios
+  - ListRemove
 - - seinn
   - Play
 - - siul
@@ -95,8 +115,12 @@ verbs:
   - Set
 - - sos
   - Pause
+- - stad
+  - Stop
 - - staisiun
   - Dock
+- - stop
+  - Stop
 - - uaine
   - Color
 - - white
@@ -136,7 +160,9 @@ talk:
   - cad
   question_words:
   - cad
-  correction: []
+  correction:
+  - mícheart
+  - botún
   clarify_pick: []
 nouns:
   light_nouns:
@@ -625,7 +651,9 @@ answers:
   - stad
   - scrios
 household:
-  teach: []
+  teach:
+  - 'glaoigh air seo '
+  - 'tabhair air '
   explain:
   - cad a chuala tu
   - cen fath ar stop tu

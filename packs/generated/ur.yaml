@@ -13,24 +13,34 @@ verbs:
   - Dock
 - - انلاک
   - Unlock
+- - انکرو
+  - 'On'
+- - اگلا
+  - Next
 - - بند
   - 'Off'
 - - بندکرو
   - Close
-- - بیس
-  - Dock
 - - تالا
   - Lock
+- - تبدیل
+  - Toggle
 - - جامنی
   - Color
+- - جلاو
+  - 'On'
 - - جھاڑو
   - VacuumNoun
+- - خاموش
+  - Mute
 - - درمیانہ
   - Dim
 - - دھندلا
   - Dim
 - - روکو
-  - Pause
+  - Stop
+- - رکو
+  - Stop
 - - رکھو
   - Set
 - - سبز
@@ -39,6 +49,8 @@ verbs:
   - Color
 - - سفید
   - Color
+- - شامل
+  - Add
 - - فہرست
   - List
 - - فیصد
@@ -47,12 +59,22 @@ verbs:
   - Lock
 - - منظر
   - Scene
+- - مٹاو
+  - ListRemove
+- - مکمل
+  - ListComplete
 - - نارنجی
   - Color
 - - نیلا
   - Color
 - - ٹايمر
   - Timer
+- - ٹھہرو
+  - Pause
+- - پاز
+  - Pause
+- - پلٹو
+  - Toggle
 - - پنکھا
   - FanNoun
 - - پیلا
@@ -77,6 +99,10 @@ verbs:
   - Color
 - - گہرا
   - Dim
+- - ہوگیا
+  - ListComplete
+- - ہٹاو
+  - ListRemove
 talk:
   fillers:
   - کو
@@ -84,6 +110,7 @@ talk:
   - کی
   action_keep:
   - چالو
+  - جلاؤ
   - بند
   - کھولو
   - بندکرو
@@ -92,6 +119,7 @@ talk:
   - then
   particles:
   - چالو
+  - جلاؤ
   - بند
   affirm:
   - ہاں
@@ -113,7 +141,8 @@ talk:
   question_words:
   - کیا
   - کیسے
-  correction: []
+  correction:
+  - غلط
   clarify_pick: []
 nouns:
   light_nouns:
@@ -602,7 +631,9 @@ answers:
   cancel:
   - منسوخ
 household:
-  teach: []
+  teach:
+  - 'اسے کہو '
+  - 'اس کا نام '
   explain:
   - کیا سنا
   - کیوں رکے
@@ -614,6 +645,9 @@ household:
   clock:
   - کتنے بجے
   - وقت کیا ہے
+  - اس وقت کیا بجا ہے
+  - کیا بجا ہے
+  - وقت کیا ہوا ہے
   date:
   - آج کیا تاریخ ہے
   - آج کون سی تاریخ ہے

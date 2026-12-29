@@ -23,11 +23,9 @@ cases:
   - text: "ช่วยเปิดไฟห้องนั่งเล่นหน่อย"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "ปรับไฟห้องนั่งเล่นเป็น 50 เปอร์เซ็นต์"
     expect: "LightSet@living:brightness=50"
     kind: execute
-    soft: "known gap: rejected (NoTarget)"
   - text: "ตั้งเครื่องทำความร้อนเป็น 21 องศา"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute

@@ -48,7 +48,7 @@ conversation/media::music_play_in_room:
 conversation/media::next_and_pause:
 - - চালাও tivi রান্না
   - next
-  - থামাও
+  - বিরতি
 conversation/media::tv_not_light:
 - জ্বালাও tv বসার
 conversation/media::volume_down:

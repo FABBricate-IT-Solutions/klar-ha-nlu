@@ -1,3 +1,5 @@
+use crate::eval::benchmark::reference_home;
+use crate::lang::LangId;
 use crate::parse::parse;
 use crate::session::Session;
 use crate::types::{AreaRec, EntityRec, HomeGraph, Settings};
@@ -82,8 +84,13 @@ fn two_named_locks_stay_both() {
 
 #[test]
 fn generated_de_home_locks_both() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datasets/full_home/de/home_config.yaml");
-    let home = crate::home::load_home_config(&path).expect("de home");
+    let mut home = reference_home(LangId::from_code("de").expect("de"));
+    if let Some(lock) = home.entities.iter_mut().find(|entity| entity.entity_id == "lock.front_door") {
+        lock.aliases.push("haustuer".into());
+    }
+    if let Some(lock) = home.entities.iter_mut().find(|entity| entity.entity_id == "lock.garage_entry") {
+        lock.aliases.push("garagentor".into());
+    }
     for sentence in ["schliess tuer eingang und garage", "schliess haustuer und garagentor"] {
         let result = parse(sentence, &home, &mut Session::new(), &[], &Settings::pinned("de"));
         let ids: Vec<_> = result.intents.iter().filter_map(|intent| intent.slot("entity_id")).collect();

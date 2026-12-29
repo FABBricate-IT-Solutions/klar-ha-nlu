@@ -54,10 +54,6 @@ SUITES = {
     "wohnung_en": ("en", DATA / "wohnung_en", None),
     "familienhaus_de": ("de", DATA / "familienhaus_de", None),
     "family_home_en": ("en", DATA / "family_home_en", None),
-    "full_home_de_quick": ("de", DATA / "full_home/de/quick", DATA / "full_home/de/home_config.yaml"),
-    "full_home_en_quick": ("en", DATA / "full_home/en/quick", DATA / "full_home/en/home_config.yaml"),
-    "full_home_de_full": ("de", DATA / "full_home/de/full", DATA / "full_home/de/home_config.yaml"),
-    "full_home_en_full": ("en", DATA / "full_home/en/full", DATA / "full_home/en/home_config.yaml"),
     # The held-out corpus the scorecard gates, on the family homes it is written for.
     "heldout_en": ("en", DATA / "family_home_en" / "m7_heldout", DATA / "family_home_en" / "home_config.yaml"),
     "heldout_de": ("de", DATA / "familienhaus_de" / "m7_heldout", DATA / "familienhaus_de" / "home_config.yaml"),

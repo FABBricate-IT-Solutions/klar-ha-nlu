@@ -1,43 +1,134 @@
 {
-  "color_names": {"red": "rudh", "blue": "blou", "green": "gwyrdh", "yellow": "melyn", "orange": "rudhvelyn", "pink": "gwynnrudh", "black": "du", "white": "gwynn", "purple": "purpur", "warmwhite": "gwynn toemm"},
+  "color_names": {
+    "red": "rudh",
+    "blue": "blou",
+    "green": "gwyrdh",
+    "yellow": "melyn",
+    "orange": "rudhvelyn",
+    "pink": "gwynnrudh",
+    "black": "du",
+    "white": "gwynn",
+    "purple": "purpur",
+    "warmwhite": "gwynn toemm"
+  },
   "color_forms": [
-    ["rudh", "red"],
-    ["blou", "blue"],
-    ["gwyrdh", "green"],
-    ["melyn", "yellow"],
-    ["rudhvelyn", "orange"],
-    ["gwynnrudh", "pink"],
-    ["du", "black"],
-    ["gwynn", "white"],
-    ["purpur", "purple"],
-    ["ruth", "red"],
-    ["glas", "blue"]
+    [
+      "rudh",
+      "red"
+    ],
+    [
+      "blou",
+      "blue"
+    ],
+    [
+      "gwyrdh",
+      "green"
+    ],
+    [
+      "melyn",
+      "yellow"
+    ],
+    [
+      "rudhvelyn",
+      "orange"
+    ],
+    [
+      "gwynnrudh",
+      "pink"
+    ],
+    [
+      "du",
+      "black"
+    ],
+    [
+      "gwynn",
+      "white"
+    ],
+    [
+      "purpur",
+      "purple"
+    ],
+    [
+      "ruth",
+      "red"
+    ],
+    [
+      "glas",
+      "blue"
+    ]
   ],
   "lexicon": {
     "native": "kernewek",
-    "variants": ["kw"],
-    "on": ["enow"],
-    "off": ["diffyg"],
-    "open": ["igeri"],
-    "close": ["degea"],
-    "query": ["pyth"],
-    "set": ["settya"],
-    "light": ["golow"],
-    "cover": ["curtayn"],
-    "climate": ["tomder"],
-    "media": ["pellwolok"],
-    "lock": ["alhwedh"],
-    "door": ["daras"],
-    "timer": ["termyn"],
-    "list": ["rol"],
-    "fan": ["gwyns"],
-    "vacuum": ["sughva"],
-    "scene": ["gweles"],
-    "fillers": ["an", "yn"],
-    "and": ["ha"],
-    "or": ["po"],
-    "yes": ["ya"],
-    "all": ["oll"],
+    "variants": [
+      "kw"
+    ],
+    "on": [
+      "enow"
+    ],
+    "off": [
+      "diffyg"
+    ],
+    "open": [
+      "igeri"
+    ],
+    "close": [
+      "degea"
+    ],
+    "query": [
+      "pyth"
+    ],
+    "set": [
+      "settya"
+    ],
+    "light": [
+      "golow"
+    ],
+    "cover": [
+      "curtayn"
+    ],
+    "climate": [
+      "tomder"
+    ],
+    "media": [
+      "pellwolok"
+    ],
+    "lock": [
+      "alhwedh"
+    ],
+    "door": [
+      "daras"
+    ],
+    "timer": [
+      "termyn"
+    ],
+    "list": [
+      "rol"
+    ],
+    "fan": [
+      "gwyns"
+    ],
+    "vacuum": [
+      "sughva"
+    ],
+    "scene": [
+      "gweles"
+    ],
+    "fillers": [
+      "an",
+      "yn"
+    ],
+    "and": [
+      "ha"
+    ],
+    "or": [
+      "po"
+    ],
+    "yes": [
+      "ya"
+    ],
+    "all": [
+      "oll"
+    ],
     "living": "stafell",
     "kitchen": "kegin",
     "unknown": "Ny gonvedhis vy henna.",
@@ -61,28 +152,154 @@
       "list_add": "War an rol."
     },
     "personality": {
-      "butler": ["Da lowr. ", "Gans plesour. ", ""],
-      "locker": ["Komprenys. ", "Gwrys. ", ""],
-      "fuersorglich": ["Y hwrav henna lemmyn. ", "Puptra da. ", ""],
-      "party": ["Deun yn-rag. ", "Teg. ", ""],
-      "grantig": ["Da. ", "Mar kodh. ", ""],
-      "sarkastisch": ["Yn sur. ", "Pyth a marth. ", ""],
-      "pirat": ["Aye. ", "Kapten. ", ""],
-      "hippie": ["Esbos. ", "Kosm. ", ""],
-      "gollum": ["Ya. ", "Ya, ow thesor. ", ""]
+      "butler": [
+        "Da lowr. ",
+        "Gans plesour. ",
+        ""
+      ],
+      "locker": [
+        "Komprenys. ",
+        "Gwrys. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Y hwrav henna lemmyn. ",
+        "Puptra da. ",
+        ""
+      ],
+      "party": [
+        "Deun yn-rag. ",
+        "Teg. ",
+        ""
+      ],
+      "grantig": [
+        "Da. ",
+        "Mar kodh. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Yn sur. ",
+        "Pyth a marth. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Kapten. ",
+        ""
+      ],
+      "hippie": [
+        "Esbos. ",
+        "Kosm. ",
+        ""
+      ],
+      "gollum": [
+        "Ya. ",
+        "Ya, ow thesor. ",
+        ""
+      ]
     },
     "numbers": [
-      "mann", "onan", "dew", "tri", "peswar", "pymp", "hwegh", "seyth", "eth", "naw", "dek", "udnek", "dewdhek", "trydhek",
-      "peswardhek", "pymthek", "hwetek", "seytek", "etek", "nownsek", "ugens", "degwarnugens", "dewgens", "deghadewgens",
-      "trigens", "deghatrigens", "peswarugens", "deghapeswarugens", "kans"
+      "mann",
+      "onan",
+      "dew",
+      "tri",
+      "peswar",
+      "pymp",
+      "hwegh",
+      "seyth",
+      "eth",
+      "naw",
+      "dek",
+      "udnek",
+      "dewdhek",
+      "trydhek",
+      "peswardhek",
+      "pymthek",
+      "hwetek",
+      "seytek",
+      "etek",
+      "nownsek",
+      "ugens",
+      "degwarnugens",
+      "dewgens",
+      "deghadewgens",
+      "trigens",
+      "deghatrigens",
+      "peswarugens",
+      "deghapeswarugens",
+      "kans"
     ],
     "and_join": " ha ",
     "or_join": " po "
   },
   "everyday": {
-    "pause": ["powes"],
-    "lock_v": ["alhwedha"],
-    "unlock": ["dialhwedha"]
+    "pause": [
+      "powes"
+    ],
+    "lock_v": [
+      "alhwedha"
+    ],
+    "unlock": [
+      "dialhwedha"
+    ],
+    "toggle": [
+      "skwychya",
+      "chanjya"
+    ],
+    "mute": [
+      "tawelhe",
+      "mud"
+    ],
+    "stop": [
+      "hedhi",
+      "sevel"
+    ],
+    "list_remove": [
+      "dilea",
+      "tenna"
+    ],
+    "add": [
+      "keworra"
+    ],
+    "done": [
+      "gwrys",
+      "kowlwrys"
+    ],
+    "bedside": [
+      "tenewengweli"
+    ],
+    "left": [
+      "kledh"
+    ],
+    "right": [
+      "dyghow"
+    ],
+    "wrong": [
+      "kamm",
+      "gwag"
+    ],
+    "world": [
+      "penncita",
+      "planet",
+      "istori",
+      "keynvor"
+    ],
+    "on": [
+      "golowi",
+      "enowi"
+    ],
+    "off": [
+      "studhya"
+    ],
+    "light": [
+      "golow"
+    ],
+    "climate": [
+      "tomheans"
+    ],
+    "minutes": [
+      "mynysenn"
+    ]
   },
   "speech": {
     "light_suffix": "golow ",
@@ -107,7 +324,11 @@
     "cool_noun": "ayr oer",
     "loc_home": "yn tre",
     "fan_set": "Yma'n wynsell orth {n} kansran.",
-    "jarvis": ["Yn sur, syrra. ", "A-dhesempis. ", ""],
+    "jarvis": [
+      "Yn sur, syrra. ",
+      "A-dhesempis. ",
+      ""
+    ],
     "need_which": "Lavar dhymm py devis eus yn dha vrys.",
     "correction": "Da lowr, my a wra ankevi an lavar diwettha.",
     "turn_off": "{target} yw difeudhys.",
@@ -207,13 +428,28 @@
   },
   "empty_place": "Nyns eus devisyow.",
   "calendar": {
-    "nouns": ["devis", "omwelyans"],
-    "query": ["nessa"],
-    "create": ["kewgh"],
-    "today": ["hedhyw"],
-    "tomorrow": ["avorow"],
-    "when": ["dhe"],
-    "resume": ["dastin"],
+    "nouns": [
+      "devis",
+      "omwelyans"
+    ],
+    "query": [
+      "nessa"
+    ],
+    "create": [
+      "kewgh"
+    ],
+    "today": [
+      "hedhyw"
+    ],
+    "tomorrow": [
+      "avorow"
+    ],
+    "when": [
+      "dhe"
+    ],
+    "resume": [
+      "dastin"
+    ],
     "list_smoke": "pyth usi yn devis",
     "create_smoke": "kewgh dentydh avorow dhe 15 devis",
     "speech": {
@@ -230,8 +466,12 @@
       "calendar_which": "Py hwarvos?",
       "calendar_no_uid": "Nyns eus kod dhe'n hwarvos na."
     },
-    "delete": ["dile"],
-    "move": ["gwaya"],
+    "delete": [
+      "dile"
+    ],
+    "move": [
+      "gwaya"
+    ],
     "delete_smoke": "dile dentydh devis",
     "move_smoke": "gwaya dentydh avorow dhe 16 devis"
   },
@@ -243,15 +483,50 @@
     "at_minute": "dhe {h}:{mm}"
   },
   "household": {
-    "clock": ["py eur yw", "py dermyn"],
-    "weekday": ["py dydh yw", "py jydh yw", "py dydh yw hedhyw", "py jydh", "py dydh"],
-    "weather": ["py awel", "awel"],
-    "explain": ["pyth a glewsys", "prag y hedhys"],
-    "greet": ["dydh da", "lowena"],
-    "thanks": ["meur ras", "meurras"],
-    "date": ["py dydhyas yw", "py dedhyas yw", "pyth yw an dydhyas", "pyth yw an dedhyas", "py dydhyas yw hedhyw", "py dedhyas yw hedhyw"],
-    "undo": ["diswra henna", "gwra diswul henna"],
-    "teach": ["galw hemma ", "galw henna "],
+    "clock": [
+      "py eur yw",
+      "py dermyn",
+      "pyth yw an eur"
+    ],
+    "weekday": [
+      "py dydh yw",
+      "py jydh yw",
+      "py dydh yw hedhyw",
+      "py jydh",
+      "py dydh"
+    ],
+    "weather": [
+      "py awel",
+      "awel"
+    ],
+    "explain": [
+      "pyth a glewsys",
+      "prag y hedhys"
+    ],
+    "greet": [
+      "dydh da",
+      "lowena"
+    ],
+    "thanks": [
+      "meur ras",
+      "meurras"
+    ],
+    "date": [
+      "py dydhyas yw",
+      "py dedhyas yw",
+      "pyth yw an dydhyas",
+      "pyth yw an dedhyas",
+      "py dydhyas yw hedhyw",
+      "py dedhyas yw hedhyw"
+    ],
+    "undo": [
+      "diswra henna",
+      "gwra diswul henna"
+    ],
+    "teach": [
+      "galw hemma ",
+      "galw henna "
+    ],
     "heard_nothing": "Ny glewis vy travyth hwath.",
     "heard": "My a glewas: {text}.",
     "executed": " Gwrys: {names}.",
@@ -272,25 +547,60 @@
     "today_ok": "Hedhyw yw {weekday}, {date}.",
     "no_weather": "Ny welav kedhlow vyth a-dro dhe'n gewer."
   },
-  "except": ["marnas", "heb"],
+  "except": [
+    "marnas",
+    "heb"
+  ],
   "floors": {
-    "upper": ["leur", "ugh"],
-    "ground": ["dor", "is"]
+    "upper": [
+      "leur",
+      "ugh"
+    ],
+    "ground": [
+      "dor",
+      "is"
+    ]
   },
   "rooms": {
-    "entryway": ["porth"],
-    "family_room": ["stevellteylu"],
-    "laundry": ["stevellgolhi"],
-    "powder_room": ["tybach"],
-    "garage": ["garage"],
-    "bedroom_2": ["chambour2"],
-    "bedroom_3": ["chambour3"],
-    "bedroom_4": ["chambour4"],
-    "master_bath": ["kewndhavas"],
-    "kids": ["chambourkids"],
-    "dining": ["stevellteyluess"],
-    "master_bedroom": ["chambour"],
-    "hallway": ["porthgang"]
+    "entryway": [
+      "porth"
+    ],
+    "family_room": [
+      "stevellteylu"
+    ],
+    "laundry": [
+      "stevellgolhi"
+    ],
+    "powder_room": [
+      "tybach"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "chambour2"
+    ],
+    "bedroom_3": [
+      "chambour3"
+    ],
+    "bedroom_4": [
+      "chambour4"
+    ],
+    "master_bath": [
+      "kewndhavas"
+    ],
+    "kids": [
+      "chambourkids"
+    ],
+    "dining": [
+      "stevellteyluess"
+    ],
+    "master_bedroom": [
+      "chambour"
+    ],
+    "hallway": [
+      "porthgang"
+    ]
   },
   "things": {
     "island": "enys",
@@ -309,31 +619,67 @@
   },
   "levels": {
     "too": "ynwedh",
-    "percent": "kans",
+    "percent": "kansran",
     "dim": "tewldir",
     "medium": "kres",
     "warmwhite": "gwynntoemm",
     "quiet": "kosel"
   },
-  "dock": ["savla", "tre"],
-  "play": ["gwari"],
+  "dock": [
+    "savla",
+    "tre"
+  ],
+  "play": [
+    "gwari"
+  ],
   "timer": {
-    "decrease": ["lehe"],
+    "decrease": [
+      "lehe"
+    ],
     "how_long": "Pys termyn?",
     "units": {
-      "hours": ["our"],
-      "minutes": ["mynysen"],
-      "seconds": ["sekond"]
+      "hours": [
+        "our"
+      ],
+      "minutes": [
+        "mynysen"
+      ],
+      "seconds": [
+        "sekond"
+      ]
     },
-    "music": ["ilow"],
-    "cancel": ["dileu", "stoppya", "hedhi"],
-    "nouns": ["termynell"]
+    "music": [
+      "ilow"
+    ],
+    "cancel": [
+      "dileu",
+      "stoppya",
+      "hedhi"
+    ],
+    "nouns": [
+      "termynell"
+    ]
   },
-  "negation": ["na", "ny", "nyns", "nyn", "nag", "byth"],
+  "negation": [
+    "na",
+    "ny",
+    "nyns",
+    "nyn",
+    "nag",
+    "byth"
+  ],
   "no": "Na",
   "news": {
-    "news": ["nowodhow", "nowodhow", "briefing"],
-    "news_dismiss": ["stop", "lowr", "na"],
+    "news": [
+      "nowodhow",
+      "nowodhow",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "lowr",
+      "na"
+    ],
     "news_intro": "My a wra mires orth an nowodhow.",
     "news_nudge": "Mynnes moy a unn?",
     "news_done": "Da."
@@ -346,17 +692,67 @@
     "topics": "sport=sport politegieth=politegieth erbysieth=erbysieth teknologieth=teknologieth skiens=skiens gonisogeth=gonisogeth",
     "glue": "pyth py yw yns eus an ro lavar lenn my a vynn klewes godhvos dhymm dhe dhe'n hedhyw oll berr lemmyn bys hwarva y'n yn hag ha",
     "say": [
-      "Pyth yw an nowodhow hedhyw?", "Lavar moy dhymm a-dro dhe'n skolyow", "Pyth a hwarva y'n skolyow?",
-      "Ro dhymm oll an nowodhow a-dro dhe henna", "nowodhow sport", "nowodhow a-dro dhe Tesla"
+      "Pyth yw an nowodhow hedhyw?",
+      "Lavar moy dhymm a-dro dhe'n skolyow",
+      "Pyth a hwarva y'n skolyow?",
+      "Ro dhymm oll an nowodhow a-dro dhe henna",
+      "nowodhow sport",
+      "nowodhow a-dro dhe Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["dy Lun", "dy Meurth", "dy Merher", "dy Yow", "dy Gwener", "dy Sadorn", "dy Sul"],
+    "weekdays": [
+      "dy Lun",
+      "dy Meurth",
+      "dy Merher",
+      "dy Yow",
+      "dy Gwener",
+      "dy Sadorn",
+      "dy Sul"
+    ],
     "months": [
-      "mis Genver", "mis Hwevrer", "mis Meurth", "mis Ebrel", "mis Me", "mis Metheven", "mis Gortheren", "mis Est",
-      "mis Gwynngala", "mis Hedra", "mis Du", "mis Kevardhu"
+      "mis Genver",
+      "mis Hwevrer",
+      "mis Meurth",
+      "mis Ebrel",
+      "mis Me",
+      "mis Metheven",
+      "mis Gortheren",
+      "mis Est",
+      "mis Gwynngala",
+      "mis Hedra",
+      "mis Du",
+      "mis Kevardhu"
     ],
     "pattern": "{d} {month} {y}"
-  }
+  },
+  "mood": {
+    "refers": [
+      "ev",
+      "hi",
+      "i"
+    ]
+  },
+  "extra_numbers": [
+    [
+      "bymp",
+      5
+    ],
+    [
+      "pymp",
+      5
+    ],
+    [
+      "hanter kans",
+      50
+    ],
+    [
+      "unnek",
+      21
+    ]
+  ]
 }

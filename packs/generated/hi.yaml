@@ -49,6 +49,8 @@ verbs:
   - Timer
 - - zyadagehra
   - Dim
+- - अगला
+  - Next
 - - अनलॉक
   - Unlock
 - - काला
@@ -65,12 +67,20 @@ verbs:
   - Play
 - - चालू
   - 'On'
+- - चुप
+  - Mute
 - - जलाओ
   - 'On'
+- - जोड़ो
+  - Add
 - - झाड़ू
   - VacuumNoun
 - - टाइमर
   - Timer
+- - टॉगल
+  - Toggle
+- - ठहरो
+  - Pause
 - - ताला
   - Lock
 - - दृश्य
@@ -83,16 +93,26 @@ verbs:
   - FanNoun
 - - पीला
   - Color
+- - पॉज़
+  - Pause
 - - बंद
   - 'Off'
+- - बदलो
+  - Toggle
 - - बुझा
   - 'Off'
 - - बुझाओ
   - 'Off'
 - - बैंगनी
   - Color
+- - मिटाओ
+  - ListRemove
+- - म्यूट
+  - Mute
+- - रुको
+  - Stop
 - - रोको
-  - Pause
+  - Stop
 - - लाल
   - Color
 - - लॉक
@@ -103,6 +123,8 @@ verbs:
   - List
 - - सेट
   - Set
+- - हटाओ
+  - ListRemove
 - - हरा
   - Color
 - - हो
@@ -147,7 +169,8 @@ talk:
   question_words:
   - क्या
   - kya
-  correction: []
+  correction:
+  - गलत
   clarify_pick: []
 nouns:
   light_nouns:
@@ -172,6 +195,7 @@ nouns:
   media_nouns:
   - टीवी
   - tivi
+  - संगीत
   lock_nouns:
   - ताला
   - tala
@@ -653,7 +677,9 @@ answers:
   - रोकें
   - हटाओ
 household:
-  teach: []
+  teach:
+  - 'इसे कहो '
+  - 'इसका नाम '
   explain:
   - क्या सुना
   - क्यों रुके
@@ -665,6 +691,8 @@ household:
   clock:
   - क्या समय है
   - अब कितने बजे
+  - कितने बजे हैं
+  - कितने बजे है
   date:
   - आज क्या तारीख है
   - आज की तारीख क्या है

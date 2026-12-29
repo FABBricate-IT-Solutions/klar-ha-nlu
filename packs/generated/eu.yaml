@@ -11,6 +11,8 @@ script: Latn
 verbs:
 - - active
   - 'On'
+- - aldatu
+  - Toggle
 - - arrosa
   - Color
 - - beltz
@@ -27,8 +29,12 @@ verbs:
   - Lock
 - - blue
   - Color
+- - bukatuta
+  - ListComplete
 - - desblokeatu
   - Unlock
+- - eginda
+  - ListComplete
 - - ehuneko
   - Percent
 - - erreproduzitu
@@ -41,8 +47,12 @@ verbs:
   - Scene
 - - etxe
   - Dock
+- - ezabatu
+  - ListRemove
 - - gehitu
   - Add
+- - gelditu
+  - Stop
 - - giltzapetu
   - Lock
 - - giltzatu
@@ -65,12 +75,16 @@ verbs:
   - Dim
 - - ireki
   - Open
+- - isilarazi
+  - Mute
 - - itxi
   - Close
 - - itzali
   - 'Off'
 - - jarri
   - Set
+- - kendu
+  - ListRemove
 - - laranja
   - Color
 - - lausotu
@@ -79,6 +93,8 @@ verbs:
   - Color
 - - morea
   - Color
+- - mututu
+  - Mute
 - - next
   - Next
 - - orange
@@ -97,8 +113,14 @@ verbs:
   - Color
 - - sarraila
   - Lock
+- - stop
+  - Stop
+- - tenporizadore
+  - Timer
 - - tenporizadorea
   - Timer
+- - txandakatu
+  - Toggle
 - - urdin
   - Color
 - - urdina
@@ -148,7 +170,9 @@ talk:
   - zer
   question_words:
   - zer
-  correction: []
+  correction:
+  - oker
+  - akatsa
   clarify_pick: []
 nouns:
   light_nouns:
@@ -176,6 +200,7 @@ nouns:
   - atea
   timer_nouns:
   - tenporizadorea
+  - tenporizadore
   - tenporizadorea
   list_nouns:
   - zerrenda

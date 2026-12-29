@@ -17,11 +17,9 @@ cases:
   - text: "Tänd lampan i vardagsrummet"
     expect: "TurnOn@living"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Släck lampan i köket"
     expect: "TurnOff@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "tänd ljus vardagsrum"
     expect: "TurnOn@living"
     kind: execute
@@ -34,7 +32,6 @@ cases:
   - text: "Sätt lampan i vardagsrummet på tjugofem procent"
     expect: "LightSet@living:brightness=25"
     kind: execute
-    soft: "known gap: rejected (Unsupported)"
   - text: "Sätt värmen på 21 grader"
     expect: "ClimateSetTemperature:temperature=21"
     kind: execute
@@ -47,7 +44,6 @@ cases:
   - text: "Är lampan i köket tänd?"
     expect: "GetState@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Vad är temperaturen i vardagsrummet?"
     expect: "GetTemp@living"
     kind: execute
@@ -63,7 +59,6 @@ cases:
   - text: "Tänd lampan i vardagsrummet och släck lampan i köket"
     expect: "TurnOn@living+TurnOff@kitchen"
     kind: execute
-    soft: "known gap: asks a follow-up instead of acting"
   - text: "Lås ytterdörren"
     expect: "CONFIRM"
     kind: confirm

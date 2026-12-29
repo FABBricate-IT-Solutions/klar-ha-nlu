@@ -23,6 +23,8 @@ verbs:
   - 'On'
 - - включи
   - 'On'
+- - готово
+  - ListComplete
 - - добави
   - Add
 - - жълт
@@ -31,6 +33,10 @@ verbs:
   - Color
 - - жълто
   - Color
+- - заглуши
+  - Mute
+- - задаи
+  - Set
 - - заключете
   - Lock
 - - заключи
@@ -49,6 +55,8 @@ verbs:
   - 'Off'
 - - изключи
   - 'Off'
+- - изтрии
+  - ListRemove
 - - как
   - Query
 - - какво
@@ -77,6 +85,10 @@ verbs:
   - Dim
 - - прахосмукачка
   - VacuumNoun
+- - превключи
+  - Toggle
+- - премахни
+  - ListRemove
 - - процент
   - Percent
 - - пусни
@@ -87,20 +99,30 @@ verbs:
   - Color
 - - светни
   - 'On'
+- - свършено
+  - ListComplete
 - - син
   - Color
 - - синьо
   - Color
 - - синя
   - Color
+- - следващ
+  - Next
+- - следваща
+  - Next
 - - сложи
   - Set
 - - списък
   - List
+- - спри
+  - Stop
 - - средно
   - Dim
 - - станция
   - Dock
+- - стоп
+  - Stop
 - - сцена
   - Scene
 - - таимер
@@ -153,7 +175,9 @@ talk:
   question_words:
   - какво
   - как
-  correction: []
+  correction:
+  - грешно
+  - грешка
   clarify_pick: []
 nouns:
   light_nouns:
@@ -163,13 +187,16 @@ nouns:
   light_plural: []
   cover_nouns:
   - завеса
+  - щорите
   curtain_nouns:
   - завеса
+  - щорите
   fan_nouns:
   - вентилатор
   climate_nouns:
   - парно
   - температура
+  - отоплението
   media_nouns:
   - телевизор
   - музика

@@ -6,5 +6,6 @@ pub(super) const MOOD: MoodWords = MoodWords {
     request_frames: &["θα μπορουσες να", "μπορεις να", "μπορειτε να"],
     question_openers: &["μηπως"],
     question_endings: &[";"],
+    refers: &["αυτο", "τα", "το"],
     ..MoodWords::EMPTY
 };

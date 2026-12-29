@@ -11,6 +11,8 @@ script: Latn
 verbs:
 - - aabn
   - Open
+- - abn
+  - Open
 - - active
   - 'On'
 - - bla
@@ -19,6 +21,12 @@ verbs:
   - Color
 - - daemp
   - Dim
+- - er
+  - Query
+- - faerdig
+  - ListComplete
+- - fjern
+  - ListRemove
 - - gron
   - Color
 - - gront
@@ -37,6 +45,8 @@ verbs:
   - Color
 - - hvordan
   - Query
+- - klaret
+  - ListComplete
 - - laas
   - Lock
 - - las
@@ -47,6 +57,8 @@ verbs:
   - List
 - - luk
   - Close
+- - lydlos
+  - Mute
 - - medium
   - Dim
 - - morkere
@@ -57,6 +69,8 @@ verbs:
   - Unlock
 - - orange
   - Color
+- - pause
+  - Pause
 - - pink
   - Color
 - - play
@@ -73,8 +87,12 @@ verbs:
   - Set
 - - scene
   - Scene
+- - skift
+  - Toggle
 - - sla
   - Switch
+- - slet
+  - ListRemove
 - - sluk
   - 'Off'
 - - slukke
@@ -83,10 +101,14 @@ verbs:
   - Color
 - - spil
   - Play
+- - stands
+  - Stop
 - - station
   - Dock
 - - stoevsuger
   - VacuumNoun
+- - stop
+  - Stop
 - - taend
   - 'On'
 - - taende
@@ -99,6 +121,8 @@ verbs:
   - Timer
 - - varmhvid
   - Color
+- - vend
+  - Toggle
 - - ventilator
   - FanNoun
 talk:
@@ -117,6 +141,7 @@ talk:
   - og
   - then
   particles:
+  - taendt
   - fra
   - sluk
   affirm:
@@ -133,29 +158,39 @@ talk:
   query_hint:
   - hvad
   - hvordan
+  - er
   question_starts:
   - hvad
   - hvordan
+  - er
   question_words:
   - hvad
   - hvordan
-  correction: []
+  - er
+  correction:
+  - forkert
+  - fejl
   clarify_pick: []
 nouns:
   light_nouns:
   - lys
+  - lyset
   light_singular:
   - lys
+  - lyset
   light_plural: []
   cover_nouns:
   - gardin
+  - gardinerne
   curtain_nouns:
   - gardin
+  - gardinerne
   fan_nouns:
   - ventilator
   climate_nouns:
   - varme
   - temperatur
+  - varmen
   media_nouns:
   - tv
   - musik
@@ -184,6 +219,7 @@ nouns:
   switch_plural: []
   device_side:
   - lys
+  - lyset
   - ventilator
   - tv
   - gardin
@@ -461,8 +497,6 @@ numbers:
   - 24
 - - fireogtyve
   - 24
-- - fem og tyve
-  - 25
 - - femogtyve
   - 25
 - - seks og tyve

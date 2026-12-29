@@ -8,11 +8,11 @@ pub use fillers::{compact, inflected_eq, join_tokens, strip_fillers, strip_fille
 pub use fold::{fold_label, fold_latin, fold_marks, fold_umlaut, umlaut_eq};
 pub use token::{tokenize, tokenize_with};
 
-pub(crate) use fillers::{article_one, compact_cow, is_time_unit, strip_fillers_for_home};
+pub(crate) use fillers::{article_one, compact_cow, inflected_eq_with, is_time_unit, strip_fillers_for_home};
 use token::tokenize_surfaces;
 pub(crate) use token::{is_script_unit, is_word_char};
 
-use crate::lang::catalog;
+use crate::lang::{catalog, VerbKind};
 use crate::types::HomeGraph;
 
 /// Surfaces the CJK/Thai segmenter may join, from every pack set plus home names (L-13).
@@ -50,9 +50,12 @@ fn join_compounds(tokens: Vec<String>) -> Vec<String> {
         if let Some(last) = out.last_mut() {
             let joined = format!("{last}{token}");
             let fixture = last.len() > 2 && token.len() > 2 && !cat.fixture_alias(&joined).is_empty();
-            // Vietnamese "màu đỏ" joins to "maudo"; "đỏ" alone is two letters after folding.
+            // Vietnamese "màu đỏ" → "maudo", "tạm dừng" → "tamdung", "phần trăm" → "phantram"; Urdu "آن کرو" → "انکرو".
             let color = last.len() > 2 && token.len() >= 2 && cat.color(&joined).is_some();
-            if fixture || color {
+            let verb = last.len() >= 2
+                && token.len() >= 2
+                && matches!(cat.verb(&joined), Some(VerbKind::Pause | VerbKind::Percent | VerbKind::On));
+            if fixture || color || verb {
                 *last = joined;
                 continue;
             }

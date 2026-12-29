@@ -15,7 +15,7 @@ and case ids with other-language sentences. Treat those as derivatives of
 the Aquila dataset and keep this notice with them.
 
 Klar's own suites (`wohnung_mittel`, `wohnung_en`, `wohnung_live`, `assist`,
-`full_home`) are not copies of that dataset.
+`gold`, and the pure-Rust benchmark in `src/eval/benchmark/`) are not copies of that dataset.
 
 This notice covers test YAML only. It does not apply to the Klar engine,
 Home Assistant integration, add-on, or UI. Those are original Klar work

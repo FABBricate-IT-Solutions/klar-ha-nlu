@@ -1,58 +1,196 @@
 {
-  "color_names": {"red": "rautt", "blue": "blátt", "green": "grænt", "yellow": "gult", "orange": "appelsínugult", "pink": "bleikt", "black": "svart", "white": "hvítt", "purple": "fjólublátt", "warmwhite": "hlýhvítt"},
+  "color_names": {
+    "red": "rautt",
+    "blue": "blátt",
+    "green": "grænt",
+    "yellow": "gult",
+    "orange": "appelsínugult",
+    "pink": "bleikt",
+    "black": "svart",
+    "white": "hvítt",
+    "purple": "fjólublátt",
+    "warmwhite": "hlýhvítt"
+  },
   "color_forms": [
-    ["rautt", "red"],
-    ["blátt", "blue"],
-    ["grænt", "green"],
-    ["gult", "yellow"],
-    ["appelsínugult", "orange"],
-    ["bleikt", "pink"],
-    ["svart", "black"],
-    ["hvítt", "white"],
-    ["fjólublátt", "purple"],
-    ["hlýhvítt", "warmwhite"],
-    ["rauður", "red"],
-    ["rauða", "red"],
-    ["rauðan", "red"],
-    ["blár", "blue"],
-    ["bláan", "blue"],
-    ["grænn", "green"],
-    ["grænan", "green"],
-    ["gulur", "yellow"],
-    ["gulan", "yellow"],
-    ["appelsínugulur", "orange"],
-    ["bleikur", "pink"],
-    ["bleikan", "pink"],
-    ["svartur", "black"],
-    ["hvítur", "white"],
-    ["hvítan", "white"],
-    ["fjólublár", "purple"]
+    [
+      "rautt",
+      "red"
+    ],
+    [
+      "blátt",
+      "blue"
+    ],
+    [
+      "grænt",
+      "green"
+    ],
+    [
+      "gult",
+      "yellow"
+    ],
+    [
+      "appelsínugult",
+      "orange"
+    ],
+    [
+      "bleikt",
+      "pink"
+    ],
+    [
+      "svart",
+      "black"
+    ],
+    [
+      "hvítt",
+      "white"
+    ],
+    [
+      "fjólublátt",
+      "purple"
+    ],
+    [
+      "hlýhvítt",
+      "warmwhite"
+    ],
+    [
+      "rauður",
+      "red"
+    ],
+    [
+      "rauða",
+      "red"
+    ],
+    [
+      "rauðan",
+      "red"
+    ],
+    [
+      "blár",
+      "blue"
+    ],
+    [
+      "bláan",
+      "blue"
+    ],
+    [
+      "grænn",
+      "green"
+    ],
+    [
+      "grænan",
+      "green"
+    ],
+    [
+      "gulur",
+      "yellow"
+    ],
+    [
+      "gulan",
+      "yellow"
+    ],
+    [
+      "appelsínugulur",
+      "orange"
+    ],
+    [
+      "bleikur",
+      "pink"
+    ],
+    [
+      "bleikan",
+      "pink"
+    ],
+    [
+      "svartur",
+      "black"
+    ],
+    [
+      "hvítur",
+      "white"
+    ],
+    [
+      "hvítan",
+      "white"
+    ],
+    [
+      "fjólublár",
+      "purple"
+    ]
   ],
   "lexicon": {
     "native": "islenska",
-    "variants": ["is", "is-IS"],
-    "on": ["kveiktu"],
-    "off": ["slokktu", "slökktu"],
-    "open": ["opnadu"],
-    "close": ["lokadu"],
-    "query": ["hvad"],
-    "set": ["settu"],
-    "light": ["ljos"],
-    "cover": ["gardina"],
-    "climate": ["hiti"],
-    "media": ["sjonvarp"],
-    "lock": ["las"],
-    "door": ["hurd"],
-    "timer": ["timi"],
-    "list": ["listi"],
-    "fan": ["viftu"],
-    "vacuum": ["ryksuga"],
-    "scene": ["sena"],
-    "fillers": ["thad", "i"],
-    "and": ["og"],
-    "or": ["eda"],
-    "yes": ["ja"],
-    "all": ["allt"],
+    "variants": [
+      "is",
+      "is-IS"
+    ],
+    "on": [
+      "kveiktu"
+    ],
+    "off": [
+      "slokktu",
+      "slökktu"
+    ],
+    "open": [
+      "opnadu"
+    ],
+    "close": [
+      "lokadu"
+    ],
+    "query": [
+      "hvad"
+    ],
+    "set": [
+      "settu"
+    ],
+    "light": [
+      "ljos"
+    ],
+    "cover": [
+      "gardina"
+    ],
+    "climate": [
+      "hiti"
+    ],
+    "media": [
+      "sjonvarp"
+    ],
+    "lock": [
+      "las"
+    ],
+    "door": [
+      "hurd"
+    ],
+    "timer": [
+      "timi"
+    ],
+    "list": [
+      "listi"
+    ],
+    "fan": [
+      "viftu"
+    ],
+    "vacuum": [
+      "ryksuga"
+    ],
+    "scene": [
+      "sena"
+    ],
+    "fillers": [
+      "thad",
+      "i"
+    ],
+    "and": [
+      "og"
+    ],
+    "or": [
+      "eda"
+    ],
+    "yes": [
+      "ja"
+    ],
+    "all": [
+      "allt"
+    ],
     "living": "stofa",
     "kitchen": "eldhus",
     "unknown": "Ég skildi þetta ekki. Segðu til dæmis hvaða ljós á að kveikja.",
@@ -76,29 +214,165 @@
       "list_add": "A listanum."
     },
     "personality": {
-      "butler": ["Gott. ", "Gjarnan. ", ""],
-      "locker": ["Skil. ", "Buid. ", ""],
-      "fuersorglich": ["Geri thad strax. ", "Allt i lagi. ", ""],
-      "party": ["Forum. ", "Fint. ", ""],
-      "grantig": ["Allt i lagi. ", "Ef eg verd. ", ""],
-      "sarkastisch": ["Audvitad. ", "Hvada undrun. ", ""],
-      "pirat": ["Aye. ", "Skipstjori. ", ""],
-      "hippie": ["Rolegt. ", "Lett. ", ""],
-      "gollum": ["Ja. ", "Ja, minn dyrgripur. ", ""]
+      "butler": [
+        "Gott. ",
+        "Gjarnan. ",
+        ""
+      ],
+      "locker": [
+        "Skil. ",
+        "Buid. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Geri thad strax. ",
+        "Allt i lagi. ",
+        ""
+      ],
+      "party": [
+        "Forum. ",
+        "Fint. ",
+        ""
+      ],
+      "grantig": [
+        "Allt i lagi. ",
+        "Ef eg verd. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Audvitad. ",
+        "Hvada undrun. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Skipstjori. ",
+        ""
+      ],
+      "hippie": [
+        "Rolegt. ",
+        "Lett. ",
+        ""
+      ],
+      "gollum": [
+        "Ja. ",
+        "Ja, minn dyrgripur. ",
+        ""
+      ]
     },
     "numbers": [
-      "null", "einn", "tveir", "thrir", "fjorir", "fimm", "sex", "sjo", "atta", "niu", "tiu", "ellefu", "tolf", "threttan",
-      "fjortan", "fimtan", "sextan", "saujan", "atjan", "nitjan", "tuttugu", "thrjatiu", "fjortiu", "fimmtiu", "sextiu",
-      "sjotiu", "attatiu", "niutiu", "hundrad"
+      "null",
+      "einn",
+      "tveir",
+      "thrir",
+      "fjorir",
+      "fimm",
+      "sex",
+      "sjo",
+      "atta",
+      "niu",
+      "tiu",
+      "ellefu",
+      "tolf",
+      "threttan",
+      "fjortan",
+      "fimtan",
+      "sextan",
+      "saujan",
+      "atjan",
+      "nitjan",
+      "tuttugu",
+      "thrjatiu",
+      "fjortiu",
+      "fimmtiu",
+      "sextiu",
+      "sjotiu",
+      "attatiu",
+      "niutiu",
+      "hundrad"
     ],
     "and_join": " og ",
     "or_join": " eda "
   },
   "everyday": {
-    "pause": ["pásu"],
-    "add": ["bættu"],
-    "lock_v": ["læstu"],
-    "unlock": ["aflæstu"]
+    "pause": [
+      "pásu"
+    ],
+    "add": [
+      "bættu"
+    ],
+    "lock_v": [
+      "læstu"
+    ],
+    "unlock": [
+      "aflæstu"
+    ],
+    "toggle": [
+      "víxla",
+      "skipta"
+    ],
+    "mute": [
+      "þagga",
+      "hljóðlaust"
+    ],
+    "stop": [
+      "stöðva",
+      "stopp"
+    ],
+    "list_remove": [
+      "fjarlægja",
+      "eyða"
+    ],
+    "done": [
+      "búið",
+      "lokið"
+    ],
+    "bedside": [
+      "náttborð"
+    ],
+    "left": [
+      "vinstri"
+    ],
+    "right": [
+      "hægri"
+    ],
+    "wrong": [
+      "rangt",
+      "villa"
+    ],
+    "world": [
+      "höfuðborg",
+      "reikistjarna",
+      "saga",
+      "haf"
+    ],
+    "on": [
+      "kveiktu"
+    ],
+    "off": [
+      "slokktu"
+    ],
+    "set": [
+      "stilltu"
+    ],
+    "light": [
+      "ljosid",
+      "ljosinu"
+    ],
+    "climate": [
+      "hitann",
+      "hitastigid"
+    ],
+    "query": [
+      "er",
+      "hvad"
+    ],
+    "on_particles": [
+      "kveikt"
+    ],
+    "percent": [
+      "prosent"
+    ]
   },
   "speech": {
     "list_remove": "Tekið af listanum: {item}.",
@@ -122,7 +396,11 @@
     "cool_noun": "Kæling",
     "loc_home": "heima",
     "fan_set": "Viftan er stillt á {n} prósent.",
-    "jarvis": ["Að sjálfsögðu, herra. ", "Strax. ", ""],
+    "jarvis": [
+      "Að sjálfsögðu, herra. ",
+      "Strax. ",
+      ""
+    ],
     "need_which": "Hvaða tæki áttu við?",
     "correction": "Allt í lagi, ég sleppi síðustu setningunni.",
     "clarify_or": " eða ",
@@ -225,13 +503,28 @@
   },
   "empty_place": "Engin tæki.",
   "calendar": {
-    "nouns": ["dagatal", "fundur"],
-    "query": ["naestu"],
-    "create": ["baettu"],
-    "today": ["idag"],
-    "tomorrow": ["amorgun"],
-    "when": ["kl"],
-    "resume": ["halda"],
+    "nouns": [
+      "dagatal",
+      "fundur"
+    ],
+    "query": [
+      "naestu"
+    ],
+    "create": [
+      "baettu"
+    ],
+    "today": [
+      "idag"
+    ],
+    "tomorrow": [
+      "amorgun"
+    ],
+    "when": [
+      "kl"
+    ],
+    "resume": [
+      "halda"
+    ],
     "list_smoke": "hvad er a dagatalinu",
     "create_smoke": "baettu tannlaekni amorgun kl 15 dagatal",
     "speech": {
@@ -248,8 +541,12 @@
       "calendar_which": "Hvaða viðburður?",
       "calendar_no_uid": "Þessi viðburður hefur ekkert auðkenni."
     },
-    "delete": ["eyda"],
-    "move": ["faera"],
+    "delete": [
+      "eyda"
+    ],
+    "move": [
+      "faera"
+    ],
     "delete_smoke": "eyda tannlaekni dagatal",
     "move_smoke": "faera tannlaekni amorgun kl 16 dagatal"
   },
@@ -261,15 +558,47 @@
     "at_minute": "klukkan {h}:{mm}"
   },
   "household": {
-    "clock": ["hvad er klukkan", "hvada timi"],
-    "weekday": ["hvada dagur", "hvad er dagurinn", "hvaða dagur er í dag", "hvaða vikudagur er"],
-    "weather": ["hvernig er vedurid", "vedur"],
-    "explain": ["hvad heyrdir thu", "af hverju stoppadir thu"],
-    "greet": ["hallo", "saell"],
-    "thanks": ["takk", "thakka"],
-    "date": ["hvada dagsetning er i dag", "hvada dagsetning er", "hver er dagsetningin", "hvada manadardagur er i dag"],
-    "undo": ["afturkalladu thetta", "afturkalla thetta", "taktu thetta til baka"],
-    "teach": ["kalladu thetta ", "nefndu thetta "],
+    "clock": [
+      "hvad er klukkan",
+      "hvada timi"
+    ],
+    "weekday": [
+      "hvada dagur",
+      "hvad er dagurinn",
+      "hvaða dagur er í dag",
+      "hvaða vikudagur er"
+    ],
+    "weather": [
+      "hvernig er vedurid",
+      "vedur"
+    ],
+    "explain": [
+      "hvad heyrdir thu",
+      "af hverju stoppadir thu"
+    ],
+    "greet": [
+      "hallo",
+      "saell"
+    ],
+    "thanks": [
+      "takk",
+      "thakka"
+    ],
+    "date": [
+      "hvada dagsetning er i dag",
+      "hvada dagsetning er",
+      "hver er dagsetningin",
+      "hvada manadardagur er i dag"
+    ],
+    "undo": [
+      "afturkalladu thetta",
+      "afturkalla thetta",
+      "taktu thetta til baka"
+    ],
+    "teach": [
+      "kalladu thetta ",
+      "nefndu thetta "
+    ],
     "heard_nothing": "Ég hef ekki heyrt neitt enn þá.",
     "heard": "Ég heyrði: {text}.",
     "executed": " Framkvæmt: {names}.",
@@ -290,25 +619,60 @@
     "today_ok": "Í dag er {weekday}, {date}.",
     "no_weather": "Ég finn engin veðurgögn."
   },
-  "except": ["nema", "an"],
+  "except": [
+    "nema",
+    "an"
+  ],
   "floors": {
-    "upper": ["haed", "upp"],
-    "ground": ["nedri", "nidri"]
+    "upper": [
+      "haed",
+      "upp"
+    ],
+    "ground": [
+      "nedri",
+      "nidri"
+    ]
   },
   "rooms": {
-    "entryway": ["anddyri"],
-    "family_room": ["stofafam"],
-    "laundry": ["thvottahus"],
-    "powder_room": ["klósett"],
-    "garage": ["garage"],
-    "bedroom_2": ["svefnherbergi2"],
-    "bedroom_3": ["svefnherbergi3"],
-    "bedroom_4": ["svefnherbergi4"],
-    "master_bath": ["badmaster"],
-    "kids": ["svefnherbergikids"],
-    "dining": ["stofafamess"],
-    "master_bedroom": ["svefnherbergi"],
-    "hallway": ["anddyrigang"]
+    "entryway": [
+      "anddyri"
+    ],
+    "family_room": [
+      "stofafam"
+    ],
+    "laundry": [
+      "thvottahus"
+    ],
+    "powder_room": [
+      "klósett"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "svefnherbergi2"
+    ],
+    "bedroom_3": [
+      "svefnherbergi3"
+    ],
+    "bedroom_4": [
+      "svefnherbergi4"
+    ],
+    "master_bath": [
+      "badmaster"
+    ],
+    "kids": [
+      "svefnherbergikids"
+    ],
+    "dining": [
+      "stofafamess"
+    ],
+    "master_bedroom": [
+      "svefnherbergi"
+    ],
+    "hallway": [
+      "anddyrigang"
+    ]
   },
   "things": {
     "island": "eyja",
@@ -333,28 +697,77 @@
     "warmwhite": "heitthvitt",
     "quiet": "hlaera"
   },
-  "dock": ["stod", "heim"],
-  "play": ["spila"],
+  "dock": [
+    "stod",
+    "heim"
+  ],
+  "play": [
+    "spila"
+  ],
   "timer": {
-    "decrease": ["minnka"],
+    "decrease": [
+      "minnka"
+    ],
     "how_long": "Hversu lengi?",
     "units": {
-      "hours": ["klukkustund"],
-      "minutes": ["minuta"],
-      "seconds": ["sekunda"]
+      "hours": [
+        "klukkustund"
+      ],
+      "minutes": [
+        "minuta"
+      ],
+      "seconds": [
+        "sekunda"
+      ]
     },
-    "music": ["tonlist"],
-    "cancel": ["hættu", "hætta", "stöðvaðu", "eyddu", "afturkalla"],
-    "nouns": ["tímamælir", "tímamæli", "tímamælinn"]
+    "music": [
+      "tonlist"
+    ],
+    "cancel": [
+      "hættu",
+      "hætta",
+      "stöðvaðu",
+      "eyddu",
+      "afturkalla"
+    ],
+    "nouns": [
+      "tímamælir",
+      "tímamæli",
+      "tímamælinn"
+    ]
   },
-  "negation": ["ekki", "nei", "aldrei", "enginn", "engin", "ekkert"],
+  "negation": [
+    "ekki",
+    "nei",
+    "aldrei",
+    "enginn",
+    "engin",
+    "ekkert"
+  ],
   "mood": {
-    "requests": ["geturðu", "getur þú", "gætirðu", "viltu"]
+    "requests": [
+      "geturðu",
+      "getur þú",
+      "gætirðu",
+      "viltu"
+    ],
+    "refers": [
+      "það",
+      "þau"
+    ]
   },
   "no": "Nei",
   "news": {
-    "news": ["frettir", "frett", "briefing"],
-    "news_dismiss": ["stop", "nog", "nei"],
+    "news": [
+      "frettir",
+      "frett",
+      "briefing"
+    ],
+    "news_dismiss": [
+      "stop",
+      "nog",
+      "nei"
+    ],
     "news_intro": "Ég skoða nýjustu fréttir.",
     "news_nudge": "Viltu heyra meira um eina?",
     "news_done": "Allt í lagi."
@@ -367,14 +780,53 @@
     "topics": "íþróttir=íþróttir íþrótta=íþróttir stjórnmál=stjórnmál viðskipti=viðskipti tækni=tækni vísindi=vísindi menning=menning",
     "glue": "hvað hvaða hverjar eru er gefðu segðu lestu vil ég fá heyra vita getur þú mér nýjustu helstu dagsins í dag allar allt stutt yfirlit núna heiminum gerðist gerst á og",
     "say": [
-      "Hverjar eru helstu fréttir dagsins?", "Segðu mér meira um skólana", "Hvað gerðist í skólunum?",
-      "Gefðu mér allar nýjustu fréttirnar um það", "íþróttafréttir", "fréttir um Tesla"
+      "Hverjar eru helstu fréttir dagsins?",
+      "Segðu mér meira um skólana",
+      "Hvað gerðist í skólunum?",
+      "Gefðu mér allar nýjustu fréttirnar um það",
+      "íþróttafréttir",
+      "fréttir um Tesla"
     ],
-    "want": ["íþróttir", "tesla"]
+    "want": [
+      "íþróttir",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur", "sunnudagur"],
-    "months": ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],
+    "weekdays": [
+      "mánudagur",
+      "þriðjudagur",
+      "miðvikudagur",
+      "fimmtudagur",
+      "föstudagur",
+      "laugardagur",
+      "sunnudagur"
+    ],
+    "months": [
+      "janúar",
+      "febrúar",
+      "mars",
+      "apríl",
+      "maí",
+      "júní",
+      "júlí",
+      "ágúst",
+      "september",
+      "október",
+      "nóvember",
+      "desember"
+    ],
     "pattern": "{d}. {month} {y}"
+  },
+  "morphology": {
+    "room_suffixes": [
+      "unni",
+      "inu",
+      "inn",
+      "in",
+      "id",
+      "nu",
+      "num"
+    ]
   }
 }

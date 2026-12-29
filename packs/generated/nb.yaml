@@ -12,6 +12,8 @@ extends: nb
 native: Norsk Bokmål
 script: Latn
 verbs:
+- - aapne
+  - Open
 - - active
   - 'On'
 - - apne
@@ -20,8 +22,18 @@ verbs:
   - Color
 - - blatt
   - Color
+- - bytt
+  - Toggle
 - - demp
   - Dim
+- - er
+  - Query
+- - ferdig
+  - ListComplete
+- - fjern
+  - ListRemove
+- - fullfort
+  - ListComplete
 - - gronn
   - Color
 - - gront
@@ -44,6 +56,8 @@ verbs:
   - Lock
 - - las
   - Lock
+- - laseopp
+  - Unlock
 - - legg
   - Add
 - - lilla
@@ -52,14 +66,20 @@ verbs:
   - List
 - - lukk
   - Close
+- - lydlos
+  - Mute
 - - medium
   - Dim
 - - morkere
   - Dim
 - - next
   - Next
+- - opplas
+  - Unlock
 - - oransje
   - Color
+- - pause
+  - Pause
 - - play
   - Play
 - - prosent
@@ -82,12 +102,18 @@ verbs:
   - Switch
 - - slaa
   - 'Off'
+- - slett
+  - ListRemove
 - - slukk
   - 'Off'
 - - spill
   - Play
+- - stans
+  - Stop
 - - stasjon
   - Dock
+- - stopp
+  - Stop
 - - stovsuger
   - VacuumNoun
 - - svart
@@ -100,6 +126,8 @@ verbs:
   - Timer
 - - varmhvit
   - Color
+- - veksle
+  - Toggle
 - - vifte
   - FanNoun
 talk:
@@ -118,6 +146,7 @@ talk:
   - og
   - then
   particles:
+  - paa
   - av
   - tenn
   - slaa
@@ -135,29 +164,39 @@ talk:
   query_hint:
   - hva
   - hvordan
+  - er
   question_starts:
   - hva
   - hvordan
+  - er
   question_words:
   - hva
   - hvordan
-  correction: []
+  - er
+  correction:
+  - feil
+  - galt
   clarify_pick: []
 nouns:
   light_nouns:
   - lys
+  - lyset
   light_singular:
   - lys
+  - lyset
   light_plural: []
   cover_nouns:
   - gardin
+  - gardinene
   curtain_nouns:
   - gardin
+  - gardinene
   fan_nouns:
   - vifte
   climate_nouns:
   - varme
   - temperatur
+  - varmen
   media_nouns:
   - tv
   - musikk
@@ -186,6 +225,7 @@ nouns:
   switch_plural: []
   device_side:
   - lys
+  - lyset
   - vifte
   - tv
   - gardin
@@ -463,9 +503,7 @@ numbers:
   - 24
 - - fireogtjue
   - 24
-- - fem og tjue
-  - 25
-- - femogtjue
+- - tjuefem
   - 25
 - - seks og tjue
   - 26

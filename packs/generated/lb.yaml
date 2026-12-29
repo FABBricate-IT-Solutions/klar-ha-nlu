@@ -23,12 +23,24 @@ verbs:
   - Dim
 - - dunkel
   - Dim
+- - emschalten
+  - Toggle
+- - erleedegt
+  - ListComplete
+- - ewechhuelen
+  - ListRemove
+- - faeerdeg
+  - ListComplete
 - - giel
   - Color
 - - green
   - Color
 - - greng
   - Color
+- - halen
+  - Stop
+- - laeschen
+  - ListRemove
 - - lescht
   - List
 - - maach
@@ -43,6 +55,8 @@ verbs:
   - Next
 - - opmaachen
   - Open
+- - opspaeren
+  - Unlock
 - - orange
   - Color
 - - paus
@@ -61,6 +75,8 @@ verbs:
   - Color
 - - rosa
   - Color
+- - roueg
+  - Mute
 - - rout
   - Color
 - - schalt
@@ -73,6 +89,8 @@ verbs:
   - Add
 - - spaer
   - Lock
+- - spaeren
+  - Lock
 - - spill
   - Play
 - - statioun
@@ -81,6 +99,10 @@ verbs:
   - VacuumNoun
 - - stell
   - Set
+- - stomm
+  - Mute
+- - stopp
+  - Stop
 - - szen
   - Scene
 - - timer
@@ -101,6 +123,8 @@ verbs:
   - Query
 - - white
   - Color
+- - wiesselen
+  - Toggle
 - - yellow
   - Color
 - - zereck
@@ -141,7 +165,9 @@ talk:
   - wat
   question_words:
   - wat
-  correction: []
+  correction:
+  - falsch
+  - feeler
   clarify_pick: []
 nouns:
   light_nouns:
@@ -790,6 +816,8 @@ household:
   clock:
   - wéi spéit
   - wéi vill auer
+  - wei speit ass et
+  - wéi spéit ass et
   date:
   - wéi en datum ass haut
   - wéi en datum hu mir

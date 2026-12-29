@@ -1,6 +1,7 @@
 //! Held-out evaluation, Assist comparison, process benches, and release scorecards.
 
 mod bench;
+pub mod benchmark;
 mod compare;
 mod corpus;
 mod metrics;
@@ -151,6 +152,7 @@ pub fn gate_scorecard(card: &Scorecard) -> Result<(), String> {
 pub use cli::{run as run_cli, Command as EvalCommand};
 
 mod cli {
+    use super::benchmark::{format_report, run_all, BenchmarkConfig, Category};
     use super::{bench_language, family_home, format_language_bench, gate_scorecard, run_scorecard, UNKNOWN_COMMIT};
     use std::path::PathBuf;
 
@@ -173,6 +175,26 @@ mod cli {
                 let bench = bench_language(&home, &language, repeat)?;
                 Ok(format_language_bench(repeat, &bench))
             }
+            Command::FullBench { languages, categories, json, verbose, fail_below_100 } => {
+                let mut parsed_cats = Vec::new();
+                for slug in categories {
+                    let cat = Category::from_slug(&slug).ok_or_else(|| format!("unknown benchmark category `{slug}`"))?;
+                    parsed_cats.push(cat);
+                }
+                let report = run_all(&BenchmarkConfig { languages, categories: parsed_cats })?;
+                let rendered = if json {
+                    serde_json::to_string_pretty(&report).map_err(|err| err.to_string())?
+                } else {
+                    format_report(&report, verbose)
+                };
+                if fail_below_100 && !report.is_perfect() {
+                    return Err(format!(
+                        "{rendered}\nbenchmark failed: {}/{} languages at 100% ({} failed cases)",
+                        report.passing_languages, report.total_languages, report.failed_cases
+                    ));
+                }
+                Ok(rendered)
+            }
         }
     }
 
@@ -180,5 +202,6 @@ mod cli {
         Scorecard { out: Option<PathBuf> },
         Gate { out: Option<PathBuf> },
         Bench { language: String, repeat: u32 },
+        FullBench { languages: Vec<String>, categories: Vec<String>, json: bool, verbose: bool, fail_below_100: bool },
     }
 }
