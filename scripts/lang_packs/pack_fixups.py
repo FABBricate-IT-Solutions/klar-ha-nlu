@@ -156,11 +156,17 @@ def ensure_action_speech(speech: dict, w: dict) -> None:
 def scrub_chat(code: str, chat: dict, w: dict, greets: list[str]) -> None:
     if thanks := household_for(code).get("thanks"):
         chat["thanks"] = list(thanks)
-    on_verbs = set(w.get("on") or [])
+    action_verbs = {
+        word
+        for kind in ("on", "off", "open", "close", "lock", "unlock")
+        for word in (w.get(kind) or [])
+    }
     if greets:
-        chat["greet"] = greets
-    elif chat.get("greet") and set(chat["greet"]) <= on_verbs:
+        chat["greet"] = [word for word in greets if word not in action_verbs]
+    elif chat.get("greet") and set(chat["greet"]) <= action_verbs:
         chat["greet"] = []
+    for key in ("identity", "yarn", "open"):
+        chat[key] = [word for word in (chat.get(key) or []) if word not in action_verbs]
     for key in ("feeling", "tell", "advice", "world", "open"):
         chat[key] = [word for word in (chat.get(key) or []) if word not in EN_CHAT_STUBS]
     # Parity reject probes need a world cue; reuse a weather phrase head, never EN "weather".

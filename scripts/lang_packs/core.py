@@ -394,8 +394,8 @@ def pack(
         euro_chat(
             [on0],
             [],
-            [on0],
-            [on0],
+            [],
+            [],
             ["news"],
             "News.",
             "More?",

@@ -74,6 +74,12 @@ kind = "logic"
 job = "Search, inspect, and update home entities, areas, and coverage gaps for Lotse."
 
 [[responsibility.module]]
+path = "src/lookup/mod.rs"
+owner = "engine"
+kind = "logic"
+job = "Fetch opt-in Wikidata/Wikipedia factual snippets and ground spoken LLM replies against them."
+
+[[responsibility.module]]
 path = "src/llm/trainer_tools.rs"
 owner = "engine"
 kind = "logic"

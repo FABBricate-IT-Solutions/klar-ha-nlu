@@ -13,16 +13,100 @@ const CACHE_TTL: Duration = Duration::from_secs(6 * 60 * 60);
 const CACHE_MAX: usize = 256;
 
 const KINDS: &[(&str, &[&str])] = &[
-    ("area", &["gross", "groesse", "größe", "fläche", "flaeche", "quadratmeter", "quadratkilometer", "area", "size", "big", "large"]),
-    ("population", &["einwohner", "bevölkerung", "bevoelkerung", "population"]),
-    ("head", &["präsident", "praesident", "bundespräsident", "bundespraesident", "president", "staatsoberhaupt"]),
-    ("government", &["kanzler", "kanzlerin", "bundeskanzler", "chancellor", "regierungschef"]),
-    ("capital", &["hauptstadt", "capital"]),
+    (
+        "area",
+        &[
+            "gross",
+            "groesse",
+            "größe",
+            "fläche",
+            "flaeche",
+            "quadratmeter",
+            "quadratmetern",
+            "quadratkilometer",
+            "quadratkilometern",
+            "km2",
+            "area",
+            "size",
+            "big",
+            "large",
+            "superficie",
+            "surface",
+            "grand",
+            "grande",
+            "oppervlakte",
+            "groot",
+        ],
+    ),
+    (
+        "population",
+        &[
+            "einwohner",
+            "bevölkerung",
+            "bevoelkerung",
+            "population",
+            "habitants",
+            "habitantes",
+            "abitanti",
+            "inwoners",
+            "bevolking",
+            "popolazione",
+            "población",
+            "poblacion",
+            "população",
+            "populacao",
+        ],
+    ),
+    (
+        "head",
+        &[
+            "präsident",
+            "praesident",
+            "präsidenten",
+            "praesidenten",
+            "präsidentin",
+            "praesidentin",
+            "bundespräsident",
+            "bundespraesident",
+            "bundespräsidenten",
+            "bundespraesidenten",
+            "president",
+            "presidents",
+            "président",
+            "présidente",
+            "presidente",
+            "presidenta",
+            "staatsoberhaupt",
+            "staatsoberhaupts",
+        ],
+    ),
+    (
+        "government",
+        &[
+            "kanzler",
+            "kanzlers",
+            "kanzlerin",
+            "bundeskanzler",
+            "bundeskanzlers",
+            "chancellor",
+            "chancelier",
+            "regierungschef",
+            "regierungschefs",
+            "premierminister",
+            "premierministers",
+            "premierministerin",
+            "premier",
+            "canciller",
+            "cancelliere",
+        ],
+    ),
+    ("capital", &["hauptstadt", "capital", "capitale", "hoofdstad"]),
 ];
 
 const SKIP_ENTITY: &[&str] = &["song", "album", "film", "submarine", "olymp", "former", "television", "bicycle", "football", "painting"];
 const COUNTRY_DESC: &[&str] = &["country", "republik", "republic", "kingdom", "königreich", "staat", "land in"];
 const REGION_DESC: &[&str] = &["federated state", "state in", "bundesland"];
+const CONTINENT_DESC: &[&str] = &["continent", "kontinent"];
 
 pub fn fact_kind(text: &str) -> &'static str {
     let bag: HashSet<String> = words(text).into_iter().collect();
@@ -67,7 +151,7 @@ pub fn pick_country(payload: &Value) -> String {
         }
         found.push((eid.to_string(), desc));
     }
-    for hints in [COUNTRY_DESC, REGION_DESC] {
+    for hints in [COUNTRY_DESC, REGION_DESC, CONTINENT_DESC] {
         for (eid, desc) in &found {
             if hints.iter().any(|hint| desc.contains(hint)) {
                 return eid.clone();

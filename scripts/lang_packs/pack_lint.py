@@ -194,10 +194,15 @@ def _lint_household_chat(name: str, text: str) -> list[str]:
         errors.append(f"{name}: household.weekday is empty")
     clock = _list_field(text, "clock")
     weather = _list_field(text, "weather")
-    on_verbs = {word for word, kind in VERB_RE.findall(text) if kind == "On"}
-    greet = _list_field(text, "greet")
-    if greet and set(greet) <= on_verbs:
-        errors.append(f"{name}: chat.greet is only On verbs {greet}")
+    action_verbs = {
+        word
+        for word, kind in VERB_RE.findall(text)
+        if kind in {"On", "Off", "Open", "Close", "Lock", "Unlock"}
+    }
+    for field in ("greet", "identity", "yarn", "open"):
+        leaked = [word for word in _list_field(text, field) if word in action_verbs]
+        if leaked:
+            errors.append(f"{name}: chat.{field} contains action verbs {leaked}")
     for field, words in (("feeling", _list_field(text, "feeling")), ("tell", _list_field(text, "tell")), ("advice", _list_field(text, "advice"))):
         stubs = [word for word in words if word in EN_CHAT_STUBS]
         if stubs and name not in {"en", "en_gb"}:

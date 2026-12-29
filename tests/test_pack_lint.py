@@ -45,7 +45,8 @@ class PackLintCatchTests(unittest.TestCase):
                 'done: "{name}",\nturn_on: "{target}.",\nturn_off: "{target}.",',
                 body='colors: &[("red", "red"), ("blue", "blue")],\n'
                 'weekday: &[],\nclock: &["ايش موقت"],\nweather: &["ايش حراره"],\n'
-                'explain: &["ايش اطفي حط"],\ngreet: &["شغل"],\nfeeling: &["mood"],\n'
+                'explain: &["ايش اطفي حط"],\ngreet: &["شغل"],\nidentity: &["شغل"],\n'
+                'yarn: &["شغل"],\nopen: &["شغل"],\nfeeling: &["mood"],\n'
                 'tell: &["tell"],\nadvice: &["idea"],\n'
                 'fillers: &["und"],\nlight_nouns: &["ضوء"],\n',
                 verbs='("شغل", VerbKind::On),\n("اطفي", VerbKind::Off),\n("حط", VerbKind::Set),\n'
@@ -63,6 +64,10 @@ class PackLintCatchTests(unittest.TestCase):
             self.assertIn("English color", blob)
             self.assertIn("weekday is empty", blob)
             self.assertIn("EN stubs", blob)
+            self.assertIn("chat.greet contains action verbs", blob)
+            self.assertIn("chat.identity contains action verbs", blob)
+            self.assertIn("chat.yarn contains action verbs", blob)
+            self.assertIn("chat.open contains action verbs", blob)
             self.assertIn("German und", blob)
             self.assertIn("native_name is English", blob)
 
