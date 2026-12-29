@@ -47,17 +47,19 @@ pub fn command_via(root: &TempDir, http: SocketAddr, wyoming: SocketAddr, launch
     std::fs::create_dir_all(&config).expect("config dir");
     std::fs::create_dir_all(&data).expect("data dir");
     let log = std::fs::OpenOptions::new().create(true).append(true).open(root.file("engine.log")).expect("log file");
-    let binary = env!("CARGO_BIN_EXE_klar");
+    let binary = std::env::var("NEXTEST_BIN_EXE_klar")
+        .or_else(|_| std::env::var("CARGO_BIN_EXE_klar"))
+        .unwrap_or_else(|_| env!("CARGO_BIN_EXE_klar").to_string());
     let mut command = match launch {
-        Launch::Direct => Command::new(binary),
+        Launch::Direct => Command::new(&binary),
         Launch::AsPidOne => {
             let mut command = Command::new(PID_NAMESPACE[0]);
-            command.args(&PID_NAMESPACE[1..]).arg(binary);
+            command.args(&PID_NAMESPACE[1..]).arg(&binary);
             command
         }
         Launch::FdLimit(limit) => {
             let mut command = Command::new("sh");
-            command.arg("-c").arg(format!("ulimit -n {limit} && exec \"$@\"")).arg("sh").arg(binary);
+            command.arg("-c").arg(format!("ulimit -n {limit} && exec \"$@\"")).arg("sh").arg(&binary);
             command
         }
     };
