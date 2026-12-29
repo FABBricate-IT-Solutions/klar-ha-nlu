@@ -4,6 +4,7 @@ import {
   HouseIcon,
   MenuIcon,
   MessageSquareIcon,
+  MicIcon,
   MoonIcon,
   SearchIcon,
   SettingsIcon,
@@ -24,6 +25,7 @@ import { TrainerToggle } from "./TrainerDock";
 
 const tabIcons: Record<Tab, typeof HomeIcon> = {
   home: HomeIcon,
+  voice: MicIcon,
   conversations: MessageSquareIcon,
   rules: ShieldIcon,
   house: HouseIcon,
@@ -31,7 +33,7 @@ const tabIcons: Record<Tab, typeof HomeIcon> = {
   settings: SettingsIcon,
 };
 
-const navTabs: Tab[] = ["home", "conversations", "rules", "house", "lab", "settings"];
+const navTabs: Tab[] = ["home", "voice", "conversations", "rules", "house", "lab", "settings"];
 
 export function AppHeader({
   ui,
@@ -64,7 +66,7 @@ export function AppHeader({
   onTrainerOpenChange: (open: boolean) => void;
   onOpenQuick?: () => void;
   onToggleTheme: () => void;
-  onGo: (tab: Tab, extra?: Partial<Pick<UiState, "house_view" | "rules_view" | "settings_view">>) => void;
+  onGo: (tab: Tab, extra?: Partial<Pick<UiState, "voice_view" | "house_view" | "rules_view" | "settings_view">>) => void;
 }) {
   const copy = lotseCopy(locale);
   const tCopy = telemetryCopy(locale);

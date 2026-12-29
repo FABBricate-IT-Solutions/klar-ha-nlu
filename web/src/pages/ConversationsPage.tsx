@@ -200,6 +200,16 @@ export function ConversationsPage({
                 <div className="conv-head">
                   <div className="flex flex-wrap items-center gap-2">
                     <DecisionBadge decision={turn.decision} />
+                    {turn.speaker_name ? (
+                      <span className="chip inline-flex items-center gap-1.5">
+                        <span
+                          className="size-2 rounded-full"
+                          style={{ background: turn.speaker_color || "var(--primary)" }}
+                        />
+                        {turn.speaker_name}
+                        {turn.speaker_score != null ? ` ${Math.round(turn.speaker_score * 100)}%` : ""}
+                      </span>
+                    ) : null}
                     <h2 className="text-sm font-medium text-muted-foreground">{when || turn.decision}</h2>
                     {turn.preferred_area ? <span className="chip">{t.heardIn}: {turn.preferred_area}</span> : null}
                   </div>

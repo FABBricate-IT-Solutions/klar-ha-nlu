@@ -21,6 +21,9 @@ struct Args {
     /// Wyoming Intent-Server
     #[arg(long, default_value = "127.0.0.1:10500")]
     wyoming: String,
+    /// Wyoming STT / Klar Voice Server (`KLAR_WYOMING_STT`; leer oder `off` deaktiviert Listener)
+    #[arg(long)]
+    wyoming_stt: Option<String>,
     /// Home-Assistant-Config (read-only), z. B. /config
     #[arg(long, default_value = "/config")]
     config_dir: PathBuf,
@@ -275,9 +278,19 @@ async fn run_command() -> ExitCode {
         };
     }
 
+    let wyoming_stt_raw = args.wyoming_stt.or_else(|| std::env::var("KLAR_WYOMING_STT").ok()).unwrap_or_else(|| {
+        if args.wyoming.ends_with(":10500") {
+            "127.0.0.1:10541".to_string()
+        } else {
+            // Non-default Wyoming port (e.g. parallel test / e2e instances): bind an ephemeral port so
+            // Klar Voice stays active without colliding on 10541.
+            "127.0.0.1:0".to_string()
+        }
+    });
     let ended = run(RuntimeArgs {
         http: args.http,
         wyoming: args.wyoming,
+        wyoming_stt: (!wyoming_stt_raw.trim().is_empty() && !wyoming_stt_raw.eq_ignore_ascii_case("off")).then_some(wyoming_stt_raw),
         config_dir: args.config_dir,
         data_dir: args.data_dir,
         token: args.token,

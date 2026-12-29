@@ -84,25 +84,39 @@ class NoPartialPublishTests(unittest.TestCase):
 
 
 class ReleaseTargetsOnEveryPrTests(unittest.TestCase):
-    """V-09: musl release targets and both Dockerfiles build on every PR."""
+    """V-09: gnu+ONNX container targets and both Dockerfiles build on every PR; Build also ships musl HACS tarballs."""
 
-    def test_ci_builds_both_musl_targets(self) -> None:
+    def test_ci_builds_both_container_targets_and_build_ships_hybrid_targets(self) -> None:
         jobs = load("ci.yml")["jobs"]
         package_job = jobs["release-targets"]
         targets = {row["target"] for row in package_job["strategy"]["matrix"]["include"]}
         self.assertEqual(
             targets,
-            {"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"},
+            {"x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"},
         )
         build_x86 = run_steps(jobs["build-release-x86_64"])
         build_arm = run_steps(jobs["build-release-arm64"])
-        self.assertIn("cargo build --release --locked --target x86_64-unknown-linux-musl", build_x86)
-        self.assertIn("cargo build --release --locked --target aarch64-unknown-linux-musl", build_arm)
+        self.assertIn("cargo build --release --locked --target x86_64-unknown-linux-gnu", build_x86)
+        self.assertIn("cargo build --release --locked --target aarch64-unknown-linux-gnu", build_arm)
         self.assertIn("build-release-x86_64", package_job["needs"])
         self.assertIn("build-release-arm64", package_job["needs"])
         runs = run_steps(package_job)
         self.assertIn("docker/Dockerfile", runs)
         self.assertIn("docker-smoke.sh", runs)
+
+        # Release workflow ships both musl standalone tarballs (--no-default-features) and gnu+ONNX images.
+        build_job = load("build.yml")["jobs"]["build"]
+        matrix = build_job["strategy"]["matrix"]["include"]
+        self.assertEqual(
+            {row["musl_target"] for row in matrix},
+            {"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"},
+        )
+        self.assertEqual(
+            {row["gnu_target"] for row in matrix},
+            {"x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"},
+        )
+        build_runs = run_steps(build_job)
+        self.assertIn("--no-default-features", build_runs)
 
     def test_ci_builds_the_root_dockerfile(self) -> None:
         job = load("ci.yml")["jobs"]["dockerfile-root"]

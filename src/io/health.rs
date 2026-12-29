@@ -27,6 +27,7 @@ pub(crate) struct Health {
     pub(crate) overlay: OverlayHealth,
     pub(crate) llm: LlmPublic,
     pub(crate) wyoming: WyomingHealth,
+    pub(crate) voice: crate::voice::VoiceHealthSummary,
     /// Latency, sessions, overlay writes, catalog cache, Wyoming (3.10).
     pub(crate) ops: OpsSnapshot,
 }
@@ -91,6 +92,7 @@ pub(crate) async fn snapshot(state: &AppState) -> Health {
         overlay: OverlayHealth { status: overlay },
         llm,
         wyoming: WyomingHealth { listening: state.wyoming_up.load(Ordering::Relaxed) },
+        voice: state.voice.health_summary(),
         ops: ops().snapshot(),
     }
 }

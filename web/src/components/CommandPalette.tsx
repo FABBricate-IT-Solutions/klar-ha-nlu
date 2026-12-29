@@ -5,12 +5,16 @@ import {
   HomeIcon,
   HouseIcon,
   MessageSquareIcon,
+  MicIcon,
   MoonIcon,
+  RadioIcon,
   SearchIcon,
   SettingsIcon,
   ShieldIcon,
   SparklesIcon,
   SunIcon,
+  UsersIcon,
+  WavesIcon,
   ZapIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -48,7 +52,7 @@ export function CommandPalette({
   locale: string;
   parseLanguage: string;
   theme: Theme;
-  onGo: (tab: Tab, extra?: Partial<Pick<UiState, "house_view" | "rules_view" | "settings_view">>) => void;
+  onGo: (tab: Tab, extra?: Partial<Pick<UiState, "voice_view" | "house_view" | "rules_view" | "settings_view">>) => void;
   onReplay: (text: string) => void;
   onToggleTheme: () => void;
   onOpenLotse: () => void;
@@ -65,6 +69,11 @@ export function CommandPalette({
 
   const navItems = useMemo<NavTarget[]>(() => [
     { id: "home", label: t.home, hint: "Dashboard & telemetry", keywords: "home dashboard metrics correlation", icon: HomeIcon, run: () => onGo("home") },
+    { id: "voice-overview", label: `${t.voice} · Studio`, hint: "Klar Voice overview & live feed", keywords: "voice stt wyoming speaker voxlock overview", icon: MicIcon, run: () => onGo("voice", { voice_view: "overview" }) },
+    { id: "voice-people", label: `${t.voice} · People`, hint: "Enrolled voiceprints & HA links", keywords: "voice people enroll speaker samples", icon: UsersIcon, run: () => onGo("voice", { voice_view: "people" }) },
+    { id: "voice-satellites", label: `${t.voice} · Satellites`, hint: "Room satellites & access policies", keywords: "voice satellites rooms policy voxlock", icon: RadioIcon, run: () => onGo("voice", { voice_view: "satellites" }) },
+    { id: "voice-sessions", label: `${t.voice} · Sessions`, hint: "Waveform A/B & Replay Lab", keywords: "voice sessions waveform replay audio", icon: WavesIcon, run: () => onGo("voice", { voice_view: "sessions" }) },
+    { id: "voice-engine", label: `${t.voice} · Engine`, hint: "ONNX models, STT & HA Bridge", keywords: "voice onnx models redimnet silero voxlock stt", icon: CpuIcon, run: () => onGo("voice", { voice_view: "engine" }) },
     { id: "lab", label: t.lab, hint: "Live NLU inspector", keywords: "lab parse debug trace test", icon: FlaskConicalIcon, run: () => onGo("lab") },
     { id: "rules-policies", label: `${t.rules} · ${t.policies}`, hint: "Match, Lexicon & House", keywords: "rules policies match lexicon govern seed", icon: ShieldIcon, run: () => onGo("rules", { rules_view: "policies" }) },
     { id: "rules-routines", label: `${t.rules} · ${t.routines}`, hint: "Voice scripts", keywords: "routines scripts macros", icon: ShieldIcon, run: () => onGo("rules", { rules_view: "routines" }) },

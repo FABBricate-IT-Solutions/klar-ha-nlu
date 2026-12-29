@@ -84,6 +84,40 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/setup/token` | Read | Supervisor/Loopback holt das automatisch erzeugte Schreib-Token (frische App-Installation). |
 | `GET` | `/api/v2/speech/asr_boost` | Read | Whisper-Bias-Liste für externes STT. |
 | `POST` | `/api/v2/speech/render` | Read | Sprache nach Execute aus HA-Zustandsschnappschuss. |
+| `GET` | `/api/v2/voice/enroll/passage` | Read | Sprachabhängige Vorlesesätze für das geführte Stimm-Training. |
+| `GET` | `/api/v2/voice/ha` | Read | Zwischengespeicherte HA-Discovery für Satelliten, Personen, Kalender und Mediaplayer. |
+| `POST` | `/api/v2/voice/ha/refresh` | Write | Sofortige HA-Zustands-Discovery für Klar Voice anstoßen. |
+| `GET` | `/api/v2/voice/live` | Read | SSE-Stream für Live-Ereignisse (Sprecher, Satelliten, Training, Modell-Downloads). |
+| `GET` | `/api/v2/voice/logs` | Read | Aktuelle Klar-Voice-Diagnose-Logs aus dem Ringpuffer. |
+| `GET` | `/api/v2/voice/models` | Read | Klar-Voice-ONNX-Modelle mit Installationsstatus und Download-Fortschritt listen. |
+| `POST` | `/api/v2/voice/models/download-all` | Write | Alle fehlenden Klar-Voice-ONNX-Modelle mit SHA-256-Prüfung laden. |
+| `DELETE` | `/api/v2/voice/models/{id}` | Write | Installierte Klar-Voice-ONNX-Modelldatei löschen. |
+| `POST` | `/api/v2/voice/models/{id}/download` | Write | Ein Klar-Voice-ONNX-Modell laden und die Laufzeit live neu laden. |
+| `POST` | `/api/v2/voice/models/{id}/upload` | Write | Lokale `.onnx`-Modelldatei manuell hochladen und live aktivieren. |
+| `GET` | `/api/v2/voice/people` | Read | Haushaltspersonen für die Sprechererkennung listen oder anlegen. |
+| `POST` | `/api/v2/voice/people` | Write | Haushaltspersonen für die Sprechererkennung listen oder anlegen. |
+| `DELETE` | `/api/v2/voice/people/{id}` | Write | Haushaltsperson samt Stimmprofil bearbeiten oder löschen. |
+| `PATCH` | `/api/v2/voice/people/{id}` | Write | Haushaltsperson samt Stimmprofil bearbeiten oder löschen. |
+| `POST` | `/api/v2/voice/people/{id}/enroll/chunk` | Write | 16-kHz-PCM-Audio-Chunks in eine aktive Browser-Trainings-Session streamen. |
+| `POST` | `/api/v2/voice/people/{id}/enroll/finish` | Write | Browser-Stimm-Training abschließen und als Stimmprobe speichern. |
+| `POST` | `/api/v2/voice/people/{id}/enroll/start` | Write | Browser-Mikrofon-Training für eine Person starten. |
+| `POST` | `/api/v2/voice/people/{id}/samples` | Write | WAV-Stimmprobe für eine Person hochladen. |
+| `DELETE` | `/api/v2/voice/people/{id}/samples/{sample_id}` | Write | Stimmprobe löschen und das Stimmprofil neu berechnen. |
+| `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Gespeicherte Trainings-WAV-Stimmprobe streamen. |
+| `GET` | `/api/v2/voice/satellites` | Read | Erkannte Assist-Satelliten mit gerätespezifischen Voice-Match-Policies listen. |
+| `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
+| `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
+| `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |
+| `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Satelliten-Stimm-Training beenden und gesammelte Sprache optional speichern. |
+| `GET` | `/api/v2/voice/sessions` | Read | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
+| `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Details einer Sprachsession abrufen oder Session löschen. |
+| `GET` | `/api/v2/voice/sessions/{id}` | Read | Details einer Sprachsession abrufen oder Session löschen. |
+| `POST` | `/api/v2/voice/sessions/{id}/assign` | Write | Aufgezeichnete Session-Aufnahme als Kalibrierungs-Stimmprobe einer Person zuordnen. |
+| `GET` | `/api/v2/voice/sessions/{id}/audio` | Read | Rohe oder bereinigte/isolierte WAV-Datei einer Sprachsession streamen. |
+| `POST` | `/api/v2/voice/sessions/{id}/replay` | Read | Voice-Match-Replay einer Session mit eigenen Schwellwerten ohne Speicherung. |
+| `GET` | `/api/v2/voice/settings` | Read | Klar-Voice-Einstellungen (GET/PATCH). |
+| `PATCH` | `/api/v2/voice/settings` | Write | Klar-Voice-Einstellungen (GET/PATCH). |
+| `GET` | `/api/v2/voice/status` | Read | Klar-Voice-Status, redigierte Einstellungen, HA-Discovery, ONNX-Modelle und letzter Sprecher. |
 | `GET` | `/api/v2/wrong-cases` | Read | Vom Operator markierte Regressionsfälle listen. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML laden. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Gespeicherte Haus-Regressionsfälle trocken gegen die laufende Engine laufen lassen. |

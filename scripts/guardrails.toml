@@ -80,6 +80,12 @@ kind = "logic"
 job = "Fetch opt-in Wikidata/Wikipedia factual snippets and ground spoken LLM replies against them."
 
 [[responsibility.module]]
+path = "src/voice/voice_match.rs"
+owner = "engine"
+kind = "logic"
+job = "Run real-time streaming speaker identification, other-voice excision, and smart end-of-speech detection."
+
+[[responsibility.module]]
 path = "src/llm/trainer_tools.rs"
 owner = "engine"
 kind = "logic"
@@ -198,6 +204,12 @@ path = "web/src/pages/RulesPage.tsx"
 owner = "operator-ui"
 kind = "logic"
 job = "Rules workbench orchestrating routines, custom phrases, and the signal-rail policy studio."
+
+[[responsibility.module]]
+path = "web/src/pages/Dashboard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Operator home dashboard showing health, Klar Voice strip, last turn, inbox actions, and telemetry charts."
 
 [[responsibility.module]]
 path = "scripts/lang_packs/expand.py"
