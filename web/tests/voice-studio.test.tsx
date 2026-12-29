@@ -146,9 +146,9 @@ describe("Klar Voice routing & Studio UI", () => {
     renderUi(<VoicePage locale="en" voiceView="overview" onVoiceView={() => {}} />);
 
     expect(await screen.findByRole("heading", { name: "Klar Voice" })).toBeInTheDocument();
-    expect(await screen.findByText("Lars")).toBeInTheDocument();
+    expect((await screen.findAllByText("Lars")).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("0.0.0.0:10541")).toBeInTheDocument();
-    expect(screen.getByText("2 / 2")).toBeInTheDocument();
+    expect(screen.getByText(/Mach das Licht im Wohnzimmer an/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Engine/i })).toBeInTheDocument();
   });
 
