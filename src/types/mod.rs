@@ -7,7 +7,9 @@ mod settings;
 mod speech_snapshot;
 
 pub use govern::{first_seed_match, govern_safety_seeds, is_seed_id, SEED_BLOCK_AREA_LOCK, SEED_CONFIRM_COVER_CLOSE, SEED_CONFIRM_LOCK};
-pub use graph::{AreaRec, CustomSentence, EntityRec, EntityState, FloorRec, HomeGraph, HomePolicy, LabelIndex, StoredLabel};
+pub use graph::{
+    AreaRec, CustomSentence, EntityRec, EntityState, FloorRec, HomeGraph, HomePolicy, IndexedArea, IndexedFloor, LabelIndex, StoredLabel,
+};
 pub use intent::{known_intent, Intent, ParseResult, Slot, KNOWN_INTENTS};
 pub use outcome::{
     ConsumedSpan, DiscardedAlternative, DiscardedClause, Evidence, IntentCandidate, IntentPlan, ParseDecision, ParseOutcome, ParseTrace,

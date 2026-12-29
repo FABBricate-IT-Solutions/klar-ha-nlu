@@ -48,7 +48,7 @@ pub(crate) fn parse_clause_candidates_for_action(
     light_areas: &[String],
     forced_action: Option<Action>,
     match_controls: &[crate::types::MatchControl],
-) -> Vec<ClauseCandidate> {
+) -> (Option<Action>, Vec<ClauseCandidate>) {
     let cat = &catalog();
     let free_text_payload =
         cat.any(tokens, cat.list_nouns()) || cat.any(tokens, cat.media_nouns()) || crate::parse::calendar::mentions_calendar(tokens);
@@ -57,9 +57,9 @@ pub(crate) fn parse_clause_candidates_for_action(
         && tokens
             .iter()
             .enumerate()
-            .any(|(index, token)| !in_number.contains(&index) && cat.is_protected_typo(token) && !known_target_token(token, home))
+            .any(|(index, token)| !in_number.contains(&index) && !known_target_token(token, home) && cat.is_protected_typo(token))
     {
-        return Vec::new();
+        return (None, Vec::new());
     }
     // Names first: numbers and colours inside a device label are not values.
     let linked = link_named_spans(tokens, home, &[]);
@@ -68,7 +68,7 @@ pub(crate) fn parse_clause_candidates_for_action(
     let actions = detect_actions(&value_tokens);
     let fuzzy_action = !tokens.iter().any(|token| cat.verb(token).is_some()) && !actions.is_empty();
     if !free_text_payload && fuzzy_action && has_fuzzy_target_token(tokens, home) {
-        return Vec::new();
+        return (None, Vec::new());
     }
     let question = looks_like_question(tokens);
     let number = first_number(&free).or_else(|| crate::parse::infer::cover_halfway_position(&free));
@@ -200,7 +200,7 @@ pub(crate) fn parse_clause_candidates_for_action(
     }) {
         candidates.retain(|candidate| !matches!(candidate.policy, PolicyId::GroundedAmbiguous | PolicyId::GroundedEntities));
     }
-    candidates
+    (Some(guessed), candidates)
 }
 
 fn rewrite_climate_temps(candidates: &mut [ClauseCandidate], tokens: &[String], unit: UnitSystem) {

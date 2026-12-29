@@ -1,3 +1,4 @@
+use super::report::remembered_mentions;
 use crate::home::expose::assist_visible;
 use crate::home::roles::is_light_like;
 use crate::lang::catalog;
@@ -10,6 +11,10 @@ pub(crate) fn query_grounded(tokens: &[String], home: &HomeGraph, has_target: bo
 }
 
 pub(crate) fn mentions_home(tokens: &[String], home: &HomeGraph) -> bool {
+    remembered_mentions(tokens, || compute_mentions_home(tokens, home))
+}
+
+fn compute_mentions_home(tokens: &[String], home: &HomeGraph) -> bool {
     let cat = &catalog();
     if cat.any(tokens, cat.temp_query())
         || cat.any(tokens, cat.light_nouns())
@@ -31,25 +36,51 @@ pub(crate) fn mentions_home(tokens: &[String], home: &HomeGraph) -> bool {
     {
         return true;
     }
-    if home.entities.iter().any(crate::home::roles::is_music_player)
-        && (tokens.windows(2).any(|w| matches!((w[0].as_str(), w[1].as_str()), ("was", "laeuft") | ("was", "spielt")))
-            || tokens.windows(3).any(|w| matches!((w[0].as_str(), w[1].as_str(), w[2].as_str()), ("what", "s", "playing")))
-            || tokens.iter().any(|t| matches!(t.as_str(), "queue" | "warteschlange")))
+    if (tokens.windows(2).any(|w| matches!((w[0].as_str(), w[1].as_str()), ("was", "laeuft") | ("was", "spielt")))
+        || tokens.windows(3).any(|w| matches!((w[0].as_str(), w[1].as_str(), w[2].as_str()), ("what", "s", "playing")))
+        || tokens.iter().any(|t| matches!(t.as_str(), "queue" | "warteschlange")))
+        && home.entities.iter().any(crate::home::roles::is_music_player)
     {
         return true;
     }
-    if home.areas.iter().any(|area| {
-        std::iter::once(compact(&area.area_id))
-            .chain(std::iter::once(compact(&area.name)))
-            .chain(area.aliases.iter().map(|alias| compact(alias)))
-            .any(|name| !name.is_empty() && tokens.iter().any(|token| token == &name))
-    }) || home.floors.iter().any(|floor| {
-        std::iter::once(compact(&floor.floor_id))
-            .chain(std::iter::once(compact(&floor.name)))
-            .chain(floor.aliases.iter().map(|alias| compact(alias)))
-            .any(|name| !name.is_empty() && tokens.iter().any(|token| token == &name || token_hit(tokens, &name)))
-    }) {
+    let area_hit = if let Some(index) = home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas)) {
+        tokens.iter().any(|token| !token.is_empty() && index.area_compact_set.contains(token.as_str()))
+    } else {
+        home.areas.iter().any(|area| {
+            std::iter::once(compact(&area.area_id))
+                .chain(std::iter::once(compact(&area.name)))
+                .chain(area.aliases.iter().map(|alias| compact(alias)))
+                .any(|name| !name.is_empty() && tokens.iter().any(|token| token == &name))
+        })
+    };
+    if area_hit {
         return true;
+    }
+    let floor_hit = if let Some(index) = home.label_index.as_ref().filter(|idx| idx.floors_fresh(&home.floors)) {
+        index.floors.iter().any(|floor| {
+            floor.compact_labels.iter().any(|name| !name.is_empty() && tokens.iter().any(|token| token == name || token_hit(tokens, name)))
+        })
+    } else {
+        home.floors.iter().any(|floor| {
+            std::iter::once(compact(&floor.floor_id))
+                .chain(std::iter::once(compact(&floor.name)))
+                .chain(floor.aliases.iter().map(|alias| compact(alias)))
+                .any(|name| !name.is_empty() && tokens.iter().any(|token| token == &name || token_hit(tokens, &name)))
+        })
+    };
+    if floor_hit {
+        return true;
+    }
+    if let Some(index) = home.label_index.as_ref().filter(|idx| idx.entities_fresh(&home.entities)) {
+        return tokens.iter().any(|token| {
+            token.len() > 3
+                && !cat.is_question_start(token)
+                && !cat.is_question_word(token)
+                && index
+                    .mention_by_token
+                    .get(token.as_str())
+                    .is_some_and(|rows| rows.iter().any(|&idx| home.entities.get(idx).is_some_and(|e| assist_visible(e, home))))
+        });
     }
     home.entities.iter().filter(|entity| assist_visible(entity, home)).any(|entity| {
         let name = fold_umlaut(&entity.name);

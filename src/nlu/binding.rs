@@ -74,7 +74,7 @@ pub(super) fn build_analyses(
         let explicit_list_completion = list_marker && complete_marker;
         let mut bindings = Vec::new();
         let scored_at = Instant::now();
-        let mut baseline = parse_clause_candidates_for_action(
+        let (baseline_guessed, mut baseline) = parse_clause_candidates_for_action(
             &clause,
             raw_tokens,
             context.home,
@@ -86,6 +86,7 @@ pub(super) fn build_analyses(
         );
         score_us += scored_at.elapsed().as_micros();
         let mut bound_at = Instant::now();
+        let baseline_raw_len = baseline.len();
         baseline.retain(|policy| !invalid_named_list_fallback(&clause, context.home, policy));
         if baseline.len() > MAX_POLICIES_PER_ACTION {
             return Err(ComplexityLimit);
@@ -166,10 +167,19 @@ pub(super) fn build_analyses(
         bind_us += bound_at.elapsed().as_micros();
         bound_at = Instant::now();
         for hypothesis in forced {
+            if baseline_guessed.is_none() {
+                break;
+            }
+            if baseline_guessed == Some(hypothesis.action) {
+                if baseline_raw_len > MAX_POLICIES_PER_ACTION {
+                    return Err(ComplexityLimit);
+                }
+                continue;
+            }
             bind_us += bound_at.elapsed().as_micros();
             let scored_at = Instant::now();
             let targets = capped_report(resolve_scored(&clause, context.home, domain_for(hypothesis.action, &clause)));
-            let policies = parse_clause_candidates_for_action(
+            let (_, policies) = parse_clause_candidates_for_action(
                 &clause,
                 raw_tokens,
                 context.home,
@@ -344,12 +354,14 @@ fn invalid_named_list_fallback(tokens: &[String], home: &HomeGraph, policy: &Cla
         return false;
     };
     let shopping_fallback = intents.iter().any(|intent| intent.slot("name") == Some("shopping_list") && intent.slot("entity_id").is_none());
-    let named = home.entities.iter().filter(|entity| entity.domain == "todo").any(|entity| {
+    if !shopping_fallback {
+        return false;
+    }
+    home.entities.iter().filter(|entity| entity.domain == "todo").any(|entity| {
         phrase_tokens_present(tokens, &entity.name)
             || entity.aliases.iter().any(|alias| phrase_tokens_present(tokens, alias))
             || entity.tags.iter().any(|tag| phrase_tokens_present(tokens, tag))
-    });
-    shopping_fallback && named
+    })
 }
 
 fn phrase_tokens_present(tokens: &[String], phrase: &str) -> bool {
