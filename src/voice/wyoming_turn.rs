@@ -64,8 +64,14 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     let raw = session.raw_audio().to_vec();
     let speech_span = session.speech_span_samples(0.18);
 
-    if let Some(ref spk) = summary.speaker {
-        rt.record_recent_speaker(satellite_id, satellite_name, spk);
+    if !summary.rejected {
+        if let Some(ref spk) = summary.speaker {
+            rt.record_recent_speaker(satellite_id, satellite_name, spk);
+        } else {
+            rt.clear_recent_speaker();
+        }
+    } else {
+        rt.clear_recent_speaker();
     }
 
     let speaker_id = summary.speaker.as_ref().and_then(|s| s.id.clone());

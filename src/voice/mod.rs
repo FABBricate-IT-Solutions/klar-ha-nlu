@@ -230,10 +230,36 @@ impl VoiceRuntime {
         ));
     }
 
+    pub fn clear_recent_speaker(&self) {
+        *self.recent_speaker.write() = None;
+    }
+
     pub fn recent_speaker(&self, max_age_s: f64) -> Option<RecentSpeaker> {
         let guard = self.recent_speaker.read();
         let (ts, rec) = guard.as_ref()?;
         (ts.elapsed().as_secs_f64() <= max_age_s).then(|| rec.clone())
+    }
+
+    pub fn active_speaker(&self, max_age_s: f64) -> Option<crate::session::ActiveSpeaker> {
+        let rec = self.recent_speaker(max_age_s)?;
+        let name = rec.speaker.name.as_deref().map(str::trim).filter(|s| !s.is_empty())?.to_string();
+        let person = rec.speaker.id.as_deref().and_then(|id| self.people.get(id));
+        let things = person.as_ref().map(|p| &p.things);
+        Some(crate::session::ActiveSpeaker {
+            id: rec.speaker.id,
+            name,
+            score: rec.speaker.score,
+            satellite_name: rec.satellite_name,
+            person_entity: things.and_then(|t| t.person_entity.clone()).or(rec.speaker.person_entity),
+            calendar: things.and_then(|t| t.calendar.clone()),
+            todo_list: things.and_then(|t| t.todo_list.clone()),
+            playlist: things.and_then(|t| t.playlist.clone()),
+        })
+    }
+
+    pub fn speaker_llm_context(&self, max_age_s: f64, language: &str) -> Option<String> {
+        let spk = self.active_speaker(max_age_s)?;
+        Some(format_speaker_llm_context(&spk, language))
     }
 
     pub fn spawn_background(self: &Arc<Self>, shutdown: watch::Receiver<bool>) {
@@ -283,5 +309,48 @@ impl VoiceRuntime {
             satellites: self.satellites.list().len(),
             ha_connected: self.ha.snapshot().connected,
         }
+    }
+}
+
+pub fn format_speaker_llm_context(spk: &crate::session::ActiveSpeaker, language: &str) -> String {
+    let de = language.to_ascii_lowercase().starts_with("de");
+    let mut linked = Vec::new();
+    if let Some(ref p) = spk.person_entity {
+        linked.push(format!("{}: {p}", if de { "Person" } else { "person" }));
+    }
+    if let Some(ref c) = spk.calendar {
+        linked.push(format!("{}: {c}", if de { "Kalender" } else { "calendar" }));
+    }
+    if let Some(ref t) = spk.todo_list {
+        linked.push(format!("{}: {t}", if de { "Aufgabenliste" } else { "todo list" }));
+    }
+    if let Some(ref m) = spk.playlist {
+        linked.push(format!("{}: {m}", if de { "Mediaplayer" } else { "media player" }));
+    }
+    let sat = spk.satellite_name.trim();
+    let sat_part = if sat.is_empty() {
+        String::new()
+    } else if de {
+        format!(" (Satellit: {sat})")
+    } else {
+        format!(" (satellite: {sat})")
+    };
+    let linked_part = if linked.is_empty() {
+        String::new()
+    } else if de {
+        format!(" Verknüpfte Home-Assistant-Entitäten: {}.", linked.join(", "))
+    } else {
+        format!(" Linked Home Assistant entities: {}.", linked.join(", "))
+    };
+    if de {
+        format!(
+            "Aktueller Sprecher (per Klar Voice Stimmerkennung erkannt): {}{sat_part}.{linked_part} Nutze diesen Namen, wenn der Nutzer nach sich fragt oder eine persönliche Ansprache passt.",
+            spk.name
+        )
+    } else {
+        format!(
+            "Current speaker (recognized by Klar Voice): {}{sat_part}.{linked_part} Use this name when the user asks who they are or when addressing them personally.",
+            spk.name
+        )
     }
 }

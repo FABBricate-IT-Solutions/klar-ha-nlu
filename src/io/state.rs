@@ -119,7 +119,7 @@ impl AppState {
         self.result_metrics.record(outcome);
         // The journal is local; raw-text consent gates the bundle and the metrics, not it.
         let mut turn = turn_from_outcome(outcome, last_names, area);
-        if let Some(recent) = self.voice.recent_speaker(15.0) {
+        if let Some(recent) = self.voice.recent_speaker(20.0) {
             turn.speaker_id = recent.speaker.id;
             turn.speaker_name = recent.speaker.name;
             turn.speaker_color = recent.speaker.color;
