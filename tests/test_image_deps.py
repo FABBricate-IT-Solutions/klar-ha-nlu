@@ -38,7 +38,7 @@ class DockerfileHardeningTests(unittest.TestCase):
             with self.subTest(file=rel):
                 final_from = re.findall(r"(?m)^FROM\s+(\S+)\s*$", text)
                 self.assertTrue(final_from, text)
-                self.assertIn(final_from[-1], {"debian:bookworm-slim", "ubuntu:26.04"}, text)
+                self.assertIn(final_from[-1], {"debian:trixie-slim", "ubuntu:26.04"}, text)
                 self.assertIsNone(re.search(r"(?m)^USER\b", text), "a non-root image cannot start as an add-on")
                 self.assertIn("org.opencontainers.image.title", text)
                 self.assertIn("HEALTHCHECK", text)

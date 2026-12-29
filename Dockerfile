@@ -1,4 +1,4 @@
-# Source build → Linux gnu binary with statically linked ONNX Runtime (Klar Voice) → debian:bookworm-slim.
+# Source build → Linux gnu binary with statically linked ONNX Runtime (Klar Voice) → debian:trixie-slim.
 FROM node:24-bookworm-slim AS ui
 WORKDIR /ui
 COPY web/package.json web/package-lock.json ./
@@ -8,7 +8,7 @@ COPY web ./
 COPY docs/klar-mark.png /docs/klar-mark.png
 RUN npm run build
 
-FROM rust:1.100-bookworm AS build
+FROM rust:1.100-trixie AS build
 WORKDIR /src
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -35,7 +35,7 @@ RUN touch src/lib.rs src/main.rs \
     && cargo build --release --locked --bin klar \
     && python3 scripts/third-party-notices.py > THIRD_PARTY
 
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates libstdc++6 \

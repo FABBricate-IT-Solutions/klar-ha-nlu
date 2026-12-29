@@ -326,7 +326,9 @@ class EngineChannelTests(unittest.TestCase):
         self.assertNotIn("armv7", build)
         self.assertIn("x86_64-unknown-linux-musl", build)
         self.assertIn("aarch64-unknown-linux-musl", build)
-        self.assertNotIn("unknown-linux-gnu", build)
+        # HACS standalone tarballs (for Alpine HA Core) must stay static musl;
+        # gnu targets are only for the ONNX-enabled Docker / HA Add-on images.
+        self.assertIn('cp "target/${{ matrix.musl_target }}/release/klar" klar', build)
         init = (ROOT / "custom_components" / "klar_nlu" / "__init__.py").read_text()
         for flag in (
             "nlu_rag",
