@@ -5,13 +5,18 @@ use crate::voice::embedder::SpeakerEmbedder;
 use crate::voice::people::{PeopleStore, Person};
 use crate::voice::scoring::{dot, score_voiceprints, short_answer_threshold};
 use crate::voice::vad::{VadModel, VadStream};
-use crate::voice::voice_match_audio::{build_cleaned_audio, frames_to_segments, round2, round3};
+use crate::voice::voice_match_audio::{build_cleaned_audio, classify_wake_chime_frame, frames_to_segments, round2, round3, WakeChimeKind};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
 const SR: usize = SAMPLE_RATE as usize;
+const MIN_SPEECH_START_FRAMES: usize = 3;
+/// Leading window (20 × 32 ms = 0.64 s) inspected for satellite wakeword chime tones before speech starts.
+const WAKE_CHIME_WINDOW_FRAMES: usize = 20;
+/// Maximum number of decaying/hangover frames suppressed immediately after a detected wakeword chime frame.
+const WAKE_CHIME_TAIL_FRAMES: usize = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -130,6 +135,11 @@ pub struct VoiceMatchSession {
     speech_frames: Vec<bool>,
     other_voice_frames: Vec<bool>,
     speech_frame_indices: Vec<usize>,
+    vad_active: bool,
+    chime_seen: bool,
+    frames_since_chime: usize,
+    chime_end_frame: usize,
+    chime_logged: bool,
     speech_start_sample: Option<usize>,
     speech_run: usize,
     silence_run: usize,
@@ -174,6 +184,11 @@ impl VoiceMatchSession {
             speech_frames: Vec::new(),
             other_voice_frames: Vec::new(),
             speech_frame_indices: Vec::new(),
+            vad_active: false,
+            chime_seen: false,
+            frames_since_chime: usize::MAX / 2,
+            chime_end_frame: 0,
+            chime_logged: false,
             speech_start_sample: None,
             speech_run: 0,
             silence_run: 0,
@@ -225,7 +240,8 @@ impl VoiceMatchSession {
         }
         let first = first_f?;
         let pad = (pad_s.max(0.0) * SR as f32) as usize;
-        let lo = (first * FRAME_SAMPLES).saturating_sub(pad);
+        let chime_floor = self.chime_end_frame * FRAME_SAMPLES;
+        let lo = (first * FRAME_SAMPLES).saturating_sub(pad).max(chime_floor);
         let hi = ((last_f + 1) * FRAME_SAMPLES + pad).min(self.buf.len());
         (hi > lo).then_some((lo, hi))
     }
@@ -239,6 +255,7 @@ impl VoiceMatchSession {
             self.cfg.trimming_enabled,
             self.cfg.denoise_enabled,
             self.cfg.trailing_silence_s,
+            self.chime_end_frame,
         )
     }
 
@@ -293,46 +310,109 @@ impl VoiceMatchSession {
 
     fn process_frame(&mut self, prob: f32, events: &mut Vec<LiveEvent>) {
         let idx = self.speech_frames.len();
-        let was_speech = self.speech_frames.last().copied().unwrap_or(false);
-        let is_speech = prob >= 0.50 || (was_speech && prob >= 0.35);
-        self.speech_frames.push(is_speech);
-        self.other_voice_frames.push(false);
+        let raw_speech = prob >= 0.50 || (self.vad_active && prob >= 0.35);
+        self.vad_active = raw_speech;
+        let frame_start = idx * FRAME_SAMPLES;
         let end_sample = (idx + 1) * FRAME_SAMPLES;
 
-        if is_speech {
-            self.speech_frame_indices.push(idx);
-            self.speech_run += 1;
-            self.silence_run = 0;
-            if self.speech_start_sample.is_none() && self.speech_run >= 3 {
-                let start = (idx - 2) * FRAME_SAMPLES;
-                self.speech_start_sample = Some(start);
-                let t = round3(start as f32 / SR as f32);
+        let is_chime = if !self.cfg.is_followup
+            && self.speech_start_sample.is_none()
+            && idx < WAKE_CHIME_WINDOW_FRAMES
+            && end_sample <= self.buf.len()
+        {
+            match classify_wake_chime_frame(&self.buf[frame_start..end_sample]) {
+                WakeChimeKind::Direct => {
+                    self.chime_seen = true;
+                    self.frames_since_chime = 0;
+                    true
+                }
+                WakeChimeKind::Tail if self.chime_seen && self.frames_since_chime <= WAKE_CHIME_TAIL_FRAMES => {
+                    self.frames_since_chime = self.frames_since_chime.saturating_add(1);
+                    true
+                }
+                _ => {
+                    self.frames_since_chime = self.frames_since_chime.saturating_add(1);
+                    false
+                }
+            }
+        } else {
+            false
+        };
+
+        if is_chime {
+            self.chime_end_frame = idx + 1;
+            if raw_speech && !self.chime_logged {
+                self.chime_logged = true;
                 self.timeline.push(TimelineEvent {
-                    t,
-                    kind: "speech_start".to_string(),
+                    t: round3(frame_start as f32 / SR as f32),
+                    kind: "wake_chime".to_string(),
                     score: None,
                     person_id: None,
                     person_name: None,
-                    detail: None,
+                    detail: Some("ignored".to_string()),
                 });
-                events.push(LiveEvent::SpeechStart { t });
-                if let Some(person) = self.only_unvoiced_person.clone() {
-                    self.set_speaker(Some(&person), None, None, Some("only_person"), end_sample, events);
-                }
             }
-            if !self.in_other_voice {
-                self.target_silence_run = 0;
-                self.last_target_speech_end = end_sample;
+        }
+
+        let is_speech = raw_speech && !is_chime;
+        let was_committed_speech = self.speech_frames.last().copied().unwrap_or(false);
+        self.other_voice_frames.push(false);
+
+        if self.speech_start_sample.is_none() {
+            // Do not commit pre-speech transient blips (< 3 consecutive frames) into speech_frames or kept_segments.
+            self.speech_frames.push(false);
+            if is_speech {
+                self.speech_run += 1;
+                self.silence_run = 0;
+                if self.speech_run >= MIN_SPEECH_START_FRAMES {
+                    let start_frame = idx + 1 - MIN_SPEECH_START_FRAMES;
+                    let start = start_frame * FRAME_SAMPLES;
+                    self.speech_start_sample = Some(start);
+                    for f in start_frame..=idx {
+                        self.speech_frames[f] = true;
+                        self.speech_frame_indices.push(f);
+                    }
+                    self.target_silence_run = 0;
+                    self.last_target_speech_end = end_sample;
+                    let t = round3(start as f32 / SR as f32);
+                    self.timeline.push(TimelineEvent {
+                        t,
+                        kind: "speech_start".to_string(),
+                        score: None,
+                        person_id: None,
+                        person_name: None,
+                        detail: None,
+                    });
+                    events.push(LiveEvent::SpeechStart { t });
+                    if let Some(person) = self.only_unvoiced_person.clone() {
+                        self.set_speaker(Some(&person), None, None, Some("only_person"), end_sample, events);
+                    }
+                }
             } else {
+                self.speech_run = 0;
+                self.silence_run += 1;
                 self.target_silence_run += 1;
             }
         } else {
-            if was_speech {
-                self.last_speech_end = idx * FRAME_SAMPLES;
+            self.speech_frames.push(is_speech);
+            if is_speech {
+                self.speech_frame_indices.push(idx);
+                self.speech_run += 1;
+                self.silence_run = 0;
+                if !self.in_other_voice {
+                    self.target_silence_run = 0;
+                    self.last_target_speech_end = end_sample;
+                } else {
+                    self.target_silence_run += 1;
+                }
+            } else {
+                if was_committed_speech {
+                    self.last_speech_end = idx * FRAME_SAMPLES;
+                }
+                self.speech_run = 0;
+                self.silence_run += 1;
+                self.target_silence_run += 1;
             }
-            self.speech_run = 0;
-            self.silence_run += 1;
-            self.target_silence_run += 1;
         }
 
         if self.speech_start_sample.is_none() {
@@ -415,9 +495,18 @@ impl VoiceMatchSession {
             return;
         }
         let clip = if speech_s < 1.2 && self.buf.len() >= (SR / 2) {
+            let chime_floor = self.chime_end_frame * FRAME_SAMPLES;
+            let speech_floor = self.speech_start_sample.unwrap_or(0).saturating_sub((0.15 * SR as f32) as usize);
+            let min_lo = chime_floor.max(speech_floor);
             let center = self.speech_start_sample.unwrap_or(0) + speech_audio.len() / 2;
             let half = (0.75 * SR as f32) as usize;
-            self.buf[center.saturating_sub(half)..(center + half).min(self.buf.len())].to_vec()
+            let lo = center.saturating_sub(half).max(min_lo).min(self.buf.len());
+            let hi = (center + half).min(self.buf.len());
+            if hi > lo && (hi - lo) >= speech_audio.len() {
+                self.buf[lo..hi].to_vec()
+            } else {
+                speech_audio
+            }
         } else {
             speech_audio
         };
