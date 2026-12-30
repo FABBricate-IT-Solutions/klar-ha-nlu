@@ -67,6 +67,7 @@ pub struct SpeakerModelSpec {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum EosMode {
+    Fast,
     #[default]
     Default,
     Relaxed,
@@ -75,6 +76,7 @@ pub enum EosMode {
 impl EosMode {
     pub fn silence_seconds(self) -> f32 {
         match self {
+            Self::Fast => 0.35,
             Self::Default => 0.55,
             Self::Relaxed => 1.15,
         }
@@ -401,5 +403,17 @@ impl VoiceSettingsStore {
             }
         }
         parts.join(", ")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn eos_mode_fast_serializes_and_uses_350ms_silence() {
+        assert!((EosMode::Fast.silence_seconds() - 0.35).abs() < 1e-6);
+        assert_eq!(serde_json::to_string(&EosMode::Fast).unwrap(), "\"fast\"");
+        assert_eq!(serde_json::from_str::<EosMode>("\"fast\"").unwrap(), EosMode::Fast);
     }
 }

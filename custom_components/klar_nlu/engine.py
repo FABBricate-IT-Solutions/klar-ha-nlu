@@ -595,13 +595,20 @@ async def async_refresh_engine_settings(
     stored = (hass.data.get(DOMAIN) or {}).get(entry.entry_id) or {}
     cached = cached_engine_settings(hass, entry)
     fetched_at = stored.get("engine_settings_at")
-    if (
-        not force
-        and cached
-        and isinstance(fetched_at, (int, float))
-        and time.monotonic() - float(fetched_at) < SETTINGS_CACHE_TTL_S
-    ):
-        return cached
+    if not force and cached and isinstance(fetched_at, (int, float)):
+        if time.monotonic() - float(fetched_at) < SETTINGS_CACHE_TTL_S:
+            return cached
+        create_task = getattr(hass, "async_create_task", None)
+        if callable(create_task) and not stored.get("engine_settings_refreshing"):
+            stored["engine_settings_refreshing"] = True
+            async def _bg() -> None:
+                try:
+                    if (f := await async_fetch_settings(hass, *_entry_url_token(hass, entry))) is not None:
+                        store_engine_settings(hass, entry, f)
+                finally:
+                    stored["engine_settings_refreshing"] = False
+            create_task(_bg())
+            return cached
     url, token = _entry_url_token(hass, entry)
     fetched = await async_fetch_settings(hass, url, token)
     if fetched is not None:

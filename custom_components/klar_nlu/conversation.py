@@ -800,13 +800,16 @@ class KlarConversationEntity(ConversationEntity):
                     conversation_id=conversation_id,
                     url=self._url,
                     token=self._token(),
+                    chat_log=chat_log if publish else None,
+                    agent_id=getattr(user_input, "agent_id", None),
+                    publish=publish,
                 )
                 if chat_assist is not None:
-                    speech, fetched = chat_assist
+                    speech, fetched, published = chat_assist
                     if speech:
                         return (
                             _speech_result(
-                                pack, speech, False, self._open_mic(user_input, True, "chat_data_external" if fetched else "chat")
+                                pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat_data_external" if fetched else "chat")
                             ),
                             fetched,
                         )

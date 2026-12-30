@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import sys
 import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 PKG_DIR = ROOT / "custom_components" / "klar_nlu"
@@ -66,6 +68,53 @@ class ChatToolsPromptTests(unittest.TestCase):
         en_prompt = chat_tools.chat_tool_prompt("en", news_only)
         self.assertIn("klar.news", en_prompt)
         self.assertNotIn("klar.lookup", en_prompt)
+
+    def test_tool_prefix_hold_releases_normal_speech_and_blocks_tool_lines(self) -> None:
+        self.assertIs(chat_tools._tool_prefix_hold("Mir"), True)
+        self.assertIs(chat_tools._tool_prefix_hold("KLAR"), False)
+        self.assertIs(chat_tools._tool_prefix_hold("KLAR_PARSE: licht an"), None)
+        self.assertIs(chat_tools._tool_prefix_hold("KLAR_ACT: HassTurnOn"), None)
+
+    def test_stream_assist_with_chat_tools_streams_and_handles_tool_event(self) -> None:
+        tools = chat_tools.chat_tool_schemas(web_lookup=True, news_briefing=True)
+        deltas: list[dict[str, str]] = []
+
+        class _FakeChatLog:
+            content: list[object] = []
+
+            async def async_add_delta_content_stream(self, _agent_id, stream):
+                async for item in stream:
+                    deltas.append(item)
+                return True
+
+        async def _fake_chat_events(*_a, **_kw):
+            yield {"type": "delta", "text": "Mir"}
+            yield {"type": "delta", "text": " geht es gut."}
+
+        with patch.object(chat_tools, "iter_engine_assist_events", side_effect=_fake_chat_events):
+            res = asyncio.run(
+                chat_tools.stream_assist_with_chat_tools(
+                    None, "Wie geht es dir?", "de", "default",
+                    tools=tools, chat_log=_FakeChatLog(), agent_id="conversation.klar_nlu", publish=True,
+                )
+            )
+        self.assertEqual(res, ("Mir geht es gut.", False, True))
+        self.assertEqual(deltas, [{"role": "assistant"}, {"content": "Mir"}, {"content": " geht es gut."}])
+
+        deltas.clear()
+
+        async def _fake_tool_events(*_a, **_kw):
+            yield {"type": "tool", "tool": "klar.parse", "text": "Heizung Wohnzimmer auf 25 Grad."}
+
+        with patch.object(chat_tools, "iter_engine_assist_events", side_effect=_fake_tool_events):
+            res = asyncio.run(
+                chat_tools.stream_assist_with_chat_tools(
+                    None, "Heiß auf 25 Grad", "de", "default",
+                    tools=tools, nlu_rag=True, chat_log=_FakeChatLog(), agent_id="conversation.klar_nlu", publish=True,
+                )
+            )
+        self.assertEqual(res, ("KLAR_PARSE: Heizung Wohnzimmer auf 25 Grad.", False, False))
+        self.assertEqual(deltas, [])
 
 
 if __name__ == "__main__":

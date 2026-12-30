@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .engine_llm import iter_engine_assist_events
+from .engine_llm import _tool_speech, iter_engine_assist_events
 from .lookup import lookup_answer_context, lookup_miss
 from .news import prepare_news_briefing
+from .stream import emit_delta_stream, iter_token_deltas
 
 LOOKUP = "klar.lookup"
 NEWS = "klar.news"
@@ -17,26 +18,19 @@ _MAX_ROUNDS = 4
 def chat_tool_schemas(*, web_lookup: bool, news_briefing: bool) -> list[dict[str, Any]]:
     tools: list[dict[str, Any]] = []
     if web_lookup:
-        tools.append(
-            _tool(
-                LOOKUP,
-                "Fetch Wikipedia or Wikidata for a world-fact question. Always call this before answering facts about people, places, sizes, or offices.",
-                {"query": {"type": "string", "description": "The factual question as asked."}},
-                ["query"],
-            )
-        )
+        tools.append(_tool(
+            LOOKUP,
+            "Fetch Wikipedia or Wikidata for a world-fact question. Always call this before answering facts about people, places, sizes, or offices.",
+            {"query": {"type": "string", "description": "The factual question as asked."}},
+            ["query"],
+        ))
     if news_briefing:
-        tools.append(
-            _tool(
-                NEWS,
-                "Fetch current news headlines or a named story from the configured feeds. Always call this when asked for news, headlines, or what is new.",
-                {
-                    "topic": {"type": "string", "description": "Optional topic or story name."},
-                    "follow_up": {"type": "boolean", "description": "True when the user asks about a story already briefed."},
-                },
-                [],
-            )
-        )
+        tools.append(_tool(
+            NEWS,
+            "Fetch current news headlines or a named story from the configured feeds. Always call this when asked for news, headlines, or what is new.",
+            {"topic": {"type": "string", "description": "Optional topic or story name."}, "follow_up": {"type": "boolean", "description": "True when the user asks about a story already briefed."}},
+            [],
+        ))
     return tools
 
 
@@ -101,6 +95,18 @@ async def run_chat_tool(
     return ""
 
 
+def _tool_prefix_hold(text: str) -> bool | None:
+    lead = text.lstrip().upper()
+    if not lead:
+        return False
+    for marker in ("KLAR_PARSE:", "KLAR_ACT:"):
+        if lead.startswith(marker):
+            return None
+        if marker.startswith(lead):
+            return False
+    return True
+
+
 async def stream_assist_with_chat_tools(
     hass: Any,
     text: str,
@@ -117,71 +123,56 @@ async def stream_assist_with_chat_tools(
     conversation_id: str | None = None,
     url: str | None = None,
     token: str | None = None,
-) -> tuple[str, bool] | None:
+    chat_log: Any = None,
+    agent_id: str | None = None,
+    publish: bool = True,
+) -> tuple[str, bool, bool] | None:
     if not tools:
         return None
     tool_messages: list[dict[str, Any]] = []
-    spoken = ""
-    fetched = False
+    spoken, fetched, target_log = "", False, (chat_log if publish else None)
     for _ in range(_MAX_ROUNDS):
         collected: list[str] = []
         calls: list[dict[str, str]] = []
-        async for event in iter_engine_assist_events(
-            hass,
-            text,
-            language,
-            personality,
-            kind=kind,
-            allow_tools=True,
-            nlu_rag=nlu_rag,
-            retrieval=retrieval,
-            history=history,
-            extra_system=extra_system,
-            extra_prompt=extra_prompt,
-            conversation_id=conversation_id,
-            url=url,
-            token=token,
-            tools=tools,
-            tool_messages=tool_messages,
-        ):
-            kind_name = str(event.get("type") or "")
-            if kind_name == "delta":
-                piece = str(event.get("text") or "")
-                if piece:
-                    collected.append(piece)
-            elif kind_name == "tool_call":
-                calls.append(
-                    {
-                        "id": str(event.get("id") or ""),
-                        "name": str(event.get("name") or ""),
-                        "arguments": str(event.get("arguments") or "{}"),
-                    }
-                )
+        tool_line = ""
+
+        async def tokens(round_calls: list[dict[str, str]]):
+            nonlocal tool_line
+            async for event in iter_engine_assist_events(
+                hass, text, language, personality, kind=kind, allow_tools=True, nlu_rag=nlu_rag,
+                retrieval=retrieval, history=history, extra_system=extra_system, extra_prompt=extra_prompt,
+                conversation_id=conversation_id, url=url, token=token, tools=tools, tool_messages=tool_messages,
+            ):
+                kind_name = str(event.get("type") or "")
+                if kind_name == "delta":
+                    if piece := str(event.get("text") or ""):
+                        yield piece
+                elif kind_name == "tool":
+                    tool_line = _tool_speech(event)
+                elif kind_name == "tool_call":
+                    round_calls.append({"id": str(event.get("id") or ""), "name": str(event.get("name") or ""), "arguments": str(event.get("arguments") or "{}")})
+
+        posted = await emit_delta_stream(target_log, agent_id, iter_token_deltas(tokens(calls), collected, _tool_prefix_hold))
+        if tool_line:
+            return (tool_line, fetched, False)
         spoken = "".join(collected)
         if not calls:
-            return (spoken, fetched) if spoken else None
+            if not spoken:
+                return None
+            pub = bool(posted) and target_log is not None and _tool_prefix_hold(spoken) is True
+            return (spoken, fetched, pub)
         tool_messages.append(_assistant_tool_message(calls, spoken))
         for call in calls:
             name = call["name"]
-            if name not in {LOOKUP, NEWS}:
-                result = ""
-            else:
-                result = await run_chat_tool(hass, language, name, call["arguments"], url=url, token=token)
-                fetched = True
+            result = await run_chat_tool(hass, language, name, call["arguments"], url=url, token=token) if name in {LOOKUP, NEWS} else ""
+            fetched = fetched or name in {LOOKUP, NEWS}
             tool_messages.append({"role": "tool", "tool_call_id": call["id"] or name, "content": result})
         spoken = ""
-    return (spoken, fetched) if spoken else None
+    return (spoken, fetched, False) if spoken else None
 
 
 def _tool(name: str, description: str, properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
-    return {
-        "type": "function",
-        "function": {
-            "name": name,
-            "description": description,
-            "parameters": {"type": "object", "properties": properties, "required": required},
-        },
-    }
+    return {"type": "function", "function": {"name": name, "description": description, "parameters": {"type": "object", "properties": properties, "required": required}}}
 
 
 def _args(raw: str) -> dict[str, Any]:
@@ -196,12 +187,5 @@ def _assistant_tool_message(calls: list[dict[str, str]], spoken: str) -> dict[st
     return {
         "role": "assistant",
         "content": spoken,
-        "tool_calls": [
-            {
-                "id": call["id"] or call["name"],
-                "type": "function",
-                "function": {"name": call["name"], "arguments": call["arguments"] or "{}"},
-            }
-            for call in calls
-        ],
+        "tool_calls": [{"id": c["id"] or c["name"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"] or "{}"}} for c in calls],
     }
