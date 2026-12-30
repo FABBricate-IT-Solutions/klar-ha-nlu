@@ -9,12 +9,26 @@ use crate::voice::wyoming_turn::{finalize_satellite_enrollment, finish_turn, sen
 use crate::voice::VoiceRuntime;
 use serde_json::json;
 use std::net::SocketAddr;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::watch;
+use tokio::sync::{mpsc, watch};
+use tokio::time::timeout;
 use tracing::{debug, info, warn};
+
+const MAX_STT_CONNS: usize = 32;
+const STT_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
+const STT_WRITE_TIMEOUT: Duration = Duration::from_secs(5);
+
+struct SttInflightGuard(Arc<AtomicUsize>);
+
+impl Drop for SttInflightGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
+}
 
 pub async fn serve_wyoming_stt(addr: SocketAddr, rt: Arc<VoiceRuntime>, shutdown: watch::Receiver<bool>) -> Result<(), String> {
     let listener = TcpListener::bind(addr).await.map_err(|e| format!("Wyoming STT bind {addr} failed: {e}"))?;
@@ -32,11 +46,17 @@ pub async fn serve_wyoming_stt_listener(
     info!("Klar Voice Wyoming STT server listening on tcp://{local_addr}");
     rt.events.push_log("info", "wyoming", format!("Wyoming STT server listening on tcp://{local_addr}"));
 
+    let inflight = Arc::new(AtomicUsize::new(0));
+    let (alive, mut all_closed) = mpsc::channel::<()>(1);
+
     loop {
         let accepted = tokio::select! {
             _ = shutdown.changed() => {
-                info!("Wyoming STT server shutting down");
-                break;
+                if *shutdown.borrow() {
+                    info!("Wyoming STT server shutting down");
+                    break;
+                }
+                continue;
             }
             res = listener.accept() => res,
         };
@@ -47,19 +67,38 @@ pub async fn serve_wyoming_stt_listener(
                 continue;
             }
         };
+        if inflight.load(Ordering::Relaxed) >= MAX_STT_CONNS {
+            warn!("Wyoming STT connection limit ({MAX_STT_CONNS}) reached — rejecting {peer}");
+            drop(stream);
+            continue;
+        }
+        inflight.fetch_add(1, Ordering::Relaxed);
         let rt_clone = Arc::clone(&rt);
+        let inflight_clone = Arc::clone(&inflight);
+        let alive_clone = alive.clone();
+        let stop_clone = shutdown.clone();
         tokio::spawn(async move {
-            if let Err(e) = handle_connection(stream, peer, rt_clone).await {
+            let _guard = SttInflightGuard(inflight_clone);
+            let _alive = alive_clone;
+            if let Err(e) = handle_connection(stream, peer, rt_clone, stop_clone).await {
                 debug!("Wyoming STT connection {peer} ended: {e}");
             }
         });
     }
 
+    drop(listener);
+    drop(alive);
+    let _ = timeout(Duration::from_secs(2), all_closed.recv()).await;
     rt.wyoming_stt_up.store(false, Ordering::Relaxed);
     Ok(())
 }
 
-async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRuntime>) -> Result<(), String> {
+async fn handle_connection(
+    stream: TcpStream,
+    peer: SocketAddr,
+    rt: Arc<VoiceRuntime>,
+    mut stop: watch::Receiver<bool>,
+) -> Result<(), String> {
     let (read_half, mut write_half) = stream.into_split();
     let mut reader = BufReader::new(read_half);
 
@@ -75,19 +114,43 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
     let mut hp = StreamingHighpass::voice();
     let mut agc = StreamingAgc::new();
     let mut speaker_pushed = false;
+    let mut pushed_speaker_id: Option<String> = None;
     let mut finalized = false;
 
-    while let Some((ev_type, data, payload)) = read_wyoming_event(&mut reader).await? {
+    loop {
+        if *stop.borrow() {
+            break;
+        }
+        let next_ev = tokio::select! {
+            _ = stop.changed() => {
+                if *stop.borrow() {
+                    break;
+                }
+                continue;
+            }
+            res = timeout(STT_IDLE_TIMEOUT, read_wyoming_event(&mut reader)) => res,
+        };
+        let Some((ev_type, data, payload)) = next_ev.map_err(|_| "wyoming STT idle timeout".to_string())?? else {
+            break;
+        };
         match ev_type.as_str() {
             "describe" => {
                 let info = describe_payload(&rt.settings.get());
-                write_wyoming_event(&mut write_half, "info", Some(&info), None).await?;
-                write_half.flush().await.map_err(|e| e.to_string())?;
+                timeout(STT_WRITE_TIMEOUT, async {
+                    write_wyoming_event(&mut write_half, "info", Some(&info), None).await?;
+                    write_half.flush().await.map_err(|e| e.to_string())
+                })
+                .await
+                .map_err(|_| "wyoming write timeout".to_string())??;
             }
             "ping" => {
                 let text = data.get("text").cloned().unwrap_or(json!(""));
-                write_wyoming_event(&mut write_half, "pong", Some(&json!({"text": text})), None).await?;
-                write_half.flush().await.map_err(|e| e.to_string())?;
+                timeout(STT_WRITE_TIMEOUT, async {
+                    write_wyoming_event(&mut write_half, "pong", Some(&json!({"text": text})), None).await?;
+                    write_half.flush().await.map_err(|e| e.to_string())
+                })
+                .await
+                .map_err(|_| "wyoming write timeout".to_string())??;
             }
             "transcribe" => {
                 if let Some(lang) = data.get("language").and_then(|v| v.as_str()) {
@@ -97,10 +160,11 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
                 }
             }
             "audio-start" => {
-                in_rate = data.get("rate").and_then(|v| v.as_u64()).unwrap_or(SAMPLE_RATE as u64) as u32;
-                in_channels = data.get("channels").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+                in_rate = (data.get("rate").and_then(|v| v.as_u64()).unwrap_or(SAMPLE_RATE as u64) as u32).clamp(4_000, 192_000);
+                in_channels = (data.get("channels").and_then(|v| v.as_u64()).unwrap_or(1) as u32).clamp(1, 16);
                 finalized = false;
                 speaker_pushed = false;
+                pushed_speaker_id = None;
                 enrolling_sat_id = None;
                 vm_session = None;
                 passthrough_buf = None;
@@ -122,9 +186,16 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
                 } else {
                     let settings = rt.settings.get();
                     let model_key = settings.resolved_model_key();
-                    match rt.embedders.get(model_key) {
+                    let rt_prep = Arc::clone(&rt);
+                    let prep_res = tokio::task::spawn_blocking(move || {
+                        let embedder = rt_prep.embedders.get(model_key)?;
+                        let _ = rt_prep.people.ensure_profiles(embedder.as_ref());
+                        Ok::<_, String>(embedder)
+                    })
+                    .await
+                    .unwrap_or_else(|e| Err(format!("embedder load join error: {e}")));
+                    match prep_res {
                         Ok(embedder) => {
-                            let _ = rt.people.ensure_profiles(embedder.as_ref());
                             let vad = rt.current_vad();
                             let eos = sat_cfg.eos_override.unwrap_or(settings.finished_speaking);
                             let vm_cfg = VoiceMatchConfig {
@@ -209,11 +280,21 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
                                     ha.publish_speaker(&sat_id, &sat_name, Some(&spk_owned), person.as_ref()).await;
                                 });
                                 speaker_pushed = true;
+                                pushed_speaker_id = spk.id.clone();
                             }
                             LiveEvent::EndOfSpeech { reason, .. } => {
                                 debug!("VoiceMatch early EOS ({reason}) on {active_sat_id}");
-                                finish_turn(&rt, session, &active_sat_id, &active_sat_name, &language, speaker_pushed, &mut write_half)
-                                    .await?;
+                                finish_turn(
+                                    &rt,
+                                    session,
+                                    &active_sat_id,
+                                    &active_sat_name,
+                                    &language,
+                                    speaker_pushed,
+                                    pushed_speaker_id.as_deref(),
+                                    &mut write_half,
+                                )
+                                .await?;
                                 finalized = true;
                                 break;
                             }
@@ -272,7 +353,17 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
                 }
 
                 if let Some(ref mut session) = vm_session {
-                    finish_turn(&rt, session, &active_sat_id, &active_sat_name, &language, speaker_pushed, &mut write_half).await?;
+                    finish_turn(
+                        &rt,
+                        session,
+                        &active_sat_id,
+                        &active_sat_name,
+                        &language,
+                        speaker_pushed,
+                        pushed_speaker_id.as_deref(),
+                        &mut write_half,
+                    )
+                    .await?;
                     finalized = true;
                 } else {
                     send_transcript(&mut write_half, "").await?;
@@ -287,6 +378,14 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
 }
 
 fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
+    let mut languages: Vec<String> = ["de", "en", "fr", "es", "it", "nl", "pl", "pt", "da", "sv", "nb", "fi", "cs", "ro", "hu", "tr", "uk"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let def = settings.default_language.trim();
+    if !def.is_empty() && !languages.iter().any(|l| l.eq_ignore_ascii_case(def)) {
+        languages.insert(0, def.to_string());
+    }
     json!({
         "asr": [{
             "name": "klar-voice",
@@ -306,7 +405,7 @@ fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
                 },
                 "installed": true,
                 "version": env!("CARGO_PKG_VERSION"),
-                "languages": ["de", "en", "fr", "es", "it", "nl", "pl", "pt"]
+                "languages": languages
             }]
         }]
     })

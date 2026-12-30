@@ -74,11 +74,25 @@ pub fn resample_linear(audio: &[f32], src_rate: u32, dst_rate: u32) -> Vec<f32> 
 
 /// Decode WAV bytes (integer or float, any channel count or sample rate) to 16 kHz mono `f32`.
 pub fn decode_wav_bytes(data: &[u8], target_rate: u32) -> Result<Vec<f32>, String> {
+    const MIN_WAV_RATE: u32 = 4_000;
+    const MAX_WAV_RATE: u32 = 192_000;
+    const MAX_DECODED_SECONDS: usize = 600; // 10 min cap to prevent resampling OOM bombs
+
     let mut reader = WavReader::new(Cursor::new(data)).map_err(|e| format!("invalid WAV: {e}"))?;
     let spec = reader.spec();
-    let channels = spec.channels.max(1) as usize;
+    if spec.channels == 0 || spec.channels > 16 {
+        return Err(format!("unsupported WAV channel count: {}", spec.channels));
+    }
+    if !(MIN_WAV_RATE..=MAX_WAV_RATE).contains(&spec.sample_rate) {
+        return Err(format!("unsupported WAV sample rate: {} Hz (expected {MIN_WAV_RATE}..={MAX_WAV_RATE})", spec.sample_rate));
+    }
+    let channels = spec.channels as usize;
     let raw: Vec<f32> = match (spec.sample_format, spec.bits_per_sample) {
-        (SampleFormat::Float, 32) => reader.samples::<f32>().collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?,
+        (SampleFormat::Float, 32) => reader
+            .samples::<f32>()
+            .map(|r| r.map(|v| if v.is_finite() { v.clamp(-1.0, 1.0) } else { 0.0 }))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?,
         (SampleFormat::Int, 8) => {
             reader.samples::<i8>().map(|r| r.map(|v| v as f32 / 128.0)).collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?
         }
@@ -98,6 +112,9 @@ pub fn decode_wav_bytes(data: &[u8], target_rate: u32) -> Result<Vec<f32>, Strin
 
     let mono: Vec<f32> =
         if channels > 1 { raw.chunks_exact(channels).map(|ch| ch.iter().sum::<f32>() / channels as f32).collect() } else { raw };
+    if mono.len() > spec.sample_rate as usize * MAX_DECODED_SECONDS {
+        return Err(format!("WAV audio exceeds maximum length of {MAX_DECODED_SECONDS}s"));
+    }
     Ok(resample_linear(&mono, spec.sample_rate, target_rate))
 }
 

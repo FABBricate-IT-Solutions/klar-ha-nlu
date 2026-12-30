@@ -92,6 +92,12 @@ kind = "logic"
 job = "Provide PCM/WAV codecs, streaming/offline DSP filtering and gain leveling, and speech-retention quality metrics."
 
 [[responsibility.module]]
+path = "src/voice/config.rs"
+owner = "engine"
+kind = "logic"
+job = "Klar Voice settings schema, validation, secret redaction, and private disk persistence."
+
+[[responsibility.module]]
 path = "src/llm/trainer_tools.rs"
 owner = "engine"
 kind = "logic"

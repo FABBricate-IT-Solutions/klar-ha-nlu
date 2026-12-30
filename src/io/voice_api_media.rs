@@ -17,6 +17,7 @@ use parking_lot::Mutex;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::sync::Arc;
+use std::time::Instant;
 
 type ApiResult = Result<Json<Value>, (StatusCode, Json<Value>)>;
 
@@ -61,14 +62,25 @@ async fn post_browser_enroll_start(
     if state.voice.people.get(&id).is_none() {
         return Err(err_json(StatusCode::NOT_FOUND, "person not found"));
     }
+    state.voice.prune_stale_browser_enrolls();
     let settings = state.voice.settings.get();
     let lang = body.language.unwrap_or_else(|| settings.default_language.clone());
     let target_s = body.target_s.unwrap_or(14.0);
-    let embedder = state.voice.embedders.get(settings.resolved_model_key()).map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
+    let model_key = settings.resolved_model_key();
+    let voice = Arc::clone(&state.voice);
+    let embedder = tokio::task::spawn_blocking(move || voice.embedders.get(model_key))
+        .await
+        .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
     let vad = state.voice.current_vad();
     let guided = GuidedEnrollment::new(embedder, vad.as_ref(), target_s, &lang);
     let (idx, text, _) = guided.current_sentence();
-    let session = Arc::new(BrowserEnrollSession { person_id: id.clone(), language: lang.clone(), enrollment: Mutex::new(guided) });
+    let session = Arc::new(BrowserEnrollSession {
+        person_id: id.clone(),
+        language: lang.clone(),
+        created_at: Instant::now(),
+        enrollment: Mutex::new(guided),
+    });
     state.voice.browser_enrolls.write().insert(id, session);
     Ok(Json(json!({
         "started": true,
@@ -166,12 +178,20 @@ async fn get_sample_audio(State(state): State<AppState>, Path((id, sample_id)): 
 }
 
 async fn delete_sample(State(state): State<AppState>, Path((id, sample_id)): Path<(String, String)>) -> ApiResult {
-    let settings = state.voice.settings.get();
-    let embedder = state.voice.embedders.get(settings.resolved_model_key()).map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
-    state.voice.people.delete_voice_sample(&id, &sample_id, embedder.as_ref()).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
-    if let Some(iso) = state.voice.current_isolator() {
-        iso.invalidate_person(&id);
-    }
+    let model_key = state.voice.settings.get().resolved_model_key();
+    let voice = Arc::clone(&state.voice);
+    let sid = sample_id.clone();
+    tokio::task::spawn_blocking(move || {
+        let embedder = voice.embedders.get(model_key).map_err(|e| (StatusCode::SERVICE_UNAVAILABLE, e))?;
+        voice.people.delete_voice_sample(&id, &sid, embedder.as_ref()).map_err(|e| (StatusCode::BAD_REQUEST, e))?;
+        if let Some(iso) = voice.current_isolator() {
+            iso.invalidate_person(&id);
+        }
+        Ok::<_, (StatusCode, String)>(())
+    })
+    .await
+    .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+    .map_err(|(code, e)| err_json(code, e))?;
     Ok(Json(json!({ "deleted": sample_id })))
 }
 
@@ -240,24 +260,27 @@ struct AssignIn {
 
 async fn post_assign_session(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<AssignIn>) -> ApiResult {
     let use_clean = body.use_clean.unwrap_or(true);
-    let audio = state.voice.sessions.read_audio(&id, use_clean).map_err(|e| err_json(StatusCode::NOT_FOUND, e))?;
-    let settings = state.voice.settings.get();
-    let embedder = state.voice.embedders.get(settings.resolved_model_key()).map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
-    let vad = state.voice.current_vad();
+    let model_key = state.voice.settings.get().resolved_model_key();
     let voice = Arc::clone(&state.voice);
     let pid = body.person_id.clone();
     let sid = id.clone();
     let meta = tokio::task::spawn_blocking(move || {
-        let m = voice.people.add_voice_sample(&pid, &audio, &format!("session:{sid}"), vad.as_ref(), embedder.as_ref(), false)?;
+        let audio = voice.sessions.read_audio(&sid, use_clean).map_err(|e| (StatusCode::NOT_FOUND, e))?;
+        let embedder = voice.embedders.get(model_key).map_err(|e| (StatusCode::SERVICE_UNAVAILABLE, e))?;
+        let vad = voice.current_vad();
+        let m = voice
+            .people
+            .add_voice_sample(&pid, &audio, &format!("session:{sid}"), vad.as_ref(), embedder.as_ref(), false)
+            .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
         let _ = voice.sessions.mark_assigned(&sid, &pid);
         if let Some(iso) = voice.current_isolator() {
             iso.invalidate_person(&pid);
         }
-        Ok::<_, String>(m)
+        Ok::<_, (StatusCode, String)>(m)
     })
     .await
     .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-    .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    .map_err(|(code, e)| err_json(code, e))?;
     Ok(Json(json!({ "assigned": true, "sample": meta })))
 }
 
@@ -272,12 +295,9 @@ struct ReplayIn {
 }
 
 async fn post_replay_session(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<ReplayIn>) -> ApiResult {
-    let audio = state.voice.sessions.read_audio(&id, false).map_err(|e| err_json(StatusCode::NOT_FOUND, e))?;
     let settings = state.voice.settings.get();
     let model_key = body.model.unwrap_or_else(|| settings.resolved_model_key());
-    let embedder = state.voice.embedders.get(model_key).map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
-    let vad = state.voice.current_vad();
-    let people = Arc::clone(&state.voice.people);
+    let voice = Arc::clone(&state.voice);
     let cfg = VoiceMatchConfig {
         policy: body.policy.unwrap_or(AccessPolicy::Anyone),
         recognition_threshold: body.recognition_threshold.unwrap_or_else(|| settings.recognition_threshold(model_key)),
@@ -288,8 +308,11 @@ async fn post_replay_session(State(state): State<AppState>, Path(id): Path<Strin
         ..VoiceMatchConfig::default()
     };
     let summary = tokio::task::spawn_blocking(move || {
-        let _ = people.ensure_profiles(embedder.as_ref());
-        let mut session = VoiceMatchSession::new(cfg, embedder, vad.as_ref(), people);
+        let audio = voice.sessions.read_audio(&id, false).map_err(|e| (StatusCode::NOT_FOUND, e))?;
+        let embedder = voice.embedders.get(model_key).map_err(|e| (StatusCode::SERVICE_UNAVAILABLE, e))?;
+        let vad = voice.current_vad();
+        let _ = voice.people.ensure_profiles(embedder.as_ref());
+        let mut session = VoiceMatchSession::new(cfg, embedder, vad.as_ref(), Arc::clone(&voice.people));
         for chunk in audio.chunks(1024) {
             let _ = session.feed(chunk);
             if session.is_ended() {
@@ -297,9 +320,10 @@ async fn post_replay_session(State(state): State<AppState>, Path(id): Path<Strin
             }
         }
         let (_, summary) = session.finish();
-        summary
+        Ok::<_, (StatusCode, String)>(summary)
     })
     .await
-    .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+    .map_err(|(code, e)| err_json(code, e))?;
     Ok(Json(json!({ "summary": summary })))
 }

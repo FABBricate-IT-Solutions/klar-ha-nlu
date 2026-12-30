@@ -323,6 +323,12 @@ impl VoxLockIsolator {
             let (_, frames_slice) = outputs[0].try_extract_tensor::<f32>().map_err(|e| format!("voxlock extract frames: {e}"))?;
             let (_, next_h) = outputs[1].try_extract_tensor::<f32>().map_err(|e| format!("voxlock extract h_out: {e}"))?;
             let (_, next_c) = outputs[2].try_extract_tensor::<f32>().map_err(|e| format!("voxlock extract c_out: {e}"))?;
+            if frames_slice.len() < k_frames * NFFT {
+                return Err(format!("voxlock output too short: got {}, expected at least {}", frames_slice.len(), k_frames * NFFT));
+            }
+            if next_h.len() != state_len || next_c.len() != state_len {
+                return Err(format!("voxlock state shape mismatch: h={} c={} expected={state_len}", next_h.len(), next_c.len()));
+            }
             h_data = next_h.to_vec();
             c_data = next_c.to_vec();
 

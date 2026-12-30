@@ -87,6 +87,7 @@ function VoiceEnrollSheetInner({
   const [satId, setSatId] = useState(initialSatelliteId || satellites[0]?.entity_id || "");
   const [recording, setRecording] = useState(false);
   const [satActive, setSatActive] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState<EnrollProgress>(INITIAL_PROGRESS);
 
@@ -94,11 +95,15 @@ function VoiceEnrollSheetInner({
   const ctxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const procRef = useRef<ScriptProcessorNode | null>(null);
+  const sinkRef = useRef<GainNode | null>(null);
   const inflightRef = useRef(false);
+  const finishingRef = useRef(false);
 
   const releaseMicNodes = () => {
     procRef.current?.disconnect();
     procRef.current = null;
+    sinkRef.current?.disconnect();
+    sinkRef.current = null;
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
     streamRef.current = null;
     void ctxRef.current?.close();
@@ -131,16 +136,23 @@ function VoiceEnrollSheetInner({
           });
         } else if (ev.type === "other_voice") {
           toast.info(copy.otherVoiceIgnored);
+        } else if (ev.type === "utterance_paused") {
+          toast.info(copy.utterancePausedHint);
         }
       } else if (liveEvent.event === "satellite_enroll_saved" && liveEvent.data.person_id === personId) {
         setSatActive(false);
         toast.success(copy.enrollmentSaved);
         onSaved();
         onClose();
+      } else if (liveEvent.event === "satellite_enroll_error" && (liveEvent.data.person_id === personId || liveEvent.data.satellite_id === activeSatId)) {
+        setSatActive(false);
+        toast.error(String(liveEvent.data.error || "Satellite enrollment failed"));
+      } else if (liveEvent.event === "satellite_enroll_prompt_error" && liveEvent.data.person_id === personId) {
+        toast.warning(String(liveEvent.data.error || "Satellite prompt error"));
       }
     });
     return () => registerLiveListener(null);
-  }, [open, satActive, person, copy, onSaved, onClose, registerLiveListener]);
+  }, [open, satActive, activeSatId, person, copy, onSaved, onClose, registerLiveListener]);
 
   useEffect(() => () => releaseMicNodes(), []);
 
@@ -166,10 +178,15 @@ function VoiceEnrollSheetInner({
       const ctx = new AudioContext();
       const source = ctx.createMediaStreamSource(stream);
       const proc = ctx.createScriptProcessor(4096, 1, 1);
+      const sink = ctx.createGain();
+      sink.gain.value = 0;
       source.connect(proc);
-      proc.connect(ctx.destination);
+      proc.connect(sink);
+      sink.connect(ctx.destination);
       ctxRef.current = ctx;
       procRef.current = proc;
+      sinkRef.current = sink;
+      finishingRef.current = false;
       setRecording(true);
 
       proc.onaudioprocess = (ev) => {
@@ -211,6 +228,8 @@ function VoiceEnrollSheetInner({
   };
 
   const finishBrowser = async (save: boolean) => {
+    if (finishingRef.current) return;
+    finishingRef.current = true;
     cleanupMic();
     setSaving(true);
     try {
@@ -224,6 +243,7 @@ function VoiceEnrollSheetInner({
       if (save) toast.error(err instanceof Error ? err.message : String(err));
     } finally {
       setSaving(false);
+      finishingRef.current = false;
     }
   };
 
@@ -279,11 +299,34 @@ function VoiceEnrollSheetInner({
     }
   };
 
+  const reopenSatelliteMic = async () => {
+    if (!activeSatId) return;
+    setReopening(true);
+    try {
+      await voiceApi.promptSatEnroll(activeSatId);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setReopening(false);
+    }
+  };
+
+  const handleSheetOpenChange = (next: boolean) => {
+    if (next) return;
+    if (recording) void finishBrowser(false);
+    else cleanupMic();
+    if (satActive && activeSatId) {
+      setSatActive(false);
+      void voiceApi.stopSatEnroll(activeSatId, false).catch(() => undefined);
+    }
+    onClose();
+  };
+
   const pct = Math.min(100, Math.round((progress.speech_s / Math.max(1, progress.target_s)) * 100));
   const meterPct = Math.max(0, Math.min(100, ((progress.level_dbfs + 60) / 54) * 100));
 
   return (
-    <Sheet open={open} onOpenChange={(next) => { if (!next) { cleanupMic(); onClose(); } }}>
+    <Sheet open={open} onOpenChange={handleSheetOpenChange}>
       <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
@@ -412,8 +455,8 @@ function VoiceEnrollSheetInner({
                       </Button>
                     ) : (
                       <>
-                        <Button type="button" variant="secondary" onClick={() => void voiceApi.promptSatEnroll(activeSatId)}>
-                          <RefreshCwIcon className="size-4" />
+                        <Button type="button" variant="secondary" disabled={reopening} onClick={() => void reopenSatelliteMic()}>
+                          <RefreshCwIcon className={`size-4 ${reopening ? "animate-spin" : ""}`} />
                           {copy.reopenMic}
                         </Button>
                         <Button type="button" onClick={() => void stopSatellite(true)} disabled={saving}>
@@ -439,7 +482,10 @@ function VoiceEnrollSheetInner({
                   accept=".wav,audio/wav"
                   className="hidden"
                   disabled={saving}
-                  onChange={(e) => void uploadFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    void uploadFile(e.target.files?.[0] || null);
+                    e.currentTarget.value = "";
+                  }}
                 />
               </label>
             </TabsContent>

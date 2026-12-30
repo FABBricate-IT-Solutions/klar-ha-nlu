@@ -79,7 +79,7 @@ export function VoiceOverview({
       {!health.onnx_compiled ? (
         <Alert>
           <CpuIcon className="size-4" />
-          <AlertTitle>Passthrough Mode</AlertTitle>
+          <AlertTitle>{copy.passthroughTitle}</AlertTitle>
           <AlertDescription>{copy.noOnnxNotice}</AlertDescription>
         </Alert>
       ) : null}
@@ -381,7 +381,7 @@ export function VoiceOverview({
                             <span className="truncate">{s.summary.speaker.name}</span>
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">unknown</span>
+                          <span className="text-muted-foreground">{copy.unknownSpeaker}</span>
                         )}
                         {s.summary.isolated_by_voxlock ? (
                           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">

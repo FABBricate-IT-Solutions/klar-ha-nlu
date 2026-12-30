@@ -2,17 +2,18 @@
 
 use crate::voice::events::VoiceEventHub;
 use futures_util::StreamExt;
-use parking_lot::RwLock;
+use parking_lot::{Mutex, RwLock};
 use reqwest::Client;
 use serde::Serialize;
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
+use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy)]
 pub struct ModelSpec {
@@ -108,10 +109,23 @@ pub struct ModelStatus {
     pub progress: Option<DownloadProgress>,
 }
 
+struct ActiveDownloadGuard<'a> {
+    set: &'a Mutex<HashSet<&'static str>>,
+    key: &'static str,
+}
+
+impl Drop for ActiveDownloadGuard<'_> {
+    fn drop(&mut self) {
+        self.set.lock().remove(self.key);
+    }
+}
+
 pub struct ModelManager {
     models_dir: PathBuf,
     http: Client,
     progress: RwLock<HashMap<String, DownloadProgress>>,
+    active_downloads: Mutex<HashSet<&'static str>>,
+    verified_cache: RwLock<HashMap<&'static str, (u64, SystemTime, bool)>>,
     events: Arc<VoiceEventHub>,
 }
 
@@ -119,11 +133,22 @@ impl ModelManager {
     pub fn new(models_dir: PathBuf, events: Arc<VoiceEventHub>) -> Self {
         let _ = fs::create_dir_all(&models_dir);
         let http = Client::builder().timeout(Duration::from_secs(300)).build().unwrap_or_else(|_| Client::new());
-        Self { models_dir, http, progress: RwLock::new(HashMap::new()), events }
+        Self {
+            models_dir,
+            http,
+            progress: RwLock::new(HashMap::new()),
+            active_downloads: Mutex::new(HashSet::new()),
+            verified_cache: RwLock::new(HashMap::new()),
+            events,
+        }
     }
 
     pub fn models_dir(&self) -> &Path {
         &self.models_dir
+    }
+
+    pub fn is_downloading(&self, key: &str) -> bool {
+        find_spec(key).is_some_and(|spec| self.active_downloads.lock().contains(spec.key))
     }
 
     fn resolved_url(&self, spec: &ModelSpec) -> Option<String> {
@@ -139,6 +164,21 @@ impl ModelManager {
         None
     }
 
+    fn is_verified_cached(&self, spec: &ModelSpec, path: &Path, size_bytes: u64, modified: Option<SystemTime>) -> bool {
+        if let Some(mtime) = modified {
+            if let Some(&(cached_size, cached_mtime, cached_ok)) = self.verified_cache.read().get(spec.key) {
+                if cached_size == size_bytes && cached_mtime == mtime {
+                    return cached_ok;
+                }
+            }
+        }
+        let ok = verify_sha256_quick(path, spec.sha256).unwrap_or(false);
+        if let Some(mtime) = modified {
+            self.verified_cache.write().insert(spec.key, (size_bytes, mtime, ok));
+        }
+        ok
+    }
+
     pub fn list(&self) -> Vec<ModelStatus> {
         let prog = self.progress.read();
         MODEL_SPECS
@@ -147,8 +187,9 @@ impl ModelManager {
                 let path = self.models_dir.join(spec.filename);
                 let meta = fs::metadata(&path).ok();
                 let present = meta.as_ref().is_some_and(|m| m.is_file() && m.len() > 0);
-                let size_bytes = meta.map(|m| m.len()).unwrap_or(0);
-                let verified = present && verify_sha256_quick(&path, spec.sha256).unwrap_or(false);
+                let size_bytes = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+                let modified = meta.as_ref().and_then(|m| m.modified().ok());
+                let verified = present && self.is_verified_cached(spec, &path, size_bytes, modified);
                 ModelStatus {
                     key: spec.key.to_string(),
                     filename: spec.filename.to_string(),
@@ -169,6 +210,9 @@ impl ModelManager {
     pub fn mark_queued(&self, keys: &[String]) {
         for key in keys {
             if let Some(spec) = find_spec(key) {
+                if self.active_downloads.lock().contains(spec.key) {
+                    continue;
+                }
                 self.set_progress(
                     spec.key,
                     DownloadProgress {
@@ -186,12 +230,19 @@ impl ModelManager {
 
     pub async fn download(&self, key: &str) -> Result<PathBuf, String> {
         let spec = find_spec(key).ok_or_else(|| format!("unknown model '{key}'"))?;
+        {
+            let mut active = self.active_downloads.lock();
+            if !active.insert(spec.key) {
+                return Err(format!("download already in progress for {}", spec.filename));
+            }
+        }
+        let _guard = ActiveDownloadGuard { set: &self.active_downloads, key: spec.key };
         let url = self.resolved_url(spec).ok_or_else(|| {
             format!("No direct URL configured for {} — upload the .onnx file or set KLAR_VOICE_MODEL_BASE_URL", spec.filename)
         })?;
         fs::create_dir_all(&self.models_dir).map_err(|e| e.to_string())?;
         let dest = self.models_dir.join(spec.filename);
-        let tmp = dest.with_extension("onnx.part");
+        let tmp = self.models_dir.join(format!("{}.{}.part", spec.filename, Uuid::new_v4().simple()));
         let approx_bytes = (spec.approx_mb as f64 * 1_048_576.0) as u64;
 
         self.set_progress(
@@ -320,6 +371,7 @@ impl ModelManager {
             self.fail_progress(spec.key, done, total, &msg);
             return Err(msg);
         }
+        self.verified_cache.write().remove(spec.key);
         self.progress.write().remove(spec.key);
         self.events.emit("model_ready", json!({ "key": spec.key, "filename": spec.filename, "size_bytes": done }));
         self.events.push_log("info", "models", format!("Downloaded & verified {} ({:.1} MB)", spec.filename, done as f64 / 1_048_576.0));
@@ -333,9 +385,10 @@ impl ModelManager {
         }
         fs::create_dir_all(&self.models_dir).map_err(|e| e.to_string())?;
         let dest = self.models_dir.join(spec.filename);
-        let tmp = dest.with_extension("onnx.part");
+        let tmp = self.models_dir.join(format!("{}.{}.part", spec.filename, Uuid::new_v4().simple()));
         fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
         fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
+        self.verified_cache.write().remove(spec.key);
         self.progress.write().remove(spec.key);
         self.events.emit("model_ready", json!({ "key": spec.key, "filename": spec.filename, "size_bytes": bytes.len() }));
         Ok(dest)
@@ -347,6 +400,7 @@ impl ModelManager {
         if dest.is_file() {
             fs::remove_file(&dest).map_err(|e| e.to_string())?;
         }
+        self.verified_cache.write().remove(spec.key);
         self.progress.write().remove(spec.key);
         self.events.emit("model_deleted", json!({ "key": spec.key, "filename": spec.filename }));
         Ok(())

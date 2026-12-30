@@ -152,19 +152,27 @@ impl SatelliteStore {
         let now = now_unix();
         {
             let mut cfgs = self.configs.write();
-            let entry = cfgs.entry(entity_id.to_string()).or_insert_with(|| SatelliteConfig {
-                entity_id: entity_id.to_string(),
-                name: name.to_string(),
-                area: area.clone(),
-                ..SatelliteConfig::default()
+            let mut changed = false;
+            let entry = cfgs.entry(entity_id.to_string()).or_insert_with(|| {
+                changed = true;
+                SatelliteConfig {
+                    entity_id: entity_id.to_string(),
+                    name: name.to_string(),
+                    area: area.clone(),
+                    ..SatelliteConfig::default()
+                }
             });
-            if !name.is_empty() && entry.name == entry.entity_id {
+            if !name.is_empty() && entry.name == entry.entity_id && entry.name != name {
                 entry.name = name.to_string();
+                changed = true;
             }
-            if area.is_some() {
+            if area.is_some() && entry.area != area {
                 entry.area = area;
+                changed = true;
             }
-            let _ = self.save_locked(&cfgs);
+            if changed {
+                let _ = self.save_locked(&cfgs);
+            }
         }
         let mut rts = self.runtime.write();
         let rt = rts.entry(entity_id.to_string()).or_default();
@@ -271,6 +279,10 @@ impl SatelliteStore {
 
     pub fn stop_enrollment(&self, satellite_id: &str) -> Option<Arc<ActiveSatelliteEnroll>> {
         self.active_enroll.write().remove(satellite_id)
+    }
+
+    pub fn stop_enrollments_for_person(&self, person_id: &str) {
+        self.active_enroll.write().retain(|_, enr| enr.person_id != person_id);
     }
 
     fn save_locked(&self, map: &HashMap<String, SatelliteConfig>) -> Result<(), String> {

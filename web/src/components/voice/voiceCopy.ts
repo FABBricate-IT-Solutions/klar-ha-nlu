@@ -121,6 +121,19 @@ export type VoiceCopy = {
   switchToUploadTab: string;
   dashboardVoiceCard: string;
   dashboardVoiceOpen: string;
+  targetSpeakerKept: string;
+  unknownSpeaker: string;
+  passthroughTitle: string;
+  loadingVoice: string;
+  applyThresholds: string;
+  deletePersonConfirmTitle: string;
+  deletePersonConfirmBody: string;
+  entriesLabel: string;
+  recThresholdLabel: string;
+  otherThresholdLabel: string;
+  maxSessionLabel: string;
+  secretConfiguredPlaceholder: string;
+  utterancePausedHint: string;
 };
 
 const EN: VoiceCopy = {
@@ -167,7 +180,7 @@ const EN: VoiceCopy = {
   saveChanges: "Save",
   saved: "Saved",
   satellitesEmpty: "No Assist Satellites discovered yet.",
-  satellitesHint: "Configure Home Assistant URL & Token under Engine & Models (or use Supervisor) to auto-discover Voice PE, Satellite1, ESPHome, and Wyoming satellites.",
+  satellitesHint: "Configure Home Assistant URL & Token under Engine & Models to auto-discover Voice PE, Satellite1, ESPHome, and Wyoming satellites.",
   voiceMatch: "Voice Match",
   trimming: "Surgical Trimming",
   denoise: "Spectral Denoise",
@@ -245,6 +258,19 @@ const EN: VoiceCopy = {
   switchToUploadTab: "Upload WAV File",
   dashboardVoiceCard: "Klar Voice",
   dashboardVoiceOpen: "Open Voice Studio",
+  targetSpeakerKept: "Target speaker kept",
+  unknownSpeaker: "Unknown",
+  passthroughTitle: "Passthrough Mode",
+  loadingVoice: "Loading Klar Voice…",
+  applyThresholds: "Apply to Engine",
+  deletePersonConfirmTitle: "Delete person?",
+  deletePersonConfirmBody: "This permanently deletes the person and all stored voice samples.",
+  entriesLabel: "entries",
+  recThresholdLabel: "Recognition threshold",
+  otherThresholdLabel: "Other-voice threshold",
+  maxSessionLabel: "Max turn length (s)",
+  secretConfiguredPlaceholder: "•••••••• (saved)",
+  utterancePausedHint: "Satellite paused — tap Re-open Satellite Mic to continue reading.",
 };
 
 const DE: VoiceCopy = {
@@ -369,6 +395,19 @@ const DE: VoiceCopy = {
   switchToUploadTab: "WAV-Datei hochladen",
   dashboardVoiceCard: "Klar Voice",
   dashboardVoiceOpen: "Voice Studio öffnen",
+  targetSpeakerKept: "Zielsprecher behalten",
+  unknownSpeaker: "Unbekannt",
+  passthroughTitle: "Passthrough-Modus",
+  loadingVoice: "Lade Klar Voice…",
+  applyThresholds: "Für Engine übernehmen",
+  deletePersonConfirmTitle: "Person löschen?",
+  deletePersonConfirmBody: "Die Person und alle gespeicherten Stimmproben werden unwiderruflich gelöscht.",
+  entriesLabel: "Einträge",
+  recThresholdLabel: "Erkennungs-Schwellwert",
+  otherThresholdLabel: "Fremdstimmen-Schwellwert",
+  maxSessionLabel: "Max. Turn-Länge (s)",
+  secretConfiguredPlaceholder: "•••••••• (gespeichert)",
+  utterancePausedHint: "Satellit pausiert — tippe auf „Satelliten-Mikro erneut öffnen“, um weiterzulesen.",
 };
 
 export function voiceCopy(locale: string): VoiceCopy {

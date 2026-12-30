@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { RetentionCleanupButton } from "../RetentionCleanupButton";
 import { VoiceWaveform } from "./VoiceWaveform";
-import { formatVoiceTime, voiceApi, type PersonSummary, type SessionRecord, type VoiceMatchSummary } from "./voiceApi";
+import { formatVoiceTime, voiceApi, type PersonSummary, type SessionRecord, type VoiceMatchSummary, type VoiceSettings } from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
 
 type SessionFilter = "all" | "recognized" | "rejected" | "voxlock";
@@ -15,6 +15,7 @@ type SessionFilter = "all" | "recognized" | "rejected" | "voxlock";
 export function VoiceSessions({
   sessions,
   people,
+  settings,
   initialSelectedId,
   locale,
   copy,
@@ -22,20 +23,27 @@ export function VoiceSessions({
 }: {
   sessions: SessionRecord[];
   people: PersonSummary[];
+  settings?: VoiceSettings;
   initialSelectedId?: string | null;
   locale: string;
   copy: VoiceCopy;
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const isLight = settings?.speaker_model === "light";
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<SessionFilter>("all");
   const [query, setQuery] = useState("");
   const [assignPerson, setAssignPerson] = useState("");
-  const [recThr, setRecThr] = useState(0.5);
-  const [otherThr, setOtherThr] = useState(0.29);
+  const [recThr, setRecThr] = useState(() =>
+    isLight ? (settings?.recognition_threshold_light ?? 0.4) : (settings?.recognition_threshold_accurate ?? 0.5),
+  );
+  const [otherThr, setOtherThr] = useState(() =>
+    isLight ? (settings?.other_voice_threshold_light ?? 0.26) : (settings?.other_voice_threshold_accurate ?? 0.29),
+  );
   const [replay, setReplay] = useState<VoiceMatchSummary | null>(null);
   const [replaying, setReplaying] = useState(false);
+  const [applyingThr, setApplyingThr] = useState(false);
 
   const effectiveSelectedId = selectedId ?? initialSelectedId ?? sessions[0]?.id ?? null;
 
@@ -93,6 +101,22 @@ export function VoiceSessions({
       toast.error(err instanceof Error ? err.message : String(err));
     } finally {
       setReplaying(false);
+    }
+  };
+
+  const applyThresholds = async () => {
+    setApplyingThr(true);
+    try {
+      const patch: Partial<VoiceSettings> = isLight
+        ? { recognition_threshold_light: recThr, other_voice_threshold_light: otherThr }
+        : { recognition_threshold_accurate: recThr, other_voice_threshold_accurate: otherThr };
+      await voiceApi.patchSettings(patch);
+      toast.success(copy.saved);
+      onRefresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setApplyingThr(false);
     }
   };
 
@@ -197,7 +221,7 @@ export function VoiceSessions({
                           <span className="truncate">{s.summary.speaker.name}</span>
                         </>
                       ) : (
-                        <span className="text-muted-foreground">unknown</span>
+                        <span className="text-muted-foreground">{copy.unknownSpeaker}</span>
                       )}
                       {s.summary.rejected ? (
                         <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
@@ -256,7 +280,7 @@ export function VoiceSessions({
                       </Badge>
                     ) : (
                       <Badge variant="outline" className="text-xs text-muted-foreground">
-                        unknown
+                        {copy.unknownSpeaker}
                       </Badge>
                     )}
                     {active.summary.isolated_by_voxlock ? (
@@ -329,9 +353,14 @@ export function VoiceSessions({
                     <FlaskConicalIcon className="size-3.5 text-primary" />
                     {copy.replayTitle}
                   </span>
-                  <Button type="button" size="sm" variant="secondary" disabled={replaying} onClick={() => void runReplay()}>
-                    {replaying ? "…" : copy.replayRun}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button type="button" size="sm" variant="secondary" disabled={replaying} onClick={() => void runReplay()}>
+                      {replaying ? "…" : copy.replayRun}
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" disabled={applyingThr} onClick={() => void applyThresholds()}>
+                      {copy.applyThresholds}
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="grid gap-3.5 sm:grid-cols-2 text-xs">
@@ -382,7 +411,7 @@ export function VoiceSessions({
                           : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
                       }
                     >
-                      {replay.rejected ? copy.rejectedBadge : replay.speaker?.name || "unknown"}
+                      {replay.rejected ? copy.rejectedBadge : replay.speaker?.name || copy.unknownSpeaker}
                     </Badge>
                     {replay.speaker?.score != null ? (
                       <span className="mono font-medium">{Math.round(replay.speaker.score * 100)}%</span>

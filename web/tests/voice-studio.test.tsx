@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultUi } from "../src/appDefaults";
 import { VoiceEngine } from "../src/components/voice/VoiceEngine";
 import { VoiceEnrollSheet } from "../src/components/voice/VoiceEnrollSheet";
+import { VoicePeople } from "../src/components/voice/VoicePeople";
+import { VoiceSessions } from "../src/components/voice/VoiceSessions";
 import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
 import {
   formatVoiceTime,
@@ -357,5 +359,80 @@ describe("Klar Voice routing & Studio UI", () => {
         configurable: true,
       });
     }
+  });
+
+  it("omits blank secret fields on VoiceEngine save and shows configured placeholders", async () => {
+    const statusWithSecrets: VoiceStatus = {
+      ...sampleStatus,
+      settings: {
+        ...sampleStatus.settings,
+        ha_token_set: true,
+        stt_upstream_api_key_set: true,
+      },
+    };
+    const patchSpy = vi.spyOn(voiceApi, "patchSettings").mockResolvedValue(statusWithSecrets.settings);
+    const { user } = renderUi(
+      <VoiceEngine status={statusWithSecrets} logs={[]} locale="en" copy={voiceCopy("en")} onRefresh={() => {}} />,
+    );
+
+    expect(screen.getAllByPlaceholderText("•••••••• (saved)").length).toBe(2);
+    await user.click(screen.getByRole("button", { name: /Save/i }));
+    expect(patchSpy).toHaveBeenCalledTimes(1);
+    const sent = patchSpy.mock.calls[0][0];
+    expect("ha_token" in sent).toBe(false);
+    expect("stt_upstream_api_key" in sent).toBe(false);
+  });
+
+  it("requires confirmation before deleting a person in VoicePeople", async () => {
+    const deleteSpy = vi.spyOn(voiceApi, "deletePerson").mockResolvedValue({ deleted: "p1" });
+    const person: PersonSummary = {
+      id: "p1",
+      name: "Lars",
+      color: "#4F8A6E",
+      sample_count: 1,
+      total_speech_s: 4.5,
+      has_voice: true,
+      samples: [],
+      created_at: 1_767_000_000,
+      things: { person_entity: null, calendar: null, todo_list: null, playlist: null },
+    };
+
+    const { user } = renderUi(
+      <VoicePeople
+        people={[person]}
+        ha={sampleStatus.ha}
+        locale="en"
+        copy={voiceCopy("en")}
+        onEnroll={() => {}}
+        onRefresh={() => {}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Delete Lars" }));
+    expect(deleteSpy).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Delete person\?/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^Delete$/i }));
+    expect(deleteSpy).toHaveBeenCalledWith("p1");
+  });
+
+  it("applies tuned Replay Lab thresholds back to engine settings", async () => {
+    const patchSpy = vi.spyOn(voiceApi, "patchSettings").mockResolvedValue(sampleStatus.settings);
+    const { user } = renderUi(
+      <VoiceSessions
+        sessions={[sampleSession]}
+        people={[]}
+        settings={sampleStatus.settings}
+        locale="en"
+        copy={voiceCopy("en")}
+        onRefresh={() => {}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Apply to Engine/i }));
+    expect(patchSpy).toHaveBeenCalledWith({
+      recognition_threshold_accurate: 0.5,
+      other_voice_threshold_accurate: 0.29,
+    });
   });
 });

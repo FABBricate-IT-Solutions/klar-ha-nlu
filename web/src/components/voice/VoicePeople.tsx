@@ -1,6 +1,15 @@
 import { MicIcon, PauseIcon, PlayIcon, PlusIcon, RefreshCwIcon, Trash2Icon, UserCheckIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +39,8 @@ export function VoicePeople({
   const [busy, setBusy] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [editing, setEditing] = useState<Record<string, PersonThings>>({});
+  const [pendingDelete, setPendingDelete] = useState<PersonSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const addPerson = async () => {
     const clean = name.trim();
@@ -85,11 +96,15 @@ export function VoicePeople({
   };
 
   const removePerson = async (person: PersonSummary) => {
+    setDeleting(true);
     try {
       await voiceApi.deletePerson(person.id);
+      setPendingDelete(null);
       onRefresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -180,7 +195,8 @@ export function VoicePeople({
                       size="icon-sm"
                       variant="ghost"
                       title={copy.deletePerson}
-                      onClick={() => void removePerson(person)}
+                      aria-label={`${copy.deletePerson} ${person.name}`}
+                      onClick={() => setPendingDelete(person)}
                     >
                       <Trash2Icon className="size-4 text-muted-foreground" />
                     </Button>
@@ -278,6 +294,29 @@ export function VoicePeople({
           );
         })}
       </div>
+
+      <AlertDialog open={Boolean(pendingDelete)} onOpenChange={(next) => { if (!next && !deleting) setPendingDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {copy.deletePersonConfirmTitle} {pendingDelete ? `(${pendingDelete.name})` : ""}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{copy.deletePersonConfirmBody}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>{copy.cancel}</AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleting}
+              onClick={() => { if (pendingDelete) void removePerson(pendingDelete); }}
+            >
+              <Trash2Icon className="size-3.5" />
+              {copy.deletePerson}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -294,16 +333,34 @@ function SamplePlayerRow({
   onDelete: () => void;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const directUrl = voiceApi.sampleAudioUrl(personId, sample.id);
 
-  const toggle = () => {
+  useEffect(() => () => {
+    if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+  }, []);
+
+  const toggle = async () => {
     const el = audioRef.current;
     if (!el) return;
-    if (el.paused) {
-      void el.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    } else {
+    if (!el.paused) {
       el.pause();
+      setPlaying(false);
+      return;
+    }
+    try {
+      if (!blobUrlRef.current) {
+        const blobUrl = await voiceApi.fetchAuthorizedAudioUrl(directUrl);
+        if (blobUrl) {
+          blobUrlRef.current = blobUrl;
+          el.src = blobUrl;
+        }
+      }
+      await el.play();
+      setPlaying(true);
+    } catch {
       setPlaying(false);
     }
   };
@@ -317,7 +374,7 @@ function SamplePlayerRow({
       <audio
         ref={audioRef}
         preload="none"
-        src={voiceApi.sampleAudioUrl(personId, sample.id)}
+        src={directUrl}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
           if (Number.isFinite(el.duration) && el.duration > 0) setProgress(el.currentTime / el.duration);
@@ -329,7 +386,7 @@ function SamplePlayerRow({
       >
         <track kind="captions" />
       </audio>
-      <Button type="button" size="icon-sm" variant="secondary" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+      <Button type="button" size="icon-sm" variant="secondary" onClick={() => void toggle()} aria-label={playing ? "Pause" : "Play"}>
         {playing ? <PauseIcon className="size-3.5" /> : <PlayIcon className="size-3.5" />}
       </Button>
       <div className="flex flex-col gap-1 flex-1 min-w-0">

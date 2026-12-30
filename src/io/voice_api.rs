@@ -19,7 +19,7 @@ use std::convert::Infallible;
 use std::sync::Arc;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::mpsc;
-use tokio_stream::wrappers::UnboundedReceiverStream;
+use tokio_stream::wrappers::ReceiverStream;
 
 type ApiResult = Result<Json<Value>, (StatusCode, Json<Value>)>;
 
@@ -82,7 +82,11 @@ async fn get_settings(State(state): State<AppState>) -> ApiResult {
 }
 
 async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSettingsPatch>) -> ApiResult {
+    let ha_creds_changed = patch.ha_url.is_some() || patch.ha_token.as_deref().is_some_and(|t| !t.trim().is_empty());
     let updated = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    if ha_creds_changed {
+        state.voice.ha.notify_credentials_changed();
+    }
     let pruned = state.voice.sessions.prune(updated.session_retention_days, updated.max_stored_sessions);
     if pruned > 0 {
         state.voice.events.emit("sessions_cleared", json!({ "deleted": pruned, "remaining": state.voice.sessions.len() }));
@@ -113,6 +117,9 @@ async fn post_download_model(State(state): State<AppState>, Path(id): Path<Strin
     if crate::voice::models::find_spec(&id).is_none() {
         return Err(err_json(StatusCode::NOT_FOUND, format!("unknown model '{id}'")));
     }
+    if models.is_downloading(&id) {
+        return Ok(Json(json!({ "started": false, "already_downloading": true })));
+    }
     models.mark_queued(std::slice::from_ref(&id));
     tokio::spawn(async move {
         if models.download(&id).await.is_ok() {
@@ -125,7 +132,14 @@ async fn post_download_model(State(state): State<AppState>, Path(id): Path<Strin
 
 async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
     let voice = Arc::clone(&state.voice);
-    let ids: Vec<String> = state.voice.models.list().into_iter().filter(|m| !m.present && m.downloadable).map(|m| m.key).collect();
+    let ids: Vec<String> = state
+        .voice
+        .models
+        .list()
+        .into_iter()
+        .filter(|m| !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
+        .map(|m| m.key)
+        .collect();
     if ids.is_empty() {
         return Ok(Json(json!({ "started": false, "message": "all models already installed" })));
     }
@@ -147,9 +161,15 @@ async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
 }
 
 async fn post_upload_model(State(state): State<AppState>, Path(id): Path<String>, body: Bytes) -> ApiResult {
-    let info = state.voice.models.save_uploaded(&id, &body).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     let voice = Arc::clone(&state.voice);
-    let _ = tokio::task::spawn_blocking(move || voice.reload_models()).await;
+    let info = tokio::task::spawn_blocking(move || {
+        let path = voice.models.save_uploaded(&id, &body)?;
+        voice.reload_models();
+        Ok::<_, String>(path)
+    })
+    .await
+    .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+    .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     Ok(Json(json!(info)))
 }
 
@@ -190,6 +210,9 @@ async fn patch_person(State(state): State<AppState>, Path(id): Path<String>, Jso
 
 async fn delete_person(State(state): State<AppState>, Path(id): Path<String>) -> ApiResult {
     state.voice.people.delete(&id).map_err(|e| err_json(StatusCode::NOT_FOUND, e))?;
+    state.voice.clear_recent_speaker_if(&id);
+    state.voice.browser_enrolls.write().remove(&id);
+    state.voice.satellites.stop_enrollments_for_person(&id);
     if let Some(iso) = state.voice.current_isolator() {
         iso.invalidate_person(&id);
     }
@@ -220,7 +243,12 @@ async fn post_sat_enroll_start(State(state): State<AppState>, Path(id): Path<Str
     let settings = state.voice.settings.get();
     let lang = body.language.unwrap_or_else(|| settings.default_language.clone());
     let target_s = body.target_s.unwrap_or(14.0);
-    let embedder = state.voice.embedders.get(settings.resolved_model_key()).map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
+    let model_key = settings.resolved_model_key();
+    let voice = Arc::clone(&state.voice);
+    let embedder = tokio::task::spawn_blocking(move || voice.embedders.get(model_key))
+        .await
+        .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
     let vad = state.voice.current_vad();
     let guided = GuidedEnrollment::new(embedder, vad.as_ref(), target_s, &lang);
     let (idx, sentence, _) = guided.current_sentence();
@@ -232,16 +260,26 @@ async fn post_sat_enroll_start(State(state): State<AppState>, Path(id): Path<Str
     });
     state.voice.satellites.start_enrollment(active);
 
-    let mut prompt_error: Option<String> = None;
     if body.trigger_prompt.unwrap_or(true) {
         let prompt_msg = if lang.starts_with("de") {
             "Stimm-Training gestartet. Lies jetzt die Sätze vor."
         } else {
             "Voice enrollment started. Please read the sentences aloud."
-        };
-        if let Err(e) = state.voice.ha.trigger_satellite_enrollment_prompt(&id, prompt_msg).await {
-            prompt_error = Some(e);
         }
+        .to_string();
+        let voice_bg = Arc::clone(&state.voice);
+        let sat_id_bg = id.clone();
+        let person_id_bg = body.person_id.clone();
+        // Trigger the HA satellite prompt in the background so `ask_question` does not block the UI
+        // from displaying the live enrollment passage while waiting for the first utterance.
+        tokio::spawn(async move {
+            if let Err(e) = voice_bg.ha.trigger_satellite_enrollment_prompt(&sat_id_bg, &prompt_msg).await {
+                voice_bg.events.push_log("warn", "enroll", format!("Satellite prompt error ({sat_id_bg}): {e}"));
+                voice_bg
+                    .events
+                    .emit("satellite_enroll_prompt_error", json!({ "satellite_id": sat_id_bg, "person_id": person_id_bg, "error": e }));
+            }
+        });
     }
 
     Ok(Json(json!({
@@ -251,7 +289,7 @@ async fn post_sat_enroll_start(State(state): State<AppState>, Path(id): Path<Str
         "sentence_index": idx,
         "sentence_text": sentence,
         "target_s": target_s,
-        "prompt_error": prompt_error,
+        "prompt_error": Value::Null,
     })))
 }
 
@@ -289,19 +327,31 @@ async fn post_sat_enroll_stop(State(state): State<AppState>, Path(id): Path<Stri
         return Ok(Json(json!({ "stopped": true, "saved": false })));
     };
     if body.save.unwrap_or(false) {
-        let speech = enr.enrollment.lock().speech_audio();
+        let speech = {
+            let mut g = enr.enrollment.lock();
+            let _ = g.flush();
+            g.speech_audio()
+        };
         let settings = state.voice.settings.get();
-        let embedder =
-            state.voice.embedders.get(settings.resolved_model_key()).map_err(|e| err_json(StatusCode::SERVICE_UNAVAILABLE, e))?;
-        let vad = state.voice.current_vad();
-        let meta = state
-            .voice
-            .people
-            .add_voice_sample(&enr.person_id, &speech, &format!("satellite:{id}"), vad.as_ref(), embedder.as_ref(), true)
-            .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
-        if let Some(iso) = state.voice.current_isolator() {
-            iso.invalidate_person(&enr.person_id);
-        }
+        let model_key = settings.resolved_model_key();
+        let voice = Arc::clone(&state.voice);
+        let pid = enr.person_id.clone();
+        let source = format!("satellite:{id}");
+        let meta = tokio::task::spawn_blocking(move || {
+            let embedder = voice.embedders.get(model_key).map_err(|e| (StatusCode::SERVICE_UNAVAILABLE, e))?;
+            let vad = voice.current_vad();
+            let m = voice
+                .people
+                .add_voice_sample(&pid, &speech, &source, vad.as_ref(), embedder.as_ref(), true)
+                .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
+            if let Some(iso) = voice.current_isolator() {
+                iso.invalidate_person(&pid);
+            }
+            Ok::<_, (StatusCode, String)>(m)
+        })
+        .await
+        .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(|(code, e)| err_json(code, e))?;
         return Ok(Json(json!({ "stopped": true, "saved": true, "sample": meta })));
     }
     Ok(Json(json!({ "stopped": true, "saved": false })))
@@ -309,24 +359,32 @@ async fn post_sat_enroll_stop(State(state): State<AppState>, Path(id): Path<Stri
 
 async fn get_live_sse(State(state): State<AppState>) -> axum::response::Response {
     let mut rx = state.voice.events.subscribe();
-    let (tx, out) = mpsc::unbounded_channel::<Result<Event, Infallible>>();
+    let (tx, out) = mpsc::channel::<Result<Event, Infallible>>(128);
     let init_health = state.voice.health_summary();
     tokio::spawn(async move {
-        let _ = tx.send(Ok(Event::default().event("hello").json_data(&init_health).unwrap_or_else(|_| Event::default().data("{}"))));
+        let hello = Event::default().event("hello").json_data(&init_health).unwrap_or_else(|_| Event::default().data("{}"));
+        if tx.send(Ok(hello)).await.is_err() {
+            return;
+        }
         loop {
-            match rx.recv().await {
-                Ok(ev) => {
-                    let sse = Event::default().event(&ev.event).json_data(&ev).unwrap_or_else(|_| Event::default().data("{}"));
-                    if tx.send(Ok(sse)).is_err() {
-                        break;
+            tokio::select! {
+                _ = tx.closed() => break,
+                recv = rx.recv() => match recv {
+                    Ok(ev) => {
+                        let sse = Event::default().event(&ev.event).json_data(&ev).unwrap_or_else(|_| Event::default().data("{}"));
+                        match tx.try_send(Ok(sse)) {
+                            Ok(()) => {}
+                            Err(mpsc::error::TrySendError::Full(_)) => continue,
+                            Err(mpsc::error::TrySendError::Closed(_)) => break,
+                        }
                     }
+                    Err(RecvError::Lagged(_)) => continue,
+                    Err(RecvError::Closed) => break,
                 }
-                Err(RecvError::Lagged(_)) => continue,
-                Err(RecvError::Closed) => break,
             }
         }
     });
-    Sse::new(UnboundedReceiverStream::new(out)).keep_alive(KeepAlive::default()).into_response()
+    Sse::new(ReceiverStream::new(out)).keep_alive(KeepAlive::default()).into_response()
 }
 
 #[derive(Deserialize)]

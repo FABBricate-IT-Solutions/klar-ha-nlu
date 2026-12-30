@@ -7,7 +7,15 @@ use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
+use tokio::time::timeout;
 use tracing::warn;
+
+/// Hard framing limits for Wyoming STT TCP streams to prevent OOM DoS.
+pub const MAX_WYOMING_LINE: usize = 16 * 1024;
+pub const MAX_WYOMING_DATA: usize = 256 * 1024;
+pub const MAX_WYOMING_PAYLOAD: usize = 4 * 1024 * 1024;
+const UPSTREAM_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const UPSTREAM_WYOMING_TIMEOUT: Duration = Duration::from_secs(45);
 
 #[derive(Debug, Clone)]
 pub struct SttResult {
@@ -133,46 +141,53 @@ impl SttUpstream {
 
     async fn transcribe_wyoming(&self, settings: &VoiceSettings, audio: &[f32], language: &str) -> Result<String, String> {
         let addr = format!("{}:{}", settings.stt_upstream_wyoming_host.trim(), settings.stt_upstream_wyoming_port);
-        let stream = TcpStream::connect(&addr).await.map_err(|e| format!("upstream wyoming connect {addr} failed: {e}"))?;
+        let stream = timeout(UPSTREAM_CONNECT_TIMEOUT, TcpStream::connect(&addr))
+            .await
+            .map_err(|_| format!("upstream wyoming connect {addr} timed out"))?
+            .map_err(|e| format!("upstream wyoming connect {addr} failed: {e}"))?;
         let (read_half, mut write_half) = stream.into_split();
 
-        let transcribe_data = if language.is_empty() { json!({}) } else { json!({"language": language}) };
-        write_wyoming_event(&mut write_half, "transcribe", Some(&transcribe_data), None).await?;
-        write_wyoming_event(&mut write_half, "audio-start", Some(&json!({"rate": SAMPLE_RATE, "width": 2, "channels": 1})), None).await?;
+        let tx_rx = async {
+            let transcribe_data = if language.is_empty() { json!({}) } else { json!({"language": language}) };
+            write_wyoming_event(&mut write_half, "transcribe", Some(&transcribe_data), None).await?;
+            write_wyoming_event(&mut write_half, "audio-start", Some(&json!({"rate": SAMPLE_RATE, "width": 2, "channels": 1})), None)
+                .await?;
 
-        let pcm = f32_to_pcm16(audio);
-        for chunk in pcm.chunks(4096) {
-            write_wyoming_event(
-                &mut write_half,
-                "audio-chunk",
-                Some(&json!({"rate": SAMPLE_RATE, "width": 2, "channels": 1})),
-                Some(chunk),
-            )
-            .await?;
-        }
-        write_wyoming_event(&mut write_half, "audio-stop", None, None).await?;
-        let _ = write_half.flush().await;
-
-        let mut reader = BufReader::new(read_half);
-        let mut final_text = String::new();
-        while let Some((ev_type, data, _payload)) = read_wyoming_event(&mut reader).await? {
-            match ev_type.as_str() {
-                "transcript" => {
-                    if let Some(t) = data.get("text").and_then(|v| v.as_str()) {
-                        final_text = t.to_string();
-                    }
-                    break;
-                }
-                "transcript-chunk" => {
-                    if let Some(t) = data.get("text").and_then(|v| v.as_str()) {
-                        final_text.push_str(t);
-                    }
-                }
-                "transcript-stop" => break,
-                _ => {}
+            let pcm = f32_to_pcm16(audio);
+            for chunk in pcm.chunks(4096) {
+                write_wyoming_event(
+                    &mut write_half,
+                    "audio-chunk",
+                    Some(&json!({"rate": SAMPLE_RATE, "width": 2, "channels": 1})),
+                    Some(chunk),
+                )
+                .await?;
             }
-        }
-        Ok(final_text)
+            write_wyoming_event(&mut write_half, "audio-stop", None, None).await?;
+            let _ = write_half.flush().await;
+
+            let mut reader = BufReader::new(read_half);
+            let mut final_text = String::new();
+            while let Some((ev_type, data, _payload)) = read_wyoming_event(&mut reader).await? {
+                match ev_type.as_str() {
+                    "transcript" => {
+                        if let Some(t) = data.get("text").and_then(|v| v.as_str()) {
+                            final_text = t.to_string();
+                        }
+                        break;
+                    }
+                    "transcript-chunk" => {
+                        if let Some(t) = data.get("text").and_then(|v| v.as_str()) {
+                            final_text.push_str(t);
+                        }
+                    }
+                    "transcript-stop" => break,
+                    _ => {}
+                }
+            }
+            Ok::<String, String>(final_text)
+        };
+        timeout(UPSTREAM_WYOMING_TIMEOUT, tx_rx).await.map_err(|_| format!("upstream wyoming {addr} timed out"))?
     }
 }
 
@@ -213,12 +228,35 @@ pub async fn write_wyoming_event<W: AsyncWriteExt + Unpin>(
     Ok(())
 }
 
-pub async fn read_wyoming_event<R: AsyncBufReadExt + Unpin>(reader: &mut R) -> Result<Option<(String, Value, Vec<u8>)>, String> {
-    let mut line = String::new();
-    let n = reader.read_line(&mut line).await.map_err(|e| format!("wyoming read line: {e}"))?;
-    if n == 0 {
-        return Ok(None);
+async fn read_capped_line<R: AsyncBufReadExt + Unpin>(reader: &mut R) -> Result<Option<String>, String> {
+    let mut buf = Vec::new();
+    loop {
+        let data = reader.fill_buf().await.map_err(|e| format!("wyoming read line: {e}"))?;
+        if data.is_empty() {
+            return if buf.is_empty() { Ok(None) } else { Ok(Some(String::from_utf8_lossy(&buf).into_owned())) };
+        }
+        if let Some(pos) = data.iter().position(|&b| b == b'\n') {
+            buf.extend_from_slice(&data[..=pos]);
+            reader.consume(pos + 1);
+            break;
+        }
+        let n = data.len();
+        buf.extend_from_slice(data);
+        reader.consume(n);
+        if buf.len() > MAX_WYOMING_LINE {
+            return Err(format!("wyoming header line exceeds {MAX_WYOMING_LINE} bytes"));
+        }
     }
+    if buf.len() > MAX_WYOMING_LINE {
+        return Err(format!("wyoming header line exceeds {MAX_WYOMING_LINE} bytes"));
+    }
+    Ok(Some(String::from_utf8_lossy(&buf).into_owned()))
+}
+
+pub async fn read_wyoming_event<R: AsyncBufReadExt + Unpin>(reader: &mut R) -> Result<Option<(String, Value, Vec<u8>)>, String> {
+    let Some(line) = read_capped_line(reader).await? else {
+        return Ok(None);
+    };
     let trimmed = line.trim();
     if trimmed.is_empty() {
         return Ok(None);
@@ -228,6 +266,12 @@ pub async fn read_wyoming_event<R: AsyncBufReadExt + Unpin>(reader: &mut R) -> R
 
     let data_len = header.get("data_length").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
     let payload_len = header.get("payload_length").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+    if data_len > MAX_WYOMING_DATA {
+        return Err(format!("wyoming data_length {data_len} exceeds limit {MAX_WYOMING_DATA}"));
+    }
+    if payload_len > MAX_WYOMING_PAYLOAD {
+        return Err(format!("wyoming payload_length {payload_len} exceeds limit {MAX_WYOMING_PAYLOAD}"));
+    }
 
     let mut data = header.get("data").cloned().unwrap_or_else(|| json!({}));
     if data_len > 0 {
