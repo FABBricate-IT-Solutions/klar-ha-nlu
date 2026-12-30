@@ -86,6 +86,12 @@ kind = "logic"
 job = "Run real-time streaming speaker identification, other-voice excision, and smart end-of-speech detection."
 
 [[responsibility.module]]
+path = "src/voice/audio.rs"
+owner = "engine"
+kind = "logic"
+job = "Provide PCM/WAV codecs, streaming/offline DSP filtering and gain leveling, and speech-retention quality metrics."
+
+[[responsibility.module]]
 path = "src/llm/trainer_tools.rs"
 owner = "engine"
 kind = "logic"

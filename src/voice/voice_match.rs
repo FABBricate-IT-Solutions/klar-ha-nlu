@@ -318,6 +318,7 @@ impl VoiceMatchSession {
 
         let is_chime = if !self.cfg.is_followup
             && self.speech_start_sample.is_none()
+            && (self.speech_run == 0 || self.chime_seen)
             && idx < WAKE_CHIME_WINDOW_FRAMES
             && end_sample <= self.buf.len()
         {

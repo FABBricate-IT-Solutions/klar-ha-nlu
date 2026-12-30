@@ -133,9 +133,9 @@ pub fn classify_wake_chime_frame(frame: &[f32]) -> WakeChimeKind {
     }
     let narrow3 = (narrow_sum / total) as f32;
 
-    if peak_hz >= 530.0 && hi_ratio >= 0.55 && sfm < 0.045 && narrow3 >= 0.55 {
+    if peak_hz >= 530.0 && hi_ratio >= 0.78 && sfm < 0.045 && narrow3 >= 0.65 {
         WakeChimeKind::Direct
-    } else if hp_rms < 0.015 || (peak_hz >= 530.0 && hi_ratio >= 0.55 && narrow3 >= 0.45) {
+    } else if hp_rms < 0.015 || (peak_hz >= 530.0 && hi_ratio >= 0.78 && narrow3 >= 0.55) {
         WakeChimeKind::Tail
     } else {
         WakeChimeKind::None
