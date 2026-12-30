@@ -7,6 +7,7 @@ import logging
 import os
 import platform
 import secrets
+import signal
 import time
 from pathlib import Path
 
@@ -117,6 +118,8 @@ class KlarEngine:
         self.channel = resolve_channel(channel)
         self._proc: asyncio.subprocess.Process | None = None
         self._supervise = False
+        self._watch_task: asyncio.Task[None] | None = None
+        self._log_tasks: list[asyncio.Task[None]] = []
         self.token: str | None = None
 
     @property
@@ -144,23 +147,83 @@ class KlarEngine:
         ir.async_delete_issue(self.hass, DOMAIN, "engine_down")
         await self.async_check_version(DEFAULT_URL, self.token)
         self._supervise = True
-        asyncio.create_task(self._watch())
+        self._watch_task = asyncio.create_task(self._watch())
 
     async def async_stop(self) -> None:
         self._supervise = False
+        if self._watch_task is not None and not self._watch_task.done():
+            self._watch_task.cancel()
+            try:
+                await self._watch_task
+            except asyncio.CancelledError:
+                pass
+        self._watch_task = None
         await self._kill_child()
+        while self._log_tasks:
+            task = self._log_tasks.pop()
+            if not task.done():
+                task.cancel()
 
     async def _kill_child(self) -> None:
         proc = self._proc
         self._proc = None
-        if proc is None or proc.returncode is not None:
-            return
-        proc.terminate()
+        if proc is not None and proc.returncode is None:
+            proc.terminate()
+            try:
+                await asyncio.wait_for(proc.wait(), 5)
+            except TimeoutError:
+                proc.kill()
+                await proc.wait()
+        else:
+            await self.hass.async_add_executor_job(self._terminate_stale_pid)
+        await self.hass.async_add_executor_job(self._clear_pid)
+
+    def _pid_file(self) -> Path:
+        return self.bindir / "klar.pid"
+
+    def _write_pid(self, pid: int) -> None:
         try:
-            await asyncio.wait_for(proc.wait(), 8)
-        except TimeoutError:
-            proc.kill()
-            await proc.wait()
+            self._pid_file().write_text(f"{pid}\n", encoding="utf-8")
+        except OSError:
+            pass
+
+    def _clear_pid(self) -> None:
+        try:
+            self._pid_file().unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    def _terminate_stale_pid(self) -> None:
+        """Stop an orphaned bundled klar child on reload when self._proc was not held (#683)."""
+        pid_path = self._pid_file()
+        if not pid_path.is_file():
+            return
+        try:
+            pid = int(pid_path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            return
+        if pid <= 1 or pid == os.getpid():
+            return
+        try:
+            cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
+            if b"klar" not in cmdline:
+                return
+        except OSError:
+            return
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            return
+        for _ in range(25):
+            try:
+                os.kill(pid, 0)
+            except OSError:
+                return
+            time.sleep(0.1)
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
 
     def _stamp_for(self, version: str) -> str:
         return f"{self.channel}:{version.lstrip('v')}"
@@ -284,18 +347,32 @@ class KlarEngine:
                 f"Klar binary not runnable at {self.binary} ({err}). "
                 "Home Assistant Core is Alpine musl; the release tarball must be musl."
             ) from err
-        asyncio.create_task(self._pipe_log(self._proc.stdout, logging.DEBUG))
-        asyncio.create_task(self._pipe_log(self._proc.stderr, logging.WARNING))
+        if self._proc.pid is not None:
+            await self.hass.async_add_executor_job(self._write_pid, self._proc.pid)
+        self._log_tasks = [
+            asyncio.create_task(self._pipe_log(self._proc.stdout, logging.DEBUG)),
+            asyncio.create_task(self._pipe_log(self._proc.stderr, logging.WARNING)),
+        ]
         _LOGGER.info("Started Klar engine pid=%s", self._proc.pid)
 
     async def _pipe_log(self, stream: asyncio.StreamReader | None, level: int) -> None:
+        """Drain child stdout/stderr in fixed chunks so >64 KiB lines never deadlock the pipe (#683)."""
         if stream is None:
             return
+        buf = b""
         while True:
-            line = await stream.readline()
-            if not line:
+            chunk = await stream.read(4096)
+            if not chunk:
+                if buf:
+                    _LOGGER.log(level, "klar: %s", buf.decode(errors="replace").rstrip())
                 return
-            _LOGGER.log(level, "klar: %s", line.decode(errors="replace").rstrip())
+            buf += chunk
+            while b"\n" in buf:
+                line, buf = buf.split(b"\n", 1)
+                _LOGGER.log(level, "klar: %s", line.decode(errors="replace").rstrip())
+            if len(buf) > 16384:
+                _LOGGER.log(level, "klar: %s", buf.decode(errors="replace").rstrip())
+                buf = b""
 
     async def _watch(self) -> None:
         """Restart a crashed child with exponential backoff (H-14)."""

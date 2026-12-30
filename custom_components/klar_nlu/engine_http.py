@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import aiohttp
 
 from .const import engine_url_candidates
 from .contracts import validate_v2_payload
+
+# Total wall-clock budget across all URL candidates so a stuck engine never hangs
+# the Assist pipeline past the satellite's timeout (issue #683).
+_PARSE_BUDGET_S = 8.0
+_PARSE_PER_HOST_S = 5.0
 
 
 class SchemaError(ValueError):
@@ -21,13 +27,18 @@ async def post_parse(
     headers: dict[str, str],
 ) -> tuple[dict[str, Any] | None, Exception | None]:
     last_err: Exception | None = None
+    deadline = time.monotonic() + _PARSE_BUDGET_S
     for base in engine_url_candidates(url):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            last_err = TimeoutError("Klar parse timed out")
+            break
         try:
             async with session.post(
                 f"{base}/api/v2/parse",
                 json=body,
                 headers=headers,
-                timeout=aiohttp.ClientTimeout(total=30),
+                timeout=aiohttp.ClientTimeout(total=min(_PARSE_PER_HOST_S, remaining)),
             ) as resp:
                 resp.raise_for_status()
                 raw = await resp.json()

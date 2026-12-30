@@ -6,6 +6,7 @@ before the LLM. Reminder scripts and media intents live there.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import replace
 from typing import Any
 
@@ -32,7 +33,7 @@ async def async_delegate_default_agent(hass: Any, user_input: Any) -> Any | None
         return None
     try:
         forwarded = replace(user_input, agent_id="conversation.home_assistant")
-        result = await agent.async_process(forwarded)
+        result = await asyncio.wait_for(agent.async_process(forwarded), timeout=10.0)
     except Exception:  # noqa: BLE001 — default agent is a system boundary
         return None
     if not delegation_accepted(result):
