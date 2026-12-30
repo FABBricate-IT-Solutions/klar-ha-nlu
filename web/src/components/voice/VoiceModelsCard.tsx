@@ -133,7 +133,7 @@ export function VoiceModelsCard({
               </div>
             </div>
           </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {sttModels.map((m) => (
               <ModelCard
                 key={m.key}
@@ -157,7 +157,7 @@ export function VoiceModelsCard({
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                 <CpuIcon className="size-4 text-primary" />
                 {de ? "Audio-Pipeline & Stimmerkennung (ONNX)" : copy.modelsTitle}
                 <Badge variant="outline" className="mono text-[11px]">
@@ -214,7 +214,7 @@ export function VoiceModelsCard({
           </div>
         </CardHeader>
 
-        <CardContent className="grid gap-3 md:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {coreModels.map((m) => (
             <ModelCard
               key={m.key}
@@ -273,7 +273,7 @@ function ModelCard({
 
   return (
     <div
-      className={`flex flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${
+      className={`flex min-w-0 max-w-full flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${
         isActiveStt
           ? "border-primary/65 bg-primary/8"
           : isDownloading || isUploading
@@ -286,10 +286,10 @@ function ModelCard({
       }`}
     >
       {/* Header row */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-semibold">{model.title}</span>
+            <span className="text-sm font-semibold break-words">{model.title}</span>
             <Badge variant="outline" className={`text-[10px] uppercase ${roleBadgeTone(model.role)}`}>
               {roleLabel(model.role, de)}
             </Badge>
@@ -300,7 +300,7 @@ function ModelCard({
               </Badge>
             ) : null}
           </div>
-          <div className="mono text-[11px] text-muted-foreground mt-0.5 truncate">
+          <div className="mono text-[11px] text-muted-foreground mt-0.5 break-words">
             {model.languages ? `${model.languages} · ` : ""}~{Number(model.approx_mb.toFixed(1))} MB · {model.license}
           </div>
         </div>

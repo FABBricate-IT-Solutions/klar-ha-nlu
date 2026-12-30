@@ -173,4 +173,22 @@ test("the navigation menu opens on a phone-sized screen and leads to Settings", 
 
   await expect(page.getByRole("heading", { name: en.settings, exact: true })).toBeVisible();
   expect(new URL(page.url()).hash).toBe("#/settings/llm");
+
+  // Klar Voice model catalog cards must not overflow horizontally on mobile viewports, and shell fills viewport.
+  await page.goto(`${engine.url}/#/settings/klar_voice`);
+  await expect(page.locator(".voice-studio")).toBeVisible();
+  const voiceOverflow = await page.evaluate(() => {
+    const vw = window.innerWidth;
+    const shell = document.querySelector(".app-shell");
+    const shellGap = shell ? Math.abs(shell.getBoundingClientRect().height - window.innerHeight) : 999;
+    const cardOverflows = [...document.querySelectorAll('.voice-studio [data-slot="card"] *')].filter((node) => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") return false;
+      const r = node.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.right > vw + 2;
+    }).length;
+    return { shellGap, cardOverflows };
+  });
+  expect(voiceOverflow.shellGap).toBeLessThanOrEqual(1);
+  expect(voiceOverflow.cardOverflows).toBe(0);
 });

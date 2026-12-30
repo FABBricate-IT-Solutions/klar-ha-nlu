@@ -67,7 +67,7 @@ export function RoutinesPage({ t, locale = "en" }: { t: Messages; locale?: strin
   const starters = de ? STARTER_DE : STARTER_EN;
 
   return (
-    <section className="grid gap-4 lg:grid-cols-12 items-start">
+    <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
       <Card className="lg:col-span-6 klar-surface-card">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">

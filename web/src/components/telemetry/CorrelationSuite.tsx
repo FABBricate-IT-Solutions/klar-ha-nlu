@@ -304,8 +304,8 @@ export function CorrelationSuite({
         ) : null}
 
         {lens === "rhythm" ? (
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="min-w-0">
               <h3 className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">{copy.rhythmHeading}</h3>
               <ChartContainer config={rhythmConfig} className="aspect-auto h-[220px] w-full" aria-label={copy.rhythmHeading}>
                 <BarChart data={hourly} margin={{ left: 0, right: 8, top: 8 }} maxBarSize={18}>
@@ -328,7 +328,7 @@ export function CorrelationSuite({
                 </BarChart>
               </ChartContainer>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h3 className="text-xs uppercase tracking-wider text-muted-foreground">{copy.latencyHeading}</h3>
                 {latencySamples > 0 && results?.latency_us ? (

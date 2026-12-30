@@ -139,7 +139,7 @@ export function VoicePeople({
         </Button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {people.map((person) => {
           const things = editing[person.id] || person.things;
           const isDirty = Boolean(editing[person.id]);
@@ -262,7 +262,7 @@ export function VoicePeople({
                       </Button>
                     ) : null}
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
                     <EntitySelect
                       label={copy.haPerson}
                       value={things.person_entity || ""}

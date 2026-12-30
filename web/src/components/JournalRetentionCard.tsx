@@ -39,7 +39,7 @@ export function JournalRetentionCard({
             : "Automatic cleanup for local Klar conversations (on startup, hourly in the background, and on save)."}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4 md:grid-cols-2">
+      <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="klar-backup-pane">
           <Field>
             <FieldLabel htmlFor="klar-journal-retention-hours" className="inline-flex items-center gap-1.5">

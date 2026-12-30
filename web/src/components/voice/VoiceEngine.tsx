@@ -147,14 +147,14 @@ export function VoiceEngine({
               </CardDescription>
             </div>
             {hw ? (
-              <Badge variant="outline" className="mono text-[11px] border-cyan-500/40 bg-cyan-500/10 text-cyan-300">
+              <Badge variant="outline" className="mono h-auto max-w-full whitespace-normal break-words py-0.5 text-left text-[11px] border-cyan-500/40 bg-cyan-500/10 text-cyan-300">
                 {hw.active_provider}
               </Badge>
             ) : null}
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <div className="grid gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
             {ACCEL_MODES.map((m) => {
               const selected = activeAccel === m.id;
               return (
@@ -219,7 +219,7 @@ export function VoiceEngine({
       />
 
       {/* Upstream STT & HA Bridge + Audio/DSP Tuning */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -275,7 +275,7 @@ export function VoiceEngine({
                 </span>
               </div>
             ) : form.stt_upstream_mode === "wyoming" ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground font-medium">{copy.wyomingHost}</span>
                   <Input
@@ -305,7 +305,7 @@ export function VoiceEngine({
                     onChange={(e) => set("stt_upstream_url", e.target.value)}
                   />
                 </label>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="voice-field flex flex-col gap-1">
                     <span className="text-muted-foreground font-medium">{copy.upstreamModel}</span>
                     <Input
@@ -351,7 +351,7 @@ export function VoiceEngine({
                   {status.ha.connected ? copy.connected : copy.disconnected}
                 </Badge>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground font-medium">{copy.haUrl}</span>
                   <Input value={form.ha_url} onChange={(e) => set("ha_url", e.target.value)} />
@@ -379,7 +379,7 @@ export function VoiceEngine({
             <CardTitle className="text-base">{copy.tuningTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3.5 text-xs">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="voice-field flex flex-col gap-1">
                 <span className="text-muted-foreground font-medium">{copy.speakerModel}</span>
                 <select
@@ -401,7 +401,7 @@ export function VoiceEngine({
               </label>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="voice-field flex flex-col gap-1">
                 <span className="text-muted-foreground font-medium">{copy.finishedSpeaking}</span>
                 <select
@@ -427,7 +427,7 @@ export function VoiceEngine({
               </label>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="voice-field flex flex-col gap-1">
                 <span className="text-muted-foreground font-medium">{copy.recThresholdLabel}</span>
                 <Input
@@ -482,7 +482,7 @@ export function VoiceEngine({
               <span className="text-sm font-medium">
                 {de ? "Aufbewahrung & automatische Bereinigung" : "Retention & automatic cleanup"}
               </span>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground font-medium">
                     {de ? "Aufbewahrungsdauer (Tage)" : "Retention duration (days)"}

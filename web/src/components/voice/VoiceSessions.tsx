@@ -132,7 +132,7 @@ export function VoiceSessions({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Left session stream with search & filter pills */}
       <div className="flex flex-col gap-3 lg:col-span-5">
         <div className="flex flex-col gap-2">
@@ -397,7 +397,7 @@ export function VoiceSessions({
                   </div>
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2 text-xs">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 text-xs">
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <label htmlFor="voice-replay-rec-thr" className="text-muted-foreground">

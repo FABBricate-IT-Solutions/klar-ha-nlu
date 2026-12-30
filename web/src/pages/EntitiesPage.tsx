@@ -129,7 +129,7 @@ function RoomSection({
         <h3>{block.name}</h3>
         <span className="chip">{block.rows.length}</span>
       </div>
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {block.rows.map((row) => (
           <DeviceButton
             key={row.entity_id}
@@ -282,7 +282,7 @@ export function EntitiesPage({
               <h3>{t.unmapped}</h3>
               <span className="chip on">{grouped.unmapped.length}</span>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {grouped.unmapped.map((row) => (
                 <DeviceButton
                   key={row.entity_id}
