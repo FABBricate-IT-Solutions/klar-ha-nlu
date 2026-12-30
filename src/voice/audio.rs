@@ -347,7 +347,7 @@ impl Default for StreamingAgc {
 
 impl StreamingAgc {
     pub fn new() -> Self {
-        Self { gain: 1.0, initialized: false, target_peak: 0.35, min_active_peak: 0.001, max_gain: 36.0 }
+        Self { gain: 1.0, initialized: false, target_peak: 0.45, min_active_peak: 0.0005, max_gain: 64.0 }
     }
 
     pub fn current_gain(&self) -> f32 {

@@ -187,7 +187,7 @@ pub fn build_cleaned_audio(
     let total_frames = speech_frames.len();
     let floor_frame = min_keep_frame.min(total_frames);
     let mut keep = vec![false; total_frames];
-    let pad = 4usize;
+    let pad = 8usize;
     for f in floor_frame..total_frames {
         if speech_frames[f] && !other_voice_frames[f] {
             let lo = f.saturating_sub(pad).max(floor_frame);

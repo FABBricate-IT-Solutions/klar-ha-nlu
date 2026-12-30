@@ -1,5 +1,6 @@
 //! Real-time Voice Match engine: speaker recognition, surgical other-voice trimming & smart EOS.
 
+use crate::voice::audio::normalize_speech;
 use crate::voice::config::{FRAME_SAMPLES, SAMPLE_RATE};
 use crate::voice::embedder::SpeakerEmbedder;
 use crate::voice::people::{PeopleStore, Person};
@@ -431,7 +432,7 @@ impl VoiceMatchSession {
 
         if self.speaker_ref.is_none() && self.self_ref.is_none() && speech_s >= 1.8 {
             let speech_audio = self.collect_speech_audio(Some(2.5));
-            if let Ok(emb) = self.embedder.embed(&speech_audio) {
+            if let Ok(emb) = self.embed_normalized(&speech_audio) {
                 self.self_ref = Some(emb);
                 self.next_check_sample = end_sample;
             }
@@ -449,12 +450,17 @@ impl VoiceMatchSession {
         }
     }
 
+    fn embed_normalized(&self, audio: &[f32]) -> Result<Vec<f32>, String> {
+        let leveled = normalize_speech(audio, -18.0, 0.85, 34.0);
+        self.embedder.embed(&leveled)
+    }
+
     fn try_identify(&mut self, speech_s: f32, end_sample: usize, events: &mut Vec<LiveEvent>) {
         if self.centroids.is_empty() {
             return;
         }
         let clip = self.collect_speech_audio(Some(4.0));
-        let Ok(emb) = self.embedder.embed(&clip) else {
+        let Ok(emb) = self.embed_normalized(&clip) else {
             return;
         };
         let ranked = score_voiceprints(&emb, &self.centroids, Some(&self.sample_banks), 0.25);
@@ -510,7 +516,7 @@ impl VoiceMatchSession {
         } else {
             speech_audio
         };
-        let Ok(emb) = self.embedder.embed(&clip) else {
+        let Ok(emb) = self.embed_normalized(&clip) else {
             return;
         };
         let ranked = score_voiceprints(&emb, &self.centroids, Some(&self.sample_banks), 0.25);
@@ -572,7 +578,7 @@ impl VoiceMatchSession {
         if (active as f32 / (f1 - f0) as f32) < 0.45 {
             return;
         }
-        let Ok(emb) = self.embedder.embed(&self.buf[start..end_sample]) else {
+        let Ok(emb) = self.embed_normalized(&self.buf[start..end_sample]) else {
             return;
         };
         let score = dot(&ref_vec, &emb);
