@@ -97,6 +97,33 @@ export function ConversationsPage({
     return sorted.filter((turn) => turnMatchesQuery(turn, query, decision));
   }, [turns, query, decision]);
 
+  const journalStats = useMemo(() => {
+    const all = turns || [];
+    const counts = { execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0 };
+    const speakers = new Map<string, { name: string; color: string; count: number }>();
+    for (const row of all) {
+      if (row.decision === "execute") counts.execute += 1;
+      else if (row.decision === "confirm") counts.confirm += 1;
+      else if (row.decision === "clarify") counts.clarify += 1;
+      else if (row.decision === "reject" || row.decision === "error") counts.reject += 1;
+      else counts.chat += 1;
+      if (row.speaker_name) {
+        const key = row.speaker_name.toLowerCase();
+        const prev = speakers.get(key);
+        if (prev) prev.count += 1;
+        else speakers.set(key, { name: row.speaker_name, color: row.speaker_color || "var(--primary)", count: 1 });
+      }
+    }
+    const total = all.length;
+    const localPct = total > 0 ? Math.round(((counts.execute + counts.confirm) / total) * 100) : 0;
+    return {
+      total,
+      localPct,
+      counts,
+      speakers: [...speakers.values()].sort((a, b) => b.count - a.count).slice(0, 5),
+    };
+  }, [turns]);
+
   useEffect(() => {
     publishLotsePageSnapshot({
       tab: "conversations",
@@ -143,6 +170,61 @@ export function ConversationsPage({
           </div>
         ) : null}
       </section>
+
+      {journalStats.total > 0 ? (
+        <Card className="mb-4 klar-surface-card klar-journal-ribbon">
+          <CardContent className="flex flex-col gap-3 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="mono font-semibold text-foreground text-sm">{journalStats.total}</span>
+                <span className="text-muted-foreground">{t.unitsTurns}</span>
+                <span className="chip mono">
+                  <span className="size-1.5 rounded-full" style={{ background: "var(--high)" }} />
+                  {journalStats.localPct}% {locale.startsWith("de") ? "lokal" : "local"}
+                </span>
+              </div>
+              {journalStats.speakers.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {journalStats.speakers.map((spk) => (
+                    <span key={spk.name} className="chip inline-flex items-center gap-1.5 text-[11px]">
+                      <span className="size-2 rounded-full" style={{ background: spk.color }} />
+                      <span>{spk.name}</span>
+                      <span className="mono text-muted-foreground">{spk.count}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <div className="klar-ribbon-bar" role="group" aria-label={t.decisionMix}>
+              {(
+                [
+                  ["execute", journalStats.counts.execute, "var(--high)"],
+                  ["confirm", journalStats.counts.confirm, "var(--brand)"],
+                  ["clarify", journalStats.counts.clarify, "var(--medium)"],
+                  ["reject", journalStats.counts.reject, "var(--danger)"],
+                  ["chat", journalStats.counts.chat, "var(--cyan)"],
+                ] as const
+              )
+                .filter(([, count]) => count > 0)
+                .map(([key, count, color]) => {
+                  const pct = Math.max(3, Math.round((count / journalStats.total) * 100));
+                  const selected = decision === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      title={`${key}: ${count} (${pct}%)`}
+                      aria-label={`${key}: ${count}`}
+                      className={`klar-ribbon-seg ${selected ? "is-selected" : ""}`}
+                      style={{ width: `${pct}%`, background: color }}
+                      onClick={() => setDecision(selected ? "" : key)}
+                    />
+                  );
+                })}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card className="mb-4">
         <CardContent className="grid min-w-0 gap-3">

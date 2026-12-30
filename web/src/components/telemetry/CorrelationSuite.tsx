@@ -1,10 +1,12 @@
 import { ActivityIcon, FlameIcon, GaugeIcon, SparklesIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
+  ReferenceArea,
   ReferenceLine,
   Scatter,
   ScatterChart,
@@ -104,6 +106,7 @@ export function CorrelationSuite({
   results?: ResultWindow | null;
   locale: string;
 }) {
+  const uid = useId().replace(/:/g, "");
   const copy = telemetryCopy(locale);
   const [lens, setLens] = useState<Lens>("heatmap");
 
@@ -247,9 +250,18 @@ export function CorrelationSuite({
                     tickLine={false}
                     axisLine={false}
                   />
-                  <ZAxis type="number" dataKey="z" range={[48, 160]} />
-                  <ReferenceLine x={70} stroke="var(--high)" strokeDasharray="4 4" strokeOpacity={0.55} />
-                  <ReferenceLine y={15} stroke="var(--high)" strokeDasharray="4 4" strokeOpacity={0.55} />
+                  <ZAxis type="number" dataKey="z" range={[52, 170]} />
+                  <ReferenceArea
+                    x1={70}
+                    x2={100}
+                    y1={15}
+                    y2={100}
+                    fill="var(--high)"
+                    fillOpacity={0.09}
+                    strokeOpacity={0}
+                  />
+                  <ReferenceLine x={70} stroke="var(--high)" strokeDasharray="4 4" strokeOpacity={0.6} />
+                  <ReferenceLine y={15} stroke="var(--high)" strokeDasharray="4 4" strokeOpacity={0.6} />
                   <ChartTooltip
                     cursor={{ strokeDasharray: "3 3" }}
                     content={
@@ -296,13 +308,23 @@ export function CorrelationSuite({
             <div>
               <h3 className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">{copy.rhythmHeading}</h3>
               <ChartContainer config={rhythmConfig} className="aspect-auto h-[220px] w-full" aria-label={copy.rhythmHeading}>
-                <BarChart data={hourly} margin={{ left: 0, right: 8 }}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="hour" tickLine={false} axisLine={false} interval={3} />
-                  <YAxis tickLine={false} axisLine={false} width={28} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="execute" stackId="h" fill="var(--color-execute)" />
-                  <Bar dataKey="friction" stackId="h" fill="var(--color-friction)" radius={[3, 3, 0, 0]} />
+                <BarChart data={hourly} margin={{ left: 0, right: 8, top: 8 }} maxBarSize={18}>
+                  <defs>
+                    <linearGradient id={`rhythm-ex-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--color-execute)" stopOpacity={0.96} />
+                      <stop offset="100%" stopColor="var(--color-execute)" stopOpacity={0.68} />
+                    </linearGradient>
+                    <linearGradient id={`rhythm-fr-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--color-friction)" stopOpacity={0.98} />
+                      <stop offset="100%" stopColor="var(--color-friction)" stopOpacity={0.72} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.28} />
+                  <XAxis dataKey="hour" tickLine={false} axisLine={false} interval={3} fontSize={11} />
+                  <YAxis tickLine={false} axisLine={false} width={28} fontSize={11} />
+                  <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.3 }} content={<ChartTooltipContent />} />
+                  <Bar dataKey="execute" stackId="h" fill={`url(#rhythm-ex-${uid})`} radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="friction" stackId="h" fill={`url(#rhythm-fr-${uid})`} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ChartContainer>
             </div>
@@ -321,12 +343,26 @@ export function CorrelationSuite({
                 <p className="muted text-sm m-0 py-4">{copy.latencyEmpty}</p>
               ) : (
                 <ChartContainer config={latencyConfig} className="aspect-auto h-[220px] w-full" aria-label={copy.latencyHeading}>
-                  <BarChart data={latencyBuckets} margin={{ left: 0, right: 8 }}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                    <YAxis tickLine={false} axisLine={false} width={28} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} />
+                  <BarChart data={latencyBuckets} margin={{ left: 0, right: 8, top: 16 }} maxBarSize={36}>
+                    <defs>
+                      <linearGradient id={`lat-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--color-count)" stopOpacity={0.98} />
+                        <stop offset="100%" stopColor="var(--color-count)" stopOpacity={0.62} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.28} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} />
+                    <YAxis tickLine={false} axisLine={false} width={28} fontSize={11} />
+                    <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.3 }} content={<ChartTooltipContent />} />
+                    <Bar dataKey="count" fill={`url(#lat-grad-${uid})`} radius={[6, 6, 0, 0]}>
+                      <LabelList
+                        dataKey="count"
+                        position="top"
+                        offset={6}
+                        className="fill-muted-foreground font-mono text-[11px]"
+                        formatter={(val: unknown) => (Number(val) > 0 ? String(val) : "")}
+                      />
+                    </Bar>
                   </BarChart>
                 </ChartContainer>
               )}

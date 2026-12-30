@@ -1,11 +1,12 @@
 import { PauseIcon, PlayIcon, SparklesIcon, Volume2Icon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { voiceApi, type SessionRecord } from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
 
 export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy: VoiceCopy }) {
+  const waveGradId = `wave-${useId().replace(/:/g, "")}`;
   const [variant, setVariant] = useState<"raw" | "clean">(session.has_clean_audio ? "clean" : "raw");
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -181,32 +182,56 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
           </div>
         ) : null}
 
-        {/* Peak bars */}
+        {/* Mirrored acoustic peak bars with luminous active gradient */}
         <svg viewBox={`0 0 ${Math.max(1, peaks.length)} 100`} preserveAspectRatio="none" className="relative h-full w-full">
+          <defs>
+            <linearGradient id={waveGradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity={1} />
+              <stop offset="50%" stopColor="var(--chart-2)" stopOpacity={0.95} />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.62} />
+            </linearGradient>
+          </defs>
           {peaks.map((pk, idx) => {
-            const h = Math.max(5, Math.min(94, pk * 94));
-            const y = (100 - h) / 2;
+            const half = Math.max(3, Math.min(46, pk * 46));
             const active = idx / Math.max(1, peaks.length) <= progress;
             return (
-              <rect
-                key={idx}
-                x={idx + 0.16}
-                y={y}
-                width={0.68}
-                height={h}
-                rx={0.28}
-                fill={active ? "var(--primary)" : "currentColor"}
-                className={active ? "" : "text-muted-foreground/45"}
-              />
+              <g key={idx}>
+                <rect
+                  x={idx + 0.16}
+                  y={50 - half}
+                  width={0.68}
+                  height={half}
+                  rx={0.3}
+                  fill={active ? `url(#${waveGradId})` : "currentColor"}
+                  className={active ? "" : "text-muted-foreground/50"}
+                />
+                <rect
+                  x={idx + 0.16}
+                  y={50.6}
+                  width={0.68}
+                  height={half * 0.86}
+                  rx={0.3}
+                  fill={active ? `url(#${waveGradId})` : "currentColor"}
+                  opacity={active ? 0.58 : 0.28}
+                  className={active ? "" : "text-muted-foreground"}
+                />
+              </g>
             );
           })}
         </svg>
 
         {/* Playhead */}
         <div
-          className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-primary shadow-[0_0_8px_var(--primary)]"
+          className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-primary shadow-[0_0_10px_var(--primary)]"
           style={{ left: `${progress * 100}%` }}
         />
+      </div>
+
+      {/* Time axis ticks */}
+      <div className="flex items-center justify-between mono text-[10px] text-muted-foreground/75 px-0.5 -mt-1.5">
+        <span>0.0s</span>
+        <span>{(totalDur / 2).toFixed(1)}s</span>
+        <span>{totalDur.toFixed(1)}s</span>
       </div>
 
       {/* Legend */}

@@ -105,6 +105,7 @@ export function ResultMetricsCard({
                 label: row.id,
                 value: Math.round(row.rate * 100),
               }))}
+              tone="emerald"
               unit={t.unitsPercent}
             />
           </div>

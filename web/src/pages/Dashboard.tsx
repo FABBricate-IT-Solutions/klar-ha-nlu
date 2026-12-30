@@ -350,9 +350,9 @@ export function DashboardPage({
                 { label: t.coverageGraph, value: view.coverage.all },
                 { label: t.coverageAssist, value: view.coverage.assist },
                 { label: t.coverageReady, value: view.coverage.high },
-                { label: t.coverageOpen, value: view.coverage.leftover },
+                { label: t.coverageOpen, value: inbox.length },
               ]}
-              unit={t.unitsPercent}
+              colors={["var(--muted-foreground)", "var(--chart-5)", "var(--chart-1)", "var(--chart-2)"]}
             />
           </CardContent>
         </Card>

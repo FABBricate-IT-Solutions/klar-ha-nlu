@@ -122,25 +122,48 @@ export function HousePage({
     return () => window.removeEventListener("hashchange", applyHash);
   }, []);
 
+  const totalRated = data.counts.high + data.counts.medium + data.counts.low;
+  const readyPct = totalRated > 0 ? Math.round((data.counts.high / totalRated) * 100) : 100;
+  const highW = totalRated > 0 ? (data.counts.high / totalRated) * 100 : 100;
+  const medW = totalRated > 0 ? (data.counts.medium / totalRated) * 100 : 0;
+  const lowW = totalRated > 0 ? (data.counts.low / totalRated) * 100 : 0;
+
   const subnav = (
     <div className="house-subnav-wrap">
-      <nav className="subnav" aria-label={t.house}>
-        {views.map((item) => {
-          const Icon = viewIcons[item];
-          return (
-            <button
-              key={item}
-              type="button"
-              className={view === item ? "active" : ""}
-              aria-current={view === item ? "page" : undefined}
-              onClick={() => (onHouseView ? onHouseView(item) : onUi({ ...ui, house_view: item }))}
-            >
-              <Icon className="size-3.5" aria-hidden="true" />
-              {viewLabel(item, t)}
-            </button>
-          );
-        })}
-      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav className="subnav" aria-label={t.house}>
+          {views.map((item) => {
+            const Icon = viewIcons[item];
+            return (
+              <button
+                key={item}
+                type="button"
+                className={view === item ? "active" : ""}
+                aria-current={view === item ? "page" : undefined}
+                onClick={() => (onHouseView ? onHouseView(item) : onUi({ ...ui, house_view: item }))}
+              >
+                <Icon className="size-3.5" aria-hidden="true" />
+                {viewLabel(item, t)}
+              </button>
+            );
+          })}
+        </nav>
+        {totalRated > 0 ? (
+          <div className="klar-house-ribbon">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="mono font-semibold text-foreground">{readyPct}% {t.coverageReady}</span>
+              <span className="mono text-[11px] text-muted-foreground">
+                {data.counts.high} · {data.counts.medium} · {data.counts.low}
+              </span>
+            </div>
+            <div className="klar-ribbon-bar is-slim" aria-hidden="true">
+              {highW > 0 ? <span style={{ width: `${highW}%`, background: "var(--high)" }} /> : null}
+              {medW > 0 ? <span style={{ width: `${medW}%`, background: "var(--medium)" }} /> : null}
+              {lowW > 0 ? <span style={{ width: `${lowW}%`, background: "var(--danger)" }} /> : null}
+            </div>
+          </div>
+        ) : null}
+      </div>
       <p className="muted m-0 text-sm">{viewGuide(view, t)}</p>
     </div>
   );

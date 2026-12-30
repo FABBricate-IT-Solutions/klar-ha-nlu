@@ -38,9 +38,10 @@ const BUDGET = {
   // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
   // 4605/1580 JS: Klar Voice release hardening (delete confirmation dialog, authenticated LAN audio playback,
   // Replay Lab threshold apply, secret-configured indicators, and full DE/EN localization in lazy Voice chunk).
-  // 4615/1580 JS: Dashboard Command Center + mobile scrollable tab rail headroom (gzip stays under 1580 kB).
-  js: { raw: 4615 * KB, gzip: 1580 * KB },
-  css: { raw: 185 * KB, gzip: 30 * KB },
+  // 4625/1585 JS + 185/31 CSS: Dashboard Command Center, gradient/labeled charts, safe-zone scatter,
+  // mirrored VoiceWaveform, and live Journal/House readiness telemetry ribbons (first-paint gzip ~366 kB / 500 kB).
+  js: { raw: 4625 * KB, gzip: 1585 * KB },
+  css: { raw: 185 * KB, gzip: 31 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

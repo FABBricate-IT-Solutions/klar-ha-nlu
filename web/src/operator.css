@@ -1405,11 +1405,63 @@ input.klar-hero-input {
 }
 
 .klar-surface-card {
-  transition: border-color 160ms ease;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .klar-surface-card:hover {
   border-color: color-mix(in srgb, var(--brand) 36%, var(--line));
+}
+
+.klar-journal-ribbon {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 4%, var(--surface)), color-mix(in srgb, var(--cyan) 3%, var(--surface)));
+}
+
+.klar-ribbon-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+}
+
+.klar-ribbon-bar.is-slim {
+  height: 5px;
+}
+
+.klar-ribbon-bar > span,
+.klar-ribbon-seg {
+  display: block;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  border-radius: 2px;
+  transition: opacity 140ms ease, filter 140ms ease, transform 140ms ease;
+}
+
+.klar-ribbon-seg {
+  cursor: pointer;
+  opacity: 0.86;
+}
+
+.klar-ribbon-seg:hover,
+.klar-ribbon-seg.is-selected {
+  opacity: 1;
+  filter: brightness(1.12);
+}
+
+.klar-house-ribbon {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 185px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .klar-corr-grid {
