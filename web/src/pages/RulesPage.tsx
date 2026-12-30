@@ -1,5 +1,6 @@
 import { MessageSquareIcon, PlayIcon, ShieldIcon } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, type LangOverlay } from "../api";
 import { Guide } from "../components/Guide";
 import { HouseLane } from "../components/HouseLane";
@@ -107,6 +108,8 @@ export function RulesPage({
     [intents],
   );
   const railCopy = signalRailCopy(locale);
+  const subnavRef = useRef<HTMLElement | null>(null);
+  useScrollableTabRail(subnavRef, view);
   const currentSnapshot = useMemo(
     () => JSON.stringify({ policies: rules, speech_bank: bank, match_controls: matchControls }),
     [rules, bank, matchControls],
@@ -366,7 +369,7 @@ export function RulesPage({
           </div>
         )}
       </section>
-      <nav className="subnav">
+      <nav ref={subnavRef} className="subnav">
         <button className={view === "routines" ? "active" : ""} type="button" onClick={() => setView("routines")}>
           <PlayIcon className="size-3.5" aria-hidden="true" />
           {t.routines}

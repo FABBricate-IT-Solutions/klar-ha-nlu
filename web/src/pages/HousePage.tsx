@@ -1,5 +1,6 @@
 import { CheckCircle2Icon, CpuIcon, HouseIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { InspectDrawer } from "../components/InspectDrawer";
 import type { Messages } from "../i18n";
 import type { Assignment, Dashboard, HouseView, UiState } from "../types";
@@ -122,9 +123,12 @@ export function HousePage({
     return () => window.removeEventListener("hashchange", applyHash);
   }, []);
 
+  const subnavRef = useRef<HTMLElement | null>(null);
+  useScrollableTabRail(subnavRef, view);
+
   const subnav = (
     <div className="house-subnav-wrap">
-      <nav className="subnav" aria-label={t.house}>
+      <nav ref={subnavRef} className="subnav" aria-label={t.house}>
         {views.map((item) => {
           const Icon = viewIcons[item];
           return (

@@ -69,4 +69,13 @@ describe("theme contrast (U-15)", () => {
     expect(contrast("#ffffff", "#b34f1f")).toBeGreaterThanOrEqual(4.5);
     expect(contrast("#ffffff", "#9a4018")).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("keeps tab rails single-row horizontally scrollable instead of wrapping onto ragged mobile rows", () => {
+    const css = fs.readFileSync(path.resolve(__dirname, "../src/theme.css"), "utf8");
+    const block = css.slice(css.indexOf("/* Unified Klar! tab rail"), css.indexOf(".sr-only, input.sr-only"));
+    expect(block).toContain("flex-wrap: nowrap;");
+    expect(block).toContain("overflow-x: auto;");
+    expect(block).toContain("data-overflow-right");
+    expect(block).toContain("data-overflow-left");
+  });
 });

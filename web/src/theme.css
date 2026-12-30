@@ -238,8 +238,9 @@
 @layer components {
   :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs, [data-slot="tabs-list"], [data-slot="toggle-group"]) {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
+    justify-content: flex-start;
     gap: 3px;
     max-width: 100%;
     width: fit-content;
@@ -248,6 +249,27 @@
     border-radius: 12px;
     background: var(--tab-track);
     box-shadow: var(--shadow-inset);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs, [data-slot="tabs-list"], [data-slot="toggle-group"])::-webkit-scrollbar {
+    display: none;
+  }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, [data-slot="tabs-list"])[data-overflow-right="true"]:not([data-overflow-left="true"]) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent 100%);
+  }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, [data-slot="tabs-list"])[data-overflow-left="true"]:not([data-overflow-right="true"]) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 34px);
+    mask-image: linear-gradient(to right, transparent 0%, #000 34px);
+  }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, [data-slot="tabs-list"])[data-overflow-left="true"][data-overflow-right="true"] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
   }
   .subnav { margin-bottom: 20px; }
   .klar-segmented { padding: 3px; border-radius: 10px; gap: 2px; }
@@ -257,6 +279,7 @@
   [data-slot="tabs-trigger"],
   [data-slot="toggle-group-item"] {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     gap: 7px;
@@ -271,14 +294,25 @@
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
+    scroll-snap-align: center;
     transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
   }
   .klar-segmented > button { min-height: 30px; min-width: 0; padding: 5px 11px; font-size: 12.5px; border-radius: 7px; gap: 6px; }
-  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button:hover:not(.active):not(.is-active),
-  [data-slot="tabs-trigger"]:hover:not([data-active]),
-  [data-slot="toggle-group-item"]:hover:not([data-pressed]):not([aria-pressed="true"]) {
-    color: var(--text);
-    background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  @media (max-width: 720px) {
+    :is(.subnav, [data-slot="tabs-list"]) > button,
+    [data-slot="tabs-trigger"] {
+      padding: 6px 11px;
+      font-size: 13px;
+      gap: 6px;
+    }
+  }
+  @media (hover: hover) {
+    :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button:hover:not(.active):not(.is-active),
+    [data-slot="tabs-trigger"]:hover:not([data-active]),
+    [data-slot="toggle-group-item"]:hover:not([data-pressed]):not([aria-pressed="true"]) {
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+    }
   }
   :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button:is(.active, .is-active),
   [data-slot="tabs-trigger"][data-active],
