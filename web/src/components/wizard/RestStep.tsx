@@ -1,6 +1,7 @@
 import type { Messages } from "../../i18n";
 import type { WizardMessages } from "../../i18n/wizard";
 import type { Settings } from "../../types";
+import { HouseModePreview } from "./WizardVisuals";
 import { SettingsToggle } from "../SettingsToggle";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,18 +10,26 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export function RestStep({
   copy,
   chrome,
+  locale = "de",
   settings,
   llmReady,
   onSettings,
 }: {
   copy: WizardMessages;
   chrome: Messages;
+  locale?: string;
   settings: Settings;
   llmReady: boolean;
   onSettings: (next: Settings) => void;
 }) {
   return (
     <FieldGroup>
+      <HouseModePreview
+        mode={settings.mode}
+        confirmRisky={settings.confirm_risky_actions}
+        quietAck={Boolean(settings.quiet_ack)}
+        locale={locale}
+      />
       <p>{copy.restLead}</p>
       <Field>
         <FieldLabel>{chrome.mode}</FieldLabel>

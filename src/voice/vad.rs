@@ -34,26 +34,33 @@ fn resolve_ort_dylib_path() -> Option<String> {
     let static_candidates = [
         "/usr/lib/libonnxruntime.so",
         "/usr/local/lib/libonnxruntime.so",
+        "/usr/lib/x86_64-linux-gnu/libonnxruntime.so",
+        "/usr/lib/aarch64-linux-gnu/libonnxruntime.so",
         "/opt/rocm/lib/libonnxruntime.so",
+        "/usr/local/cuda/lib64/libonnxruntime.so",
     ];
     for c in static_candidates {
         if Path::new(c).is_file() {
             return Some(c.to_string());
         }
     }
-    // Check Python site-packages onnxruntime capi (ships MIGraphX / CUDA / OpenVINO / OneDNN providers on Linux).
-    if let Ok(entries) = std::fs::read_dir("/usr/lib") {
-        for entry in entries.flatten() {
-            let name = entry.file_name();
-            let s = name.to_string_lossy();
-            if s.starts_with("python3") {
-                let capi = entry.path().join("site-packages/onnxruntime/capi");
-                if let Ok(files) = std::fs::read_dir(&capi) {
-                    for f in files.flatten() {
-                        let fname = f.file_name();
-                        let fs = fname.to_string_lossy();
-                        if fs.starts_with("libonnxruntime.so") && f.path().is_file() {
-                            return Some(f.path().display().to_string());
+    // Check Python site-packages onnxruntime capi (covers both NVIDIA onnxruntime-gpu and AMD onnxruntime-rocm).
+    for base in ["/usr/lib", "/usr/local/lib"] {
+        if let Ok(entries) = std::fs::read_dir(base) {
+            for entry in entries.flatten() {
+                let name = entry.file_name();
+                let s = name.to_string_lossy();
+                if s.starts_with("python3") {
+                    for sub in ["site-packages/onnxruntime/capi", "dist-packages/onnxruntime/capi"] {
+                        let capi = entry.path().join(sub);
+                        if let Ok(files) = std::fs::read_dir(&capi) {
+                            for f in files.flatten() {
+                                let fname = f.file_name();
+                                let fs = fname.to_string_lossy();
+                                if fs.starts_with("libonnxruntime.so") && f.path().is_file() {
+                                    return Some(f.path().display().to_string());
+                                }
+                            }
                         }
                     }
                 }

@@ -1,3 +1,13 @@
+import {
+  BotIcon,
+  CheckIcon,
+  HouseIcon,
+  MessageSquareHeartIcon,
+  MicIcon,
+  PaletteIcon,
+  RocketIcon,
+  ThermometerIcon,
+} from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, type LanguagePack } from "../api";
 import { KlarBrand } from "../components/KlarBrand";
@@ -104,6 +114,29 @@ function pathCopy(path: InstallPath, m: WizardMessages): { title: string; body: 
       return { title: m.pathSampleTitle, body: m.pathSampleBody };
     default: {
       const _never: never = path;
+      return _never;
+    }
+  }
+}
+
+function stepMeta(step: WizardStep, de: boolean) {
+  switch (step) {
+    case 0:
+      return { short: de ? "Design" : "Look", icon: <PaletteIcon className="size-3.5" aria-hidden="true" /> };
+    case 1:
+      return { short: de ? "Einheiten" : "Units", icon: <ThermometerIcon className="size-3.5" aria-hidden="true" /> };
+    case 2:
+      return { short: "LLM", icon: <BotIcon className="size-3.5" aria-hidden="true" /> };
+    case 3:
+      return { short: "Voice", icon: <MicIcon className="size-3.5" aria-hidden="true" /> };
+    case 4:
+      return { short: de ? "Stimme" : "Tone", icon: <MessageSquareHeartIcon className="size-3.5" aria-hidden="true" /> };
+    case 5:
+      return { short: de ? "Haus" : "House", icon: <HouseIcon className="size-3.5" aria-hidden="true" /> };
+    case 6:
+      return { short: de ? "Start" : "Launch", icon: <RocketIcon className="size-3.5" aria-hidden="true" /> };
+    default: {
+      const _never: never = step;
       return _never;
     }
   }
@@ -373,9 +406,9 @@ export function Wizard({
           />
         );
       case 1:
-        return <UnitsStep copy={copy} chrome={chrome} settings={draft} onSettings={setDraft} />;
+        return <UnitsStep copy={copy} chrome={chrome} locale={locale} settings={draft} onSettings={setDraft} />;
       case 2:
-        return <LlmStep copy={copy} chrome={chrome} form={llm} />;
+        return <LlmStep copy={copy} chrome={chrome} locale={locale} form={llm} />;
       case 3:
         return <KlarVoiceSetupCard language={assistLang} refreshNonce={voiceNonce} />;
       case 4:
@@ -391,9 +424,18 @@ export function Wizard({
           />
         );
       case 5:
-        return <RestStep copy={copy} chrome={chrome} settings={draft} llmReady={llmReady} onSettings={setDraft} />;
+        return <RestStep copy={copy} chrome={chrome} locale={locale} settings={draft} llmReady={llmReady} onSettings={setDraft} />;
       case 6:
-        return <TutorialStep copy={copy} leftover={leftover} pathTitle={detected.title} pathBody={detected.body} />;
+        return (
+          <TutorialStep
+            copy={copy}
+            leftover={leftover}
+            pathTitle={detected.title}
+            pathBody={detected.body}
+            locale={locale}
+            llmReady={llmReady}
+          />
+        );
       default: {
         const _never: never = step;
         return _never;
@@ -448,20 +490,36 @@ export function Wizard({
               onApplyPatch={handleOnboardingPatch}
             />
             <div className="onboarding-controls-col">
-              <h1 id="klar-wizard-title">{stepTitle(step, copy)}</h1>
-              <p className="caption">{fillWizard(copy.stepOf, { n: String(step + 1), total: "7" })}</p>
-              <nav className="wizard-steps" aria-label={copy.title}>
-                {STEPS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-current={item === step ? "step" : undefined}
-                    className={item === step ? "primary" : "secondary"}
-                    onClick={() => setStep(item)}
-                  >
-                    {item + 1}
-                  </button>
-                ))}
+              <div className="wizard-title-row">
+                <h1 id="klar-wizard-title">{stepTitle(step, copy)}</h1>
+                <p className="wizard-step-pill">{fillWizard(copy.stepOf, { n: String(step + 1), total: "7" })}</p>
+              </div>
+              <nav className="wizard-journey" aria-label={copy.title}>
+                <div className="wizard-journey-track" aria-hidden="true">
+                  <div className="wizard-journey-fill" style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }} />
+                </div>
+                <div className="wizard-steps">
+                  {STEPS.map((item) => {
+                    const meta = stepMeta(item, locale.toLowerCase().startsWith("de"));
+                    const doneStep = item < step;
+                    const activeStep = item === step;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-label={String(item + 1)}
+                        aria-current={activeStep ? "step" : undefined}
+                        className={`wizard-milestone ${activeStep ? "is-active" : doneStep ? "is-done" : ""}`}
+                        onClick={() => setStep(item)}
+                      >
+                        <span className="wizard-milestone-dot">
+                          {doneStep ? <CheckIcon className="size-3.5" aria-hidden="true" /> : meta.icon}
+                        </span>
+                        <span className="wizard-milestone-label">{meta.short}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </nav>
               <div ref={scrollRef} className={scrollable ? "wizard-scroll is-scrollable" : "wizard-scroll"}>
                 <div className="wizard-body">{body}</div>

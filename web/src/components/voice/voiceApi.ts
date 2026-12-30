@@ -26,6 +26,8 @@ export type HardwareCapabilities = {
   cpu_cores: number;
   onnx_compiled: boolean;
   detected_gpu?: string | null;
+  detected_gpus?: string[];
+  gpu_vendors?: string[];
   detected_npu?: string | null;
   compiled_providers: string[];
   selected_mode: SttAccelerator;

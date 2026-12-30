@@ -122,6 +122,12 @@ kind = "logic"
 job = "Typed REST and SSE client for Klar Voice engine endpoints."
 
 [[responsibility.module]]
+path = "web/src/pages/Wizard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Guided 7-step setup wizard orchestrating Lotse onboarding chat, visual step rail, and live engine persistence."
+
+[[responsibility.module]]
 path = "src/llm/trainer_tools.rs"
 owner = "engine"
 kind = "logic"

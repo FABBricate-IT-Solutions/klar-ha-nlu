@@ -1,6 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import { AssistLanguageChecks } from "../AssistLanguageChecks";
 import { languageOptions, SearchSelect, withCurrent } from "../SearchSelect";
+import { ChromeHeroPreview } from "./WizardVisuals";
 import type { LanguagePack } from "../../api";
 import { localeCodes, type Messages } from "../../i18n";
 import type { WizardMessages } from "../../i18n/wizard";
@@ -66,6 +67,12 @@ export function ChromeStep({
   const pinned = settings.languages[0] || locale;
   return (
     <FieldGroup>
+      <ChromeHeroPreview
+        theme={theme}
+        locale={locale}
+        allAssist={allAssist}
+        selectedCount={settings.languages.length}
+      />
       <p>{copy.chromeLead}</p>
       <Field>
         <FieldLabel>{chrome.operatorChrome}</FieldLabel>

@@ -51,6 +51,8 @@ pub struct HardwareCapabilities {
     pub cpu_cores: usize,
     pub onnx_compiled: bool,
     pub detected_gpu: Option<String>,
+    pub detected_gpus: Vec<String>,
+    pub gpu_vendors: Vec<String>,
     pub detected_npu: Option<String>,
     pub compiled_providers: Vec<String>,
     pub selected_mode: SttAccelerator,
@@ -115,28 +117,72 @@ pub fn available_runtime_providers() -> Vec<String> {
     out
 }
 
-pub fn detect_gpu_device() -> Option<String> {
+/// Detect ALL GPUs present on the host (supports NVIDIA CUDA, AMD ROCm/MIGraphX, Intel, Apple Metal, DirectML — including dual-GPU hosts).
+pub fn detect_gpu_devices() -> (Vec<String>, Vec<String>) {
+    let mut gpus: Vec<String> = Vec::new();
+    let mut vendors: Vec<String> = Vec::new();
+
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     {
-        return Some("Apple Silicon Metal GPU".to_string());
+        gpus.push("Apple Silicon Metal GPU".to_string());
+        vendors.push("apple".to_string());
     }
+
     #[cfg(target_os = "linux")]
     {
-        if Path::new("/dev/nvidia0").exists() || Path::new("/proc/driver/nvidia/version").exists() {
-            return Some("NVIDIA CUDA GPU".to_string());
+        let mut has_nvidia = Path::new("/dev/nvidia0").exists()
+            || Path::new("/dev/nvidiactl").exists()
+            || Path::new("/proc/driver/nvidia/version").exists();
+        let mut has_amd = Path::new("/dev/kfd").exists();
+        let mut has_intel = false;
+
+        if let Ok(entries) = std::fs::read_dir("/sys/class/drm") {
+            for entry in entries.flatten() {
+                let name = entry.file_name();
+                let s = name.to_string_lossy();
+                if !s.starts_with("card") || s.contains('-') {
+                    continue;
+                }
+                if let Ok(vendor) = std::fs::read_to_string(entry.path().join("device/vendor")) {
+                    match vendor.trim().to_ascii_lowercase().as_str() {
+                        "0x10de" => has_nvidia = true,
+                        "0x1002" => has_amd = true,
+                        "0x8086" => has_intel = true,
+                        _ => {}
+                    }
+                }
+            }
         }
-        if Path::new("/dev/kfd").exists() {
-            return Some("AMD ROCm / MIGraphX GPU".to_string());
+
+        if has_nvidia {
+            gpus.push("NVIDIA CUDA GPU".to_string());
+            vendors.push("nvidia".to_string());
         }
-        if Path::new("/dev/dri/renderD128").exists() {
-            return Some("DRM/Vulkan iGPU".to_string());
+        if has_amd {
+            gpus.push("AMD ROCm / MIGraphX GPU".to_string());
+            vendors.push("amd".to_string());
+        }
+        if has_intel {
+            gpus.push("Intel iGPU / Arc".to_string());
+            vendors.push("intel".to_string());
+        } else if gpus.is_empty() && Path::new("/dev/dri/renderD128").exists() {
+            gpus.push("DRM / Vulkan GPU".to_string());
+            vendors.push("vulkan".to_string());
         }
     }
+
     #[cfg(target_os = "windows")]
     {
-        return Some("DirectML GPU".to_string());
+        gpus.push("DirectML GPU".to_string());
+        vendors.push("directml".to_string());
     }
-    None
+
+    (gpus, vendors)
+}
+
+pub fn detect_gpu_device() -> Option<String> {
+    let (gpus, _) = detect_gpu_devices();
+    (!gpus.is_empty()).then(|| gpus.join(" + "))
 }
 
 pub fn detect_npu_device() -> Option<String> {
@@ -158,13 +204,14 @@ pub fn detect_npu_device() -> Option<String> {
 
 pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
     let cpu_cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2);
-    let detected_gpu = detect_gpu_device();
+    let (detected_gpus, gpu_vendors) = detect_gpu_devices();
+    let detected_gpu = (!detected_gpus.is_empty()).then(|| detected_gpus.join(" + "));
     let detected_npu = detect_npu_device();
     let runtime_eps = available_runtime_providers();
 
     let gpu_ep = runtime_eps
         .iter()
-        .find(|p| matches!(p.as_str(), "migraphx" | "cuda" | "rocm" | "webgpu" | "directml" | "coreml"))
+        .find(|p| matches!(p.as_str(), "cuda" | "migraphx" | "rocm" | "webgpu" | "directml" | "coreml"))
         .cloned();
     let npu_ep = runtime_eps
         .iter()
@@ -228,6 +275,8 @@ pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
         cpu_cores,
         onnx_compiled: cfg!(feature = "voice-onnx"),
         detected_gpu,
+        detected_gpus,
+        gpu_vendors,
         detected_npu,
         compiled_providers: runtime_eps,
         selected_mode,

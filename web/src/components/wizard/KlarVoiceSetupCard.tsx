@@ -159,6 +159,53 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
         </Badge>
       </div>
 
+      {/* Acoustic Signal Pipeline + Auto-Detected AMD / NVIDIA / NPU Hardware Strip */}
+      <div className="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-background/70 px-2.5 py-2">
+        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+          {(de
+            ? ["🎙️ Satellit", "VAD", "ReDimNet2", "VoxLock", isLocal ? `STT (${selectedModel})` : "Externes STT"]
+            : ["🎙️ Satellite", "VAD", "ReDimNet2", "VoxLock", isLocal ? `STT (${selectedModel})` : "External STT"]
+          ).map((stage, i, arr) => (
+            <span key={stage} className="inline-flex items-center gap-1">
+              <span
+                className={`rounded px-1.5 py-0.5 font-medium ${
+                  i === arr.length - 1
+                    ? "bg-primary/15 text-primary"
+                    : "bg-muted/60 text-foreground/85"
+                }`}
+              >
+                {stage}
+              </span>
+              {i < arr.length - 1 ? <span className="text-muted-foreground/60">→</span> : null}
+            </span>
+          ))}
+        </div>
+        {status.hardware ? (
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] mono">
+            {(status.hardware.detected_gpus?.length ? status.hardware.detected_gpus : status.hardware.detected_gpu ? [status.hardware.detected_gpu] : []).map((gpu) => (
+              <span
+                key={gpu}
+                className={`rounded-full border px-2 py-px ${
+                  gpu.toLowerCase().includes("nvidia")
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-300"
+                }`}
+              >
+                ● {gpu}
+              </span>
+            ))}
+            {status.hardware.detected_npu ? (
+              <span className="rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2 py-px text-cyan-300">
+                ● {status.hardware.detected_npu}
+              </span>
+            ) : null}
+            <span className="rounded-full border border-border/70 bg-muted/40 px-2 py-px text-muted-foreground">
+              CPU · {status.hardware.cpu_cores} {de ? "Kerne" : "cores"}
+            </span>
+          </div>
+        ) : null}
+      </div>
+
       {/* Mode Switcher: Built-in Local STT vs External STT */}
       <div className="grid grid-cols-2 gap-2">
         <button
