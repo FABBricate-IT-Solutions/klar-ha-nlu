@@ -121,12 +121,7 @@ _SCHEMA = {
 }
 
 _DONE = {"de": "Erledigt.", "en": "Done.", "fr": "C'est fait."}
-
-_UNKNOWN = {
-    "de": "Das habe ich nicht verstanden.",
-    "en": "I did not understand that.",
-    "fr": "Je n'ai pas compris.",
-}
+_UNKNOWN = {"de": "Das habe ich nicht verstanden.", "en": "I did not understand that.", "fr": "Je n'ai pas compris."}
 
 
 def _cue(table: dict[str, str], pack: str, fallback: str) -> str:
