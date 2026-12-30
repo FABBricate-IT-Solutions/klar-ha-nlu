@@ -21,7 +21,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: "1"
+  CARGO_INCREMENTAL: "0"
 
 jobs:
   rustfmt:
@@ -69,8 +69,8 @@ jobs:
             -D clippy::dbg_macro \
             -D clippy::todo
 
-  test:
-    name: test
+  generators:
+    name: generators
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,16 +88,36 @@ jobs:
         with:
           toolchain: "1.100"
           components: rustfmt
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        with:
+          tool: mold
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-test
+          shared-key: ci-generators
           cache-on-failure: true
       # Every generator, then the whole tree must be unchanged (translations included).
       - name: Generators are a no-op
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
         run: bash scripts/check_generated.sh
+
+  test:
+    name: test
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100"
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
-          tool: nextest
+          tool: nextest,mold
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: ci-test-mold
+          cache-on-failure: true
       - name: Nextest profile
         id: nextest
         env:
@@ -126,6 +146,7 @@ jobs:
         timeout-minutes: 30
         env:
           NEXTEST_PROFILE: ${{ steps.nextest.outputs.profile }}
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
         run: |
           set -euo pipefail
           # A temp directory of its own, so the next step sees what the tests left behind.
@@ -156,13 +177,15 @@ jobs:
           toolchain: "1.100"
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
-          tool: nextest
+          tool: nextest,mold
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-budget
+          shared-key: ci-budget-mold
           cache-on-failure: true
       - name: Latency and leak gates (release)
-        run: cargo nextest run --locked --cargo-profile gate --no-fail-fast -E 'binary(request_budget)'
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
+        run: cargo nextest run --locked --cargo-profile gate --no-fail-fast --test request_budget -E 'binary(request_budget)'
 
   # Klar's own dataset suites (wohnung_*, all-67-language Rust benchmark, per-locale wohnung overlay).
   # The filter lives in .config/nextest.toml, profile ci-datasets.
@@ -179,12 +202,14 @@ jobs:
           toolchain: "1.100"
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
-          tool: nextest
+          tool: nextest,mold
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-datasets
+          shared-key: ci-datasets-mold
           cache-on-failure: true
       - name: Own dataset suites
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
         run: |
           cargo nextest run --locked --profile ci-datasets --run-ignored all --no-fail-fast \
             --test voice_suite --test benchmark --test parity_langs \
@@ -248,11 +273,18 @@ jobs:
         with:
           toolchain: "1.100"
           targets: x86_64-unknown-linux-gnu
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        with:
+          tool: mold
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-release-x86_64-unknown-linux-gnu
+          shared-key: ci-release-x86_64-unknown-linux-gnu-thin
           cache-on-failure: true
       - name: Build release binary (x86_64-gnu + voice-onnx)
+        env:
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
         run: cargo build --release --locked --target x86_64-unknown-linux-gnu
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -261,10 +293,10 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Build the Linux aarch64 gnu release binary (with ONNX Klar Voice) in parallel for the arm64 add-on image.
+  # Build the Linux aarch64 gnu release binary (with ONNX Klar Voice) natively on ARM64.
   build-release-arm64:
     name: build-release-arm64
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -274,20 +306,18 @@ jobs:
         with:
           toolchain: "1.100"
           targets: aarch64-unknown-linux-gnu
-      - name: Install aarch64 GNU C/C++ cross-toolchain
-        run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        with:
+          tool: mold
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: ci-release-aarch64-unknown-linux-gnu
+          shared-key: ci-release-aarch64-unknown-linux-gnu-native-thin
           cache-on-failure: true
       - name: Build release binary (aarch64-gnu + voice-onnx)
         env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
         run: cargo build --release --locked --target aarch64-unknown-linux-gnu
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -459,7 +489,7 @@ jobs:
   release-targets:
     name: release-targets
     needs: [build-release-x86_64, build-release-arm64, web]
-    runs-on: ubuntu-26.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
       fail-fast: true
@@ -469,10 +499,12 @@ jobs:
             name: linux-x86_64
             ha_arch: amd64
             platform: linux/amd64
+            runner: ubuntu-26.04
           - target: aarch64-unknown-linux-gnu
             name: linux-aarch64
             ha_arch: aarch64
             platform: linux/arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -485,7 +517,6 @@ jobs:
         with:
           name: ci-web-dist
           path: web/dist
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Add-on image and SIGTERM smoke
         run: |
@@ -499,8 +530,10 @@ jobs:
           cp -R web/dist docker/ui
           chmod +x docker/klar docker/klar-entry.sh
           tag="klar-ci-${{ matrix.ha_arch }}:pr"
-          docker buildx build --platform "${{ matrix.platform }}" --load \
-            -f docker/Dockerfile -t "$tag" docker/
+          docker buildx build --platform "${{ matrix.platform }}" \
+            --cache-from "type=gha,scope=addon-${{ matrix.ha_arch }}" \
+            --cache-to "type=gha,mode=max,scope=addon-${{ matrix.ha_arch }}" \
+            --load -f docker/Dockerfile -t "$tag" docker/
           bash scripts/docker-smoke.sh "$tag"
 
   # Package 5.1 / V-09: the root Dockerfile (source build) on every PR with BuildKit GHA cache.
@@ -517,6 +550,8 @@ jobs:
         run: |
           set -euo pipefail
           docker buildx build \
+            --build-arg CARGO_PROFILE_RELEASE_LTO=thin \
+            --build-arg CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
             --cache-from type=gha,scope=dockerfile-root \
             --cache-to type=gha,mode=max,scope=dockerfile-root \
             --load -f Dockerfile -t klar-nlu:ci .
@@ -527,7 +562,7 @@ jobs:
   # tests/test_ci_workflows.py fails when a job of this workflow is missing from the list.
   release-gates:
     name: release-gates
-    needs: [test, clippy, rustfmt, web, build-release-x86_64, build-release-arm64, web-smoke, ha, datasets, budget, benchmark, guardrails, lint, release-targets, dockerfile-root]
+    needs: [generators, test, clippy, rustfmt, web, build-release-x86_64, build-release-arm64, web-smoke, ha, datasets, budget, benchmark, guardrails, lint, release-targets, dockerfile-root]
     if: always()
     runs-on: ubuntu-26.04
     steps:
