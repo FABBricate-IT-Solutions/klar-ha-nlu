@@ -23,10 +23,71 @@ use tracing::info;
 #[cfg(feature = "voice-onnx")]
 static ORT_ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
 
+#[cfg(all(feature = "voice-onnx", feature = "voice-dynamic"))]
+fn resolve_ort_dylib_path() -> Option<String> {
+    if let Ok(p) = std::env::var("ORT_DYLIB_PATH") {
+        let t = p.trim();
+        if !t.is_empty() && Path::new(t).is_file() {
+            return Some(t.to_string());
+        }
+    }
+    let static_candidates = [
+        "/usr/lib/libonnxruntime.so",
+        "/usr/local/lib/libonnxruntime.so",
+        "/opt/rocm/lib/libonnxruntime.so",
+    ];
+    for c in static_candidates {
+        if Path::new(c).is_file() {
+            return Some(c.to_string());
+        }
+    }
+    // Check Python site-packages onnxruntime capi (ships MIGraphX / CUDA / OpenVINO / OneDNN providers on Linux).
+    if let Ok(entries) = std::fs::read_dir("/usr/lib") {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let s = name.to_string_lossy();
+            if s.starts_with("python3") {
+                let capi = entry.path().join("site-packages/onnxruntime/capi");
+                if let Ok(files) = std::fs::read_dir(&capi) {
+                    for f in files.flatten() {
+                        let fname = f.file_name();
+                        let fs = fname.to_string_lossy();
+                        if fs.starts_with("libonnxruntime.so") && f.path().is_file() {
+                            return Some(f.path().display().to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
 #[cfg(feature = "voice-onnx")]
 pub(crate) fn shared_ort_env() -> Result<&'static Environment, String> {
     ORT_ENV
-        .get_or_init(|| ort::init().with_name("klar-voice").build().map_err(|e| format!("ort environment init error: {e}")))
+        .get_or_init(|| {
+            // Ensure AMD ROCm MIGraphX caches compiled GPU `.mxr` graphs on disk instead of
+            // recompiling on every turn or writing to an empty cache directory.
+            if std::env::var_os("ORT_MIGRAPHX_MODEL_CACHE_PATH").is_none() {
+                let cache_dir = std::env::temp_dir().join("klar-migraphx-cache");
+                if std::fs::create_dir_all(&cache_dir).is_ok() {
+                    std::env::set_var("ORT_MIGRAPHX_MODEL_CACHE_PATH", &cache_dir);
+                }
+            }
+            #[cfg(feature = "voice-dynamic")]
+            {
+                if let Some(dylib) = resolve_ort_dylib_path() {
+                    info!("Initializing ONNX Runtime dynamically from {dylib}");
+                    return ort::init_from(&dylib)
+                        .map_err(|e| format!("ort dylib init ({dylib}) error: {e}"))?
+                        .with_name("klar-voice")
+                        .build()
+                        .map_err(|e| format!("ort environment build error: {e}"));
+                }
+            }
+            ort::init().with_name("klar-voice").build().map_err(|e| format!("ort environment init error: {e}"))
+        })
         .as_ref()
         .map_err(Clone::clone)
 }

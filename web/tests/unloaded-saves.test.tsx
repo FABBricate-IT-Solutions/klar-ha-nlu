@@ -334,7 +334,7 @@ describe("U-08: the setup wizard", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "3" }));
     await user.click(within(dialog).getByRole("button", { name: wizard.next }));
-    await within(dialog).findByRole("heading", { name: wizard.modeTitle });
+    await within(dialog).findByRole("heading", { name: "Klar Voice" });
     await engine.idle();
 
     expect(engine.stored.settings.refine_speech, "refine_speech after replaying the LLM step").toBe(false);
@@ -362,7 +362,7 @@ describe("U-08: the setup wizard", () => {
     const engine = fakeEngine({ stored: { ui: { ...storedUi, wizard_done: false } } });
     const { user } = renderUi(<App />);
     const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "6" }));
+    await user.click(within(dialog).getByRole("button", { name: "7" }));
     engine.failNext("POST /api/settings", 500);
 
     await user.click(within(dialog).getByRole("button", { name: wizard.done }));

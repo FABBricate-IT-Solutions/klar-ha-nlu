@@ -29,8 +29,8 @@ impl SttAccelerator {
         match raw.trim().to_ascii_lowercase().as_str() {
             "auto" => Some(Self::Auto),
             "cpu" => Some(Self::Cpu),
-            "gpu" | "cuda" | "rocm" | "directml" | "metal" => Some(Self::Gpu),
-            "npu" | "openvino" | "qnn" | "coreml" | "ane" => Some(Self::Npu),
+            "gpu" | "cuda" | "rocm" | "migraphx" | "directml" | "metal" | "webgpu" => Some(Self::Gpu),
+            "npu" | "openvino" | "vitis" | "xdna" | "qnn" | "coreml" | "ane" => Some(Self::Npu),
             "hybrid" | "mixed" => Some(Self::Hybrid),
             _ => None,
         }
@@ -59,21 +59,59 @@ pub struct HardwareCapabilities {
     pub supported_modes: Vec<&'static str>,
 }
 
-pub fn compiled_providers() -> Vec<String> {
+/// Probe actual runtime-available ONNX Runtime Execution Providers (ensuring ORT is initialized first).
+pub fn available_runtime_providers() -> Vec<String> {
     #[allow(unused_mut)]
     let mut out = vec!["cpu".to_string()];
-    #[cfg(feature = "voice-cuda")]
-    out.push("cuda".to_string());
-    #[cfg(feature = "voice-rocm")]
-    out.push("rocm".to_string());
-    #[cfg(feature = "voice-directml")]
-    out.push("directml".to_string());
-    #[cfg(feature = "voice-coreml")]
-    out.push("coreml".to_string());
-    #[cfg(feature = "voice-openvino")]
-    out.push("openvino".to_string());
-    #[cfg(feature = "voice-qnn")]
-    out.push("qnn".to_string());
+
+    #[cfg(feature = "voice-onnx")]
+    {
+        #[allow(unused_imports)]
+        use ort::ep::ExecutionProvider;
+        let _ = crate::voice::vad::shared_ort_env();
+
+        #[cfg(any(feature = "voice-migraphx", feature = "voice-dynamic"))]
+        if ort::ep::MIGraphX::is_available().unwrap_or(false) {
+            out.push("migraphx".to_string());
+        }
+        #[cfg(any(feature = "voice-rocm", feature = "voice-dynamic"))]
+        if ort::ep::ROCm::is_available().unwrap_or(false) {
+            out.push("rocm".to_string());
+        }
+        #[cfg(any(feature = "voice-cuda", feature = "voice-dynamic"))]
+        if ort::ep::CUDA::is_available().unwrap_or(false) {
+            out.push("cuda".to_string());
+        }
+        #[cfg(any(feature = "voice-webgpu", feature = "voice-dynamic"))]
+        if ort::ep::WebGPU::is_available().unwrap_or(false) {
+            out.push("webgpu".to_string());
+        }
+        #[cfg(any(feature = "voice-directml", feature = "voice-dynamic"))]
+        if ort::ep::DirectML::is_available().unwrap_or(false) {
+            out.push("directml".to_string());
+        }
+        #[cfg(any(feature = "voice-coreml", feature = "voice-dynamic"))]
+        if ort::ep::CoreML::is_available().unwrap_or(false) {
+            out.push("coreml".to_string());
+        }
+        #[cfg(any(feature = "voice-vitis", feature = "voice-dynamic"))]
+        if ort::ep::Vitis::is_available().unwrap_or(false) {
+            out.push("vitis".to_string());
+        }
+        #[cfg(any(feature = "voice-openvino", feature = "voice-dynamic"))]
+        if ort::ep::OpenVINO::is_available().unwrap_or(false) {
+            out.push("openvino".to_string());
+        }
+        #[cfg(any(feature = "voice-qnn", feature = "voice-dynamic"))]
+        if ort::ep::QNN::is_available().unwrap_or(false) {
+            out.push("qnn".to_string());
+        }
+        #[cfg(any(feature = "voice-onednn", feature = "voice-dynamic"))]
+        if ort::ep::OneDNN::is_available().unwrap_or(false) {
+            out.push("onednn".to_string());
+        }
+    }
+
     out
 }
 
@@ -88,7 +126,7 @@ pub fn detect_gpu_device() -> Option<String> {
             return Some("NVIDIA CUDA GPU".to_string());
         }
         if Path::new("/dev/kfd").exists() {
-            return Some("AMD ROCm GPU".to_string());
+            return Some("AMD ROCm / MIGraphX GPU".to_string());
         }
         if Path::new("/dev/dri/renderD128").exists() {
             return Some("DRM/Vulkan iGPU".to_string());
@@ -109,7 +147,7 @@ pub fn detect_npu_device() -> Option<String> {
     #[cfg(target_os = "linux")]
     {
         if Path::new("/dev/accel/accel0").exists() {
-            return Some("Linux Accel NPU (Intel/AMD XDNA)".to_string());
+            return Some("Linux Accel NPU (AMD XDNA / Intel)".to_string());
         }
         if Path::new("/dev/rknpu").exists() {
             return Some("Rockchip NPU".to_string());
@@ -122,55 +160,64 @@ pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
     let cpu_cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2);
     let detected_gpu = detect_gpu_device();
     let detected_npu = detect_npu_device();
-    let compiled = compiled_providers();
+    let runtime_eps = available_runtime_providers();
 
-    let has_gpu_ep = compiled.iter().any(|p| matches!(p.as_str(), "cuda" | "rocm" | "directml" | "coreml"));
-    let has_npu_ep = compiled.iter().any(|p| matches!(p.as_str(), "openvino" | "coreml" | "qnn"));
+    let gpu_ep = runtime_eps
+        .iter()
+        .find(|p| matches!(p.as_str(), "migraphx" | "cuda" | "rocm" | "webgpu" | "directml" | "coreml"))
+        .cloned();
+    let npu_ep = runtime_eps
+        .iter()
+        .find(|p| matches!(p.as_str(), "vitis" | "openvino" | "qnn" | "coreml"))
+        .cloned();
+    let has_onednn = runtime_eps.iter().any(|p| p == "onednn");
+    let cpu_label = if has_onednn { "OneDNN + CPU" } else { "CPU (ONNX INT8/Q4)" };
 
     let (active_provider, hybrid_plan) = match selected_mode {
-        SttAccelerator::Cpu => ("CPU (ONNX INT8/Q4)".to_string(), None),
+        SttAccelerator::Cpu => (cpu_label.to_string(), None),
         SttAccelerator::Gpu => {
-            if has_gpu_ep && detected_gpu.is_some() {
-                (format!("GPU ({})", detected_gpu.as_deref().unwrap_or("EP")), None)
+            if let Some(ep) = &gpu_ep {
+                (format!("GPU ({})", ep.to_uppercase()), None)
             } else if detected_gpu.is_some() {
-                ("CPU fallback (GPU detected, CPU binary)".to_string(), None)
+                (format!("{cpu_label} fallback (build with voice-dynamic/voice-migraphx/voice-cuda for GPU)"), None)
             } else {
-                ("CPU fallback (no GPU device)".to_string(), None)
+                (format!("{cpu_label} fallback (no GPU device)"), None)
             }
         }
         SttAccelerator::Npu => {
-            if has_npu_ep && detected_npu.is_some() {
-                (format!("NPU ({})", detected_npu.as_deref().unwrap_or("EP")), None)
+            if let Some(ep) = &npu_ep {
+                (format!("NPU ({})", ep.to_uppercase()), None)
             } else if detected_npu.is_some() {
-                ("CPU fallback (NPU detected, CPU binary)".to_string(), None)
+                (format!("{cpu_label} fallback (NPU present, no VitisAI/OpenVINO EP in ORT)"), None)
             } else {
-                ("CPU fallback (no NPU device)".to_string(), None)
+                (format!("{cpu_label} fallback (no NPU device)"), None)
             }
         }
         SttAccelerator::Hybrid => {
-            let enc = if has_gpu_ep && detected_gpu.is_some() {
-                "GPU"
-            } else if has_npu_ep && detected_npu.is_some() {
-                "NPU"
-            } else {
-                "CPU (high-thread)"
-            };
-            let dec = if has_npu_ep && detected_npu.is_some() { "NPU" } else { "CPU (low-latency)" };
+            let enc = gpu_ep
+                .as_ref()
+                .map(|e| format!("GPU ({})", e.to_uppercase()))
+                .or_else(|| npu_ep.as_ref().map(|e| format!("NPU ({})", e.to_uppercase())))
+                .unwrap_or_else(|| format!("{cpu_label} (high-thread)"));
+            let dec = npu_ep
+                .as_ref()
+                .map(|e| format!("NPU ({})", e.to_uppercase()))
+                .unwrap_or_else(|| format!("{cpu_label} (low-latency)"));
             let plan = format!("Encoder → {enc} · Decoder → {dec}");
-            let active = if enc != "CPU (high-thread)" || dec != "CPU (low-latency)" {
+            let active = if gpu_ep.is_some() || npu_ep.is_some() {
                 format!("Hybrid ({enc} + {dec})")
             } else {
-                "Hybrid (CPU split-thread)".to_string()
+                format!("Hybrid ({cpu_label} split-thread)")
             };
             (active, Some(plan))
         }
         SttAccelerator::Auto => {
-            if has_gpu_ep && detected_gpu.is_some() {
-                (format!("Auto → GPU ({})", detected_gpu.as_deref().unwrap_or("EP")), None)
-            } else if has_npu_ep && detected_npu.is_some() {
-                (format!("Auto → NPU ({})", detected_npu.as_deref().unwrap_or("EP")), None)
+            if let Some(ep) = &gpu_ep {
+                (format!("Auto → GPU ({})", ep.to_uppercase()), None)
+            } else if let Some(ep) = &npu_ep {
+                (format!("Auto → NPU ({})", ep.to_uppercase()), None)
             } else {
-                (format!("Auto → CPU ({cpu_cores} cores)"), None)
+                (format!("Auto → {cpu_label} ({cpu_cores} cores)"), None)
             }
         }
     };
@@ -182,7 +229,7 @@ pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
         onnx_compiled: cfg!(feature = "voice-onnx"),
         detected_gpu,
         detected_npu,
-        compiled_providers: compiled,
+        compiled_providers: runtime_eps,
         selected_mode,
         active_provider,
         hybrid_plan,
@@ -239,51 +286,56 @@ fn execution_providers_for(accel: SttAccelerator, role: SessionRole) -> Vec<ort:
     );
 
     if want_npu {
-        #[cfg(feature = "voice-openvino")]
-        {
-            if ort::ep::OpenVINO::is_available().unwrap_or(false) {
-                eps.push(ort::ep::OpenVINO::default().with_device_type("NPU").build());
-            }
+        #[cfg(any(feature = "voice-vitis", feature = "voice-dynamic"))]
+        if ort::ep::Vitis::is_available().unwrap_or(false) {
+            eps.push(ort::ep::Vitis::default().build());
         }
-        #[cfg(feature = "voice-qnn")]
-        {
-            if ort::ep::QNN::is_available().unwrap_or(false) {
-                eps.push(ort::ep::QNN::default().build());
-            }
+        #[cfg(any(feature = "voice-openvino", feature = "voice-dynamic"))]
+        if ort::ep::OpenVINO::is_available().unwrap_or(false) {
+            eps.push(ort::ep::OpenVINO::default().with_device_type("NPU").build());
         }
-        #[cfg(feature = "voice-coreml")]
-        {
-            if ort::ep::CoreML::is_available().unwrap_or(false) {
-                eps.push(ort::ep::CoreML::default().build());
-            }
+        #[cfg(any(feature = "voice-qnn", feature = "voice-dynamic"))]
+        if ort::ep::QNN::is_available().unwrap_or(false) {
+            eps.push(ort::ep::QNN::default().build());
+        }
+        #[cfg(any(feature = "voice-coreml", feature = "voice-dynamic"))]
+        if ort::ep::CoreML::is_available().unwrap_or(false) {
+            eps.push(ort::ep::CoreML::default().build());
         }
     }
 
     if want_gpu {
-        #[cfg(feature = "voice-cuda")]
-        {
-            if ort::ep::CUDA::is_available().unwrap_or(false) {
-                eps.push(ort::ep::CUDA::default().build());
-            }
+        // MIGraphX excels on static-shape FP16 encoders (~4.6 ms on Radeon 8060S), while dynamic-shape
+        // autoregressive INT8 decoders run faster and without JIT recompiles on CPU/OneDNN.
+        #[cfg(any(feature = "voice-migraphx", feature = "voice-dynamic"))]
+        if role == SessionRole::Encoder && ort::ep::MIGraphX::is_available().unwrap_or(false) {
+            eps.push(ort::ep::MIGraphX::default().with_device_id(0).with_fp16(true).build());
         }
-        #[cfg(feature = "voice-rocm")]
-        {
-            if ort::ep::ROCm::is_available().unwrap_or(false) {
-                eps.push(ort::ep::ROCm::default().build());
-            }
+        #[cfg(any(feature = "voice-cuda", feature = "voice-dynamic"))]
+        if ort::ep::CUDA::is_available().unwrap_or(false) {
+            eps.push(ort::ep::CUDA::default().build());
         }
-        #[cfg(feature = "voice-directml")]
-        {
-            if ort::ep::DirectML::is_available().unwrap_or(false) {
-                eps.push(ort::ep::DirectML::default().build());
-            }
+        #[cfg(any(feature = "voice-rocm", feature = "voice-dynamic"))]
+        if ort::ep::ROCm::is_available().unwrap_or(false) {
+            eps.push(ort::ep::ROCm::default().build());
         }
-        #[cfg(feature = "voice-coreml")]
-        {
-            if !want_npu && ort::ep::CoreML::is_available().unwrap_or(false) {
-                eps.push(ort::ep::CoreML::default().build());
-            }
+        #[cfg(any(feature = "voice-webgpu", feature = "voice-dynamic"))]
+        if ort::ep::WebGPU::is_available().unwrap_or(false) {
+            eps.push(ort::ep::WebGPU::default().build());
         }
+        #[cfg(any(feature = "voice-directml", feature = "voice-dynamic"))]
+        if ort::ep::DirectML::is_available().unwrap_or(false) {
+            eps.push(ort::ep::DirectML::default().build());
+        }
+        #[cfg(any(feature = "voice-coreml", feature = "voice-dynamic"))]
+        if !want_npu && ort::ep::CoreML::is_available().unwrap_or(false) {
+            eps.push(ort::ep::CoreML::default().build());
+        }
+    }
+
+    #[cfg(any(feature = "voice-onednn", feature = "voice-dynamic"))]
+    if ort::ep::OneDNN::is_available().unwrap_or(false) {
+        eps.push(ort::ep::OneDNN::default().build());
     }
 
     // Always append CPU as final safe fallback so session creation never crashes on missing drivers.

@@ -73,8 +73,10 @@ export function stepSlug(step: number): string {
     case 2:
       return "voice-llm";
     case 3:
-      return "personality";
+      return "klar-voice";
     case 4:
+      return "personality";
+    case 5:
       return "polish-mode";
     default:
       return "ready";
@@ -91,7 +93,10 @@ export function isPatchEmpty(patch: OnboardingPatch): boolean {
     patch.quiet_ack === undefined &&
     patch.refine_speech === undefined &&
     !patch.mode &&
-    !patch.llm_preset
+    !patch.llm_preset &&
+    !patch.stt_mode &&
+    !patch.local_stt_model &&
+    !patch.stt_accelerator
   );
 }
 
@@ -118,6 +123,14 @@ export function describeOnboardingPatch(patch: OnboardingPatch, locale: string):
   }
   if (patch.llm_preset) {
     tags.push(patch.llm_preset === "nlu_only" ? "NLU-Only" : `LLM: ${patch.llm_preset}`);
+  }
+  if (patch.local_stt_model) {
+    tags.push(`STT: ${patch.local_stt_model}`);
+  } else if (patch.stt_mode) {
+    tags.push(patch.stt_mode === "local_onnx" ? "Lokales STT" : isDe ? "Externes STT" : "External STT");
+  }
+  if (patch.stt_accelerator) {
+    tags.push(`Hardware: ${patch.stt_accelerator.toUpperCase()}`);
   }
   if (patch.personality) tags.push(patch.personality);
   if (patch.quiet_ack !== undefined) {

@@ -7,13 +7,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 #[cfg(feature = "voice-onnx")]
+use crate::voice::accel::{build_ort_session_builder, SessionRole, SttAccelerator};
+#[cfg(feature = "voice-onnx")]
 use crate::voice::config::SAMPLE_RATE;
 #[cfg(feature = "voice-onnx")]
 use crate::voice::scoring::l2_normalize;
 #[cfg(feature = "voice-onnx")]
 use crate::voice::vad::shared_ort_env;
 #[cfg(feature = "voice-onnx")]
-use ort::session::{builder::GraphOptimizationLevel, Session};
+use ort::session::Session;
 #[cfg(feature = "voice-onnx")]
 use ort::value::Tensor;
 #[cfg(feature = "voice-onnx")]
@@ -46,12 +48,7 @@ pub struct OnnxSpeakerEmbedder {
 impl OnnxSpeakerEmbedder {
     pub fn load(spec: SpeakerModelSpec, path: &Path, threads: usize) -> Result<Self, String> {
         let env = shared_ort_env()?;
-        let session = Session::builder(env)
-            .map_err(|e| format!("ort builder error: {e}"))?
-            .with_optimization_level(GraphOptimizationLevel::Level3)
-            .map_err(|e| format!("ort opt level error: {e}"))?
-            .with_intra_threads(threads.max(1))
-            .map_err(|e| format!("ort intra_threads error: {e}"))?
+        let session = build_ort_session_builder(env, SttAccelerator::Auto, threads.max(1), SessionRole::Audio)?
             .commit_from_file(path)
             .map_err(|e| format!("failed to load speaker model {}: {e}", path.display()))?;
         let input_name = session.inputs().first().map(|i| i.name().to_string()).unwrap_or_else(|| "waveform".to_string());

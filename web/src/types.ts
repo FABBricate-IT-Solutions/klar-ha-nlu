@@ -529,6 +529,9 @@ export type OnboardingPatch = {
   refine_speech?: boolean;
   mode?: Mode;
   llm_preset?: "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
+  stt_mode?: "local_onnx" | "openai_http";
+  local_stt_model?: string;
+  stt_accelerator?: "auto" | "cpu" | "gpu" | "npu" | "hybrid";
 };
 
 export type OnboardingInterviewOut = {

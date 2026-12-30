@@ -6,7 +6,7 @@ use parking_lot::Mutex;
 use std::path::PathBuf;
 
 #[cfg(feature = "voice-onnx")]
-use crate::voice::accel::{build_ort_session_builder, SessionRole};
+use crate::voice::accel::{available_runtime_providers, build_ort_session_builder, SessionRole};
 #[cfg(feature = "voice-onnx")]
 use crate::voice::mel::{decode_sentencepiece_ids, load_vocab_txt, nemo_log_mel_128, whisper_log_mel, HfTokenizer};
 #[cfg(feature = "voice-onnx")]
@@ -18,7 +18,7 @@ use ort::value::Tensor;
 #[cfg(feature = "voice-onnx")]
 use std::path::Path;
 #[cfg(feature = "voice-onnx")]
-use tracing::info;
+use tracing::{info, warn};
 
 #[cfg(feature = "voice-onnx")]
 enum LoadedSttModel {
@@ -113,11 +113,34 @@ impl LocalSttEngine {
             }
 
             let cached = guard.as_mut().ok_or_else(|| "STT cache unexpectedly empty".to_string())?;
-            match &mut cached.model {
+            let res = match &mut cached.model {
                 LoadedSttModel::Whisper(w) => w.transcribe(audio, language),
                 LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
                 LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language),
+            };
+            // Automatic zero-crash fallback to CPU if a hardware GPU/NPU EP rejects an op at runtime.
+            if res.is_err() && accel != SttAccelerator::Cpu {
+                warn!("Local STT '{}' failed on {:?} ({:?}) — falling back to CPU", spec.title, accel, res.as_ref().err());
+                let loaded_cpu = match spec.family {
+                    "whisper" => {
+                        let n_mels = if spec.key.contains("large-v3") { 128 } else { 80 };
+                        LoadedSttModel::Whisper(Box::new(WhisperSession::load(&dir, n_mels, SttAccelerator::Cpu, self.threads)?))
+                    }
+                    "parakeet_tdt" => {
+                        LoadedSttModel::ParakeetTdt(Box::new(ParakeetTdtSession::load(&dir, SttAccelerator::Cpu, self.threads)?))
+                    }
+                    "cohere_asr" => LoadedSttModel::CohereAsr(Box::new(CohereAsrSession::load(&dir, SttAccelerator::Cpu, self.threads)?)),
+                    other => return Err(format!("unsupported local STT family '{other}'")),
+                };
+                *guard = Some(CachedModel { key: spec.key.to_string(), accel: SttAccelerator::Cpu, model: loaded_cpu });
+                let fallback = guard.as_mut().ok_or_else(|| "STT cache unexpectedly empty".to_string())?;
+                return match &mut fallback.model {
+                    LoadedSttModel::Whisper(w) => w.transcribe(audio, language),
+                    LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
+                    LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language),
+                };
             }
+            res
         }
     }
 }
@@ -134,9 +157,20 @@ struct WhisperSession {
 impl WhisperSession {
     fn load(dir: &Path, n_mels: usize, accel: SttAccelerator, threads: usize) -> Result<Self, String> {
         let env = shared_ort_env()?;
+        let runtime_eps = available_runtime_providers();
+        let has_gpu_ep = runtime_eps
+            .iter()
+            .any(|p| matches!(p.as_str(), "migraphx" | "cuda" | "rocm" | "webgpu" | "directml" | "coreml"));
+        let want_gpu_enc = has_gpu_ep && matches!(accel, SttAccelerator::Auto | SttAccelerator::Gpu | SttAccelerator::Hybrid);
+        let fp16_enc = dir.join("encoder_model_fp16.onnx");
+        let enc_path = if want_gpu_enc && fp16_enc.is_file() {
+            fp16_enc
+        } else {
+            dir.join("encoder_model.onnx")
+        };
         let encoder = build_ort_session_builder(env, accel, threads, SessionRole::Encoder)?
-            .commit_from_file(dir.join("encoder_model.onnx"))
-            .map_err(|e| format!("whisper encoder load failed: {e}"))?;
+            .commit_from_file(&enc_path)
+            .map_err(|e| format!("whisper encoder load failed ({}): {e}", enc_path.display()))?;
         let decoder = build_ort_session_builder(env, accel, threads, SessionRole::Decoder)?
             .commit_from_file(dir.join("decoder_model.onnx"))
             .map_err(|e| format!("whisper decoder load failed: {e}"))?;
@@ -523,4 +557,51 @@ fn argmax(slice: &[f32]) -> usize {
         }
     }
     best_i
+}
+
+#[cfg(all(test, feature = "voice-onnx"))]
+mod bench_tests {
+    use super::*;
+    use crate::voice::accel::detect_hardware;
+    use crate::voice::events::VoiceEventHub;
+    use crate::voice::models::ModelManager;
+    use std::sync::Arc;
+    use std::time::Instant;
+
+    #[tokio::test]
+    #[ignore = "downloads whisper-base ONNX (~75 MB) and benchmarks CPU/GPU/NPU/Hybrid on live host hardware"]
+    async fn live_benchmark_all_accelerators_whisper_base() {
+        let dir = PathBuf::from("/tmp/klar-stt-bench-models");
+        let events = Arc::new(VoiceEventHub::new());
+        let mm = ModelManager::new(dir.clone(), events);
+        if !mm.is_model_ready("whisper-base") {
+            mm.download("whisper-base").await.expect("download whisper-base");
+        }
+        let engine = LocalSttEngine::new(dir, 8);
+        // 3 seconds of synthetic 440Hz + modulated speech-band audio @ 16kHz
+        let audio: Vec<f32> = (0..48_000)
+            .map(|i| {
+                let t = i as f32 / 16_000.0;
+                0.08 * (2.0 * std::f32::consts::PI * 220.0 * t).sin() * (2.0 * std::f32::consts::PI * 3.0 * t).cos()
+            })
+            .collect();
+
+        for mode in [SttAccelerator::Cpu, SttAccelerator::Gpu, SttAccelerator::Npu, SttAccelerator::Hybrid] {
+            let hw = detect_hardware(mode);
+            println!(
+                "=== MODE: {:?} | providers={:?} | active={} | hybrid={:?} ===",
+                mode, hw.compiled_providers, hw.active_provider, hw.hybrid_plan
+            );
+            engine.clear_cache();
+            let t_load = Instant::now();
+            let r1 = engine.transcribe("whisper-base", mode, &audio, "de");
+            let cold_ms = t_load.elapsed().as_millis();
+            let t_warm = Instant::now();
+            let r2 = engine.transcribe("whisper-base", mode, &audio, "de");
+            let warm_ms = t_warm.elapsed().as_millis();
+            println!("  cold={cold_ms}ms warm={warm_ms}ms r1={r1:?} r2={r2:?}");
+            assert!(r1.is_ok(), "mode {mode:?} failed: {r1:?}");
+            assert!(r2.is_ok(), "mode {mode:?} warm failed: {r2:?}");
+        }
+    }
 }

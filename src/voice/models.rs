@@ -45,6 +45,11 @@ const WHISPER_BASE_FILES: &[BundleFile] = &[
         approx_bytes: 23_173_000,
     },
     BundleFile {
+        local_name: "encoder_model_fp16.onnx",
+        url: "https://huggingface.co/onnx-community/whisper-base/resolve/main/onnx/encoder_model_fp16.onnx",
+        approx_bytes: 41_500_000,
+    },
+    BundleFile {
         local_name: "decoder_model.onnx",
         url: "https://huggingface.co/onnx-community/whisper-base/resolve/main/onnx/decoder_model_int8.onnx",
         approx_bytes: 53_267_000,
@@ -66,6 +71,11 @@ const WHISPER_SMALL_FILES: &[BundleFile] = &[
         local_name: "encoder_model.onnx",
         url: "https://huggingface.co/onnx-community/whisper-small/resolve/main/onnx/encoder_model_int8.onnx",
         approx_bytes: 92_274_000,
+    },
+    BundleFile {
+        local_name: "encoder_model_fp16.onnx",
+        url: "https://huggingface.co/onnx-community/whisper-small/resolve/main/onnx/encoder_model_fp16.onnx",
+        approx_bytes: 176_800_000,
     },
     BundleFile {
         local_name: "decoder_model.onnx",

@@ -1,6 +1,5 @@
 import type { LlmChatTarget } from "../../customVoice";
 import { CustomVoiceInterview } from "../CustomVoiceInterview";
-import { KlarVoiceSetupCard } from "./KlarVoiceSetupCard";
 import { SearchSelect } from "../SearchSelect";
 import { isPersonality, PERSONALITIES, personalityLabel } from "../../personality";
 import type { Messages } from "../../i18n";
@@ -34,7 +33,6 @@ export function VoiceStep({
   }));
   return (
     <FieldGroup>
-      <KlarVoiceSetupCard language={language} />
       <p>{copy.modeLead}</p>
       <Field>
         <FieldLabel>{chrome.personality}</FieldLabel>

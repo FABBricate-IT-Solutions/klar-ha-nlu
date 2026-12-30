@@ -65,6 +65,12 @@ pub struct InterviewPatch {
     pub mode: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub llm_preset: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stt_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub local_stt_model: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stt_accelerator: Option<String>,
 }
 
 impl InterviewPatch {
@@ -78,6 +84,9 @@ impl InterviewPatch {
             && self.refine_speech.is_none()
             && self.mode.is_none()
             && self.llm_preset.is_none()
+            && self.stt_mode.is_none()
+            && self.local_stt_model.is_none()
+            && self.stt_accelerator.is_none()
     }
 }
 
@@ -117,7 +126,7 @@ async fn interview(
 }
 
 pub(crate) fn evaluate_interview(input: &InterviewIn, home: HomeSummary, llm_configured: bool) -> InterviewOut {
-    let step = input.step.min(5);
+    let step = input.step.min(6);
     let raw = input.message.trim();
     let patch = extract_patch(raw, step);
     let is_de = resolve_german(&input.locale, patch.locale.as_deref());
@@ -141,7 +150,7 @@ pub(crate) fn evaluate_interview(input: &InterviewIn, home: HomeSummary, llm_con
     let wants_next = contains_any(&low, &["weiter", "next", "skip", "überspringen", "passt", "behalten", "keep"]);
     let wants_back = contains_any(&low, &["zurück", "back", "vorherige"]);
 
-    if wants_done && (step >= 4 || patch.is_empty()) {
+    if wants_done && (step >= 5 || patch.is_empty()) {
         let reply = if is_de {
             "Perfekt — deine Klar!-Konfiguration ist startklar! Ich übernehme deine Einstellungen und schließe das Onboarding ab."
         } else {
@@ -152,7 +161,7 @@ pub(crate) fn evaluate_interview(input: &InterviewIn, home: HomeSummary, llm_con
             llm_configured,
             home_summary: home,
             reply: reply.to_string(),
-            next_step: 5,
+            next_step: 6,
             complete: true,
             choices: Vec::new(),
             patch,
@@ -189,7 +198,7 @@ fn advance_step(current: u8, patch: &InterviewPatch) -> u8 {
     if patch.llm_preset.as_deref() == Some("nlu_only") && current <= 2 {
         return 3;
     }
-    (current + 1).min(5)
+    (current + 1).min(6)
 }
 
 fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
@@ -265,8 +274,41 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
             break;
         }
     }
-    if step == 3 && patch.personality.is_none() && low == "default" {
+    if step == 4 && patch.personality.is_none() && low == "default" {
         patch.personality = Some("default".into());
+    }
+
+    // Klar Voice STT model & mode
+    if contains_any(&low, &["extern", "external stt", "openai http", "wyoming stt"]) {
+        patch.stt_mode = Some("openai_http".into());
+    } else if contains_any(&low, &["parakeet"]) {
+        patch.stt_mode = Some("local_onnx".into());
+        patch.local_stt_model = Some("parakeet-tdt-0.6b-v3".into());
+    } else if contains_any(&low, &["cohere"]) {
+        patch.stt_mode = Some("local_onnx".into());
+        patch.local_stt_model = Some("cohere-transcribe-03-2026".into());
+    } else if contains_any(&low, &["whisper large", "whisper turbo", "large-v3", "v3 turbo"]) {
+        patch.stt_mode = Some("local_onnx".into());
+        patch.local_stt_model = Some("whisper-large-v3-turbo".into());
+    } else if contains_any(&low, &["whisper base"]) {
+        patch.stt_mode = Some("local_onnx".into());
+        patch.local_stt_model = Some("whisper-base".into());
+    } else if contains_any(&low, &["whisper small", "whisper", "lokales stt", "local stt", "local onnx"]) {
+        patch.stt_mode = Some("local_onnx".into());
+        patch.local_stt_model = Some("whisper-small".into());
+    }
+
+    // Klar Voice STT hardware accelerator
+    if contains_any(&low, &["hybrid"]) {
+        patch.stt_accelerator = Some("hybrid".into());
+    } else if contains_any(&low, &["npu", "xdna", "openvino", "vitis"]) {
+        patch.stt_accelerator = Some("npu".into());
+    } else if contains_any(&low, &["gpu", "rocm", "migraphx", "cuda", "vulkan", "metal"]) {
+        patch.stt_accelerator = Some("gpu".into());
+    } else if contains_any(&low, &["cpu"]) {
+        patch.stt_accelerator = Some("cpu".into());
+    } else if step == 3 && contains_any(&low, &["auto"]) {
+        patch.stt_accelerator = Some("auto".into());
     }
 
     // Quiet ack & Refine & Mode
@@ -335,7 +377,24 @@ fn build_reply(
         );
     }
     if let Some(p) = &patch.personality {
-        notes.push(format!("{}: {p}", if is_de { "Stimme" } else { "Voice" }));
+        notes.push(format!("{}: {p}", if is_de { "Persönlichkeit" } else { "Personality" }));
+    }
+    if let Some(m) = &patch.local_stt_model {
+        notes.push(format!("Klar Voice STT: {m}"));
+    } else if let Some(mode) = &patch.stt_mode {
+        notes.push(
+            if mode == "local_onnx" {
+                if is_de { "Klar Voice: Lokales ONNX STT" } else { "Klar Voice: Local ONNX STT" }
+            } else if is_de {
+                "Klar Voice: Externer STT-Server"
+            } else {
+                "Klar Voice: External STT server"
+            }
+            .to_string(),
+        );
+    }
+    if let Some(acc) = &patch.stt_accelerator {
+        notes.push(format!("Hardware: {}", acc.to_uppercase()));
     }
     if let Some(q) = patch.quiet_ack {
         notes.push(
@@ -416,14 +475,25 @@ fn step_prompt(step: u8, is_de: bool, home: &HomeSummary, llm_configured: bool) 
         }
         3 => {
             if is_de {
-                "Wie soll Klar! klingen? Wähle eine Stimme (z. B. Neutral, Butler, Jarvis oder Locker).".into()
+                "Jetzt zu Klar Voice (Spracherkennung & Stimmerkennung): Soll Klar Sprache direkt lokal erkennen (Whisper, Parakeet TDT v3 oder Cohere) — und auf welcher Hardware (Auto, GPU, NPU, Hybrid, CPU)?"
+                    .into()
             } else {
-                "How should Klar! sound? Pick a voice personality (e.g. Neutral, Butler, Jarvis, or Casual).".into()
+                "Now for Klar Voice (speech & speaker recognition): should Klar transcribe locally right here (Whisper, Parakeet TDT v3, or Cohere) — and on which hardware (Auto, GPU, NPU, Hybrid, CPU)?"
+                    .into()
             }
         }
         4 => {
             if is_de {
-                "Letzter Feinschliff: Lieber ein kurzer Bestätigungston bei einfachem Licht an/aus, oder soll Klar! immer sprechen?".into()
+                "Wie soll Klar! in Antworten klingen? Wähle eine Persönlichkeit (z. B. Neutral, Butler, Jarvis oder Locker)."
+                    .into()
+            } else {
+                "How should Klar! sound in replies? Pick a personality (e.g. Neutral, Butler, Jarvis, or Casual).".into()
+            }
+        }
+        5 => {
+            if is_de {
+                "Letzter Feinschliff: Lieber ein kurzer Bestätigungston bei einfachem Licht an/aus, oder soll Klar! immer sprechen?"
+                    .into()
             } else {
                 "Final polish: prefer a quiet chime for simple light on/off, or should Klar! always speak a reply?".into()
             }
@@ -502,6 +572,23 @@ fn step_choices(step: u8, is_de: bool) -> Vec<InterviewChoice> {
         3 => {
             if is_de {
                 vec![
+                    choice("stt-whisper-auto", "🎙️ Whisper Small (Auto)", "Whisper Small lokal auf Auto"),
+                    choice("stt-parakeet-gpu", "⚡ Parakeet TDT v3 (GPU)", "Parakeet auf GPU"),
+                    choice("stt-hybrid", "🔀 Whisper Small (Hybrid)", "Whisper Small auf Hybrid"),
+                    choice("stt-external", "🌐 Externer STT-Server", "Externer STT Server"),
+                ]
+            } else {
+                vec![
+                    choice("stt-whisper-auto", "🎙️ Whisper Small (Auto)", "Whisper Small local on Auto"),
+                    choice("stt-parakeet-gpu", "⚡ Parakeet TDT v3 (GPU)", "Parakeet on GPU"),
+                    choice("stt-hybrid", "🔀 Whisper Small (Hybrid)", "Whisper Small on Hybrid"),
+                    choice("stt-external", "🌐 External STT Server", "External STT server"),
+                ]
+            }
+        }
+        4 => {
+            if is_de {
+                vec![
                     choice("default", "Neutral (Standard)", "Standard Stimme"),
                     choice("butler", "🎩 Butler", "Butler"),
                     choice("jarvis", "🤖 Jarvis", "Jarvis"),
@@ -516,7 +603,7 @@ fn step_choices(step: u8, is_de: bool) -> Vec<InterviewChoice> {
                 ]
             }
         }
-        4 => {
+        5 => {
             if is_de {
                 vec![
                     choice("quiet-on", "🔔 Kurzer Ton bei Licht an/aus", "Kurzer Ton"),

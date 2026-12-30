@@ -5,11 +5,13 @@ import { applyOnboardingPatch } from "../components/onboarding/applyOnboardingPa
 import { LotseOnboardingChat } from "../components/onboarding/LotseOnboardingChat";
 import { onboardingCopy } from "../components/onboarding/onboardingCopy";
 import { ChromeStep } from "../components/wizard/ChromeStep";
+import { KlarVoiceSetupCard } from "../components/wizard/KlarVoiceSetupCard";
 import { LlmStep } from "../components/wizard/LlmStep";
 import { RestStep } from "../components/wizard/RestStep";
 import { TutorialStep } from "../components/wizard/TutorialStep";
 import { UnitsStep } from "../components/wizard/UnitsStep";
 import { VoiceStep } from "../components/wizard/VoiceStep";
+import { voiceApi } from "../components/voice/voiceApi";
 import type { Messages } from "../i18n";
 import { ensureWizardMessages, fillWizard, wizardMessages, type WizardMessages } from "../i18n/wizard";
 import { saveFailMessage } from "../saveToast";
@@ -17,9 +19,9 @@ import type { Locale, RefineBand, Settings, Theme } from "../types";
 import { useLlmForm } from "../useLlmForm";
 
 export type InstallPath = "addon" | "docker" | "binary" | "sample";
-export type WizardStep = 0 | 1 | 2 | 3 | 4 | 5;
+export type WizardStep = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-const STEPS: WizardStep[] = [0, 1, 2, 3, 4, 5];
+const STEPS: WizardStep[] = [0, 1, 2, 3, 4, 5, 6];
 const SAMPLE_IDS = [
   "vacuum.r2d2",
   "light.schlafzimmer_kugel",
@@ -86,7 +88,7 @@ export function detectInstallPath(input: {
 
 function clampStep(value: number): WizardStep {
   if (value <= 0) return 0;
-  if (value >= 5) return 5;
+  if (value >= 6) return 6;
   return value as WizardStep;
 }
 
@@ -116,10 +118,12 @@ function stepTitle(step: WizardStep, m: WizardMessages): string {
     case 2:
       return m.missTitle;
     case 3:
-      return m.modeTitle;
+      return "Klar Voice";
     case 4:
-      return m.restTitle;
+      return m.modeTitle;
     case 5:
+      return m.restTitle;
+    case 6:
       return m.tutorialTitle;
     default: {
       const _never: never = step;
@@ -161,6 +165,7 @@ export function Wizard({
   const [saveError, setSaveError] = useState("");
   const [packs, setPacks] = useState<LanguagePack[]>([]);
   const [mobilePane, setMobilePane] = useState<"chat" | "controls">("controls");
+  const [voiceNonce, setVoiceNonce] = useState(0);
   const draftRef = useRef(draft);
   const [copy, setCopy] = useState(() => wizardMessages(locale));
   useEffect(() => {
@@ -278,7 +283,7 @@ export function Wizard({
 
   if (!open) return null;
 
-  const last = step === 5;
+  const last = step === 6;
   const detected = pathCopy(path, copy);
   const assistLang = draft.languages[0] || locale;
   const chatCopy = onboardingCopy(locale);
@@ -299,6 +304,16 @@ export function Wizard({
       setDraft(nextDraft);
       draftRef.current = nextDraft;
     }
+    if (patch.stt_mode || patch.local_stt_model || patch.stt_accelerator) {
+      void voiceApi
+        .patchSettings({
+          ...(patch.stt_mode ? { stt_upstream_mode: patch.stt_mode } : {}),
+          ...(patch.local_stt_model ? { local_stt_model: patch.local_stt_model } : {}),
+          ...(patch.stt_accelerator ? { stt_accelerator: patch.stt_accelerator } : {}),
+        })
+        .then(() => setVoiceNonce((n) => n + 1))
+        .catch(() => undefined);
+    }
     if (complete) {
       finish();
       return;
@@ -311,8 +326,8 @@ export function Wizard({
       switch (step) {
         case 0:
         case 1:
-        case 3:
         case 4:
+        case 5:
           if (!(await persistSettings())) return;
           break;
         case 2: {
@@ -329,7 +344,8 @@ export function Wizard({
           }
           break;
         }
-        case 5:
+        case 3:
+        case 6:
           break;
         default: {
           const _never: never = step;
@@ -361,6 +377,8 @@ export function Wizard({
       case 2:
         return <LlmStep copy={copy} chrome={chrome} form={llm} />;
       case 3:
+        return <KlarVoiceSetupCard language={assistLang} refreshNonce={voiceNonce} />;
+      case 4:
         return (
           <VoiceStep
             copy={copy}
@@ -372,9 +390,9 @@ export function Wizard({
             onSettings={setDraft}
           />
         );
-      case 4:
-        return <RestStep copy={copy} chrome={chrome} settings={draft} llmReady={llmReady} onSettings={setDraft} />;
       case 5:
+        return <RestStep copy={copy} chrome={chrome} settings={draft} llmReady={llmReady} onSettings={setDraft} />;
+      case 6:
         return <TutorialStep copy={copy} leftover={leftover} pathTitle={detected.title} pathBody={detected.body} />;
       default: {
         const _never: never = step;
@@ -431,7 +449,7 @@ export function Wizard({
             />
             <div className="onboarding-controls-col">
               <h1 id="klar-wizard-title">{stepTitle(step, copy)}</h1>
-              <p className="caption">{fillWizard(copy.stepOf, { n: String(step + 1), total: "6" })}</p>
+              <p className="caption">{fillWizard(copy.stepOf, { n: String(step + 1), total: "7" })}</p>
               <nav className="wizard-steps" aria-label={copy.title}>
                 {STEPS.map((item) => (
                   <button

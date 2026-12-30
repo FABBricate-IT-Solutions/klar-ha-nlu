@@ -37,7 +37,7 @@ const ACCEL_OPTIONS: Array<{ id: SttAccelerator; label: string }> = [
  * or an external STT server, choose CPU/GPU/NPU/Hybrid acceleration, download models with
  * live progress, and copy the Home Assistant Wyoming STT endpoint.
  */
-export function KlarVoiceSetupCard({ language }: { language: string }) {
+export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: string; refreshNonce?: number }) {
   const de = language.toLowerCase().startsWith("de");
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ export function KlarVoiceSetupCard({ language }: { language: string }) {
 
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, refreshNonce]);
 
   useEffect(() => {
     const ctrl = new AbortController();
