@@ -55,12 +55,12 @@
   },
   "overrides": {
     "deepmerge": "4.1.2",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.31",
     "eslint-plugin-jsx-a11y": {
       "minimatch": "^3.1.5",
       "eslint": {
         ".": "$eslint",
-        "minimatch": "11.0.10"
+        "minimatch": "11.0.31"
       }
     }
   }

@@ -10,6 +10,7 @@ engine could not send does not pass here either.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from typing import Any
@@ -149,6 +150,8 @@ class FakeEngine:
         return self._response(method, url, dict(self.settings))
 
     async def _home(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        if isinstance(data, (bytes, bytearray)):
+            data = json.loads(data.decode("utf-8"))
         if self.reachable and isinstance(data, dict):
             self.home_snapshots.append(data)
         return self._response(method, url, {"ok": True})
