@@ -306,3 +306,54 @@ fn french_clock_and_weather_phrases() {
     let context = ParseContext::new(text, &home, &session, &custom, settings, catalog.clone());
     assert!(route(&context, &crate::parse::normalize::tokenize(text)).is_none(), "{text}");
 }
+
+#[test]
+fn speaker_identity_queries_report_active_speaker_or_unknown() {
+    let home = default_home();
+    let custom = Vec::new();
+    let settings_de = Box::leak(Box::new(Settings::pinned("de")));
+    let catalog_de = catalog_for(&["de".into()]);
+    let _bind_de = crate::lang::bind_speech(crate::lang::LangId::from_code("de").expect("de"));
+
+    let mut session = Session::new();
+    session.active_speaker = Some(crate::session::ActiveSpeaker {
+        id: Some("p1".into()),
+        name: "lars".into(),
+        score: Some(0.52),
+        satellite_name: "Wohnzimmer".into(),
+        person_entity: Some("person.lars".into()),
+        calendar: None,
+        todo_list: None,
+        playlist: None,
+    });
+    for q in ["Wer bin ich?", "Erkennst du meine Stimme?", "Wie heiße ich?", "Wer spricht hier?"] {
+        let context = ParseContext::new(q, &home, &session, &custom, settings_de, catalog_de.clone());
+        let draft = route(&context, &crate::parse::normalize::tokenize(q)).expect(q);
+        assert!(matches!(draft.decision, ParseDecision::Chat));
+        assert_eq!(draft.speech, "Du bist lars.", "{q}");
+    }
+
+    session.active_speaker = None;
+    let context = ParseContext::new("Wer bin ich?", &home, &session, &custom, settings_de, catalog_de);
+    let draft = route(&context, &crate::parse::normalize::tokenize("Wer bin ich?")).expect("unknown de");
+    assert!(matches!(draft.decision, ParseDecision::Chat));
+    assert_eq!(draft.speech, "Ich habe gerade keine bekannte Stimme erkannt.");
+
+    let settings_en = Box::leak(Box::new(Settings::pinned("en")));
+    let catalog_en = catalog_for(&["en".into()]);
+    let _bind_en = crate::lang::bind_speech(crate::lang::LangId::from_code("en").expect("en"));
+    session.active_speaker = Some(crate::session::ActiveSpeaker {
+        id: Some("p1".into()),
+        name: "Lars".into(),
+        score: Some(0.61),
+        satellite_name: "Living Room".into(),
+        person_entity: None,
+        calendar: None,
+        todo_list: None,
+        playlist: None,
+    });
+    let context = ParseContext::new("Who am I?", &home, &session, &custom, settings_en, catalog_en);
+    let draft = route(&context, &crate::parse::normalize::tokenize("Who am I?")).expect("known en");
+    assert!(matches!(draft.decision, ParseDecision::Chat));
+    assert_eq!(draft.speech, "You are Lars.");
+}

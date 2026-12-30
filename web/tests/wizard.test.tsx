@@ -54,7 +54,7 @@ describe("the setup wizard", () => {
     await user.type(within(dialog).getByLabelText(en.llmBaseUrl), "http://127.0.0.1:8080/v1");
     await user.type(within(dialog).getByLabelText(en.llmApiKey), "sk-first");
     await user.click(within(dialog).getByRole("button", { name: copy.next }));
-    await within(dialog).findByRole("heading", { name: copy.modeTitle });
+    await within(dialog).findByRole("heading", { name: "Klar Voice" });
     await engine.idle();
 
     const endpoint = engine.to("POST /api/v2/llm/endpoint").at(-1)?.body;
@@ -72,7 +72,7 @@ describe("the setup wizard", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "3" }));
     await user.click(within(dialog).getByRole("button", { name: copy.next }));
-    await within(dialog).findByRole("heading", { name: copy.modeTitle });
+    await within(dialog).findByRole("heading", { name: "Klar Voice" });
 
     expect(engine.writes("/api/v2/llm/endpoint")).toEqual([]);
     expect(engine.stored.settings.refine_speech).toBe(false);
@@ -81,7 +81,7 @@ describe("the setup wizard", () => {
   it("marks setup as finished in the UI state when Done is pressed", async () => {
     const { engine, dialog, user } = await openWizard();
 
-    await user.click(within(dialog).getByRole("button", { name: "6" }));
+    await user.click(within(dialog).getByRole("button", { name: "7" }));
     await user.click(within(dialog).getByRole("button", { name: copy.done }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

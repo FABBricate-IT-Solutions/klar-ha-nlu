@@ -33,6 +33,29 @@ import { takeSseEvents } from "./lib/sse";
 import { parseV2Response } from "./parseContract";
 export type { JournalLiveEvent };
 
+export type RetentionDeleteParams = {
+  all?: boolean;
+  older_than_hours?: number;
+  from_ms?: number;
+  to_ms?: number;
+};
+
+export function retentionQueryString(params: RetentionDeleteParams): string {
+  const sp = new URLSearchParams();
+  if (params.all) sp.set("all", "true");
+  if (typeof params.older_than_hours === "number" && Number.isFinite(params.older_than_hours)) {
+    sp.set("older_than_hours", String(params.older_than_hours));
+  }
+  if (typeof params.from_ms === "number" && Number.isFinite(params.from_ms)) {
+    sp.set("from_ms", String(Math.trunc(params.from_ms)));
+  }
+  if (typeof params.to_ms === "number" && Number.isFinite(params.to_ms)) {
+    sp.set("to_ms", String(Math.trunc(params.to_ms)));
+  }
+  const qs = sp.toString();
+  return qs ? `?${qs}` : "";
+}
+
 export { ApiError, isApiError } from "./lib/apiError";
 
 /** Default client timeout; the HTTP server closes idle heads after 30s. */
@@ -61,6 +84,19 @@ export type LanguagePack = {
   offered?: boolean;
 };
 
+export type VoiceHealthSummary = {
+  enabled: boolean;
+  onnx_compiled: boolean;
+  wyoming_stt_up: boolean;
+  wyoming_stt_addr?: string | null;
+  vad_backend: string;
+  voxlock_loaded: boolean;
+  available_models: string[];
+  enrolled_people: number;
+  satellites: number;
+  ha_connected: boolean;
+};
+
 export type EngineHealth = {
   ok: boolean;
   version: string;
@@ -69,6 +105,7 @@ export type EngineHealth = {
   overlay: { status: string };
   llm: LlmPublic;
   wyoming: { listening: boolean };
+  voice?: VoiceHealthSummary;
   ops: { requests?: number; overlay_writes?: number; wyoming_connects?: number };
 };
 
@@ -87,13 +124,15 @@ function readToken(): string {
   return localStorage.getItem("klar_token") || "";
 }
 
-const jsonHeaders = () => {
+export function authHeaders(): Record<string, string> {
   const token = readToken();
-  return {
-    "content-type": "application/json",
-    ...(token ? { "x-klar-token": token } : {}),
-  };
-};
+  return token ? { "x-klar-token": token } : {};
+}
+
+const jsonHeaders = () => ({
+  "content-type": "application/json",
+  ...authHeaders(),
+});
 
 /** Resolve `/api/...` under ingress (`.../TOKEN` with no trailing slash) and Vite `/`. */
 export function appPath(path: string): string {
@@ -319,6 +358,10 @@ export const api = {
       body: JSON.stringify(body),
     }),
   conversations: () => request<ConversationTurn[]>("/api/v2/conversations"),
+  deleteConversations: (params: RetentionDeleteParams) =>
+    request<{ deleted: number; remaining: number }>(`/api/v2/conversations${retentionQueryString(params)}`, {
+      method: "DELETE",
+    }),
   /** Live journal SSE. New utterances arrive without a page reload (6.7). */
   journalLive: (onEvent: (event: JournalLiveEvent) => void, signal?: AbortSignal) => streamJournalLive(onEvent, signal),
   previewPolicyTurns: (body: {

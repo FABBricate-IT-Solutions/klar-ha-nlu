@@ -108,5 +108,15 @@ class ConversationFallbackTests(unittest.TestCase):
         self.assertIn("self._open_mic(user_input, continue_conversation, decision)", spoken)
         self.assertEqual(src.count("continue_after_reply("), 1)
 
+    def test_klar_tool_turn_never_returns_silent_empty_speech(self) -> None:
+        src = (ROOT / "custom_components" / "klar_nlu" / "conversation.py").read_text(
+            encoding="utf-8"
+        )
+        tool_turn = src[src.index("async def _klar_tool_turn") : src.index("async def _fallback")]
+        self.assertIn("_cue(_UNKNOWN, pack,", tool_turn)
+        after_fb = src[src.index("async def _after_fallback") : src.index("async def _spoken")]
+        self.assertIn("_cue(_UNKNOWN, pack,", after_fb)
+
+
 if __name__ == "__main__":
     unittest.main()

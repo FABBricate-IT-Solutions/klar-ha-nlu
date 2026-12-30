@@ -296,6 +296,14 @@ pub async fn llm_chat(
         return Err(StatusCode::UNAUTHORIZED);
     }
     let endpoint = state.llm.lock().await.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
+    let mut body = body;
+    let lang = {
+        let settings = state.settings.lock().await;
+        settings.languages.first().cloned().unwrap_or_else(|| settings.default_language.clone())
+    };
+    if let Some(note) = state.voice.speaker_llm_context(30.0, &lang) {
+        inject_chat_speaker(&mut body, &note);
+    }
     let stream = body.stream.unwrap_or(true);
     let model = endpoint.model.clone();
     let calls = state.llm_calls.clone();
@@ -370,7 +378,8 @@ pub async fn llm_refine(
                 Ok(out) => {
                     record_llm(&calls, "refine", started, &model, true, Some(out.accepted), out.usage.as_ref());
                     if out.accepted {
-                        journal.note_spoken(Some(&conversation_id), &out.text, "refine");
+                        let ms = started.elapsed().as_millis() as u64;
+                        journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "refine", Some(ms));
                     }
                     let _ = tx.send(Ok(json_data(&out)));
                 }
@@ -387,7 +396,8 @@ pub async fn llm_refine(
             Ok(out) => {
                 record_llm(&calls, "refine", started, &model, true, Some(out.accepted), out.usage.as_ref());
                 if out.accepted {
-                    journal.note_spoken(Some(&conversation_id), &out.text, "refine");
+                    let ms = started.elapsed().as_millis() as u64;
+                    journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "refine", Some(ms));
                 }
                 Ok(Json(out).into_response())
             }
@@ -415,6 +425,9 @@ pub async fn llm_assist(
     if body.system_prompt.as_ref().is_none_or(|prompt| prompt.trim().is_empty()) {
         body.system_prompt = Some(state.settings.lock().await.system_prompt.clone());
     }
+    if let Some(note) = state.voice.speaker_llm_context(30.0, &body.language) {
+        inject_assist_speaker(&mut body, &note);
+    }
     let stream = body.stream.unwrap_or(true);
     let conversation_id = body.conversation_id.clone();
     let endpoint = state.llm.lock().await.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
@@ -433,7 +446,8 @@ pub async fn llm_assist(
                 Ok(out) => {
                     record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                     if out.tool.is_none() {
-                        journal.note_spoken(Some(&conversation_id), &out.text, "chat");
+                        let ms = started.elapsed().as_millis() as u64;
+                        journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "chat", Some(ms));
                     }
                 }
                 Err(err) => {
@@ -449,7 +463,8 @@ pub async fn llm_assist(
             Ok(out) => {
                 record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                 if out.tool.is_none() {
-                    journal.note_spoken(Some(&conversation_id), &out.text, "chat");
+                    let ms = started.elapsed().as_millis() as u64;
+                    journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "chat", Some(ms));
                 }
                 if let Some(tool) = out.tool {
                     Ok(Json(tool.event()).into_response())
@@ -481,6 +496,30 @@ pub fn status_for(err: &LlmError) -> StatusCode {
         LlmError::Upstream(429) => StatusCode::TOO_MANY_REQUESTS,
         LlmError::TooLarge => StatusCode::PAYLOAD_TOO_LARGE,
         LlmError::Upstream(_) | LlmError::Transport | LlmError::Response | LlmError::ThinkingTrap => StatusCode::BAD_GATEWAY,
+    }
+}
+
+const ASSIST_EXTRA_LIMIT: usize = 2048;
+const CHAT_MESSAGES_LIMIT: usize = 48;
+const CHAT_MESSAGE_CHARS_LIMIT: usize = 32_768;
+
+fn inject_assist_speaker(body: &mut AssistRequest, note: &str) {
+    let existing = body.extra_system.as_deref().map(str::trim).unwrap_or("");
+    let merged = if existing.is_empty() { note.to_string() } else { format!("{existing}\n{note}") };
+    if merged.chars().count() <= ASSIST_EXTRA_LIMIT {
+        body.extra_system = Some(merged);
+    }
+}
+
+fn inject_chat_speaker(body: &mut ChatRequest, note: &str) {
+    if let Some(sys) = body.messages.iter_mut().find(|m| m.role == "system") {
+        let trimmed = sys.content.trim();
+        let merged = if trimmed.is_empty() { note.to_string() } else { format!("{trimmed}\n\n{note}") };
+        if merged.chars().count() <= CHAT_MESSAGE_CHARS_LIMIT {
+            sys.content = merged;
+        }
+    } else if body.messages.len() < CHAT_MESSAGES_LIMIT {
+        body.messages.insert(0, crate::llm::ChatMessage::new("system", note));
     }
 }
 

@@ -130,6 +130,30 @@ class SettingsCacheTests(unittest.TestCase):
         self.assertEqual(result["extra_prompt"], "keep")
         self.assertEqual(result["personality"], "butler")
 
+    def test_stale_cache_refreshes_in_background_without_blocking(self) -> None:
+        engine = self.engine
+        entry = SimpleNamespace(entry_id="e1", data={}, options={})
+        scheduled: list[object] = []
+
+        def _create_task(coro):
+            scheduled.append(coro)
+            return coro
+
+        hass = SimpleNamespace(
+            data={engine.DOMAIN: {"e1": {"url": "http://engine:10520", "engine_settings": {"personality": "old"}, "engine_settings_at": 0.0}}},
+            async_create_task=_create_task,
+        )
+
+        async def fake_fetch(hass_, url, token=None):
+            return {"personality": "fresh"}
+
+        with patch.object(engine, "async_fetch_settings", side_effect=fake_fetch):
+            immediate = asyncio.run(engine.async_refresh_engine_settings(hass, entry))
+            self.assertEqual(immediate.get("personality"), "old")
+            self.assertEqual(len(scheduled), 1)
+            asyncio.run(scheduled[0])
+            self.assertEqual(engine.cached_engine_settings(hass, entry).get("personality"), "fresh")
+
 
 if __name__ == "__main__":
     unittest.main()

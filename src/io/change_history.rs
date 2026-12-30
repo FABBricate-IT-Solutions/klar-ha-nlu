@@ -92,6 +92,7 @@ async fn rollback_settings(
     next.time_zone = crate::io::trainer::checked_time_zone(&next.time_zone).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     save_settings(&state, next.clone(), format!("rollback {}", revision.hash))?;
     *state.settings.lock().await = next.clone();
+    state.journal.configure(next.journal_retention_hours, next.journal_max_turns);
     Ok(Json(next))
 }
 

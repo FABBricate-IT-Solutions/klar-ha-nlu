@@ -11,7 +11,9 @@ use crate::io::trainer::TrainerConsentHub;
 use crate::io::wrong_case::WrongCaseStore;
 use crate::llm::LlmEndpoint;
 use crate::session::Sessions;
+use crate::speech::{build_asr_boost, DEFAULT_MAX_TOKENS};
 use crate::types::{CustomSentence, HomeGraph, MatchControl, ParseOutcome, ParseResult, PolicyRule, Settings, SpeechBank};
+use crate::voice::VoiceRuntime;
 use axum::http::StatusCode;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64};
@@ -50,20 +52,39 @@ pub struct AppState {
     pub trainer_consent: Arc<TrainerConsentHub>,
     /// CPU slots + deadline for parse (package 3.4).
     pub parse_limiter: ParseLimiter,
+    /// Native Klar Voice runtime (Wyoming STT, ReDimNet2 Voice Match, VoxLock v2, Silero VAD).
+    pub voice: Arc<VoiceRuntime>,
 }
 
 impl AppState {
     pub fn new(loaded: LoadedHome, data_dir: PathBuf, token: Option<String>) -> Self {
         let llm = load_endpoint(&data_dir);
+        let home = HomeStore::new(loaded.graph);
+        let custom = Arc::new(Mutex::new(loaded.custom));
+        let voice = VoiceRuntime::init(&data_dir, None);
+        let boost_home = home.clone();
+        let boost_custom = Arc::clone(&custom);
+        voice.set_asr_boost_provider(Arc::new(move |language: String| {
+            let home = boost_home.clone();
+            let custom = Arc::clone(&boost_custom);
+            Box::pin(async move {
+                let catalog = crate::lang::catalog_for(std::slice::from_ref(&language));
+                let snap = home.snapshot().await;
+                let cust = custom.lock().await.clone();
+                build_asr_boost(&snap, &catalog, &cust, &language, DEFAULT_MAX_TOKENS).prompt
+            })
+        }));
+        let journal =
+            ConversationJournal::open_with_retention(&data_dir, loaded.settings.journal_retention_hours, loaded.settings.journal_max_turns);
         Self {
-            home: HomeStore::new(loaded.graph),
+            home,
             sessions: Arc::new(Mutex::new(Sessions::default())),
             settings: Arc::new(Mutex::new(loaded.settings)),
-            custom: Arc::new(Mutex::new(loaded.custom)),
+            custom,
             policies: Arc::new(Mutex::new(loaded.policies)),
             speech_bank: Arc::new(Mutex::new(loaded.speech_bank)),
             match_controls: Arc::new(Mutex::new(loaded.match_controls)),
-            journal: ConversationJournal::open(&data_dir),
+            journal,
             bundle: BundleStore::open(&data_dir),
             wrong_cases: WrongCaseStore::open(&data_dir),
             metrics: Arc::new(MetricsStore::default()),
@@ -80,6 +101,7 @@ impl AppState {
             llm: Arc::new(Mutex::new(llm)),
             trainer_consent: TrainerConsentHub::new(),
             parse_limiter: ParseLimiter::new(),
+            voice,
         }
     }
 
@@ -96,7 +118,14 @@ impl AppState {
         let area = outcome.evidence.iter().find(|item| item.kind == "preferred_area").map(|item| item.value.clone());
         self.result_metrics.record(outcome);
         // The journal is local; raw-text consent gates the bundle and the metrics, not it.
-        self.journal.append(turn_from_outcome(outcome, last_names, area));
+        let mut turn = turn_from_outcome(outcome, last_names, area);
+        if let Some(recent) = self.voice.recent_speaker(20.0) {
+            turn.speaker_id = recent.speaker.id;
+            turn.speaker_name = recent.speaker.name;
+            turn.speaker_color = recent.speaker.color;
+            turn.speaker_score = recent.speaker.score;
+        }
+        self.journal.append(turn);
     }
 
     pub async fn catalog_for_settings(&self) -> std::sync::Arc<crate::lang::Catalog> {

@@ -57,13 +57,25 @@ describe("wizard locale key sets (U-16 acceptance)", () => {
 
 describe("theme contrast (U-15)", () => {
   it("keeps body and brand text above 4.5:1 on both themes", () => {
-    expect(contrast("#f4efe6", "#1c1c1c")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#1c1c1c", "#f4efe6")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#b7b0a4", "#1c1c1c")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#6b655c", "#f4efe6")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#d9783a", "#1c1c1c")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#9a4018", "#f4efe6")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#f4efe6", "#151515")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#f4efe6", "#1e1e1e")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#1a1918", "#f5f0e7")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#b7b0a4", "#151515")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#b7b0a4", "#262626")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#635d54", "#f5f0e7")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#635d54", "#ece5d8")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#df7e3e", "#151515")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#9a4018", "#f5f0e7")).toBeGreaterThanOrEqual(4.5);
     expect(contrast("#ffffff", "#b34f1f")).toBeGreaterThanOrEqual(4.5);
     expect(contrast("#ffffff", "#9a4018")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps tab rails single-row horizontally scrollable instead of wrapping onto ragged mobile rows", () => {
+    const css = fs.readFileSync(path.resolve(__dirname, "../src/theme.css"), "utf8");
+    const block = css.slice(css.indexOf("/* Unified Klar! tab rail"), css.indexOf(".sr-only, input.sr-only"));
+    expect(block).toContain("flex-wrap: nowrap;");
+    expect(block).toContain("overflow-x: auto;");
+    expect(block).toContain("data-overflow-right");
+    expect(block).toContain("data-overflow-left");
   });
 });

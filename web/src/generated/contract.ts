@@ -165,6 +165,8 @@ export const SETTINGS_FIELDS = [
   "custom_voice_seed",
   "custom_voice_traits",
   "news_feeds",
+  "journal_retention_hours",
+  "journal_max_turns",
 ] as const;
 
 

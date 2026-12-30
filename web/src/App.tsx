@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { api } from "./api";
+import { api, type VoiceHealthSummary } from "./api";
 import { AppHeader } from "./components/AppHeader";
 import { Drawer } from "./components/common";
 import { TrainerDock } from "./components/TrainerDock";
@@ -11,11 +11,10 @@ import { mergeJournalTurn } from "./lib/journalLive";
 import { ConversationsPage } from "./pages/ConversationsPage";
 import { DashboardPage } from "./pages/Dashboard";
 import { HousePage } from "./pages/HousePage";
-import { ParsePage } from "./pages/ParsePage";
 import { RulesPage } from "./pages/RulesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { defaultSettings, defaultUi } from "./appDefaults";
-import { applyRoute, asHouseView, asRulesView, asSettingsView, asTab, hrefFor, parseHash } from "./routes";
+import { applyRoute, asHouseView, asRulesView, asSettingsView, asTab, asVoiceView, hrefFor, parseHash } from "./routes";
 import type { ConversationTurn, Dashboard, Settings, Tab, Theme, TrainerPageContext, UiState } from "./types";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -30,6 +29,11 @@ const Wizard = lazy(async () => {
 const CommandPalette = lazy(async () => {
   const mod = await import("./components/CommandPalette");
   return { default: mod.CommandPalette };
+});
+
+const VoicePage = lazy(async () => {
+  const mod = await import("./pages/VoicePage");
+  return { default: mod.VoicePage };
 });
 
 type Loaded = { settings: boolean; ui: boolean; dashboard: boolean };
@@ -58,13 +62,15 @@ function writeStoredTheme(theme: Theme) {
 }
 
 function buildPageContext(ui: UiState, inspectId: string): TrainerPageContext {
-  const subview = ui.tab === "house"
-    ? ui.house_view
-    : ui.tab === "rules"
-      ? ui.rules_view
-      : ui.tab === "settings"
-        ? ui.settings_view
-        : undefined;
+  const subview = ui.tab === "voice"
+    ? ui.voice_view
+    : ui.tab === "house"
+      ? ui.house_view
+      : ui.tab === "rules"
+        ? ui.rules_view
+        : ui.tab === "settings"
+          ? ui.settings_view
+          : undefined;
   return {
     tab: ui.tab,
     subview,
@@ -92,6 +98,7 @@ export function App() {
   const [trainerOpen, setTrainerOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [buildId, setBuildId] = useState("");
+  const [voiceHealth, setVoiceHealth] = useState<VoiceHealthSummary | null>(null);
   const locale = chromeLocale(ui.locale);
   const [t, setT] = useState<Messages>(() => dictionaries[locale] || dictionaries.en);
   const theme = ui.theme || "dark";
@@ -114,6 +121,7 @@ export function App() {
       locale: chromeLocale(nextUi.locale),
       locale_set: Boolean(nextUi.locale_set),
       tab: asTab(nextUi.tab),
+      voice_view: asVoiceView(nextUi.voice_view),
       house_view: asHouseView(nextUi.house_view),
       rules_view: asRulesView(nextUi.rules_view),
       settings_view: asSettingsView(nextUi.settings_view),
@@ -163,6 +171,7 @@ export function App() {
       api.health().then((health) => {
         const sha = (health.sha || "dev").slice(0, 7);
         setBuildId(`${health.version} · ${sha}`);
+        if (health.voice) setVoiceHealth(health.voice);
       }).catch(() => undefined);
       if (uiLoaded.current) {
         api.conversations().then(setJournal).catch(() => undefined);
@@ -251,7 +260,7 @@ export function App() {
     const next = hrefFor(ui.tab, ui, ui.tab === "house" ? (inspectId || undefined) : undefined);
     if (window.location.hash === next) return;
     history.replaceState(null, "", `${window.location.pathname}${window.location.search}${next}`);
-  }, [booted, ui.tab, ui.house_view, ui.rules_view, ui.settings_view, inspectId]);
+  }, [booted, ui.tab, ui.voice_view, ui.house_view, ui.rules_view, ui.settings_view, inspectId]);
 
   useEffect(() => {
     const onHash = () => {
@@ -315,7 +324,7 @@ export function App() {
 
   const pageContext = useMemo(() => buildPageContext(ui, inspectId), [ui, inspectId]);
 
-  const go = (tab: Tab, extra: Partial<Pick<UiState, "house_view" | "rules_view" | "settings_view">> = {}) => {
+  const go = (tab: Tab, extra: Partial<Pick<UiState, "voice_view" | "house_view" | "rules_view" | "settings_view">> = {}) => {
     setUi((prev) => ({ ...prev, tab, ...extra }));
   };
   const teach = (heard: string) => {
@@ -325,7 +334,7 @@ export function App() {
   };
   const replay = (text: string) => {
     setReplayText(text);
-    go("lab");
+    go("settings", { settings_view: "lab" });
   };
   const apply = async () => {
     setConfirmApply(false);
@@ -393,7 +402,6 @@ export function App() {
         <div className="app-main">
           <AppHeader
             ui={ui}
-            settings={settings}
             dashboard={dashboard}
             locale={locale}
             theme={theme}
@@ -421,6 +429,13 @@ export function App() {
                 onReplay={replay}
                 onApply={() => setConfirmApply(true)}
                 onOpenCalibrate={() => go("house", { house_view: "calibrate" })}
+                onOpenGraph={() => go("house", { house_view: "graph" })}
+                onOpenVoice={() => go("voice", { voice_view: "people" })}
+                onOpenVoicePeople={() => go("voice", { voice_view: "people" })}
+                onOpenVoiceSatellites={() => go("voice", { voice_view: "satellites" })}
+                onOpenVoiceSettings={() => go("settings", { settings_view: "klar_voice" })}
+                onOpenConversations={() => go("conversations")}
+                voiceHealth={voiceHealth}
                 canApply={applyCandidates.length > 0}
                 onTeach={teach}
                 lastTurn={Array.isArray(journal) ? journal.at(-1) ?? null : undefined}
@@ -428,6 +443,16 @@ export function App() {
                 live={journalLive}
                 parseLanguage={assistParseLanguage(settings.languages, locale)}
               />
+            )}
+            {ui.tab === "voice" && (
+              <Suspense fallback={<div className="page"><div className="card">{t.loading}</div></div>}>
+                <VoicePage
+                  locale={locale}
+                  voiceView={asVoiceView(ui.voice_view)}
+                  onVoiceView={(view) => go("voice", { voice_view: view })}
+                  onOpenVoiceSettings={() => go("settings", { settings_view: "klar_voice" })}
+                />
+              </Suspense>
             )}
             {ui.tab === "conversations" && (
               <ConversationsPage
@@ -437,6 +462,9 @@ export function App() {
                 live={journalLive}
                 onReplay={replay}
                 onTeach={teach}
+                onRefresh={() => {
+                  api.conversations().then(setJournal).catch(() => undefined);
+                }}
               />
             )}
             {ui.tab === "rules" && (
@@ -464,16 +492,6 @@ export function App() {
                 inspectId={inspectId || undefined}
               />
             )}
-            {ui.tab === "lab" && (
-              <ParsePage
-                t={t}
-                locale={locale}
-                parseLanguage={assistParseLanguage(settings.languages, locale)}
-                replayText={replayText}
-                settings={settings}
-                rooms={dashboard?.rooms || []}
-              />
-            )}
             {ui.tab === "settings" && (
               <SettingsPage
                 t={t}
@@ -481,7 +499,10 @@ export function App() {
                 onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
                 settings={settings}
                 loaded={loaded.settings}
-                onSettings={setSettings}
+                onSettings={(next) => {
+                  setSettings(next);
+                  api.conversations().then(setJournal).catch(() => undefined);
+                }}
                 onTokenApplied={() => void refresh()}
                 onReplayWizard={replayWizard}
                 onRestored={() => void reloadAfterRestore()}
@@ -489,6 +510,9 @@ export function App() {
                 onSettingsView={(view) => go("settings", { settings_view: view })}
                 theme={theme}
                 onTheme={setTheme}
+                labReplayText={replayText}
+                labParseLanguage={assistParseLanguage(settings.languages, locale)}
+                dashboard={dashboard}
               />
             )}
           </div>

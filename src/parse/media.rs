@@ -109,9 +109,32 @@ fn volume_intent(tokens: &[String], session: &Session, number: Option<i32>) -> O
             return None;
         }
         Intent::new("HassSetVolume").with("volume_level", n.to_string())
-    } else if any(tokens, &["lauter", "louder", "hoch"]) {
+    } else if any(tokens, &["lauter", "louder", "hoch"])
+        || (has_volume_word(tokens)
+            && (any(tokens, &["erhoehe", "erhoehen", "hoeher", "aufdrehen", "rauf", "raise", "increase", "up"])
+                || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Up)))))
+    {
         Intent::new("HassSetVolumeRelative").with("volume_step", "up")
-    } else if any(tokens, &["leiser", "quieter", "runter"]) || (any(tokens, &["down"]) && has_volume_word(tokens)) {
+    } else if any(tokens, &["leiser", "quieter", "runter"])
+        || (has_volume_word(tokens)
+            && (any(
+                tokens,
+                &[
+                    "senke",
+                    "senken",
+                    "verringere",
+                    "verringern",
+                    "reduziere",
+                    "reduzieren",
+                    "niedriger",
+                    "runterdrehen",
+                    "herunter",
+                    "lower",
+                    "decrease",
+                    "down",
+                ],
+            ) || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Down)))))
+    {
         Intent::new("HassSetVolumeRelative").with("volume_step", "down")
     } else if (any(tokens, &["stumm", "lautlos", "mute", "silence", "quiet"])
         || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Mute))))

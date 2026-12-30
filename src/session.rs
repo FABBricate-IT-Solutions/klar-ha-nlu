@@ -60,6 +60,18 @@ pub enum PendingInteraction {
     Confirm(ConfirmState),
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct ActiveSpeaker {
+    pub id: Option<String>,
+    pub name: String,
+    pub score: Option<f32>,
+    pub satellite_name: String,
+    pub person_entity: Option<String>,
+    pub calendar: Option<String>,
+    pub todo_list: Option<String>,
+    pub playlist: Option<String>,
+}
+
 #[derive(Debug, Clone)]
 pub struct Session {
     pub id: String,
@@ -72,6 +84,7 @@ pub struct Session {
     pub briefing: bool,
     pub news_topic: Option<String>,
     pub preferred_area: Option<String>,
+    pub active_speaker: Option<ActiveSpeaker>,
     pub last_execute: Vec<Intent>,
     pub last_heard: Option<LastHeard>,
     pub pending_teach: Option<(String, String)>,
@@ -97,6 +110,7 @@ impl Session {
             briefing: false,
             news_topic: None,
             preferred_area: None,
+            active_speaker: None,
             last_execute: Vec::new(),
             last_heard: None,
             pending_teach: None,

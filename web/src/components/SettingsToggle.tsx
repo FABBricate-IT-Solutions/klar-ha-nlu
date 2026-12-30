@@ -23,9 +23,13 @@ export function SettingsToggle({
   return (
     <div
       role="group"
-      className={cn("grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1", className)}
+      data-checked={checked ? "true" : "false"}
+      className={cn(
+        "klar-setting-row grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1",
+        className,
+      )}
     >
-      <FieldLabel htmlFor={id} className="min-w-0">
+      <FieldLabel htmlFor={id} className="min-w-0 cursor-pointer font-medium text-foreground">
         {label}
       </FieldLabel>
       <Switch
@@ -37,7 +41,7 @@ export function SettingsToggle({
         onCheckedChange={(next) => onCheckedChange(Boolean(next))}
       />
       {description ? (
-        <FieldDescription id={hintId} className="col-start-1">
+        <FieldDescription id={hintId} className="col-start-1 text-xs leading-relaxed">
           {description}
         </FieldDescription>
       ) : null}

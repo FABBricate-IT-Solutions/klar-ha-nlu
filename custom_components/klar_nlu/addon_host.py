@@ -69,15 +69,17 @@ async def async_refresh_klar_hosts(hass: Any, *, force: bool = False) -> dict[st
     """Refresh the hostname cache at most once a minute, including an empty result."""
     global _fetched_at
     now = time.monotonic()
-    if not force and _fetched_at is not None and now - _fetched_at < _REFRESH_S:
-        return discovered_addon_hosts()
+    if not force and _fetched_at is not None:
+        if now - _fetched_at < _REFRESH_S:
+            return discovered_addon_hosts()
+        if callable(create_task := getattr(hass, "async_create_task", None)):
+            _fetched_at = now
+            create_task(async_refresh_klar_hosts(hass, force=True))
+            return discovered_addon_hosts()
     previous = discovered_addon_hosts()
     found = await async_installed_klar_hosts(hass)
     remember_addon_hosts(found)
     _fetched_at = now
     if found and found != previous:
-        _LOGGER.info(
-            "Klar app hostnames: %s",
-            ", ".join(f"{key}={value}" for key, value in sorted(found.items())),
-        )
+        _LOGGER.info("Klar app hostnames: %s", ", ".join(f"{k}={v}" for k, v in sorted(found.items())))
     return discovered_addon_hosts()

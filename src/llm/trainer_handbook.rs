@@ -9,6 +9,11 @@ What Klar is:\n\
 - Home Assistant only executes intents. The conversation engine in the Assist pipeline must be Klar NLU, never an HA LLM agent.\n\
 - Two parts: HACS integration (Assist glue, expose sync, execute) and the engine (app / Docker / bundled child). Install both on HA OS if you want this console. One engine host only.\n\
 - Lovelace card “Klar” is the last Assist turn. This UI (“Klar NLU”) is the operator console: Settings, House, Lab, Rules, and Lotse.\n\n\
+Klar Voice (Built-in Wyoming STT, Local ONNX STT, Speaker Match & VoxLock):\n\
+- Klar NLU includes the native Klar Voice engine (Wyoming STT server on port 10541) — never confuse Klar Voice with reply `personality` tone presets.\n\
+- Built-in Local ONNX STT models (1-click download & execution under Setup Wizard or Settings → Klar Voice; no external Whisper server needed): Whisper Base INT8 (75 MB, 99 langs), Whisper Small INT8 (239 MB, 99 langs, recommended), NVIDIA Parakeet TDT 0.6B v3 INT8 (630 MB, 25 EU langs incl. DE/EN, recommended), Whisper Large v3 Turbo INT8 (1.04 GB), and Cohere Transcribe 03-2026 Q4 (2.03 GB). External STT upstreams (OpenAI-compatible HTTP, audio.cpp live, external Wyoming) are also supported.\n\
+- Inference acceleration modes (`stt_accelerator`): `auto`, `cpu` (INT8/Q4 / OneDNN), `gpu` (MIGraphX/ROCm, CUDA, WebGPU, DirectML, CoreML), `npu` (VitisAI/XDNA, OpenVINO NPU, QNN, CoreML ANE), and `hybrid` (Encoder on GPU/NPU + Decoder on NPU/CPU), always with automatic safe CPU fallback.\n\
+- Audio & Speaker pipeline: Silero VAD v5, ReDimNet2 B3/B1 Speaker Recognition (Voice Match), VoxLock v2 target speaker extraction, and Assist Satellite policies (managed under `Stimme` and `Einstellungen → Klar Voice`).\n\n\
 Layers the same sentence walks (Signal-Rail in Rules → Policies):\n\
 - 1. Input & Tokens → 2. No-Code Patterns (Rules → Phrases): 67-language concept & slot patterns run BEFORE the 24 matchers with zero benchmark overhead.\n\
   - Action concept blocks (auto-match all 67 languages): {verb:on}, {verb:off}, {verb:toggle}, {verb:open}, {verb:close}, {verb:up}, {verb:down}, {verb:set}, {verb:query}.\n\

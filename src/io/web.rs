@@ -64,6 +64,9 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::onboarding::routes())
         .merge(crate::io::setup::routes())
         .merge(crate::io::speech::routes().layer(DefaultBodyLimit::max(crate::io::limits::MAX_SPEECH_RENDER_BYTES)))
+        .merge(crate::io::voice_api::routes())
+        .merge(crate::io::voice_api::model_upload_routes())
+        .merge(crate::io::voice_api_media::routes())
         .layer(from_fn_with_state(state.clone(), authorize));
     Router::new()
         .route("/", get(index))
@@ -159,6 +162,7 @@ async fn api_parse(
         }
     };
     session.preferred_area = body.preferred_area.clone();
+    session.active_speaker = state.voice.active_speaker(20.0);
     let parsed = run_parse(
         &state.parse_limiter,
         ParseRequest { text: body.text.clone(), home, session, custom, settings, policies, speech_bank, match_controls },
@@ -232,8 +236,11 @@ async fn set_settings(
     {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
+    body.journal_retention_hours = body.journal_retention_hours.min(crate::types::MAX_JOURNAL_RETENTION_HOURS);
+    body.journal_max_turns = body.journal_max_turns.min(crate::types::MAX_JOURNAL_MAX_TURNS);
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;
     *state.settings.lock().await = body.clone();
+    state.journal.configure(body.journal_retention_hours, body.journal_max_turns);
     Ok(Json(body))
 }
 
@@ -248,6 +255,7 @@ async fn patch_settings(
     let body = crate::io::trainer::patch_settings_http(&current, &patch).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;
     *state.settings.lock().await = body.clone();
+    state.journal.configure(body.journal_retention_hours, body.journal_max_turns);
     Ok(Json(body))
 }
 

@@ -1,34 +1,41 @@
-import type { HouseView, RulesView, SettingsView, Tab, UiState } from "./types";
+import type { HouseView, RulesView, SettingsView, Tab, UiState, VoiceView } from "./types";
 
 export type Route = {
   tab: Tab;
+  voice_view?: VoiceView;
   house_view?: HouseView;
   rules_view?: RulesView;
   settings_view?: SettingsView;
   entity_id?: string;
 };
 
+const voiceViews: VoiceView[] = ["people", "satellites"];
 const houseViews: HouseView[] = ["graph", "entities", "calibrate"];
 const rulesViews: RulesView[] = ["routines", "sentences", "policies"];
-export const settingsViews: SettingsView[] = ["llm", "voice", "languages", "engine", "doctor", "backup"];
+export const settingsViews: SettingsView[] = ["llm", "voice", "klar_voice", "languages", "engine", "lab", "doctor", "backup"];
 
 const legacyTab: Record<string, Tab> = {
   dashboard: "home",
   graph: "house",
-  parse: "lab",
+  parse: "settings",
   calibrate: "house",
   entities: "house",
   custom: "rules",
   settings: "settings",
   home: "home",
+  voice: "voice",
   conversations: "conversations",
   rules: "rules",
   house: "house",
-  lab: "lab",
+  lab: "settings",
 };
 
 export function asTab(value: string | undefined): Tab {
   return legacyTab[value || ""] || "home";
+}
+
+export function asVoiceView(value: string | undefined): VoiceView {
+  return voiceViews.includes(value as VoiceView) ? (value as VoiceView) : "people";
 }
 
 export function asHouseView(value: string | undefined): HouseView {
@@ -53,11 +60,13 @@ export function parseHash(raw: string): Route | null {
     case "dashboard":
     case "home":
       return { tab: "home" };
+    case "voice":
+      return parseVoiceHash(rest);
     case "conversations":
       return { tab: "conversations" };
     case "lab":
     case "parse":
-      return { tab: "lab" };
+      return { tab: "settings", settings_view: "lab" };
     case "settings":
       return parseSettingsHash(rest);
     case "custom":
@@ -75,6 +84,23 @@ export function parseHash(raw: string): Route | null {
     default:
       return { tab: asTab(head) };
   }
+}
+
+function parseVoiceHash(rest: string[]): Route {
+  const sub = rest[0] || "";
+  if (sub === "sessions") {
+    return { tab: "conversations" };
+  }
+  if (sub === "engine") {
+    return { tab: "settings", settings_view: "klar_voice" };
+  }
+  if (sub === "overview") {
+    return { tab: "home" };
+  }
+  if (voiceViews.includes(sub as VoiceView)) {
+    return { tab: "voice", voice_view: sub as VoiceView };
+  }
+  return { tab: "voice", voice_view: "people" };
 }
 
 function parseSettingsHash(rest: string[]): Route {
@@ -147,6 +173,20 @@ function rulesHash(view: RulesView | undefined): string {
   }
 }
 
+export function voiceHash(view: VoiceView | undefined): string {
+  const current: VoiceView = view || "people";
+  switch (current) {
+    case "people":
+      return "#/voice/people";
+    case "satellites":
+      return "#/voice/satellites";
+    default: {
+      const _never: never = current;
+      return _never;
+    }
+  }
+}
+
 export function settingsHash(view: SettingsView | undefined): string {
   return `#/settings/${asSettingsView(view)}`;
 }
@@ -155,14 +195,14 @@ export function hrefFor(tab: Tab, ui: UiState, entityId?: string): string {
   switch (tab) {
     case "home":
       return "#/";
+    case "voice":
+      return voiceHash(ui.voice_view);
     case "conversations":
       return "#/conversations";
     case "rules":
       return rulesHash(ui.rules_view);
     case "house":
       return houseHash(ui.house_view, entityId);
-    case "lab":
-      return "#/lab";
     case "settings":
       return settingsHash(ui.settings_view);
     default: {
@@ -176,6 +216,7 @@ export function applyRoute(prev: UiState, route: Route): UiState {
   return {
     ...prev,
     tab: route.tab,
+    voice_view: route.voice_view ?? prev.voice_view ?? "people",
     house_view: route.house_view ?? prev.house_view ?? "calibrate",
     rules_view: route.rules_view ?? prev.rules_view ?? "routines",
     settings_view: route.settings_view ?? prev.settings_view ?? "llm",

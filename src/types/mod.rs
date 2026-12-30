@@ -23,7 +23,10 @@ pub use policy::{
     sanitize_speech_bank, script_entity_id, step_rules, MatchCatalogRow, MatchControl, PolicyEffect, PolicyHit, PolicyMatch, PolicyRule,
     SpeechBank, SpeechBankEntry, SpeechVariant, MAX_POLICY_RULES, MAX_SPEECH_VARIANTS,
 };
-pub use settings::{checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
+pub use settings::{
+    checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits, DEFAULT_JOURNAL_MAX_TURNS,
+    DEFAULT_JOURNAL_RETENTION_HOURS, MAX_JOURNAL_MAX_TURNS, MAX_JOURNAL_RETENTION_HOURS,
+};
 pub use speech_snapshot::{
     SnapshotError, SpeechCalendarEvent, SpeechEntity, SpeechForecast, SpeechIntent, SpeechQueueItem, SpeechRenderOut, SpeechSlot,
     SpeechSnapshot, SNAPSHOT_SCHEMA,

@@ -1,23 +1,45 @@
 use crate::home::paths::{append_confined, read_to_string_confined, write_atomic_confined};
-use crate::io::auth::reads_allowed;
+use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::privacy::replay_tokens;
 use crate::io::state::AppState;
-use crate::types::{ParseDecision, ParseOutcome, RefineBand, RejectReason};
-use axum::extract::{ConnectInfo, Path, State};
+use crate::types::{
+    ParseDecision, ParseOutcome, RefineBand, RejectReason, DEFAULT_JOURNAL_MAX_TURNS, DEFAULT_JOURNAL_RETENTION_HOURS,
+    MAX_JOURNAL_MAX_TURNS, MAX_JOURNAL_RETENTION_HOURS,
+};
+use axum::extract::{ConnectInfo, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::get;
 use axum::{Json, Router};
+use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use std::net::SocketAddr;
 use std::path::{Path as FsPath, PathBuf};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::sync::broadcast;
 
-const MAX_TURNS: usize = 200;
-const TTL_MS: u64 = 24 * 60 * 60 * 1000;
 const JOURNAL_FILE: &str = "conversations.jsonl";
 const LIVE_CAP: usize = 64;
+
+#[derive(Debug, Clone, Copy)]
+struct JournalRetention {
+    retention_hours: u32,
+    max_turns: usize,
+}
+
+impl JournalRetention {
+    fn new(retention_hours: u32, max_turns: u32) -> Self {
+        Self {
+            retention_hours: retention_hours.min(MAX_JOURNAL_RETENTION_HOURS),
+            max_turns: (max_turns.min(MAX_JOURNAL_MAX_TURNS)) as usize,
+        }
+    }
+
+    fn ttl_ms(self) -> Option<u64> {
+        (self.retention_hours > 0).then(|| (self.retention_hours as u64) * 3_600_000)
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ConversationTurn {
@@ -49,20 +71,123 @@ pub struct ConversationTurn {
     pub candidate_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preferred_area: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_score: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parse_us: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_ms: Option<u64>,
 }
 
 #[derive(Clone)]
 pub struct ConversationJournal {
     dir: PathBuf,
     lock: std::sync::Arc<Mutex<Vec<ConversationTurn>>>,
+    policy: std::sync::Arc<RwLock<JournalRetention>>,
     live: broadcast::Sender<ConversationTurn>,
 }
 
 impl ConversationJournal {
     pub fn open(data_dir: &FsPath) -> Self {
-        let turns = read_turns(data_dir);
+        Self::open_with_retention(data_dir, DEFAULT_JOURNAL_RETENTION_HOURS, DEFAULT_JOURNAL_MAX_TURNS)
+    }
+
+    pub fn open_with_retention(data_dir: &FsPath, retention_hours: u32, max_turns: u32) -> Self {
+        let policy = JournalRetention::new(retention_hours, max_turns);
+        let (turns, compacted) = read_turns(data_dir, policy);
+        if compacted {
+            if let Err(err) = rewrite_turns(data_dir, &turns) {
+                tracing::warn!("conversations.jsonl Startup-Bereinigung nicht gespeichert: {err}");
+            }
+        }
         let (live, _) = broadcast::channel(LIVE_CAP);
-        Self { dir: data_dir.to_path_buf(), lock: std::sync::Arc::new(Mutex::new(turns)), live }
+        Self {
+            dir: data_dir.to_path_buf(),
+            lock: std::sync::Arc::new(Mutex::new(turns)),
+            policy: std::sync::Arc::new(RwLock::new(policy)),
+            live,
+        }
+    }
+
+    pub fn configure(&self, retention_hours: u32, max_turns: u32) -> usize {
+        *self.policy.write() = JournalRetention::new(retention_hours, max_turns);
+        self.prune_now()
+    }
+
+    pub fn prune_now(&self) -> usize {
+        self.prune_at(now_ms())
+    }
+
+    pub fn prune_at(&self, now: u64) -> usize {
+        let policy = *self.policy.read();
+        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+        let removed = enforce_retention(&mut turns, now, policy);
+        if removed > 0 {
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+        }
+        removed
+    }
+
+    pub fn delete_matching(
+        &self,
+        all: bool,
+        older_than_hours: Option<f64>,
+        from_ms: Option<u64>,
+        to_ms: Option<u64>,
+    ) -> Result<(usize, usize), String> {
+        self.delete_matching_at(now_ms(), all, older_than_hours, from_ms, to_ms)
+    }
+
+    pub fn delete_matching_at(
+        &self,
+        now: u64,
+        all: bool,
+        older_than_hours: Option<f64>,
+        from_ms: Option<u64>,
+        to_ms: Option<u64>,
+    ) -> Result<(usize, usize), String> {
+        if !all && older_than_hours.is_none() && from_ms.is_none() && to_ms.is_none() {
+            return Err("specify all=true, older_than_hours, from_ms, or to_ms".to_string());
+        }
+        if let Some(h) = older_than_hours {
+            if !h.is_finite() || h < 0.0 {
+                return Err("older_than_hours must be a non-negative finite number".to_string());
+            }
+        }
+        if let (Some(from), Some(to)) = (from_ms, to_ms) {
+            if from > to {
+                return Err("from_ms must be <= to_ms".to_string());
+            }
+        }
+        let cutoff = older_than_hours.map(|h| now.saturating_sub((h * 3_600_000.0).round() as u64));
+        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+        let before = turns.len();
+        turns.retain(|item| {
+            let matches = if all {
+                true
+            } else {
+                let age_ok = cutoff.is_none_or(|c| item.ts_ms < c);
+                let from_ok = from_ms.is_none_or(|f| item.ts_ms >= f);
+                let to_ok = to_ms.is_none_or(|t| item.ts_ms <= t);
+                age_ok && from_ok && to_ok
+            };
+            !matches
+        });
+        let deleted = before - turns.len();
+        if deleted > 0 {
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+        }
+        Ok((deleted, turns.len()))
     }
 
     pub fn subscribe(&self) -> broadcast::Receiver<ConversationTurn> {
@@ -74,20 +199,22 @@ impl ConversationJournal {
     }
 
     pub fn append(&self, turn: ConversationTurn) {
+        let policy = *self.policy.read();
+        if policy.max_turns == 0 {
+            return;
+        }
         let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
         let now = turn.ts_ms;
-        let before = turns.len();
-        turns.retain(|item| now.saturating_sub(item.ts_ms) <= TTL_MS);
-        let compacted = turns.len() != before;
+        let dropped_age = enforce_age(&mut turns, now, policy);
         turns.push(turn.clone());
-        let overflow = turns.len() > MAX_TURNS;
+        let overflow = turns.len() > policy.max_turns;
         if overflow {
-            let drop = turns.len() - MAX_TURNS;
+            let drop = turns.len() - policy.max_turns;
             turns.drain(0..drop);
         }
         // D-11: append one line when the file still matches memory; rewrite atomically when
         // TTL or the turn cap drops older rows (kill mid-rename leaves the previous file).
-        if compacted || overflow {
+        if dropped_age > 0 || overflow {
             if let Err(err) = rewrite_turns(&self.dir, &turns) {
                 tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
             }
@@ -106,6 +233,14 @@ impl ConversationJournal {
     }
 
     pub fn note_spoken(&self, conversation_id: Option<&str>, speech: &str, source: &str) {
+        self.note_spoken_with_latency(conversation_id, speech, source, None);
+    }
+
+    pub fn note_spoken_with_latency(&self, conversation_id: Option<&str>, speech: &str, source: &str, llm_ms: Option<u64>) {
+        let policy = *self.policy.read();
+        if policy.max_turns == 0 {
+            return;
+        }
         let Some(id) = sanitize_conversation_id(conversation_id) else {
             return;
         };
@@ -116,6 +251,9 @@ impl ConversationJournal {
         if let Some(turn) = turns.iter_mut().rev().find(|turn| turn.conversation_id == id) {
             turn.speech = speech;
             turn.speech_source = Some(source.to_string());
+            if llm_ms.is_some() {
+                turn.llm_ms = llm_ms;
+            }
             // Keep the original ts_ms: the card shows when the user spoke, not when the engine
             // LLM answered, and the live view keys on conversation_id:ts_ms. A fresh ts would jump
             // the card to the reply time and show it twice.
@@ -127,11 +265,15 @@ impl ConversationJournal {
             self.publish(&published);
             return;
         }
-        let turn = llm_turn(id, speech, source);
+        let turn = llm_turn(id, speech, source, llm_ms);
+        let dropped_age = enforce_age(&mut turns, turn.ts_ms, policy);
         turns.push(turn.clone());
-        if turns.len() > MAX_TURNS {
-            let drop = turns.len() - MAX_TURNS;
+        let overflow = turns.len() > policy.max_turns;
+        if overflow {
+            let drop = turns.len() - policy.max_turns;
             turns.drain(0..drop);
+        }
+        if dropped_age > 0 || overflow {
             if let Err(err) = rewrite_turns(&self.dir, &turns) {
                 tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
             }
@@ -141,6 +283,25 @@ impl ConversationJournal {
         drop(turns);
         self.publish(&turn);
     }
+}
+
+fn enforce_age(turns: &mut Vec<ConversationTurn>, now: u64, policy: JournalRetention) -> usize {
+    let Some(ttl) = policy.ttl_ms() else {
+        return 0;
+    };
+    let before = turns.len();
+    turns.retain(|item| now.saturating_sub(item.ts_ms) <= ttl);
+    before - turns.len()
+}
+
+fn enforce_retention(turns: &mut Vec<ConversationTurn>, now: u64, policy: JournalRetention) -> usize {
+    let mut removed = enforce_age(turns, now, policy);
+    if turns.len() > policy.max_turns {
+        let drop = turns.len() - policy.max_turns;
+        turns.drain(0..drop);
+        removed += drop;
+    }
+    removed
 }
 
 /// Builds the operator's journal line for one parse.
@@ -172,6 +333,7 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
             }
         }
     }
+    let parse_us: u64 = outcome.trace.stages.iter().map(|s| s.duration_us).sum();
     ConversationTurn {
         conversation_id: outcome.conversation_id.clone(),
         ts_ms: now_ms(),
@@ -191,6 +353,12 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         confirm_prompt,
         candidate_id,
         preferred_area,
+        speaker_id: None,
+        speaker_name: None,
+        speaker_color: None,
+        speaker_score: None,
+        parse_us: (parse_us > 0).then_some(parse_us),
+        llm_ms: None,
     }
 }
 
@@ -247,7 +415,7 @@ fn sanitize_journal_speech(raw: &str) -> Option<String> {
     Some(speech.to_string())
 }
 
-fn llm_turn(conversation_id: String, speech: String, source: &str) -> ConversationTurn {
+fn llm_turn(conversation_id: String, speech: String, source: &str, llm_ms: Option<u64>) -> ConversationTurn {
     ConversationTurn {
         conversation_id,
         ts_ms: now_ms(),
@@ -266,21 +434,21 @@ fn llm_turn(conversation_id: String, speech: String, source: &str) -> Conversati
         confirm_prompt: None,
         candidate_id: None,
         preferred_area: None,
+        speaker_id: None,
+        speaker_name: None,
+        speaker_color: None,
+        speaker_score: None,
+        parse_us: None,
+        llm_ms,
     }
 }
 
-fn read_turns(dir: &FsPath) -> Vec<ConversationTurn> {
+fn read_turns(dir: &FsPath, policy: JournalRetention) -> (Vec<ConversationTurn>, bool) {
     let raw = read_to_string_confined(dir, JOURNAL_FILE).unwrap_or_default();
     let now = now_ms();
-    let mut turns: Vec<ConversationTurn> = raw
-        .lines()
-        .filter_map(|line| serde_json::from_str(line).ok())
-        .filter(|turn: &ConversationTurn| now.saturating_sub(turn.ts_ms) <= TTL_MS)
-        .collect();
-    if turns.len() > MAX_TURNS {
-        turns = turns.split_off(turns.len() - MAX_TURNS);
-    }
-    turns
+    let mut turns: Vec<ConversationTurn> = raw.lines().filter_map(|line| serde_json::from_str(line).ok()).collect();
+    let removed = enforce_retention(&mut turns, now, policy);
+    (turns, removed > 0)
 }
 
 fn append_turn(dir: &FsPath, turn: &ConversationTurn) -> std::io::Result<()> {
@@ -300,10 +468,35 @@ fn rewrite_turns(dir: &FsPath, turns: &[ConversationTurn]) -> std::io::Result<()
 
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/api/v2/conversations", get(list_conversations))
+        .route("/api/v2/conversations", get(list_conversations).delete(delete_conversations))
         .route("/api/v2/conversations/live", get(crate::io::journal_live::conversations_live))
         .route("/api/v2/conversations/{id}", get(get_conversation))
         .route("/api/v2/last-turn", get(last_turn))
+}
+
+#[derive(Deserialize)]
+struct DeleteConversationsQuery {
+    #[serde(default)]
+    all: bool,
+    older_than_hours: Option<f64>,
+    from_ms: Option<u64>,
+    to_ms: Option<u64>,
+}
+
+async fn delete_conversations(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Query(q): Query<DeleteConversationsQuery>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if !writes_allowed(Some(peer), &headers, &state.token) {
+        return Err((StatusCode::UNAUTHORIZED, Json(json!({ "error": "unauthorized" }))));
+    }
+    let (deleted, remaining) = state
+        .journal
+        .delete_matching(q.all, q.older_than_hours, q.from_ms, q.to_ms)
+        .map_err(|err| (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))))?;
+    Ok(Json(json!({ "deleted": deleted, "remaining": remaining })))
 }
 
 async fn list_conversations(

@@ -40,6 +40,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/settings` | Write | Engine settings store (GET/POST full, PATCH partial). |
 | `GET` | `/api/ui` | Read | Persistent UI chrome state under the overlay. |
 | `POST` | `/api/ui` | Write | Persistent UI chrome state under the overlay. |
+| `DELETE` | `/api/v2/conversations` | Write | Conversation journal (last 200 turns / 24 h). |
 | `GET` | `/api/v2/conversations` | Read | Conversation journal (last 200 turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE stream of journal turns (snapshot, then each new turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Mark a journal turn with the intended intent/target; export an nlu_expect case. |
@@ -84,6 +85,41 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/setup/token` | Read | Supervisor/loopback claim of the auto-minted write token (fresh App install). |
 | `GET` | `/api/v2/speech/asr_boost` | Read | Ranked Whisper bias terms for external STT. |
 | `POST` | `/api/v2/speech/render` | Read | Post-execute speech from an HA state snapshot. |
+| `GET` | `/api/v2/voice/enroll/passage` | Read | Language-specific reading sentences for guided voice enrollment. |
+| `GET` | `/api/v2/voice/ha` | Read | Cached Home Assistant discovery for satellites, persons, calendars, and media players. |
+| `POST` | `/api/v2/voice/ha/refresh` | Write | Trigger immediate Home Assistant state discovery refresh for Klar Voice. |
+| `GET` | `/api/v2/voice/live` | Read | SSE stream of live Klar Voice speaker, satellite, enrollment, and model events. |
+| `GET` | `/api/v2/voice/logs` | Read | Recent Klar Voice ring-buffer diagnostic log entries. |
+| `GET` | `/api/v2/voice/models` | Read | List Klar Voice ONNX models with install status and download progress. |
+| `POST` | `/api/v2/voice/models/download-all` | Write | Download all missing Klar Voice ONNX models with SHA-256 verification. |
+| `DELETE` | `/api/v2/voice/models/{id}` | Write | Remove an installed Klar Voice ONNX model file. |
+| `POST` | `/api/v2/voice/models/{id}/download` | Write | Download one Klar Voice ONNX model and hot-reload the runtime. |
+| `POST` | `/api/v2/voice/models/{id}/upload` | Write | Upload a local `.onnx` model file manually and hot-reload the runtime. |
+| `GET` | `/api/v2/voice/people` | Read | List or create enrolled household people for speaker recognition. |
+| `POST` | `/api/v2/voice/people` | Write | List or create enrolled household people for speaker recognition. |
+| `DELETE` | `/api/v2/voice/people/{id}` | Write | Update or delete a household person and their voiceprint. |
+| `PATCH` | `/api/v2/voice/people/{id}` | Write | Update or delete a household person and their voiceprint. |
+| `POST` | `/api/v2/voice/people/{id}/enroll/chunk` | Write | Stream 16 kHz PCM audio chunks into an active browser enrollment session. |
+| `POST` | `/api/v2/voice/people/{id}/enroll/finish` | Write | Finalize and persist a browser enrollment voice sample. |
+| `POST` | `/api/v2/voice/people/{id}/enroll/start` | Write | Start browser microphone guided enrollment for a person. |
+| `POST` | `/api/v2/voice/people/{id}/samples` | Write | Upload a WAV voice sample for a person. |
+| `DELETE` | `/api/v2/voice/people/{id}/samples/{sample_id}` | Write | Delete an enrollment WAV sample and rebuild the person's voiceprint. |
+| `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Stream a stored enrollment WAV sample for playback. |
+| `GET` | `/api/v2/voice/satellites` | Read | List discovered Assist satellites with per-device Voice Match policies. |
+| `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Update per-satellite Voice Match, isolation, trimming, and EOS settings. |
+| `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Re-open a satellite microphone with a spoken enrollment prompt. |
+| `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Start guided voice enrollment via a Home Assistant Assist satellite. |
+| `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Stop satellite voice enrollment and optionally save the collected speech. |
+| `DELETE` | `/api/v2/voice/sessions` | Write | List captured Wyoming STT voice sessions with waveforms and timelines. |
+| `GET` | `/api/v2/voice/sessions` | Read | List captured Wyoming STT voice sessions with waveforms and timelines. |
+| `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Fetch or delete a captured voice session. |
+| `GET` | `/api/v2/voice/sessions/{id}` | Read | Fetch or delete a captured voice session. |
+| `POST` | `/api/v2/voice/sessions/{id}/assign` | Write | Assign a captured session recording to a person as a calibration voice sample. |
+| `GET` | `/api/v2/voice/sessions/{id}/audio` | Read | Stream raw or cleaned/isolated WAV audio for a captured session. |
+| `POST` | `/api/v2/voice/sessions/{id}/replay` | Read | Dry-run Voice Match replay of a captured session with custom thresholds. |
+| `GET` | `/api/v2/voice/settings` | Read | Klar Voice runtime settings (GET/PATCH). |
+| `PATCH` | `/api/v2/voice/settings` | Write | Klar Voice runtime settings (GET/PATCH). |
+| `GET` | `/api/v2/voice/status` | Read | Klar Voice health, redacted settings, HA discovery, ONNX models, and recent speaker. |
 | `GET` | `/api/v2/wrong-cases` | Read | List operator-marked regression cases. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Download marked-wrong cases as nlu_expect YAML. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Dry-run saved per-home regression cases against the live engine. |

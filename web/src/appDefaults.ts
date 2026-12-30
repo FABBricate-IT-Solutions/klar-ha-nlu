@@ -8,6 +8,7 @@ export const defaultUi: UiState = {
   last_apply: [],
   graph: {},
   wizard_done: false,
+  voice_view: "people",
   house_view: "calibrate",
   rules_view: "routines",
   settings_view: "llm",
@@ -42,6 +43,8 @@ export const defaultSettings: Settings = {
   custom_voice_name: "",
   custom_voice_seed: "",
   news_feeds: [],
+  journal_retention_hours: 24,
+  journal_max_turns: 200,
   custom_voice_traits: {
     warmth: 5,
     humor: 4,

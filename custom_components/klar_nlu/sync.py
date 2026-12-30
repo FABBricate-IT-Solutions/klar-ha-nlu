@@ -17,13 +17,13 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event
 
-from .asr_boost import export_asr_boost
 from .addon_host import async_refresh_klar_hosts
+from .asr_boost import export_asr_boost
 from .const import (
     CONF_ASSIST_FILTER,
+    CONF_URL,
     DEFAULT_ASSIST_FILTER,
     DEFAULT_URL,
-    CONF_URL,
     DOMAIN,
     engine_headers,
     engine_url_candidates,
@@ -39,9 +39,10 @@ _EVENTS = (
     "exposed_entities_updated",
 )
 _DEBOUNCE_S = 0.6
-_STATE_DEBOUNCE_S = 3.0
+_STATE_DEBOUNCE_S = 5.0
 _PUSH_EVERY_S = 900.0  # rare safety reconcile; steady state is event-driven + hash-diffed
 _RETRY_S = 15.0
+_YIELD_BATCH = 200  # yield to HA event loop during large registry scans (issue #662)
 _ID_CAP = 128
 _NAME_CAP = 256
 _ALIAS_CHARS = 128  # engine MAX_ALIAS_CHARS; longer aliases used to drop the whole snapshot (R-10)
@@ -85,17 +86,28 @@ class HomeGraphSync:
         self._state_unsub: Any = None
         self._tracked_ids: frozenset[str] = frozenset()
         self._started = False
+        self._stopped = False
         self._debounce: asyncio.TimerHandle | None = None
         self._tick: asyncio.Task[None] | None = None
+        self._push_task: asyncio.Task[bool] | None = None
+        self._reschedule_delay: float | None = None
         self._push_lock = asyncio.Lock()
         self._last_digest: str | None = None
         self._last_structure_digest: str | None = None
+        self._cached_snapshot: dict[str, Any] | None = None
+        self._entity_index: dict[str, dict[str, Any]] = {}
+        self._structure_dirty = True
+        self._dirty_state_ids: set[str] = set()
         self._synced_ids: set[str] = set()
         self._last_ok = True
 
     async def async_start(self) -> None:
+        self._stopped = False
         self._started = True
+        self._structure_dirty = True
         self._last_ok = await self.async_push(force=True)
+        if self._stopped:
+            return
         for event in _EVENTS:
             self._unsubs.append(self.hass.bus.async_listen(event, self._on_change))
         self._sync_state_tracker()
@@ -107,25 +119,29 @@ class HomeGraphSync:
 
     async def async_stop(self) -> None:
         self._started = False
+        self._stopped = True
+        self._reschedule_delay = None
         if self._debounce is not None:
             self._debounce.cancel()
             self._debounce = None
-        if self._tick is not None:
-            self._tick.cancel()
-            try:
-                await self._tick
-            except asyncio.CancelledError:
-                pass
-            self._tick = None
         if self._state_unsub is not None:
             self._state_unsub()
             self._state_unsub = None
         self._tracked_ids = frozenset()
         while self._unsubs:
             self._unsubs.pop()()
+        for task_attr in ("_tick", "_push_task"):
+            task = getattr(self, task_attr)
+            setattr(self, task_attr, None)
+            if task is not None and not task.done():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
 
     def _sync_state_tracker(self) -> None:
-        if not self._started:
+        if not self._started or self._stopped:
             return
         want = frozenset(self._synced_ids)
         if want == self._tracked_ids:
@@ -139,51 +155,119 @@ class HomeGraphSync:
 
     async def _loop(self) -> None:
         delay = _PUSH_EVERY_S if self._last_ok else _RETRY_S
-        while True:
+        while not self._stopped:
             await asyncio.sleep(delay)
+            if self._stopped:
+                return
+            # Periodic reconcile refreshes full registry structure in case an event was missed.
+            self._structure_dirty = True
             ok = await self.async_push(force=not self._last_ok)
             self._last_ok = ok
             delay = _PUSH_EVERY_S if ok else _RETRY_S
 
     @callback
     def _on_change(self, _event: Event) -> None:
+        if self._stopped:
+            return
+        self._structure_dirty = True
         self._arm_debounce(_DEBOUNCE_S)
 
     @callback
     def _on_state_change(self, event: Event) -> None:
+        if self._stopped:
+            return
         data = getattr(event, "data", None)
         if not isinstance(data, dict):
             return
         if _state_signature(data.get("old_state")) == _state_signature(data.get("new_state")):
             return
+        entity_id = data.get("entity_id")
+        if isinstance(entity_id, str) and entity_id:
+            self._dirty_state_ids.add(entity_id)
         self._arm_debounce(_STATE_DEBOUNCE_S)
 
     def _arm_debounce(self, delay_s: float) -> None:
+        if self._stopped:
+            return
+        if self._push_task is not None and not self._push_task.done():
+            # Coalesce into a single follow-up push once the active push finishes.
+            if self._reschedule_delay is None or delay_s < self._reschedule_delay:
+                self._reschedule_delay = delay_s
+            return
         if self._debounce is not None:
             self._debounce.cancel()
         self._debounce = self.hass.loop.call_later(delay_s, self._schedule)
 
     def _schedule(self) -> None:
         self._debounce = None
-        self.hass.async_create_task(self.async_push())
+        if self._stopped:
+            return
+        if self._push_task is not None and not self._push_task.done():
+            self._reschedule_delay = min(self._reschedule_delay or _STATE_DEBOUNCE_S, _DEBOUNCE_S)
+            return
+        self._push_task = self.hass.async_create_task(self._run_scheduled_push())
+
+    async def _run_scheduled_push(self) -> bool:
+        try:
+            return await self.async_push()
+        finally:
+            self._push_task = None
+            delay = self._reschedule_delay
+            self._reschedule_delay = None
+            if delay is not None and not self._stopped:
+                self._arm_debounce(delay)
+
+    async def _run_in_executor(self, func: Any, *args: Any) -> Any:
+        executor = getattr(self.hass, "async_add_executor_job", None)
+        if callable(executor):
+            return await executor(func, *args)
+        return func(*args)
 
     async def async_push(self, *, force: bool = False) -> bool:
+        if self._stopped:
+            return False
         async with self._push_lock:
-            snapshot = self.build_snapshot()
-            self._synced_ids = {row["entity_id"] for row in snapshot["entities"]}
-            self._sync_state_tracker()
-            digest = _snapshot_digest(snapshot)
+            if self._stopped:
+                return False
+            rebuild_structure = force or self._structure_dirty or self._cached_snapshot is None
+            if rebuild_structure:
+                self._structure_dirty = False
+                self._dirty_state_ids.clear()
+                snapshot = await self._async_build_snapshot()
+                if self._stopped:
+                    return False
+                self._cached_snapshot = snapshot
+                self._entity_index = {row["entity_id"]: row for row in snapshot["entities"]}
+                self._synced_ids = set(self._entity_index)
+                self._sync_state_tracker()
+            else:
+                snapshot = self._cached_snapshot
+                assert snapshot is not None
+                dirty_ids = set(self._dirty_state_ids)
+                self._dirty_state_ids.clear()
+                await self._async_patch_live_states(snapshot, dirty_ids)
+                if self._stopped:
+                    return False
+
+            payload_bytes, digest = await self._run_in_executor(_serialize_snapshot, snapshot)
+            if self._stopped:
+                return False
             if not force and digest == self._last_digest:
                 return True
+
             await async_refresh_klar_hosts(self.hass)
+            if self._stopped:
+                return False
             session = async_get_clientsession(self.hass)
-            headers = engine_headers(self._token)
+            headers = {**engine_headers(self._token), "Content-Type": "application/json"}
             last_err: Exception | None = None
             for base in engine_url_candidates(self._url):
+                if self._stopped:
+                    return False
                 try:
                     async with session.post(
                         f"{base}/api/v2/home",
-                        json=snapshot,
+                        data=payload_bytes,
                         headers=headers,
                         timeout=ClientTimeout(total=8),
                     ) as resp:
@@ -203,10 +287,11 @@ class HomeGraphSync:
                         ir.async_delete_issue(self.hass, DOMAIN, "sync_rejected")
                         self._last_digest = digest
                         self._last_ok = True
-                        struct_digest = _structure_digest(snapshot)
-                        if struct_digest != self._last_structure_digest:
-                            self._last_structure_digest = struct_digest
-                            await self._refresh_asr_boost()
+                        if rebuild_structure:
+                            struct_digest = await self._run_in_executor(_structure_digest, snapshot)
+                            if not self._stopped and struct_digest != self._last_structure_digest:
+                                self._last_structure_digest = struct_digest
+                                await self._refresh_asr_boost()
                         return True
                 except (ClientError, TimeoutError, OSError) as err:
                     last_err = err
@@ -216,6 +301,26 @@ class HomeGraphSync:
             self._last_ok = False
             return False
 
+    async def _async_patch_live_states(self, snapshot: dict[str, Any], dirty_ids: set[str]) -> None:
+        """Update live state/attributes on cached entity rows without rescanning registries."""
+        states = getattr(self.hass, "states", None)
+        getter = getattr(states, "get", None) if states is not None else None
+        if not callable(getter):
+            return
+        if dirty_ids:
+            targets = [self._entity_index[eid] for eid in dirty_ids if eid in self._entity_index]
+        else:
+            targets = snapshot["entities"]
+        for idx, row in enumerate(targets):
+            if idx > 0 and idx % _YIELD_BATCH == 0:
+                await asyncio.sleep(0)
+                if self._stopped:
+                    return
+            try:
+                _replace_live_state(row, getter(row["entity_id"]))
+            except Exception:  # noqa: BLE001 — state lookup is best-effort
+                pass
+
     async def _refresh_asr_boost(self) -> None:
         """Keep wyoming --initial-prompt file in sync after graph changes."""
         language = str(getattr(self.hass.config, "language", None) or "").strip() or None
@@ -224,64 +329,139 @@ class HomeGraphSync:
         except Exception as err:  # noqa: BLE001 — boost export must not break home sync
             _LOGGER.debug("Klar asr_boost refresh skipped: %s", err)
 
-    def build_snapshot(self) -> dict[str, Any]:
+    def _snapshot_registries(self) -> tuple[Any, Any, Any, Any, Any, bool, list[Any]]:
         er = entity_registry.async_get(self.hass)
-        dr = device_registry.async_get(self.hass)
-        ar = area_registry.async_get(self.hass)
-        fr = floor_registry.async_get(self.hass)
-        lr = label_registry.async_get(self.hass)
-        assist_filter = self._entry.options.get(CONF_ASSIST_FILTER, DEFAULT_ASSIST_FILTER)
-        entities = [_entity(self.hass, entry) for entry in er.entities.values() if not getattr(entry, "disabled_by", None)]
-        # H-23: entities that only have a state (no registry row yet) still belong in the graph.
-        known = {row["entity_id"] for row in entities}
+        return (
+            er,
+            device_registry.async_get(self.hass),
+            area_registry.async_get(self.hass),
+            floor_registry.async_get(self.hass),
+            label_registry.async_get(self.hass),
+            bool(self._entry.options.get(CONF_ASSIST_FILTER, DEFAULT_ASSIST_FILTER)),
+            list(er.entities.values()),
+        )
+
+    async def _async_build_snapshot(self) -> dict[str, Any]:
+        """Build a full home-graph snapshot, pre-filtering domains and yielding cooperatively."""
+        _er, dr, ar, fr, lr, assist_filter, raw_entries = self._snapshot_registries()
+        assist_ids: set[str] = set()
+        if assist_filter:
+            for idx, entry in enumerate(raw_entries):
+                if idx > 0 and idx % _YIELD_BATCH == 0:
+                    await asyncio.sleep(0)
+                    if self._stopped:
+                        return _empty_snapshot()
+                if not getattr(entry, "disabled_by", None) and _exposed(self.hass, entry.entity_id):
+                    assist_ids.add(entry.entity_id)
+
+        kept: list[dict[str, Any]] = []
+        known: set[str] = set()
+        for idx, entry in enumerate(raw_entries):
+            if idx > 0 and idx % _YIELD_BATCH == 0:
+                await asyncio.sleep(0)
+                if self._stopped:
+                    return _empty_snapshot()
+            row = self._kept_registry_row(entry, assist_ids, dr)
+            if row is not None:
+                known.add(row["entity_id"])
+                kept.append(row)
+
+        states = getattr(self.hass, "states", None)
+        async_all = getattr(states, "async_all", None) if states is not None else None
+        if callable(async_all):
+            for idx, state in enumerate(async_all()):
+                if idx > 0 and idx % _YIELD_BATCH == 0:
+                    await asyncio.sleep(0)
+                    if self._stopped:
+                        return _empty_snapshot()
+                entity_id = str(getattr(state, "entity_id", "") or "")
+                if entity_id and entity_id not in known and _keep_synced_entity(entity_id, assist_ids):
+                    kept.append(_state_entity(state))
+                    known.add(entity_id)
+
+        return _finalize_snapshot(self.hass, kept, assist_ids, assist_filter, dr, ar, fr, lr)
+
+    def _kept_registry_row(self, entry: Any, assist_ids: set[str], dr: Any) -> dict[str, Any] | None:
+        if getattr(entry, "disabled_by", None):
+            return None
+        eid = getattr(entry, "entity_id", "")
+        if not eid or not _keep_synced_entity(eid, assist_ids):
+            return None
+        return _entity(self.hass, entry, dr)
+
+    def build_snapshot(self) -> dict[str, Any]:
+        """Synchronous snapshot builder kept for direct callers and unit tests."""
+        _er, dr, ar, fr, lr, assist_filter, raw_entries = self._snapshot_registries()
+        assist_ids = (
+            {entry.entity_id for entry in raw_entries if not getattr(entry, "disabled_by", None) and _exposed(self.hass, entry.entity_id)}
+            if assist_filter
+            else set()
+        )
+        kept: list[dict[str, Any]] = []
+        known: set[str] = set()
+        for entry in raw_entries:
+            row = self._kept_registry_row(entry, assist_ids, dr)
+            if row is not None:
+                known.add(row["entity_id"])
+                kept.append(row)
         states = getattr(self.hass, "states", None)
         async_all = getattr(states, "async_all", None) if states is not None else None
         if callable(async_all):
             for state in async_all():
                 entity_id = str(getattr(state, "entity_id", "") or "")
-                if not entity_id or entity_id in known:
-                    continue
-                entities.append(_state_entity(state))
-                known.add(entity_id)
-        assist_ids: set[str] = set()
-        if assist_filter:
-            assist_ids = {
-                entry.entity_id
-                for entry in er.entities.values()
-                if not getattr(entry, "disabled_by", None) and _exposed(self.hass, entry.entity_id)
-            }
-        # R-10: filter domains/Assist (and conversation agents), then cap — never push a
-        # snapshot the engine would reject for size alone. Cap after Assist inclusion so
-        # conversation.* / exposed Assist rows are not dropped by the entity budget.
-        filtered = [
-            row
-            for row in entities
-            if _keep_synced_entity(row["entity_id"], assist_ids)
-        ]
-        priority = [row for row in filtered if _assist_priority(row["entity_id"], assist_ids)]
-        others = [row for row in filtered if not _assist_priority(row["entity_id"], assist_ids)]
-        keep_priority = priority[:_ENTITY_CAP]
-        entities = keep_priority + others[: max(0, _ENTITY_CAP - len(keep_priority))]
-        # D-15: engine treats a missing assist list as empty (nothing exposed). Always send
-        # an explicit list — exposed-only when the filter is on, else every kept entity.
-        if assist_filter:
-            assist = [row["entity_id"] for row in entities if row["entity_id"] in assist_ids][:_ASSIST_CAP]
-        else:
-            assist = [row["entity_id"] for row in entities][:_ASSIST_CAP]
-        devices = [_device(device) for device in dr.devices.values()][:_DEVICE_CAP]
-        areas = [_area(area) for area in ar.areas.values()][:_AREA_CAP]
-        floors = [_floor(floor) for floor in fr.floors.values()][:_FLOOR_CAP]
-        labels = [_label(label) for label in lr.labels.values()][:_LABEL_CAP]
-        return {
-            "schema_version": _HOME_SCHEMA,
-            "entities": entities,
-            "devices": devices,
-            "areas": areas,
-            "floors": floors,
-            "labels": labels,
-            "assist": assist,
-            "registered_intents": _registered_intents(self.hass),
-        }
+                if entity_id and entity_id not in known and _keep_synced_entity(entity_id, assist_ids):
+                    kept.append(_state_entity(state))
+                    known.add(entity_id)
+        return _finalize_snapshot(self.hass, kept, assist_ids, assist_filter, dr, ar, fr, lr)
+
+
+def _empty_snapshot() -> dict[str, Any]:
+    return {
+        "schema_version": _HOME_SCHEMA,
+        "entities": [],
+        "devices": [],
+        "areas": [],
+        "floors": [],
+        "labels": [],
+        "assist": [],
+        "registered_intents": [],
+    }
+
+
+def _finalize_snapshot(
+    hass: HomeAssistant,
+    filtered: list[dict[str, Any]],
+    assist_ids: set[str],
+    assist_filter: bool,
+    dr: Any,
+    ar: Any,
+    fr: Any,
+    lr: Any,
+) -> dict[str, Any]:
+    # R-10: cap after Assist inclusion so conversation.* / exposed Assist rows are never dropped.
+    priority = [row for row in filtered if _assist_priority(row["entity_id"], assist_ids)]
+    others = [row for row in filtered if not _assist_priority(row["entity_id"], assist_ids)]
+    keep_priority = priority[:_ENTITY_CAP]
+    entities = keep_priority + others[: max(0, _ENTITY_CAP - len(keep_priority))]
+    # D-15: engine treats a missing assist list as empty (nothing exposed).
+    if assist_filter:
+        assist = [row["entity_id"] for row in entities if row["entity_id"] in assist_ids][:_ASSIST_CAP]
+    else:
+        assist = [row["entity_id"] for row in entities][:_ASSIST_CAP]
+    devices = [_device(device) for device in dr.devices.values()][:_DEVICE_CAP]
+    areas = [_area(area) for area in ar.areas.values()][:_AREA_CAP]
+    floors = [_floor(floor) for floor in fr.floors.values()][:_FLOOR_CAP]
+    labels = [_label(label) for label in lr.labels.values()][:_LABEL_CAP]
+    return {
+        "schema_version": _HOME_SCHEMA,
+        "entities": entities,
+        "devices": devices,
+        "areas": areas,
+        "floors": floors,
+        "labels": labels,
+        "assist": assist,
+        "registered_intents": _registered_intents(hass),
+    }
 
 
 def _registered_intents(hass: HomeAssistant) -> list[str]:
@@ -341,9 +521,13 @@ def _state_signature(state_obj: Any) -> tuple[str | None, tuple[tuple[str, Any],
     return probe.get("state"), items
 
 
-def _snapshot_digest(snapshot: dict[str, Any]) -> str:
+def _serialize_snapshot(snapshot: dict[str, Any]) -> tuple[bytes, str]:
     raw = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    return hashlib.sha256(raw).hexdigest()
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def _snapshot_digest(snapshot: dict[str, Any]) -> str:
+    return _serialize_snapshot(snapshot)[1]
 
 
 def _structure_digest(snapshot: dict[str, Any]) -> str:
@@ -355,6 +539,12 @@ def _structure_digest(snapshot: dict[str, Any]) -> str:
         ],
     }
     return _snapshot_digest(stripped)
+
+
+def _replace_live_state(record: dict[str, Any], state_obj: Any) -> None:
+    record.pop("state", None)
+    record.pop("attributes", None)
+    _attach_live_state(record, state_obj)
 
 
 def _attach_live_state(record: dict[str, Any], state_obj: Any) -> None:
@@ -406,7 +596,7 @@ def _state_entity(state: Any) -> dict[str, Any]:
     return record
 
 
-def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
+def _entity(hass: HomeAssistant, entry: Any, dr: Any = None) -> dict[str, Any]:
     short = _opt(getattr(entry, "name", None), _NAME_CAP)
     # 2026.11 stores only the entity part in `name` and builds "device entity" for Assist.
     full = _registry_name(hass, entry)
@@ -420,7 +610,7 @@ def _entity(hass: HomeAssistant, entry: Any) -> dict[str, Any]:
         ):
             if extra and extra != name and extra not in aliases and len(aliases) < _ALIAS_CAP:
                 aliases.append(extra)
-    area = _opt(getattr(entry, "area_id", None), _ID_CAP) or _opt(_device_area(hass, getattr(entry, "device_id", None)), _ID_CAP)
+    area = _opt(getattr(entry, "area_id", None), _ID_CAP) or _opt(_device_area(hass, getattr(entry, "device_id", None), dr), _ID_CAP)
     entity_id = _cap(getattr(entry, "entity_id", ""), _ID_CAP)
     record = {
         "entity_id": entity_id,
@@ -469,12 +659,15 @@ def _entity_aliases(hass: HomeAssistant, entry: Any) -> list[str]:
     return _aliases(getattr(entry, "aliases", None))
 
 
-def _device_area(hass: HomeAssistant, device_id: Any) -> str | None:
+def _device_area(hass: HomeAssistant, device_id: Any, dr: Any = None) -> str | None:
+    if not isinstance(device_id, str) or not device_id:
+        return None
+    reg = dr if dr is not None else device_registry.async_get(hass)
     seen: set[str] = set()
     while isinstance(device_id, str) and device_id and device_id not in seen:
         seen.add(device_id)
         try:
-            device = device_registry.async_get(hass).async_get(device_id)
+            device = reg.async_get(device_id)
         except (AttributeError, TypeError, KeyError):
             return None
         if device is None:

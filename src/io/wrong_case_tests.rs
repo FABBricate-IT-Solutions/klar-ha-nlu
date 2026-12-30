@@ -152,6 +152,12 @@ async fn mark_wrong_http_exports_intended_nlu_expect() {
         confirm_prompt: None,
         candidate_id: None,
         preferred_area: None,
+        speaker_id: None,
+        speaker_name: None,
+        speaker_color: None,
+        speaker_score: None,
+        parse_us: None,
+        llm_ms: None,
     });
 
     let mut request = Request::builder()

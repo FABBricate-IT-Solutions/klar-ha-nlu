@@ -5,7 +5,10 @@ use crate::home::overlay::load_overlay;
 use crate::io::state::{save_failed, AppState};
 use crate::lang::{check_selection, pin_language, LangId};
 use crate::llm::LlmEndpoint;
-use crate::types::{checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits};
+use crate::types::{
+    checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits, MAX_JOURNAL_MAX_TURNS,
+    MAX_JOURNAL_RETENTION_HOURS,
+};
 use serde_json::{json, Value};
 
 const FORBIDDEN: &[&str] = &["url", "base_url", "token", "api_key", "model", "endpoint", "llm_url", "fallback_llm", "fallback_agent"];
@@ -35,6 +38,8 @@ const ENGINE_KEYS: &[&str] = &[
     "custom_voice_seed",
     "custom_voice_traits",
     "news_feeds",
+    "journal_retention_hours",
+    "journal_max_turns",
 ];
 
 /// Fields the Home Assistant integration may PATCH onto `/api/settings`.
@@ -68,6 +73,8 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
             "custom_voice_seed": settings.custom_voice_seed,
             "custom_voice_traits": settings.custom_voice_traits,
             "news_feeds": settings.news_feeds,
+            "journal_retention_hours": settings.journal_retention_hours,
+            "journal_max_turns": settings.journal_max_turns,
             "time_zone": settings.time_zone,
             "theme": theme,
             "locale": locale,
@@ -93,6 +100,7 @@ pub async fn apply_engine(state: &AppState, args: &Value) -> Result<Value, Strin
     let next = patch_engine(&state.settings.lock().await.clone(), args)?;
     crate::io::change_history::save_settings(state, next.clone(), "trainer".into()).map_err(|_| "save overlay")?;
     *state.settings.lock().await = next.clone();
+    state.journal.configure(next.journal_retention_hours, next.journal_max_turns);
     let ui = load_overlay(&state.data_dir).ui;
     let llm = state.llm.lock().await.clone();
     Ok(engine_view(&next, &ui.theme, &ui.locale, ui.locale_set, llm.as_ref()))
@@ -161,7 +169,9 @@ fn public_settings(settings: &Settings) -> Value {
         "custom_voice_name": settings.custom_voice_name,
         "custom_voice_seed": settings.custom_voice_seed,
         "custom_voice_traits": settings.custom_voice_traits,
-        "news_feeds": settings.news_feeds
+        "news_feeds": settings.news_feeds,
+        "journal_retention_hours": settings.journal_retention_hours,
+        "journal_max_turns": settings.journal_max_turns
     })
 }
 
@@ -302,6 +312,14 @@ fn patch_engine_fields(current: &Settings, args: &Value) -> Result<Settings, Str
     if let Some(value) = args.get("news_feeds") {
         let feeds = serde_json::from_value::<Vec<NewsFeed>>(value.clone()).map_err(|_| "bad news_feeds")?;
         next.news_feeds = checked_news_feeds(feeds)?;
+    }
+    if let Some(value) = args.get("journal_retention_hours") {
+        let hours = value.as_u64().ok_or("bad journal_retention_hours")?;
+        next.journal_retention_hours = hours.min(MAX_JOURNAL_RETENTION_HOURS as u64) as u32;
+    }
+    if let Some(value) = args.get("journal_max_turns") {
+        let max = value.as_u64().ok_or("bad journal_max_turns")?;
+        next.journal_max_turns = max.min(MAX_JOURNAL_MAX_TURNS as u64) as u32;
     }
     Ok(next)
 }

@@ -36,8 +36,23 @@ fn has_home_domain_cue(tokens: &[String]) -> bool {
         || cat.any(tokens, cat.lock_nouns())
         || cat.any(tokens, cat.climate_nouns())
         || cat.any(tokens, cat.tv_words())
+        || tokens.windows(2).any(|w| matches!((w[0].as_str(), w[1].as_str()), ("wie", "laut")))
         || tokens.iter().any(|token| {
-            matches!(token.as_str(), "queue" | "playing" | "volume" | "lautstarke" | "wiedergabe" | "prozent" | "percent" | "percentage")
+            token.contains("volume")
+                || matches!(
+                    token.as_str(),
+                    "queue"
+                        | "playing"
+                        | "lautstaerke"
+                        | "lauter"
+                        | "leiser"
+                        | "louder"
+                        | "quieter"
+                        | "wiedergabe"
+                        | "prozent"
+                        | "percent"
+                        | "percentage"
+                )
         })
 }
 
@@ -301,5 +316,56 @@ mod tests {
         }
         session.briefing = true;
         assert!(!briefing_followup(&toks("egal"), &home, &session));
+    }
+
+    #[test]
+    fn llm_chat_exits_on_satellite_volume_commands() {
+        use crate::types::ParseDecision;
+
+        let mut home = default_home();
+        home.entities.push(crate::types::EntityRec {
+            entity_id: "media_player.satellite1_wohnzimmer".into(),
+            domain: "media_player".into(),
+            name: "Wohnzimmer Satellit".into(),
+            area: Some("wohnzimmer".into()),
+            aliases: vec!["Satellit".into()],
+            platform: Some("music_assistant".into()),
+            tags: Vec::new(),
+        });
+        if let Some(assist) = &mut home.assist {
+            assist.insert("media_player.satellite1_wohnzimmer".into());
+        }
+        let settings = crate::types::Settings::pinned("de");
+        let mut session = Session::new();
+        session.preferred_area = Some("wohnzimmer".into());
+
+        for (phrase, expected_step) in [("Mach es lauter!", "up"), ("Erhöhe die Lautstärke.", "up"), ("Lautstärke senken.", "down")] {
+            let chat = crate::nlu::parse("Wie geht es dir?", &home, &mut session, &[], &settings);
+            assert!(matches!(chat.decision, ParseDecision::Chat), "got {:?}", chat.decision);
+            let rel = crate::nlu::parse(phrase, &home, &mut session, &[], &settings);
+            assert!(matches!(rel.decision, ParseDecision::Execute), "{phrase}: got {:?}", rel.decision);
+            let step = &rel.plan.as_ref().unwrap().steps[0].intent;
+            assert_eq!(step.name, "HassSetVolumeRelative", "{phrase}");
+            assert_eq!(step.slot("volume_step"), Some(expected_step), "{phrase}");
+            assert_eq!(step.slot("entity_id"), Some("media_player.satellite1_wohnzimmer"), "{phrase}");
+        }
+
+        let chat2 = crate::nlu::parse("Wie geht es dir?", &home, &mut session, &[], &settings);
+        assert!(matches!(chat2.decision, ParseDecision::Chat), "got {:?}", chat2.decision);
+
+        let set = crate::nlu::parse("Erhöhe die Lautstärke auf zehn.", &home, &mut session, &[], &settings);
+        assert!(matches!(set.decision, ParseDecision::Execute), "expected execute, got {:?}", set.decision);
+        let step = &set.plan.as_ref().unwrap().steps[0].intent;
+        assert_eq!(step.name, "HassSetVolume");
+        assert_eq!(step.slot("volume_level"), Some("10"));
+        assert_eq!(step.slot("entity_id"), Some("media_player.satellite1_wohnzimmer"));
+
+        for query in ["Wie ist die Lautstärke?", "Wie laut ist es?"] {
+            let status = crate::nlu::parse(query, &home, &mut session, &[], &settings);
+            assert!(matches!(status.decision, ParseDecision::Execute), "{query}: got {:?}", status.decision);
+            let step = &status.plan.as_ref().unwrap().steps[0].intent;
+            assert_eq!(step.name, "HassGetState", "{query}");
+            assert_eq!(step.slot("media_status"), Some("volume"), "{query}");
+        }
     }
 }

@@ -26,7 +26,9 @@ docker run -d --name "$name" \
 
 ok=0
 for _ in $(seq 1 60); do
-  if curl -sf "http://127.0.0.1:${port_http}/api/v2/health" | grep -q '"ok":true'; then
+  if health="$(curl -sf "http://127.0.0.1:${port_http}/api/v2/health")" \
+    && grep -q '"ok":true' <<<"$health" \
+    && grep -q '"wyoming_stt_up":true' <<<"$health"; then
     ok=1
     break
   fi

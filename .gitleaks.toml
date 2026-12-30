@@ -24,3 +24,13 @@ paths = [
 regexes = [
     '''(?i)\bsecret\b''',
 ]
+
+# Public ONNX STT model catalog identifiers (e.g. `key: "cohere-transcribe-03-2026"`) are not API keys.
+[[allowlists]]
+description = "Public ONNX model catalog keys in src/voice/models.rs"
+paths = [
+    '''src/voice/models\.rs$''',
+]
+regexes = [
+    '''key:\s*"(?:cohere-transcribe-03-2026|parakeet-tdt-0\.6b-v3|whisper-[a-z0-9-]+)"''',
+]

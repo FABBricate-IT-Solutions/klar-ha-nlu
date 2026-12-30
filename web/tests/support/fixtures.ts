@@ -45,6 +45,8 @@ export const storedSettings: Settings = {
   custom_voice_seed: "",
   custom_voice_traits: { warmth: 7, humor: 4, sarcasm: 2, formality: 5, verbosity: 4, energy: 5 },
   news_feeds: [{ pack: "de", url: "https://example.invalid/feed.xml" }],
+  journal_retention_hours: 24,
+  journal_max_turns: 200,
 };
 
 export const storedUi: UiState = {
@@ -55,6 +57,7 @@ export const storedUi: UiState = {
   last_apply: [],
   graph: { "light.living_room": { x: 40, y: 60 } },
   wizard_done: true,
+  voice_view: "people",
   house_view: "calibrate",
   rules_view: "routines",
   settings_view: "llm",

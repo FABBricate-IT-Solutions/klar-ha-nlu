@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { fillWizard, type WizardMessages } from "../../i18n/wizard";
+import { LaunchReadinessHero } from "./WizardVisuals";
 import { listReset } from "./styles";
 
 function Line({ children }: { children: ReactNode }) {
@@ -23,15 +24,20 @@ export function TutorialStep({
   leftover,
   pathTitle,
   pathBody,
+  locale = "de",
+  llmReady = false,
 }: {
   copy: WizardMessages;
   leftover: number;
   pathTitle: string;
   pathBody: string;
+  locale?: string;
+  llmReady?: boolean;
 }) {
   return (
     <>
-      <p>{copy.whatLead}</p>
+      <LaunchReadinessHero locale={locale} leftover={leftover} llmReady={llmReady} />
+      <p style={{ marginTop: 12 }}>{copy.whatLead}</p>
       <ul style={listReset}>
         <Line>{copy.whatLocal}</Line>
         <Line>{copy.whatConsole}</Line>
@@ -48,23 +54,15 @@ export function TutorialStep({
         <Line>{copy.toolsPolicies}</Line>
       </ul>
       <p>{copy.phrasesLead}</p>
-      <table className="wizard-phrases">
-        <thead>
-          <tr>
-            <th>{copy.phraseSay}</th>
-            <th>{copy.phraseExpect}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {copy.phrases.map((row) => (
-            <tr key={row.say}>
-              <td>{row.say}</td>
-              <td className="muted">{row.expect}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="caption">{copy.phrasesOther}</p>
+      <div className="wizard-phrase-grid">
+        {copy.phrases.map((row) => (
+          <div key={row.say} className="wizard-phrase-card">
+            <div className="text-xs font-semibold text-foreground">“{row.say}”</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">→ {row.expect}</div>
+          </div>
+        ))}
+      </div>
+      <p className="caption" style={{ marginTop: 10 }}>{copy.phrasesOther}</p>
       {leftover > 0 ? <p className="caption">{fillWizard(copy.phrasesMapping, { count: String(leftover) })}</p> : null}
       <p className="muted">{copy.phrasesReopen}</p>
     </>

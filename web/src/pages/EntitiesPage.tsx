@@ -1,5 +1,5 @@
 import { SearchIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
@@ -93,18 +93,18 @@ function DeviceButton({
         minHeight: 44,
         textAlign: "start",
         color: "inherit",
-        background: "var(--surface-2)",
-        borderColor: active ? "var(--brand)" : "var(--line)",
+        borderColor: active ? "var(--brand)" : undefined,
       }}
     >
       <div className="house-inbox-copy">
-        <strong>{row.name}</strong>
+        <div className="flex items-center justify-between gap-2">
+          <strong>{row.name}</strong>
+          <span className={`chip shrink-0 conf-${row.confidence}`}>{t[row.confidence]}</span>
+        </div>
         <div className="mono">{row.entity_id}</div>
         <p className="muted text-xs mt-1 mb-0">
           {room}
           {row.tags.includes("preferred") ? ` · ${t.preferred}` : ""}
-          {` · `}
-          <span className={`conf-${row.confidence}`}>{t[row.confidence]}</span>
         </p>
         {row.aliases.length > 0 && <p className="muted text-xs mt-1 mb-0 truncate">{row.aliases.join(", ")}</p>}
       </div>
@@ -151,12 +151,14 @@ export function EntitiesPage({
   locale,
   onInspect,
   activeId,
+  subnav,
 }: {
   data: Dashboard;
   t: Messages;
   locale?: string;
   onInspect: (row: Assignment) => void;
   activeId?: string;
+  subnav?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [domain, setDomain] = useState("");
@@ -216,12 +218,19 @@ export function EntitiesPage({
 
   return (
     <div className="page">
-      <section className="hero">
-        <div>
-          <h1>{t.entities}</h1>
-          <p className="muted">{rows.length} / {data.counts.assist} {t.assistVisible}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <SearchIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.entities}</h1>
+            <span className="chip mono text-xs">{rows.length} / {data.counts.assist}</span>
+          </div>
+          <p className="muted m-0 text-sm">{rows.length} / {data.counts.assist} {t.assistVisible}</p>
         </div>
       </section>
+      {subnav}
 
       <div className="grid gap-3 mb-4">
         <div className="relative">

@@ -196,6 +196,7 @@ where
                 if let Some(area) = satellite {
                     session.preferred_area = Some(area.to_string());
                 }
+                session.active_speaker = state.voice.active_speaker(20.0);
                 let parsed = match run_parse(
                     &state.parse_limiter,
                     ParseRequest { text: text.to_string(), home, session, custom, settings, policies, speech_bank, match_controls },

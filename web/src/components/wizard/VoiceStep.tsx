@@ -1,6 +1,7 @@
 import type { LlmChatTarget } from "../../customVoice";
 import { CustomVoiceInterview } from "../CustomVoiceInterview";
 import { SearchSelect } from "../SearchSelect";
+import { VoicePersonalityPreview } from "./WizardVisuals";
 import { isPersonality, PERSONALITIES, personalityLabel } from "../../personality";
 import type { Messages } from "../../i18n";
 import type { WizardMessages } from "../../i18n/wizard";
@@ -33,6 +34,7 @@ export function VoiceStep({
   }));
   return (
     <FieldGroup>
+      <VoicePersonalityPreview personality={voice} refineOn={Boolean(settings.refine_speech)} locale={language} />
       <p>{copy.modeLead}</p>
       <Field>
         <FieldLabel>{chrome.personality}</FieldLabel>

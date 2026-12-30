@@ -20,9 +20,11 @@ panel_title: Klar NLU
 ports:
   10520/tcp: null
   10500/tcp: null
+  10541/tcp: null
 ports_description:
   10520/tcp: Web-UI und Parse-API
   10500/tcp: Wyoming Intent
+  10541/tcp: Wyoming STT (Klar Voice)
 map:
   - type: homeassistant_config
     read_only: true

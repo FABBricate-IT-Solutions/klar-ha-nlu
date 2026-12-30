@@ -450,8 +450,13 @@ class SyncTests(unittest.TestCase):
                 return None
 
         class _Session:
-            def post(self, _url: str, json: dict[str, Any], **_kw: Any) -> _Resp:
-                posts.append(json)
+            def post(self, _url: str, data: bytes | None = None, json: dict[str, Any] | None = None, **_kw: Any) -> _Resp:
+                if data is not None:
+                    import json as _json
+
+                    posts.append(_json.loads(data.decode("utf-8")))
+                elif json is not None:
+                    posts.append(json)
                 return _Resp()
 
         async def _fake_refresh(_hass: Any) -> None:
@@ -517,6 +522,179 @@ class SyncTests(unittest.TestCase):
         }))
         self.assertEqual(scheduled, [sync._STATE_DEBOUNCE_S])
         self.assertGreaterEqual(sync._PUSH_EVERY_S, 600.0)
+
+    def test_issue_662_state_only_push_skips_registry_rebuild_and_uses_executor(self) -> None:
+        import asyncio
+        import json as _json
+
+        current_state = {"val": "on", "brightness": 120}
+
+        def get_state(eid: str) -> Any:
+            if eid == "light.living":
+                return SimpleNamespace(state=current_state["val"], attributes={"brightness": current_state["brightness"]})
+            return None
+
+        executor_calls: list[str] = []
+
+        async def fake_executor(func: Any, *args: Any) -> Any:
+            executor_calls.append(getattr(func, "__name__", str(func)))
+            return func(*args)
+
+        hass = SimpleNamespace(
+            states=SimpleNamespace(get=get_state, async_all=lambda: []),
+            async_add_executor_job=fake_executor,
+            config=SimpleNamespace(language="en"),
+        )
+        light = SimpleNamespace(
+            entity_id="light.living", name="Living", original_name=None, has_entity_name=True,
+            area_id="living", device_id=None, platform="hue", aliases=[], labels=[], disabled_by=None,
+        )
+        sensor = SimpleNamespace(
+            entity_id="sensor.noisy_power", name="Power", original_name=None, has_entity_name=True,
+            area_id="living", device_id="dev_sensor", platform="shelly", aliases=[], labels=[], disabled_by=None,
+        )
+        er_calls = 0
+        expose_calls = 0
+        name_lookup_ids: list[str] = []
+
+        def fake_er(_hass: Any) -> Any:
+            nonlocal er_calls
+            er_calls += 1
+            return SimpleNamespace(entities=_Map(light, sensor))
+
+        def fake_exposed(_hass: Any, entity_id: str) -> bool:
+            nonlocal expose_calls
+            expose_calls += 1
+            return entity_id == "light.living"
+
+        def fake_full_name(_hass: Any, entry: Any) -> str:
+            name_lookup_ids.append(entry.entity_id)
+            return str(entry.name)
+
+        sync.entity_registry.async_get = fake_er
+        sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+        sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+        sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+        sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+        sync.entity_registry.async_get_full_entity_name = fake_full_name
+
+        posts: list[dict[str, Any]] = []
+
+        class _Resp:
+            status = 200
+            async def __aenter__(self) -> "_Resp":
+                return self
+            async def __aexit__(self, *args: Any) -> None:
+                return None
+
+        class _Session:
+            def post(self, _url: str, data: bytes | None = None, **_kw: Any) -> _Resp:
+                assert data is not None
+                posts.append(_json.loads(data.decode("utf-8")))
+                return _Resp()
+
+        async def _noop(*_a: Any, **_kw: Any) -> None:
+            return None
+
+        pusher = sync.HomeGraphSync(hass, SimpleNamespace(options={"assist_filter": True}, data={}), "http://127.0.0.1:10520", None)
+        try:
+            with (
+                patch.object(sync, "_exposed", side_effect=fake_exposed),
+                patch.object(sync, "async_get_clientsession", return_value=_Session()),
+                patch.object(sync, "async_refresh_klar_hosts", side_effect=_noop),
+                patch.object(sync, "export_asr_boost", side_effect=_noop),
+            ):
+                # 1) Initial full build: unkept sensor must NOT trigger full-name lookup
+                self.assertTrue(asyncio.run(pusher.async_push(force=True)))
+                self.assertEqual(er_calls, 1)
+                self.assertEqual(name_lookup_ids, ["light.living"])
+                self.assertIn("_serialize_snapshot", executor_calls)
+                self.assertIn("_structure_digest", executor_calls)
+
+                # 2) State-only change: 0 registry reads, 0 expose checks, 0 structure_digest calls
+                er_before = er_calls
+                expose_before = expose_calls
+                executor_calls.clear()
+                current_state["brightness"] = 200
+                pusher._dirty_state_ids.add("light.living")
+                self.assertTrue(asyncio.run(pusher.async_push()))
+                self.assertEqual(er_calls, er_before)
+                self.assertEqual(expose_calls, expose_before)
+                self.assertEqual(executor_calls, ["_serialize_snapshot"])
+                self.assertEqual(posts[-1]["entities"][0]["attributes"]["brightness"], 200)
+        finally:
+            del sync.entity_registry.async_get_full_entity_name
+
+    def test_issue_662_async_stop_cancels_inflight_push_and_blocks_further_posts(self) -> None:
+        import asyncio
+
+        async def _run() -> None:
+            loop = asyncio.get_running_loop()
+            entered = asyncio.Event()
+            release = asyncio.Event()
+            post_attempts = 0
+
+            class _SlowSession:
+                def post(self, _url: str, **_kw: Any) -> Any:
+                    nonlocal post_attempts
+                    post_attempts += 1
+
+                    class _Ctx:
+                        async def __aenter__(self) -> Any:
+                            entered.set()
+                            await release.wait()
+                            return SimpleNamespace(status=200)
+
+                        async def __aexit__(self, *args: Any) -> None:
+                            return None
+
+                    return _Ctx()
+
+            async def _noop(*_a: Any, **_kw: Any) -> None:
+                return None
+
+            hass = SimpleNamespace(
+                loop=loop,
+                bus=SimpleNamespace(async_listen=lambda _ev, _cb: (lambda: None)),
+                states=SimpleNamespace(get=lambda _eid: None, async_all=lambda: []),
+                async_create_task=loop.create_task,
+                config=SimpleNamespace(language="en"),
+            )
+            light = SimpleNamespace(
+                entity_id="light.living", name="Living", original_name=None, has_entity_name=True,
+                area_id=None, device_id=None, platform="hue", aliases=[], labels=[], disabled_by=None,
+            )
+            sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(light))
+            sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+            sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+            sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+            sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+
+            pusher = sync.HomeGraphSync(hass, SimpleNamespace(options={"assist_filter": False}, data={}), "http://127.0.0.1:10520", None)
+            pusher._started = True
+
+            with (
+                patch.object(sync, "async_get_clientsession", return_value=_SlowSession()),
+                patch.object(sync, "async_refresh_klar_hosts", side_effect=_noop),
+                patch.object(sync, "export_asr_boost", side_effect=_noop),
+            ):
+                pusher._schedule()
+                await asyncio.wait_for(entered.wait(), timeout=2.0)
+                self.assertEqual(post_attempts, 1)
+                self.assertIsNotNone(pusher._push_task)
+
+                # Unloading/disabling must cancel the in-flight push immediately.
+                await asyncio.wait_for(pusher.async_stop(), timeout=2.0)
+                self.assertIsNone(pusher._push_task)
+                self.assertTrue(pusher._stopped)
+
+                # Subsequent push or state/registry events after stop are no-ops.
+                self.assertFalse(await pusher.async_push(force=True))
+                pusher._on_change(SimpleNamespace())
+                self.assertIsNone(pusher._debounce)
+                self.assertEqual(post_attempts, 1)
+
+        asyncio.run(_run())
 
 
 if __name__ == "__main__":

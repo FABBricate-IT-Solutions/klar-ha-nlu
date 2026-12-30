@@ -7,8 +7,10 @@ import { gzipSync } from "node:zlib";
 
 const KB = 1024;
 const BUDGET = {
-  // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard load later.
-  entry: { raw: 1200 * KB, gzip: 500 * KB },
+  // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
+  // 1280 kB raw: Command Center Dashboard (TurnLatencyWaterfall, Home Topology Graph with Klar Voice satellites),
+  // redesigned Rules/No-Code Studio, Spatial House Graph Bento Map, and designer Timelines (gzip stays ~380 kB of 500 kB).
+  entry: { raw: 1280 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).
@@ -31,8 +33,19 @@ const BUDGET = {
   // 166/27 CSS: pinned Lotse approval bar and consent-state composer styles (~0.5 kB raw).
   // 4490/1555 JS: 3 localized Lotse approval UI strings translated across all 65 lazy locale packs
   // plus 67-language consent reply vocabulary (~32 kB raw / ~10 kB gzip total; first-paint entry unchanged).
-  js: { raw: 4490 * KB, gzip: 1555 * KB },
-  css: { raw: 166 * KB, gzip: 27 * KB },
+  // 4580/1575 JS + 175/28 CSS: lazy-loaded Klar Voice Studio (VoicePage, waveform A/B scrubber, guided
+  // browser/satellite enrollment, satellite policies, Replay Lab, ONNX model manager; first-paint entry stays < 500 kB gzip).
+  // 4595/1580 JS + 185/30 CSS: Klar Voice Studio UI polish (studio masthead, visual signal-pipeline strip,
+  // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
+  // 4605/1580 JS: Klar Voice release hardening (delete confirmation dialog, authenticated LAN audio playback,
+  // Replay Lab threshold apply, secret-configured indicators, and full DE/EN localization in lazy Voice chunk).
+  // 4645/1595 JS + 192/32 CSS: Dashboard Command Center, gradient/labeled charts, safe-zone scatter,
+  // mirrored VoiceWaveform, Settings Studio overhaul (Doctor bento, Backup dropzone, tactile rows),
+  // and designer Conversation/Voice Timelines with inline mini-waveforms & event traces (first-paint gzip ~369 kB / 500 kB).
+  // 4680/1610 JS + 202/34 CSS: Klar Voice Setup Wizard (Local ONNX STT Whisper/Parakeet/Cohere + CPU/GPU/NPU/Hybrid
+  // accelerator UI), VoiceModelsCard STT catalog, and redesigned Spatial House Constellation & Bento Room Map.
+  js: { raw: 4680 * KB, gzip: 1610 * KB },
+  css: { raw: 202 * KB, gzip: 34 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

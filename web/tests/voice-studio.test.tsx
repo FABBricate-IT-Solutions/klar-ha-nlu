@@ -1,0 +1,520 @@
+import { screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defaultUi } from "../src/appDefaults";
+import { VoiceEngine } from "../src/components/voice/VoiceEngine";
+import { VoiceEnrollSheet } from "../src/components/voice/VoiceEnrollSheet";
+import { VoicePeople } from "../src/components/voice/VoicePeople";
+import { VoiceSessions } from "../src/components/voice/VoiceSessions";
+import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
+import {
+  formatVoiceTime,
+  voiceApi,
+  type PersonSummary,
+  type SatelliteView,
+  type SessionRecord,
+  type VoiceStatus,
+} from "../src/components/voice/voiceApi";
+import { voiceCopy } from "../src/components/voice/voiceCopy";
+import { VoicePage } from "../src/pages/VoicePage";
+import { mergeTurnsAndVoiceSessions } from "../src/lib/correlateTimeline";
+import { hrefFor, parseHash } from "../src/routes";
+import { renderUi } from "./support/render";
+
+const sampleStatus: VoiceStatus = {
+  health: {
+    enabled: true,
+    onnx_compiled: true,
+    wyoming_stt_addr: "0.0.0.0:10541",
+    wyoming_stt_up: true,
+    vad_backend: "silero_onnx",
+    voxlock_loaded: true,
+    available_models: ["ReDimNet2 B3"],
+    enrolled_people: 2,
+    satellites: 1,
+    ha_connected: true,
+  },
+  settings: {
+    speaker_model: "auto",
+    recognition_threshold_accurate: 0.5,
+    recognition_threshold_light: 0.48,
+    other_voice_threshold_accurate: 0.29,
+    other_voice_threshold_light: 0.28,
+    finished_speaking: "default",
+    take_short_answers: true,
+    trailing_silence_s: 0.55,
+    spectral_denoise: true,
+    voice_isolation: true,
+    max_session_s: 30,
+    max_stored_sessions: 120,
+    session_retention_days: 14,
+    publish_ha_sensors: true,
+    auto_asr_boost: true,
+    ha_url: "http://ha.local:8123",
+    ha_token: "",
+    stt_upstream_mode: "openai_http",
+    stt_upstream_url: "http://stt.local:8080/v1/audio/transcriptions",
+    stt_upstream_model: "whisper-large-v3-turbo",
+    stt_upstream_api_key: "",
+    stt_upstream_wyoming_host: "127.0.0.1",
+    stt_upstream_wyoming_port: 10300,
+    stt_prompt: "",
+    stt_prompt_file: "",
+    default_language: "de",
+  },
+  ha: {
+    connected: true,
+    persons: [{ entity_id: "person.lars", name: "Lars", state: "home" }],
+    calendars: [],
+    todos: [],
+    media_players: [],
+  },
+  models: [
+    {
+      key: "silero_vad",
+      filename: "silero_vad.onnx",
+      title: "Silero VAD v5",
+      role: "vad",
+      approx_mb: 2,
+      license: "MIT",
+      downloadable: true,
+      present: true,
+      verified: true,
+      size_bytes: 2_300_000,
+    },
+    {
+      key: "redimnet2_b3",
+      filename: "redimnet2_b3.onnx",
+      title: "ReDimNet2 B3",
+      role: "speaker",
+      approx_mb: 48,
+      license: "Apache-2.0",
+      downloadable: false,
+      present: true,
+      verified: false,
+      size_bytes: 48_000_000,
+    },
+  ],
+  recent_speaker: {
+    satellite_id: "assist_satellite.wohnzimmer",
+    satellite_name: "Wohnzimmer",
+    speaker: { id: "p1", name: "Lars", color: "#5b8def", score: 0.87, margin: 0.41 },
+    recorded_at_unix: 1_767_000_000,
+  },
+  people_count: 2,
+  sessions_count: 1,
+  voxlock_last_rtf: 0.42,
+};
+
+const sampleSession: SessionRecord = {
+  id: "s1",
+  created_at: 1_767_000_000,
+  satellite_id: "assist_satellite.wohnzimmer",
+  satellite_name: "Wohnzimmer",
+  language: "de",
+  transcript: "Mach das Licht im Wohnzimmer an",
+  stt_ms: 195,
+  has_clean_audio: true,
+  raw_peaks: [0.1, 0.4, 0.8, 0.6, 0.2],
+  clean_peaks: [0.3, 0.9, 0.7],
+  summary: {
+    speaker: { id: "p1", name: "Lars", color: "#5b8def", score: 0.87, margin: 0.41 },
+    rejected: false,
+    audio_s: 3.2,
+    speech_s: 2.7,
+    checks: 3,
+    vad_segments: [[0.2, 3.0]],
+    trimmed_speech_s: 1.9,
+    other_voice_removed_s: 0.8,
+    isolated_by_voxlock: true,
+    isolation_ms: 210,
+    model: "ReDimNet2 B3",
+    wall_ms: 240,
+    kept_segments: [[0.2, 2.1]],
+    removed_segments: [[2.2, 3.0]],
+    timeline: [{ t: 0.2, kind: "identify", score: 0.87 }],
+  },
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("Klar Voice routing & Studio UI", () => {
+  it("parses and generates voice deep links", () => {
+    expect(parseHash("#/voice/overview")).toEqual({ tab: "home" });
+    expect(parseHash("#/voice/satellites")).toEqual({ tab: "voice", voice_view: "satellites" });
+    expect(parseHash("#/voice/engine")).toEqual({ tab: "settings", settings_view: "klar_voice" });
+    expect(parseHash("#/voice/sessions")).toEqual({ tab: "conversations" });
+    expect(parseHash("#/lab")).toEqual({ tab: "settings", settings_view: "lab" });
+    expect(hrefFor("voice", { ...defaultUi, voice_view: "people" })).toBe("#/voice/people");
+  });
+
+  it("renders VoicePage people & satellites tabs with settings shortcut", async () => {
+    vi.spyOn(voiceApi, "status").mockResolvedValue(sampleStatus);
+    vi.spyOn(voiceApi, "people").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "satellites").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
+
+    renderUi(
+      <VoicePage
+        locale="en"
+        voiceView="people"
+        onVoiceView={() => {}}
+        onOpenVoiceSettings={() => {}}
+      />,
+    );
+
+    expect(await screen.findByRole("heading", { name: "Klar Voice" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /People/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Satellites/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Engine & Models/i })).toBeInTheDocument();
+  });
+
+  it("renders VoiceWaveform A/B switch and VoxLock badge", async () => {
+    const { user } = renderUi(<VoiceWaveform session={sampleSession} copy={voiceCopy("en")} />);
+
+    expect(screen.getByText(/VoxLock v2/i)).toBeInTheDocument();
+    const rawBtn = screen.getByRole("button", { name: /Raw/i });
+    await user.click(rawBtn);
+    expect(screen.getByText(/other voice cut/i)).toBeInTheDocument();
+  });
+
+  it("formats Unix second/millisecond timestamps safely without Invalid Date", () => {
+    const formattedSec = formatVoiceTime(1_767_000_000);
+    expect(formattedSec).not.toContain("Invalid");
+    expect(formattedSec).not.toBe("—");
+    const formattedMs = formatVoiceTime(undefined, 1_767_000_000_000);
+    expect(formattedMs).toBe(formattedSec);
+    expect(formatVoiceTime(undefined, undefined)).toBe("—");
+    expect(formatVoiceTime(Number.NaN)).toBe("—");
+  });
+
+  it("renders rounded model sizes and Rust log entries with ts + target", () => {
+    const statusWithFloat: VoiceStatus = {
+      ...sampleStatus,
+      models: [{ ...sampleStatus.models[0], approx_mb: 2.299999952316284 }],
+    };
+    renderUi(
+      <VoiceEngine
+        status={statusWithFloat}
+        logs={[{ ts: 1_767_000_000, level: "info", target: "wyoming", message: "Wyoming STT listening" }]}
+        copy={voiceCopy("en")}
+        onRefresh={() => {}}
+      />,
+    );
+    expect(screen.getByText(/~2\.3 MB/)).toBeInTheDocument();
+    expect(screen.getByText("[wyoming]")).toBeInTheDocument();
+    expect(screen.queryByText(/Invalid Date/)).not.toBeInTheDocument();
+  });
+
+  it("visualizes live model download progress, speed, ETA, verifying state, and error retry", () => {
+    const downloadingStatus: VoiceStatus = {
+      ...sampleStatus,
+      models: [
+        {
+          ...sampleStatus.models[0],
+          present: false,
+          verified: false,
+          size_bytes: 0,
+          progress: {
+            downloading: true,
+            stage: "downloading",
+            bytes_done: 10 * 1_048_576,
+            bytes_total: 20 * 1_048_576,
+            speed_bps: 5 * 1_048_576,
+            error: null,
+          },
+        },
+        {
+          ...sampleStatus.models[1],
+          present: false,
+          verified: false,
+          downloadable: true,
+          size_bytes: 0,
+          progress: {
+            downloading: false,
+            stage: "error",
+            bytes_done: 0,
+            bytes_total: 10 * 1_048_576,
+            speed_bps: 0,
+            error: "download HTTP 502 for redimnet2_b3.onnx",
+          },
+        },
+      ],
+    };
+    renderUi(<VoiceEngine status={downloadingStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={() => {}} />);
+
+    expect(screen.getByText("10.0 MB / 20.0 MB")).toBeInTheDocument();
+    expect(screen.getByText("5.0 MB/s")).toBeInTheDocument();
+    expect(screen.getByText("~2 s")).toBeInTheDocument();
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(screen.getByText("download HTTP 502 for redimnet2_b3.onnx")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Nochmal/i })).toBeInTheDocument();
+  });
+
+  it("handles missing navigator.mediaDevices on HTTP LAN without crashing and defaults to HA Satellite", async () => {
+    const originalMediaDevices = navigator.mediaDevices;
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: undefined,
+      configurable: true,
+    });
+    const startSpy = vi.spyOn(voiceApi, "startBrowserEnroll");
+
+    const person: PersonSummary = {
+      id: "p1",
+      name: "lars",
+      color: "#4F8A6E",
+      sample_count: 1,
+      total_speech_s: 3.5,
+      has_voice: true,
+      samples: [],
+      created_at: 1_767_000_000,
+      things: { person_entity: null, calendar: null, todo_list: null, playlist: null },
+    };
+    const sat: SatelliteView = {
+      entity_id: "assist_satellite.wohnzimmer",
+      name: "Wohnzimmer Satellite",
+      state: "idle",
+      area: "Wohnzimmer",
+      voice_match_enabled: true,
+      trimming_enabled: true,
+      denoise_enabled: true,
+      isolation_enabled: true,
+      policy: "anyone",
+      allowed_people: [],
+      eos_override: null,
+      last_speaker: null,
+      last_transcript: null,
+      last_seen_at: null,
+    };
+
+    try {
+      const { user } = renderUi(
+        <VoiceEnrollSheet
+          open
+          person={person}
+          satellites={[sat]}
+          language="de"
+          registerLiveListener={() => {}}
+          copy={voiceCopy("de")}
+          onClose={() => {}}
+          onSaved={() => {}}
+        />,
+      );
+
+      // Should default to HA Satellite tab when browser mic is unavailable in insecure HTTP context.
+      expect(screen.getByRole("button", { name: /Über Satellit trainieren/i })).toBeInTheDocument();
+
+      // Switching to Browser-Mikrofon shows a helpful HTTPS/localhost notice and disables recording.
+      await user.click(screen.getByRole("tab", { name: /Browser-Mikrofon/i }));
+      expect(screen.getByText(/HTTPS oder localhost/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Aufnahme starten/i })).toBeDisabled();
+      expect(startSpy).not.toHaveBeenCalled();
+
+      // One-click switch back to HA Satellite works cleanly.
+      await user.click(screen.getByRole("button", { name: /HA-Satellit nutzen/i }));
+      expect(screen.getByRole("button", { name: /Über Satellit trainieren/i })).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: originalMediaDevices,
+        configurable: true,
+      });
+    }
+  });
+
+  it("acquires microphone before creating a backend browser enrollment session", async () => {
+    const originalMediaDevices = navigator.mediaDevices;
+    const getUserMedia = vi.fn().mockRejectedValue(new Error("Permission denied"));
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia },
+      configurable: true,
+    });
+    const startSpy = vi.spyOn(voiceApi, "startBrowserEnroll");
+
+    const person: PersonSummary = {
+      id: "p1",
+      name: "lars",
+      color: "#4F8A6E",
+      sample_count: 0,
+      total_speech_s: 0,
+      has_voice: false,
+      samples: [],
+      created_at: 1_767_000_000,
+      things: { person_entity: null, calendar: null, todo_list: null, playlist: null },
+    };
+
+    try {
+      const { user } = renderUi(
+        <VoiceEnrollSheet
+          open
+          person={person}
+          satellites={[]}
+          language="de"
+          registerLiveListener={() => {}}
+          copy={voiceCopy("de")}
+          onClose={() => {}}
+          onSaved={() => {}}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Aufnahme starten/i }));
+      expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
+      expect(startSpy).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: originalMediaDevices,
+        configurable: true,
+      });
+    }
+  });
+
+  it("omits blank secret fields on VoiceEngine save and shows configured placeholders", async () => {
+    const statusWithSecrets: VoiceStatus = {
+      ...sampleStatus,
+      settings: {
+        ...sampleStatus.settings,
+        ha_token_set: true,
+        stt_upstream_api_key_set: true,
+      },
+    };
+    const patchSpy = vi.spyOn(voiceApi, "patchSettings").mockResolvedValue(statusWithSecrets.settings);
+    const { user } = renderUi(
+      <VoiceEngine status={statusWithSecrets} logs={[]} locale="en" copy={voiceCopy("en")} onRefresh={() => {}} />,
+    );
+
+    expect(screen.getAllByPlaceholderText("•••••••• (saved)").length).toBe(2);
+    await user.click(screen.getByRole("button", { name: /Save/i }));
+    expect(patchSpy).toHaveBeenCalledTimes(1);
+    const sent = patchSpy.mock.calls[0][0];
+    expect("ha_token" in sent).toBe(false);
+    expect("stt_upstream_api_key" in sent).toBe(false);
+  });
+
+  it("requires confirmation before deleting a person in VoicePeople", async () => {
+    const deleteSpy = vi.spyOn(voiceApi, "deletePerson").mockResolvedValue({ deleted: "p1" });
+    const person: PersonSummary = {
+      id: "p1",
+      name: "Lars",
+      color: "#4F8A6E",
+      sample_count: 1,
+      total_speech_s: 4.5,
+      has_voice: true,
+      samples: [],
+      created_at: 1_767_000_000,
+      things: { person_entity: null, calendar: null, todo_list: null, playlist: null },
+    };
+
+    const { user } = renderUi(
+      <VoicePeople
+        people={[person]}
+        ha={sampleStatus.ha}
+        locale="en"
+        copy={voiceCopy("en")}
+        onEnroll={() => {}}
+        onRefresh={() => {}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Delete Lars" }));
+    expect(deleteSpy).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Delete person\?/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^Delete$/i }));
+    expect(deleteSpy).toHaveBeenCalledWith("p1");
+  });
+
+  it("applies tuned Replay Lab thresholds back to engine settings", async () => {
+    const patchSpy = vi.spyOn(voiceApi, "patchSettings").mockResolvedValue(sampleStatus.settings);
+    const { user } = renderUi(
+      <VoiceSessions
+        sessions={[sampleSession]}
+        people={[]}
+        settings={sampleStatus.settings}
+        locale="en"
+        copy={voiceCopy("en")}
+        onRefresh={() => {}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Apply to Engine/i }));
+    expect(patchSpy).toHaveBeenCalledWith({
+      recognition_threshold_accurate: 0.5,
+      other_voice_threshold_accurate: 0.29,
+    });
+  });
+
+  it("sets overflow edge-fade attributes on VoicePage TabsList when tabs overflow horizontally", async () => {
+    vi.spyOn(voiceApi, "status").mockResolvedValue(sampleStatus);
+    vi.spyOn(voiceApi, "people").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "satellites").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "sessions").mockResolvedValue([sampleSession]);
+    vi.spyOn(voiceApi, "logs").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
+
+    renderUi(<VoicePage locale="de" voiceView="people" onVoiceView={() => {}} />);
+    const list = await screen.findByRole("tablist");
+    Object.defineProperty(list, "scrollWidth", { configurable: true, value: 640 });
+    Object.defineProperty(list, "clientWidth", { configurable: true, value: 360 });
+    Object.defineProperty(list, "scrollLeft", { configurable: true, writable: true, value: 0 });
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.dataset.overflowRight).toBe("true");
+    expect(list.dataset.overflowLeft).toBeUndefined();
+
+    list.scrollLeft = 140;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.dataset.overflowLeft).toBe("true");
+    expect(list.dataset.overflowRight).toBe("true");
+
+    list.scrollLeft = 280;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.dataset.overflowLeft).toBe("true");
+    expect(list.dataset.overflowRight).toBeUndefined();
+  });
+
+  it("merges matching NLU turns and Klar Voice audio sessions onto one unified timeline", () => {
+    const merged = mergeTurnsAndVoiceSessions(
+      [
+        {
+          ts_ms: 1_767_000_002_000,
+          conversation_id: "c1",
+          decision: "execute",
+          text: "Mach das Licht im Wohnzimmer an",
+          speech: "Licht Wohnzimmer an.",
+          confidence: 0.98,
+          briefing: false,
+          evidence_kinds: [],
+          last_names: ["Wohnzimmer"],
+        },
+        {
+          ts_ms: 1_767_000_050_000,
+          conversation_id: "c2",
+          decision: "chat",
+          text: "Wie spät ist es?",
+          speech: "Es ist 19 Uhr.",
+          confidence: 1,
+          briefing: false,
+          evidence_kinds: [],
+          last_names: [],
+        },
+      ],
+      [
+        sampleSession,
+        {
+          ...sampleSession,
+          id: "s-rejected",
+          created_at: 1_767_000_090,
+          transcript: "Unbekannte Stimme",
+          summary: { ...sampleSession.summary, rejected: true, speaker: null },
+        },
+      ],
+    );
+
+    expect(merged).toHaveLength(3);
+    expect(merged[0]?.session?.id).toBe("s-rejected");
+    expect(merged[0]?.turn).toBeUndefined();
+    expect(merged[1]?.turn?.conversation_id).toBe("c2");
+    expect(merged[1]?.session).toBeUndefined();
+    expect(merged[2]?.turn?.conversation_id).toBe("c1");
+    expect(merged[2]?.session?.id).toBe("s1");
+  });
+});

@@ -46,12 +46,16 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          # musl-static: HA Core is Alpine. gnu binaries execve with ENOENT there.
-          - target: x86_64-unknown-linux-musl
+          # Hybrid packaging:
+          # - musl_target (--no-default-features): static Alpine binary for HACS standalone (HA Core is Alpine).
+          # - gnu_target (default + voice-onnx): Docker / HA Add-on binary with statically linked ONNX Runtime.
+          - musl_target: x86_64-unknown-linux-musl
+            gnu_target: x86_64-unknown-linux-gnu
             name: linux-x86_64
             ha_arch: amd64
             platform: linux/amd64
-          - target: aarch64-unknown-linux-musl
+          - musl_target: aarch64-unknown-linux-musl
+            gnu_target: aarch64-unknown-linux-gnu
             name: linux-aarch64
             ha_arch: aarch64
             platform: linux/arm64
@@ -63,14 +67,26 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100"
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.musl_target }},${{ matrix.gnu_target }}
       - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
         with:
-          target: ${{ matrix.target }}
+          target: ${{ matrix.musl_target }}
+      - name: Install aarch64 GNU C/C++ cross-toolchain
+        if: matrix.gnu_target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
       # No build cache here: these binaries are published, so nothing restored from an
       # earlier run goes into them.
-      - name: Build
-        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Build HACS standalone binary (musl, passthrough)
+        run: cargo build --release --locked --no-default-features --target ${{ matrix.musl_target }}
+      - name: Build container binary (gnu + voice-onnx)
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+        run: cargo build --release --locked --target ${{ matrix.gnu_target }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -82,7 +98,7 @@ jobs:
         run: |
           dest="klar-${{ matrix.name }}"
           python3 scripts/third-party-notices.py > THIRD_PARTY
-          cp "target/${{ matrix.target }}/release/klar" klar
+          cp "target/${{ matrix.musl_target }}/release/klar" klar
           chmod +x klar
           rm -rf ui
           cp -R web/dist ui
@@ -128,7 +144,7 @@ jobs:
           set -euo pipefail
           cp LICENSE docker/LICENSE
           cp THIRD_PARTY docker/THIRD_PARTY
-          cp "target/${{ matrix.target }}/release/klar" docker/klar
+          cp "target/${{ matrix.gnu_target }}/release/klar" docker/klar
           cp scripts/klar-entry.sh docker/klar-entry.sh
           rm -rf docker/ui
           cp -R web/dist docker/ui

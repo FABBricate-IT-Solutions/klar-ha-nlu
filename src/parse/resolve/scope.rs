@@ -36,10 +36,26 @@ fn compute_mentions_home(tokens: &[String], home: &HomeGraph) -> bool {
     {
         return true;
     }
-    if (tokens.windows(2).any(|w| matches!((w[0].as_str(), w[1].as_str()), ("was", "laeuft") | ("was", "spielt")))
+    if (tokens.windows(2).any(|w| matches!((w[0].as_str(), w[1].as_str()), ("was", "laeuft") | ("was", "spielt") | ("wie", "laut")))
         || tokens.windows(3).any(|w| matches!((w[0].as_str(), w[1].as_str(), w[2].as_str()), ("what", "s", "playing")))
-        || tokens.iter().any(|t| matches!(t.as_str(), "queue" | "warteschlange")))
-        && home.entities.iter().any(crate::home::roles::is_music_player)
+        || tokens.iter().any(|t| {
+            t.contains("volume")
+                || matches!(
+                    t.as_str(),
+                    "queue"
+                        | "warteschlange"
+                        | "lautstaerke"
+                        | "lauter"
+                        | "leiser"
+                        | "louder"
+                        | "quieter"
+                        | "stumm"
+                        | "lautlos"
+                        | "mute"
+                        | "unmute"
+                )
+        }))
+        && home.entities.iter().any(|entity| entity.domain == "media_player")
     {
         return true;
     }

@@ -62,17 +62,25 @@ export function LlmSettingsCard({ t, locale }: { t: Messages; locale?: string })
       <Suspense fallback={null}>
         <VoiceLlmStudio form={form} locale={locale} />
       </Suspense>
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
+      <Card className="klar-surface-card">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>{t.llm}</CardTitle>
-            <Badge variant={endpoint.configured ? "default" : "outline"}>
+            <Badge
+              variant="outline"
+              className={
+                endpoint.configured
+                  ? "gap-1.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                  : "text-muted-foreground"
+              }
+            >
+              <span className={`size-1.5 rounded-full ${endpoint.configured ? "bg-emerald-500" : "bg-muted-foreground"}`} />
               {endpoint.configured ? t.llmConfigured : t.llmNotConfigured}
             </Badge>
           </div>
           <CardDescription>{t.llmHint}</CardDescription>
           {endpoint.configured ? (
-            <p className="font-mono text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground m-0 rounded-lg border border-border/70 bg-muted/20 px-2.5 py-1.5 w-fit">
               {endpoint.model} · {endpoint.base_url}
               {endpoint.source ? ` · ${t.source}: ${endpoint.source}` : null}
             </p>

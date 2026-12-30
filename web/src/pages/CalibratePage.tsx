@@ -1,4 +1,5 @@
 import { RotateCcwIcon, SparklesIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "../api";
@@ -17,6 +18,7 @@ export function CalibratePage({
   onRefresh,
   onInspect,
   onApply,
+  subnav,
 }: {
   data: Dashboard;
   ui: UiState;
@@ -26,6 +28,7 @@ export function CalibratePage({
   onRefresh: () => void;
   onInspect: (row: Assignment) => void;
   onApply: () => void;
+  subnav?: ReactNode;
 }) {
   const lCopy = lotseCopy(locale);
   const allOpen = data.assignment.filter((row) => row.confidence !== "high");
@@ -55,11 +58,16 @@ export function CalibratePage({
 
   return (
     <div className="page">
-      <section className="hero">
-        <div>
-          <h1>{t.calibrate}</h1>
-          <p className="muted">{inbox.length ? `${inbox.length} ${t.open}` : t.noGaps}</p>
-          <p className="muted">{t.mappingHint}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <SparklesIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.calibrate}</h1>
+            <span className="chip mono text-xs">{inbox.length ? `${inbox.length} ${t.open}` : t.noGaps}</span>
+          </div>
+          <p className="muted m-0 text-sm">{t.mappingHint}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {allOpen.length > 0 ? (
@@ -73,6 +81,7 @@ export function CalibratePage({
           )}
         </div>
       </section>
+      {subnav}
 
       {hiddenCount > 0 ? (
         <Card className="mb-4">
@@ -99,16 +108,20 @@ export function CalibratePage({
         {inbox.map((row) => (
           <article className="inbox-card" key={row.entity_id}>
             <div className="house-inbox-copy">
-              <h2>{row.name}</h2>
+              <div className="row">
+                <h2>{row.name}</h2>
+                <span className={`chip conf-${row.confidence}`}>{t[row.confidence]}</span>
+              </div>
               <p className="mono">{row.entity_id}</p>
-              <p className={`conf-${row.confidence}`}>{t[row.confidence]} · {row.reasons.map((reason) => inboxReason(reason, t)).join(", ")}</p>
+              <p className="muted">{row.reasons.map((reason) => inboxReason(reason, t)).join(", ")}</p>
               {row.suggested_area && (
-                <p>
-                  {row.suggested_area.name} · {t.score} {row.suggested_area.score}
-                  {row.suggested_area.reasons.length > 0
-                    ? ` · ${row.suggested_area.reasons.map((reason) => inboxReason(reason, t)).join(", ")}`
-                    : ""}
-                </p>
+                <div className="speech-box tabular">
+                  <strong>{row.suggested_area.name}</strong>
+                  <span className="muted"> · {t.score} {row.suggested_area.score}</span>
+                  {row.suggested_area.reasons.length > 0 ? (
+                    <p className="caption">{row.suggested_area.reasons.map((reason) => inboxReason(reason, t)).join(", ")}</p>
+                  ) : null}
+                </div>
               )}
             </div>
             <div className="house-actions">
