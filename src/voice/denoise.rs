@@ -1,17 +1,16 @@
 //! Pure-Rust STFT Wiener spectral denoiser.
 
-use crate::voice::audio::highpass_filter;
-use crate::voice::config::SAMPLE_RATE;
+use crate::voice::audio::highpass_voice;
 use rustfft::{num_complex::Complex32, FftPlanner};
 use std::f32::consts::PI;
 
 /// Estimate stationary room/fan noise from non-speech frames and apply a temporally smoothed Wiener gain.
 pub fn spectral_denoise(audio: &[f32], speech_mask: Option<&[bool]>, strength: f32, floor_gain: f32) -> Vec<f32> {
     if audio.len() < 1024 {
-        return highpass_filter(audio, 80.0, SAMPLE_RATE);
+        return highpass_voice(audio);
     }
 
-    let x = highpass_filter(audio, 80.0, SAMPLE_RATE);
+    let x = highpass_voice(audio);
     let n_fft: usize = 512;
     let hop: usize = 256;
     let win: Vec<f32> = (0..n_fft).map(|i| 0.5 - 0.5 * (2.0 * PI * i as f32 / (n_fft - 1) as f32).cos()).collect();

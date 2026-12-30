@@ -175,33 +175,146 @@ pub fn append_trailing_silence(audio: &[f32], silence_s: f32) -> Vec<f32> {
     out
 }
 
+/// Default 4th-order Butterworth high-pass cutoff (Hz) removing DC offset and 50/60 Hz mains hum
+/// (>20 dB attenuation at 50 Hz, >14 dB at 60 Hz, <0.8 dB loss at >=110 Hz speech fundamentals).
+pub const VOICE_HIGHPASS_HZ: f32 = 90.0;
+
+#[derive(Debug, Clone)]
+struct BiquadStage {
+    b0: f32,
+    b1: f32,
+    b2: f32,
+    a1: f32,
+    a2: f32,
+    x1: f32,
+    x2: f32,
+    y1: f32,
+    y2: f32,
+}
+
+impl BiquadStage {
+    fn highpass(cutoff_hz: f32, q: f32, sample_rate: u32) -> Self {
+        if cutoff_hz <= 0.0 || sample_rate == 0 {
+            return Self { b0: 1.0, b1: 0.0, b2: 0.0, a1: 0.0, a2: 0.0, x1: 0.0, x2: 0.0, y1: 0.0, y2: 0.0 };
+        }
+        let w0 = 2.0 * PI * cutoff_hz / sample_rate as f32;
+        let cos_w0 = w0.cos();
+        let alpha = w0.sin() / (2.0 * q);
+        let b0 = (1.0 + cos_w0) * 0.5;
+        let b1 = -(1.0 + cos_w0);
+        let b2 = (1.0 + cos_w0) * 0.5;
+        let a0 = 1.0 + alpha;
+        let a1 = -2.0 * cos_w0;
+        let a2 = 1.0 - alpha;
+        Self { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, x1: 0.0, x2: 0.0, y1: 0.0, y2: 0.0 }
+    }
+
+    #[inline]
+    fn process_sample(&mut self, x0: f32) -> f32 {
+        let y0 = self.b0 * x0 + self.b1 * self.x1 + self.b2 * self.x2 - self.a1 * self.y1 - self.a2 * self.y2;
+        self.x2 = self.x1;
+        self.x1 = x0;
+        self.y2 = self.y1;
+        self.y1 = y0;
+        y0
+    }
+}
+
+/// Stateful 4th-order Butterworth high-pass filter (24 dB/oct) for streaming satellite audio.
+/// Preserves filter state across chunks so chunk boundaries remain click-free while stripping
+/// 50/60 Hz mains hum and sub-vocal rumble before AGC, VAD, speaker embedding, and VoxLock.
+#[derive(Debug, Clone)]
+pub struct StreamingHighpass {
+    s1: BiquadStage,
+    s2: BiquadStage,
+}
+
+impl StreamingHighpass {
+    pub fn new(cutoff_hz: f32, sample_rate: u32) -> Self {
+        // 4th-order Butterworth pole Q factors: 1/(2*cos(3*pi/8)) and 1/(2*cos(pi/8)).
+        Self {
+            s1: BiquadStage::highpass(cutoff_hz, 0.541_196_1, sample_rate),
+            s2: BiquadStage::highpass(cutoff_hz, 1.306_563, sample_rate),
+        }
+    }
+
+    pub fn voice() -> Self {
+        Self::new(VOICE_HIGHPASS_HZ, SAMPLE_RATE)
+    }
+
+    pub fn process(&mut self, chunk: &[f32]) -> Vec<f32> {
+        if chunk.is_empty() {
+            return Vec::new();
+        }
+        let mut out = Vec::with_capacity(chunk.len());
+        for &x in chunk {
+            let y1 = self.s1.process_sample(x);
+            let y2 = self.s2.process_sample(y1);
+            out.push(y2.clamp(-1.0, 1.0));
+        }
+        out
+    }
+}
+
+/// Offline 4th-order 90 Hz Butterworth high-pass filter for 16 kHz voice audio.
+pub fn highpass_voice(audio: &[f32]) -> Vec<f32> {
+    if audio.len() < 4 {
+        return audio.to_vec();
+    }
+    StreamingHighpass::voice().process(audio)
+}
+
+/// Measure how much active speech-band RMS `output` retained relative to `input` (ignoring silent padding frames).
+/// Both buffers should already be high-pass filtered so 50/60 Hz hum cannot inflate either energy.
+pub fn speech_retention_ratio(input: &[f32], output: &[f32]) -> f32 {
+    const FRAME: usize = 512; // 32 ms @ 16 kHz
+    let n = input.len().min(output.len());
+    if n < 64 {
+        return 0.0;
+    }
+    let mut in_rms = Vec::with_capacity(n / FRAME + 1);
+    let mut out_rms = Vec::with_capacity(n / FRAME + 1);
+    for start in (0..n).step_by(FRAME) {
+        let end = (start + FRAME).min(n);
+        if end - start < 64 {
+            continue;
+        }
+        let len = (end - start) as f64;
+        let in_sq: f64 = input[start..end].iter().map(|&s| (s as f64) * (s as f64)).sum();
+        let out_sq: f64 = output[start..end].iter().map(|&s| (s as f64) * (s as f64)).sum();
+        in_rms.push((in_sq / len).sqrt() as f32);
+        out_rms.push((out_sq / len).sqrt() as f32);
+    }
+    if in_rms.is_empty() {
+        return 0.0;
+    }
+    let mut sorted = in_rms.clone();
+    sorted.sort_by(|a, b| a.total_cmp(b));
+    let p95 = sorted[((sorted.len() as f32 * 0.95) as usize).min(sorted.len() - 1)];
+    if p95 < 1e-4 {
+        return 0.0;
+    }
+    let active_thresh = p95 * 0.25;
+    let (mut sum_in_sq, mut sum_out_sq) = (0.0_f64, 0.0_f64);
+    for (&ir, &or) in in_rms.iter().zip(&out_rms) {
+        if ir >= active_thresh {
+            sum_in_sq += (ir as f64) * (ir as f64);
+            sum_out_sq += (or as f64) * (or as f64);
+        }
+    }
+    if sum_in_sq <= 1e-12 {
+        return 0.0;
+    }
+    (sum_out_sq / sum_in_sq).sqrt() as f32
+}
+
 /// Second-order biquad high-pass filter (80 Hz at 16 kHz) removing DC offset & room rumble.
 pub fn highpass_filter(audio: &[f32], cutoff_hz: f32, sample_rate: u32) -> Vec<f32> {
     if audio.len() < 4 || cutoff_hz <= 0.0 {
         return audio.to_vec();
     }
-    let w0 = 2.0 * PI * cutoff_hz / sample_rate as f32;
-    let cos_w0 = w0.cos();
-    let alpha = w0.sin() / (2.0 * std::f32::consts::FRAC_1_SQRT_2);
-    let b0 = (1.0 + cos_w0) * 0.5;
-    let b1 = -(1.0 + cos_w0);
-    let b2 = (1.0 + cos_w0) * 0.5;
-    let a0 = 1.0 + alpha;
-    let a1 = -2.0 * cos_w0;
-    let a2 = 1.0 - alpha;
-
-    let (b0, b1, b2, a1, a2) = (b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0);
-    let mut out = Vec::with_capacity(audio.len());
-    let (mut x1, mut x2, mut y1, mut y2) = (0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32);
-    for &x0 in audio {
-        let y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-        out.push(y0.clamp(-1.0, 1.0));
-        x2 = x1;
-        x1 = x0;
-        y2 = y1;
-        y1 = y0;
-    }
-    out
+    let mut stage = BiquadStage::highpass(cutoff_hz, std::f32::consts::FRAC_1_SQRT_2, sample_rate);
+    audio.iter().map(|&x| stage.process_sample(x).clamp(-1.0, 1.0)).collect()
 }
 
 #[inline]
