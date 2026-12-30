@@ -1,5 +1,6 @@
 import { ActivityIcon, CpuIcon, MessageSquareIcon, MicIcon, ShieldIcon, SparklesIcon } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
 import { JournalRetentionCard } from "../components/JournalRetentionCard";
 import { LlmSettingsCard } from "../components/LlmSettingsCard";
@@ -138,6 +139,8 @@ export function SettingsPage({
   const [draft, setDraft] = useState(settings);
   const [dirty, setDirty] = useState(false);
   const view = settingsView;
+  const subnavRef = useRef<HTMLElement | null>(null);
+  useScrollableTabRail(subnavRef, view);
   // Derive the shown value so a clean page tracks the saved props without an effect.
   const shown = syncDraftWhenClean(settings, draft, dirty);
   const showDirty = loaded && dirty && !sameJson(shown, settings);
@@ -230,7 +233,7 @@ export function SettingsPage({
         </div>
       ) : null}
       <div className="flex flex-col gap-2">
-        <nav className="subnav mb-0" aria-label={t.settings}>
+        <nav ref={subnavRef} className="subnav mb-0" aria-label={t.settings}>
           {settingsViews.map((item) => {
             const Icon = settingsIcons[item];
             return (

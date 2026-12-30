@@ -435,4 +435,32 @@ describe("Klar Voice routing & Studio UI", () => {
       other_voice_threshold_accurate: 0.29,
     });
   });
+
+  it("sets overflow edge-fade attributes on VoicePage TabsList when tabs overflow horizontally", async () => {
+    vi.spyOn(voiceApi, "status").mockResolvedValue(sampleStatus);
+    vi.spyOn(voiceApi, "people").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "satellites").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "sessions").mockResolvedValue([sampleSession]);
+    vi.spyOn(voiceApi, "logs").mockResolvedValue([]);
+    vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
+
+    renderUi(<VoicePage locale="de" voiceView="overview" onVoiceView={() => {}} />);
+    const list = await screen.findByRole("tablist");
+    Object.defineProperty(list, "scrollWidth", { configurable: true, value: 640 });
+    Object.defineProperty(list, "clientWidth", { configurable: true, value: 360 });
+    Object.defineProperty(list, "scrollLeft", { configurable: true, writable: true, value: 0 });
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.dataset.overflowRight).toBe("true");
+    expect(list.dataset.overflowLeft).toBeUndefined();
+
+    list.scrollLeft = 140;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.dataset.overflowLeft).toBe("true");
+    expect(list.dataset.overflowRight).toBe("true");
+
+    list.scrollLeft = 280;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.dataset.overflowLeft).toBe("true");
+    expect(list.dataset.overflowRight).toBeUndefined();
+  });
 });
