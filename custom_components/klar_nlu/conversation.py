@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import replace
 from typing import Any
@@ -278,11 +279,16 @@ class KlarConversationEntity(ConversationEntity):
         except Exception:  # noqa: BLE001 — expose store is a system boundary
             return False
 
-    async def _async_handle_message(
-        self,
-        user_input: ConversationInput,
-        chat_log: ChatLog,
-    ) -> ConversationResult:
+    async def _async_handle_message(self, user_input: ConversationInput, chat_log: ChatLog) -> ConversationResult:
+        pack = self._request_pack(user_input.language)
+        try:
+            return await asyncio.wait_for(self._async_handle_message_inner(user_input, chat_log), timeout=45.0)
+        except TimeoutError:
+            _LOGGER.warning("Klar turn timed out after 45s for %r", (user_input.text or "")[:80])
+            cid = user_input.conversation_id or getattr(chat_log, "conversation_id", None)
+            return await self._spoken(user_input, chat_log, pack, _cue(_UNREACHABLE, pack, "Klar took too long to answer."), cid, False, "error")
+
+    async def _async_handle_message_inner(self, user_input: ConversationInput, chat_log: ChatLog) -> ConversationResult:
         # Bind the turn to Home Assistant's chat session (or the voice device) before
         # anything reads the id. A turn without an id must not land in a shared session.
         user_input = replace(
@@ -685,10 +691,10 @@ class KlarConversationEntity(ConversationEntity):
         if handle is None:
             return None
         try:
-            result = await handle(self.hass, user_input, chat_log)
+            result = await asyncio.wait_for(handle(self.hass, user_input, chat_log), timeout=5.0)
         except TypeError:
             try:
-                result = await handle(self.hass, user_input)
+                result = await asyncio.wait_for(handle(self.hass, user_input), timeout=5.0)
             except Exception:  # noqa: BLE001 — HA trigger API is a system boundary
                 return None
         except Exception:  # noqa: BLE001 — HA trigger API is a system boundary
