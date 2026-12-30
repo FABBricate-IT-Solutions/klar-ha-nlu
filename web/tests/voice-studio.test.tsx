@@ -2,8 +2,16 @@ import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultUi } from "../src/appDefaults";
 import { VoiceEngine } from "../src/components/voice/VoiceEngine";
+import { VoiceEnrollSheet } from "../src/components/voice/VoiceEnrollSheet";
 import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
-import { formatVoiceTime, voiceApi, type SessionRecord, type VoiceStatus } from "../src/components/voice/voiceApi";
+import {
+  formatVoiceTime,
+  voiceApi,
+  type PersonSummary,
+  type SatelliteView,
+  type SessionRecord,
+  type VoiceStatus,
+} from "../src/components/voice/voiceApi";
 import { voiceCopy } from "../src/components/voice/voiceCopy";
 import { VoicePage } from "../src/pages/VoicePage";
 import { hrefFor, parseHash } from "../src/routes";
@@ -233,5 +241,121 @@ describe("Klar Voice routing & Studio UI", () => {
     expect(screen.getByText("50%")).toBeInTheDocument();
     expect(screen.getByText("download HTTP 502 for redimnet2_b3.onnx")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Nochmal/i })).toBeInTheDocument();
+  });
+
+  it("handles missing navigator.mediaDevices on HTTP LAN without crashing and defaults to HA Satellite", async () => {
+    const originalMediaDevices = navigator.mediaDevices;
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: undefined,
+      configurable: true,
+    });
+    const startSpy = vi.spyOn(voiceApi, "startBrowserEnroll");
+
+    const person: PersonSummary = {
+      id: "p1",
+      name: "lars",
+      color: "#4F8A6E",
+      sample_count: 1,
+      total_speech_s: 3.5,
+      has_voice: true,
+      samples: [],
+      created_at: 1_767_000_000,
+      things: { person_entity: null, calendar: null, todo_list: null, playlist: null },
+    };
+    const sat: SatelliteView = {
+      entity_id: "assist_satellite.wohnzimmer",
+      name: "Wohnzimmer Satellite",
+      state: "idle",
+      area: "Wohnzimmer",
+      voice_match_enabled: true,
+      trimming_enabled: true,
+      denoise_enabled: true,
+      isolation_enabled: true,
+      policy: "anyone",
+      allowed_people: [],
+      eos_override: null,
+      last_speaker: null,
+      last_transcript: null,
+      last_seen_at: null,
+    };
+
+    try {
+      const { user } = renderUi(
+        <VoiceEnrollSheet
+          open
+          person={person}
+          satellites={[sat]}
+          language="de"
+          registerLiveListener={() => {}}
+          copy={voiceCopy("de")}
+          onClose={() => {}}
+          onSaved={() => {}}
+        />,
+      );
+
+      // Should default to HA Satellite tab when browser mic is unavailable in insecure HTTP context.
+      expect(screen.getByRole("button", { name: /Über Satellit trainieren/i })).toBeInTheDocument();
+
+      // Switching to Browser-Mikrofon shows a helpful HTTPS/localhost notice and disables recording.
+      await user.click(screen.getByRole("tab", { name: /Browser-Mikrofon/i }));
+      expect(screen.getByText(/HTTPS oder localhost/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Aufnahme starten/i })).toBeDisabled();
+      expect(startSpy).not.toHaveBeenCalled();
+
+      // One-click switch back to HA Satellite works cleanly.
+      await user.click(screen.getByRole("button", { name: /HA-Satellit nutzen/i }));
+      expect(screen.getByRole("button", { name: /Über Satellit trainieren/i })).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: originalMediaDevices,
+        configurable: true,
+      });
+    }
+  });
+
+  it("acquires microphone before creating a backend browser enrollment session", async () => {
+    const originalMediaDevices = navigator.mediaDevices;
+    const getUserMedia = vi.fn().mockRejectedValue(new Error("Permission denied"));
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia },
+      configurable: true,
+    });
+    const startSpy = vi.spyOn(voiceApi, "startBrowserEnroll");
+
+    const person: PersonSummary = {
+      id: "p1",
+      name: "lars",
+      color: "#4F8A6E",
+      sample_count: 0,
+      total_speech_s: 0,
+      has_voice: false,
+      samples: [],
+      created_at: 1_767_000_000,
+      things: { person_entity: null, calendar: null, todo_list: null, playlist: null },
+    };
+
+    try {
+      const { user } = renderUi(
+        <VoiceEnrollSheet
+          open
+          person={person}
+          satellites={[]}
+          language="de"
+          registerLiveListener={() => {}}
+          copy={voiceCopy("de")}
+          onClose={() => {}}
+          onSaved={() => {}}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Aufnahme starten/i }));
+      expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
+      expect(startSpy).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: originalMediaDevices,
+        configurable: true,
+      });
+    }
   });
 });
