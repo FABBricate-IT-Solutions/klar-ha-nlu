@@ -6,6 +6,64 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.16](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.15...2026.12.16) - 2026-12-30
+
+
+
+### Bug Fixes
+
+- **ha,web:** eliminate HomeGraphSync event-loop stalls (#662) and upgrade minimatch to 11.0.31 (Dependabot #26) (#681)([94971f8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/94971f888e342db6d4ee282a04c5daaf215f11f3))
+
+- **web:** replace wrapping mobile tabs with single-row scrollable tab rail (#679)([1dd6379](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1dd6379e8f9d7b244f822416ebc60a92f8654074))
+
+- **web:** fix mobile confidence donut overflow and room bar axis layout (#678)([3f932e4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3f932e41040ce90e30f714b1437a8e6d8b6fccba))
+
+- **voice,web:** harden Klar Voice security, performance, concurrency, and Studio UI for main release (#677)([0639874](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/06398748b2d539b4a81e8922ec0995bcf777eea4))
+
+- **parse,ha,web:** satellite volume commands after chat, non-silent tool fallback, and unified UI tabs (#675)([511cc9b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/511cc9bb219643aab3a3b18c25dde6fa07575b02))
+
+- **web:** guard browser mic enrollment on HTTP LAN and fix tab styling (#673)([f83e37a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f83e37a3c548b2c7b6bfd4696bf7fea44f24f379))
+
+- **voice:** add VoxLock consonant retention guard, clean-room gating, and tighten wake-chime detection (#672)([58a3a67](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/58a3a67409ac4d12a7e9ade490471b0f21a779a3))
+
+- **voice:** tune far-field AGC, pre-embed normalization, and trim padding (#671)([45cb458](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/45cb458beeaec734d447c758f78169f385c52d15))
+
+- **voice:** add 90 Hz 4th-order high-pass before AGC/VoxLock and speech-retention guard (#670)([4cdeadc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4cdeadc9ccb9b947dc941ce9afe914045c68f21a))
+
+- **voice:** suppress leading wakeword chimes & pre-speech blips in VoiceMatch (#667)([9cb3038](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9cb30389e4f604a2e115d16361c555ef8c2cfdbb))
+
+- **voice-ui:** fix timestamps/selects and elevate Klar Voice Studio UI (#665)([8e9a668](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8e9a668c6e2433aa13894e257ca3bbeaabb1e826))
+
+- **docker:** patch ubuntu:26.04 base image CVEs and remove unused /usr/bin/pebble (#664)([4f7b960](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4f7b960cff57f34e371532548c9d8545ea76c0cc))
+
+
+### Features
+
+- **web:** elevate Klar Dashboard to Command Center, fix dismissed open count, and clean up topbar (#680)([d6d32ee](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d6d32ee21e7b6eb8feea0b179cc6d301b8026548))
+
+- **voice,nlu:** make recognized Klar Voice speaker known to NLU and LLM (#669)([3d2ee42](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3d2ee42bc85953d49e410e2d4faa1ec44fa3d9dc))
+
+- **retention:** configurable GC and bulk/range delete for Voice sessions and Klar conversations (#668)([520e8fb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/520e8fbeb65d0c74677fcb334779fb0e2a14b836))
+
+- **voice:** live ONNX model download progress, speed/ETA, queue & upload bars (#666)([2bf934f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2bf934f92951bba38ee195e9b3f3f8eed1707f53))
+
+- **voice:** integrate Klar Voice (Wyoming STT, Speaker Recognition, VoxLock & Studio UI) (#663)([1288192](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/12881922925d529133e314aeda84c3606fff5f2e))
+
+
+### Miscellaneous
+
+- bring main into the promotion([2778187](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/277818743a51a52a12c4a5f094050259d73eedf9))
+
+
+### Performance
+
+- **voice,ha:** stream chat_tools to TTS, drop double LLM call, and remove blocking I/O from STT/turn hot paths (#676)([6807407](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/680740715993bf2a1988fc947a98e7943bd85651))
+
+
+### Styling
+
+- **web:** polish operator UI surfaces, cascade, and gitignore (#674)([3679112](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36791128cb4b72dc17ae465aadcc76e09fb94706))
+
 ## [2026.12.15](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.14...2026.12.15) - 2026-12-29
 
 
