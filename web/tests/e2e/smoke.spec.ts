@@ -130,15 +130,38 @@ test("the navigation menu opens on a phone-sized screen and leads to Settings", 
   // Header status badges ("X open" and mode) stay hidden on mobile so they never overlap the brand.
   await expect(page.locator("header.topbar .status")).toBeHidden();
 
-  // Dashboard cards must fit inside the 390px mobile viewport without horizontal clipping.
+  // Dashboard cards and chart SVGs must fit inside the 390px mobile viewport and stay within their cards.
   await expect(page.locator('.page [data-slot="card"]').first()).toBeVisible();
-  const dashboardOverflow = await page.evaluate(() => {
+  const dashboardLayout = await page.evaluate(() => {
     const vw = window.innerWidth;
-    return [...document.querySelectorAll('.page [data-slot="card"]')].filter(
+    const cardOverflow = [...document.querySelectorAll('.page [data-slot="card"]')].filter(
       (node) => node.getBoundingClientRect().right > vw + 1,
     ).length;
+    const chartOverflow = [...document.querySelectorAll('.page [data-slot="chart"]')].filter((chart) => {
+      const card = chart.closest('[data-slot="card"]');
+      const svg = chart.querySelector("svg.recharts-surface");
+      if (!card || !svg) return false;
+      const cr = card.getBoundingClientRect();
+      const sr = svg.getBoundingClientRect();
+      return sr.left < cr.left - 1 || sr.right > cr.right + 1 || sr.top < cr.top - 1 || sr.bottom > cr.bottom + 1;
+    }).length;
+    const donut = document.querySelector('[aria-label="confidence"]');
+    const donutOverlay = donut?.parentElement?.querySelector(".pointer-events-none");
+    const donutSvg = donut?.querySelector("svg.recharts-surface");
+    let donutCenterDelta = 0;
+    if (donutOverlay && donutSvg) {
+      const or = donutOverlay.getBoundingClientRect();
+      const sr = donutSvg.getBoundingClientRect();
+      donutCenterDelta = Math.max(
+        Math.abs((or.top + or.bottom) / 2 - (sr.top + sr.bottom) / 2),
+        Math.abs((or.left + or.right) / 2 - (sr.left + sr.right) / 2),
+      );
+    }
+    return { cardOverflow, chartOverflow, donutCenterDelta };
   });
-  expect(dashboardOverflow).toBe(0);
+  expect(dashboardLayout.cardOverflow).toBe(0);
+  expect(dashboardLayout.chartOverflow).toBe(0);
+  expect(dashboardLayout.donutCenterDelta).toBeLessThanOrEqual(2);
 
   // Conversations search input stays usable (not squished beside the decision select) on mobile.
   await page.goto(`${engine.url}/#/conversations`);

@@ -4,7 +4,22 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 
 type Slice = { label: string; value: number; fill: string };
 
-export function Donut({ high, medium, low }: { high: number; medium: number; low: number }) {
+function trimAxisLabel(value: unknown, max = 14): string {
+  const text = String(value ?? "");
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+export function Donut({
+  high,
+  medium,
+  low,
+  readyLabel = "ready",
+}: {
+  high: number;
+  medium: number;
+  low: number;
+  readyLabel?: string;
+}) {
   const data: Slice[] = [
     { label: "high", value: high, fill: "var(--chart-1)" },
     { label: "medium", value: medium, fill: "var(--chart-3)" },
@@ -17,11 +32,26 @@ export function Donut({ high, medium, low }: { high: number; medium: number; low
     low: { label: "low", color: "var(--chart-4)" },
   };
   return (
-    <div className="relative">
-      <ChartContainer config={config} className="mx-auto aspect-square max-h-[220px]" aria-label="confidence">
-        <PieChart>
+    <div className="relative mx-auto h-[220px] w-full max-w-[220px]">
+      <ChartContainer
+        config={config}
+        className="aspect-auto h-[220px] w-full"
+        initialDimension={{ width: 220, height: 220 }}
+        aria-label="confidence"
+      >
+        <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-          <Pie data={data} dataKey="value" nameKey="label" innerRadius={58} outerRadius={88} strokeWidth={2} paddingAngle={2}>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="label"
+            cx="50%"
+            cy="50%"
+            innerRadius="53%"
+            outerRadius="80%"
+            strokeWidth={2}
+            paddingAngle={2}
+          >
             {data.map((item) => (
               <Cell key={item.label} fill={item.fill} />
             ))}
@@ -30,7 +60,7 @@ export function Donut({ high, medium, low }: { high: number; medium: number; low
       </ChartContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-semibold tracking-tight tabular">{Math.round((high / total) * 100)}%</span>
-        <span className="text-xs font-medium text-muted-foreground">ready</span>
+        <span className="text-xs font-medium text-muted-foreground">{readyLabel}</span>
       </div>
     </div>
   );
@@ -41,12 +71,26 @@ export function Bars({ data, unit = "" }: { data: { label: string; value: number
     value: { label: unit || "value", color: "var(--chart-2)" },
   };
   const rows = data.length ? data : [{ label: "—", value: 0 }];
+  const height = Math.max(220, rows.length * 32);
   return (
-    <ChartContainer config={config} className="aspect-auto h-[220px] w-full">
-      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 12 }}>
+    <ChartContainer
+      config={config}
+      className="aspect-auto w-full"
+      style={{ height }}
+      initialDimension={{ width: 320, height }}
+    >
+      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 4, right: 12 }}>
         <CartesianGrid horizontal={false} strokeDasharray="3 3" strokeOpacity={0.35} />
         <XAxis type="number" hide />
-        <YAxis type="category" dataKey="label" width={108} tickLine={false} axisLine={false} fontSize={12} />
+        <YAxis
+          type="category"
+          dataKey="label"
+          width={112}
+          tickLine={false}
+          axisLine={false}
+          fontSize={12}
+          tickFormatter={(value) => trimAxisLabel(value)}
+        />
         <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }} content={<ChartTooltipContent />} />
         <Bar dataKey="value" fill="var(--color-value)" radius={[0, 6, 6, 0]} />
       </BarChart>
