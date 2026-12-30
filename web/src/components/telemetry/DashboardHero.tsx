@@ -1,4 +1,4 @@
-import { ActivityIcon, CheckCircle2Icon, CpuIcon, GaugeIcon, MicIcon } from "lucide-react";
+import { ActivityIcon, CheckCircle2Icon, CpuIcon, GaugeIcon, HomeIcon, MicIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { VoiceHealthSummary } from "../../api";
@@ -57,8 +57,14 @@ export function DashboardHero({
     <>
       <section className="klar-hero-stage mb-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="klar-voice-badge-icon" aria-hidden="true">
+                <HomeIcon className="size-4" />
+              </span>
+              <h1 className="m-0">{t.understandsHome}</h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <Badge variant="outline" className="w-fit gap-1.5">
                 <span className="live-dot" aria-hidden="true" />
                 {t.engineReady}
@@ -80,12 +86,11 @@ export function DashboardHero({
                 </button>
               ) : null}
               <span className="chip">{llm && llm.calls > 0 ? tCopy.heroVoiceLlm : tCopy.heroPureNlu}</span>
+              <span className="muted text-xs">
+                {view.counts.assist} {t.assistVisible} · {view.counts.rooms} {t.rooms}
+                {openCount > 0 ? ` · ${openCount} ${t.open}` : ""}
+              </span>
             </div>
-            <h1>{t.understandsHome}</h1>
-            <p className="muted m-0">
-              {view.counts.assist} {t.assistVisible} · {view.counts.rooms} {t.rooms}
-              {openCount > 0 ? ` · ${openCount} ${t.open}` : ""}
-            </p>
           </div>
           {canApply ? <Button type="button" onClick={onApply}>{t.applyAll}</Button> : null}
         </div>

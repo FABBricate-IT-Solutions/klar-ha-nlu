@@ -57,7 +57,7 @@ export function DashboardLivePulse({
   const recent = turns.slice(-6).reverse();
 
   return (
-    <Card className="klar-surface-card klar-live-pulse flex flex-col">
+    <Card className="klar-surface-card klar-live-pulse flex flex-1 flex-col">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">

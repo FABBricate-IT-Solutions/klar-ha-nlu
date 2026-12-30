@@ -296,9 +296,9 @@ export function DashboardPage({
         />
       ) : null}
 
-      {/* Live Pulse Bento: Activity Spotlight + Feed (7) | Home Confidence Ring (5) */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 mb-5 items-start">
-        <div className="lg:col-span-7">
+      {/* Live Pulse Bento: Activity Spotlight + Feed (7) | Home Confidence + Coverage (5) — balanced height */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 mb-5 items-stretch">
+        <div className="lg:col-span-7 flex flex-col">
           <DashboardLivePulse
             last={last}
             turns={turns}
@@ -322,6 +322,23 @@ export function DashboardPage({
             </CardHeader>
             <CardContent>
               <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} readyLabel={t.coverageReady} />
+            </CardContent>
+          </Card>
+          <Card className="overflow-visible klar-surface-card flex-1">
+            <CardHeader className="pb-2">
+              <CardTitle>{t.coverage}</CardTitle>
+              <CardDescription>{t.coverageCaption}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Bars
+                data={[
+                  { label: t.coverageGraph, value: view.coverage.all },
+                  { label: t.coverageAssist, value: view.coverage.assist },
+                  { label: t.coverageReady, value: view.coverage.high },
+                  { label: t.coverageOpen, value: inbox.length },
+                ]}
+                colors={["var(--muted-foreground)", "var(--chart-5)", "var(--chart-1)", "var(--chart-2)"]}
+              />
             </CardContent>
           </Card>
         </div>
@@ -354,31 +371,13 @@ export function DashboardPage({
         </Card>
         <Card className="overflow-visible klar-surface-card">
           <CardHeader>
-            <CardTitle>{t.coverage}</CardTitle>
-            <CardDescription>{t.coverageCaption}</CardDescription>
+            <CardTitle>{t.rooms}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Bars
-              data={[
-                { label: t.coverageGraph, value: view.coverage.all },
-                { label: t.coverageAssist, value: view.coverage.assist },
-                { label: t.coverageReady, value: view.coverage.high },
-                { label: t.coverageOpen, value: inbox.length },
-              ]}
-              colors={["var(--muted-foreground)", "var(--chart-5)", "var(--chart-1)", "var(--chart-2)"]}
-            />
+            <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
           </CardContent>
         </Card>
       </section>
-
-      <Card className="mb-4 overflow-visible klar-surface-card">
-        <CardHeader>
-          <CardTitle>{t.rooms}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
-        </CardContent>
-      </Card>
 
       <Suspense fallback={null}>
         <ResultMetricsCard results={results} t={t} locale={locale} />

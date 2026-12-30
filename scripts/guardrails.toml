@@ -242,6 +242,12 @@ kind = "logic"
 job = "Operator home dashboard showing health, Klar Voice strip, last turn, inbox actions, and telemetry charts."
 
 [[responsibility.module]]
+path = "web/src/pages/ParsePage.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Interactive NLU parse workbench showing live decision traces, pipeline stages, LLM previews, and phrase teaching."
+
+[[responsibility.module]]
 path = "scripts/lang_packs/expand.py"
 owner = "language-data"
 kind = "logic"

@@ -184,13 +184,13 @@ export function VoicePage({
 
   return (
     <div className="page voice-studio">
-      <section className="voice-hero">
+      <section className="klar-settings-hero mb-5">
         <div className="flex flex-col gap-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="voice-hero-icon" aria-hidden="true">
-              <AudioLinesIcon className="size-5" />
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <AudioLinesIcon className="size-4" />
             </span>
-            <h1 className="text-2xl font-semibold tracking-tight">{copy.title}</h1>
+            <h1 className="m-0">{copy.title}</h1>
             <Badge
               variant="outline"
               className={`gap-1.5 text-xs ${

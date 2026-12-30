@@ -197,27 +197,27 @@ export function CorrelationSuite({
           domains.length === 0 && areas.length === 0 ? (
             <p className="muted text-sm m-0 py-4">{copy.heatmapEmpty}</p>
           ) : (
-            <div className="grid gap-5 lg:grid-cols-2">
-              <div>
-                <h3 className="mb-2.5 text-xs uppercase tracking-wider text-muted-foreground">{copy.domainsHeading}</h3>
-                <div className="klar-corr-grid">
-                  {domains.map((row) => (
-                    <CorrelationTile key={`d-${row.key}`} row={row} kind="domain" locale={locale} />
-                  ))}
+            <div className={`grid gap-5 ${domains.length > 0 && areas.length > 0 ? "lg:grid-cols-2" : ""}`}>
+              {domains.length > 0 ? (
+                <div>
+                  <h3 className="mb-2.5 text-xs uppercase tracking-wider text-muted-foreground">{copy.domainsHeading}</h3>
+                  <div className="klar-corr-grid">
+                    {domains.map((row) => (
+                      <CorrelationTile key={`d-${row.key}`} row={row} kind="domain" locale={locale} />
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div>
-                <h3 className="mb-2.5 text-xs uppercase tracking-wider text-muted-foreground">{copy.areasHeading}</h3>
-                {areas.length === 0 ? (
-                  <p className="muted text-xs m-0 py-2">—</p>
-                ) : (
+              ) : null}
+              {areas.length > 0 ? (
+                <div>
+                  <h3 className="mb-2.5 text-xs uppercase tracking-wider text-muted-foreground">{copy.areasHeading}</h3>
                   <div className="klar-corr-grid">
                     {areas.map((row) => (
                       <CorrelationTile key={`a-${row.key}`} row={row} kind="area" locale={locale} />
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              ) : null}
             </div>
           )
         ) : null}

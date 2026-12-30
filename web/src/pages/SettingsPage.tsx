@@ -351,6 +351,7 @@ export function SettingsPage({
             parseLanguage={labParseLanguage || locale}
             settings={shown}
             rooms={dashboard?.rooms || []}
+            embedded
           />
         </div>
       ) : null}
