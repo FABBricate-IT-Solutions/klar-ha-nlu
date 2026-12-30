@@ -439,7 +439,15 @@ pub async fn llm_assist(
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<Result<Event, Infallible>>();
         tokio::spawn(async move {
             let started = Instant::now();
+            let mut ttft_ms: Option<u64> = None;
             let result = assist_on(&endpoint, body, |event| {
+                if ttft_ms.is_none() {
+                    if let ChatEvent::Delta { text } = event {
+                        if !text.is_empty() {
+                            ttft_ms = Some(started.elapsed().as_millis() as u64);
+                        }
+                    }
+                }
                 let _ = tx.send(Ok(json_event(event)));
             })
             .await;
@@ -448,7 +456,7 @@ pub async fn llm_assist(
                     record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                     if out.tool.is_none() {
                         let ms = started.elapsed().as_millis() as u64;
-                        journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms));
+                        journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms), ttft_ms);
                     }
                 }
                 Err(err) => {
@@ -465,7 +473,7 @@ pub async fn llm_assist(
                 record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                 if out.tool.is_none() {
                     let ms = started.elapsed().as_millis() as u64;
-                    journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms));
+                    journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms), None);
                 }
                 if let Some(tool) = out.tool {
                     Ok(Json(tool.event()).into_response())

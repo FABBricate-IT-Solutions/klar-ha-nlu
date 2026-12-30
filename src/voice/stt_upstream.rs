@@ -39,12 +39,12 @@ impl Default for SttUpstream {
 
 impl SttUpstream {
     pub fn new() -> Self {
-        let http = Client::builder().timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
         Self { http, local_stt: None }
     }
 
     pub fn with_local_stt(local_stt: Arc<LocalSttEngine>) -> Self {
-        let http = Client::builder().timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
         Self { http, local_stt: Some(local_stt) }
     }
 

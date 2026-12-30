@@ -439,7 +439,7 @@ impl VoiceMatchSession {
             }
         }
 
-        if self.cfg.trimming_enabled {
+        if self.cfg.trimming_enabled && is_speech {
             self.maybe_check_other_voice(end_sample, events);
         }
 
@@ -607,10 +607,10 @@ impl VoiceMatchSession {
                     score: round3(score),
                 });
                 self.in_other_voice = false;
+                self.target_silence_run = 0;
+                self.last_target_speech_end = end_sample;
             }
             self.low_streak = 0;
-            self.target_silence_run = 0;
-            self.last_target_speech_end = end_sample;
         } else {
             self.low_streak += 1;
             if self.low_streak == 2 && !self.in_other_voice {
