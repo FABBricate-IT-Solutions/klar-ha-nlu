@@ -1,11 +1,13 @@
-import { ArrowRightIcon, ClockIcon, MessageSquareIcon, RotateCcwIcon, SparklesIcon } from "lucide-react";
+import { ArrowRightIcon, ClockIcon, MessageSquareIcon, RadioIcon, RotateCcwIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty } from "../common";
 import { DecisionBadge } from "../DecisionBadge";
 import { askLotse } from "../lotse/lotseAsk";
 import { lotseCopy } from "../lotse/lotseCopy";
+import type { SessionRecord } from "../voice/voiceApi";
 import { canJournalReplay, journalHeard, whyThisBand } from "../WhyDrawer";
+import { TurnLatencyWaterfall } from "./TurnLatencyWaterfall";
 import type { Messages } from "../../i18n";
 import type { ConversationTurn, Locale } from "../../types";
 
@@ -23,6 +25,7 @@ function formatShortTime(tsMs: number, locale: string): string {
 
 export function DashboardLivePulse({
   last,
+  lastSession,
   turns,
   t,
   locale,
@@ -37,6 +40,7 @@ export function DashboardLivePulse({
   onOpenConversations,
 }: {
   last: ConversationTurn | null;
+  lastSession?: SessionRecord | null;
   turns: ConversationTurn[];
   t: Messages;
   locale: Locale;
@@ -101,6 +105,12 @@ export function DashboardLivePulse({
                     {t.heardIn}: {last.preferred_area}
                   </span>
                 ) : null}
+                {lastSession?.satellite_name ? (
+                  <span className="chip inline-flex items-center gap-1">
+                    <RadioIcon className="size-3 text-primary" aria-hidden="true" />
+                    {lastSession.satellite_name}
+                  </span>
+                ) : null}
               </div>
               {last.ts_ms ? (
                 <span className="mono inline-flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -116,6 +126,8 @@ export function DashboardLivePulse({
                 <p className="muted m-0 text-sm">{last.speech}</p>
               </div>
             ) : null}
+
+            <TurnLatencyWaterfall turn={last} session={lastSession} locale={locale} />
 
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <Button variant="ghost" size="sm" type="button" onClick={onOpenWhy}>

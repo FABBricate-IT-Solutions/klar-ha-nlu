@@ -1714,6 +1714,71 @@ input.klar-hero-input {
   color: var(--text);
 }
 
+/* End-to-End Turn Latency Waterfall */
+.klar-latency-waterfall {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--bg) 65%, var(--surface));
+}
+
+.klar-latency-waterfall.is-compact {
+  padding: 8px 10px;
+}
+
+.klar-waterfall-bar {
+  display: flex;
+  gap: 2px;
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-2) 75%, transparent);
+}
+
+.klar-waterfall-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 2px;
+}
+
+/* Rules Studio Step Badges & Flow Rows */
+.klar-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.klar-routine-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 52%, var(--surface));
+  transition: border-color 140ms ease;
+}
+
+.klar-routine-flow:hover {
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--line));
+}
+
 .klar-corr-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));

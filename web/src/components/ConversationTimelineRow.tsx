@@ -8,6 +8,7 @@ import { lotseCopy } from "./lotse/lotseCopy";
 import { askLotse } from "./lotse/lotseAsk";
 import { MarkWrong } from "./MarkWrong";
 import { canTeachFromMiss, TeachFromMiss, teachIntentFromNames } from "./TeachFromMiss";
+import { TurnLatencyWaterfall } from "./telemetry/TurnLatencyWaterfall";
 import { canJournalReplay, journalHeard, whyThisBand } from "./WhyDrawer";
 import type { PersonSummary, VoiceSettings } from "./voice/voiceApi";
 import type { Messages } from "../i18n";
@@ -187,6 +188,8 @@ export function ConversationTimelineRow({
               </p>
             </div>
           ) : null}
+
+          <TurnLatencyWaterfall turn={turn} session={session} locale={locale} compact />
 
           {session && expanded ? (
             <Suspense fallback={null}>

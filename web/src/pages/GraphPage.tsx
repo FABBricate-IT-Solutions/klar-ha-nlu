@@ -1,6 +1,7 @@
 import { HouseIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
+import { voiceApi, type SatelliteView } from "../components/voice/voiceApi";
 import type { Messages } from "../i18n";
 import type { Assignment, Dashboard, UiState } from "../types";
 import { GraphCanvas } from "./GraphCanvas";
@@ -26,10 +27,24 @@ export function GraphPage({
 }) {
   const [query, setQuery] = useState("");
   const [areaFloor, setAreaFloor] = useState<Record<string, string>>({});
+  const [satellites, setSatellites] = useState<SatelliteView[]>([]);
   const [cursorId, setCursorId] = useState(activeId || "");
   const searchRef = useRef<HTMLInputElement>(null);
   const uiRef = useRef(ui);
   uiRef.current = ui;
+
+  useEffect(() => {
+    let alive = true;
+    voiceApi
+      .satellites()
+      .then((rows) => {
+        if (alive) setSatellites(rows);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (activeId) setCursorId(activeId);
@@ -96,6 +111,7 @@ export function GraphPage({
           t={t}
           query={query}
           cursorId={cursorId}
+          satellites={satellites}
           onInspect={onInspect}
           onMove={moveNode}
         />

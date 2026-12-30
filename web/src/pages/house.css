@@ -86,6 +86,31 @@
   max-width: 100%;
 }
 
+.house-cluster.has-satellite {
+  border-color: color-mix(in srgb, var(--cyan) 42%, var(--line));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--cyan) 7%, var(--surface)), var(--surface));
+}
+
+.klar-graph-sat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 42%, var(--line));
+  background: color-mix(in srgb, var(--cyan) 12%, var(--bg));
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.klar-graph-sat-pill.is-active {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
 .house-device {
   display: flex;
   align-items: flex-start;

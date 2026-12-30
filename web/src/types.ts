@@ -367,6 +367,8 @@ export type ConversationTurn = {
   speaker_name?: string | null;
   speaker_color?: string | null;
   speaker_score?: number | null;
+  parse_us?: number | null;
+  llm_ms?: number | null;
 };
 
 export type Suggestion = {

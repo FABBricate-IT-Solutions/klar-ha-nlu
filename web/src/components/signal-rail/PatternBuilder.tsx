@@ -75,13 +75,14 @@ export function PatternBuilder({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="klar-step-badge">1</span>
             <span className="klar-kicker flex items-center gap-1.5">
               <BlocksIcon className="size-3.5 text-primary" aria-hidden="true" />
               {copy.builderTitle}
             </span>
             <span className="chip flex items-center gap-1">
               <GlobeIcon className="size-3" />
-              67 languages
+              {de ? "67 Sprachen" : "67 languages"}
             </span>
           </div>
           <p className="muted text-xs m-0">{copy.builderSub}</p>

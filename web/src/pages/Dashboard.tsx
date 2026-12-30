@@ -11,10 +11,12 @@ import { DashboardLivePulse } from "../components/telemetry/DashboardLivePulse";
 import { DashboardVoiceCard } from "../components/telemetry/DashboardVoiceCard";
 import { HomeGraphSpotlight } from "../components/telemetry/HomeGraphSpotlight";
 import { SpeedCompareStrip } from "../components/telemetry/SpeedCompareStrip";
+import { voiceApi, type SessionRecord } from "../components/voice/voiceApi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WhyDrawer, journalHeard } from "../components/WhyDrawer";
 import { fill, inboxReason, type Messages } from "../i18n";
+import { mergeTurnsAndVoiceSessions } from "../lib/correlateTimeline";
 import type { ApplyRow, ConversationTurn, Dashboard as DashboardData, Locale } from "../types";
 
 const ResultMetricsCard = lazy(async () => {
@@ -143,11 +145,26 @@ export function DashboardPage({
   const [hiddenApply, setHiddenApply] = useState("");
   const [whyOpen, setWhyOpen] = useState(false);
   const [undoSpeech, setUndoSpeech] = useState("");
+  const [voiceSessions, setVoiceSessions] = useState<SessionRecord[]>([]);
   const view = overlay ?? data;
 
   useEffect(() => {
     setOverlay(null);
   }, [data]);
+
+  useEffect(() => {
+    if (!voiceHealth) return;
+    let alive = true;
+    voiceApi
+      .sessions(25)
+      .then((rows) => {
+        if (alive) setVoiceSessions(rows);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [voiceHealth, turns.length]);
 
   useEffect(() => {
     if (journalTurns) return;
@@ -196,6 +213,11 @@ export function DashboardPage({
   const llmAcceptRate = llmDecided > 0 ? Math.round(((llm?.accepted ?? 0) / llmDecided) * 100) : null;
   const inbox = view.assignment.filter((row) => row.confidence !== "high" && !dismissed.includes(row.entity_id));
   const last = resolveLast(lastTurn, turns);
+  const lastSession = useMemo(() => {
+    if (!last || voiceSessions.length === 0) return null;
+    const merged = mergeTurnsAndVoiceSessions([last], voiceSessions);
+    return merged.find((item) => item.turn === last)?.session ?? null;
+  }, [last, voiceSessions]);
   const heard = last ? journalHeard(last) : "";
   const canTeach = Boolean(last && MISS.has(last.decision) && heard);
   const samples = trySentences(view.rooms, t);
@@ -301,6 +323,7 @@ export function DashboardPage({
         <div className="lg:col-span-7 flex flex-col">
           <DashboardLivePulse
             last={last}
+            lastSession={lastSession}
             turns={turns}
             t={t}
             locale={locale}

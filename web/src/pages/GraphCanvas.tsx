@@ -1,7 +1,27 @@
+import { RadioIcon } from "lucide-react";
 import type { PointerEvent, ReactNode } from "react";
+import type { SatelliteView } from "../components/voice/voiceApi";
 import type { Messages } from "../i18n";
 import type { Assignment, UiState } from "../types";
 import { confidenceColor, type HouseTree, type RoomBlock } from "./graphModel";
+
+function normMatch(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "");
+}
+
+function roomSatellites(block: RoomBlock, satellites: SatelliteView[]): SatelliteView[] {
+  const a = normMatch(block.area_id);
+  const r = normMatch(block.name);
+  return satellites.filter((sat) => {
+    if (sat.area) {
+      const sa = normMatch(sat.area);
+      if (sa === a || sa === r) return true;
+    }
+    const sn = normMatch(sat.name);
+    const se = normMatch(sat.entity_id);
+    return (r.length >= 3 && (sn.includes(r) || se.includes(r))) || (a.length >= 3 && (sn.includes(a) || se.includes(a)));
+  });
+}
 
 type GraphCanvasProps = {
   tree: HouseTree;
@@ -9,6 +29,7 @@ type GraphCanvasProps = {
   t: Messages;
   query: string;
   cursorId?: string;
+  satellites?: SatelliteView[];
   onInspect: (row: Assignment) => void;
   onMove: (entityId: string, x: number, y: number) => void;
 };
@@ -102,6 +123,7 @@ function RoomCluster({
   cursorId,
   placed,
   dismissed,
+  satellites,
   onInspect,
   onMove,
 }: {
@@ -111,19 +133,35 @@ function RoomCluster({
   cursorId?: string;
   placed: Set<string>;
   dismissed: string[];
+  satellites: SatelliteView[];
   onInspect: (row: Assignment) => void;
   onMove: (entityId: string, x: number, y: number) => void;
 }) {
   const clustered = block.rows.filter((row) => !placed.has(row.entity_id));
   const openCount = block.rows.filter((row) => row.confidence !== "high" && !dismissed.includes(row.entity_id)).length;
+  const roomSats = roomSatellites(block, satellites);
   return (
-    <article className="card house-cluster">
+    <article className={`card house-cluster ${roomSats.length > 0 ? "has-satellite" : ""}`}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="m-0">{block.name}</h3>
         <span className="mono text-[11px] text-muted-foreground">
           {openCount > 0 ? `${openCount} ${t.open}` : `${block.rows.length}`}
         </span>
       </div>
+      {roomSats.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {roomSats.map((sat) => {
+            const active = sat.state === "listening" || sat.state === "processing" || sat.state === "responding";
+            return (
+              <span key={sat.entity_id} className={`klar-graph-sat-pill ${active ? "is-active" : ""}`}>
+                <RadioIcon className="size-3 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 truncate">{sat.name}</span>
+                <span className="mono shrink-0 whitespace-nowrap text-[10px] opacity-80">{sat.state}</span>
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="house-devices">
         {clustered.map((row) => (
           <DeviceNode
@@ -150,6 +188,7 @@ function FloorSection({
   cursorId,
   placed,
   dismissed,
+  satellites,
   onInspect,
   onMove,
 }: {
@@ -160,6 +199,7 @@ function FloorSection({
   cursorId?: string;
   placed: Set<string>;
   dismissed: string[];
+  satellites: SatelliteView[];
   onInspect: (row: Assignment) => void;
   onMove: (entityId: string, x: number, y: number) => void;
 }) {
@@ -176,6 +216,7 @@ function FloorSection({
             cursorId={cursorId}
             placed={placed}
             dismissed={dismissed}
+            satellites={satellites}
             onInspect={onInspect}
             onMove={onMove}
           />
@@ -185,7 +226,7 @@ function FloorSection({
   );
 }
 
-export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }: GraphCanvasProps) {
+export function GraphCanvas({ tree, ui, t, query, cursorId, satellites = [], onInspect, onMove }: GraphCanvasProps) {
   const placed = new Set(Object.keys(ui.graph));
   const overlay: { row: Assignment; x: number; y: number; room: string }[] = [];
   const walk = (rows: Assignment[], room: string) => {
@@ -216,6 +257,7 @@ export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }:
             cursorId={cursorId}
             placed={placed}
             dismissed={ui.dismissed}
+            satellites={satellites}
             onInspect={onInspect}
             onMove={onMove}
           />
@@ -229,6 +271,7 @@ export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }:
             cursorId={cursorId}
             placed={placed}
             dismissed={ui.dismissed}
+            satellites={satellites}
             onInspect={onInspect}
             onMove={onMove}
           />
@@ -247,6 +290,7 @@ export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }:
             cursorId={cursorId}
             placed={placed}
             dismissed={ui.dismissed}
+            satellites={satellites}
             onInspect={onInspect}
             onMove={onMove}
           />
