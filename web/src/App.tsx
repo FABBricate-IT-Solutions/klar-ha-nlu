@@ -403,7 +403,6 @@ export function App() {
         <div className="app-main">
           <AppHeader
             ui={ui}
-            settings={settings}
             dashboard={dashboard}
             locale={locale}
             theme={theme}
@@ -432,6 +431,8 @@ export function App() {
                 onApply={() => setConfirmApply(true)}
                 onOpenCalibrate={() => go("house", { house_view: "calibrate" })}
                 onOpenVoice={() => go("voice", { voice_view: "overview" })}
+                onOpenVoicePeople={() => go("voice", { voice_view: "people" })}
+                onOpenConversations={() => go("conversations")}
                 voiceHealth={voiceHealth}
                 canApply={applyCandidates.length > 0}
                 onTeach={teach}

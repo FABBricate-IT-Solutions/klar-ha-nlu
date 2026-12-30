@@ -17,7 +17,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { cn } from "cn";
 import { isRtl, type Messages } from "../i18n";
 import { hrefFor } from "../routes";
-import type { Dashboard, Settings, Tab, Theme, UiState } from "../types";
+import type { Dashboard, Tab, Theme, UiState } from "../types";
 import { KlarBrand } from "./KlarBrand";
 import { lotseCopy } from "./lotse/lotseCopy";
 import { telemetryCopy } from "./telemetry/telemetryCopy";
@@ -37,7 +37,6 @@ const navTabs: Tab[] = ["home", "voice", "conversations", "rules", "house", "lab
 
 export function AppHeader({
   ui,
-  settings,
   dashboard,
   locale,
   theme,
@@ -53,7 +52,6 @@ export function AppHeader({
   onGo,
 }: {
   ui: UiState;
-  settings: Settings;
   dashboard: Dashboard | null;
   locale: string;
   theme: Theme;
@@ -70,7 +68,9 @@ export function AppHeader({
 }) {
   const copy = lotseCopy(locale);
   const tCopy = telemetryCopy(locale);
-  const leftover = dashboard?.counts.leftover ?? 0;
+  const openCount = dashboard
+    ? dashboard.assignment.filter((row) => row.confidence !== "high" && !ui.dismissed.includes(row.entity_id)).length
+    : 0;
 
   const renderLink = (tab: Tab, compact: boolean) => {
     const Icon = tabIcons[tab];
@@ -145,24 +145,17 @@ export function AppHeader({
           ) : null}
           <div className="status">
             {buildId ? <Badge variant="outline" className="hidden 2xl:inline-flex status-hide-when-dock" title="Build">{buildId}</Badge> : null}
-            <button
-              type="button"
-              className="status-badge-btn inline-flex"
-              onClick={() => onGo("house", { house_view: "calibrate" })}
-            >
-              <Badge variant={leftover > 0 ? "default" : "outline"}>
-                {leftover} {t.open}
-              </Badge>
-            </button>
-            <button
-              type="button"
-              className="status-badge-btn hidden sm:inline-flex status-hide-when-dock"
-              onClick={() => onGo("settings", { settings_view: "engine" })}
-            >
-              <Badge variant={settings.nlu_rag ? "default" : "outline"}>
-                {settings.nlu_rag ? t.ragModeShort : t.chatMode}
-              </Badge>
-            </button>
+            {openCount > 0 ? (
+              <button
+                type="button"
+                className="status-badge-btn inline-flex"
+                onClick={() => onGo("house", { house_view: "calibrate" })}
+              >
+                <Badge variant="default">
+                  {openCount} {t.open}
+                </Badge>
+              </button>
+            ) : null}
           </div>
           <Button
             type="button"

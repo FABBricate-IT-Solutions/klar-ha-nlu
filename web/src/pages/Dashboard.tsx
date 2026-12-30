@@ -1,18 +1,18 @@
-import { MicIcon, SparklesIcon } from "lucide-react";
+import { SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api, type VoiceHealthSummary } from "../api";
 import { AreaTrend, Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
 import { Empty } from "../components/common";
-import { DecisionBadge } from "../components/DecisionBadge";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { Snackbar } from "../components/Snackbar";
 import { askLotse } from "../components/lotse/lotseAsk";
 import { DashboardHero } from "../components/telemetry/DashboardHero";
+import { DashboardLivePulse } from "../components/telemetry/DashboardLivePulse";
+import { DashboardVoiceCard } from "../components/telemetry/DashboardVoiceCard";
 import { SpeedCompareStrip } from "../components/telemetry/SpeedCompareStrip";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { WhyDrawer, canJournalReplay, journalHeard, whyThisBand } from "../components/WhyDrawer";
+import { WhyDrawer, journalHeard } from "../components/WhyDrawer";
 import { fill, inboxReason, type Messages } from "../i18n";
 import type { ApplyRow, ConversationTurn, Dashboard as DashboardData, Locale } from "../types";
 
@@ -97,6 +97,8 @@ export function DashboardPage({
   onApply,
   onOpenCalibrate,
   onOpenVoice,
+  onOpenVoicePeople,
+  onOpenConversations,
   voiceHealth,
   canApply,
   lastTurn,
@@ -114,6 +116,8 @@ export function DashboardPage({
   onApply: () => void;
   onOpenCalibrate: () => void;
   onOpenVoice?: () => void;
+  onOpenVoicePeople?: () => void;
+  onOpenConversations?: () => void;
   voiceHealth?: VoiceHealthSummary | null;
   canApply: boolean;
   lastTurn?: ConversationTurn | null;
@@ -186,9 +190,7 @@ export function DashboardPage({
   const inbox = view.assignment.filter((row) => row.confidence !== "high" && !dismissed.includes(row.entity_id));
   const last = resolveLast(lastTurn, turns);
   const heard = last ? journalHeard(last) : "";
-  const canReplay = last ? canJournalReplay(last) : false;
   const canTeach = Boolean(last && MISS.has(last.decision) && heard);
-  const leftoverMiss = inbox.length > 0 || canTeach;
   const samples = trySentences(view.rooms, t);
   const lCopy = lotseCopy(locale);
 
@@ -245,115 +247,75 @@ export function DashboardPage({
         activeLang={activeLang}
         samples={samples}
         totalTurns={totalTurns}
+        openCount={inbox.length}
         live={live}
         canApply={canApply}
+        voiceHealth={voiceHealth}
         onApply={onApply}
         onReplay={onReplay}
         onOpenCalibrate={onOpenCalibrate}
+        onOpenVoice={onOpenVoice}
       />
 
-      {voiceHealth && onOpenVoice ? (
-        <Card className="mb-4 klar-surface-card">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex flex-wrap items-center gap-2.5 text-sm">
-              <MicIcon className="size-4 text-primary" />
-              <span className="font-medium">Klar Voice</span>
-              <Badge variant={voiceHealth.wyoming_stt_up ? "secondary" : "outline"} className="gap-1.5 text-xs">
-                <span className={`size-2 rounded-full ${voiceHealth.wyoming_stt_up ? "bg-emerald-500" : "bg-rose-500"}`} />
-                {voiceHealth.wyoming_stt_up ? "Wyoming STT" : "Offline"}
-              </Badge>
-              <Badge variant="outline" className="text-xs mono">
-                {voiceHealth.enrolled_people} {locale.toLowerCase().startsWith("de") ? "Stimmen" : "voices"} · {voiceHealth.satellites}{" "}
-                {locale.toLowerCase().startsWith("de") ? "Satelliten" : "sats"}
-              </Badge>
-              {voiceHealth.voxlock_loaded ? <Badge variant="default" className="text-xs">VoxLock v2</Badge> : null}
-            </div>
-            <Button variant="outline" size="sm" type="button" onClick={onOpenVoice}>
-              {t.voice} →
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {last ? (
-        <Card className="mb-4 klar-surface-card">
-          <CardHeader className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle>{t.lastTurn}</CardTitle>
-                <DecisionBadge decision={last.decision} />
-                {last.speaker_name ? (
-                  <span className="chip inline-flex items-center gap-1.5">
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ background: last.speaker_color || "var(--primary)" }}
-                    />
-                    {last.speaker_name}
-                  </span>
-                ) : null}
-                {last.preferred_area ? <span className="chip">{t.heardIn}: {last.preferred_area}</span> : null}
-              </div>
-              {heard ? <p className="heard-quote">{heard}</p> : <p className="muted m-0">—</p>}
-              {last.speech ? <div className="speech-box"><p className="muted m-0">{last.speech}</p></div> : null}
+      {inbox.length > 0 ? (
+        <Card className="mb-5 card-attention">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold m-0">{inbox.length} {t.needsWork}</h2>
+              <p className="muted m-0 text-sm truncate">
+                {inbox[0]?.name} · {(inbox[0]?.reasons ?? []).map((reason) => inboxReason(reason, t)).join(", ")}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="ghost" size="sm" type="button" onClick={() => setWhyOpen(true)}>{whyThisBand(t)}</Button>
-              <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
-              {heard ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  type="button"
-                  onClick={() => askLotse(`"${heard}" → ${last.decision}${last.speech ? ` (${last.speech})` : ""}`)}
-                >
-                  <SparklesIcon data-icon="inline-start" className="size-3.5" />
-                  {lCopy.askLotse}
-                </Button>
-              ) : null}
-              <Button variant="outline" size="sm" type="button" onClick={() => void undoLast()} disabled={busy}>{t.undoLastCommand}</Button>
+              <Button variant="ghost" size="sm" type="button" onClick={() => askLotse(t.trainerPromptGaps)}>
+                <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                {lCopy.askLotse}
+              </Button>
+              <Button variant="outline" size="sm" type="button" onClick={onOpenCalibrate}>{t.calibrate}</Button>
             </div>
-          </CardHeader>
-          {undoSpeech ? <CardContent><p className="muted" role="status">{undoSpeech}</p></CardContent> : null}
-        </Card>
-      ) : null}
-
-      {leftoverMiss ? (
-        <Card className="mb-4 card-attention">
-          <CardContent className="flex flex-col gap-3">
-            {inbox.length > 0 ? (
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2>{view.counts.leftover} {t.needsWork}</h2>
-                  <p className="muted m-0">{inbox[0]?.name} · {(inbox[0]?.reasons ?? []).map((reason) => inboxReason(reason, t)).join(", ")}</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" size="sm" type="button" onClick={() => askLotse(t.trainerPromptGaps)}>
-                    <SparklesIcon data-icon="inline-start" className="size-3.5" />
-                    {lCopy.askLotse}
-                  </Button>
-                  <Button variant="outline" size="sm" type="button" onClick={onOpenCalibrate}>{t.calibrate}</Button>
-                </div>
-              </div>
-            ) : null}
-            {canTeach ? (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  disabled={!heard}
-                  onClick={() => {
-                    if (heard) onTeach?.(heard);
-                  }}
-                >
-                  {t.rememberAsPhrase}
-                </Button>
-                <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(heard)} disabled={!canReplay}>{t.inLab}</Button>
-              </div>
-            ) : null}
           </CardContent>
         </Card>
       ) : null}
+
+      {/* Live Pulse Bento: Activity Spotlight + Feed (7) | Voice Studio & Home Confidence (5) */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 mb-5 items-start">
+        <div className="lg:col-span-7">
+          <DashboardLivePulse
+            last={last}
+            turns={turns}
+            t={t}
+            locale={locale}
+            live={live}
+            busy={busy}
+            canTeach={canTeach}
+            undoSpeech={undoSpeech}
+            onOpenWhy={() => setWhyOpen(true)}
+            onReplay={onReplay}
+            onUndoLast={() => void undoLast()}
+            onTeach={onTeach}
+            onOpenConversations={onOpenConversations}
+          />
+        </div>
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          {voiceHealth && onOpenVoice ? (
+            <DashboardVoiceCard
+              voiceHealth={voiceHealth}
+              locale={locale}
+              t={t}
+              onOpenVoice={onOpenVoice}
+              onOpenVoicePeople={onOpenVoicePeople}
+            />
+          ) : null}
+          <Card className="overflow-visible klar-surface-card">
+            <CardHeader className="pb-2">
+              <CardTitle>{t.confidence}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} readyLabel={t.coverageReady} />
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       <Suspense fallback={null}>
         <CorrelationSuite results={results} locale={locale} />
@@ -396,14 +358,6 @@ export function DashboardPage({
         </Card>
         <Card className="overflow-visible klar-surface-card">
           <CardHeader>
-            <CardTitle>{t.confidence}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} readyLabel={t.coverageReady} />
-          </CardContent>
-        </Card>
-        <Card className="overflow-visible klar-surface-card">
-          <CardHeader>
             <CardTitle>{t.rooms}</CardTitle>
           </CardHeader>
           <CardContent>
@@ -416,26 +370,6 @@ export function DashboardPage({
           </CardHeader>
           <CardContent>
             <AreaTrend data={view.traffic.by_day} unit={t.unitsTurns} />
-          </CardContent>
-        </Card>
-        <Card className="overflow-visible klar-surface-card">
-          <CardHeader>
-            <CardTitle>{t.recent}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {turns.length === 0 ? <Empty text={t.emptyBundle} /> : null}
-            {turns.slice(-6).reverse().map((row) => {
-              const line = journalHeard(row);
-              return (
-                <div className="recent-row" key={`${row.conversation_id}-${row.ts_ms}`}>
-                  <div className="flex items-center gap-2 min-w-0">
-                    <DecisionBadge decision={row.decision} />
-                    <span className="truncate">{line || row.decision}</span>
-                  </div>
-                  <Button variant="ghost" size="sm" type="button" onClick={() => onReplay(line)} disabled={!canJournalReplay(row)}>{t.replay}</Button>
-                </div>
-              );
-            })}
           </CardContent>
         </Card>
       </section>

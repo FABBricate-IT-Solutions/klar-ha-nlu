@@ -8,7 +8,8 @@ import { gzipSync } from "node:zlib";
 const KB = 1024;
 const BUDGET = {
   // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
-  entry: { raw: 1215 * KB, gzip: 500 * KB },
+  // 1225 kB raw: Dashboard Command Center (Live Pulse spotlight/feed, Klar Voice home card, KPI meters/sparkline; gzip stays ~365 kB of 500 kB).
+  entry: { raw: 1225 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).
@@ -37,7 +38,8 @@ const BUDGET = {
   // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
   // 4605/1580 JS: Klar Voice release hardening (delete confirmation dialog, authenticated LAN audio playback,
   // Replay Lab threshold apply, secret-configured indicators, and full DE/EN localization in lazy Voice chunk).
-  js: { raw: 4605 * KB, gzip: 1580 * KB },
+  // 4615/1580 JS: Dashboard Command Center + mobile scrollable tab rail headroom (gzip stays under 1580 kB).
+  js: { raw: 4615 * KB, gzip: 1580 * KB },
   css: { raw: 185 * KB, gzip: 30 * KB },
 };
 

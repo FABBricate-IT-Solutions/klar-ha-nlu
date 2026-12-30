@@ -4,7 +4,7 @@ import { App } from "../src/App";
 import { de } from "../src/i18n/de";
 import { en } from "../src/i18n/en";
 import { fakeEngine } from "./support/fakeEngine";
-import { storedSettings, storedUi } from "./support/fixtures";
+import { storedDashboard, storedSettings, storedUi } from "./support/fixtures";
 import { renderUi } from "./support/render";
 
 // The operator chrome (navigation, page titles) follows the UI language saved in the engine. The
@@ -113,5 +113,36 @@ describe("the app chrome", () => {
 
     await waitFor(() => expect(engine.to("POST /api/v2/parse")).toHaveLength(1));
     expect(engine.to("POST /api/v2/parse")[0].body).toMatchObject({ language: "en" });
+  });
+
+  it("hides the header open-assignments badge when all items are dismissed and omits the Hauskontext badge", async () => {
+    fakeEngine({
+      stored: {
+        ui: { ...storedUi, locale: "de", dismissed: ["light.decke"] },
+        dashboard: {
+          ...storedDashboard,
+          counts: { ...storedDashboard.counts, leftover: 1 },
+          assignment: [
+            {
+              entity_id: "light.decke",
+              name: "Decke",
+              domain: "light",
+              area: null,
+              suggested_area: null,
+              confidence: "medium",
+              reasons: ["missing_area"],
+              aliases: [],
+              tags: [],
+            },
+          ],
+        },
+      },
+    });
+    renderUi(<App />);
+
+    await screen.findByRole("heading", { name: de.understandsHome });
+    expect(screen.queryByText(`1 ${de.open}`)).not.toBeInTheDocument();
+    expect(screen.queryByText(de.ragModeShort)).not.toBeInTheDocument();
+    expect(screen.queryByText(de.chatMode)).not.toBeInTheDocument();
   });
 });

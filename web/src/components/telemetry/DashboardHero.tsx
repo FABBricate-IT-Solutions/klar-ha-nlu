@@ -1,6 +1,7 @@
-import { ActivityIcon, CheckCircle2Icon, CpuIcon, GaugeIcon } from "lucide-react";
+import { ActivityIcon, CheckCircle2Icon, CpuIcon, GaugeIcon, MicIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { VoiceHealthSummary } from "../../api";
 import type { Messages } from "../../i18n";
 import type { Dashboard as DashboardData, Locale } from "../../types";
 import { HeroQuickTest } from "./HeroQuickTest";
@@ -13,11 +14,14 @@ export function DashboardHero({
   activeLang,
   samples,
   totalTurns,
+  openCount,
   live,
   canApply,
+  voiceHealth,
   onApply,
   onReplay,
   onOpenCalibrate,
+  onOpenVoice,
 }: {
   view: DashboardData;
   t: Messages;
@@ -25,11 +29,14 @@ export function DashboardHero({
   activeLang: string;
   samples: string[];
   totalTurns: number;
+  openCount: number;
   live?: boolean;
   canApply: boolean;
+  voiceHealth?: VoiceHealthSummary | null;
   onApply: () => void;
   onReplay: (text: string) => void;
   onOpenCalibrate: () => void;
+  onOpenVoice?: () => void;
 }) {
   const tCopy = telemetryCopy(locale);
   const results = view.results;
@@ -38,10 +45,13 @@ export function DashboardHero({
   const autonomyRate = results?.total
     ? results.nlu_autonomy_rate ?? ((results.decision_mix.execute + results.decision_mix.confirm) / results.total)
     : 1;
+  const autonomyPct = Math.round(Math.max(0, Math.min(1, autonomyRate)) * 100);
   const readinessPct = view.counts.assist > 0 ? Math.round((view.counts.high / view.counts.assist) * 100) : 100;
   const repeats = results?.repeats_within_30s ?? 0;
   const latency = results?.latency_us;
   const hasLatency = Boolean(latency && latency.samples > 0);
+  const sparkDays = view.traffic.by_day.slice(-7);
+  const sparkMax = Math.max(1, ...sparkDays.map((d) => d.count));
 
   return (
     <>
@@ -54,11 +64,27 @@ export function DashboardHero({
                 {t.engineReady}
               </Badge>
               {live ? <span className="chip">{tCopy.heroLiveSignal}</span> : null}
+              {voiceHealth && onOpenVoice ? (
+                <button
+                  type="button"
+                  onClick={onOpenVoice}
+                  className="chip inline-flex items-center gap-1.5 cursor-pointer hover:border-primary/60 transition"
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${voiceHealth.wyoming_stt_up ? "bg-emerald-500" : "bg-rose-500"}`}
+                    aria-hidden="true"
+                  />
+                  <MicIcon className="size-3" aria-hidden="true" />
+                  <span>Klar Voice</span>
+                  {voiceHealth.voxlock_loaded ? <span className="text-primary">· VoxLock</span> : null}
+                </button>
+              ) : null}
               <span className="chip">{llm && llm.calls > 0 ? tCopy.heroVoiceLlm : tCopy.heroPureNlu}</span>
             </div>
             <h1>{t.understandsHome}</h1>
             <p className="muted m-0">
-              {view.counts.assist} {t.assistVisible} · {view.counts.rooms} {t.rooms} · {view.counts.leftover} {t.open}
+              {view.counts.assist} {t.assistVisible} · {view.counts.rooms} {t.rooms}
+              {openCount > 0 ? ` · ${openCount} ${t.open}` : ""}
             </p>
           </div>
           {canApply ? <Button type="button" onClick={onApply}>{t.applyAll}</Button> : null}
@@ -79,6 +105,9 @@ export function DashboardHero({
             <CpuIcon className="size-4 text-muted-foreground" aria-hidden="true" />
           </div>
           <div className="klar-kpi-value">{formatPct(autonomyRate)}</div>
+          <div className="klar-kpi-meter" aria-hidden="true">
+            <span className="is-high" style={{ width: `${autonomyPct}%` }} />
+          </div>
           <div className="klar-kpi-sub">{tCopy.kpiAutonomySub}</div>
         </div>
 
@@ -88,6 +117,9 @@ export function DashboardHero({
             <CheckCircle2Icon className="size-4 text-muted-foreground" aria-hidden="true" />
           </div>
           <div className="klar-kpi-value">{readinessPct}%</div>
+          <div className="klar-kpi-meter" aria-hidden="true">
+            <span className="is-brand" style={{ width: `${readinessPct}%` }} />
+          </div>
           <div className="klar-kpi-sub">
             {view.counts.high} · {tCopy.kpiReadinessSub.replace("{total}", String(view.counts.assist))}
           </div>
@@ -98,7 +130,16 @@ export function DashboardHero({
             <span className="klar-kpi-label">{tCopy.kpiThroughput}</span>
             <ActivityIcon className="size-4 text-muted-foreground" aria-hidden="true" />
           </div>
-          <div className="klar-kpi-value">{totalTurns}</div>
+          <div className="flex items-end justify-between gap-3">
+            <div className="klar-kpi-value">{totalTurns}</div>
+            {sparkDays.length > 1 ? (
+              <div className="klar-kpi-spark" aria-hidden="true">
+                {sparkDays.map((d) => (
+                  <span key={d.day} style={{ height: `${Math.max(18, Math.round((d.count / sparkMax) * 100))}%` }} />
+                ))}
+              </div>
+            ) : null}
+          </div>
           <div className="klar-kpi-sub">
             {repeats > 0 ? tCopy.kpiRepeatsSub.replace("{n}", String(repeats)) : tCopy.kpiNoRepeats}
           </div>
@@ -111,6 +152,9 @@ export function DashboardHero({
           </div>
           <div className="klar-kpi-value">
             {hasLatency && latency ? formatLatencyUs(latency.p50_us) : "< 1 ms"}
+          </div>
+          <div className="klar-kpi-meter" aria-hidden="true">
+            <span className="is-cyan" style={{ width: hasLatency && latency ? `${Math.max(12, Math.min(100, 100 - Math.round(latency.p50_us / 100)))}%` : "96%" }} />
           </div>
           <div className="klar-kpi-sub">
             {hasLatency && latency
