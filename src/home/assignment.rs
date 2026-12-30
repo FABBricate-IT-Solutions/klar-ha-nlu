@@ -137,7 +137,8 @@ pub fn build_dashboard(
     let high = assignment.iter().filter(|row| row.confidence == Confidence::High).count();
     let medium = assignment.iter().filter(|row| row.confidence == Confidence::Medium).count();
     let low = assignment.iter().filter(|row| row.confidence == Confidence::Low).count();
-    let leftover = medium + low;
+    let leftover =
+        assignment.iter().filter(|row| row.confidence != Confidence::High && !dismissed.iter().any(|id| id == &row.entity_id)).count();
     Dashboard {
         counts: Counts {
             all: home.entities.len(),

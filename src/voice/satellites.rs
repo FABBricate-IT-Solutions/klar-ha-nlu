@@ -63,6 +63,8 @@ pub struct SatellitePatch {
 pub struct SatelliteRuntime {
     pub state: String,
     pub listening_since: Option<f64>,
+    #[serde(skip)]
+    pub responding_since: Option<f64>,
     pub last_seen_at: Option<f64>,
     pub last_speaker: Option<RecognizedSpeaker>,
     pub last_transcript: Option<String>,
@@ -74,6 +76,7 @@ impl Default for SatelliteRuntime {
         Self {
             state: "unknown".to_string(),
             listening_since: None,
+            responding_since: None,
             last_seen_at: None,
             last_speaker: None,
             last_transcript: None,
@@ -185,19 +188,34 @@ impl SatelliteStore {
         rt.last_seen_at = Some(now);
     }
 
-    pub fn update_state(&self, entity_id: &str, state: &str, friendly_name: Option<&str>) {
+    /// Update live satellite state and return measured TTS playback duration (ms) on `responding -> idle`.
+    pub fn update_state(&self, entity_id: &str, state: &str, friendly_name: Option<&str>) -> Option<u64> {
         let now = now_unix();
         if !self.configs.read().contains_key(entity_id) {
             self.upsert_discovered(entity_id, friendly_name.unwrap_or(entity_id), state, None);
-            return;
+            return None;
         }
         let mut rts = self.runtime.write();
         let rt = rts.entry(entity_id.to_string()).or_default();
+        let mut tts_ms: Option<u64> = None;
         if state == "listening" {
             rt.listening_since = Some(now);
+            rt.responding_since = None;
+        } else if state == "responding" {
+            if rt.state != "responding" {
+                rt.responding_since = Some(now);
+            }
+        } else if state == "idle" {
+            if let Some(since) = rt.responding_since.take() {
+                let elapsed = ((now - since).max(0.0) * 1000.0).round() as u64;
+                if (50..=120_000).contains(&elapsed) {
+                    tts_ms = Some(elapsed);
+                }
+            }
         }
         rt.state = state.to_string();
         rt.last_seen_at = Some(now);
+        tts_ms
     }
 
     pub fn patch(&self, entity_id: &str, patch: SatellitePatch) -> Result<SatelliteView, String> {

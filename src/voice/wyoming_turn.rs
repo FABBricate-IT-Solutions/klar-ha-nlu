@@ -62,6 +62,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     satellite_id: &str,
     satellite_name: &str,
     language: &str,
+    prefetched_boost: Option<String>,
     already_pushed: bool,
     pushed_speaker_id: Option<&str>,
     writer: &mut W,
@@ -110,7 +111,14 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         });
     }
 
-    let nlu_boost = if settings.auto_asr_boost { rt.resolve_asr_boost(language).await } else { None };
+    let nlu_boost = if settings.auto_asr_boost {
+        match prefetched_boost {
+            Some(b) => Some(b),
+            None => rt.resolve_asr_boost(language).await,
+        }
+    } else {
+        None
+    };
     let prompt_str = rt.settings.resolve_stt_prompt(nlu_boost.as_deref());
     let stt_prompt = (!prompt_str.is_empty()).then_some(prompt_str);
 

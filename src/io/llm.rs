@@ -430,6 +430,7 @@ pub async fn llm_assist(
     }
     let stream = body.stream.unwrap_or(true);
     let conversation_id = body.conversation_id.clone();
+    let decision_override = uses_external_data(&body).then_some("chat_data_external");
     let endpoint = state.llm.lock().await.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
     let journal = state.journal.clone();
     let model = endpoint.model.clone();
@@ -438,7 +439,15 @@ pub async fn llm_assist(
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<Result<Event, Infallible>>();
         tokio::spawn(async move {
             let started = Instant::now();
+            let mut ttft_ms: Option<u64> = None;
             let result = assist_on(&endpoint, body, |event| {
+                if ttft_ms.is_none() {
+                    if let ChatEvent::Delta { text } = event {
+                        if !text.is_empty() {
+                            ttft_ms = Some(started.elapsed().as_millis() as u64);
+                        }
+                    }
+                }
                 let _ = tx.send(Ok(json_event(event)));
             })
             .await;
@@ -447,7 +456,7 @@ pub async fn llm_assist(
                     record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                     if out.tool.is_none() {
                         let ms = started.elapsed().as_millis() as u64;
-                        journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "chat", Some(ms));
+                        journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms), ttft_ms);
                     }
                 }
                 Err(err) => {
@@ -464,7 +473,7 @@ pub async fn llm_assist(
                 record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                 if out.tool.is_none() {
                     let ms = started.elapsed().as_millis() as u64;
-                    journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "chat", Some(ms));
+                    journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms), None);
                 }
                 if let Some(tool) = out.tool {
                     Ok(Json(tool.event()).into_response())
@@ -502,6 +511,22 @@ pub fn status_for(err: &LlmError) -> StatusCode {
 const ASSIST_EXTRA_LIMIT: usize = 2048;
 const CHAT_MESSAGES_LIMIT: usize = 48;
 const CHAT_MESSAGE_CHARS_LIMIT: usize = 32_768;
+
+fn uses_external_data(body: &AssistRequest) -> bool {
+    let kind = body.kind.trim().to_ascii_lowercase();
+    if matches!(kind.as_str(), "news" | "lookup" | "web_lookup" | "briefing") {
+        return true;
+    }
+    if body.facts.is_some() {
+        return true;
+    }
+    body.tool_messages.iter().any(|msg| {
+        msg.tool_calls.iter().any(|tc| {
+            let name = tc.function.name.trim().to_ascii_lowercase();
+            name == "klar.news" || name == "klar.lookup" || name.contains("news") || name.contains("lookup")
+        })
+    })
+}
 
 fn inject_assist_speaker(body: &mut AssistRequest, note: &str) {
     let existing = body.extra_system.as_deref().map(str::trim).unwrap_or("");

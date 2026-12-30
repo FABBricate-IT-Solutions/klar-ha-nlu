@@ -83,6 +83,10 @@ pub struct ConversationTurn {
     pub parse_us: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub llm_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_ttft_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tts_ms: Option<u64>,
 }
 
 #[derive(Clone)]
@@ -232,11 +236,41 @@ impl ConversationJournal {
         self.list().into_iter().filter(|turn| turn.conversation_id == conversation_id).collect()
     }
 
+    pub fn note_tts_ms(&self, tts_ms: u64) {
+        let policy = *self.policy.read();
+        if policy.max_turns == 0 || tts_ms == 0 {
+            return;
+        }
+        let now = now_ms();
+        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+        if let Some(turn) = turns.iter_mut().rev().find(|t| t.tts_ms.is_none() && now.saturating_sub(t.ts_ms) <= 60_000) {
+            turn.tts_ms = Some(tts_ms);
+            let published = turn.clone();
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+            drop(turns);
+            self.publish(&published);
+        }
+    }
+
     pub fn note_spoken(&self, conversation_id: Option<&str>, speech: &str, source: &str) {
-        self.note_spoken_with_latency(conversation_id, speech, source, None);
+        self.note_spoken_with_decision(conversation_id, speech, source, None, None, None);
     }
 
     pub fn note_spoken_with_latency(&self, conversation_id: Option<&str>, speech: &str, source: &str, llm_ms: Option<u64>) {
+        self.note_spoken_with_decision(conversation_id, speech, source, None, llm_ms, None);
+    }
+
+    pub fn note_spoken_with_decision(
+        &self,
+        conversation_id: Option<&str>,
+        speech: &str,
+        source: &str,
+        decision_override: Option<&str>,
+        llm_ms: Option<u64>,
+        llm_ttft_ms: Option<u64>,
+    ) {
         let policy = *self.policy.read();
         if policy.max_turns == 0 {
             return;
@@ -251,8 +285,14 @@ impl ConversationJournal {
         if let Some(turn) = turns.iter_mut().rev().find(|turn| turn.conversation_id == id) {
             turn.speech = speech;
             turn.speech_source = Some(source.to_string());
+            if let Some(dec) = decision_override {
+                turn.decision = dec.to_string();
+            }
             if llm_ms.is_some() {
                 turn.llm_ms = llm_ms;
+            }
+            if llm_ttft_ms.is_some() {
+                turn.llm_ttft_ms = llm_ttft_ms;
             }
             // Keep the original ts_ms: the card shows when the user spoke, not when the engine
             // LLM answered, and the live view keys on conversation_id:ts_ms. A fresh ts would jump
@@ -265,7 +305,7 @@ impl ConversationJournal {
             self.publish(&published);
             return;
         }
-        let turn = llm_turn(id, speech, source, llm_ms);
+        let turn = llm_turn(id, speech, source, decision_override, llm_ms, llm_ttft_ms);
         let dropped_age = enforce_age(&mut turns, turn.ts_ms, policy);
         turns.push(turn.clone());
         let overflow = turns.len() > policy.max_turns;
@@ -334,13 +374,18 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         }
     }
     let parse_us: u64 = outcome.trace.stages.iter().map(|s| s.duration_us).sum();
+    let decision = if outcome.briefing && matches!(outcome.decision, ParseDecision::Chat) {
+        "chat_data_external"
+    } else {
+        decision_name(&outcome.decision)
+    };
     ConversationTurn {
         conversation_id: outcome.conversation_id.clone(),
         ts_ms: now_ms(),
         text: Some(outcome.text.clone()),
         // Tokens rebuild the utterance for the replay button; exports redact them (D-20).
         tokens: replay_tokens(&outcome.text),
-        decision: decision_name(&outcome.decision).into(),
+        decision: decision.into(),
         reject_reason,
         speech: outcome.speech.clone(),
         speech_source: None,
@@ -359,6 +404,8 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         speaker_score: None,
         parse_us: (parse_us > 0).then_some(parse_us),
         llm_ms: None,
+        llm_ttft_ms: None,
+        tts_ms: None,
     }
 }
 
@@ -415,13 +462,20 @@ fn sanitize_journal_speech(raw: &str) -> Option<String> {
     Some(speech.to_string())
 }
 
-fn llm_turn(conversation_id: String, speech: String, source: &str, llm_ms: Option<u64>) -> ConversationTurn {
+fn llm_turn(
+    conversation_id: String,
+    speech: String,
+    source: &str,
+    decision_override: Option<&str>,
+    llm_ms: Option<u64>,
+    llm_ttft_ms: Option<u64>,
+) -> ConversationTurn {
     ConversationTurn {
         conversation_id,
         ts_ms: now_ms(),
         text: None,
         tokens: Vec::new(),
-        decision: if source == "chat" { "chat".into() } else { "execute".into() },
+        decision: decision_override.map(str::to_string).unwrap_or_else(|| if source == "chat" { "chat".into() } else { "execute".into() }),
         reject_reason: None,
         speech,
         speech_source: Some(source.to_string()),
@@ -440,6 +494,8 @@ fn llm_turn(conversation_id: String, speech: String, source: &str, llm_ms: Optio
         speaker_score: None,
         parse_us: None,
         llm_ms,
+        llm_ttft_ms,
+        tts_ms: None,
     }
 }
 

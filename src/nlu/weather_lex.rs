@@ -504,6 +504,9 @@ fn is_spaced_script(word: &str) -> bool {
 }
 
 fn bounded_contains(hay: &str, needle: &str) -> bool {
+    if needle.is_empty() {
+        return false;
+    }
     let mut from = 0;
     while let Some(rel) = hay[from..].find(needle) {
         let start = from + rel;

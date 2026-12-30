@@ -76,6 +76,10 @@ impl AppState {
         }));
         let journal =
             ConversationJournal::open_with_retention(&data_dir, loaded.settings.journal_retention_hours, loaded.settings.journal_max_turns);
+        let tts_journal = journal.clone();
+        voice.ha.set_on_tts_done(Arc::new(move |tts_ms: u64| {
+            tts_journal.note_tts_ms(tts_ms);
+        }));
         Self {
             home,
             sessions: Arc::new(Mutex::new(Sessions::default())),

@@ -108,6 +108,9 @@ impl<'a> Clause<'a> {
         }
         let mut requested = false;
         while let Some((at, len)) = start(&spots).and_then(|at| phrase_at(tokens, &spots, at, words.request_frames).map(|len| (at, len))) {
+            if len == 0 {
+                break;
+            }
             spots[at..at + len].fill(Spot::Skipped);
             requested = true;
         }

@@ -60,13 +60,29 @@ fn compute_mentions_home(tokens: &[String], home: &HomeGraph) -> bool {
         return true;
     }
     let area_hit = if let Some(index) = home.label_index.as_ref().filter(|idx| idx.areas_fresh(&home.areas)) {
-        tokens.iter().any(|token| !token.is_empty() && index.area_compact_set.contains(token.as_str()))
+        tokens.iter().any(|token| {
+            !token.is_empty()
+                && (index.area_compact_set.contains(token.as_str())
+                    || (token.len() >= 6
+                        && index.area_compact_set.iter().any(|area| {
+                            area.len() >= 3 && token.starts_with(area.as_str()) && is_device_suffix(&token[area.len()..], cat)
+                        })))
+        })
     } else {
         home.areas.iter().any(|area| {
             std::iter::once(compact(&area.area_id))
                 .chain(std::iter::once(compact(&area.name)))
                 .chain(area.aliases.iter().map(|alias| compact(alias)))
-                .any(|name| !name.is_empty() && tokens.iter().any(|token| token == &name))
+                .any(|name| {
+                    !name.is_empty()
+                        && tokens.iter().any(|token| {
+                            token == &name
+                                || (token.len() >= 6
+                                    && name.len() >= 3
+                                    && token.starts_with(&name)
+                                    && is_device_suffix(&token[name.len()..], cat))
+                        })
+                })
         })
     };
     if area_hit {
@@ -92,21 +108,46 @@ fn compute_mentions_home(tokens: &[String], home: &HomeGraph) -> bool {
             token.len() > 3
                 && !cat.is_question_start(token)
                 && !cat.is_question_word(token)
-                && index
+                && (index
                     .mention_by_token
                     .get(token.as_str())
                     .is_some_and(|rows| rows.iter().any(|&idx| home.entities.get(idx).is_some_and(|e| assist_visible(e, home))))
+                    || (token.len() >= 6 && home.entities.iter().any(|e| assist_visible(e, home) && compact(&e.name) == token.as_str())))
         });
     }
     home.entities.iter().filter(|entity| assist_visible(entity, home)).any(|entity| {
         let name = fold_umlaut(&entity.name);
+        let joined = compact(&entity.name);
         tokens.iter().any(|token| {
             token.len() > 3
                 && !cat.is_question_start(token)
                 && !cat.is_question_word(token)
-                && (name.split([' ', '_']).any(|part| part == token) || entity.aliases.iter().any(|alias| alias == token))
+                && (token == &joined
+                    || name.split([' ', '_']).any(|part| part == token)
+                    || entity.aliases.iter().any(|alias| alias == token))
         })
     })
+}
+
+fn is_device_suffix(raw: &str, cat: &crate::lang::Catalog) -> bool {
+    let trimmed = raw.strip_prefix('n').or_else(|| raw.strip_prefix('s')).unwrap_or(raw);
+    for candidate in [raw, trimmed] {
+        if candidate.is_empty() {
+            continue;
+        }
+        let slice = [candidate.to_string()];
+        if cat.any(&slice, cat.light_nouns())
+            || cat.any(&slice, cat.climate_nouns())
+            || cat.any(&slice, cat.cover_nouns())
+            || cat.any(&slice, cat.fan_nouns())
+            || cat.any(&slice, cat.lock_nouns())
+            || cat.any(&slice, cat.vacuum_nouns())
+            || cat.any(&slice, cat.media_nouns())
+        {
+            return true;
+        }
+    }
+    false
 }
 
 pub(crate) fn light_rooms_for_clarify(home: &HomeGraph) -> Vec<String> {
