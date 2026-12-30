@@ -1464,6 +1464,256 @@ input.klar-hero-input {
   background: var(--surface);
 }
 
+/* Settings Studio & Tactile Form Rows */
+.klar-settings-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line));
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 0) 0 0 / 20px 20px,
+    linear-gradient(135deg, color-mix(in srgb, var(--brand) 8%, var(--surface)), color-mix(in srgb, var(--cyan) 4%, var(--surface)));
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.klar-settings-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+.klar-setting-row {
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--bg) 48%, var(--surface));
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.klar-setting-row:hover {
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--line));
+}
+
+.klar-setting-row[data-checked="true"] {
+  border-color: color-mix(in srgb, var(--brand) 34%, var(--line));
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+
+.klar-prompt-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--line));
+  border-inline-start: 3px solid var(--brand);
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+}
+
+.klar-doctor-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 52%, var(--surface));
+}
+
+.klar-doctor-tile.is-ok {
+  border-color: color-mix(in srgb, var(--high) 34%, var(--line));
+}
+
+.klar-doctor-tile.is-warn {
+  border-color: color-mix(in srgb, var(--medium) 40%, var(--line));
+}
+
+.klar-doctor-ops {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 50%, var(--surface));
+}
+
+.klar-backup-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 50%, var(--surface));
+}
+
+.klar-dropzone-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 14px;
+  border-radius: 11px;
+  border: 1.5px dashed color-mix(in srgb, var(--brand) 40%, var(--line));
+  background: color-mix(in srgb, var(--brand) 4%, var(--surface));
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.klar-dropzone-btn:hover {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+
+/* Designer Visual Timelines (Conversations & Voice Sessions) */
+.klar-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.klar-timeline-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-inline-start: 26px;
+}
+
+.klar-timeline-group::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 28px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--brand) 45%, var(--line)), color-mix(in srgb, var(--line) 45%, transparent));
+}
+
+.klar-timeline-day {
+  margin-inline-start: -26px;
+}
+
+.klar-timeline-day-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line));
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.klar-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.klar-timeline-node {
+  position: absolute;
+  inset-inline-start: -22px;
+  top: 18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+.klar-timeline-card .speech-box {
+  border-inline-start: 3px solid var(--line);
+}
+
+.klar-voice-tl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline-start: 18px;
+}
+
+.klar-voice-tl::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--brand) 45%, var(--line)), color-mix(in srgb, var(--line) 35%, transparent));
+}
+
+.klar-voice-tl-item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.klar-voice-tl-node {
+  position: absolute;
+  inset-inline-start: -17px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.klar-voice-tl-node.is-selected {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 25%, transparent);
+}
+
+.klar-mini-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  padding: 2px 0;
+}
+
+.klar-mini-wave > span {
+  flex: 1 1 0;
+  min-width: 2px;
+  border-radius: 999px;
+  opacity: 0.72;
+}
+
+.klar-event-trace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.klar-event-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 60%, var(--surface));
+  font-size: 11px;
+  color: var(--text);
+}
+
 .klar-corr-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));

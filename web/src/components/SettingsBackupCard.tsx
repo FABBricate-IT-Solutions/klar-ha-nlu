@@ -1,3 +1,4 @@
+import { DownloadIcon, FileArchiveIcon, ShieldAlertIcon, UploadIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, download, uploadSettingsBackup } from "../api";
@@ -14,9 +15,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsToggle } from "./SettingsToggle";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 
 export function SettingsBackupCard({
   t,
@@ -70,13 +70,20 @@ export function SettingsBackupCard({
 
   return (
     <>
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle>{t.settingsBackup}</CardTitle>
+      <Card className="w-full klar-surface-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2">
+            <FileArchiveIcon className="size-4 text-primary" aria-hidden="true" />
+            {t.settingsBackup}
+          </CardTitle>
           <CardDescription>{t.settingsBackupHint}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <FieldGroup>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <div className="klar-backup-pane">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <DownloadIcon className="size-4 text-primary" aria-hidden="true" />
+              <span>{t.settingsBackupDownload}</span>
+            </div>
             <SettingsToggle
               id="klar-backup-secrets"
               label={t.settingsBackupIncludeKey}
@@ -84,31 +91,48 @@ export function SettingsBackupCard({
               checked={includeKey}
               onCheckedChange={setIncludeKey}
             />
-            <Field>
-              <FieldLabel>{t.settingsBackupPickFile}</FieldLabel>
-              <input
-                ref={fileRef}
-                className="sr-only w-px max-w-px"
-                type="file"
-                accept=".tar.gz,.tgz,.tar,.gz,application/gzip,application/x-tar"
-                onChange={(ev) => setPicked(ev.target.files?.[0] || null)}
-              />
-              <Button variant="outline" type="button" onClick={() => fileRef.current?.click()}>
-                {t.settingsBackupPickFile}
+            <div className="pt-1">
+              <Button variant="default" type="button" onClick={startDownload}>
+                <DownloadIcon className="size-4" />
+                {t.settingsBackupDownload}
               </Button>
-              {picked ? <FieldDescription>{picked.name}</FieldDescription> : null}
-            </Field>
-            {status ? <p className="caption">{status}</p> : null}
-          </FieldGroup>
+            </div>
+          </div>
+
+          <div className="klar-backup-pane">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <UploadIcon className="size-4 text-primary" aria-hidden="true" />
+              <span>{t.settingsBackupRestore}</span>
+            </div>
+            <input
+              ref={fileRef}
+              className="sr-only w-px max-w-px"
+              type="file"
+              accept=".tar.gz,.tgz,.tar,.gz,application/gzip,application/x-tar"
+              onChange={(ev) => setPicked(ev.target.files?.[0] || null)}
+            />
+            <button
+              type="button"
+              className="klar-dropzone-btn"
+              onClick={() => fileRef.current?.click()}
+            >
+              <UploadIcon className="size-5 text-primary" aria-hidden="true" />
+              <span className="text-sm font-medium text-foreground">
+                {picked ? picked.name : t.settingsBackupPickFile}
+              </span>
+              <span className="mono text-[11px] text-muted-foreground">
+                {picked ? `${(picked.size / 1024).toFixed(1)} KB` : ".tar.gz / .tgz"}
+              </span>
+            </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <Button variant="outline" type="button" disabled={!picked} onClick={() => setConfirmRestore(true)}>
+                <ShieldAlertIcon className="size-4" />
+                {t.settingsBackupRestore}
+              </Button>
+              {status ? <span className="caption m-0">{status}</span> : null}
+            </div>
+          </div>
         </CardContent>
-        <CardFooter className="flex flex-wrap gap-2">
-          <Button variant="outline" type="button" onClick={startDownload}>
-            {t.settingsBackupDownload}
-          </Button>
-          <Button variant="outline" type="button" disabled={!picked} onClick={() => setConfirmRestore(true)}>
-            {t.settingsBackupRestore}
-          </Button>
-        </CardFooter>
       </Card>
       <AlertDialog open={confirmSecrets} onOpenChange={setConfirmSecrets}>
         <AlertDialogContent>

@@ -8,8 +8,9 @@ import { gzipSync } from "node:zlib";
 const KB = 1024;
 const BUDGET = {
   // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
-  // 1225 kB raw: Dashboard Command Center (Live Pulse spotlight/feed, Klar Voice home card, KPI meters/sparkline; gzip stays ~365 kB of 500 kB).
-  entry: { raw: 1225 * KB, gzip: 500 * KB },
+  // 1245 kB raw: Command Center Dashboard, Settings Studio (Doctor bento, Backup dropzone, tactile toggle rows),
+  // and designer Conversation/Voice Timelines (gzip stays ~369 kB of 500 kB).
+  entry: { raw: 1245 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).
@@ -38,10 +39,11 @@ const BUDGET = {
   // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
   // 4605/1580 JS: Klar Voice release hardening (delete confirmation dialog, authenticated LAN audio playback,
   // Replay Lab threshold apply, secret-configured indicators, and full DE/EN localization in lazy Voice chunk).
-  // 4625/1585 JS + 185/31 CSS: Dashboard Command Center, gradient/labeled charts, safe-zone scatter,
-  // mirrored VoiceWaveform, and live Journal/House readiness telemetry ribbons (first-paint gzip ~366 kB / 500 kB).
-  js: { raw: 4625 * KB, gzip: 1585 * KB },
-  css: { raw: 185 * KB, gzip: 31 * KB },
+  // 4645/1595 JS + 192/32 CSS: Dashboard Command Center, gradient/labeled charts, safe-zone scatter,
+  // mirrored VoiceWaveform, Settings Studio overhaul (Doctor bento, Backup dropzone, tactile rows),
+  // and designer Conversation/Voice Timelines with inline mini-waveforms & event traces (first-paint gzip ~369 kB / 500 kB).
+  js: { raw: 4645 * KB, gzip: 1595 * KB },
+  css: { raw: 192 * KB, gzip: 32 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

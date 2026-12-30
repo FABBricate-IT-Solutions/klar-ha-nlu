@@ -1,4 +1,4 @@
-import { ActivityIcon, CpuIcon, MessageSquareIcon, MicIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, CpuIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -211,18 +211,36 @@ export function SettingsPage({
   };
   return (
     <div className="page flex min-w-0 flex-col gap-5 overflow-x-hidden">
-      <section className="hero mb-0">
-        <div>
-          <h1>{t.settings}</h1>
-          <p className="muted">{t.engineHint}</p>
+      <section className="klar-settings-hero">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <SettingsIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.settings}</h1>
+            {loaded ? (
+              <span className="chip text-xs">
+                {shown.languages.length === 0
+                  ? (locale.startsWith("de") ? "Alle Sprachen" : "All languages")
+                  : shown.languages.join(", ")}
+              </span>
+            ) : null}
+            {llmReady ? (
+              <span className="chip inline-flex items-center gap-1.5 text-xs">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                LLM
+              </span>
+            ) : null}
+          </div>
+          <p className="muted m-0 text-sm">{t.engineHint}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" type="button" onClick={() => onReplayWizard?.()}>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="outline" size="sm" type="button" onClick={() => onReplayWizard?.()}>
             {t.setupReplay}
           </Button>
           {/* LLM has its own Save; Doctor is read-only (U-24 / 6.6). */}
           {view === "llm" || view === "doctor" ? null : (
-            <Button type="button" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
+            <Button type="button" size="sm" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
           )}
         </div>
       </section>
@@ -232,7 +250,7 @@ export function SettingsPage({
           <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
         </div>
       ) : null}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         <nav ref={subnavRef} className="subnav mb-0" aria-label={t.settings}>
           {settingsViews.map((item) => {
             const Icon = settingsIcons[item];
@@ -250,8 +268,10 @@ export function SettingsPage({
             );
           })}
         </nav>
-        <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
-        <p className="caption m-0">{t.haGlueHint}</p>
+        <div className="klar-settings-context">
+          <p className="m-0 text-sm text-foreground/90">{settingsHint(t, locale, view)}</p>
+          <p className="caption m-0">{t.haGlueHint}</p>
+        </div>
       </div>
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} locale={locale} /> : null}
       {view === "voice" && loaded ? (

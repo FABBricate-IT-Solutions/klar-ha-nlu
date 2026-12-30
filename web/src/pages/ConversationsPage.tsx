@@ -34,7 +34,32 @@ function turnRefineBand(raw: string | null | undefined): RefineBand | null {
 }
 
 function turnWhen(turn: ConversationTurn, locale: string | undefined): string {
-  return turn.ts_ms ? new Date(turn.ts_ms).toLocaleString(locale) : "";
+  return turn.ts_ms ? new Date(turn.ts_ms).toLocaleTimeString(locale) : "";
+}
+
+function dayBucketKey(tsMs: number): string {
+  if (!Number.isFinite(tsMs) || tsMs <= 0) return "unknown";
+  const d = new Date(tsMs);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function dayBucketLabel(key: string, tsMs: number, locale: string): string {
+  const de = locale.toLowerCase().startsWith("de");
+  const now = new Date();
+  const todayKey = dayBucketKey(now.getTime());
+  const yestKey = dayBucketKey(now.getTime() - 86_400_000);
+  if (key === todayKey) return de ? "Heute" : "Today";
+  if (key === yestKey) return de ? "Gestern" : "Yesterday";
+  if (!Number.isFinite(tsMs) || tsMs <= 0) return "—";
+  return new Date(tsMs).toLocaleDateString(de ? "de-DE" : undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+function decisionNodeColor(decision: string): string {
+  if (decision === "execute") return "var(--high)";
+  if (decision === "confirm") return "var(--brand)";
+  if (decision === "clarify") return "var(--medium)";
+  if (decision === "reject" || decision === "error") return "var(--danger)";
+  return "var(--cyan)";
 }
 
 function decisionLabel(t: Messages, decision: DecisionFilter): string {
@@ -138,6 +163,20 @@ export function ConversationsPage({
     });
     return () => clearLotsePageSnapshot("conversations");
   }, [items, query, decision, locale]);
+
+  const groupedItems = useMemo(() => {
+    const groups: { key: string; label: string; rows: ConversationTurn[] }[] = [];
+    for (const turn of items) {
+      const key = dayBucketKey(turn.ts_ms || 0);
+      const lastGroup = groups.at(-1);
+      if (lastGroup && lastGroup.key === key) {
+        lastGroup.rows.push(turn);
+      } else {
+        groups.push({ key, label: dayBucketLabel(key, turn.ts_ms || 0, locale), rows: [turn] });
+      }
+    }
+    return groups;
+  }, [items, locale]);
 
   return (
     <div className="page">
@@ -286,83 +325,103 @@ export function ConversationsPage({
         />
       )}
 
-      <div className="grid grid-cols-1 gap-3">
-        {items.map((turn, index) => {
-          const heard = journalHeard(turn);
-          const refineBand = turnRefineBand(turn.refine_band);
-          const when = turnWhen(turn, locale);
-          return (
-            <Card key={`${turn.conversation_id}-${turn.ts_ms}-${index}`} className="klar-surface-card">
-              <CardContent className="grid min-w-0 gap-2.5">
-                <div className="conv-head">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <DecisionBadge decision={turn.decision} />
-                    {turn.speaker_name ? (
-                      <span className="chip inline-flex items-center gap-1.5">
-                        <span
-                          className="size-2 rounded-full"
-                          style={{ background: turn.speaker_color || "var(--primary)" }}
-                        />
-                        {turn.speaker_name}
-                        {turn.speaker_score != null ? ` ${Math.round(turn.speaker_score * 100)}%` : ""}
-                      </span>
-                    ) : null}
-                    <h2 className="text-sm font-medium text-muted-foreground tabular">{when || turn.decision}</h2>
-                    {turn.preferred_area ? <span className="chip">{t.heardIn}: {turn.preferred_area}</span> : null}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <Button variant="ghost" size="sm" type="button" onClick={() => setWhy(turn)}>
-                      {whyThisBand(t)}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      type="button"
-                      onClick={() => onReplay(heard)}
-                      disabled={!canJournalReplay(turn)}
-                    >
-                      {t.replay}
-                    </Button>
-                    {heard ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        type="button"
-                        onClick={() => askLotse(`"${heard}" → ${turn.decision}${turn.speech ? ` (${turn.speech})` : ""}`)}
-                      >
-                        <SparklesIcon data-icon="inline-start" className="size-3.5" />
-                        {lCopy.askLotse}
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-                {heard ? <p className="heard-quote break-words">{heard}</p> : <p className="muted m-0">—</p>}
-                {turn.speech ? (
-                  <div className="speech-box">
-                    <p className="muted m-0 flex flex-wrap items-center gap-1.5">
-                      {turn.speech_source === "chat" ? <span className="chip">{t.speechChat}</span> : null}
-                      {turn.speech_source === "refine" ? <span className="chip">{t.speechRefined}</span> : null}
-                      {refineBand ? <span className="chip">{refineBandLabel(refineBand, t)}</span> : null}
-                      <span className="min-w-0 break-words">{turn.speech}</span>
-                    </p>
-                  </div>
-                ) : null}
-                <div className="flow pt-1">
-                  <MarkWrong turn={turn} t={t} />
-                  {canTeachFromMiss(turn) && (
-                    <TeachFromMiss
-                      heard={heard}
-                      t={t}
-                      onReplay={onReplay}
-                      onTeach={onTeach}
-                      intent={teachIntentFromNames(turn.last_names ?? [])}
+      <div className="klar-timeline">
+        {groupedItems.map((group) => (
+          <div key={group.key} className="klar-timeline-group">
+            <div className="klar-timeline-day">
+              <span className="klar-timeline-day-pill">
+                <span>{group.label}</span>
+                <span className="mono text-muted-foreground">{group.rows.length}</span>
+              </span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {group.rows.map((turn, index) => {
+                const heard = journalHeard(turn);
+                const refineBand = turnRefineBand(turn.refine_band);
+                const when = turnWhen(turn, locale);
+                const accent = decisionNodeColor(turn.decision);
+                return (
+                  <div key={`${turn.conversation_id}-${turn.ts_ms}-${index}`} className="klar-timeline-item">
+                    <span
+                      className="klar-timeline-node"
+                      style={{ background: accent, boxShadow: `0 0 0 4px color-mix(in srgb, ${accent} 18%, transparent)` }}
+                      aria-hidden="true"
                     />
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+                    <Card className="klar-surface-card klar-timeline-card flex-1 min-w-0">
+                      <CardContent className="grid min-w-0 gap-2.5 py-3.5">
+                        <div className="conv-head">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="mono text-xs font-medium text-muted-foreground tabular m-0">{when || turn.decision}</h2>
+                            <DecisionBadge decision={turn.decision} />
+                            {turn.speaker_name ? (
+                              <span className="chip inline-flex items-center gap-1.5">
+                                <span
+                                  className="size-2 rounded-full"
+                                  style={{ background: turn.speaker_color || "var(--primary)" }}
+                                />
+                                {turn.speaker_name}
+                                {turn.speaker_score != null ? ` ${Math.round(turn.speaker_score * 100)}%` : ""}
+                              </span>
+                            ) : null}
+                            {turn.preferred_area ? <span className="chip">{t.heardIn}: {turn.preferred_area}</span> : null}
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            <Button variant="ghost" size="sm" type="button" onClick={() => setWhy(turn)}>
+                              {whyThisBand(t)}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              type="button"
+                              onClick={() => onReplay(heard)}
+                              disabled={!canJournalReplay(turn)}
+                            >
+                              {t.replay}
+                            </Button>
+                            {heard ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                type="button"
+                                onClick={() => askLotse(`"${heard}" → ${turn.decision}${turn.speech ? ` (${turn.speech})` : ""}`)}
+                              >
+                                <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                                {lCopy.askLotse}
+                              </Button>
+                            ) : null}
+                          </div>
+                        </div>
+                        {heard ? <p className="heard-quote break-words m-0">{heard}</p> : <p className="muted m-0">—</p>}
+                        {turn.speech ? (
+                          <div className="speech-box" style={{ borderInlineStartColor: accent }}>
+                            <p className="muted m-0 flex flex-wrap items-center gap-1.5">
+                              {turn.speech_source === "chat" ? <span className="chip">{t.speechChat}</span> : null}
+                              {turn.speech_source === "refine" ? <span className="chip">{t.speechRefined}</span> : null}
+                              {refineBand ? <span className="chip">{refineBandLabel(refineBand, t)}</span> : null}
+                              <span className="min-w-0 break-words">{turn.speech}</span>
+                            </p>
+                          </div>
+                        ) : null}
+                        <div className="flow pt-0.5">
+                          <MarkWrong turn={turn} t={t} />
+                          {canTeachFromMiss(turn) && (
+                            <TeachFromMiss
+                              heard={heard}
+                              t={t}
+                              onReplay={onReplay}
+                              onTeach={onTeach}
+                              intent={teachIntentFromNames(turn.last_names ?? [])}
+                            />
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
       {why && <WhyDrawer turn={why} t={t} onClose={() => setWhy(null)} />}
     </div>

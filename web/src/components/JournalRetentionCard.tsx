@@ -1,5 +1,6 @@
+import { ClockIcon, HistoryIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { Settings } from "../types";
 
@@ -26,19 +27,23 @@ export function JournalRetentionCard({
   };
 
   return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle>{de ? "Gesprächsverlauf & Aufbewahrung" : "Conversation History & Retention"}</CardTitle>
+    <Card className="w-full klar-surface-card">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2">
+          <HistoryIcon className="size-4 text-primary" aria-hidden="true" />
+          {de ? "Gesprächsverlauf & Aufbewahrung" : "Conversation History & Retention"}
+        </CardTitle>
         <CardDescription>
           {de
             ? "Automatisches Aufräumen für lokale Klar-Gespräche (beim Start, stündlich im Hintergrund und beim Speichern)."
             : "Automatic cleanup for local Klar conversations (on startup, hourly in the background, and on save)."}
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <FieldGroup>
+      <CardContent className="grid gap-4 md:grid-cols-2">
+        <div className="klar-backup-pane">
           <Field>
-            <FieldLabel htmlFor="klar-journal-retention-hours">
+            <FieldLabel htmlFor="klar-journal-retention-hours" className="inline-flex items-center gap-1.5">
+              <ClockIcon className="size-3.5 text-primary" aria-hidden="true" />
               {de ? "Aufbewahrungsdauer (Stunden)" : "Retention duration (hours)"}
             </FieldLabel>
             <div className="flex flex-wrap items-center gap-2">
@@ -47,7 +52,7 @@ export function JournalRetentionCard({
                 type="number"
                 min={0}
                 max={8760}
-                className="w-32"
+                className="w-28 mono"
                 value={hours}
                 onChange={(ev) => {
                   const val = Math.max(0, Math.min(8760, Math.trunc(Number(ev.target.value) || 0)));
@@ -71,13 +76,15 @@ export function JournalRetentionCard({
                 ))}
               </div>
             </div>
-            <FieldDescription>
+            <FieldDescription className="text-xs">
               {de
                 ? "0 = kein Zeitlimit (nur Begrenzung über max. Gespräche). Standard: 24 Stunden, max. 8760 (1 Jahr)."
                 : "0 = no time limit (capped only by max turns). Default: 24 hours, max 8760 (1 year)."}
             </FieldDescription>
           </Field>
+        </div>
 
+        <div className="klar-backup-pane">
           <Field>
             <FieldLabel htmlFor="klar-journal-max-turns">
               {de ? "Maximal gespeicherte Gespräche" : "Maximum stored conversation turns"}
@@ -87,20 +94,20 @@ export function JournalRetentionCard({
               type="number"
               min={0}
               max={5000}
-              className="w-32"
+              className="w-32 mono"
               value={maxTurns}
               onChange={(ev) => {
                 const val = Math.max(0, Math.min(5000, Math.trunc(Number(ev.target.value) || 0)));
                 onSettings({ ...settings, journal_max_turns: val });
               }}
             />
-            <FieldDescription>
+            <FieldDescription className="text-xs">
               {de
                 ? "Älteste Einträge werden automatisch verworfen. 0 deaktiviert die lokale Gesprächsaufzeichnung. Standard: 200."
                 : "Oldest entries are evicted automatically. 0 disables local conversation recording. Default: 200."}
             </FieldDescription>
           </Field>
-        </FieldGroup>
+        </div>
       </CardContent>
     </Card>
   );
