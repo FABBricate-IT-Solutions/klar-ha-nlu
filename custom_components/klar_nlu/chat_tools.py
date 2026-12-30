@@ -134,7 +134,7 @@ async def stream_assist_with_chat_tools(
     for _ in range(_MAX_ROUNDS):
         collected, calls, tool_line = [], [], ""
 
-        async def tokens():
+        async def tokens(round_calls: list[dict[str, str]]):
             nonlocal tool_line
             async for event in iter_engine_assist_events(
                 hass, text, language, personality, kind=kind, allow_tools=True, nlu_rag=nlu_rag,
@@ -148,9 +148,9 @@ async def stream_assist_with_chat_tools(
                 elif kind_name == "tool":
                     tool_line = _tool_speech(event)
                 elif kind_name == "tool_call":
-                    calls.append({"id": str(event.get("id") or ""), "name": str(event.get("name") or ""), "arguments": str(event.get("arguments") or "{}")})
+                    round_calls.append({"id": str(event.get("id") or ""), "name": str(event.get("name") or ""), "arguments": str(event.get("arguments") or "{}")})
 
-        posted = await emit_delta_stream(target_log, agent_id, iter_token_deltas(tokens(), collected, _tool_prefix_hold))
+        posted = await emit_delta_stream(target_log, agent_id, iter_token_deltas(tokens(calls), collected, _tool_prefix_hold))
         if tool_line:
             return (tool_line, fetched, False)
         spoken = "".join(collected)
