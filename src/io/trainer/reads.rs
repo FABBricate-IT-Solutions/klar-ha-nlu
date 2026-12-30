@@ -2,7 +2,8 @@
 
 use super::args::arg_str;
 use crate::home::expose::assist_visible;
-use crate::home::gaps::leftover;
+use crate::home::gaps::open_leftover;
+use crate::home::overlay::load_overlay;
 use crate::io::health;
 use crate::io::limits::MAX_PARSE_CHARS;
 use crate::io::state::AppState;
@@ -192,7 +193,10 @@ pub async fn list_floors(state: &AppState) -> Result<Value, String> {
 pub async fn count_house(state: &AppState) -> Result<Value, String> {
     let settings = state.settings.lock().await.clone();
     let home = state.home.snapshot().await;
-    let leftover = leftover(&home, &bound_catalog(&settings)).len();
+    let dismissed = load_overlay(&state.data_dir).ui.dismissed;
+    let open = open_leftover(&home, &bound_catalog(&settings), &dismissed);
+    let missing_area_count = open.iter().filter(|e| e.area.is_none()).count();
+    let weak_name_count = open.len().saturating_sub(missing_area_count);
     let assist_exposed = home.entities.iter().filter(|entity| assist_visible(entity, &home)).count();
     Ok(with_view(
         "counts",
@@ -201,7 +205,9 @@ pub async fn count_house(state: &AppState) -> Result<Value, String> {
             "assist_exposed": assist_exposed,
             "areas": home.areas.len(),
             "floors": home.floors.len(),
-            "leftover": leftover
+            "leftover": open.len(),
+            "missing_area_count": missing_area_count,
+            "weak_name_count": weak_name_count,
         }),
     ))
 }
@@ -216,7 +222,8 @@ pub async fn get_health(state: &AppState) -> Result<Value, String> {
     let snap = health::snapshot(state).await;
     let settings = state.settings.lock().await.clone();
     let home = state.home.snapshot().await;
-    let leftover_count = leftover(&home, &bound_catalog(&settings)).len();
+    let dismissed = load_overlay(&state.data_dir).ui.dismissed;
+    let leftover_count = open_leftover(&home, &bound_catalog(&settings), &dismissed).len();
     let assist_exposed = home.entities.iter().filter(|entity| assist_visible(entity, &home)).count();
     let turns = state.journal.list();
     let mut execute = 0usize;

@@ -32,6 +32,10 @@ pub fn leftover(home: &HomeGraph, cat: &Catalog) -> Vec<EntityRec> {
     home.entities.iter().filter(|e| assist_visible(e, home) && needs_mapping(e, home, cat)).cloned().collect()
 }
 
+pub fn open_leftover(home: &HomeGraph, cat: &Catalog, dismissed: &[String]) -> Vec<EntityRec> {
+    leftover(home, cat).into_iter().filter(|e| !dismissed.iter().any(|id| id == &e.entity_id)).collect()
+}
+
 pub fn needs_mapping(entity: &EntityRec, home: &HomeGraph, cat: &Catalog) -> bool {
     if is_infra(entity) {
         return false;

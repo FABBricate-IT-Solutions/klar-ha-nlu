@@ -4,8 +4,8 @@ use super::args::{arg_bool, arg_str, string_list};
 use super::reads::with_view;
 use crate::home::assignment::suggested_area;
 use crate::home::expose::assist_visible;
-use crate::home::gaps::leftover;
-use crate::home::overlay::apply_overlay;
+use crate::home::gaps::open_leftover;
+use crate::home::overlay::{apply_overlay, load_overlay};
 use crate::io::state::{save_failed, AppState};
 use crate::lang::bound_catalog;
 use crate::types::EntityRec;
@@ -317,10 +317,11 @@ pub async fn list_gaps(state: &AppState, args: &Value) -> Result<Value, String> 
     let limit = args.get("limit").and_then(Value::as_u64).map(|value| value as usize).unwrap_or(DEFAULT_GAP_LIMIT).clamp(1, MAX_GAP_LIMIT);
     let reason_filter = args.get("reason").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
     let domain_filter = args.get("domain").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
+    let dismissed = load_overlay(&state.data_dir).ui.dismissed;
     let mut missing_area_count = 0usize;
     let mut weak_name_count = 0usize;
     let mut all = Vec::new();
-    for entity in leftover(&home, catalog) {
+    for entity in open_leftover(&home, catalog, &dismissed) {
         let reason = if entity.area.is_none() { "missing_area" } else { "weak_name" };
         if reason == "missing_area" {
             missing_area_count += 1;
