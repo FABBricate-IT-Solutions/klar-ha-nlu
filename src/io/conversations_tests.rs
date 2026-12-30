@@ -250,6 +250,10 @@ fn news_briefing_and_external_data_turns_classify_as_chat_data_external() {
     assert_eq!(lookup_turn.decision, "chat_data_external");
     assert_eq!(lookup_turn.llm_ms, Some(412));
     assert_eq!(lookup_turn.llm_ttft_ms, Some(128));
+
+    journal.note_tts_ms(1450);
+    let after_tts = journal.list();
+    assert_eq!(after_tts.iter().find(|t| t.conversation_id == "c-lookup").and_then(|t| t.tts_ms), Some(1450));
 }
 
 #[test]
@@ -323,6 +327,7 @@ fn synthetic_turn(id: &str, ts_ms: u64) -> ConversationTurn {
         parse_us: None,
         llm_ms: None,
         llm_ttft_ms: None,
+        tts_ms: None,
     }
 }
 

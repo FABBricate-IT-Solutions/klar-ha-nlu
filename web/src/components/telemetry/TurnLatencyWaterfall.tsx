@@ -91,6 +91,16 @@ export function buildLatencySteps(
     });
   }
 
+  if (turn?.tts_ms != null && turn.tts_ms > 0) {
+    steps.push({
+      id: "tts",
+      label: "TTS",
+      ms: turn.tts_ms,
+      display: fmtMs(turn.tts_ms),
+      color: "#38bdf8",
+    });
+  }
+
   return steps;
 }
 

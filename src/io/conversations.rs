@@ -85,6 +85,8 @@ pub struct ConversationTurn {
     pub llm_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub llm_ttft_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tts_ms: Option<u64>,
 }
 
 #[derive(Clone)]
@@ -232,6 +234,24 @@ impl ConversationJournal {
 
     pub fn by_id(&self, conversation_id: &str) -> Vec<ConversationTurn> {
         self.list().into_iter().filter(|turn| turn.conversation_id == conversation_id).collect()
+    }
+
+    pub fn note_tts_ms(&self, tts_ms: u64) {
+        let policy = *self.policy.read();
+        if policy.max_turns == 0 || tts_ms == 0 {
+            return;
+        }
+        let now = now_ms();
+        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+        if let Some(turn) = turns.iter_mut().rev().find(|t| t.tts_ms.is_none() && now.saturating_sub(t.ts_ms) <= 60_000) {
+            turn.tts_ms = Some(tts_ms);
+            let published = turn.clone();
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+            drop(turns);
+            self.publish(&published);
+        }
     }
 
     pub fn note_spoken(&self, conversation_id: Option<&str>, speech: &str, source: &str) {
@@ -385,6 +405,7 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         parse_us: (parse_us > 0).then_some(parse_us),
         llm_ms: None,
         llm_ttft_ms: None,
+        tts_ms: None,
     }
 }
 
@@ -474,6 +495,7 @@ fn llm_turn(
         parse_us: None,
         llm_ms,
         llm_ttft_ms,
+        tts_ms: None,
     }
 }
 

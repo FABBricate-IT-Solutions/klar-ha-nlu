@@ -143,6 +143,32 @@ export function ConversationsPage({
     loadVoice();
   }, [loadVoice, turns?.length]);
 
+  // Live Klar Voice SSE: attach newly saved audio recordings immediately when spawn_blocking finishes.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    let timer: number | null = null;
+    const connect = () => {
+      if (ctrl.signal.aborted) return;
+      voiceApi
+        .subscribeLive((ev) => {
+          if (ev.event === "session_created" && ev.data && typeof ev.data.id === "string") {
+            const rec = ev.data as unknown as SessionRecord;
+            setVoiceSessions((prev) => [rec, ...prev.filter((s) => s.id !== rec.id)].slice(0, 200));
+          } else if (ev.event === "sessions_cleared") {
+            loadVoice();
+          }
+        }, ctrl.signal)
+        .catch(() => {
+          if (!ctrl.signal.aborted) timer = window.setTimeout(connect, 5000);
+        });
+    };
+    connect();
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [loadVoice]);
+
   const activeExpandedId = expandedSessionId ?? focusSessionId ?? null;
   const unified = useMemo(() => mergeTurnsAndVoiceSessions(turns || [], voiceSessions), [turns, voiceSessions]);
   const audioCount = useMemo(() => unified.filter((u) => Boolean(u.session)).length, [unified]);
