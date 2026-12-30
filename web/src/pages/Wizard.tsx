@@ -406,7 +406,7 @@ export function Wizard({
               type="button"
               role="tab"
               aria-selected={mobilePane === "chat"}
-              className={mobilePane === "chat" ? "primary" : "secondary"}
+              className={mobilePane === "chat" ? "active" : ""}
               onClick={() => setMobilePane("chat")}
             >
               {chatCopy.tabChat}
@@ -415,7 +415,7 @@ export function Wizard({
               type="button"
               role="tab"
               aria-selected={mobilePane === "controls"}
-              className={mobilePane === "controls" ? "primary" : "secondary"}
+              className={mobilePane === "controls" ? "active" : ""}
               onClick={() => setMobilePane("controls")}
             >
               {chatCopy.tabControls}

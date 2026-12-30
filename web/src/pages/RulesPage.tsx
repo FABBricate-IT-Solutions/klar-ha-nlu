@@ -1,3 +1,4 @@
+import { MessageSquareIcon, PlayIcon, ShieldIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api, type LangOverlay } from "../api";
 import { Guide } from "../components/Guide";
@@ -366,9 +367,18 @@ export function RulesPage({
         )}
       </section>
       <nav className="subnav">
-        <button className={view === "routines" ? "active" : ""} type="button" onClick={() => setView("routines")}>{t.routines}</button>
-        <button className={view === "sentences" ? "active" : ""} type="button" onClick={() => setView("sentences")}>{t.sentences}</button>
-        <button className={view === "policies" ? "active" : ""} type="button" onClick={() => setView("policies")}>{t.policies}</button>
+        <button className={view === "routines" ? "active" : ""} type="button" onClick={() => setView("routines")}>
+          <PlayIcon className="size-3.5" aria-hidden="true" />
+          {t.routines}
+        </button>
+        <button className={view === "sentences" ? "active" : ""} type="button" onClick={() => setView("sentences")}>
+          <MessageSquareIcon className="size-3.5" aria-hidden="true" />
+          {t.sentences}
+        </button>
+        <button className={view === "policies" ? "active" : ""} type="button" onClick={() => setView("policies")}>
+          <ShieldIcon className="size-3.5" aria-hidden="true" />
+          {t.policies}
+        </button>
       </nav>
       {view === "routines" && (
         <>

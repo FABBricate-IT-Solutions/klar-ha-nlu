@@ -3,18 +3,20 @@
   overflow-x: clip;
 }
 
-.house-page > .page:first-child {
-  padding-block: 12px 0;
-}
-
 .house-page .page {
   min-width: 0;
   max-width: 100%;
 }
 
-.house-page .subnav {
-  flex-wrap: wrap;
-  gap: 4px 16px;
+.house-subnav-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.house-subnav-wrap .subnav {
+  margin-bottom: 0;
 }
 
 .house-page .hero {

@@ -1,5 +1,5 @@
 import { SearchIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
@@ -151,12 +151,14 @@ export function EntitiesPage({
   locale,
   onInspect,
   activeId,
+  subnav,
 }: {
   data: Dashboard;
   t: Messages;
   locale?: string;
   onInspect: (row: Assignment) => void;
   activeId?: string;
+  subnav?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [domain, setDomain] = useState("");
@@ -222,6 +224,7 @@ export function EntitiesPage({
           <p className="muted">{rows.length} / {data.counts.assist} {t.assistVisible}</p>
         </div>
       </section>
+      {subnav}
 
       <div className="grid gap-3 mb-4">
         <div className="relative">

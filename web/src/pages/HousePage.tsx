@@ -1,3 +1,4 @@
+import { CheckCircle2Icon, CpuIcon, HouseIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { InspectDrawer } from "../components/InspectDrawer";
 import type { Messages } from "../i18n";
@@ -38,6 +39,12 @@ function viewLabel(view: HouseView, t: Messages): string {
     }
   }
 }
+
+const viewIcons: Record<HouseView, typeof HouseIcon> = {
+  graph: HouseIcon,
+  entities: CpuIcon,
+  calibrate: CheckCircle2Icon,
+};
 
 function deviceIdFromHash(hash = window.location.hash): string {
   const parts = hash.replace(/^#/, "").replace(/^\//, "").split("/").filter(Boolean);
@@ -115,11 +122,12 @@ export function HousePage({
     return () => window.removeEventListener("hashchange", applyHash);
   }, []);
 
-  return (
-    <div className="house-page">
-      <div className="page" style={{ paddingBottom: 0 }}>
-        <nav className="subnav" aria-label={t.house}>
-          {views.map((item) => (
+  const subnav = (
+    <div className="house-subnav-wrap">
+      <nav className="subnav" aria-label={t.house}>
+        {views.map((item) => {
+          const Icon = viewIcons[item];
+          return (
             <button
               key={item}
               type="button"
@@ -127,18 +135,24 @@ export function HousePage({
               aria-current={view === item ? "page" : undefined}
               onClick={() => (onHouseView ? onHouseView(item) : onUi({ ...ui, house_view: item }))}
             >
+              <Icon className="size-3.5" aria-hidden="true" />
               {viewLabel(item, t)}
             </button>
-          ))}
-        </nav>
-        <p className="muted" style={{ margin: "0 0 8px" }}>{viewGuide(view, t)}</p>
-      </div>
-      {view === "graph" && <GraphPage data={data} ui={ui} t={t} onUi={onUi} onInspect={openInspect} />}
+          );
+        })}
+      </nav>
+      <p className="muted m-0 text-sm">{viewGuide(view, t)}</p>
+    </div>
+  );
+
+  return (
+    <div className="house-page">
+      {view === "graph" && <GraphPage data={data} ui={ui} t={t} onUi={onUi} onInspect={openInspect} subnav={subnav} />}
       {view === "entities" && (
-        <EntitiesPage data={data} t={t} locale={locale} onInspect={openInspect} activeId={activeId} />
+        <EntitiesPage data={data} t={t} locale={locale} onInspect={openInspect} activeId={activeId} subnav={subnav} />
       )}
       {view === "calibrate" && (
-        <CalibratePage data={data} ui={ui} t={t} locale={locale} onUi={onUi} onRefresh={onRefresh} onInspect={openInspect} onApply={onApply} />
+        <CalibratePage data={data} ui={ui} t={t} locale={locale} onUi={onUi} onRefresh={onRefresh} onInspect={openInspect} onApply={onApply} subnav={subnav} />
       )}
       {live && (
         <InspectDrawer

@@ -121,6 +121,7 @@ _SCHEMA = {
 }
 
 _DONE = {"de": "Erledigt.", "en": "Done.", "fr": "C'est fait."}
+_UNKNOWN = {"de": "Das habe ich nicht verstanden.", "en": "I did not understand that.", "fr": "Je n'ai pas compris."}
 
 
 def _cue(table: dict[str, str], pack: str, fallback: str) -> str:
@@ -466,7 +467,7 @@ class KlarConversationEntity(ConversationEntity):
             return tooled
         llm = _speech_from_result(fallback)
         if leaks_klar_tools(llm):
-            llm = speech
+            llm = speech.strip() or _cue(_UNKNOWN, pack, "I did not understand that.")
             return await self._spoken(user_input, chat_log, pack, llm, conversation_id, False)
         self._note_llm_turn(user_input, llm)
         decision = "chat_data_external" if fetched else "chat"
@@ -744,7 +745,7 @@ class KlarConversationEntity(ConversationEntity):
                         False,
                         refine_band_from_payload(payload) or "command",
                     )
-            speech = str(payload.get("speech") or "")
+            speech = str(payload.get("speech") or "").strip() or _cue(_UNKNOWN, pack, "I did not understand that.")
             return await self._spoken(user_input, chat_log, pack, speech, payload.get("conversation_id"), False)
         # S-26: a raw KLAR_ACT line from the LLM must not run house control. Only
         # klar.parse (which goes through the engine) may produce an execute plan.

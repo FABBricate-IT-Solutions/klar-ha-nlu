@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import type { Messages } from "../i18n";
 import type { Assignment, Dashboard, UiState } from "../types";
@@ -13,6 +13,7 @@ export function GraphPage({
   onUi,
   onInspect,
   activeId,
+  subnav,
 }: {
   data: Dashboard;
   ui: UiState;
@@ -20,6 +21,7 @@ export function GraphPage({
   onUi: (ui: UiState) => void;
   onInspect: (row: Assignment) => void;
   activeId?: string;
+  subnav?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [areaFloor, setAreaFloor] = useState<Record<string, string>>({});
@@ -80,6 +82,7 @@ export function GraphPage({
           {t.resetLayout}
         </button>
       </section>
+      {subnav}
       <div className="house-split">
         <GraphCanvas
           tree={mapTree}

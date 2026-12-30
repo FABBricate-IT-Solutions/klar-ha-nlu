@@ -54,7 +54,7 @@ const fieldVariants = cva(
   {
     variants: {
       orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+        vertical: "flex-col *:w-full [&>.sr-only]:w-auto [&>[data-slot=toggle-group]]:w-fit",
         horizontal:
           "min-w-0 overflow-x-clip flex-row items-start gap-4 *:data-[slot=field-label]:flex-auto [&>[data-slot=switch]]:mt-0.5 [&>[data-slot=switch]]:shrink-0 [&>[data-slot=checkbox]]:mt-0.5 [&>[data-slot=checkbox]]:shrink-0",
         responsive:

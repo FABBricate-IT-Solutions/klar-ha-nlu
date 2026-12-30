@@ -306,7 +306,7 @@ export function VoicePage({
 
       {status ? (
         <Tabs value={voiceView} onValueChange={(v) => onVoiceView(v as VoiceView)}>
-          <TabsList className="mb-5 flex-wrap h-auto p-1 gap-1">
+          <TabsList className="mb-5">
             <TabsTrigger value="overview" className="gap-1.5">
               <MicIcon className="size-3.5" />
               <span>{copy.tabOverview}</span>

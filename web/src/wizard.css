@@ -43,8 +43,8 @@
   max-height: min(90dvh, 860px);
 }
 
-.onboarding-mobile-tabs { display: none; gap: 8px; margin-bottom: 12px; }
-.onboarding-mobile-tabs button { flex: 1 1 0; min-height: 40px; }
+.onboarding-mobile-tabs { display: none; width: 100%; margin-bottom: 12px; }
+.onboarding-mobile-tabs button { flex: 1 1 0; min-height: 36px; }
 
 .onboarding-split {
   display: grid;
