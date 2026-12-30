@@ -1,6 +1,6 @@
 //! Turn finalization & satellite enrollment persistence for the Wyoming STT server.
 
-use crate::voice::audio::{append_trailing_silence, normalize_speech};
+use crate::voice::audio::{append_trailing_silence, highpass_voice, normalize_speech, speech_retention_ratio};
 use crate::voice::config::SAMPLE_RATE;
 use crate::voice::isolator::VOXLOCK_SAMPLE_SAMPLES;
 use crate::voice::stt_upstream::write_wyoming_event;
@@ -104,14 +104,16 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                 let people_arc = Arc::clone(&rt.people);
                 let pid_opt = speaker_id.clone();
 
-                let iso_input = match (&pid_opt, speech_span) {
-                    (Some(_), Some((lo, hi))) => raw[lo..hi].to_vec(),
-                    (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => raw[lo..hi].to_vec(),
-                    _ => raw.clone(),
+                let raw_span = match (&pid_opt, speech_span) {
+                    (Some(_), Some((lo, hi))) => &raw[lo..hi],
+                    (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => &raw[lo..hi],
+                    _ => &raw[..],
                 };
+                let iso_input = highpass_voice(raw_span);
+                let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
 
                 let iso_res = tokio::task::spawn_blocking(move || {
-                    if let Some(ref pid) = pid_opt {
+                    let res = if let Some(ref pid) = pid_opt {
                         iso_arc
                             .get_or_enroll_person(pid, || people_arc.combined_voice_audio(pid))
                             .and_then(|enr| iso_arc.isolate_with_enrollment(&iso_input, &enr))
@@ -119,19 +121,33 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                         iso_arc.isolate_self(&iso_input)
                     } else {
                         Err("utterance shorter than 3 s without enrolled speaker".to_string())
-                    }
+                    };
+                    res.map(|(isolated, iso_ms)| {
+                        let isolated_hp = highpass_voice(&isolated);
+                        let retention = speech_retention_ratio(&iso_input, &isolated_hp);
+                        (isolated_hp, iso_ms, retention)
+                    })
                 })
                 .await
                 .unwrap_or_else(|e| Err(format!("voxlock task join error: {e}")));
 
                 match iso_res {
-                    Ok((isolated, iso_ms)) if !isolated.is_empty() => {
-                        let leveled = normalize_speech(&isolated, -18.0, 0.85, 24.0);
+                    Ok((isolated_hp, iso_ms, retention)) if !isolated_hp.is_empty() && retention >= min_retention => {
+                        let leveled = normalize_speech(&isolated_hp, -18.0, 0.85, 24.0);
                         final_cleaned = append_trailing_silence(&leveled, settings.trailing_silence_s);
                         isolated_by_voxlock = true;
                         isolation_ms = iso_ms;
                     }
-                    Ok(_) => {}
+                    Ok((_, iso_ms, retention)) => {
+                        warn!(
+                            "VoxLock collapsed speech energy on {satellite_name} (retention={retention:.2} < {min_retention:.2}, {iso_ms}ms) — falling back to trimmed audio"
+                        );
+                        rt.events.push_log(
+                            "warn",
+                            "voxlock",
+                            format!("[{satellite_name}] VoxLock collapsed speech (retention={retention:.2}) — fell back to trimmed audio"),
+                        );
+                    }
                     Err(e) => debug!("VoxLock skipped ({e}) — falling back to trimmed audio"),
                 }
             }

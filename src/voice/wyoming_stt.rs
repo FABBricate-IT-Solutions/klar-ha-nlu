@@ -1,6 +1,6 @@
 //! Universal Pure-Rust Wyoming STT Server for Home Assistant Assist Pipelines.
 
-use crate::voice::audio::{pcm16_to_f32, resample_linear, StreamingAgc};
+use crate::voice::audio::{pcm16_to_f32, resample_linear, StreamingAgc, StreamingHighpass};
 use crate::voice::config::{VoiceSettings, SAMPLE_RATE};
 use crate::voice::enroll::EnrollEvent;
 use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event};
@@ -72,6 +72,7 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
     let mut vm_session: Option<VoiceMatchSession> = None;
     let mut passthrough_buf: Option<Vec<f32>> = None;
     let mut enrolling_sat_id: Option<String> = None;
+    let mut hp = StreamingHighpass::voice();
     let mut agc = StreamingAgc::new();
     let mut speaker_pushed = false;
     let mut finalized = false;
@@ -103,6 +104,7 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
                 enrolling_sat_id = None;
                 vm_session = None;
                 passthrough_buf = None;
+                hp = StreamingHighpass::voice();
                 agc = StreamingAgc::new();
 
                 let sat_cfg = rt.satellites.correlate_active_satellite().unwrap_or_default();
@@ -163,7 +165,9 @@ async fn handle_connection(stream: TcpStream, peer: SocketAddr, rt: Arc<VoiceRun
                 } else {
                     samples
                 };
-                let audio = agc.process(&resample_linear(&mono, in_rate, SAMPLE_RATE));
+                let resampled = resample_linear(&mono, in_rate, SAMPLE_RATE);
+                let filtered = hp.process(&resampled);
+                let audio = agc.process(&filtered);
 
                 if let Some(ref sat_id) = enrolling_sat_id {
                     if let Some(enr) = rt.satellites.active_enrollment(sat_id) {

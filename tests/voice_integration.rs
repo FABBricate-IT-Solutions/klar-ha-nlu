@@ -7,8 +7,8 @@ use klar_nlu::home::{default_home, LoadedHome};
 use klar_nlu::io::{web, AppState};
 use klar_nlu::types::Settings;
 use klar_nlu::voice::audio::{
-    decode_wav_bytes, encode_wav_bytes, f32_to_pcm16, highpass_filter, normalize_speech, pcm16_to_f32, resample_linear, rms_dbfs,
-    spectral_denoise, waveform_peaks, StreamingAgc,
+    decode_wav_bytes, encode_wav_bytes, f32_to_pcm16, highpass_filter, highpass_voice, normalize_speech, pcm16_to_f32, resample_linear,
+    rms_dbfs, spectral_denoise, speech_retention_ratio, waveform_peaks, StreamingAgc, StreamingHighpass,
 };
 use klar_nlu::voice::config::{SpeakerModelKey, SpeakerModelSpec, SAMPLE_RATE};
 use klar_nlu::voice::embedder::SpeakerEmbedder;
@@ -497,4 +497,54 @@ async fn parse_knows_recognized_voice_speaker_and_builds_llm_context() {
     assert_eq!(res.status(), StatusCode::OK);
     let out: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
     assert_eq!(out["speech"], "Ich habe gerade keine bekannte Stimme erkannt.");
+}
+
+#[test]
+fn streaming_highpass_attenuates_50hz_hum_and_preserves_speech_across_chunks() {
+    let n = SAMPLE_RATE as usize; // 1.0 s
+    let hum: Vec<f32> = (0..n).map(|i| 0.3 * (2.0 * PI * 50.0 * i as f32 / SAMPLE_RATE as f32).sin()).collect();
+    let speech: Vec<f32> = (0..n).map(|i| 0.3 * (2.0 * PI * 300.0 * i as f32 / SAMPLE_RATE as f32).sin()).collect();
+
+    // Streaming chunk-by-chunk must match one-shot highpass_voice without boundary clicks.
+    let mut hp = StreamingHighpass::voice();
+    let mut streamed = Vec::with_capacity(n);
+    for chunk in hum.chunks(320) {
+        streamed.extend_from_slice(&hp.process(chunk));
+    }
+    let oneshot = highpass_voice(&hum);
+    let max_diff = streamed.iter().zip(&oneshot).map(|(a, b)| (a - b).abs()).fold(0.0_f32, f32::max);
+    assert!(max_diff < 1e-6, "streaming highpass drifted from oneshot by {max_diff}");
+
+    // Steady-state 50 Hz mains hum is attenuated by at least 18 dB (>98% power reduction).
+    let in_hum_db = rms_dbfs(&hum[n / 4..]);
+    let out_hum_db = rms_dbfs(&streamed[n / 4..]);
+    assert!(in_hum_db - out_hum_db > 18.0, "50 Hz hum attenuation too weak: {in_hum_db} dB -> {out_hum_db} dB");
+
+    // 300 Hz speech band passes through transparently (<0.5 dB attenuation).
+    let out_speech = highpass_voice(&speech);
+    let in_sp_db = rms_dbfs(&speech[n / 4..]);
+    let out_sp_db = rms_dbfs(&out_speech[n / 4..]);
+    assert!((in_sp_db - out_sp_db).abs() < 0.5, "300 Hz speech attenuated too much: {in_sp_db} dB -> {out_sp_db} dB");
+}
+
+#[test]
+fn speech_retention_ratio_detects_voxlock_collapse_and_ignores_silence_padding() {
+    let pad = vec![0.002_f32; 4000]; // 250 ms quiet padding
+    let voice: Vec<f32> = (0..12_000).map(|i| 0.25 * (2.0 * PI * 440.0 * i as f32 / SAMPLE_RATE as f32).sin()).collect();
+    let mut input = Vec::new();
+    input.extend_from_slice(&pad);
+    input.extend_from_slice(&voice);
+    input.extend_from_slice(&pad);
+
+    // Healthy isolation: silence padding cleaned to 0, speech retained at 80%.
+    let mut healthy = vec![0.0_f32; pad.len()];
+    healthy.extend(voice.iter().map(|&s| s * 0.8));
+    healthy.extend(vec![0.0_f32; pad.len()]);
+    let r_healthy = speech_retention_ratio(&input, &healthy);
+    assert!(r_healthy > 0.75 && r_healthy < 0.85, "expected ~0.80 retention, got {r_healthy}");
+
+    // Collapsed isolation: speech wiped out to 10%.
+    let collapsed: Vec<f32> = input.iter().map(|&s| s * 0.1).collect();
+    let r_collapsed = speech_retention_ratio(&input, &collapsed);
+    assert!(r_collapsed < 0.15, "expected <0.15 collapsed retention, got {r_collapsed}");
 }

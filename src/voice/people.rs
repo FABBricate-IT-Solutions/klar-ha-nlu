@@ -1,6 +1,6 @@
 //! People, multi-device voice samples, personal Home Assistant "things" & voiceprint cache.
 
-use crate::voice::audio::{normalize_speech, read_wav, write_wav};
+use crate::voice::audio::{highpass_voice, normalize_speech, read_wav, write_wav};
 use crate::voice::config::{SpeakerModelKey, SAMPLE_RATE};
 use crate::voice::embedder::SpeakerEmbedder;
 use crate::voice::scoring::l2_normalize;
@@ -16,6 +16,8 @@ use uuid::Uuid;
 const WINDOW_S: f32 = 4.0;
 const HOP_S: f32 = 2.0;
 const MIN_SPEECH_S: f32 = 0.8;
+/// Increment when enrollment DSP preprocessing changes so cached profiles rebuild automatically on load.
+const PROFILE_DSP_VERSION: u32 = 2;
 
 pub const PALETTE: &[&str] = &["#4F8A6E", "#7B61FF", "#D98A2B", "#3B82F6", "#14B8A6", "#EC4899", "#F59E0B", "#10B981"];
 
@@ -75,6 +77,8 @@ struct ProfileEntry {
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct ModelProfilesFile {
+    #[serde(default)]
+    dsp_version: u32,
     profiles: HashMap<String, ProfileEntry>,
 }
 
@@ -132,7 +136,9 @@ impl PeopleStore {
             let path = voice_dir.join("profiles").join(format!("{}.json", key.as_str()));
             if let Ok(txt) = fs::read_to_string(&path) {
                 if let Ok(parsed) = serde_json::from_str::<ModelProfilesFile>(&txt) {
-                    profiles_map.insert(key, parsed.profiles);
+                    if parsed.dsp_version == PROFILE_DSP_VERSION {
+                        profiles_map.insert(key, parsed.profiles);
+                    }
                 }
             }
         }
@@ -265,7 +271,8 @@ impl PeopleStore {
         if self.get(person_id).is_none() {
             return Err(format!("person '{person_id}' not found"));
         }
-        let pre_leveled = normalize_speech(audio, -18.0, 0.85, 34.0);
+        let filtered = highpass_voice(audio);
+        let pre_leveled = normalize_speech(&filtered, -18.0, 0.85, 34.0);
         let speech = if already_speech_only {
             pre_leveled
         } else {
@@ -327,8 +334,9 @@ impl PeopleStore {
         let mut combined = Vec::new();
         for s in &person.samples {
             if let Ok(wav) = read_wav(&self.person_voice_dir(person_id).join(&s.filename)) {
-                let take = wav.len().min(max_samples.saturating_sub(combined.len()));
-                combined.extend_from_slice(&wav[..take]);
+                let cleaned = highpass_voice(&wav);
+                let take = cleaned.len().min(max_samples.saturating_sub(combined.len()));
+                combined.extend_from_slice(&cleaned[..take]);
                 if combined.len() >= max_samples {
                     break;
                 }
@@ -354,7 +362,8 @@ impl PeopleStore {
                 continue;
             }
             if let Ok(wav) = read_wav(&path) {
-                let leveled = normalize_speech(&wav, -18.0, 0.85, 34.0);
+                let cleaned = highpass_voice(&wav);
+                let leveled = normalize_speech(&cleaned, -18.0, 0.85, 34.0);
                 if let Ok(wins) = window_embeddings(embedder, &leveled) {
                     if !wins.is_empty() {
                         let mut sum = vec![0.0_f32; wins[0].len()];
@@ -468,7 +477,8 @@ impl PeopleStore {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let path = dir.join(format!("{}.json", key.as_str()));
         let tmp = path.with_extension("json.part");
-        let json = serde_json::to_string(&ModelProfilesFile { profiles: map.clone() }).map_err(|e| e.to_string())?;
+        let json = serde_json::to_string(&ModelProfilesFile { dsp_version: PROFILE_DSP_VERSION, profiles: map.clone() })
+            .map_err(|e| e.to_string())?;
         fs::write(&tmp, json).map_err(|e| e.to_string())?;
         fs::rename(&tmp, &path).map_err(|e| e.to_string())
     }
