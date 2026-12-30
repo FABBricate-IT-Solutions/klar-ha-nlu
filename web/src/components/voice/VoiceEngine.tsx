@@ -197,8 +197,9 @@ export function VoiceEngine({
                 <select
                   className="voice-select rounded-md border border-input bg-background text-xs"
                   value={form.finished_speaking}
-                  onChange={(e) => set("finished_speaking", e.target.value as "default" | "relaxed")}
+                  onChange={(e) => set("finished_speaking", e.target.value as "fast" | "default" | "relaxed")}
                 >
+                  <option value="fast">{copy.eosFast}</option>
                   <option value="default">{copy.eosDefault}</option>
                   <option value="relaxed">{copy.eosRelaxed}</option>
                 </select>

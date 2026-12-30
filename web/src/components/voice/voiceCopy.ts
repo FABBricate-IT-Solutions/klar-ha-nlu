@@ -55,6 +55,7 @@ export type VoiceCopy = {
   policyPeople: string;
   eosLabel: string;
   eosInherit: string;
+  eosFast: string;
   eosDefault: string;
   eosRelaxed: string;
   enrollViaSat: string;
@@ -177,6 +178,7 @@ const EN: VoiceCopy = {
   policyPeople: "Selected People",
   eosLabel: "Smart EOS",
   eosInherit: "Inherit global",
+  eosFast: "Fast (0.35s)",
   eosDefault: "Crisp (0.55s)",
   eosRelaxed: "Relaxed (1.15s)",
   enrollViaSat: "Enroll on Satellite",
@@ -300,6 +302,7 @@ const DE: VoiceCopy = {
   policyPeople: "Ausgewählte Personen",
   eosLabel: "Smart-EOS",
   eosInherit: "Global übernehmen",
+  eosFast: "Schnell (0,35 s)",
   eosDefault: "Direkt (0,55 s)",
   eosRelaxed: "Entspannt (1,15 s)",
   enrollViaSat: "Über Satellit trainieren",

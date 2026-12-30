@@ -58,7 +58,7 @@ export type VoiceSettings = {
   recognition_threshold_light: number;
   other_voice_threshold_accurate: number;
   other_voice_threshold_light: number;
-  finished_speaking: "default" | "relaxed";
+  finished_speaking: "fast" | "default" | "relaxed";
   take_short_answers: boolean;
   trailing_silence_s: number;
   spectral_denoise: boolean;
@@ -161,7 +161,7 @@ export type SatelliteView = {
   trimming_enabled: boolean;
   denoise_enabled: boolean;
   isolation_enabled: boolean;
-  eos_override?: "default" | "relaxed" | null;
+  eos_override?: "fast" | "default" | "relaxed" | null;
   state: string;
   listening_since?: number | null;
   last_seen_at?: number | null;
