@@ -142,9 +142,9 @@ Operator chrome (the official Klar app) is **not** the Assist pin and **not** th
 - `tests/assist_langs.rs` — Execute smoke per compiled locale (including de/en)
 - `tests/parity_langs.rs` — same Wohn+Family+m0+m2 rubric per compiled locale
 - `tests/datasets/assist/{code}/representative.yaml` — representative gate
-- `tests/language.rs` — pin, isolation, overlays, household cues
-- `tests/regional_overlays.rs` — a regional pack decides like its parent on the parent's suites
-- `tests/language_tiers.rs` — minimal pairs per locale decide the tier; empty `languages` binds the default pack
+- `tests/integration/language.rs` — pin, isolation, overlays, household cues
+- `tests/integration/regional_overlays.rs` — a regional pack decides like its parent on the parent's suites
+- `tests/integration/language_tiers.rs` — minimal pairs per locale decide the tier; empty `languages` binds the default pack
 - DE/EN voice suites (`wohnung_mittel`, `wohnung_en`, `familienhaus_de`, `family_home_en`) are the **oracle** graphs; other locales overlay native sentences on those same graphs
 
 ## Dataset generation (every locale, local)
