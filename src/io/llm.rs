@@ -378,7 +378,8 @@ pub async fn llm_refine(
                 Ok(out) => {
                     record_llm(&calls, "refine", started, &model, true, Some(out.accepted), out.usage.as_ref());
                     if out.accepted {
-                        journal.note_spoken(Some(&conversation_id), &out.text, "refine");
+                        let ms = started.elapsed().as_millis() as u64;
+                        journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "refine", Some(ms));
                     }
                     let _ = tx.send(Ok(json_data(&out)));
                 }
@@ -395,7 +396,8 @@ pub async fn llm_refine(
             Ok(out) => {
                 record_llm(&calls, "refine", started, &model, true, Some(out.accepted), out.usage.as_ref());
                 if out.accepted {
-                    journal.note_spoken(Some(&conversation_id), &out.text, "refine");
+                    let ms = started.elapsed().as_millis() as u64;
+                    journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "refine", Some(ms));
                 }
                 Ok(Json(out).into_response())
             }
@@ -444,7 +446,8 @@ pub async fn llm_assist(
                 Ok(out) => {
                     record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                     if out.tool.is_none() {
-                        journal.note_spoken(Some(&conversation_id), &out.text, "chat");
+                        let ms = started.elapsed().as_millis() as u64;
+                        journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "chat", Some(ms));
                     }
                 }
                 Err(err) => {
@@ -460,7 +463,8 @@ pub async fn llm_assist(
             Ok(out) => {
                 record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
                 if out.tool.is_none() {
-                    journal.note_spoken(Some(&conversation_id), &out.text, "chat");
+                    let ms = started.elapsed().as_millis() as u64;
+                    journal.note_spoken_with_latency(Some(&conversation_id), &out.text, "chat", Some(ms));
                 }
                 if let Some(tool) = out.tool {
                     Ok(Json(tool.event()).into_response())

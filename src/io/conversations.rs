@@ -79,6 +79,10 @@ pub struct ConversationTurn {
     pub speaker_color: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speaker_score: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parse_us: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_ms: Option<u64>,
 }
 
 #[derive(Clone)]
@@ -229,6 +233,10 @@ impl ConversationJournal {
     }
 
     pub fn note_spoken(&self, conversation_id: Option<&str>, speech: &str, source: &str) {
+        self.note_spoken_with_latency(conversation_id, speech, source, None);
+    }
+
+    pub fn note_spoken_with_latency(&self, conversation_id: Option<&str>, speech: &str, source: &str, llm_ms: Option<u64>) {
         let policy = *self.policy.read();
         if policy.max_turns == 0 {
             return;
@@ -243,6 +251,9 @@ impl ConversationJournal {
         if let Some(turn) = turns.iter_mut().rev().find(|turn| turn.conversation_id == id) {
             turn.speech = speech;
             turn.speech_source = Some(source.to_string());
+            if llm_ms.is_some() {
+                turn.llm_ms = llm_ms;
+            }
             // Keep the original ts_ms: the card shows when the user spoke, not when the engine
             // LLM answered, and the live view keys on conversation_id:ts_ms. A fresh ts would jump
             // the card to the reply time and show it twice.
@@ -254,7 +265,7 @@ impl ConversationJournal {
             self.publish(&published);
             return;
         }
-        let turn = llm_turn(id, speech, source);
+        let turn = llm_turn(id, speech, source, llm_ms);
         let dropped_age = enforce_age(&mut turns, turn.ts_ms, policy);
         turns.push(turn.clone());
         let overflow = turns.len() > policy.max_turns;
@@ -322,6 +333,7 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
             }
         }
     }
+    let parse_us: u64 = outcome.trace.stages.iter().map(|s| s.duration_us).sum();
     ConversationTurn {
         conversation_id: outcome.conversation_id.clone(),
         ts_ms: now_ms(),
@@ -345,6 +357,8 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         speaker_name: None,
         speaker_color: None,
         speaker_score: None,
+        parse_us: (parse_us > 0).then_some(parse_us),
+        llm_ms: None,
     }
 }
 
@@ -401,7 +415,7 @@ fn sanitize_journal_speech(raw: &str) -> Option<String> {
     Some(speech.to_string())
 }
 
-fn llm_turn(conversation_id: String, speech: String, source: &str) -> ConversationTurn {
+fn llm_turn(conversation_id: String, speech: String, source: &str, llm_ms: Option<u64>) -> ConversationTurn {
     ConversationTurn {
         conversation_id,
         ts_ms: now_ms(),
@@ -424,6 +438,8 @@ fn llm_turn(conversation_id: String, speech: String, source: &str) -> Conversati
         speaker_name: None,
         speaker_color: None,
         speaker_score: None,
+        parse_us: None,
+        llm_ms,
     }
 }
 

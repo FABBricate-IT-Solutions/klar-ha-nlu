@@ -30,7 +30,7 @@ test("a fresh engine greets with the setup wizard and remembers that it was fini
   const wizard = page.getByRole("dialog");
   await expect(wizard).toBeVisible();
   await expect(wizard.getByRole("button", { name: "1", exact: true })).toHaveAttribute("aria-current", "step");
-  await wizard.getByRole("button", { name: "6", exact: true }).click();
+  await wizard.getByRole("button", { name: "7", exact: true }).click();
   await wizard.getByRole("button", { name: "Done", exact: true }).click();
   await expect(wizard).toBeHidden();
 
@@ -106,8 +106,8 @@ test("a phrase added under Phrases survives a lexicon change under Policies in t
   const phrases = async () => (await engine.api<Overlay>("/api/lang/overlay")).custom.map((row) => row.phrase);
   await page.goto(`${engine.url}/#/rules/sentences`);
 
-  await page.locator("section.grid.two .card").first().locator("input").first().fill("film ab bitte");
-  await page.getByRole("button", { name: en.addPhrase, exact: true }).click();
+  await page.locator("#klar-custom-phrase").fill("film ab bitte");
+  await page.getByRole("button", { name: en.addPhrase, exact: true }).first().click();
   await expect.poll(phrases).toEqual(["film ab bitte"]);
 
   // The Rules page read the phrase list before the phrase existed; its copy is stale now.

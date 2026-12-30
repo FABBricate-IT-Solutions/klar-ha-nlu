@@ -266,6 +266,8 @@ fn synthetic_turn(id: &str, ts_ms: u64) -> ConversationTurn {
         speaker_name: None,
         speaker_color: None,
         speaker_score: None,
+        parse_us: None,
+        llm_ms: None,
     }
 }
 

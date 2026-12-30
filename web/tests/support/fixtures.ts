@@ -57,7 +57,7 @@ export const storedUi: UiState = {
   last_apply: [],
   graph: { "light.living_room": { x: 40, y: 60 } },
   wizard_done: true,
-  voice_view: "overview",
+  voice_view: "people",
   house_view: "calibrate",
   rules_view: "routines",
   settings_view: "llm",

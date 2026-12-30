@@ -16,6 +16,7 @@ import {
 } from "../src/components/voice/voiceApi";
 import { voiceCopy } from "../src/components/voice/voiceCopy";
 import { VoicePage } from "../src/pages/VoicePage";
+import { mergeTurnsAndVoiceSessions } from "../src/lib/correlateTimeline";
 import { hrefFor, parseHash } from "../src/routes";
 import { renderUi } from "./support/render";
 
@@ -140,27 +141,33 @@ afterEach(() => {
 
 describe("Klar Voice routing & Studio UI", () => {
   it("parses and generates voice deep links", () => {
-    expect(parseHash("#/voice/overview")).toEqual({ tab: "voice", voice_view: "overview" });
+    expect(parseHash("#/voice/overview")).toEqual({ tab: "home" });
     expect(parseHash("#/voice/satellites")).toEqual({ tab: "voice", voice_view: "satellites" });
-    expect(parseHash("#/voice/engine")).toEqual({ tab: "voice", voice_view: "engine" });
-    expect(hrefFor("voice", { ...defaultUi, voice_view: "sessions" })).toBe("#/voice/sessions");
+    expect(parseHash("#/voice/engine")).toEqual({ tab: "settings", settings_view: "klar_voice" });
+    expect(parseHash("#/voice/sessions")).toEqual({ tab: "conversations" });
+    expect(parseHash("#/lab")).toEqual({ tab: "settings", settings_view: "lab" });
+    expect(hrefFor("voice", { ...defaultUi, voice_view: "people" })).toBe("#/voice/people");
   });
 
-  it("renders VoicePage overview KPIs and tabs", async () => {
+  it("renders VoicePage people & satellites tabs with settings shortcut", async () => {
     vi.spyOn(voiceApi, "status").mockResolvedValue(sampleStatus);
     vi.spyOn(voiceApi, "people").mockResolvedValue([]);
     vi.spyOn(voiceApi, "satellites").mockResolvedValue([]);
-    vi.spyOn(voiceApi, "sessions").mockResolvedValue([sampleSession]);
-    vi.spyOn(voiceApi, "logs").mockResolvedValue([]);
     vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
 
-    renderUi(<VoicePage locale="en" voiceView="overview" onVoiceView={() => {}} />);
+    renderUi(
+      <VoicePage
+        locale="en"
+        voiceView="people"
+        onVoiceView={() => {}}
+        onOpenVoiceSettings={() => {}}
+      />,
+    );
 
     expect(await screen.findByRole("heading", { name: "Klar Voice" })).toBeInTheDocument();
-    expect((await screen.findAllByText("Lars")).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("0.0.0.0:10541")).toBeInTheDocument();
-    expect(screen.getByText(/Mach das Licht im Wohnzimmer an/)).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Engine/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /People/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Satellites/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Engine & Models/i })).toBeInTheDocument();
   });
 
   it("renders VoiceWaveform A/B switch and VoxLock badge", async () => {
@@ -444,7 +451,7 @@ describe("Klar Voice routing & Studio UI", () => {
     vi.spyOn(voiceApi, "logs").mockResolvedValue([]);
     vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
 
-    renderUi(<VoicePage locale="de" voiceView="overview" onVoiceView={() => {}} />);
+    renderUi(<VoicePage locale="de" voiceView="people" onVoiceView={() => {}} />);
     const list = await screen.findByRole("tablist");
     Object.defineProperty(list, "scrollWidth", { configurable: true, value: 640 });
     Object.defineProperty(list, "clientWidth", { configurable: true, value: 360 });
@@ -462,5 +469,52 @@ describe("Klar Voice routing & Studio UI", () => {
     list.dispatchEvent(new Event("scroll"));
     expect(list.dataset.overflowLeft).toBe("true");
     expect(list.dataset.overflowRight).toBeUndefined();
+  });
+
+  it("merges matching NLU turns and Klar Voice audio sessions onto one unified timeline", () => {
+    const merged = mergeTurnsAndVoiceSessions(
+      [
+        {
+          ts_ms: 1_767_000_002_000,
+          conversation_id: "c1",
+          decision: "execute",
+          text: "Mach das Licht im Wohnzimmer an",
+          speech: "Licht Wohnzimmer an.",
+          confidence: 0.98,
+          briefing: false,
+          evidence_kinds: [],
+          last_names: ["Wohnzimmer"],
+        },
+        {
+          ts_ms: 1_767_000_050_000,
+          conversation_id: "c2",
+          decision: "chat",
+          text: "Wie spät ist es?",
+          speech: "Es ist 19 Uhr.",
+          confidence: 1,
+          briefing: false,
+          evidence_kinds: [],
+          last_names: [],
+        },
+      ],
+      [
+        sampleSession,
+        {
+          ...sampleSession,
+          id: "s-rejected",
+          created_at: 1_767_000_090,
+          transcript: "Unbekannte Stimme",
+          summary: { ...sampleSession.summary, rejected: true, speaker: null },
+        },
+      ],
+    );
+
+    expect(merged).toHaveLength(3);
+    expect(merged[0]?.session?.id).toBe("s-rejected");
+    expect(merged[0]?.turn).toBeUndefined();
+    expect(merged[1]?.turn?.conversation_id).toBe("c2");
+    expect(merged[1]?.session).toBeUndefined();
+    expect(merged[2]?.turn?.conversation_id).toBe("c1");
+    expect(merged[2]?.session?.id).toBe("s1");
   });
 });

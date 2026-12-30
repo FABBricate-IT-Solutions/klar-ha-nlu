@@ -1,6 +1,7 @@
 //! Native Klar Voice engine embedded in Klar NLU:
 //! Wyoming STT proxy, ReDimNet2 Speaker Recognition, VoxLock v2 Isolation, Silero VAD & Satellite Enrollment.
 
+pub mod accel;
 pub mod audio;
 pub mod config;
 pub mod denoise;
@@ -9,6 +10,8 @@ pub mod enroll;
 pub mod events;
 pub mod ha_bridge;
 pub mod isolator;
+pub mod local_stt;
+pub mod mel;
 pub mod models;
 pub mod people;
 pub mod satellites;
@@ -27,6 +30,7 @@ use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::events::VoiceEventHub;
 use crate::voice::ha_bridge::{FallbackHaCreds, HaBridge};
 use crate::voice::isolator::VoxLockIsolator;
+use crate::voice::local_stt::LocalSttEngine;
 use crate::voice::models::ModelManager;
 use crate::voice::people::PeopleStore;
 use crate::voice::satellites::SatelliteStore;
@@ -89,6 +93,7 @@ pub struct VoiceRuntime {
     pub models: Arc<ModelManager>,
     pub vad: RwLock<Arc<dyn VadModel>>,
     pub isolator: RwLock<Option<Arc<VoxLockIsolator>>>,
+    pub local_stt: Arc<LocalSttEngine>,
     pub stt: Arc<SttUpstream>,
     pub events: Arc<VoiceEventHub>,
     pub ha: Arc<HaBridge>,
@@ -135,7 +140,8 @@ impl VoiceRuntime {
         let models = Arc::new(ModelManager::new(models_dir.clone(), Arc::clone(&events)));
         let vad = load_vad_model(&models_dir, threads);
         let isolator = VoxLockIsolator::try_load(&models_dir, threads);
-        let stt = Arc::new(SttUpstream::new());
+        let local_stt = Arc::new(LocalSttEngine::new(models_dir.clone(), threads));
+        let stt = Arc::new(SttUpstream::with_local_stt(Arc::clone(&local_stt)));
         let ha = Arc::new(HaBridge::new(
             Arc::clone(&settings),
             Arc::clone(&satellites),
@@ -156,6 +162,7 @@ impl VoiceRuntime {
             models,
             vad: RwLock::new(vad),
             isolator: RwLock::new(isolator),
+            local_stt,
             stt,
             events,
             ha,
@@ -187,9 +194,10 @@ impl VoiceRuntime {
         self.isolator.read().clone()
     }
 
-    /// Hot-reload Silero VAD, ReDimNet2 embedders, and VoxLock after a model download/upload.
+    /// Hot-reload Silero VAD, ReDimNet2 embedders, VoxLock, and Local ONNX STT after a model download/upload.
     pub fn reload_models(&self) {
         self.embedders.clear_cache();
+        self.local_stt.clear_cache();
         *self.vad.write() = load_vad_model(&self.models_dir, self.threads);
         *self.isolator.write() = VoxLockIsolator::try_load(&self.models_dir, self.threads);
         self.prewarm_loaded_models();

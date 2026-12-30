@@ -8,23 +8,24 @@ import { storedPolicies, storedSettings } from "./support/fixtures";
 import { renderUi } from "./support/render";
 
 describe("U-07: settings draft stays local until Save", () => {
-  it("does not flip topbar badges when a toggle is flipped without saving", async () => {
-    fakeEngine();
+  it("does not persist settings or show Hauskontext in the topbar when a toggle is flipped without saving", async () => {
+    const engine = fakeEngine();
     window.history.replaceState(null, "", "/#/settings/engine");
     const { user } = renderUi(<App />);
     const toggle = await screen.findByRole("switch", { name: en.nluRag });
     expect(toggle).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByText(en.chatMode)).toBeInTheDocument();
+    expect(screen.queryByText(en.chatMode)).not.toBeInTheDocument();
+    expect(screen.queryByText(en.ragModeShort)).not.toBeInTheDocument();
 
     await user.click(toggle);
 
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText(en.unsavedChanges)).toBeInTheDocument();
-    expect(screen.getByText(en.chatMode)).toBeInTheDocument();
+    expect(engine.stored.settings.nlu_rag).toBe(false);
     expect(screen.queryByText(en.ragModeShort)).not.toBeInTheDocument();
   });
 
-  it("saves the draft and then updates the topbar", async () => {
+  it("saves the draft and clears the unsaved bar", async () => {
     const engine = fakeEngine();
     window.history.replaceState(null, "", "/#/settings/engine");
     const { user } = renderUi(<App />);
@@ -35,7 +36,7 @@ describe("U-07: settings draft stays local until Save", () => {
 
     expect(await screen.findByText(en.saveOk)).toBeInTheDocument();
     expect(engine.stored.settings).toEqual({ ...storedSettings, nlu_rag: true });
-    await waitFor(() => expect(screen.getByText(en.ragModeShort)).toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(en.unsavedChanges)).not.toBeInTheDocument());
   });
 });
 

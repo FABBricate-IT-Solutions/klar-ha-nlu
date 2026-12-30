@@ -188,7 +188,7 @@ export function VoiceSessions({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 max-h-[68vh] overflow-y-auto pr-1">
+        <div className="klar-voice-tl max-h-[68vh] overflow-y-auto pr-1">
           {filteredSessions.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 py-8 text-center text-xs text-muted-foreground">
               {de ? "Keine passenden Sessions." : "No matching sessions."}
@@ -196,55 +196,77 @@ export function VoiceSessions({
           ) : (
             filteredSessions.map((s) => {
               const isSelected = active?.id === s.id;
+              const accent = s.summary.rejected
+                ? "var(--danger)"
+                : s.summary.speaker?.color || "var(--primary)";
+              const miniBars = sampleMiniPeaks(s.clean_peaks.length ? s.clean_peaks : s.raw_peaks, 28);
               return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(s.id);
-                    setReplay(null);
-                  }}
-                  className={`flex flex-col gap-1.5 rounded-xl border p-3 text-left transition ${
-                    isSelected
-                      ? "border-primary bg-primary/10 shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_25%,transparent)]"
-                      : "border-border/70 bg-card hover:border-border hover:bg-muted/20"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="flex items-center gap-1.5 font-medium truncate">
-                      {s.summary.speaker?.name ? (
-                        <>
-                          <span
-                            className="size-2 rounded-full shrink-0"
-                            style={{ background: s.summary.speaker.color || "var(--primary)" }}
-                          />
+                <div key={s.id} className="klar-voice-tl-item">
+                  <span
+                    className={`klar-voice-tl-node ${isSelected ? "is-selected" : ""}`}
+                    style={{ background: accent }}
+                    aria-hidden="true"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(s.id);
+                      setReplay(null);
+                    }}
+                    className={`flex flex-1 min-w-0 flex-col gap-1.5 rounded-xl border p-3 text-left transition ${
+                      isSelected
+                        ? "border-primary bg-primary/10 shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_25%,transparent)]"
+                        : "border-border/70 bg-card hover:border-border hover:bg-muted/20"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="flex items-center gap-1.5 font-medium truncate">
+                        {s.summary.speaker?.name ? (
                           <span className="truncate">{s.summary.speaker.name}</span>
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">{copy.unknownSpeaker}</span>
-                      )}
-                      {s.summary.rejected ? (
-                        <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
-                          {copy.rejectedBadge}
-                        </Badge>
-                      ) : null}
-                      {s.summary.isolated_by_voxlock ? (
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                          VoxLock
-                        </Badge>
-                      ) : null}
-                    </span>
-                    <span className="mono text-[11px] text-muted-foreground shrink-0">
-                      {formatVoiceTime(s.created_at)}
-                    </span>
-                  </div>
-                  <p className="text-sm font-medium leading-snug line-clamp-2">{s.transcript || "—"}</p>
-                  <div className="flex flex-wrap items-center gap-2 mono text-[11px] text-muted-foreground">
-                    <span className="truncate">{s.satellite_name}</span>
-                    <span>· {s.stt_ms} ms</span>
-                    <span>· {s.summary.audio_s.toFixed(1)} s</span>
-                  </div>
-                </button>
+                        ) : (
+                          <span className="text-muted-foreground">{copy.unknownSpeaker}</span>
+                        )}
+                        {s.summary.speaker?.score != null ? (
+                          <span className="mono text-[10px] text-muted-foreground">
+                            {Math.round(s.summary.speaker.score * 100)}%
+                          </span>
+                        ) : null}
+                        {s.summary.rejected ? (
+                          <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
+                            {copy.rejectedBadge}
+                          </Badge>
+                        ) : null}
+                        {s.summary.isolated_by_voxlock ? (
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                            VoxLock
+                          </Badge>
+                        ) : null}
+                      </span>
+                      <span className="mono text-[11px] text-muted-foreground shrink-0">
+                        {formatVoiceTime(s.created_at)}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium leading-snug line-clamp-2 m-0">{s.transcript || "—"}</p>
+                    {miniBars.length > 0 ? (
+                      <div className="klar-mini-wave" aria-hidden="true">
+                        {miniBars.map((v, i) => (
+                          <span
+                            key={i}
+                            style={{
+                              height: `${Math.max(18, Math.round(v * 100))}%`,
+                              background: isSelected ? "var(--primary)" : accent,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2 mono text-[11px] text-muted-foreground">
+                      <span className="truncate">{s.satellite_name}</span>
+                      <span>· {s.stt_ms} ms</span>
+                      <span>· {s.summary.audio_s.toFixed(1)} s</span>
+                    </div>
+                  </button>
+                </div>
               );
             })
           )}
@@ -320,6 +342,18 @@ export function VoiceSessions({
                 session={replay ? { ...active, summary: replay } : active}
                 copy={copy}
               />
+
+              {(replay ? replay.timeline : active.summary.timeline).length > 0 ? (
+                <div className="klar-event-trace">
+                  {(replay ? replay.timeline : active.summary.timeline).slice(0, 10).map((ev, idx) => (
+                    <span key={`${ev.kind}-${ev.t}-${idx}`} className="klar-event-pill">
+                      <span className="mono text-primary">{ev.t.toFixed(2)}s</span>
+                      <span>{ev.kind.replace(/_/g, " ")}</span>
+                      {ev.score != null ? <span className="mono text-muted-foreground">{Math.round(ev.score * 100)}%</span> : null}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
 
               {/* 1-Click Speaker Calibration */}
               <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5">
@@ -432,4 +466,20 @@ export function VoiceSessions({
       </div>
     </div>
   );
+}
+
+function sampleMiniPeaks(peaks: number[], count: number): number[] {
+  if (!peaks.length) return [];
+  if (peaks.length <= count) return peaks;
+  const out: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const start = Math.floor((i * peaks.length) / count);
+    const end = Math.max(start + 1, Math.floor(((i + 1) * peaks.length) / count));
+    let max = 0;
+    for (let j = start; j < end; j++) {
+      if (peaks[j]! > max) max = peaks[j]!;
+    }
+    out.push(max);
+  }
+  return out;
 }

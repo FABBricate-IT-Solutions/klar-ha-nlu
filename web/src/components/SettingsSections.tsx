@@ -1,3 +1,4 @@
+import { CpuIcon, GlobeIcon, KeyRoundIcon, MicIcon, MoonIcon, ShieldCheckIcon, SparklesIcon, SunIcon, WrenchIcon } from "lucide-react";
 import { useState } from "react";
 import { CustomVoiceInterview } from "./CustomVoiceInterview";
 import { PersonalityPrompt } from "./PersonalityPrompt";
@@ -79,120 +80,154 @@ export function SettingsVoiceSection({
 }) {
   const pinned = settings.languages[0] || locale;
   const voice = isPersonality(settings.personality) ? settings.personality : "default";
+  const sysLen = (settings.system_prompt || "").length;
+  const sysPct = Math.min(100, Math.round((sysLen / 8000) * 100));
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.voice}</CardTitle>
-        <CardDescription>{t.voiceHint}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel>{t.personality}</FieldLabel>
-            <SearchSelect
-              value={voice}
-              options={PERSONALITIES.map((id) => ({
-                value: id,
-                label: personalityLabel(t, id, settings.custom_voice_name),
-              }))}
-              onChange={(value) => {
-                if (isPersonality(value)) onSettings({ ...settings, personality: value });
-              }}
-              allowEmpty={false}
-              placeholder={t.personality}
-            />
-          </Field>
-          {voice === "custom" ? (
-            <CustomVoiceInterview t={t} language={pinned} settings={settings} onSettings={onSettings} />
-          ) : (
-            <PersonalityPrompt t={t} personality={voice} language={pinned} />
-          )}
-          {llmReady && voice !== "custom" ? (
+    <div className="grid min-w-0 gap-4 lg:grid-cols-12 items-start">
+      <Card className="lg:col-span-7 klar-surface-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2">
+            <MicIcon className="size-4 text-primary" aria-hidden="true" />
+            {t.voice}
+          </CardTitle>
+          <CardDescription>{t.voiceHint}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
             <Field>
-              <Button variant="outline" type="button" onClick={() => onSettings({ ...settings, personality: "custom" })}>
-                {t.customVoice}
-              </Button>
+              <FieldLabel>{t.personality}</FieldLabel>
+              <SearchSelect
+                value={voice}
+                options={PERSONALITIES.map((id) => ({
+                  value: id,
+                  label: personalityLabel(t, id, settings.custom_voice_name),
+                }))}
+                onChange={(value) => {
+                  if (isPersonality(value)) onSettings({ ...settings, personality: value });
+                }}
+                allowEmpty={false}
+                placeholder={t.personality}
+              />
             </Field>
-          ) : null}
-          <Field>
-            <FieldLabel htmlFor="klar-extra-prompt">{t.extraPrompt}</FieldLabel>
-            <Textarea
-              id="klar-extra-prompt"
-              value={settings.extra_prompt || ""}
-              onChange={(ev) => onSettings({ ...settings, extra_prompt: ev.target.value })}
+            {voice === "custom" ? (
+              <CustomVoiceInterview t={t} language={pinned} settings={settings} onSettings={onSettings} />
+            ) : (
+              <PersonalityPrompt t={t} personality={voice} language={pinned} />
+            )}
+            {llmReady && voice !== "custom" ? (
+              <Field>
+                <Button variant="outline" size="sm" type="button" onClick={() => onSettings({ ...settings, personality: "custom" })}>
+                  <SparklesIcon className="size-3.5" />
+                  {t.customVoice}
+                </Button>
+              </Field>
+            ) : null}
+            <Field>
+              <FieldLabel htmlFor="klar-extra-prompt">{t.extraPrompt}</FieldLabel>
+              <Textarea
+                id="klar-extra-prompt"
+                value={settings.extra_prompt || ""}
+                onChange={(ev) => onSettings({ ...settings, extra_prompt: ev.target.value })}
+              />
+              <FieldDescription>{t.extraPromptHint}</FieldDescription>
+            </Field>
+            <Field>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="klar-system-prompt">{t.systemPrompt}</FieldLabel>
+                <span className="mono text-[11px] text-muted-foreground">{sysLen} / 8000</span>
+              </div>
+              <Textarea
+                id="klar-system-prompt"
+                maxLength={8000}
+                value={settings.system_prompt || ""}
+                onChange={(ev) => onSettings({ ...settings, system_prompt: ev.target.value })}
+              />
+              {sysLen > 0 ? (
+                <div className="klar-kpi-meter" aria-hidden="true">
+                  <span className="is-brand" style={{ width: `${sysPct}%` }} />
+                </div>
+              ) : null}
+              <FieldDescription>{t.systemPromptHint}</FieldDescription>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-5 klar-surface-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <SparklesIcon className="size-4 text-primary" aria-hidden="true" />
+            {locale.toLowerCase().startsWith("de") ? "Sprach-Verhalten & Einheiten" : "Speech Behavior & Units"}
+          </CardTitle>
+          <CardDescription>
+            {locale.toLowerCase().startsWith("de")
+              ? "Antwort-Veredelung, Satelliten-Verhalten und Maßeinheiten."
+              : "Response refinement, satellite behavior, and measurement units."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <SettingsToggle
+              id="klar-refine-speech"
+              label={t.refineSpeech}
+              description={t.refineSpeechHint}
+              checked={Boolean(settings.refine_speech)}
+              onCheckedChange={(on) => onSettings({
+                ...settings,
+                refine_speech: on,
+                refine_bands: on && effectiveRefineBands(settings).length === 0 ? ["status"] : settings.refine_bands,
+              })}
             />
-            <FieldDescription>{t.extraPromptHint}</FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="klar-system-prompt">{t.systemPrompt}</FieldLabel>
-            <Textarea
-              id="klar-system-prompt"
-              maxLength={8000}
-              value={settings.system_prompt || ""}
-              onChange={(ev) => onSettings({ ...settings, system_prompt: ev.target.value })}
+            {settings.refine_speech ? (
+              <div className="flex flex-col gap-2.5 rounded-xl border border-primary/25 bg-primary/5 p-3">
+                {REFINE_BANDS.map((band) => (
+                  <SettingsToggle
+                    key={band}
+                    id={`klar-refine-band-${band}`}
+                    label={refineBandLabel(t, band)}
+                    description={refineBandHint(t, band)}
+                    checked={effectiveRefineBands(settings).includes(band)}
+                    onCheckedChange={(checked) => onSettings({ ...settings, refine_bands: toggleRefineBand(settings, band, checked) })}
+                  />
+                ))}
+                <FieldDescription className="text-xs px-1">{t.refineBandsHint}</FieldDescription>
+              </div>
+            ) : null}
+            <SettingsToggle
+              id="klar-quiet-ack"
+              label={t.quietAck}
+              description={t.quietAckHint}
+              checked={Boolean(settings.quiet_ack)}
+              onCheckedChange={(checked) => onSettings({ ...settings, quiet_ack: checked })}
             />
-            <FieldDescription>{t.systemPromptHint}</FieldDescription>
-          </Field>
-          <SettingsToggle
-            id="klar-refine-speech"
-            label={t.refineSpeech}
-            description={t.refineSpeechHint}
-            checked={Boolean(settings.refine_speech)}
-            onCheckedChange={(on) => onSettings({
-              ...settings,
-              refine_speech: on,
-              refine_bands: on && effectiveRefineBands(settings).length === 0 ? ["status"] : settings.refine_bands,
-            })}
-          />
-          {settings.refine_speech ? (
-            <div className="flex flex-col gap-5 border-l border-border pl-4">
-              {REFINE_BANDS.map((band) => (
-                <SettingsToggle
-                  key={band}
-                  id={`klar-refine-band-${band}`}
-                  label={refineBandLabel(t, band)}
-                  description={refineBandHint(t, band)}
-                  checked={effectiveRefineBands(settings).includes(band)}
-                  onCheckedChange={(checked) => onSettings({ ...settings, refine_bands: toggleRefineBand(settings, band, checked) })}
-                />
-              ))}
-              <FieldDescription>{t.refineBandsHint}</FieldDescription>
-            </div>
-          ) : null}
-          <SettingsToggle
-            id="klar-quiet-ack"
-            label={t.quietAck}
-            description={t.quietAckHint}
-            checked={Boolean(settings.quiet_ack)}
-            onCheckedChange={(checked) => onSettings({ ...settings, quiet_ack: checked })}
-          />
-          <SettingsToggle
-            id="klar-satellite-followup"
-            label={t.satelliteFollowup}
-            description={t.satelliteFollowupHint}
-            checked={Boolean(settings.satellite_followup)}
-            onCheckedChange={(checked) => onSettings({ ...settings, satellite_followup: checked })}
-          />
-          <Field>
-            <FieldLabel>{t.unitSystem}</FieldLabel>
-            <ToggleGroup
-              variant="outline"
-              spacing={0}
-              value={[settings.unit_system === "imperial" ? "imperial" : "metric"]}
-              onValueChange={(next) => {
-                const value = next[0];
-                if (value === "metric" || value === "imperial") onSettings({ ...settings, unit_system: value });
-              }}
-              aria-label={t.unitSystem}
-            >
-              <ToggleGroupItem value="metric">{t.unitMetric}</ToggleGroupItem>
-              <ToggleGroupItem value="imperial">{t.unitImperial}</ToggleGroupItem>
-            </ToggleGroup>
-            <FieldDescription>{t.unitSystemHint}</FieldDescription>
-          </Field>
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            <SettingsToggle
+              id="klar-satellite-followup"
+              label={t.satelliteFollowup}
+              description={t.satelliteFollowupHint}
+              checked={Boolean(settings.satellite_followup)}
+              onCheckedChange={(checked) => onSettings({ ...settings, satellite_followup: checked })}
+            />
+            <Field>
+              <FieldLabel>{t.unitSystem}</FieldLabel>
+              <ToggleGroup
+                variant="outline"
+                spacing={0}
+                value={[settings.unit_system === "imperial" ? "imperial" : "metric"]}
+                onValueChange={(next) => {
+                  const value = next[0];
+                  if (value === "metric" || value === "imperial") onSettings({ ...settings, unit_system: value });
+                }}
+                aria-label={t.unitSystem}
+              >
+                <ToggleGroupItem value="metric">{t.unitMetric}</ToggleGroupItem>
+                <ToggleGroupItem value="imperial">{t.unitImperial}</ToggleGroupItem>
+              </ToggleGroup>
+              <FieldDescription>{t.unitSystemHint}</FieldDescription>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
@@ -253,10 +288,20 @@ export function SettingsLanguagesSection({
   const pinned = settings.languages[0] || locale;
   const defaultPack = settings.default_language || "";
   return (
-    <div className="grid min-w-0 gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.assistLanguages}</CardTitle>
+    <div className="grid min-w-0 gap-4 lg:grid-cols-12 items-start">
+      <Card className="lg:col-span-8 klar-surface-card">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2">
+              <GlobeIcon className="size-4 text-primary" aria-hidden="true" />
+              {t.assistLanguages}
+            </CardTitle>
+            <span className="chip mono text-xs">
+              {allAssist
+                ? (locale.toLowerCase().startsWith("de") ? `Alle ${offered.length || 67} aktiv` : `All ${offered.length || 67} active`)
+                : (locale.toLowerCase().startsWith("de") ? `${settings.languages.length} gewählt` : `${settings.languages.length} pinned`)}
+            </span>
+          </div>
           <CardDescription>{t.assistLanguagesHint}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -307,9 +352,12 @@ export function SettingsLanguagesSection({
           </FieldGroup>
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.operatorLanguage}</CardTitle>
+      <Card className="lg:col-span-4 klar-surface-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <GlobeIcon className="size-4 text-primary" aria-hidden="true" />
+            {t.operatorLanguage}
+          </CardTitle>
           <CardDescription>{t.operatorLanguageHint}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -414,117 +462,148 @@ export function SettingsEngineSection({
 }) {
   return (
     <div className="grid min-w-0 gap-4">
-      {loaded ? <Card>
-        <CardHeader>
-          <CardTitle>{t.missTitle}</CardTitle>
-          <CardDescription>{t.missHint}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel>{t.mode}</FieldLabel>
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
-                value={[settings.mode]}
-                onValueChange={(next) => {
-                  const value = next[0];
-                  if (value === "full" || value === "context_only") {
-                    onSettings({ ...settings, mode: value });
-                  }
-                }}
-                aria-label={t.mode}
-              >
-                <ToggleGroupItem value="full">{t.modeFull}</ToggleGroupItem>
-                <ToggleGroupItem value="context_only">{t.modeContext}</ToggleGroupItem>
-              </ToggleGroup>
-              <FieldDescription>{t.modeHint}</FieldDescription>
-            </Field>
-            <SettingsToggle
-              id="klar-confirm-risky"
-              label={t.confirmRisky}
-              description={t.confirmRiskyHint}
-              checked={settings.confirm_risky_actions}
-              onCheckedChange={(checked) => onSettings({ ...settings, confirm_risky_actions: checked })}
-            />
-            <SettingsToggle
-              id="klar-nlu-rag"
-              label={t.nluRag}
-              description={t.nluRagHint}
-              checked={settings.nlu_rag}
-              onCheckedChange={(checked) => onSettings({ ...settings, nlu_rag: checked })}
-            />
-            <SettingsToggle
-              id="klar-semantic-adapters"
-              label={t.semanticAdapters}
-              description={t.semanticAdaptersHint}
-              checked={settings.semantic_adapters}
-              onCheckedChange={(checked) => onSettings({ ...settings, semantic_adapters: checked })}
-            />
-            <SettingsToggle
-              id="klar-calendar-llm"
-              label={t.calendarLlm}
-              description={t.calendarLlmHint}
-              checked={Boolean(settings.calendar_llm)}
-              onCheckedChange={(checked) => onSettings({ ...settings, calendar_llm: checked })}
-            />
-            <SettingsToggle
-              id="klar-web-lookup"
-              label={t.webLookup}
-              description={t.webLookupHint}
-              checked={Boolean(settings.web_lookup)}
-              onCheckedChange={(checked) => onSettings({ ...settings, web_lookup: checked })}
-            />
-            <SettingsToggle
-              id="klar-news-briefing"
-              label={t.newsBriefing}
-              description={t.newsBriefingHint}
-              checked={Boolean(settings.news_briefing)}
-              onCheckedChange={(checked) => onSettings({ ...settings, news_briefing: checked })}
-            />
-            <NewsFeedsField t={t} settings={settings} onSettings={onSettings} />
-            <SettingsToggle
-              id="klar-allow-llm-tools"
-              label={t.allowLlmTools}
-              description={t.allowLlmToolsHint}
-              checked={Boolean(settings.allow_llm_tools)}
-              onCheckedChange={(checked) => onSettings({ ...settings, allow_llm_tools: checked })}
-            />
-          </FieldGroup>
-        </CardContent>
-      </Card> : null}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.operatorChrome}</CardTitle>
+      {loaded ? (
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2 items-start">
+          <Card className="klar-surface-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2">
+                <CpuIcon className="size-4 text-primary" aria-hidden="true" />
+                {t.missTitle}
+              </CardTitle>
+              <CardDescription>{t.missHint}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel>{t.mode}</FieldLabel>
+                  <ToggleGroup
+                    variant="outline"
+                    spacing={0}
+                    value={[settings.mode]}
+                    onValueChange={(next) => {
+                      const value = next[0];
+                      if (value === "full" || value === "context_only") {
+                        onSettings({ ...settings, mode: value });
+                      }
+                    }}
+                    aria-label={t.mode}
+                  >
+                    <ToggleGroupItem value="full">{t.modeFull}</ToggleGroupItem>
+                    <ToggleGroupItem value="context_only">{t.modeContext}</ToggleGroupItem>
+                  </ToggleGroup>
+                  <FieldDescription>{t.modeHint}</FieldDescription>
+                </Field>
+                <SettingsToggle
+                  id="klar-confirm-risky"
+                  label={t.confirmRisky}
+                  description={t.confirmRiskyHint}
+                  checked={settings.confirm_risky_actions}
+                  onCheckedChange={(checked) => onSettings({ ...settings, confirm_risky_actions: checked })}
+                />
+                <SettingsToggle
+                  id="klar-nlu-rag"
+                  label={t.nluRag}
+                  description={t.nluRagHint}
+                  checked={settings.nlu_rag}
+                  onCheckedChange={(checked) => onSettings({ ...settings, nlu_rag: checked })}
+                />
+                <SettingsToggle
+                  id="klar-semantic-adapters"
+                  label={t.semanticAdapters}
+                  description={t.semanticAdaptersHint}
+                  checked={settings.semantic_adapters}
+                  onCheckedChange={(checked) => onSettings({ ...settings, semantic_adapters: checked })}
+                />
+              </FieldGroup>
+            </CardContent>
+          </Card>
+
+          <Card className="klar-surface-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2">
+                <WrenchIcon className="size-4 text-primary" aria-hidden="true" />
+                {t.newsBriefing && t.webLookup ? `${t.webLookup.split(" ")[0]} & Tools` : t.allowLlmTools}
+              </CardTitle>
+              <CardDescription>{t.webLookupHint}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <SettingsToggle
+                  id="klar-calendar-llm"
+                  label={t.calendarLlm}
+                  description={t.calendarLlmHint}
+                  checked={Boolean(settings.calendar_llm)}
+                  onCheckedChange={(checked) => onSettings({ ...settings, calendar_llm: checked })}
+                />
+                <SettingsToggle
+                  id="klar-web-lookup"
+                  label={t.webLookup}
+                  description={t.webLookupHint}
+                  checked={Boolean(settings.web_lookup)}
+                  onCheckedChange={(checked) => onSettings({ ...settings, web_lookup: checked })}
+                />
+                <SettingsToggle
+                  id="klar-news-briefing"
+                  label={t.newsBriefing}
+                  description={t.newsBriefingHint}
+                  checked={Boolean(settings.news_briefing)}
+                  onCheckedChange={(checked) => onSettings({ ...settings, news_briefing: checked })}
+                />
+                <NewsFeedsField t={t} settings={settings} onSettings={onSettings} />
+                <SettingsToggle
+                  id="klar-allow-llm-tools"
+                  label={t.allowLlmTools}
+                  description={t.allowLlmToolsHint}
+                  checked={Boolean(settings.allow_llm_tools)}
+                  onCheckedChange={(checked) => onSettings({ ...settings, allow_llm_tools: checked })}
+                />
+              </FieldGroup>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+      <Card className="klar-surface-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2">
+            <ShieldCheckIcon className="size-4 text-primary" aria-hidden="true" />
+            {t.operatorChrome}
+          </CardTitle>
           <CardDescription>{t.operatorChromeHint}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel>{t.operatorChrome}</FieldLabel>
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
-                value={[theme]}
-                onValueChange={(next) => {
-                  const value = next[0];
-                  if (value === "dark" || value === "light") onTheme(value);
-                }}
-                aria-label={t.operatorChrome}
-              >
-                <ToggleGroupItem value="dark">{t.appearanceDark}</ToggleGroupItem>
-                <ToggleGroupItem value="light">{t.appearanceLight}</ToggleGroupItem>
-              </ToggleGroup>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="klar-token">{t.token}</FieldLabel>
-              <div className="flex gap-2">
-                <Input id="klar-token" type="password" value={token} onChange={(ev) => onToken(ev.target.value)} />
-                <Button type="button" variant="outline" disabled={!token.trim()} onClick={onApplyToken}>{t.apply}</Button>
-              </div>
-              <FieldDescription>{t.tokenHint}</FieldDescription>
-            </Field>
-          </FieldGroup>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <Field>
+            <FieldLabel>{t.operatorChrome}</FieldLabel>
+            <ToggleGroup
+              variant="outline"
+              spacing={0}
+              value={[theme]}
+              onValueChange={(next) => {
+                const value = next[0];
+                if (value === "dark" || value === "light") onTheme(value);
+              }}
+              aria-label={t.operatorChrome}
+            >
+              <ToggleGroupItem value="dark">
+                <MoonIcon className="size-3.5" aria-hidden="true" />
+                {t.appearanceDark}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="light">
+                <SunIcon className="size-3.5" aria-hidden="true" />
+                {t.appearanceLight}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="klar-token" className="inline-flex items-center gap-1.5">
+              <KeyRoundIcon className="size-3.5 text-primary" aria-hidden="true" />
+              {t.token}
+            </FieldLabel>
+            <div className="flex gap-2">
+              <Input id="klar-token" type="password" value={token} onChange={(ev) => onToken(ev.target.value)} />
+              <Button type="button" variant="outline" disabled={!token.trim()} onClick={onApplyToken}>{t.apply}</Button>
+            </div>
+            <FieldDescription>{t.tokenHint}</FieldDescription>
+          </Field>
         </CardContent>
       </Card>
     </div>
@@ -549,9 +628,18 @@ export function SettingsJournalSection({
   onClear: () => void;
 }) {
   return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle>{t.supportBundle}</CardTitle>
+    <Card className="w-full klar-surface-card">
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>{t.supportBundle}</CardTitle>
+          {bundle ? (
+            <span className="chip mono text-xs">
+              {fill(plural(bundle.count, { one: t.recordingsOne, other: t.recordingsOther }), {
+                count: String(bundle.count),
+              })}
+            </span>
+          ) : null}
+        </div>
         <CardDescription>{t.journalHint}</CardDescription>
       </CardHeader>
       <CardContent>

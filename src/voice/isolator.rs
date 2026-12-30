@@ -5,9 +5,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[cfg(feature = "voice-onnx")]
+use crate::voice::accel::{build_ort_session_builder, SessionRole, SttAccelerator};
+#[cfg(feature = "voice-onnx")]
 use crate::voice::vad::shared_ort_env;
 #[cfg(feature = "voice-onnx")]
-use ort::session::{builder::GraphOptimizationLevel, Session};
+use ort::session::Session;
 #[cfg(feature = "voice-onnx")]
 use ort::value::Tensor;
 #[cfg(feature = "voice-onnx")]
@@ -140,21 +142,11 @@ impl VoxLockIsolator {
         let env = shared_ort_env()?;
         let t = threads.max(1);
 
-        let enroll_sess = Session::builder(env)
-            .map_err(|e| format!("ort builder error: {e}"))?
-            .with_optimization_level(GraphOptimizationLevel::Level3)
-            .map_err(|e| format!("ort opt level error: {e}"))?
-            .with_intra_threads(t)
-            .map_err(|e| format!("ort threads error: {e}"))?
+        let enroll_sess = build_ort_session_builder(env, SttAccelerator::Auto, t, SessionRole::Audio)?
             .commit_from_file(&enroll_path)
             .map_err(|e| format!("failed to load {}: {e}", enroll_path.display()))?;
 
-        let chunk_sess = Session::builder(env)
-            .map_err(|e| format!("ort builder error: {e}"))?
-            .with_optimization_level(GraphOptimizationLevel::Level3)
-            .map_err(|e| format!("ort opt level error: {e}"))?
-            .with_intra_threads(t)
-            .map_err(|e| format!("ort threads error: {e}"))?
+        let chunk_sess = build_ort_session_builder(env, SttAccelerator::Auto, t, SessionRole::Audio)?
             .commit_from_file(&chunk_path)
             .map_err(|e| format!("failed to load {}: {e}", chunk_path.display()))?;
 

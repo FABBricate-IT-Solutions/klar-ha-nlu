@@ -1,8 +1,8 @@
-import { MessageSquareIcon, PlayIcon, ShieldIcon } from "lucide-react";
+import { MessageSquareIcon, PlayIcon, PlusIcon, SaveIcon, ShieldIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, type LangOverlay } from "../api";
-import { Guide } from "../components/Guide";
 import { HouseLane } from "../components/HouseLane";
 import { LexiconLane } from "../components/LexiconLane";
 import { type PolicyLane } from "../components/PolicyPath";
@@ -348,24 +348,38 @@ export function RulesPage({
 
   return (
     <div className={`page${view === "policies" ? " policy-workbench" : ""}`}>
-      <section className="hero">
-        <div>
-          <h1>{t.rules}</h1>
-          <p className="muted">{rulesHint(t, view)}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <ShieldIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.rules}</h1>
+          </div>
+          <p className="muted m-0 text-sm">{rulesHint(t, view)}</p>
         </div>
         {view === "policies" && (
-          <div className="row">
-            <button
-              className={isDirty ? "primary" : "secondary"}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              variant={isDirty ? "default" : "outline"}
+              size="sm"
               type="button"
               disabled={!rulesLoaded}
               onClick={() => persist(rules)}
             >
+              <SaveIcon className="size-3.5" />
               {t.save}
-            </button>
-            <button className={isDirty ? "secondary" : "primary"} type="button" disabled={!rulesLoaded} onClick={addRule}>
+            </Button>
+            <Button
+              variant={isDirty ? "outline" : "default"}
+              size="sm"
+              type="button"
+              disabled={!rulesLoaded}
+              onClick={addRule}
+            >
+              <PlusIcon className="size-3.5" />
               {t.addRule}
-            </button>
+            </Button>
           </div>
         )}
       </section>
@@ -383,31 +397,8 @@ export function RulesPage({
           {t.policies}
         </button>
       </nav>
-      {view === "routines" && (
-        <>
-          <Guide
-            title={t.rulesRoutinesHint}
-            steps={[
-              { id: "say", label: t.guideRoutinesSay, hint: t.guideRoutinesSayHint },
-              { id: "script", label: t.guideRoutinesScript, hint: t.guideRoutinesScriptHint },
-            ]}
-          />
-          <RoutinesPage t={t} />
-        </>
-      )}
-      {view === "sentences" && (
-        <>
-          <Guide
-            title={t.rulesSentencesHint}
-            steps={[
-              { id: "phrase", label: t.guideSentencesPhrase, hint: t.guideSentencesPhraseHint },
-              { id: "intent", label: t.guideSentencesIntent, hint: t.guideSentencesIntentHint },
-              { id: "test", label: t.guideSentencesTest, hint: t.guideSentencesTestHint },
-            ]}
-          />
-          <CustomPage t={t} locale={locale} languages={languages} embedded />
-        </>
-      )}
+      {view === "routines" && <RoutinesPage t={t} locale={locale} />}
+      {view === "sentences" && <CustomPage t={t} locale={locale} languages={languages} embedded />}
       {view === "policies" && (
         <>
           {isDirty ? (

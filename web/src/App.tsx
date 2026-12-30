@@ -11,7 +11,6 @@ import { mergeJournalTurn } from "./lib/journalLive";
 import { ConversationsPage } from "./pages/ConversationsPage";
 import { DashboardPage } from "./pages/Dashboard";
 import { HousePage } from "./pages/HousePage";
-import { ParsePage } from "./pages/ParsePage";
 import { RulesPage } from "./pages/RulesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { defaultSettings, defaultUi } from "./appDefaults";
@@ -335,7 +334,7 @@ export function App() {
   };
   const replay = (text: string) => {
     setReplayText(text);
-    go("lab");
+    go("settings", { settings_view: "lab" });
   };
   const apply = async () => {
     setConfirmApply(false);
@@ -403,7 +402,6 @@ export function App() {
         <div className="app-main">
           <AppHeader
             ui={ui}
-            settings={settings}
             dashboard={dashboard}
             locale={locale}
             theme={theme}
@@ -431,7 +429,12 @@ export function App() {
                 onReplay={replay}
                 onApply={() => setConfirmApply(true)}
                 onOpenCalibrate={() => go("house", { house_view: "calibrate" })}
-                onOpenVoice={() => go("voice", { voice_view: "overview" })}
+                onOpenGraph={() => go("house", { house_view: "graph" })}
+                onOpenVoice={() => go("voice", { voice_view: "people" })}
+                onOpenVoicePeople={() => go("voice", { voice_view: "people" })}
+                onOpenVoiceSatellites={() => go("voice", { voice_view: "satellites" })}
+                onOpenVoiceSettings={() => go("settings", { settings_view: "klar_voice" })}
+                onOpenConversations={() => go("conversations")}
                 voiceHealth={voiceHealth}
                 canApply={applyCandidates.length > 0}
                 onTeach={teach}
@@ -447,6 +450,7 @@ export function App() {
                   locale={locale}
                   voiceView={asVoiceView(ui.voice_view)}
                   onVoiceView={(view) => go("voice", { voice_view: view })}
+                  onOpenVoiceSettings={() => go("settings", { settings_view: "klar_voice" })}
                 />
               </Suspense>
             )}
@@ -488,16 +492,6 @@ export function App() {
                 inspectId={inspectId || undefined}
               />
             )}
-            {ui.tab === "lab" && (
-              <ParsePage
-                t={t}
-                locale={locale}
-                parseLanguage={assistParseLanguage(settings.languages, locale)}
-                replayText={replayText}
-                settings={settings}
-                rooms={dashboard?.rooms || []}
-              />
-            )}
             {ui.tab === "settings" && (
               <SettingsPage
                 t={t}
@@ -516,6 +510,9 @@ export function App() {
                 onSettingsView={(view) => go("settings", { settings_view: view })}
                 theme={theme}
                 onTheme={setTheme}
+                labReplayText={replayText}
+                labParseLanguage={assistParseLanguage(settings.languages, locale)}
+                dashboard={dashboard}
               />
             )}
           </div>

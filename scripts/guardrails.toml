@@ -98,6 +98,36 @@ kind = "logic"
 job = "Klar Voice settings schema, validation, secret redaction, and private disk persistence."
 
 [[responsibility.module]]
+path = "src/voice/models.rs"
+owner = "engine"
+kind = "logic"
+job = "ONNX model manifest, SHA-256 verification, and streaming single-file or bundle downloader."
+
+[[responsibility.module]]
+path = "src/voice/local_stt.rs"
+owner = "engine"
+kind = "logic"
+job = "Pure-Rust local ONNX STT inference engine for Whisper, Parakeet TDT, and Cohere Transcribe."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceEngine.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Klar Voice engine settings panel for STT backend, hardware acceleration, DSP tuning, and diagnostic logs."
+
+[[responsibility.module]]
+path = "web/src/components/voice/voiceApi.ts"
+owner = "operator-ui"
+kind = "logic"
+job = "Typed REST and SSE client for Klar Voice engine endpoints."
+
+[[responsibility.module]]
+path = "web/src/pages/Wizard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Guided 7-step setup wizard orchestrating Lotse onboarding chat, visual step rail, and live engine persistence."
+
+[[responsibility.module]]
 path = "src/llm/trainer_tools.rs"
 owner = "engine"
 kind = "logic"
@@ -240,6 +270,12 @@ path = "web/src/pages/Dashboard.tsx"
 owner = "operator-ui"
 kind = "logic"
 job = "Operator home dashboard showing health, Klar Voice strip, last turn, inbox actions, and telemetry charts."
+
+[[responsibility.module]]
+path = "web/src/pages/ParsePage.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Interactive NLU parse workbench showing live decision traces, pipeline stages, LLM previews, and phrase teaching."
 
 [[responsibility.module]]
 path = "scripts/lang_packs/expand.py"

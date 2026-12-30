@@ -8,7 +8,9 @@ import { gzipSync } from "node:zlib";
 const KB = 1024;
 const BUDGET = {
   // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
-  entry: { raw: 1215 * KB, gzip: 500 * KB },
+  // 1280 kB raw: Command Center Dashboard (TurnLatencyWaterfall, Home Topology Graph with Klar Voice satellites),
+  // redesigned Rules/No-Code Studio, Spatial House Graph Bento Map, and designer Timelines (gzip stays ~380 kB of 500 kB).
+  entry: { raw: 1280 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).
@@ -37,8 +39,13 @@ const BUDGET = {
   // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
   // 4605/1580 JS: Klar Voice release hardening (delete confirmation dialog, authenticated LAN audio playback,
   // Replay Lab threshold apply, secret-configured indicators, and full DE/EN localization in lazy Voice chunk).
-  js: { raw: 4605 * KB, gzip: 1580 * KB },
-  css: { raw: 185 * KB, gzip: 30 * KB },
+  // 4645/1595 JS + 192/32 CSS: Dashboard Command Center, gradient/labeled charts, safe-zone scatter,
+  // mirrored VoiceWaveform, Settings Studio overhaul (Doctor bento, Backup dropzone, tactile rows),
+  // and designer Conversation/Voice Timelines with inline mini-waveforms & event traces (first-paint gzip ~369 kB / 500 kB).
+  // 4680/1610 JS + 202/34 CSS: Klar Voice Setup Wizard (Local ONNX STT Whisper/Parakeet/Cohere + CPU/GPU/NPU/Hybrid
+  // accelerator UI), VoiceModelsCard STT catalog, and redesigned Spatial House Constellation & Bento Room Map.
+  js: { raw: 4680 * KB, gzip: 1610 * KB },
+  css: { raw: 202 * KB, gzip: 34 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

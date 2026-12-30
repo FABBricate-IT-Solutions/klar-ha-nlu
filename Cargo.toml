@@ -18,6 +18,31 @@ path = "src/bin/export_web_contract.rs"
 [features]
 default = ["voice-onnx"]
 voice-onnx = ["dep:ort", "dep:ndarray"]
+voice-cuda = ["voice-onnx", "ort/cuda"]
+voice-rocm = ["voice-onnx", "ort/rocm"]
+voice-migraphx = ["voice-onnx", "ort/migraphx"]
+voice-onednn = ["voice-onnx", "ort/onednn"]
+voice-openvino = ["voice-onnx", "ort/openvino"]
+voice-vitis = ["voice-onnx", "ort/vitis"]
+voice-webgpu = ["voice-onnx", "ort/webgpu"]
+voice-directml = ["voice-onnx", "ort/directml"]
+voice-coreml = ["voice-onnx", "ort/coreml"]
+voice-qnn = ["voice-onnx", "ort/qnn"]
+# Dynamic loader for host-installed GPU/NPU libonnxruntime.so (ROCm/MIGraphX, CUDA, OpenVINO, VitisAI, OneDNN).
+voice-dynamic = [
+    "voice-onnx",
+    "ort/load-dynamic",
+    "ort/migraphx",
+    "ort/rocm",
+    "ort/cuda",
+    "ort/openvino",
+    "ort/vitis",
+    "ort/onednn",
+    "ort/webgpu",
+    "ort/qnn",
+    "ort/coreml",
+    "ort/directml",
+]
 
 [dependencies]
 axum = { version = "0.8", features = ["json"] }

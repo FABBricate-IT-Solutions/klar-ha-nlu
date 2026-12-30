@@ -1,4 +1,4 @@
-import { PlayIcon, SparklesIcon } from "lucide-react";
+import { FlaskConicalIcon, PlayIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { DecisionBadge } from "../components/DecisionBadge";
@@ -207,6 +207,7 @@ export function ParsePage({
   replayText,
   settings,
   rooms,
+  embedded = false,
 }: {
   t: Messages;
   locale?: string;
@@ -214,6 +215,7 @@ export function ParsePage({
   replayText: string;
   settings: Settings;
   rooms: { area_id: string; name: string }[];
+  embedded?: boolean;
 }) {
   const lCopy = lotseCopy(locale);
   const [text, setText] = useState(t.parseSample);
@@ -354,27 +356,41 @@ export function ParsePage({
 
   return (
     <div className="page lab" data-band={band || ""}>
-      <section className="hero">
-        <div>
-          <h1>{t.lab}</h1>
-          <p className="muted">{t.labGuide}</p>
-          <p className="caption">{t.parseHint}</p>
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h1 className="sr-only">{t.lab}</h1>
+          {band ? (
+            <div className="flex items-center gap-2">
+              <DecisionBadge decision={band} />
+              <Button type="button" variant="outline" size="sm" onClick={() => askLotse(`"${text.trim()}" → ${band}${result?.speech ? ` (${result.speech})` : ""}`)}>
+                <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                {lCopy.askLotse}
+              </Button>
+            </div>
+          ) : null}
         </div>
-        {band ? (
-          <div className="flex items-center gap-2">
-            <DecisionBadge decision={band} />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => askLotse(`"${text.trim()}" → ${band}${result?.speech ? ` (${result.speech})` : ""}`)}
-            >
-              <SparklesIcon data-icon="inline-start" className="size-3.5" />
-              {lCopy.askLotse}
-            </Button>
+      ) : (
+        <section className="klar-settings-hero mb-5">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="klar-voice-badge-icon" aria-hidden="true">
+                <FlaskConicalIcon className="size-4" />
+              </span>
+              <h1 className="m-0">{t.lab}</h1>
+            </div>
+            <p className="muted m-0 text-sm">{t.labGuide} · {t.parseHint}</p>
           </div>
-        ) : null}
-      </section>
+          {band ? (
+            <div className="flex items-center gap-2">
+              <DecisionBadge decision={band} />
+              <Button type="button" variant="outline" size="sm" onClick={() => askLotse(`"${text.trim()}" → ${band}${result?.speech ? ` (${result.speech})` : ""}`)}>
+                <SparklesIcon data-icon="inline-start" className="size-3.5" />
+                {lCopy.askLotse}
+              </Button>
+            </div>
+          ) : null}
+        </section>
+      )}
       {banner && <div className="lab-error" role="alert">{banner}</div>}
 
       <Card className="mb-4">

@@ -68,13 +68,12 @@ export function CommandPalette({
   const [parsingQuery, setParsingQuery] = useState<string | null>(null);
 
   const navItems = useMemo<NavTarget[]>(() => [
-    { id: "home", label: t.home, hint: "Dashboard & telemetry", keywords: "home dashboard metrics correlation", icon: HomeIcon, run: () => onGo("home") },
-    { id: "voice-overview", label: `${t.voice} · Studio`, hint: "Klar Voice overview & live feed", keywords: "voice stt wyoming speaker voxlock overview", icon: MicIcon, run: () => onGo("voice", { voice_view: "overview" }) },
+    { id: "home", label: t.home, hint: "Dashboard, Klar Voice & Home Graph", keywords: "home dashboard metrics correlation voice overview", icon: HomeIcon, run: () => onGo("home") },
     { id: "voice-people", label: `${t.voice} · People`, hint: "Enrolled voiceprints & HA links", keywords: "voice people enroll speaker samples", icon: UsersIcon, run: () => onGo("voice", { voice_view: "people" }) },
     { id: "voice-satellites", label: `${t.voice} · Satellites`, hint: "Room satellites & access policies", keywords: "voice satellites rooms policy voxlock", icon: RadioIcon, run: () => onGo("voice", { voice_view: "satellites" }) },
-    { id: "voice-sessions", label: `${t.voice} · Sessions`, hint: "Waveform A/B & Replay Lab", keywords: "voice sessions waveform replay audio", icon: WavesIcon, run: () => onGo("voice", { voice_view: "sessions" }) },
-    { id: "voice-engine", label: `${t.voice} · Engine`, hint: "ONNX models, STT & HA Bridge", keywords: "voice onnx models redimnet silero voxlock stt", icon: CpuIcon, run: () => onGo("voice", { voice_view: "engine" }) },
-    { id: "lab", label: t.lab, hint: "Live NLU inspector", keywords: "lab parse debug trace test", icon: FlaskConicalIcon, run: () => onGo("lab") },
+    { id: "voice-sessions", label: `${t.conversations} · Audio`, hint: "Unified timeline, Waveform A/B & Replay Lab", keywords: "voice sessions waveform replay audio conversations", icon: WavesIcon, run: () => onGo("conversations") },
+    { id: "voice-engine", label: `${t.settings} · Klar Voice`, hint: "ONNX models, STT & HA Bridge", keywords: "voice onnx models redimnet silero voxlock stt settings", icon: CpuIcon, run: () => onGo("settings", { settings_view: "klar_voice" }) },
+    { id: "lab", label: `${t.settings} · ${t.lab}`, hint: "Live NLU inspector", keywords: "lab parse debug trace test", icon: FlaskConicalIcon, run: () => onGo("settings", { settings_view: "lab" }) },
     { id: "rules-policies", label: `${t.rules} · ${t.policies}`, hint: "Match, Lexicon & House", keywords: "rules policies match lexicon govern seed", icon: ShieldIcon, run: () => onGo("rules", { rules_view: "policies" }) },
     { id: "rules-routines", label: `${t.rules} · ${t.routines}`, hint: "Voice scripts", keywords: "routines scripts macros", icon: ShieldIcon, run: () => onGo("rules", { rules_view: "routines" }) },
     { id: "rules-sentences", label: `${t.rules} · ${t.sentences}`, hint: "Custom phrases", keywords: "sentences phrases custom", icon: ShieldIcon, run: () => onGo("rules", { rules_view: "sentences" }) },

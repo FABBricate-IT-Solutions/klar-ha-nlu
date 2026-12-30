@@ -1,4 +1,4 @@
-import { ActivityIcon, CpuIcon, MessageSquareIcon, MicIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -16,7 +16,8 @@ import { type Messages } from "../i18n";
 import { sameJson, syncDraftWhenClean } from "../lib/resourceStore";
 import { toastSaved, toastSaveFailed } from "../saveToast";
 import { settingsViews } from "../routes";
-import type { BundleList, Locale, Settings, SettingsView, Theme } from "../types";
+import type { BundleList, Dashboard, Locale, Settings, SettingsView, Theme } from "../types";
+import { ParsePage } from "./ParsePage";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,6 +40,11 @@ const ChangeHistoryCard = lazy(async () => {
   return { default: mod.ChangeHistoryCard };
 });
 
+const VoiceSettingsTab = lazy(async () => {
+  const mod = await import("../components/voice/VoiceSettingsTab");
+  return { default: mod.VoiceSettingsTab };
+});
+
 function readTheme(theme?: Theme): Theme {
   if (theme === "light" || theme === "dark") return theme;
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -49,11 +55,15 @@ function settingsLabel(t: Messages, locale: string, view: SettingsView): string 
     case "llm":
       return t.settingsNavLlm;
     case "voice":
-      return t.settingsNavVoice;
+      return locale.toLowerCase().startsWith("de") ? "Persönlichkeit" : "Personality";
+    case "klar_voice":
+      return "Klar Voice";
     case "languages":
       return t.settingsNavLanguages;
     case "engine":
       return t.settingsNavEngine;
+    case "lab":
+      return t.lab;
     case "doctor":
       return doctorCopy(locale).nav;
     case "backup":
@@ -71,10 +81,16 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
       return t.llmHint;
     case "voice":
       return t.voiceHint;
+    case "klar_voice":
+      return locale.toLowerCase().startsWith("de")
+        ? "ONNX-Sprachmodelle, Upstream-STT, Home-Assistant-Bridge, Schwellwerte & Audio-Aufbewahrung."
+        : "ONNX voice models, upstream STT backend, Home Assistant bridge, thresholds & audio retention.";
     case "languages":
       return t.assistLanguagesHint;
     case "engine":
       return t.missHint;
+    case "lab":
+      return t.labGuide;
     case "doctor":
       return doctorCopy(locale).hint;
     case "backup":
@@ -89,8 +105,10 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
 const settingsIcons: Record<SettingsView, typeof SparklesIcon> = {
   llm: SparklesIcon,
   voice: MicIcon,
+  klar_voice: AudioLinesIcon,
   languages: MessageSquareIcon,
   engine: CpuIcon,
+  lab: FlaskConicalIcon,
   doctor: ActivityIcon,
   backup: ShieldIcon,
 };
@@ -109,6 +127,9 @@ export function SettingsPage({
   onTheme,
   settingsView,
   onSettingsView,
+  labReplayText,
+  labParseLanguage,
+  dashboard,
 }: {
   t: Messages;
   locale: Locale;
@@ -127,6 +148,9 @@ export function SettingsPage({
   onTheme?: (theme: Theme) => void;
   settingsView: SettingsView;
   onSettingsView: (view: SettingsView) => void;
+  labReplayText?: string;
+  labParseLanguage?: string;
+  dashboard?: Dashboard | null;
 }) {
   const [bundle, setBundle] = useState<BundleList | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -211,18 +235,36 @@ export function SettingsPage({
   };
   return (
     <div className="page flex min-w-0 flex-col gap-5 overflow-x-hidden">
-      <section className="hero mb-0">
-        <div>
-          <h1>{t.settings}</h1>
-          <p className="muted">{t.engineHint}</p>
+      <section className="klar-settings-hero">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <SettingsIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.settings}</h1>
+            {loaded ? (
+              <span className="chip text-xs">
+                {shown.languages.length === 0
+                  ? (locale.startsWith("de") ? "Alle Sprachen" : "All languages")
+                  : shown.languages.join(", ")}
+              </span>
+            ) : null}
+            {llmReady ? (
+              <span className="chip inline-flex items-center gap-1.5 text-xs">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                LLM
+              </span>
+            ) : null}
+          </div>
+          <p className="muted m-0 text-sm">{t.engineHint}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" type="button" onClick={() => onReplayWizard?.()}>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="outline" size="sm" type="button" onClick={() => onReplayWizard?.()}>
             {t.setupReplay}
           </Button>
-          {/* LLM has its own Save; Doctor is read-only (U-24 / 6.6). */}
-          {view === "llm" || view === "doctor" ? null : (
-            <Button type="button" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
+          {/* LLM, Klar Voice & Lab have their own actions; Doctor is read-only (U-24 / 6.6). */}
+          {view === "llm" || view === "doctor" || view === "klar_voice" || view === "lab" ? null : (
+            <Button type="button" size="sm" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
           )}
         </div>
       </section>
@@ -232,7 +274,7 @@ export function SettingsPage({
           <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
         </div>
       ) : null}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         <nav ref={subnavRef} className="subnav mb-0" aria-label={t.settings}>
           {settingsViews.map((item) => {
             const Icon = settingsIcons[item];
@@ -250,12 +292,19 @@ export function SettingsPage({
             );
           })}
         </nav>
-        <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
-        <p className="caption m-0">{t.haGlueHint}</p>
+        <div className="klar-settings-context">
+          <p className="m-0 text-sm text-foreground/90">{settingsHint(t, locale, view)}</p>
+          <p className="caption m-0">{t.haGlueHint}</p>
+        </div>
       </div>
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} locale={locale} /> : null}
       {view === "voice" && loaded ? (
         <SettingsVoiceSection t={t} settings={shown} onSettings={editDraft} locale={locale} llmReady={llmReady} />
+      ) : null}
+      {view === "klar_voice" ? (
+        <Suspense fallback={null}>
+          <VoiceSettingsTab locale={locale} />
+        </Suspense>
       ) : null}
       {view === "languages" && loaded ? (
         <SettingsLanguagesSection
@@ -292,6 +341,19 @@ export function SettingsPage({
             </Suspense>
           ) : null}
         </>
+      ) : null}
+      {view === "lab" ? (
+        <div className="[&>.page]:w-full [&>.page]:p-0">
+          <ParsePage
+            t={t}
+            locale={locale}
+            replayText={labReplayText || ""}
+            parseLanguage={labParseLanguage || locale}
+            settings={shown}
+            rooms={dashboard?.rooms || []}
+            embedded
+          />
+        </div>
       ) : null}
       {view === "doctor" ? (
         <Suspense fallback={null}>

@@ -100,4 +100,43 @@ describe("mobile chart layout on Home", () => {
     const chart = card?.querySelector('[data-slot="chart"]');
     expect(chart).toHaveStyle({ height: "256px" });
   });
+
+  it("excludes dismissed assignments from open counts on Dashboard and omits attention banner when all are dismissed", async () => {
+    fakeEngine();
+    renderUi(
+      <DashboardPage
+        data={{
+          ...storedDashboard,
+          counts: { ...storedDashboard.counts, leftover: 1 },
+          assignment: [
+            {
+              entity_id: "light.hall",
+              name: "Hall",
+              domain: "light",
+              area: null,
+              suggested_area: null,
+              confidence: "low",
+              reasons: ["missing_area"],
+              aliases: [],
+              tags: [],
+            },
+          ],
+        }}
+        t={de}
+        locale="de"
+        dismissed={["light.hall"]}
+        onReplay={() => undefined}
+        onApply={() => undefined}
+        onOpenCalibrate={() => undefined}
+        canApply={false}
+        onTeach={() => undefined}
+        lastTurn={undefined}
+        parseLanguage="de"
+      />,
+    );
+
+    await screen.findByRole("heading", { name: de.understandsHome });
+    expect(screen.queryByText(`1 ${de.needsWork}`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`1 ${de.open}`)).not.toBeInTheDocument();
+  });
 });

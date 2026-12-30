@@ -285,25 +285,38 @@ async fn voice_http_api_status_settings_people_and_models() {
 
     let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
 
-    // 2. Voice status & models
+    // 2. Voice status & models (5 core voice + 5 local ONNX STT models)
     let req = Request::builder().uri("/api/v2/voice/status").extension(peer).body(Body::empty()).unwrap();
     let res = app.clone().oneshot(req).await.unwrap();
     assert_eq!(res.status(), StatusCode::OK);
     let st: Value = serde_json::from_slice(&to_bytes(res.into_body(), 128 * 1024).await.unwrap()).unwrap();
-    assert!(st["models"].as_array().is_some_and(|a| a.len() == 5));
+    assert!(st["models"].as_array().is_some_and(|a| a.len() == 10));
+    assert!(st["hardware"]["supported_modes"].as_array().is_some_and(|a| a.len() == 5));
 
-    // 3. Patch voice settings
+    // 3. Patch voice settings (including local ONNX STT model + accelerator)
     let req = Request::builder()
         .method("PATCH")
         .uri("/api/v2/voice/settings")
         .header("content-type", "application/json")
         .extension(peer)
-        .body(Body::from(serde_json::to_vec(&json!({ "default_language": "en", "auto_asr_boost": true })).unwrap()))
+        .body(Body::from(
+            serde_json::to_vec(&json!({
+                "default_language": "en",
+                "auto_asr_boost": true,
+                "stt_upstream_mode": "local_onnx",
+                "local_stt_model": "parakeet-tdt-0.6b-v3",
+                "stt_accelerator": "hybrid"
+            }))
+            .unwrap(),
+        ))
         .unwrap();
     let res = app.clone().oneshot(req).await.unwrap();
     assert_eq!(res.status(), StatusCode::OK);
     let patched: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
     assert_eq!(patched["default_language"], "en");
+    assert_eq!(patched["stt_upstream_mode"], "local_onnx");
+    assert_eq!(patched["local_stt_model"], "parakeet-tdt-0.6b-v3");
+    assert_eq!(patched["stt_accelerator"], "hybrid");
 
     // 4. Create, list, and delete person
     let req = Request::builder()

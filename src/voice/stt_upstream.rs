@@ -2,8 +2,10 @@
 
 use crate::voice::audio::{encode_wav_bytes, f32_to_pcm16};
 use crate::voice::config::{UpstreamMode, VoiceSettings, SAMPLE_RATE};
+use crate::voice::local_stt::LocalSttEngine;
 use reqwest::{multipart, Client};
 use serde_json::{json, Value};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
@@ -26,6 +28,7 @@ pub struct SttResult {
 
 pub struct SttUpstream {
     http: Client,
+    local_stt: Option<Arc<LocalSttEngine>>,
 }
 
 impl Default for SttUpstream {
@@ -37,7 +40,12 @@ impl Default for SttUpstream {
 impl SttUpstream {
     pub fn new() -> Self {
         let http = Client::builder().timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
-        Self { http }
+        Self { http, local_stt: None }
+    }
+
+    pub fn with_local_stt(local_stt: Arc<LocalSttEngine>) -> Self {
+        let http = Client::builder().timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        Self { http, local_stt: Some(local_stt) }
     }
 
     pub async fn transcribe(
@@ -54,6 +62,18 @@ impl SttUpstream {
         let lang = if language.is_empty() { settings.default_language.as_str() } else { language };
 
         let (text, backend) = match settings.stt_upstream_mode {
+            UpstreamMode::LocalOnnx => {
+                let engine = self.local_stt.as_ref().ok_or_else(|| "Local ONNX STT engine is not initialized".to_string())?;
+                let engine_arc = Arc::clone(engine);
+                let model_key = settings.local_stt_model.clone();
+                let accel = settings.stt_accelerator;
+                let samples = audio.to_vec();
+                let lang_owned = lang.to_string();
+                let t = tokio::task::spawn_blocking(move || engine_arc.transcribe(&model_key, accel, &samples, &lang_owned))
+                    .await
+                    .map_err(|e| format!("local_onnx join error: {e}"))??;
+                (t, format!("local_onnx:{}:{}", settings.local_stt_model, accel.as_str()))
+            }
             UpstreamMode::AudiocppLive => match self.transcribe_audiocpp_live(settings, audio, lang, prompt).await {
                 Ok(t) => (t, "audiocpp_live".to_string()),
                 Err(e) => {
