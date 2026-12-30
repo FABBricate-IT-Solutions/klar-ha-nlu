@@ -35,11 +35,11 @@ export const REFINE_BANDS: RefineBand[] = [...GENERATED_REFINE_BANDS];
 
 export type Locale = string;
 export type Tab = "home" | "voice" | "conversations" | "rules" | "house" | "lab" | "settings";
-export type VoiceView = "overview" | "people" | "satellites" | "sessions" | "engine";
+export type VoiceView = "overview" | "people" | "satellites";
 export type HouseView = "graph" | "entities" | "calibrate";
 export type RulesView = "routines" | "sentences" | "policies";
 export type Theme = "dark" | "light";
-export type SettingsView = "llm" | "voice" | "languages" | "engine" | "doctor" | "backup";
+export type SettingsView = "llm" | "voice" | "klar_voice" | "languages" | "engine" | "doctor" | "backup";
 export type Confidence = "high" | "medium" | "low";
 
 export type Settings = {

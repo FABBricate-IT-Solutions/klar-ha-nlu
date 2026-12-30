@@ -1,7 +1,7 @@
 import { SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api, type VoiceHealthSummary } from "../api";
-import { AreaTrend, Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
+import { Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
 import { Empty } from "../components/common";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { Snackbar } from "../components/Snackbar";
@@ -356,23 +356,16 @@ export function DashboardPage({
             />
           </CardContent>
         </Card>
-        <Card className="overflow-visible klar-surface-card">
-          <CardHeader>
-            <CardTitle>{t.rooms}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
-          </CardContent>
-        </Card>
-        <Card className="overflow-visible klar-surface-card">
-          <CardHeader>
-            <CardTitle>{t.recordings}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <AreaTrend data={view.traffic.by_day} unit={t.unitsTurns} />
-          </CardContent>
-        </Card>
       </section>
+
+      <Card className="mb-4 overflow-visible klar-surface-card">
+        <CardHeader>
+          <CardTitle>{t.rooms}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
+        </CardContent>
+      </Card>
 
       <Suspense fallback={null}>
         <ResultMetricsCard results={results} t={t} locale={locale} />

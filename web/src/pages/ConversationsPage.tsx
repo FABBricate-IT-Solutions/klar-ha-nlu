@@ -1,41 +1,28 @@
-import { SearchIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { AudioLinesIcon, SearchIcon, SparklesIcon, WavesIcon } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { api } from "../api";
+import { api, type RetentionDeleteParams } from "../api";
 import { Empty } from "../components/common";
-import { DecisionBadge } from "../components/DecisionBadge";
+import { ConversationTimelineRow } from "../components/ConversationTimelineRow";
 import { RetentionCleanupButton } from "../components/RetentionCleanupButton";
 import { lotseCopy } from "../components/lotse/lotseCopy";
 import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
-import { MarkWrong } from "../components/MarkWrong";
-import { canTeachFromMiss, TeachFromMiss, teachIntentFromNames } from "../components/TeachFromMiss";
 import { askLotse } from "../components/lotse/lotseAsk";
-import { WhyDrawer, canJournalReplay, journalHeard, whyThisBand } from "../components/WhyDrawer";
+import { WhyDrawer, journalHeard } from "../components/WhyDrawer";
+import {
+  voiceApi,
+  type PersonSummary,
+  type SessionRecord,
+  type VoiceSettings,
+} from "../components/voice/voiceApi";
 import { fill, type Messages } from "../i18n";
+import { mergeTurnsAndVoiceSessions, type UnifiedTimelineItem } from "../lib/correlateTimeline";
 import { turnMatchesQuery } from "../lib/journalLive";
-import type { ConversationTurn, RefineBand } from "../types";
-import { refineBandLabel } from "./ParsePage";
+import type { ConversationTurn } from "../types";
 
 const DECISIONS = ["", "execute", "confirm", "clarify", "reject", "chat", "chat_data_external", "error"] as const;
-
 type DecisionFilter = (typeof DECISIONS)[number];
-
-function turnRefineBand(raw: string | null | undefined): RefineBand | null {
-  switch (raw) {
-    case "status":
-    case "command":
-    case "prompt":
-    case "reject":
-      return raw;
-    default:
-      return null;
-  }
-}
-
-function turnWhen(turn: ConversationTurn, locale: string | undefined): string {
-  return turn.ts_ms ? new Date(turn.ts_ms).toLocaleTimeString(locale) : "";
-}
 
 function dayBucketKey(tsMs: number): string {
   if (!Number.isFinite(tsMs) || tsMs <= 0) return "unknown";
@@ -46,20 +33,10 @@ function dayBucketKey(tsMs: number): string {
 function dayBucketLabel(key: string, tsMs: number, locale: string): string {
   const de = locale.toLowerCase().startsWith("de");
   const now = new Date();
-  const todayKey = dayBucketKey(now.getTime());
-  const yestKey = dayBucketKey(now.getTime() - 86_400_000);
-  if (key === todayKey) return de ? "Heute" : "Today";
-  if (key === yestKey) return de ? "Gestern" : "Yesterday";
+  if (key === dayBucketKey(now.getTime())) return de ? "Heute" : "Today";
+  if (key === dayBucketKey(now.getTime() - 86_400_000)) return de ? "Gestern" : "Yesterday";
   if (!Number.isFinite(tsMs) || tsMs <= 0) return "—";
   return new Date(tsMs).toLocaleDateString(de ? "de-DE" : undefined, { day: "numeric", month: "short", year: "numeric" });
-}
-
-function decisionNodeColor(decision: string): string {
-  if (decision === "execute") return "var(--high)";
-  if (decision === "confirm") return "var(--brand)";
-  if (decision === "clarify") return "var(--medium)";
-  if (decision === "reject" || decision === "error") return "var(--danger)";
-  return "var(--cyan)";
 }
 
 function decisionLabel(t: Messages, decision: DecisionFilter): string {
@@ -94,70 +71,117 @@ function asDecisionFilter(raw: string): DecisionFilter {
   return "";
 }
 
+function unifiedMatches(item: UnifiedTimelineItem, query: string, decision: DecisionFilter, audioOnly: boolean): boolean {
+  if (audioOnly && !item.session) return false;
+  if (item.turn) {
+    if (turnMatchesQuery(item.turn, query, decision)) return true;
+    if (!decision && item.session && query.trim()) {
+      const q = query.trim().toLowerCase();
+      return (
+        item.session.transcript.toLowerCase().includes(q) ||
+        item.session.satellite_name.toLowerCase().includes(q) ||
+        (item.session.summary.speaker?.name || "").toLowerCase().includes(q)
+      );
+    }
+    return false;
+  }
+  if (!item.session) return false;
+  const sessDecision = item.session.summary.rejected ? "reject" : "chat";
+  if (decision && decision !== sessDecision) return false;
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    item.session.transcript.toLowerCase().includes(q) ||
+    item.session.satellite_name.toLowerCase().includes(q) ||
+    (item.session.summary.speaker?.name || "").toLowerCase().includes(q)
+  );
+}
+
 export function ConversationsPage({
   t,
   locale,
   turns,
   live,
+  focusSessionId,
   onReplay,
   onTeach,
   onRefresh,
 }: {
   t: Messages;
   locale: string;
-  /** Live journal from App (SSE). Null while the first load is in flight. */
   turns: ConversationTurn[] | null;
   live?: boolean;
+  focusSessionId?: string | null;
   onReplay: (text: string) => void;
   onTeach?: (heard: string) => void;
   onRefresh?: () => void;
 }) {
+  const de = locale.toLowerCase().startsWith("de");
   const [why, setWhy] = useState<ConversationTurn | null>(null);
   const [query, setQuery] = useState("");
   const [decision, setDecision] = useState<DecisionFilter>("");
+  const [audioOnly, setAudioOnly] = useState(false);
+  const [voiceSessions, setVoiceSessions] = useState<SessionRecord[]>([]);
+  const [voicePeople, setVoicePeople] = useState<PersonSummary[]>([]);
+  const [voiceSettings, setVoiceSettings] = useState<VoiceSettings | undefined>(undefined);
+  const [expandedSessionId, setExpandedSessionId] = useState<string | null>(focusSessionId ?? null);
   const lCopy = lotseCopy(locale);
 
-  const items = useMemo(() => {
-    const sorted = [...(turns || [])].sort((a, b) => (b.ts_ms || 0) - (a.ts_ms || 0));
-    return sorted.filter((turn) => turnMatchesQuery(turn, query, decision));
-  }, [turns, query, decision]);
+  const loadVoice = useCallback(() => {
+    void Promise.all([
+      voiceApi.sessions(200).catch(() => [] as SessionRecord[]),
+      voiceApi.people().catch(() => [] as PersonSummary[]),
+      voiceApi.status().catch(() => null),
+    ]).then(([sess, ppl, st]) => {
+      setVoiceSessions(sess);
+      setVoicePeople(ppl);
+      if (st?.settings) setVoiceSettings(st.settings);
+    });
+  }, []);
+
+  useEffect(() => {
+    loadVoice();
+  }, [loadVoice, turns?.length]);
+
+  const activeExpandedId = expandedSessionId ?? focusSessionId ?? null;
+  const unified = useMemo(() => mergeTurnsAndVoiceSessions(turns || [], voiceSessions), [turns, voiceSessions]);
+  const audioCount = useMemo(() => unified.filter((u) => Boolean(u.session)).length, [unified]);
+  const items = useMemo(() => unified.filter((item) => unifiedMatches(item, query, decision, audioOnly)), [unified, query, decision, audioOnly]);
 
   const journalStats = useMemo(() => {
-    const all = turns || [];
     const counts = { execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0 };
     const speakers = new Map<string, { name: string; color: string; count: number }>();
-    for (const row of all) {
-      if (row.decision === "execute") counts.execute += 1;
-      else if (row.decision === "confirm") counts.confirm += 1;
-      else if (row.decision === "clarify") counts.clarify += 1;
-      else if (row.decision === "reject" || row.decision === "error") counts.reject += 1;
+    for (const item of unified) {
+      const dec = item.turn?.decision ?? (item.session?.summary.rejected ? "reject" : "chat");
+      if (dec === "execute") counts.execute += 1;
+      else if (dec === "confirm") counts.confirm += 1;
+      else if (dec === "clarify") counts.clarify += 1;
+      else if (dec === "reject" || dec === "error") counts.reject += 1;
       else counts.chat += 1;
-      if (row.speaker_name) {
-        const key = row.speaker_name.toLowerCase();
+      const spkName = item.turn?.speaker_name || item.session?.summary.speaker?.name || "";
+      const spkColor = item.turn?.speaker_color || item.session?.summary.speaker?.color || "var(--primary)";
+      if (spkName) {
+        const key = spkName.toLowerCase();
         const prev = speakers.get(key);
         if (prev) prev.count += 1;
-        else speakers.set(key, { name: row.speaker_name, color: row.speaker_color || "var(--primary)", count: 1 });
+        else speakers.set(key, { name: spkName, color: spkColor, count: 1 });
       }
     }
-    const total = all.length;
+    const total = unified.length;
     const localPct = total > 0 ? Math.round(((counts.execute + counts.confirm) / total) * 100) : 0;
-    return {
-      total,
-      localPct,
-      counts,
-      speakers: [...speakers.values()].sort((a, b) => b.count - a.count).slice(0, 5),
-    };
-  }, [turns]);
+    return { total, localPct, counts, speakers: [...speakers.values()].sort((a, b) => b.count - a.count).slice(0, 5) };
+  }, [unified]);
 
   useEffect(() => {
     publishLotsePageSnapshot({
       tab: "conversations",
       search: query.trim() || undefined,
       domain: decision || "all",
-      visible_entities: items.slice(0, 8).map((turn) => {
-        const when = turnWhen(turn, locale);
-        const heard = journalHeard(turn);
-        return `${when} [${turn.decision}] ${heard || turn.speech || "—"}`.slice(0, 120);
+      visible_entities: items.slice(0, 8).map((item) => {
+        const when = item.ts_ms ? new Date(item.ts_ms).toLocaleTimeString(locale) : "";
+        const text = item.turn ? journalHeard(item.turn) || item.turn.speech || "—" : item.session?.transcript || "—";
+        const dec = item.turn?.decision || (item.session?.summary.rejected ? "reject" : "voice");
+        return `${when} [${dec}] ${text}`.slice(0, 120);
       }),
       visible_total: items.length,
     });
@@ -165,18 +189,25 @@ export function ConversationsPage({
   }, [items, query, decision, locale]);
 
   const groupedItems = useMemo(() => {
-    const groups: { key: string; label: string; rows: ConversationTurn[] }[] = [];
-    for (const turn of items) {
-      const key = dayBucketKey(turn.ts_ms || 0);
+    const groups: { key: string; label: string; rows: UnifiedTimelineItem[] }[] = [];
+    for (const item of items) {
+      const key = dayBucketKey(item.ts_ms);
       const lastGroup = groups.at(-1);
-      if (lastGroup && lastGroup.key === key) {
-        lastGroup.rows.push(turn);
-      } else {
-        groups.push({ key, label: dayBucketLabel(key, turn.ts_ms || 0, locale), rows: [turn] });
-      }
+      if (lastGroup && lastGroup.key === key) lastGroup.rows.push(item);
+      else groups.push({ key, label: dayBucketLabel(key, item.ts_ms, locale), rows: [item] });
     }
     return groups;
   }, [items, locale]);
+
+  const deleteAllUnified = async (params: RetentionDeleteParams) => {
+    const [convRes, voiceRes] = await Promise.all([
+      api.deleteConversations(params),
+      voiceSessions.length > 0
+        ? voiceApi.deleteSessions(params).catch(() => ({ deleted: 0, remaining: voiceSessions.length }))
+        : Promise.resolve({ deleted: 0, remaining: 0 }),
+    ]);
+    return { deleted: convRes.deleted + voiceRes.deleted, remaining: convRes.remaining + voiceRes.remaining };
+  };
 
   return (
     <div className="page">
@@ -193,14 +224,17 @@ export function ConversationsPage({
           </div>
           <p className="muted m-0">{t.journalHint}</p>
         </div>
-        {turns && turns.length > 0 ? (
+        {unified.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             <RetentionCleanupButton
               locale={locale}
               kind="conversations"
-              timestampsMs={turns.map((turn) => turn.ts_ms || 0).filter((ms) => ms > 0)}
-              onDelete={(params) => api.deleteConversations(params)}
-              onDeleted={() => onRefresh?.()}
+              timestampsMs={unified.map((u) => u.ts_ms).filter((ms) => ms > 0)}
+              onDelete={deleteAllUnified}
+              onDeleted={() => {
+                onRefresh?.();
+                loadVoice();
+              }}
             />
             <Button variant="outline" size="sm" type="button" onClick={() => askLotse(lCopy.promptRecentMisses)}>
               <SparklesIcon data-icon="inline-start" className="size-3.5" />
@@ -219,8 +253,14 @@ export function ConversationsPage({
                 <span className="text-muted-foreground">{t.unitsTurns}</span>
                 <span className="chip mono">
                   <span className="size-1.5 rounded-full" style={{ background: "var(--high)" }} />
-                  {journalStats.localPct}% {locale.startsWith("de") ? "lokal" : "local"}
+                  {journalStats.localPct}% {de ? "lokal" : "local"}
                 </span>
+                {audioCount > 0 ? (
+                  <span className="chip mono inline-flex items-center gap-1.5">
+                    <WavesIcon className="size-3 text-primary" aria-hidden="true" />
+                    {audioCount} Audio
+                  </span>
+                ) : null}
               </div>
               {journalStats.speakers.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -303,25 +343,31 @@ export function ConversationsPage({
                   {decisionLabel(t, value)}
                 </button>
               ))}
+              {audioCount > 0 ? (
+                <button
+                  type="button"
+                  className={`chip inline-flex items-center gap-1.5${audioOnly ? " on" : ""}`}
+                  onClick={() => setAudioOnly((v) => !v)}
+                >
+                  <AudioLinesIcon className="size-3" aria-hidden="true" />
+                  {de ? "Mit Audio" : "With audio"} ({audioCount})
+                </button>
+              ) : null}
             </div>
             {turns ? (
               <p className="caption tabular m-0">
-                {fill(t.journalFilterCount, { shown: String(items.length), total: String(turns.length) })}
+                {fill(t.journalFilterCount, { shown: String(items.length), total: String(unified.length) })}
               </p>
             ) : null}
           </div>
         </CardContent>
       </Card>
 
-      {turns === null && <div className="card">{t.loading}</div>}
-      {turns && items.length === 0 && (
+      {turns === null && voiceSessions.length === 0 && <div className="card">{t.loading}</div>}
+      {turns !== null && items.length === 0 && (
         <Empty
-          text={turns.length === 0 ? t.noConversations : t.journalFilterEmpty}
-          action={
-            turns.length === 0 ? (
-              <p className="caption">{t.conversationsEmptyHint}</p>
-            ) : null
-          }
+          text={unified.length === 0 ? t.noConversations : t.journalFilterEmpty}
+          action={unified.length === 0 ? <p className="caption">{t.conversationsEmptyHint}</p> : null}
         />
       )}
 
@@ -335,90 +381,22 @@ export function ConversationsPage({
               </span>
             </div>
             <div className="flex flex-col gap-3">
-              {group.rows.map((turn, index) => {
-                const heard = journalHeard(turn);
-                const refineBand = turnRefineBand(turn.refine_band);
-                const when = turnWhen(turn, locale);
-                const accent = decisionNodeColor(turn.decision);
-                return (
-                  <div key={`${turn.conversation_id}-${turn.ts_ms}-${index}`} className="klar-timeline-item">
-                    <span
-                      className="klar-timeline-node"
-                      style={{ background: accent, boxShadow: `0 0 0 4px color-mix(in srgb, ${accent} 18%, transparent)` }}
-                      aria-hidden="true"
-                    />
-                    <Card className="klar-surface-card klar-timeline-card flex-1 min-w-0">
-                      <CardContent className="grid min-w-0 gap-2.5 py-3.5">
-                        <div className="conv-head">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="mono text-xs font-medium text-muted-foreground tabular m-0">{when || turn.decision}</h2>
-                            <DecisionBadge decision={turn.decision} />
-                            {turn.speaker_name ? (
-                              <span className="chip inline-flex items-center gap-1.5">
-                                <span
-                                  className="size-2 rounded-full"
-                                  style={{ background: turn.speaker_color || "var(--primary)" }}
-                                />
-                                {turn.speaker_name}
-                                {turn.speaker_score != null ? ` ${Math.round(turn.speaker_score * 100)}%` : ""}
-                              </span>
-                            ) : null}
-                            {turn.preferred_area ? <span className="chip">{t.heardIn}: {turn.preferred_area}</span> : null}
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            <Button variant="ghost" size="sm" type="button" onClick={() => setWhy(turn)}>
-                              {whyThisBand(t)}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              type="button"
-                              onClick={() => onReplay(heard)}
-                              disabled={!canJournalReplay(turn)}
-                            >
-                              {t.replay}
-                            </Button>
-                            {heard ? (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                type="button"
-                                onClick={() => askLotse(`"${heard}" → ${turn.decision}${turn.speech ? ` (${turn.speech})` : ""}`)}
-                              >
-                                <SparklesIcon data-icon="inline-start" className="size-3.5" />
-                                {lCopy.askLotse}
-                              </Button>
-                            ) : null}
-                          </div>
-                        </div>
-                        {heard ? <p className="heard-quote break-words m-0">{heard}</p> : <p className="muted m-0">—</p>}
-                        {turn.speech ? (
-                          <div className="speech-box" style={{ borderInlineStartColor: accent }}>
-                            <p className="muted m-0 flex flex-wrap items-center gap-1.5">
-                              {turn.speech_source === "chat" ? <span className="chip">{t.speechChat}</span> : null}
-                              {turn.speech_source === "refine" ? <span className="chip">{t.speechRefined}</span> : null}
-                              {refineBand ? <span className="chip">{refineBandLabel(refineBand, t)}</span> : null}
-                              <span className="min-w-0 break-words">{turn.speech}</span>
-                            </p>
-                          </div>
-                        ) : null}
-                        <div className="flow pt-0.5">
-                          <MarkWrong turn={turn} t={t} />
-                          {canTeachFromMiss(turn) && (
-                            <TeachFromMiss
-                              heard={heard}
-                              t={t}
-                              onReplay={onReplay}
-                              onTeach={onTeach}
-                              intent={teachIntentFromNames(turn.last_names ?? [])}
-                            />
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                );
-              })}
+              {group.rows.map((item) => (
+                <ConversationTimelineRow
+                  key={item.key}
+                  item={item}
+                  t={t}
+                  locale={locale}
+                  expanded={Boolean(item.session && activeExpandedId === item.session.id)}
+                  voicePeople={voicePeople}
+                  voiceSettings={voiceSettings}
+                  onToggleAudio={(sid) => setExpandedSessionId(activeExpandedId === sid ? null : sid)}
+                  onOpenWhy={setWhy}
+                  onReplay={onReplay}
+                  onTeach={onTeach}
+                  onVoiceChanged={loadVoice}
+                />
+              ))}
             </div>
           </div>
         ))}

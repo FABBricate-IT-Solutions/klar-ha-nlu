@@ -94,6 +94,7 @@ export function App() {
   const suppressUiSave = useRef(false);
   const [loaded, setLoaded] = useState<Loaded>({ settings: false, ui: false, dashboard: false });
   const [inspectId, setInspectId] = useState("");
+  const [focusSessionId, setFocusSessionId] = useState<string | null>(null);
   const [booted, setBooted] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [trainerOpen, setTrainerOpen] = useState(false);
@@ -448,6 +449,11 @@ export function App() {
                   locale={locale}
                   voiceView={asVoiceView(ui.voice_view)}
                   onVoiceView={(view) => go("voice", { voice_view: view })}
+                  onOpenConversations={(sessionId) => {
+                    setFocusSessionId(sessionId ?? null);
+                    go("conversations");
+                  }}
+                  onOpenVoiceSettings={() => go("settings", { settings_view: "klar_voice" })}
                 />
               </Suspense>
             )}
@@ -457,6 +463,7 @@ export function App() {
                 locale={locale}
                 turns={journal}
                 live={journalLive}
+                focusSessionId={focusSessionId}
                 onReplay={replay}
                 onTeach={teach}
                 onRefresh={() => {

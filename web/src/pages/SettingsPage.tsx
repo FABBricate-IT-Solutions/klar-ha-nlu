@@ -1,4 +1,4 @@
-import { ActivityIcon, CpuIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, AudioLinesIcon, CpuIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -39,6 +39,11 @@ const ChangeHistoryCard = lazy(async () => {
   return { default: mod.ChangeHistoryCard };
 });
 
+const VoiceSettingsTab = lazy(async () => {
+  const mod = await import("../components/voice/VoiceSettingsTab");
+  return { default: mod.VoiceSettingsTab };
+});
+
 function readTheme(theme?: Theme): Theme {
   if (theme === "light" || theme === "dark") return theme;
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -50,6 +55,8 @@ function settingsLabel(t: Messages, locale: string, view: SettingsView): string 
       return t.settingsNavLlm;
     case "voice":
       return t.settingsNavVoice;
+    case "klar_voice":
+      return "Klar Voice";
     case "languages":
       return t.settingsNavLanguages;
     case "engine":
@@ -71,6 +78,10 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
       return t.llmHint;
     case "voice":
       return t.voiceHint;
+    case "klar_voice":
+      return locale.toLowerCase().startsWith("de")
+        ? "ONNX-Sprachmodelle, Upstream-STT, Home-Assistant-Bridge, Schwellwerte & Audio-Aufbewahrung."
+        : "ONNX voice models, upstream STT backend, Home Assistant bridge, thresholds & audio retention.";
     case "languages":
       return t.assistLanguagesHint;
     case "engine":
@@ -89,6 +100,7 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
 const settingsIcons: Record<SettingsView, typeof SparklesIcon> = {
   llm: SparklesIcon,
   voice: MicIcon,
+  klar_voice: AudioLinesIcon,
   languages: MessageSquareIcon,
   engine: CpuIcon,
   doctor: ActivityIcon,
@@ -238,8 +250,8 @@ export function SettingsPage({
           <Button variant="outline" size="sm" type="button" onClick={() => onReplayWizard?.()}>
             {t.setupReplay}
           </Button>
-          {/* LLM has its own Save; Doctor is read-only (U-24 / 6.6). */}
-          {view === "llm" || view === "doctor" ? null : (
+          {/* LLM & Klar Voice have their own Save; Doctor is read-only (U-24 / 6.6). */}
+          {view === "llm" || view === "doctor" || view === "klar_voice" ? null : (
             <Button type="button" size="sm" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
           )}
         </div>
@@ -276,6 +288,11 @@ export function SettingsPage({
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} locale={locale} /> : null}
       {view === "voice" && loaded ? (
         <SettingsVoiceSection t={t} settings={shown} onSettings={editDraft} locale={locale} llmReady={llmReady} />
+      ) : null}
+      {view === "klar_voice" ? (
+        <Suspense fallback={null}>
+          <VoiceSettingsTab locale={locale} />
+        </Suspense>
       ) : null}
       {view === "languages" && loaded ? (
         <SettingsLanguagesSection

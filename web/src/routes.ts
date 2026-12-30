@@ -9,10 +9,10 @@ export type Route = {
   entity_id?: string;
 };
 
-const voiceViews: VoiceView[] = ["overview", "people", "satellites", "sessions", "engine"];
+const voiceViews: VoiceView[] = ["overview", "people", "satellites"];
 const houseViews: HouseView[] = ["graph", "entities", "calibrate"];
 const rulesViews: RulesView[] = ["routines", "sentences", "policies"];
-export const settingsViews: SettingsView[] = ["llm", "voice", "languages", "engine", "doctor", "backup"];
+export const settingsViews: SettingsView[] = ["llm", "voice", "klar_voice", "languages", "engine", "doctor", "backup"];
 
 const legacyTab: Record<string, Tab> = {
   dashboard: "home",
@@ -88,6 +88,12 @@ export function parseHash(raw: string): Route | null {
 
 function parseVoiceHash(rest: string[]): Route {
   const sub = rest[0] || "";
+  if (sub === "sessions") {
+    return { tab: "conversations" };
+  }
+  if (sub === "engine") {
+    return { tab: "settings", settings_view: "klar_voice" };
+  }
   if (voiceViews.includes(sub as VoiceView)) {
     return { tab: "voice", voice_view: sub as VoiceView };
   }
@@ -173,10 +179,6 @@ export function voiceHash(view: VoiceView | undefined): string {
       return "#/voice/people";
     case "satellites":
       return "#/voice/satellites";
-    case "sessions":
-      return "#/voice/sessions";
-    case "engine":
-      return "#/voice/engine";
     default: {
       const _never: never = current;
       return _never;

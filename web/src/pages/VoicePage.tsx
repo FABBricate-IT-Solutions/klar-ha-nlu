@@ -1,26 +1,23 @@
 import {
   AudioLinesIcon,
-  CpuIcon,
   DownloadIcon,
   Loader2Icon,
   MicIcon,
   RadioIcon,
   RefreshCwIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   UsersIcon,
-  WavesIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VoiceEngine } from "../components/voice/VoiceEngine";
 import { VoiceEnrollSheet } from "../components/voice/VoiceEnrollSheet";
 import { VoiceOverview } from "../components/voice/VoiceOverview";
 import { VoicePeople } from "../components/voice/VoicePeople";
 import { VoiceSatellites } from "../components/voice/VoiceSatellites";
-import { VoiceSessions } from "../components/voice/VoiceSessions";
 import {
   formatBytesMb,
   formatEtaSeconds,
@@ -31,7 +28,6 @@ import {
   type SessionRecord,
   type VoiceDownloadProgress,
   type VoiceLiveEnvelope,
-  type VoiceLogEntry,
   type VoiceStatus,
 } from "../components/voice/voiceApi";
 import { voiceCopy } from "../components/voice/voiceCopy";
@@ -41,10 +37,14 @@ export function VoicePage({
   locale,
   voiceView,
   onVoiceView,
+  onOpenConversations,
+  onOpenVoiceSettings,
 }: {
   locale: string;
   voiceView: VoiceView;
   onVoiceView: (view: VoiceView) => void;
+  onOpenConversations?: (sessionId?: string) => void;
+  onOpenVoiceSettings?: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
   const copy = voiceCopy(locale);
@@ -52,12 +52,10 @@ export function VoicePage({
   const [people, setPeople] = useState<PersonSummary[]>([]);
   const [satellites, setSatellites] = useState<SatelliteView[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  const [logs, setLogs] = useState<VoiceLogEntry[]>([]);
   const [live, setLive] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [feed, setFeed] = useState<VoiceLiveEnvelope[]>([]);
   const [enrollTarget, setEnrollTarget] = useState<{ person: PersonSummary; satelliteId?: string } | null>(null);
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const enrollListenerRef = useRef<((ev: VoiceLiveEnvelope) => void) | null>(null);
   const registerLiveListener = useCallback((fn: ((ev: VoiceLiveEnvelope) => void) | null) => {
@@ -67,18 +65,16 @@ export function VoicePage({
   const refreshAll = useCallback(async (showSpinner = false) => {
     if (showSpinner) setRefreshing(true);
     try {
-      const [st, ppl, sats, sess, lgs] = await Promise.all([
+      const [st, ppl, sats, sess] = await Promise.all([
         voiceApi.status(),
         voiceApi.people(),
         voiceApi.satellites(),
-        voiceApi.sessions(200),
-        voiceApi.logs(100),
+        voiceApi.sessions(25),
       ]);
       setStatus(st);
       setPeople(ppl);
       setSatellites(sats);
       setSessions(sess);
-      setLogs(lgs);
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -179,8 +175,7 @@ export function VoicePage({
   };
 
   const openSessionDetail = (sessionId: string) => {
-    setSelectedSessionId(sessionId);
-    onVoiceView("sessions");
+    onOpenConversations?.(sessionId);
   };
 
   const quickEnrollPerson = people.find((p) => !p.has_voice) ?? people[0] ?? null;
@@ -236,6 +231,12 @@ export function VoicePage({
               {copy.enrollVoice}
             </Button>
           ) : null}
+          {onOpenVoiceSettings ? (
+            <Button type="button" size="sm" variant="outline" onClick={onOpenVoiceSettings}>
+              <SettingsIcon className="size-3.5" />
+              <span>{copy.tabEngine}</span>
+            </Button>
+          ) : null}
           <Button
             type="button"
             size="sm"
@@ -279,8 +280,8 @@ export function VoicePage({
               {activeSpeedLabel ? <span className="text-foreground font-medium">{activeSpeedLabel}</span> : null}
               {activeEtaLabel ? <span>{activeEtaLabel}</span> : null}
               <span className="font-semibold text-primary">{aggregatePct}%</span>
-              {voiceView !== "engine" ? (
-                <Button type="button" size="sm" variant="outline" onClick={() => onVoiceView("engine")}>
+              {onOpenVoiceSettings ? (
+                <Button type="button" size="sm" variant="outline" onClick={onOpenVoiceSettings}>
                   <DownloadIcon className="size-3" />
                   Details
                 </Button>
@@ -331,22 +332,6 @@ export function VoicePage({
               <span>{copy.tabSatellites}</span>
               <span className="voice-tab-count">{satellites.length}</span>
             </TabsTrigger>
-            <TabsTrigger value="sessions" className="gap-1.5">
-              <WavesIcon className="size-3.5" />
-              <span>{copy.tabSessions}</span>
-              <span className="voice-tab-count">{sessions.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="engine" className="gap-1.5">
-              {activeDownloads.length > 0 ? (
-                <Loader2Icon className="size-3.5 animate-spin text-primary" />
-              ) : (
-                <CpuIcon className="size-3.5" />
-              )}
-              <span>{copy.tabEngine}</span>
-              {activeDownloads.length > 0 ? (
-                <span className="voice-tab-count is-active">{aggregatePct}%</span>
-              ) : null}
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -356,7 +341,11 @@ export function VoicePage({
               feed={feed}
               locale={locale}
               copy={copy}
-              onOpenView={onVoiceView}
+              onOpenView={(view) => {
+                if (view === "sessions") onOpenConversations?.();
+                else if (view === "engine") onOpenVoiceSettings?.();
+                else onVoiceView(view);
+              }}
               onOpenSession={openSessionDetail}
               onRefresh={() => void refreshAll()}
             />
@@ -380,21 +369,6 @@ export function VoicePage({
               onEnrollSatellite={openSatEnroll}
               onRefresh={() => void refreshAll()}
             />
-          </TabsContent>
-          <TabsContent value="sessions">
-            <VoiceSessions
-              key={selectedSessionId ?? "default"}
-              sessions={sessions}
-              people={people}
-              settings={status.settings}
-              initialSelectedId={selectedSessionId}
-              locale={locale}
-              copy={copy}
-              onRefresh={() => void refreshAll()}
-            />
-          </TabsContent>
-          <TabsContent value="engine">
-            <VoiceEngine status={status} logs={logs} locale={locale} copy={copy} onRefresh={() => void refreshAll()} />
           </TabsContent>
         </Tabs>
       ) : null}
