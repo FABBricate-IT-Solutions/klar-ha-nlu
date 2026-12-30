@@ -71,16 +71,15 @@ describe("the app chrome", () => {
     const links = within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
     expect(links).toEqual([
       [en.home, "#/"],
-      [en.voice, "#/voice/overview"],
+      [en.voice, "#/voice/people"],
       [en.conversations, "#/conversations"],
       [en.rules, "#/rules/routines"],
       [en.house, "#/house/mapping"],
-      [en.lab, "#/lab"],
       [en.settings, "#/settings/llm"],
     ]);
     expect(within(nav).getByRole("link", { name: en.home })).toHaveAttribute("aria-current", "page");
 
-    await user.click(within(nav).getByRole("link", { name: en.lab }));
+    await user.click(within(nav).getByRole("link", { name: en.settings }));
 
     await waitFor(() => expect(screen.queryByRole("navigation", { name: "Klar!" })).not.toBeInTheDocument());
   });

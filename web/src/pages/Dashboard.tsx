@@ -9,6 +9,7 @@ import { askLotse } from "../components/lotse/lotseAsk";
 import { DashboardHero } from "../components/telemetry/DashboardHero";
 import { DashboardLivePulse } from "../components/telemetry/DashboardLivePulse";
 import { DashboardVoiceCard } from "../components/telemetry/DashboardVoiceCard";
+import { HomeGraphSpotlight } from "../components/telemetry/HomeGraphSpotlight";
 import { SpeedCompareStrip } from "../components/telemetry/SpeedCompareStrip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -96,8 +97,11 @@ export function DashboardPage({
   onReplay,
   onApply,
   onOpenCalibrate,
+  onOpenGraph,
   onOpenVoice,
   onOpenVoicePeople,
+  onOpenVoiceSatellites,
+  onOpenVoiceSettings,
   onOpenConversations,
   voiceHealth,
   canApply,
@@ -115,8 +119,11 @@ export function DashboardPage({
   onReplay: (text: string) => void;
   onApply: () => void;
   onOpenCalibrate: () => void;
+  onOpenGraph?: () => void;
   onOpenVoice?: () => void;
   onOpenVoicePeople?: () => void;
+  onOpenVoiceSatellites?: () => void;
+  onOpenVoiceSettings?: () => void;
   onOpenConversations?: () => void;
   voiceHealth?: VoiceHealthSummary | null;
   canApply: boolean;
@@ -277,7 +284,19 @@ export function DashboardPage({
         </Card>
       ) : null}
 
-      {/* Live Pulse Bento: Activity Spotlight + Feed (7) | Voice Studio & Home Confidence (5) */}
+      {/* Full Unified Klar Voice Studio Overview embedded right on Home */}
+      {voiceHealth ? (
+        <DashboardVoiceCard
+          voiceHealth={voiceHealth}
+          locale={locale}
+          onOpenVoicePeople={onOpenVoicePeople ?? onOpenVoice}
+          onOpenVoiceSatellites={onOpenVoiceSatellites}
+          onOpenVoiceSettings={onOpenVoiceSettings}
+          onOpenConversations={onOpenConversations}
+        />
+      ) : null}
+
+      {/* Live Pulse Bento: Activity Spotlight + Feed (7) | Home Confidence Ring (5) */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 mb-5 items-start">
         <div className="lg:col-span-7">
           <DashboardLivePulse
@@ -297,15 +316,6 @@ export function DashboardPage({
           />
         </div>
         <div className="lg:col-span-5 flex flex-col gap-4">
-          {voiceHealth && onOpenVoice ? (
-            <DashboardVoiceCard
-              voiceHealth={voiceHealth}
-              locale={locale}
-              t={t}
-              onOpenVoice={onOpenVoice}
-              onOpenVoicePeople={onOpenVoicePeople}
-            />
-          ) : null}
           <Card className="overflow-visible klar-surface-card">
             <CardHeader className="pb-2">
               <CardTitle>{t.confidence}</CardTitle>
@@ -316,6 +326,9 @@ export function DashboardPage({
           </Card>
         </div>
       </section>
+
+      {/* Interactive Smart-Home Topology Graph */}
+      <HomeGraphSpotlight view={view} t={t} locale={locale} onOpenGraph={onOpenGraph ?? onOpenCalibrate} />
 
       <Suspense fallback={null}>
         <CorrelationSuite results={results} locale={locale} />

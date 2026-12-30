@@ -2631,7 +2631,7 @@ button.klar-rail-node:hover {
   font-weight: 700;
 }
 
-.voice-studio .voice-pipeline-strip {
+.voice-pipeline-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2639,7 +2639,7 @@ button.klar-rail-node:hover {
   gap: 0.65rem;
 }
 
-.voice-studio .voice-pipeline-stage {
+.voice-pipeline-stage {
   flex: 1 1 120px;
   min-width: 0;
   display: flex;
@@ -2649,6 +2649,21 @@ button.klar-rail-node:hover {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--muted) 35%, transparent);
+}
+
+.klar-home-graph-card {
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 64%),
+    var(--surface);
+}
+
+.klar-home-graph-canvas {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
+    color-mix(in srgb, var(--bg) 72%, var(--surface));
+  padding: 10px 14px 12px;
 }
 
 .voice-studio label {

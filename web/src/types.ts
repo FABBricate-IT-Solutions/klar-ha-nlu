@@ -34,12 +34,12 @@ export { LANGUAGE_TIERS, POLICY_EFFECTS };
 export const REFINE_BANDS: RefineBand[] = [...GENERATED_REFINE_BANDS];
 
 export type Locale = string;
-export type Tab = "home" | "voice" | "conversations" | "rules" | "house" | "lab" | "settings";
-export type VoiceView = "overview" | "people" | "satellites";
+export type Tab = "home" | "voice" | "conversations" | "rules" | "house" | "settings";
+export type VoiceView = "people" | "satellites";
 export type HouseView = "graph" | "entities" | "calibrate";
 export type RulesView = "routines" | "sentences" | "policies";
 export type Theme = "dark" | "light";
-export type SettingsView = "llm" | "voice" | "klar_voice" | "languages" | "engine" | "doctor" | "backup";
+export type SettingsView = "llm" | "voice" | "klar_voice" | "languages" | "engine" | "lab" | "doctor" | "backup";
 export type Confidence = "high" | "medium" | "low";
 
 export type Settings = {

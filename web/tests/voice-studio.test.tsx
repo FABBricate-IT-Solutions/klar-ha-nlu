@@ -141,34 +141,31 @@ afterEach(() => {
 
 describe("Klar Voice routing & Studio UI", () => {
   it("parses and generates voice deep links", () => {
-    expect(parseHash("#/voice/overview")).toEqual({ tab: "voice", voice_view: "overview" });
+    expect(parseHash("#/voice/overview")).toEqual({ tab: "home" });
     expect(parseHash("#/voice/satellites")).toEqual({ tab: "voice", voice_view: "satellites" });
     expect(parseHash("#/voice/engine")).toEqual({ tab: "settings", settings_view: "klar_voice" });
     expect(parseHash("#/voice/sessions")).toEqual({ tab: "conversations" });
+    expect(parseHash("#/lab")).toEqual({ tab: "settings", settings_view: "lab" });
     expect(hrefFor("voice", { ...defaultUi, voice_view: "people" })).toBe("#/voice/people");
   });
 
-  it("renders VoicePage overview KPIs and tabs", async () => {
+  it("renders VoicePage people & satellites tabs with settings shortcut", async () => {
     vi.spyOn(voiceApi, "status").mockResolvedValue(sampleStatus);
     vi.spyOn(voiceApi, "people").mockResolvedValue([]);
     vi.spyOn(voiceApi, "satellites").mockResolvedValue([]);
-    vi.spyOn(voiceApi, "sessions").mockResolvedValue([sampleSession]);
     vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
 
     renderUi(
       <VoicePage
         locale="en"
-        voiceView="overview"
+        voiceView="people"
         onVoiceView={() => {}}
-        onOpenConversations={() => {}}
         onOpenVoiceSettings={() => {}}
       />,
     );
 
     expect(await screen.findByRole("heading", { name: "Klar Voice" })).toBeInTheDocument();
-    expect((await screen.findAllByText("Lars")).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("0.0.0.0:10541")).toBeInTheDocument();
-    expect(screen.getByText(/Mach das Licht im Wohnzimmer an/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /People/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Satellites/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Engine & Models/i })).toBeInTheDocument();
   });
@@ -454,7 +451,7 @@ describe("Klar Voice routing & Studio UI", () => {
     vi.spyOn(voiceApi, "logs").mockResolvedValue([]);
     vi.spyOn(voiceApi, "subscribeLive").mockImplementation(() => new Promise(() => {}));
 
-    renderUi(<VoicePage locale="de" voiceView="overview" onVoiceView={() => {}} />);
+    renderUi(<VoicePage locale="de" voiceView="people" onVoiceView={() => {}} />);
     const list = await screen.findByRole("tablist");
     Object.defineProperty(list, "scrollWidth", { configurable: true, value: 640 });
     Object.defineProperty(list, "clientWidth", { configurable: true, value: 360 });

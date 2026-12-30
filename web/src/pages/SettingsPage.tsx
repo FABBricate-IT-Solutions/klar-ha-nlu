@@ -1,4 +1,4 @@
-import { ActivityIcon, AudioLinesIcon, CpuIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -16,7 +16,8 @@ import { type Messages } from "../i18n";
 import { sameJson, syncDraftWhenClean } from "../lib/resourceStore";
 import { toastSaved, toastSaveFailed } from "../saveToast";
 import { settingsViews } from "../routes";
-import type { BundleList, Locale, Settings, SettingsView, Theme } from "../types";
+import type { BundleList, Dashboard, Locale, Settings, SettingsView, Theme } from "../types";
+import { ParsePage } from "./ParsePage";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -61,6 +62,8 @@ function settingsLabel(t: Messages, locale: string, view: SettingsView): string 
       return t.settingsNavLanguages;
     case "engine":
       return t.settingsNavEngine;
+    case "lab":
+      return t.lab;
     case "doctor":
       return doctorCopy(locale).nav;
     case "backup":
@@ -86,6 +89,8 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
       return t.assistLanguagesHint;
     case "engine":
       return t.missHint;
+    case "lab":
+      return t.labGuide;
     case "doctor":
       return doctorCopy(locale).hint;
     case "backup":
@@ -103,6 +108,7 @@ const settingsIcons: Record<SettingsView, typeof SparklesIcon> = {
   klar_voice: AudioLinesIcon,
   languages: MessageSquareIcon,
   engine: CpuIcon,
+  lab: FlaskConicalIcon,
   doctor: ActivityIcon,
   backup: ShieldIcon,
 };
@@ -121,6 +127,9 @@ export function SettingsPage({
   onTheme,
   settingsView,
   onSettingsView,
+  labReplayText,
+  labParseLanguage,
+  dashboard,
 }: {
   t: Messages;
   locale: Locale;
@@ -139,6 +148,9 @@ export function SettingsPage({
   onTheme?: (theme: Theme) => void;
   settingsView: SettingsView;
   onSettingsView: (view: SettingsView) => void;
+  labReplayText?: string;
+  labParseLanguage?: string;
+  dashboard?: Dashboard | null;
 }) {
   const [bundle, setBundle] = useState<BundleList | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -250,8 +262,8 @@ export function SettingsPage({
           <Button variant="outline" size="sm" type="button" onClick={() => onReplayWizard?.()}>
             {t.setupReplay}
           </Button>
-          {/* LLM & Klar Voice have their own Save; Doctor is read-only (U-24 / 6.6). */}
-          {view === "llm" || view === "doctor" || view === "klar_voice" ? null : (
+          {/* LLM, Klar Voice & Lab have their own actions; Doctor is read-only (U-24 / 6.6). */}
+          {view === "llm" || view === "doctor" || view === "klar_voice" || view === "lab" ? null : (
             <Button type="button" size="sm" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
           )}
         </div>
@@ -329,6 +341,18 @@ export function SettingsPage({
             </Suspense>
           ) : null}
         </>
+      ) : null}
+      {view === "lab" ? (
+        <div className="[&>.page]:w-full [&>.page]:p-0">
+          <ParsePage
+            t={t}
+            locale={locale}
+            replayText={labReplayText || ""}
+            parseLanguage={labParseLanguage || locale}
+            settings={shown}
+            rooms={dashboard?.rooms || []}
+          />
+        </div>
       ) : null}
       {view === "doctor" ? (
         <Suspense fallback={null}>

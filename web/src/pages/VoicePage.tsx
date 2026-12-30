@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VoiceEnrollSheet } from "../components/voice/VoiceEnrollSheet";
-import { VoiceOverview } from "../components/voice/VoiceOverview";
 import { VoicePeople } from "../components/voice/VoicePeople";
 import { VoiceSatellites } from "../components/voice/VoiceSatellites";
 import {
@@ -25,7 +24,6 @@ import {
   voiceApi,
   type PersonSummary,
   type SatelliteView,
-  type SessionRecord,
   type VoiceDownloadProgress,
   type VoiceLiveEnvelope,
   type VoiceStatus,
@@ -37,13 +35,11 @@ export function VoicePage({
   locale,
   voiceView,
   onVoiceView,
-  onOpenConversations,
   onOpenVoiceSettings,
 }: {
   locale: string;
   voiceView: VoiceView;
   onVoiceView: (view: VoiceView) => void;
-  onOpenConversations?: (sessionId?: string) => void;
   onOpenVoiceSettings?: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
@@ -51,10 +47,8 @@ export function VoicePage({
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [people, setPeople] = useState<PersonSummary[]>([]);
   const [satellites, setSatellites] = useState<SatelliteView[]>([]);
-  const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [live, setLive] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [feed, setFeed] = useState<VoiceLiveEnvelope[]>([]);
   const [enrollTarget, setEnrollTarget] = useState<{ person: PersonSummary; satelliteId?: string } | null>(null);
   const [error, setError] = useState("");
   const enrollListenerRef = useRef<((ev: VoiceLiveEnvelope) => void) | null>(null);
@@ -65,16 +59,14 @@ export function VoicePage({
   const refreshAll = useCallback(async (showSpinner = false) => {
     if (showSpinner) setRefreshing(true);
     try {
-      const [st, ppl, sats, sess] = await Promise.all([
+      const [st, ppl, sats] = await Promise.all([
         voiceApi.status(),
         voiceApi.people(),
         voiceApi.satellites(),
-        voiceApi.sessions(25),
       ]);
       setStatus(st);
       setPeople(ppl);
       setSatellites(sats);
-      setSessions(sess);
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -115,9 +107,6 @@ export function VoicePage({
             attempt = 0;
             setLive(true);
             enrollListenerRef.current?.(ev);
-            if (ev.event !== "model_progress") {
-              setFeed((prev) => [ev, ...prev].slice(0, 60));
-            }
             if (ev.event === "model_progress") {
               const key = typeof ev.data?.key === "string" ? ev.data.key : null;
               const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
@@ -172,10 +161,6 @@ export function VoicePage({
       return;
     }
     setEnrollTarget({ person: first, satelliteId });
-  };
-
-  const openSessionDetail = (sessionId: string) => {
-    onOpenConversations?.(sessionId);
   };
 
   const quickEnrollPerson = people.find((p) => !p.has_voice) ?? people[0] ?? null;
@@ -318,10 +303,6 @@ export function VoicePage({
       {status ? (
         <Tabs value={voiceView} onValueChange={(v) => onVoiceView(v as VoiceView)}>
           <TabsList className="mb-5">
-            <TabsTrigger value="overview" className="gap-1.5">
-              <MicIcon className="size-3.5" />
-              <span>{copy.tabOverview}</span>
-            </TabsTrigger>
             <TabsTrigger value="people" className="gap-1.5">
               <UsersIcon className="size-3.5" />
               <span>{copy.tabPeople}</span>
@@ -334,22 +315,6 @@ export function VoicePage({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview">
-            <VoiceOverview
-              status={status}
-              sessions={sessions}
-              feed={feed}
-              locale={locale}
-              copy={copy}
-              onOpenView={(view) => {
-                if (view === "sessions") onOpenConversations?.();
-                else if (view === "engine") onOpenVoiceSettings?.();
-                else onVoiceView(view);
-              }}
-              onOpenSession={openSessionDetail}
-              onRefresh={() => void refreshAll()}
-            />
-          </TabsContent>
           <TabsContent value="people">
             <VoicePeople
               people={people}

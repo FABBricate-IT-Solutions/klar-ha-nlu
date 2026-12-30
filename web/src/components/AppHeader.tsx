@@ -1,5 +1,4 @@
 import {
-  FlaskConicalIcon,
   HomeIcon,
   HouseIcon,
   MenuIcon,
@@ -29,11 +28,10 @@ const tabIcons: Record<Tab, typeof HomeIcon> = {
   conversations: MessageSquareIcon,
   rules: ShieldIcon,
   house: HouseIcon,
-  lab: FlaskConicalIcon,
   settings: SettingsIcon,
 };
 
-const navTabs: Tab[] = ["home", "voice", "conversations", "rules", "house", "lab", "settings"];
+const navTabs: Tab[] = ["home", "voice", "conversations", "rules", "house", "settings"];
 
 export function AppHeader({
   ui,

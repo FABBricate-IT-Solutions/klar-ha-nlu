@@ -122,7 +122,7 @@ describe("U-02: one request fails while the app starts", () => {
 
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: en.menu }));
-    await user.click(await screen.findByRole("link", { name: en.lab }));
+    await user.click(await screen.findByRole("link", { name: en.settings }));
     await engine.idle(500);
 
     expect(engine.writes(), "writes without a loaded UI state").toEqual([]);
