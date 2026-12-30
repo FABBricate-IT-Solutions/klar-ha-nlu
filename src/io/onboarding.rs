@@ -384,7 +384,11 @@ fn build_reply(
     } else if let Some(mode) = &patch.stt_mode {
         notes.push(
             if mode == "local_onnx" {
-                if is_de { "Klar Voice: Lokales ONNX STT" } else { "Klar Voice: Local ONNX STT" }
+                if is_de {
+                    "Klar Voice: Lokales ONNX STT"
+                } else {
+                    "Klar Voice: Local ONNX STT"
+                }
             } else if is_de {
                 "Klar Voice: Externer STT-Server"
             } else {
@@ -484,16 +488,14 @@ fn step_prompt(step: u8, is_de: bool, home: &HomeSummary, llm_configured: bool) 
         }
         4 => {
             if is_de {
-                "Wie soll Klar! in Antworten klingen? Wähle eine Persönlichkeit (z. B. Neutral, Butler, Jarvis oder Locker)."
-                    .into()
+                "Wie soll Klar! in Antworten klingen? Wähle eine Persönlichkeit (z. B. Neutral, Butler, Jarvis oder Locker).".into()
             } else {
                 "How should Klar! sound in replies? Pick a personality (e.g. Neutral, Butler, Jarvis, or Casual).".into()
             }
         }
         5 => {
             if is_de {
-                "Letzter Feinschliff: Lieber ein kurzer Bestätigungston bei einfachem Licht an/aus, oder soll Klar! immer sprechen?"
-                    .into()
+                "Letzter Feinschliff: Lieber ein kurzer Bestätigungston bei einfachem Licht an/aus, oder soll Klar! immer sprechen?".into()
             } else {
                 "Final polish: prefer a quiet chime for simple light on/off, or should Klar! always speak a reply?".into()
             }

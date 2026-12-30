@@ -130,9 +130,8 @@ pub fn detect_gpu_devices() -> (Vec<String>, Vec<String>) {
 
     #[cfg(target_os = "linux")]
     {
-        let mut has_nvidia = Path::new("/dev/nvidia0").exists()
-            || Path::new("/dev/nvidiactl").exists()
-            || Path::new("/proc/driver/nvidia/version").exists();
+        let mut has_nvidia =
+            Path::new("/dev/nvidia0").exists() || Path::new("/dev/nvidiactl").exists() || Path::new("/proc/driver/nvidia/version").exists();
         let mut has_amd = Path::new("/dev/kfd").exists();
         let mut has_intel = false;
 
@@ -209,14 +208,9 @@ pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
     let detected_npu = detect_npu_device();
     let runtime_eps = available_runtime_providers();
 
-    let gpu_ep = runtime_eps
-        .iter()
-        .find(|p| matches!(p.as_str(), "cuda" | "migraphx" | "rocm" | "webgpu" | "directml" | "coreml"))
-        .cloned();
-    let npu_ep = runtime_eps
-        .iter()
-        .find(|p| matches!(p.as_str(), "vitis" | "openvino" | "qnn" | "coreml"))
-        .cloned();
+    let gpu_ep =
+        runtime_eps.iter().find(|p| matches!(p.as_str(), "cuda" | "migraphx" | "rocm" | "webgpu" | "directml" | "coreml")).cloned();
+    let npu_ep = runtime_eps.iter().find(|p| matches!(p.as_str(), "vitis" | "openvino" | "qnn" | "coreml")).cloned();
     let has_onednn = runtime_eps.iter().any(|p| p == "onednn");
     let cpu_label = if has_onednn { "OneDNN + CPU" } else { "CPU (ONNX INT8/Q4)" };
 
@@ -246,10 +240,8 @@ pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
                 .map(|e| format!("GPU ({})", e.to_uppercase()))
                 .or_else(|| npu_ep.as_ref().map(|e| format!("NPU ({})", e.to_uppercase())))
                 .unwrap_or_else(|| format!("{cpu_label} (high-thread)"));
-            let dec = npu_ep
-                .as_ref()
-                .map(|e| format!("NPU ({})", e.to_uppercase()))
-                .unwrap_or_else(|| format!("{cpu_label} (low-latency)"));
+            let dec =
+                npu_ep.as_ref().map(|e| format!("NPU ({})", e.to_uppercase())).unwrap_or_else(|| format!("{cpu_label} (low-latency)"));
             let plan = format!("Encoder → {enc} · Decoder → {dec}");
             let active = if gpu_ep.is_some() || npu_ep.is_some() {
                 format!("Hybrid ({enc} + {dec})")
@@ -311,9 +303,7 @@ pub fn build_ort_session_builder(
 
     let providers = execution_providers_for(accel, role);
     if !providers.is_empty() {
-        builder = builder
-            .with_execution_providers(providers)
-            .map_err(|e| format!("ort execution provider error: {e}"))?;
+        builder = builder.with_execution_providers(providers).map_err(|e| format!("ort execution provider error: {e}"))?;
     }
     Ok(builder)
 }
@@ -324,14 +314,11 @@ fn execution_providers_for(accel: SttAccelerator, role: SessionRole) -> Vec<ort:
     use ort::ep::ExecutionProvider;
 
     let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
-    let want_gpu = matches!(
-        (accel, role),
-        (SttAccelerator::Auto | SttAccelerator::Gpu, _) | (SttAccelerator::Hybrid, SessionRole::Encoder)
-    );
+    let want_gpu =
+        matches!((accel, role), (SttAccelerator::Auto | SttAccelerator::Gpu, _) | (SttAccelerator::Hybrid, SessionRole::Encoder));
     let want_npu = matches!(
         (accel, role),
-        (SttAccelerator::Auto | SttAccelerator::Npu, _)
-            | (SttAccelerator::Hybrid, SessionRole::Decoder | SessionRole::Audio)
+        (SttAccelerator::Auto | SttAccelerator::Npu, _) | (SttAccelerator::Hybrid, SessionRole::Decoder | SessionRole::Audio)
     );
 
     if want_npu {
@@ -398,13 +385,7 @@ mod tests {
 
     #[test]
     fn accelerator_roundtrip_and_hardware_probe() {
-        for mode in [
-            SttAccelerator::Auto,
-            SttAccelerator::Cpu,
-            SttAccelerator::Gpu,
-            SttAccelerator::Npu,
-            SttAccelerator::Hybrid,
-        ] {
+        for mode in [SttAccelerator::Auto, SttAccelerator::Cpu, SttAccelerator::Gpu, SttAccelerator::Npu, SttAccelerator::Hybrid] {
             let s = serde_json::to_string(&mode).unwrap();
             let parsed: SttAccelerator = serde_json::from_str(&s).unwrap();
             assert_eq!(parsed, mode);

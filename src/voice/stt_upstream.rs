@@ -63,10 +63,7 @@ impl SttUpstream {
 
         let (text, backend) = match settings.stt_upstream_mode {
             UpstreamMode::LocalOnnx => {
-                let engine = self
-                    .local_stt
-                    .as_ref()
-                    .ok_or_else(|| "Local ONNX STT engine is not initialized".to_string())?;
+                let engine = self.local_stt.as_ref().ok_or_else(|| "Local ONNX STT engine is not initialized".to_string())?;
                 let engine_arc = Arc::clone(engine);
                 let model_key = settings.local_stt_model.clone();
                 let accel = settings.stt_accelerator;

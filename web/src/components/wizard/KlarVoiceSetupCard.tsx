@@ -56,7 +56,13 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
   }, []);
 
   useEffect(() => {
-    void refresh();
+    let alive = true;
+    void Promise.resolve().then(() => {
+      if (alive) void refresh();
+    });
+    return () => {
+      alive = false;
+    };
   }, [refresh, refreshNonce]);
 
   useEffect(() => {
@@ -356,24 +362,30 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
         </div>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-border/60 bg-background/60 p-2.5">
-          <label className="flex flex-col gap-1 text-[11px]">
-            <span className="text-muted-foreground">STT API URL</span>
+          <div className="flex flex-col gap-1 text-[11px]">
+            <label htmlFor="wizard-voice-ext-url" className="text-muted-foreground">
+              STT API URL
+            </label>
             <Input
+              id="wizard-voice-ext-url"
               value={extUrl}
               onChange={(e) => setExtUrl(e.target.value)}
               onBlur={() => void patch({ stt_upstream_url: extUrl })}
               placeholder="http://127.0.0.1:8092/v1"
             />
-          </label>
-          <label className="flex flex-col gap-1 text-[11px]">
-            <span className="text-muted-foreground">{de ? "Modellname" : "Model name"}</span>
+          </div>
+          <div className="flex flex-col gap-1 text-[11px]">
+            <label htmlFor="wizard-voice-ext-model" className="text-muted-foreground">
+              {de ? "Modellname" : "Model name"}
+            </label>
             <Input
+              id="wizard-voice-ext-model"
               value={extModel}
               onChange={(e) => setExtModel(e.target.value)}
               onBlur={() => void patch({ stt_upstream_model: extModel })}
               placeholder="whisper-1"
             />
-          </label>
+          </div>
         </div>
       )}
 

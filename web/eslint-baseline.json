@@ -33,9 +33,6 @@
   "src/pages/Dashboard.tsx": {
     "react-hooks/set-state-in-effect": 1
   },
-  "src/pages/GraphCanvas.tsx": {
-    "no-useless-assignment": 1
-  },
   "src/pages/GraphPage.tsx": {
     "react-hooks/refs": 1,
     "react-hooks/set-state-in-effect": 2

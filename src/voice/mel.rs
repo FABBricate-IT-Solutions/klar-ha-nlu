@@ -20,9 +20,9 @@ pub fn whisper_log_mel(audio: &[f32], n_mels: usize) -> Vec<f32> {
     let pad = N_FFT / 2;
     let copy_len = audio.len().min(N_SAMPLES);
     padded[pad..pad + copy_len].copy_from_slice(&audio[..copy_len]);
-    for i in 0..pad {
+    for (i, slot) in padded.iter_mut().enumerate().take(pad) {
         let src = (pad - i).min(copy_len.saturating_sub(1));
-        padded[i] = if copy_len > 0 { audio[src] } else { 0.0 };
+        *slot = if copy_len > 0 { audio[src] } else { 0.0 };
     }
 
     let window: Vec<f32> = (0..N_FFT).map(|i| 0.5 * (1.0 - (2.0 * PI * i as f32 / N_FFT as f32).cos())).collect();
@@ -166,9 +166,8 @@ fn slaney_mel_filterbank(sr: f32, n_fft: usize, n_mels: usize, fmin: f32, fmax: 
     let fft_freqs: Vec<f32> = (0..n_bins).map(|i| i as f32 * sr / n_fft as f32).collect();
     let min_mel = hz_to_mel_slaney(fmin);
     let max_mel = hz_to_mel_slaney(fmax);
-    let mel_pts: Vec<f32> = (0..n_mels + 2)
-        .map(|i| mel_to_hz_slaney(min_mel + (max_mel - min_mel) * i as f32 / (n_mels + 1) as f32))
-        .collect();
+    let mel_pts: Vec<f32> =
+        (0..n_mels + 2).map(|i| mel_to_hz_slaney(min_mel + (max_mel - min_mel) * i as f32 / (n_mels + 1) as f32)).collect();
 
     let mut weights = vec![0.0_f32; n_mels * n_bins];
     for m in 0..n_mels {
@@ -225,10 +224,7 @@ impl HfTokenizer {
 
         if let Some(added) = root.get("added_tokens").and_then(|v| v.as_array()) {
             for item in added {
-                if let (Some(id), Some(content)) = (
-                    item.get("id").and_then(|v| v.as_i64()),
-                    item.get("content").and_then(|v| v.as_str()),
-                ) {
+                if let (Some(id), Some(content)) = (item.get("id").and_then(|v| v.as_i64()), item.get("content").and_then(|v| v.as_str())) {
                     id_to_token.insert(id, content.to_string());
                     token_to_id.insert(content.to_string(), id);
                     if item.get("special").and_then(|v| v.as_bool()).unwrap_or(false)

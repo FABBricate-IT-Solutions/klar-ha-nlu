@@ -2,8 +2,10 @@
 
 use crate::voice::accel::SttAccelerator;
 use crate::voice::models::find_spec;
-use parking_lot::Mutex;
 use std::path::PathBuf;
+
+#[cfg(feature = "voice-onnx")]
+use parking_lot::Mutex;
 
 #[cfg(feature = "voice-onnx")]
 use crate::voice::accel::{available_runtime_providers, build_ort_session_builder, SessionRole};
@@ -158,16 +160,10 @@ impl WhisperSession {
     fn load(dir: &Path, n_mels: usize, accel: SttAccelerator, threads: usize) -> Result<Self, String> {
         let env = shared_ort_env()?;
         let runtime_eps = available_runtime_providers();
-        let has_gpu_ep = runtime_eps
-            .iter()
-            .any(|p| matches!(p.as_str(), "migraphx" | "cuda" | "rocm" | "webgpu" | "directml" | "coreml"));
+        let has_gpu_ep = runtime_eps.iter().any(|p| matches!(p.as_str(), "migraphx" | "cuda" | "rocm" | "webgpu" | "directml" | "coreml"));
         let want_gpu_enc = has_gpu_ep && matches!(accel, SttAccelerator::Auto | SttAccelerator::Gpu | SttAccelerator::Hybrid);
         let fp16_enc = dir.join("encoder_model_fp16.onnx");
-        let enc_path = if want_gpu_enc && fp16_enc.is_file() {
-            fp16_enc
-        } else {
-            dir.join("encoder_model.onnx")
-        };
+        let enc_path = if want_gpu_enc && fp16_enc.is_file() { fp16_enc } else { dir.join("encoder_model.onnx") };
         let encoder = build_ort_session_builder(env, accel, threads, SessionRole::Encoder)?
             .commit_from_file(&enc_path)
             .map_err(|e| format!("whisper encoder load failed ({}): {e}", enc_path.display()))?;
@@ -180,16 +176,11 @@ impl WhisperSession {
 
     fn transcribe(&mut self, audio: &[f32], language: &str) -> Result<String, String> {
         let mel = whisper_log_mel(audio, self.n_mels);
-        let mel_tensor = Tensor::from_array(([1usize, self.n_mels, 3000], mel))
-            .map_err(|e| format!("whisper mel tensor error: {e}"))?;
+        let mel_tensor = Tensor::from_array(([1usize, self.n_mels, 3000], mel)).map_err(|e| format!("whisper mel tensor error: {e}"))?;
 
-        let enc_out = self
-            .encoder
-            .run(ort::inputs!["input_features" => mel_tensor])
-            .map_err(|e| format!("whisper encoder run error: {e}"))?;
-        let (enc_shape, enc_data) = enc_out[0]
-            .try_extract_tensor::<f32>()
-            .map_err(|e| format!("whisper encoder output error: {e}"))?;
+        let enc_out =
+            self.encoder.run(ort::inputs!["input_features" => mel_tensor]).map_err(|e| format!("whisper encoder run error: {e}"))?;
+        let (enc_shape, enc_data) = enc_out[0].try_extract_tensor::<f32>().map_err(|e| format!("whisper encoder output error: {e}"))?;
         let enc_dims: Vec<usize> = enc_shape.iter().map(|&d| d as usize).collect();
         let enc_vec = enc_data.to_vec();
 
@@ -212,10 +203,10 @@ impl WhisperSession {
         let mut generated: Vec<i64> = Vec::with_capacity(32);
 
         for _ in 0..max_new {
-            let ids_tensor = Tensor::from_array(([1usize, tokens.len()], tokens.clone()))
-                .map_err(|e| format!("whisper ids tensor error: {e}"))?;
-            let hidden_tensor = Tensor::from_array((enc_dims.as_slice(), enc_vec.clone()))
-                .map_err(|e| format!("whisper hidden tensor error: {e}"))?;
+            let ids_tensor =
+                Tensor::from_array(([1usize, tokens.len()], tokens.clone())).map_err(|e| format!("whisper ids tensor error: {e}"))?;
+            let hidden_tensor =
+                Tensor::from_array((enc_dims.as_slice(), enc_vec.clone())).map_err(|e| format!("whisper hidden tensor error: {e}"))?;
 
             let dec_out = self
                 .decoder
@@ -225,9 +216,8 @@ impl WhisperSession {
                 ])
                 .map_err(|e| format!("whisper decoder run error: {e}"))?;
 
-            let (logits_shape, logits) = dec_out[0]
-                .try_extract_tensor::<f32>()
-                .map_err(|e| format!("whisper logits extract error: {e}"))?;
+            let (logits_shape, logits) =
+                dec_out[0].try_extract_tensor::<f32>().map_err(|e| format!("whisper logits extract error: {e}"))?;
             let vocab = *logits_shape.last().unwrap_or(&0) as usize;
             if vocab == 0 || logits.len() < vocab {
                 break;
@@ -278,25 +268,18 @@ impl ParakeetTdtSession {
     }
 
     fn transcribe(&mut self, audio: &[f32]) -> Result<String, String> {
-        let wave = Tensor::from_array(([1usize, audio.len()], audio.to_vec()))
-            .map_err(|e| format!("parakeet wave tensor: {e}"))?;
-        let wave_len = Tensor::from_array(([1usize], vec![audio.len() as i64]))
-            .map_err(|e| format!("parakeet len tensor: {e}"))?;
+        let wave = Tensor::from_array(([1usize, audio.len()], audio.to_vec())).map_err(|e| format!("parakeet wave tensor: {e}"))?;
+        let wave_len = Tensor::from_array(([1usize], vec![audio.len() as i64])).map_err(|e| format!("parakeet len tensor: {e}"))?;
 
         let pre_out = self
             .preprocessor
             .run(ort::inputs!["waveforms" => wave, "waveforms_lens" => wave_len])
             .map_err(|e| format!("parakeet preprocessor run: {e}"))?;
-        let (feat_shape, feat_data) = pre_out[0]
-            .try_extract_tensor::<f32>()
-            .map_err(|e| format!("parakeet features extract: {e}"))?;
-        let (_, feat_lens) = pre_out[1]
-            .try_extract_tensor::<i64>()
-            .map_err(|e| format!("parakeet features_lens extract: {e}"))?;
+        let (feat_shape, feat_data) = pre_out[0].try_extract_tensor::<f32>().map_err(|e| format!("parakeet features extract: {e}"))?;
+        let (_, feat_lens) = pre_out[1].try_extract_tensor::<i64>().map_err(|e| format!("parakeet features_lens extract: {e}"))?;
         let feat_dims: Vec<usize> = feat_shape.iter().map(|&d| d as usize).collect();
 
-        let enc_in = Tensor::from_array((feat_dims.as_slice(), feat_data.to_vec()))
-            .map_err(|e| format!("parakeet enc_in tensor: {e}"))?;
+        let enc_in = Tensor::from_array((feat_dims.as_slice(), feat_data.to_vec())).map_err(|e| format!("parakeet enc_in tensor: {e}"))?;
         let enc_len = Tensor::from_array(([1usize], vec![feat_lens.first().copied().unwrap_or(0)]))
             .map_err(|e| format!("parakeet enc_len tensor: {e}"))?;
 
@@ -304,12 +287,8 @@ impl ParakeetTdtSession {
             .encoder
             .run(ort::inputs!["audio_signal" => enc_in, "length" => enc_len])
             .map_err(|e| format!("parakeet encoder run: {e}"))?;
-        let (enc_shape, enc_data) = enc_out[0]
-            .try_extract_tensor::<f32>()
-            .map_err(|e| format!("parakeet enc_out extract: {e}"))?;
-        let (_, enc_lens) = enc_out[1]
-            .try_extract_tensor::<i64>()
-            .map_err(|e| format!("parakeet enc_lens extract: {e}"))?;
+        let (enc_shape, enc_data) = enc_out[0].try_extract_tensor::<f32>().map_err(|e| format!("parakeet enc_out extract: {e}"))?;
+        let (_, enc_lens) = enc_out[1].try_extract_tensor::<i64>().map_err(|e| format!("parakeet enc_lens extract: {e}"))?;
 
         // enc_shape = [1, hidden_dim (1024), T_enc]
         if enc_shape.len() != 3 {
@@ -334,16 +313,11 @@ impl ParakeetTdtSession {
             for h in 0..hidden {
                 frame[h] = enc_data[h * t_total + t];
             }
-            let enc_frame = Tensor::from_array(([1usize, hidden, 1], frame))
-                .map_err(|e| format!("parakeet frame tensor: {e}"))?;
-            let targets = Tensor::from_array(([1usize, 1], vec![last_token]))
-                .map_err(|e| format!("parakeet targets tensor: {e}"))?;
-            let target_len = Tensor::from_array(([1usize], vec![1i32]))
-                .map_err(|e| format!("parakeet target_len tensor: {e}"))?;
-            let s1 = Tensor::from_array(([DEC_LAYERS, 1, DEC_HIDDEN], state1.clone()))
-                .map_err(|e| format!("parakeet s1 tensor: {e}"))?;
-            let s2 = Tensor::from_array(([DEC_LAYERS, 1, DEC_HIDDEN], state2.clone()))
-                .map_err(|e| format!("parakeet s2 tensor: {e}"))?;
+            let enc_frame = Tensor::from_array(([1usize, hidden, 1], frame)).map_err(|e| format!("parakeet frame tensor: {e}"))?;
+            let targets = Tensor::from_array(([1usize, 1], vec![last_token])).map_err(|e| format!("parakeet targets tensor: {e}"))?;
+            let target_len = Tensor::from_array(([1usize], vec![1i32])).map_err(|e| format!("parakeet target_len tensor: {e}"))?;
+            let s1 = Tensor::from_array(([DEC_LAYERS, 1, DEC_HIDDEN], state1.clone())).map_err(|e| format!("parakeet s1 tensor: {e}"))?;
+            let s2 = Tensor::from_array(([DEC_LAYERS, 1, DEC_HIDDEN], state2.clone())).map_err(|e| format!("parakeet s2 tensor: {e}"))?;
 
             let out = self
                 .decoder_joint
@@ -356,19 +330,13 @@ impl ParakeetTdtSession {
                 ])
                 .map_err(|e| format!("parakeet decoder_joint run: {e}"))?;
 
-            let (_, logits) = out[0]
-                .try_extract_tensor::<f32>()
-                .map_err(|e| format!("parakeet logits extract: {e}"))?;
+            let (_, logits) = out[0].try_extract_tensor::<f32>().map_err(|e| format!("parakeet logits extract: {e}"))?;
             if logits.len() < vocab_size {
                 break;
             }
             let token_id = argmax(&logits[..vocab_size]);
             let dur_logits = &logits[vocab_size..];
-            let dur_idx = if dur_logits.len() >= self.durations.len() {
-                argmax(&dur_logits[..self.durations.len()])
-            } else {
-                1
-            };
+            let dur_idx = if dur_logits.len() >= self.durations.len() { argmax(&dur_logits[..self.durations.len()]) } else { 1 };
             let skip = self.durations[dur_idx];
 
             if token_id != self.blank_id {
@@ -430,10 +398,9 @@ impl CohereAsrSession {
                 features[t * 128 + m] = mel[m * frames + t];
             }
         }
-        let feat_tensor = Tensor::from_array(([1usize, frames, 128], features))
-            .map_err(|e| format!("cohere feature tensor: {e}"))?;
-        let mask_tensor = Tensor::from_array(([1usize, frames], vec![1i64; frames]))
-            .map_err(|e| format!("cohere attention mask tensor: {e}"))?;
+        let feat_tensor = Tensor::from_array(([1usize, frames, 128], features)).map_err(|e| format!("cohere feature tensor: {e}"))?;
+        let mask_tensor =
+            Tensor::from_array(([1usize, frames], vec![1i64; frames])).map_err(|e| format!("cohere attention mask tensor: {e}"))?;
 
         let enc_inputs: Vec<String> = self.encoder.inputs().iter().map(|i| i.name().to_string()).collect();
         let enc_out = if enc_inputs.iter().any(|n| n == "attention_mask") {
@@ -443,13 +410,9 @@ impl CohereAsrSession {
                 .map_err(|e| format!("cohere encoder run: {e}"))?
         } else {
             let feat_name = enc_inputs.first().map(String::as_str).unwrap_or("input_features");
-            self.encoder
-                .run(ort::inputs![feat_name => feat_tensor])
-                .map_err(|e| format!("cohere encoder run: {e}"))?
+            self.encoder.run(ort::inputs![feat_name => feat_tensor]).map_err(|e| format!("cohere encoder run: {e}"))?
         };
-        let (enc_shape, enc_data) = enc_out[0]
-            .try_extract_tensor::<f32>()
-            .map_err(|e| format!("cohere encoder output: {e}"))?;
+        let (enc_shape, enc_data) = enc_out[0].try_extract_tensor::<f32>().map_err(|e| format!("cohere encoder output: {e}"))?;
         let enc_dims: Vec<usize> = enc_shape.iter().map(|&d| d as usize).collect();
         let enc_vec = enc_data.to_vec();
 
@@ -503,30 +466,25 @@ impl CohereAsrSession {
         let mut generated: Vec<i64> = Vec::new();
         for _ in 0..96 {
             let mut inputs: Vec<(String, ort::value::DynValue)> = Vec::new();
-            let ids_t = Tensor::from_array(([1usize, tokens.len()], tokens.clone()))
-                .map_err(|e| format!("cohere ids tensor: {e}"))?;
+            let ids_t = Tensor::from_array(([1usize, tokens.len()], tokens.clone())).map_err(|e| format!("cohere ids tensor: {e}"))?;
             inputs.push(("input_ids".to_string(), ids_t.into_dyn()));
 
             if dec_input_names.iter().any(|n| n == "encoder_hidden_states") {
-                let enc_t = Tensor::from_array((enc_dims.as_slice(), enc_vec.clone()))
-                    .map_err(|e| format!("cohere enc tensor: {e}"))?;
+                let enc_t = Tensor::from_array((enc_dims.as_slice(), enc_vec.clone())).map_err(|e| format!("cohere enc tensor: {e}"))?;
                 inputs.push(("encoder_hidden_states".to_string(), enc_t.into_dyn()));
             }
             if dec_input_names.iter().any(|n| n == "use_cache_branch") {
-                let flag_t = Tensor::from_array(([1usize], vec![false]))
-                    .map_err(|e| format!("cohere use_cache_branch tensor: {e}"))?;
+                let flag_t = Tensor::from_array(([1usize], vec![false])).map_err(|e| format!("cohere use_cache_branch tensor: {e}"))?;
                 inputs.push(("use_cache_branch".to_string(), flag_t.into_dyn()));
             }
             for (name, shape) in &past_keys {
-                let empty_t = Tensor::from_array((shape.as_slice(), Vec::<f32>::new()))
-                    .map_err(|e| format!("cohere past kv tensor {name}: {e}"))?;
+                let empty_t =
+                    Tensor::from_array((shape.as_slice(), Vec::<f32>::new())).map_err(|e| format!("cohere past kv tensor {name}: {e}"))?;
                 inputs.push((name.clone(), empty_t.into_dyn()));
             }
 
             let out = self.decoder.run(inputs).map_err(|e| format!("cohere decoder run: {e}"))?;
-            let (l_shape, logits) = out[0]
-                .try_extract_tensor::<f32>()
-                .map_err(|e| format!("cohere logits extract: {e}"))?;
+            let (l_shape, logits) = out[0].try_extract_tensor::<f32>().map_err(|e| format!("cohere logits extract: {e}"))?;
             let vocab = *l_shape.last().unwrap_or(&0) as usize;
             if vocab == 0 || logits.len() < vocab {
                 break;

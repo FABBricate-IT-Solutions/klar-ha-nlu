@@ -27,7 +27,7 @@ pub struct ModelSpec {
     pub key: &'static str,
     pub filename: &'static str,
     pub title: &'static str,
-    pub role: &'static str, // "vad" | "speaker" | "isolator" | "stt"
+    pub role: &'static str,   // "vad" | "speaker" | "isolator" | "stt"
     pub family: &'static str, // "vad" | "speaker" | "isolator" | "whisper" | "parakeet_tdt" | "cohere_asr"
     pub languages: &'static str,
     pub recommended: bool,
@@ -597,7 +597,9 @@ impl ModelManager {
                 }
                 cumulative_done += chunk.len() as u64;
                 let now = Instant::now();
-                if cumulative_done.saturating_sub(last_emit_bytes) >= 256 * 1024 || now.duration_since(last_emit_at) >= Duration::from_millis(180) {
+                if cumulative_done.saturating_sub(last_emit_bytes) >= 256 * 1024
+                    || now.duration_since(last_emit_at) >= Duration::from_millis(180)
+                {
                     last_emit_bytes = cumulative_done;
                     last_emit_at = now;
                     let elapsed_s = now.duration_since(started_at).as_secs_f64().max(0.05);

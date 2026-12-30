@@ -48,8 +48,23 @@ export function DoctorCard({ t, locale }: { t: Messages; locale: string }) {
   }, []);
 
   useEffect(() => {
-    load(false);
-  }, [load]);
+    let alive = true;
+    void api
+      .health()
+      .then((next) => {
+        if (!alive) return;
+        setHealth(next);
+        setError(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setHealth(null);
+        setError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const reqs = health?.ops.requests ?? 0;
   const writes = health?.ops.overlay_writes ?? 0;

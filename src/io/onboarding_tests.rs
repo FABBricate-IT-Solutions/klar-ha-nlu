@@ -65,11 +65,7 @@ fn klar_voice_step_extracts_local_stt_model_and_hardware_accelerator() {
     assert!(prompt.reply.contains("Klar Voice"));
     assert!(prompt.choices.iter().any(|c| c.label.contains("Parakeet")));
 
-    let out = evaluate_interview(
-        &InterviewIn { step: 3, locale: "de".into(), message: "Parakeet auf GPU".into() },
-        sample_home(),
-        false,
-    );
+    let out = evaluate_interview(&InterviewIn { step: 3, locale: "de".into(), message: "Parakeet auf GPU".into() }, sample_home(), false);
     assert_eq!(out.patch.stt_mode.as_deref(), Some("local_onnx"));
     assert_eq!(out.patch.local_stt_model.as_deref(), Some("parakeet-tdt-0.6b-v3"));
     assert_eq!(out.patch.stt_accelerator.as_deref(), Some("gpu"));
