@@ -93,18 +93,18 @@ function DeviceButton({
         minHeight: 44,
         textAlign: "start",
         color: "inherit",
-        background: "var(--surface-2)",
-        borderColor: active ? "var(--brand)" : "var(--line)",
+        borderColor: active ? "var(--brand)" : undefined,
       }}
     >
       <div className="house-inbox-copy">
-        <strong>{row.name}</strong>
+        <div className="flex items-center justify-between gap-2">
+          <strong>{row.name}</strong>
+          <span className={`chip shrink-0 conf-${row.confidence}`}>{t[row.confidence]}</span>
+        </div>
         <div className="mono">{row.entity_id}</div>
         <p className="muted text-xs mt-1 mb-0">
           {room}
           {row.tags.includes("preferred") ? ` · ${t.preferred}` : ""}
-          {` · `}
-          <span className={`conf-${row.confidence}`}>{t[row.confidence]}</span>
         </p>
         {row.aliases.length > 0 && <p className="muted text-xs mt-1 mb-0 truncate">{row.aliases.join(", ")}</p>}
       </div>

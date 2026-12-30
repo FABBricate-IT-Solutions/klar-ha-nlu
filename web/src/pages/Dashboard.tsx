@@ -277,7 +277,7 @@ export function DashboardPage({
       {last ? (
         <Card className="mb-4 klar-surface-card">
           <CardHeader className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
-            <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle>{t.lastTurn}</CardTitle>
                 <DecisionBadge decision={last.decision} />
@@ -290,10 +290,10 @@ export function DashboardPage({
                     {last.speaker_name}
                   </span>
                 ) : null}
+                {last.preferred_area ? <span className="chip">{t.heardIn}: {last.preferred_area}</span> : null}
               </div>
-              {heard ? <p className="font-medium m-0">{heard}</p> : <p className="muted m-0">—</p>}
-              {last.speech ? <p className="muted m-0">{last.speech}</p> : null}
-              {last.preferred_area ? <p className="caption m-0">{t.heardIn}: {last.preferred_area}</p> : null}
+              {heard ? <p className="heard-quote">{heard}</p> : <p className="muted m-0">—</p>}
+              {last.speech ? <div className="speech-box"><p className="muted m-0">{last.speech}</p></div> : null}
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="ghost" size="sm" type="button" onClick={() => setWhyOpen(true)}>{whyThisBand(t)}</Button>
@@ -317,7 +317,7 @@ export function DashboardPage({
       ) : null}
 
       {leftoverMiss ? (
-        <Card className="mb-4 ring-1 ring-primary/50 klar-surface-card">
+        <Card className="mb-4 card-attention">
           <CardContent className="flex flex-col gap-3">
             {inbox.length > 0 ? (
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -426,7 +426,7 @@ export function DashboardPage({
             {turns.slice(-6).reverse().map((row) => {
               const line = journalHeard(row);
               return (
-                <div className="flex items-center justify-between gap-3 border-b border-border py-2 last:border-b-0" key={`${row.conversation_id}-${row.ts_ms}`}>
+                <div className="recent-row" key={`${row.conversation_id}-${row.ts_ms}`}>
                   <div className="flex items-center gap-2 min-w-0">
                     <DecisionBadge decision={row.decision} />
                     <span className="truncate">{line || row.decision}</span>

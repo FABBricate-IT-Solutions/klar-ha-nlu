@@ -378,7 +378,7 @@ export function ParsePage({
       {banner && <div className="lab-error" role="alert">{banner}</div>}
 
       <Card className="mb-4">
-        <CardContent className="grid gap-3 pt-4">
+        <CardContent className="grid gap-3">
           <div className="lab-command-grid">
             <div>
               <label htmlFor="lab-command" className="mt-0">{t.command}</label>

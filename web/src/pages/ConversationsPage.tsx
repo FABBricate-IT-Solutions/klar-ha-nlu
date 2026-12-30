@@ -115,15 +115,17 @@ export function ConversationsPage({
   return (
     <div className="page">
       <section className="hero">
-        <div className="flex flex-col gap-1.5">
-          <h1>{t.conversations}</h1>
-          <p className="muted">{t.journalHint}</p>
-          {live ? (
-            <p className="caption flex items-center gap-2">
-              <span className="live-dot" aria-hidden="true" />
-              {t.journalLive}
-            </p>
-          ) : null}
+        <div className="flex flex-col gap-1.5 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1>{t.conversations}</h1>
+            {live ? (
+              <span className="pill hot">
+                <span className="live-dot" aria-hidden="true" />
+                {t.journalLive}
+              </span>
+            ) : null}
+          </div>
+          <p className="muted m-0">{t.journalHint}</p>
         </div>
         {turns && turns.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -143,8 +145,8 @@ export function ConversationsPage({
       </section>
 
       <Card className="mb-4">
-        <CardContent className="grid min-w-0 gap-3 pt-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <CardContent className="grid min-w-0 gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative min-w-0 flex-1">
               <SearchIcon className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -156,7 +158,7 @@ export function ConversationsPage({
               />
             </div>
             <select
-              className="w-full sm:w-auto"
+              className="w-full sm:w-56 shrink-0"
               value={decision}
               onChange={(ev) => setDecision(asDecisionFilter(ev.target.value))}
               aria-label={t.journalFilterDecision}
@@ -182,7 +184,7 @@ export function ConversationsPage({
               ))}
             </div>
             {turns ? (
-              <p className="caption m-0">
+              <p className="caption tabular m-0">
                 {fill(t.journalFilterCount, { shown: String(items.length), total: String(turns.length) })}
               </p>
             ) : null}
@@ -208,8 +210,8 @@ export function ConversationsPage({
           const refineBand = turnRefineBand(turn.refine_band);
           const when = turnWhen(turn, locale);
           return (
-            <Card key={`${turn.conversation_id}-${turn.ts_ms}-${index}`}>
-              <CardContent className="grid min-w-0 gap-2.5 pt-4">
+            <Card key={`${turn.conversation_id}-${turn.ts_ms}-${index}`} className="klar-surface-card">
+              <CardContent className="grid min-w-0 gap-2.5">
                 <div className="conv-head">
                   <div className="flex flex-wrap items-center gap-2">
                     <DecisionBadge decision={turn.decision} />
@@ -223,7 +225,7 @@ export function ConversationsPage({
                         {turn.speaker_score != null ? ` ${Math.round(turn.speaker_score * 100)}%` : ""}
                       </span>
                     ) : null}
-                    <h2 className="text-sm font-medium text-muted-foreground">{when || turn.decision}</h2>
+                    <h2 className="text-sm font-medium text-muted-foreground tabular">{when || turn.decision}</h2>
                     {turn.preferred_area ? <span className="chip">{t.heardIn}: {turn.preferred_area}</span> : null}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -252,14 +254,16 @@ export function ConversationsPage({
                     ) : null}
                   </div>
                 </div>
-                {heard ? <p className="text-base font-medium m-0 break-words">{heard}</p> : <p className="muted m-0">—</p>}
+                {heard ? <p className="heard-quote break-words">{heard}</p> : <p className="muted m-0">—</p>}
                 {turn.speech ? (
-                  <p className="muted m-0 flex flex-wrap items-center gap-1.5">
-                    {turn.speech_source === "chat" ? <span className="chip">{t.speechChat}</span> : null}
-                    {turn.speech_source === "refine" ? <span className="chip">{t.speechRefined}</span> : null}
-                    {refineBand ? <span className="chip">{refineBandLabel(refineBand, t)}</span> : null}
-                    <span className="min-w-0 break-words">{turn.speech}</span>
-                  </p>
+                  <div className="speech-box">
+                    <p className="muted m-0 flex flex-wrap items-center gap-1.5">
+                      {turn.speech_source === "chat" ? <span className="chip">{t.speechChat}</span> : null}
+                      {turn.speech_source === "refine" ? <span className="chip">{t.speechRefined}</span> : null}
+                      {refineBand ? <span className="chip">{refineBandLabel(refineBand, t)}</span> : null}
+                      <span className="min-w-0 break-words">{turn.speech}</span>
+                    </p>
+                  </div>
                 ) : null}
                 <div className="flow pt-1">
                   <MarkWrong turn={turn} t={t} />

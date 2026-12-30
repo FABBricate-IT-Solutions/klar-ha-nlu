@@ -99,16 +99,20 @@ export function CalibratePage({
         {inbox.map((row) => (
           <article className="inbox-card" key={row.entity_id}>
             <div className="house-inbox-copy">
-              <h2>{row.name}</h2>
+              <div className="row">
+                <h2>{row.name}</h2>
+                <span className={`chip conf-${row.confidence}`}>{t[row.confidence]}</span>
+              </div>
               <p className="mono">{row.entity_id}</p>
-              <p className={`conf-${row.confidence}`}>{t[row.confidence]} · {row.reasons.map((reason) => inboxReason(reason, t)).join(", ")}</p>
+              <p className="muted">{row.reasons.map((reason) => inboxReason(reason, t)).join(", ")}</p>
               {row.suggested_area && (
-                <p>
-                  {row.suggested_area.name} · {t.score} {row.suggested_area.score}
-                  {row.suggested_area.reasons.length > 0
-                    ? ` · ${row.suggested_area.reasons.map((reason) => inboxReason(reason, t)).join(", ")}`
-                    : ""}
-                </p>
+                <div className="speech-box tabular">
+                  <strong>{row.suggested_area.name}</strong>
+                  <span className="muted"> · {t.score} {row.suggested_area.score}</span>
+                  {row.suggested_area.reasons.length > 0 ? (
+                    <p className="caption">{row.suggested_area.reasons.map((reason) => inboxReason(reason, t)).join(", ")}</p>
+                  ) : null}
+                </div>
               )}
             </div>
             <div className="house-actions">

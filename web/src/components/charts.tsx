@@ -29,8 +29,8 @@ export function Donut({ high, medium, low }: { high: number; medium: number; low
         </PieChart>
       </ChartContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-semibold tracking-tight">{Math.round((high / total) * 100)}%</span>
-        <span className="text-xs text-foreground">ready</span>
+        <span className="text-3xl font-semibold tracking-tight tabular">{Math.round((high / total) * 100)}%</span>
+        <span className="text-xs font-medium text-muted-foreground">ready</span>
       </div>
     </div>
   );
@@ -44,11 +44,11 @@ export function Bars({ data, unit = "" }: { data: { label: string; value: number
   return (
     <ChartContainer config={config} className="aspect-auto h-[220px] w-full">
       <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 12 }}>
-        <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+        <CartesianGrid horizontal={false} strokeDasharray="3 3" strokeOpacity={0.35} />
         <XAxis type="number" hide />
-        <YAxis type="category" dataKey="label" width={108} tickLine={false} axisLine={false} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+        <YAxis type="category" dataKey="label" width={108} tickLine={false} axisLine={false} fontSize={12} />
+        <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }} content={<ChartTooltipContent />} />
+        <Bar dataKey="value" fill="var(--color-value)" radius={[0, 6, 6, 0]} />
       </BarChart>
     </ChartContainer>
   );
@@ -65,15 +65,15 @@ export function AreaTrend({ data, unit = "turns" }: { data: { day: string; count
       <AreaChart data={points} accessibilityLayer margin={{ left: 8, right: 8 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="var(--color-count)" stopOpacity={0.35} />
-            <stop offset="95%" stopColor="var(--color-count)" stopOpacity={0.04} />
+            <stop offset="5%" stopColor="var(--color-count)" stopOpacity={0.38} />
+            <stop offset="95%" stopColor="var(--color-count)" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-        <XAxis dataKey="day" tickLine={false} axisLine={false} tickFormatter={(value) => String(value).slice(-5)} />
-        <YAxis tickLine={false} axisLine={false} width={28} />
+        <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.35} />
+        <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} tickFormatter={(value) => String(value).slice(-5)} />
+        <YAxis tickLine={false} axisLine={false} fontSize={11} width={28} />
         <ChartTooltip content={<ChartTooltipContent />} />
-        <Area dataKey="count" type="natural" fill={`url(#${gradientId})`} stroke="var(--color-count)" strokeWidth={1.75} />
+        <Area dataKey="count" type="natural" fill={`url(#${gradientId})`} stroke="var(--color-count)" strokeWidth={2} />
       </AreaChart>
     </ChartContainer>
   );
@@ -96,17 +96,17 @@ export function DecisionMix({ data, unit }: { data: MixRow[]; unit: string }) {
   return (
     <ChartContainer config={MIX_CONFIG} className="aspect-auto h-[220px] w-full" aria-label="decision mix">
       <BarChart data={rows} accessibilityLayer margin={{ left: 8, right: 8 }}>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-        <XAxis dataKey="day" tickLine={false} axisLine={false} tickFormatter={(value) => String(value).slice(-5)} />
-        <YAxis tickLine={false} axisLine={false} width={28} />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.35} />
+        <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} tickFormatter={(value) => String(value).slice(-5)} />
+        <YAxis tickLine={false} axisLine={false} fontSize={11} width={28} />
+        <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }} content={<ChartTooltipContent />} />
         {MIX_KEYS.map((key, index) => (
           <Bar
             key={key}
             dataKey={key}
             stackId="mix"
             fill={`var(--color-${key})`}
-            radius={index === MIX_KEYS.length - 1 ? 4 : 0}
+            radius={index === MIX_KEYS.length - 1 ? [4, 4, 0, 0] : 0}
           />
         ))}
       </BarChart>
@@ -133,17 +133,17 @@ export function LlmMix({ data, unit }: { data: LlmMixRow[]; unit: string }) {
   return (
     <ChartContainer config={LLM_MIX_CONFIG} className="aspect-auto h-[220px] w-full" aria-label="llm mix">
       <BarChart data={rows} accessibilityLayer margin={{ left: 8, right: 8 }}>
-        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-        <XAxis dataKey="day" tickLine={false} axisLine={false} tickFormatter={(value) => String(value).slice(-5)} />
-        <YAxis tickLine={false} axisLine={false} width={28} />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.35} />
+        <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} tickFormatter={(value) => String(value).slice(-5)} />
+        <YAxis tickLine={false} axisLine={false} fontSize={11} width={28} />
+        <ChartTooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.45 }} content={<ChartTooltipContent />} />
         {LLM_MIX_KEYS.map((key, index) => (
           <Bar
             key={key}
             dataKey={key}
             stackId="llm"
             fill={`var(--color-${key})`}
-            radius={index === LLM_MIX_KEYS.length - 1 ? 4 : 0}
+            radius={index === LLM_MIX_KEYS.length - 1 ? [4, 4, 0, 0] : 0}
           />
         ))}
       </BarChart>
