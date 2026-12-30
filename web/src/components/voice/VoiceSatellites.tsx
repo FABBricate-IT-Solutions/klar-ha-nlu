@@ -58,7 +58,7 @@ export function VoiceSatellites({
   });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {sorted.map((sat) => {
         const isActive = sat.state === "listening" || sat.state === "processing" || sat.state === "responding";
         const isOnline = sat.state !== "unavailable" && sat.state !== "unknown";
@@ -122,7 +122,7 @@ export function VoiceSatellites({
                 </div>
               ) : null}
 
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border">
                   <span>{copy.voiceMatch}</span>
                   <Switch
@@ -159,7 +159,7 @@ export function VoiceSatellites({
                 </label>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground font-medium">{copy.policyLabel}</span>
                   <select

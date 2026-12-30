@@ -130,7 +130,7 @@ export function VoiceSessionInspector({
         </div>
       ) : null}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="rounded-lg border border-border/60 bg-muted/15 p-3">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <UserPlusIcon className="size-3.5 text-primary" />
@@ -170,7 +170,7 @@ export function VoiceSessionInspector({
               </Button>
             </div>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">{copy.replayRecThr}</span>

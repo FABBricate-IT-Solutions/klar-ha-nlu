@@ -78,7 +78,7 @@ export function SettingsBackupCard({
           </CardTitle>
           <CardDescription>{t.settingsBackupHint}</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="klar-backup-pane">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
               <DownloadIcon className="size-4 text-primary" aria-hidden="true" />

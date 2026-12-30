@@ -26,7 +26,7 @@
   display: grid;
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
   width: min(640px, 100%);
-  max-height: min(90dvh, 880px);
+  max-height: min(90%, 880px);
   min-width: 0;
   overflow: hidden;
   padding: 24px;
@@ -43,7 +43,7 @@
 .wizard-panel.is-dual {
   grid-template-rows: auto auto minmax(0, 1fr);
   width: min(1100px, 100%);
-  max-height: min(92dvh, 900px);
+  max-height: min(92%, 900px);
 }
 
 .onboarding-mobile-tabs { display: none; width: 100%; margin-bottom: 12px; }
@@ -557,8 +557,9 @@
 
   .wizard-panel {
     width: 100%;
-    max-height: 100dvh;
-    min-height: 100dvh;
+    height: 100%;
+    max-height: 100%;
+    min-height: 100%;
     border-radius: 0;
     padding: 16px;
     padding-top: max(16px, env(safe-area-inset-top, 0px));

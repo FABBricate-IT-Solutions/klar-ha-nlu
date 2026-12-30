@@ -78,4 +78,23 @@ describe("theme contrast (U-15)", () => {
     expect(block).toContain("data-overflow-right");
     expect(block).toContain("data-overflow-left");
   });
+
+  it("fills 100% of embedded mobile iframes with safe-area padding and anti-zoom inputs", () => {
+    const html = fs.readFileSync(path.resolve(__dirname, "../index.html"), "utf8");
+    const theme = fs.readFileSync(path.resolve(__dirname, "../src/theme.css"), "utf8");
+    const operator = fs.readFileSync(path.resolve(__dirname, "../src/operator.css"), "utf8");
+    const wizard = fs.readFileSync(path.resolve(__dirname, "../src/wizard.css"), "utf8");
+
+    expect(html).toContain("viewport-fit=cover");
+    // Avoid 100dvh on root shell/overlays so iOS WKWebView iframes (Home Assistant ingress/panel) never clip or fall short.
+    expect(theme).not.toContain("100dvh");
+    expect(operator).not.toContain("100dvh");
+    expect(wizard).not.toContain("100dvh");
+    expect(theme).toContain("env(safe-area-inset-bottom");
+    expect(theme).toContain("font-size: 16px;");
+    // Policy lane switcher tabs must appear at the same 960px breakpoint where the 2-column grid collapses.
+    expect(theme).toMatch(/@media\s*\(max-width:\s*960px\)\s*\{\s*\.policy-lane-tabs\s*\{\s*display:\s*flex;\s*\}/);
+    // Dirty bar sticks inside .app-body (which already starts below .topbar), so top must not offset by 64px.
+    expect(operator).toMatch(/\.klar-dirty-bar\s*\{[^}]*top:\s*12px;/);
+  });
 });

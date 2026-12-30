@@ -361,7 +361,7 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
           </div>
         </div>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-border/60 bg-background/60 p-2.5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 rounded-lg border border-border/60 bg-background/60 p-2.5">
           <div className="flex flex-col gap-1 text-[11px]">
             <label htmlFor="wizard-voice-ext-url" className="text-muted-foreground">
               STT API URL
