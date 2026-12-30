@@ -1,6 +1,8 @@
 //! Turn finalization & satellite enrollment persistence for the Wyoming STT server.
 
-use crate::voice::audio::{append_trailing_silence, highpass_voice, normalize_speech, speech_retention_ratio};
+use crate::voice::audio::{
+    append_trailing_silence, consonant_retention_ratio, highpass_voice, normalize_speech, speech_retention_ratio, speech_snr_db,
+};
 use crate::voice::config::SAMPLE_RATE;
 use crate::voice::isolator::VOXLOCK_SAMPLE_SAMPLES;
 use crate::voice::stt_upstream::write_wyoming_event;
@@ -98,7 +100,13 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         let mut isolation_ms = 0u64;
         let mut final_cleaned = cleaned;
 
-        if will_try_voxlock && !summary.rejected && !raw.is_empty() && !needs_fallback_ready {
+        let raw_snr_db = speech_snr_db(&raw);
+        let skip_clean_single_speaker = summary.other_voice_removed_s <= 0.0 && raw_snr_db >= 16.0;
+        if skip_clean_single_speaker && will_try_voxlock && !summary.rejected && !raw.is_empty() {
+            debug!("VoxLock skipped on {satellite_name} (clean single-speaker audio, snr={raw_snr_db:.1}dB)");
+        }
+
+        if will_try_voxlock && !skip_clean_single_speaker && !summary.rejected && !raw.is_empty() && !needs_fallback_ready {
             if let Some(ref iso) = isolator_opt {
                 let iso_arc = Arc::clone(iso);
                 let people_arc = Arc::clone(&rt.people);
@@ -111,6 +119,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                 };
                 let iso_input = normalize_speech(&highpass_voice(raw_span), -18.0, 0.85, 24.0);
                 let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
+                let min_hi_retention = if summary.other_voice_removed_s > 0.0 { 0.42 } else { 0.65 };
 
                 let iso_res = tokio::task::spawn_blocking(move || {
                     let res = if let Some(ref pid) = pid_opt {
@@ -125,27 +134,32 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                     res.map(|(isolated, iso_ms)| {
                         let isolated_hp = highpass_voice(&isolated);
                         let retention = speech_retention_ratio(&iso_input, &isolated_hp);
-                        (isolated_hp, iso_ms, retention)
+                        let hi_retention = consonant_retention_ratio(&iso_input, &isolated_hp);
+                        (isolated_hp, iso_ms, retention, hi_retention)
                     })
                 })
                 .await
                 .unwrap_or_else(|e| Err(format!("voxlock task join error: {e}")));
 
                 match iso_res {
-                    Ok((isolated_hp, iso_ms, retention)) if !isolated_hp.is_empty() && retention >= min_retention => {
+                    Ok((isolated_hp, iso_ms, retention, hi_retention))
+                        if !isolated_hp.is_empty() && retention >= min_retention && hi_retention >= min_hi_retention =>
+                    {
                         let leveled = normalize_speech(&isolated_hp, -18.0, 0.85, 24.0);
                         final_cleaned = append_trailing_silence(&leveled, settings.trailing_silence_s);
                         isolated_by_voxlock = true;
                         isolation_ms = iso_ms;
                     }
-                    Ok((_, iso_ms, retention)) => {
+                    Ok((_, iso_ms, retention, hi_retention)) => {
                         warn!(
-                            "VoxLock collapsed speech energy on {satellite_name} (retention={retention:.2} < {min_retention:.2}, {iso_ms}ms) — falling back to trimmed audio"
+                            "VoxLock degraded speech on {satellite_name} (retention={retention:.2} [min {min_retention:.2}], hi_retention={hi_retention:.2} [min {min_hi_retention:.2}], {iso_ms}ms) — falling back to trimmed audio"
                         );
                         rt.events.push_log(
                             "warn",
                             "voxlock",
-                            format!("[{satellite_name}] VoxLock collapsed speech (retention={retention:.2}) — fell back to trimmed audio"),
+                            format!(
+                                "[{satellite_name}] VoxLock degraded speech (retention={retention:.2}, hi_retention={hi_retention:.2}) — fell back to trimmed audio"
+                            ),
                         );
                     }
                     Err(e) => debug!("VoxLock skipped ({e}) — falling back to trimmed audio"),

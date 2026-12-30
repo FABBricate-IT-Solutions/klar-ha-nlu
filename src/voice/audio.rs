@@ -308,6 +308,98 @@ pub fn speech_retention_ratio(input: &[f32], output: &[f32]) -> f32 {
     (sum_out_sq / sum_in_sq).sqrt() as f32
 }
 
+/// Measure how well `output` preserves high-frequency consonant energy (>= 1.5 kHz) relative to
+/// broadband speech energy on active frames of `input`.
+///
+/// Returns `1.0` when high-band share is preserved (or when `input` carries negligible high-band
+/// energy), and drops below `0.65` when a neural separator muffles sibilants/plosives while
+/// keeping low-frequency vowels intact.
+pub fn consonant_retention_ratio(input: &[f32], output: &[f32]) -> f32 {
+    const FRAME: usize = 512; // 32 ms @ 16 kHz
+    const CONSONANT_HP_HZ: f32 = 1500.0;
+    let n = input.len().min(output.len());
+    if n < 64 {
+        return 1.0;
+    }
+    let inp = &input[..n];
+    let out = &output[..n];
+    let hi_in = StreamingHighpass::new(CONSONANT_HP_HZ, SAMPLE_RATE).process(inp);
+    let hi_out = StreamingHighpass::new(CONSONANT_HP_HZ, SAMPLE_RATE).process(out);
+
+    let mut in_bb = Vec::with_capacity(n / FRAME + 1);
+    let mut out_bb = Vec::with_capacity(n / FRAME + 1);
+    let mut in_hi = Vec::with_capacity(n / FRAME + 1);
+    let mut out_hi = Vec::with_capacity(n / FRAME + 1);
+    for start in (0..n).step_by(FRAME) {
+        let end = (start + FRAME).min(n);
+        if end - start < 64 {
+            continue;
+        }
+        let len = (end - start) as f64;
+        let sq = |buf: &[f32]| -> f32 {
+            let s: f64 = buf[start..end].iter().map(|&v| (v as f64) * (v as f64)).sum();
+            (s / len).sqrt() as f32
+        };
+        in_bb.push(sq(inp));
+        out_bb.push(sq(out));
+        in_hi.push(sq(&hi_in));
+        out_hi.push(sq(&hi_out));
+    }
+    if in_bb.is_empty() {
+        return 1.0;
+    }
+    let mut sorted = in_bb.clone();
+    sorted.sort_by(|a, b| a.total_cmp(b));
+    let p95 = sorted[((sorted.len() as f32 * 0.95) as usize).min(sorted.len() - 1)];
+    if p95 < 1e-4 {
+        return 1.0;
+    }
+    let active_thresh = p95 * 0.25;
+    let (mut sib, mut sob, mut sih, mut soh) = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
+    for i in 0..in_bb.len() {
+        if in_bb[i] >= active_thresh {
+            sib += (in_bb[i] as f64).powi(2);
+            sob += (out_bb[i] as f64).powi(2);
+            sih += (in_hi[i] as f64).powi(2);
+            soh += (out_hi[i] as f64).powi(2);
+        }
+    }
+    if sib <= 1e-12 || sob <= 1e-12 {
+        return 0.0;
+    }
+    let in_share = (sih / sib).sqrt();
+    if in_share < 0.02 {
+        return 1.0;
+    }
+    let out_share = (soh / sob).sqrt();
+    (out_share / in_share) as f32
+}
+
+/// Estimate speech-to-noise ratio (dB) from 95th vs. 15th percentile 32 ms frame RMS,
+/// ignoring digital-mute frames (`rms < 1e-4`). Returns `0.0` when too few frames exist.
+pub fn speech_snr_db(audio: &[f32]) -> f32 {
+    const FRAME: usize = 512;
+    let mut rms = Vec::with_capacity(audio.len() / FRAME + 1);
+    for start in (0..audio.len()).step_by(FRAME) {
+        let end = (start + FRAME).min(audio.len());
+        if end - start < FRAME {
+            continue;
+        }
+        let sq: f64 = audio[start..end].iter().map(|&s| (s as f64) * (s as f64)).sum();
+        let r = (sq / FRAME as f64).sqrt() as f32;
+        if r >= 1e-4 {
+            rms.push(r);
+        }
+    }
+    if rms.len() < 8 {
+        return 0.0;
+    }
+    rms.sort_by(|a, b| a.total_cmp(b));
+    let p15 = rms[(rms.len() as f32 * 0.15) as usize];
+    let p95 = rms[((rms.len() as f32 * 0.95) as usize).min(rms.len() - 1)];
+    20.0 * (p95 / p15.max(1e-6)).log10()
+}
+
 /// Second-order biquad high-pass filter (80 Hz at 16 kHz) removing DC offset & room rumble.
 pub fn highpass_filter(audio: &[f32], cutoff_hz: f32, sample_rate: u32) -> Vec<f32> {
     if audio.len() < 4 || cutoff_hz <= 0.0 {

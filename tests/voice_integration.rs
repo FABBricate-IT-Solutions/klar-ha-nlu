@@ -7,8 +7,9 @@ use klar_nlu::home::{default_home, LoadedHome};
 use klar_nlu::io::{web, AppState};
 use klar_nlu::types::Settings;
 use klar_nlu::voice::audio::{
-    decode_wav_bytes, encode_wav_bytes, f32_to_pcm16, highpass_filter, highpass_voice, normalize_speech, pcm16_to_f32, resample_linear,
-    rms_dbfs, spectral_denoise, speech_retention_ratio, waveform_peaks, StreamingAgc, StreamingHighpass,
+    consonant_retention_ratio, decode_wav_bytes, encode_wav_bytes, f32_to_pcm16, highpass_filter, highpass_voice, normalize_speech,
+    pcm16_to_f32, resample_linear, rms_dbfs, spectral_denoise, speech_retention_ratio, speech_snr_db, waveform_peaks, StreamingAgc,
+    StreamingHighpass,
 };
 use klar_nlu::voice::config::{SpeakerModelKey, SpeakerModelSpec, SAMPLE_RATE};
 use klar_nlu::voice::embedder::SpeakerEmbedder;
@@ -621,4 +622,63 @@ fn voice_match_normalizes_quiet_turn_before_embedding() {
     assert!(!summary.rejected, "quiet turn should be recognized after normalization");
     assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
     assert!(!cleaned.is_empty());
+}
+
+#[test]
+fn consonant_retention_ratio_catches_high_band_muffling() {
+    let n = 12_000;
+    let pad = vec![0.002_f32; 3200];
+    let vowel: Vec<f32> = (0..n).map(|i| 0.25 * (2.0 * PI * 260.0 * i as f32 / SAMPLE_RATE as f32).sin()).collect();
+    let consonant: Vec<f32> = (0..n).map(|i| 0.08 * (2.0 * PI * 2600.0 * i as f32 / SAMPLE_RATE as f32).sin()).collect();
+
+    let mut input = pad.clone();
+    input.extend(vowel.iter().zip(&consonant).map(|(v, c)| v + c));
+    input.extend_from_slice(&pad);
+
+    // Intact isolation: both vowel and consonant preserved.
+    let mut intact = vec![0.0_f32; pad.len()];
+    intact.extend(vowel.iter().zip(&consonant).map(|(v, c)| 0.9 * (v + c)));
+    intact.extend(vec![0.0_f32; pad.len()]);
+    let hi_intact = consonant_retention_ratio(&input, &intact);
+    assert!(hi_intact > 0.90 && hi_intact < 1.10, "expected intact consonant retention ~1.0, got {hi_intact}");
+
+    // Muffled isolation (like VoxLock stripping sibilants): broadband RMS stays >0.9, high-band collapses.
+    let mut muffled = vec![0.0_f32; pad.len()];
+    muffled.extend(vowel.iter().zip(&consonant).map(|(v, c)| v + 0.25 * c));
+    muffled.extend(vec![0.0_f32; pad.len()]);
+    assert!(speech_retention_ratio(&input, &muffled) > 0.90, "broadband retention should remain high");
+    let hi_muffled = consonant_retention_ratio(&input, &muffled);
+    assert!(hi_muffled < 0.35, "expected muffled consonant retention < 0.35, got {hi_muffled}");
+}
+
+#[test]
+fn speech_snr_db_distinguishes_clean_room_from_noisy_background() {
+    let quiet_floor = sine_wave(220.0, 0.8, 0.01);
+    let speech = harmonic_voice(150.0, 0.8, 0.25);
+    let mut clean = quiet_floor.clone();
+    clean.extend_from_slice(&speech);
+    clean.extend_from_slice(&quiet_floor);
+    assert!(speech_snr_db(&clean) > 18.0, "expected clean room SNR > 18 dB, got {}", speech_snr_db(&clean));
+
+    let loud_bg = sine_wave(220.0, 0.8, 0.09);
+    let mut noisy = loud_bg.clone();
+    noisy.extend(speech.iter().zip(&loud_bg).map(|(s, b)| (s + b).clamp(-0.95, 0.95)));
+    noisy.extend_from_slice(&loud_bg);
+    assert!(speech_snr_db(&noisy) < 12.0, "expected noisy room SNR < 12 dB, got {}", speech_snr_db(&noisy));
+}
+
+#[test]
+fn wake_chime_classifier_does_not_clip_voiced_vowel_with_531hz_formant() {
+    // Models a male vowel ("oh" in "Wohnzimmerlicht"): F0=133 Hz + strong F1=531 Hz (hi_ratio ~0.60).
+    let vowel_531: Vec<f32> = (0..512)
+        .map(|i| {
+            let t = i as f32 / SAMPLE_RATE as f32;
+            0.09 * (2.0 * PI * 133.0 * t).sin() + 0.07 * (2.0 * PI * 266.0 * t).sin() + 0.14 * (2.0 * PI * 531.0 * t).sin()
+        })
+        .collect();
+    assert_eq!(
+        classify_wake_chime_frame(&vowel_531),
+        WakeChimeKind::None,
+        "voiced vowel with 531 Hz F1 must not trigger wake_chime suppression"
+    );
 }
