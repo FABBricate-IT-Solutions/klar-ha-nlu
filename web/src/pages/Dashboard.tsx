@@ -399,7 +399,7 @@ export function DashboardPage({
             <CardTitle>{t.confidence}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} />
+            <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} readyLabel={t.coverageReady} />
           </CardContent>
         </Card>
         <Card className="overflow-visible klar-surface-card">

@@ -507,6 +507,7 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
 .match-precedence { width: 72px; padding: 5px 8px; font-family: "IBM Plex Mono", monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 860px) {
+  .app-body { scrollbar-gutter: auto; }
   .topbar { align-items: center; padding: 10px 12px; gap: 10px; }
   .topbar .status { display: none; }
   .page { width: calc(100% - 24px); padding: 16px 0 40px; }
