@@ -132,7 +132,9 @@ async def stream_assist_with_chat_tools(
     tool_messages: list[dict[str, Any]] = []
     spoken, fetched, target_log = "", False, (chat_log if publish else None)
     for _ in range(_MAX_ROUNDS):
-        collected, calls, tool_line = [], [], ""
+        collected: list[str] = []
+        calls: list[dict[str, str]] = []
+        tool_line = ""
 
         async def tokens(round_calls: list[dict[str, str]]):
             nonlocal tool_line
