@@ -7,10 +7,20 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
+.venv/
 .claude-flow/
 .swarm/
 ruvector.db
 docs/architecture/*.visual-check.*
+
+# Local runtime, secrets, and scratch build/extract artifacts
+.env
+.env.local
+/runtime-data/
+/.klar-bin/
+/.klar-ui-extract/
+/.klar-ui-extract-doc/
 
 .idea/
 .DS_Store

@@ -42,9 +42,12 @@ export function Pipeline({ result, t }: { result: ParseResult; t: Messages }) {
           const us = durationUs(result, STAGE_NAMES[key]);
           return (
             <div className="card" key={key}>
-              <h3>{t[key]}</h3>
+              <div className="pipeline-step-head">
+                <h3>{t[key]}</h3>
+                <span className="pipeline-step-num" aria-hidden="true">0{index + 1}</span>
+              </div>
               <p className={index === 4 || index === 2 ? "mono intent-name" : "muted"}>{cells[index]}</p>
-              {us !== null ? <p className="caption">{us} {t.unitsUs}</p> : null}
+              {us !== null ? <p className="caption tabular">{us} {t.unitsUs}</p> : null}
             </div>
           );
         })}

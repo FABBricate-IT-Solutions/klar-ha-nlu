@@ -114,7 +114,7 @@ export function PolicyPath({
         const selectedId = hit ? id : undefined;
         return (
           <span key={kind} className="inline-flex items-center gap-2">
-            {index > 0 ? <span className="text-foreground" aria-hidden="true">→</span> : null}
+            {index > 0 ? <span className="font-mono text-xs text-muted-foreground" aria-hidden="true">→</span> : null}
             <button
               type="button"
               className={cn(

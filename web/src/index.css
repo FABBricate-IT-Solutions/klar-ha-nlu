@@ -51,75 +51,75 @@
 :root,
 .dark,
 [data-theme="dark"] {
-    --background: #1c1c1c;
+    --background: #151515;
     --foreground: #f4efe6;
-    --card: #242424;
+    --card: #1e1e1e;
     --card-foreground: #f4efe6;
-    --popover: #242424;
+    --popover: #222222;
     --popover-foreground: #f4efe6;
     /* Darker than --brand so white button labels clear 4.5:1 (U-15). */
     --primary: #b34f1f;
     --primary-foreground: #ffffff;
-    --secondary: #2a2a2a;
+    --secondary: #262626;
     --secondary-foreground: #f4efe6;
-    --muted: #2a2a2a;
-    /* Was near-white on near-black chips — under 4.5:1 against secondary surfaces (U-15). */
+    --muted: #262626;
+    /* Clears 4.5:1 against both --background and secondary surfaces (U-15). */
     --muted-foreground: #b7b0a4;
     /* Shadcn "accent" is a surface tint; brand orange lives in --brand (theme.css). */
-    --accent: #2a2a2a;
+    --accent: #2c2a28;
     --accent-foreground: #f4efe6;
-    --destructive: #c76b56;
-    --border: #3a3a3a;
-    --input: #3a3a3a;
-    --ring: #c45c26;
-    --chart-1: #7d9a6a;
-    --chart-2: #c45c26;
-    --chart-3: #d4a04a;
-    --chart-4: #c76b56;
-    --chart-5: #3ec1c8;
-    --radius: 0.5rem;
-    --sidebar: #1c1c1c;
+    --destructive: #db7862;
+    --border: #323232;
+    --input: #363636;
+    --ring: #df7e3e;
+    --chart-1: #82a96d;
+    --chart-2: #df7e3e;
+    --chart-3: #dda74f;
+    --chart-4: #db7862;
+    --chart-5: #45c7ce;
+    --radius: 0.625rem;
+    --sidebar: #151515;
     --sidebar-foreground: #f4efe6;
-    --sidebar-primary: #c45c26;
-    --sidebar-primary-foreground: #f4efe6;
+    --sidebar-primary: #df7e3e;
+    --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #242424;
     --sidebar-accent-foreground: #f4efe6;
-    --sidebar-border: #3a3a3a;
-    --sidebar-ring: #c45c26;
+    --sidebar-border: #323232;
+    --sidebar-ring: #df7e3e;
 }
 
 [data-theme="light"] {
-    --background: #f4efe6;
-    --foreground: #1c1c1c;
-    --card: #fffaf2;
-    --card-foreground: #1c1c1c;
-    --popover: #fffaf2;
-    --popover-foreground: #1c1c1c;
+    --background: #f5f0e7;
+    --foreground: #1a1918;
+    --card: #fffcf7;
+    --card-foreground: #1a1918;
+    --popover: #fffcf7;
+    --popover-foreground: #1a1918;
     --primary: #9a4018;
     --primary-foreground: #ffffff;
-    --secondary: #ebe4d6;
-    --secondary-foreground: #1c1c1c;
-    --muted: #ebe4d6;
-    --muted-foreground: #6b655c;
-    --accent: #ebe4d6;
-    --accent-foreground: #1c1c1c;
-    --destructive: #a44a38;
-    --border: #cfc6b6;
-    --input: #cfc6b6;
-    --ring: #c45c26;
-    --chart-1: #4e6b3d;
-    --chart-2: #c45c26;
-    --chart-3: #9a6e1c;
-    --chart-4: #a44a38;
-    --chart-5: #1f7a80;
-    --sidebar: #f4efe6;
-    --sidebar-foreground: #1c1c1c;
-    --sidebar-primary: #c45c26;
-    --sidebar-primary-foreground: #f4efe6;
-    --sidebar-accent: #fffaf2;
-    --sidebar-accent-foreground: #1c1c1c;
-    --sidebar-border: #cfc6b6;
-    --sidebar-ring: #c45c26;
+    --secondary: #ece5d8;
+    --secondary-foreground: #1a1918;
+    --muted: #ece5d8;
+    --muted-foreground: #635d54;
+    --accent: #e8e0d1;
+    --accent-foreground: #1a1918;
+    --destructive: #a44230;
+    --border: #d6cdbe;
+    --input: #d0c6b5;
+    --ring: #9a4018;
+    --chart-1: #3e6330;
+    --chart-2: #b34f1f;
+    --chart-3: #9a6918;
+    --chart-4: #a44230;
+    --chart-5: #156368;
+    --sidebar: #f5f0e7;
+    --sidebar-foreground: #1a1918;
+    --sidebar-primary: #9a4018;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #fffcf7;
+    --sidebar-accent-foreground: #1a1918;
+    --sidebar-border: #d6cdbe;
+    --sidebar-ring: #9a4018;
 }
 
 @layer base {

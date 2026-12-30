@@ -25,20 +25,20 @@ export function LabSpeechCompare({
     <div className="card">
       <h2>{t.speech}</h2>
       <div className="lab-speech-compare">
-        <div>
+        <div className="speech-box">
           <span className="chip">{t.speechNlu}</span>
           <p>{nlu}</p>
         </div>
         {preview?.busy ? <p className="muted">{t.trainerStreaming}</p> : null}
         {preview?.error ? <p className="muted">{preview.error}</p> : null}
         {preview?.chat != null ? (
-          <div>
+          <div className="speech-box">
             <span className="chip">{t.speechChat}</span>
             <p>{preview.chat || "…"}</p>
           </div>
         ) : null}
         {preview?.refined != null ? (
-          <div>
+          <div className="speech-box">
             <span className="chip">{t.speechRefined}</span>
             <p>{preview.refined || "…"}</p>
             {preview.accepted === false ? <p className="caption">{t.refineRejected}</p> : null}

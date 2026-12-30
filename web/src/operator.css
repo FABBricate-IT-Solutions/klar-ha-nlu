@@ -133,7 +133,7 @@
   max-width: 100%;
 }
 
-.row > input,
+.row > input:not([type="checkbox"]),
 .row > select,
 .row > textarea {
   width: auto;
@@ -1252,6 +1252,7 @@ input.klar-hero-input {
   background: var(--surface);
   color: var(--text);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
   transition: border-color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
 }
 
