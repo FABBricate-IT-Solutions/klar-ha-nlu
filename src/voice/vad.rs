@@ -74,17 +74,15 @@ fn resolve_ort_dylib_path() -> Option<String> {
 pub(crate) fn shared_ort_env() -> Result<&'static Environment, String> {
     ORT_ENV
         .get_or_init(|| {
-            // Ensure AMD ROCm MIGraphX caches compiled GPU `.mxr` graphs on disk instead of
-            // recompiling on every turn or writing to an empty cache directory.
-            if std::env::var_os("ORT_MIGRAPHX_MODEL_CACHE_PATH").is_none() {
-                let cache_dir = std::env::temp_dir().join("klar-migraphx-cache");
-                if std::fs::create_dir_all(&cache_dir).is_ok() {
-                    std::env::set_var("ORT_MIGRAPHX_MODEL_CACHE_PATH", &cache_dir);
-                }
-            }
             #[cfg(feature = "voice-dynamic")]
             {
                 if let Some(dylib) = resolve_ort_dylib_path() {
+                    if std::env::var_os("ORT_MIGRAPHX_MODEL_CACHE_PATH").is_none() {
+                        let cache_dir = std::env::temp_dir().join("klar-migraphx-cache");
+                        if std::fs::create_dir_all(&cache_dir).is_ok() {
+                            std::env::set_var("ORT_MIGRAPHX_MODEL_CACHE_PATH", &cache_dir);
+                        }
+                    }
                     info!("Initializing ONNX Runtime dynamically from {dylib}");
                     return ort::init_from(&dylib)
                         .map_err(|e| format!("ort dylib init ({dylib}) error: {e}"))?
