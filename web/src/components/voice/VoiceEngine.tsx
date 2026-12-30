@@ -30,10 +30,24 @@ export function VoiceEngine({
   const isDirty = JSON.stringify(form) !== JSON.stringify(status.settings);
   const set = <K extends keyof VoiceSettings>(k: K, v: VoiceSettings[K]) => setForm((prev) => ({ ...prev, [k]: v }));
 
+  const isLightModel = form.speaker_model === "light";
+  const recKey: "recognition_threshold_light" | "recognition_threshold_accurate" = isLightModel
+    ? "recognition_threshold_light"
+    : "recognition_threshold_accurate";
+  const otherKey: "other_voice_threshold_light" | "other_voice_threshold_accurate" = isLightModel
+    ? "other_voice_threshold_light"
+    : "other_voice_threshold_accurate";
+
   const save = async () => {
     setSaving(true);
     try {
-      await voiceApi.patchSettings(form);
+      const payload: Partial<VoiceSettings> = { ...form };
+      delete payload.ha_token_set;
+      delete payload.stt_upstream_api_key_set;
+      if (!payload.ha_token?.trim()) delete payload.ha_token;
+      if (!payload.stt_upstream_api_key?.trim()) delete payload.stt_upstream_api_key;
+      const saved = await voiceApi.patchSettings(payload);
+      setForm(saved);
       toast.success(copy.saved);
       onRefresh();
     } catch (err) {
@@ -65,7 +79,7 @@ export function VoiceEngine({
                 onChange={(e) => set("stt_upstream_mode", e.target.value as VoiceSettings["stt_upstream_mode"])}
               >
                 <option value="openai_http">OpenAI-compatible HTTP (/v1/audio/transcriptions)</option>
-                <option value="audiocpp_live">audio.cpp Live WebSocket (Voxtral Realtime)</option>
+                <option value="audiocpp_live">audio.cpp Live HTTP Stream (Voxtral Realtime)</option>
                 <option value="wyoming">Upstream Wyoming STT (TCP)</option>
               </select>
             </label>
@@ -83,8 +97,12 @@ export function VoiceEngine({
                   <span className="text-muted-foreground font-medium">{copy.wyomingPort}</span>
                   <Input
                     type="number"
+                    min="1"
+                    max="65535"
                     value={form.stt_upstream_wyoming_port}
-                    onChange={(e) => set("stt_upstream_wyoming_port", Number(e.target.value))}
+                    onChange={(e) =>
+                      set("stt_upstream_wyoming_port", Math.max(1, Math.min(65535, Math.trunc(Number(e.target.value) || 10300))))
+                    }
                   />
                 </label>
               </div>
@@ -109,6 +127,7 @@ export function VoiceEngine({
                     <span className="text-muted-foreground font-medium">{copy.upstreamApiKey}</span>
                     <Input
                       type="password"
+                      placeholder={status.settings.stt_upstream_api_key_set ? copy.secretConfiguredPlaceholder : ""}
                       value={form.stt_upstream_api_key}
                       onChange={(e) => set("stt_upstream_api_key", e.target.value)}
                     />
@@ -151,6 +170,7 @@ export function VoiceEngine({
                   <span className="text-muted-foreground font-medium">{copy.haToken}</span>
                   <Input
                     type="password"
+                    placeholder={status.settings.ha_token_set ? copy.secretConfiguredPlaceholder : ""}
                     value={form.ha_token}
                     onChange={(e) => set("ha_token", e.target.value)}
                   />
@@ -209,10 +229,46 @@ export function VoiceEngine({
                 <Input
                   type="number"
                   step="0.05"
-                  min="0.1"
-                  max="2"
+                  min="0"
+                  max="1.5"
                   value={form.trailing_silence_s}
-                  onChange={(e) => set("trailing_silence_s", Number(e.target.value))}
+                  onChange={(e) => set("trailing_silence_s", Math.max(0, Math.min(1.5, Number(e.target.value) || 0)))}
+                />
+              </label>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="voice-field flex flex-col gap-1">
+                <span className="text-muted-foreground font-medium">{copy.recThresholdLabel}</span>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0.1"
+                  max="0.95"
+                  value={form[recKey]}
+                  onChange={(e) => set(recKey, Math.max(0.1, Math.min(0.95, Number(e.target.value) || 0.5)))}
+                />
+              </label>
+              <label className="voice-field flex flex-col gap-1">
+                <span className="text-muted-foreground font-medium">{copy.otherThresholdLabel}</span>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0.05"
+                  max="0.85"
+                  value={form[otherKey]}
+                  onChange={(e) => set(otherKey, Math.max(0.05, Math.min(0.85, Number(e.target.value) || 0.29)))}
+                />
+              </label>
+              <label className="voice-field flex flex-col gap-1">
+                <span className="text-muted-foreground font-medium">{copy.maxSessionLabel}</span>
+                <Input
+                  type="number"
+                  step="1"
+                  min="5"
+                  max="120"
+                  value={form.max_session_s}
+                  onChange={(e) => set("max_session_s", Math.max(5, Math.min(120, Number(e.target.value) || 30)))}
                 />
               </label>
             </div>
@@ -297,7 +353,9 @@ export function VoiceEngine({
               <TerminalIcon className="size-4 text-primary" />
               {copy.logsTitle}
             </CardTitle>
-            <span className="mono text-[11px] text-muted-foreground">{logs.length} entries</span>
+            <span className="mono text-[11px] text-muted-foreground">
+              {logs.length} {copy.entriesLabel}
+            </span>
           </div>
         </CardHeader>
         <CardContent>

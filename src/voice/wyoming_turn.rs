@@ -26,23 +26,31 @@ pub async fn finalize_satellite_enrollment(rt: &Arc<VoiceRuntime>, sat_id: &str)
     };
     let speech = enr.enrollment.lock().speech_audio();
     let settings = rt.settings.get();
-    let Ok(embedder) = rt.embedders.get(settings.resolved_model_key()) else {
-        return;
-    };
-    let vad = rt.current_vad();
+    let model_key = settings.resolved_model_key();
+    let rt_bg = Arc::clone(rt);
+    let pid = enr.person_id.clone();
     let source = format!("satellite:{sat_id}");
-    match rt.people.add_voice_sample(&enr.person_id, &speech, &source, vad.as_ref(), embedder.as_ref(), true) {
+    let save_res = tokio::task::spawn_blocking(move || {
+        let embedder = rt_bg.embedders.get(model_key)?;
+        let vad = rt_bg.current_vad();
+        let meta = rt_bg.people.add_voice_sample(&pid, &speech, &source, vad.as_ref(), embedder.as_ref(), true)?;
+        if let Some(iso) = rt_bg.current_isolator() {
+            iso.invalidate_person(&pid);
+        }
+        Ok::<_, String>(meta)
+    })
+    .await
+    .unwrap_or_else(|e| Err(format!("enrollment save join error: {e}")));
+
+    match save_res {
         Ok(meta) => {
-            if let Some(iso) = rt.current_isolator() {
-                iso.invalidate_person(&enr.person_id);
-            }
             info!("Saved satellite enrollment sample {} ({:.1}s) for person {}", meta.id, meta.speech_s, enr.person_id);
             rt.events.push_log("info", "enroll", format!("Saved {:.1}s voice sample from {sat_id} for {}", meta.speech_s, enr.person_id));
             rt.events.emit("satellite_enroll_saved", json!({ "satellite_id": sat_id, "person_id": enr.person_id, "sample": meta }));
         }
         Err(e) => {
             warn!("Failed saving satellite enrollment: {e}");
-            rt.events.emit("satellite_enroll_error", json!({"satellite_id": sat_id, "error": e}));
+            rt.events.emit("satellite_enroll_error", json!({"satellite_id": sat_id, "person_id": enr.person_id, "error": e}));
         }
     }
 }
@@ -55,6 +63,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     satellite_name: &str,
     language: &str,
     already_pushed: bool,
+    pushed_speaker_id: Option<&str>,
     writer: &mut W,
 ) -> Result<(), String> {
     let settings = rt.settings.get();
@@ -89,7 +98,8 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         summary.trimmed_speech_s = ((cleaned.len() as f32 / SAMPLE_RATE as f32) * 100.0).round() / 100.0;
     }
 
-    if !already_pushed || summary.speaker.is_some() {
+    let speaker_changed = summary.speaker.as_ref().and_then(|s| s.id.as_deref()) != pushed_speaker_id;
+    if !already_pushed || speaker_changed {
         let ha = Arc::clone(&rt.ha);
         let sat_id_bg = satellite_id.to_string();
         let sat_name_bg = satellite_name.to_string();
@@ -211,7 +221,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         let sat_id_bg = satellite_id.to_string();
         let sat_name_bg = satellite_name.to_string();
         let lang_bg = language.to_string();
-        tokio::spawn(async move {
+        tokio::task::spawn_blocking(move || {
             if let Ok(rec) = rt_bg.sessions.save(
                 &sat_id_bg,
                 &sat_name_bg,

@@ -208,11 +208,13 @@ impl VoiceSettings {
         s
     }
 
-    pub fn redacted(&self) -> Self {
+    pub fn redacted(&self) -> VoiceSettingsPublic {
         let mut copy = self.clone();
+        let ha_token_set = !copy.ha_token.trim().is_empty();
+        let stt_upstream_api_key_set = !copy.stt_upstream_api_key.trim().is_empty();
         copy.ha_token.clear();
         copy.stt_upstream_api_key.clear();
-        copy
+        VoiceSettingsPublic { settings: copy, ha_token_set, stt_upstream_api_key_set }
     }
 
     pub fn resolved_model_key(&self) -> SpeakerModelKey {
@@ -240,6 +242,14 @@ impl VoiceSettings {
     pub fn eos_silence_s(&self) -> f32 {
         self.finished_speaking.silence_seconds()
     }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VoiceSettingsPublic {
+    #[serde(flatten)]
+    pub settings: VoiceSettings,
+    pub ha_token_set: bool,
+    pub stt_upstream_api_key_set: bool,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -272,7 +282,64 @@ pub struct VoiceSettingsPatch {
     pub default_language: Option<String>,
 }
 
+const MAX_PROMPT_FILE_BYTES: usize = 16 * 1024;
+
+fn valid_http_url(url: &str) -> bool {
+    url.is_empty() || url.starts_with("http://") || url.starts_with("https://")
+}
+
+fn validate_prompt_file_patch(voice_dir: &Path, raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(String::new());
+    }
+    let p = Path::new(trimmed);
+    if p.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
+        return Err("stt_prompt_file must not contain '..'".to_string());
+    }
+    if p.is_absolute() {
+        let canonical_dir = fs::canonicalize(voice_dir).unwrap_or_else(|_| voice_dir.to_path_buf());
+        if !p.starts_with(&canonical_dir) && !p.starts_with(voice_dir) {
+            return Err("stt_prompt_file must reside inside the Klar Voice data directory".to_string());
+        }
+    }
+    Ok(trimmed.to_string())
+}
+
+#[cfg(unix)]
+fn write_private_file(path: &Path, content: &str) -> Result<(), String> {
+    use std::io::Write;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    let mut f = fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path).map_err(|e| e.to_string())?;
+    f.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
+    let mut perms = f.metadata().map_err(|e| e.to_string())?.permissions();
+    perms.set_mode(0o600);
+    let _ = fs::set_permissions(path, perms);
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn write_private_file(path: &Path, content: &str) -> Result<(), String> {
+    fs::write(path, content).map_err(|e| e.to_string())
+}
+
+#[cfg(unix)]
+fn tighten_private_mode(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    if let Ok(meta) = fs::metadata(path) {
+        let mut perms = meta.permissions();
+        if perms.mode() & 0o777 != 0o600 {
+            perms.set_mode(0o600);
+            let _ = fs::set_permissions(path, perms);
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn tighten_private_mode(_path: &Path) {}
+
 pub struct VoiceSettingsStore {
+    voice_dir: PathBuf,
     path: PathBuf,
     inner: RwLock<VoiceSettings>,
 }
@@ -281,9 +348,12 @@ impl VoiceSettingsStore {
     pub fn load(voice_dir: &Path) -> Self {
         let _ = fs::create_dir_all(voice_dir);
         let path = voice_dir.join("settings.json");
+        if path.is_file() {
+            tighten_private_mode(&path);
+        }
         let defaults = VoiceSettings::from_env_defaults();
         let loaded = fs::read_to_string(&path).ok().and_then(|txt| serde_json::from_str::<VoiceSettings>(&txt).ok()).unwrap_or(defaults);
-        Self { path, inner: RwLock::new(loaded) }
+        Self { voice_dir: voice_dir.to_path_buf(), path, inner: RwLock::new(loaded) }
     }
 
     pub fn get(&self) -> VoiceSettings {
@@ -341,7 +411,11 @@ impl VoiceSettingsStore {
             guard.auto_asr_boost = v;
         }
         if let Some(v) = patch.ha_url {
-            guard.ha_url = v.trim().to_string();
+            let trimmed = v.trim();
+            if !valid_http_url(trimmed) {
+                return Err("ha_url must start with http:// or https://".to_string());
+            }
+            guard.ha_url = trimmed.to_string();
         }
         if let Some(v) = patch.ha_token {
             if !v.trim().is_empty() {
@@ -352,25 +426,34 @@ impl VoiceSettingsStore {
             guard.stt_upstream_mode = v;
         }
         if let Some(v) = patch.stt_upstream_url {
-            guard.stt_upstream_url = v.trim().to_string();
+            let trimmed = v.trim();
+            if !valid_http_url(trimmed) {
+                return Err("stt_upstream_url must start with http:// or https://".to_string());
+            }
+            guard.stt_upstream_url = trimmed.to_string();
         }
         if let Some(v) = patch.stt_upstream_model {
             guard.stt_upstream_model = v.trim().to_string();
         }
         if let Some(v) = patch.stt_upstream_api_key {
-            guard.stt_upstream_api_key = v;
+            if !v.trim().is_empty() {
+                guard.stt_upstream_api_key = v.trim().to_string();
+            }
         }
         if let Some(v) = patch.stt_upstream_wyoming_host {
             guard.stt_upstream_wyoming_host = v.trim().to_string();
         }
         if let Some(v) = patch.stt_upstream_wyoming_port {
+            if v == 0 {
+                return Err("stt_upstream_wyoming_port must be 1..=65535".to_string());
+            }
             guard.stt_upstream_wyoming_port = v;
         }
         if let Some(v) = patch.stt_prompt {
             guard.stt_prompt = v;
         }
         if let Some(v) = patch.stt_prompt_file {
-            guard.stt_prompt_file = v.trim().to_string();
+            guard.stt_prompt_file = validate_prompt_file_patch(&self.voice_dir, &v)?;
         }
         if let Some(v) = patch.default_language {
             guard.default_language = v.trim().to_string();
@@ -378,7 +461,7 @@ impl VoiceSettingsStore {
 
         let json = serde_json::to_string_pretty(&*guard).map_err(|e| e.to_string())?;
         let tmp = self.path.with_extension("json.part");
-        fs::write(&tmp, json).map_err(|e| e.to_string())?;
+        write_private_file(&tmp, &json)?;
         fs::rename(&tmp, &self.path).map_err(|e| e.to_string())?;
         Ok(guard.clone())
     }
@@ -387,10 +470,16 @@ impl VoiceSettingsStore {
         let s = self.get();
         let mut parts: Vec<String> = Vec::new();
         if !s.stt_prompt_file.is_empty() {
-            if let Ok(text) = fs::read_to_string(&s.stt_prompt_file) {
-                let trimmed = text.trim();
-                if !trimmed.is_empty() {
-                    parts.push(trimmed.to_string());
+            let p = Path::new(&s.stt_prompt_file);
+            let resolved = if p.is_absolute() { p.to_path_buf() } else { self.voice_dir.join(p) };
+            if let Ok(meta) = fs::metadata(&resolved) {
+                if meta.is_file() && meta.len() <= MAX_PROMPT_FILE_BYTES as u64 {
+                    if let Ok(text) = fs::read_to_string(&resolved) {
+                        let trimmed = text.trim();
+                        if !trimmed.is_empty() {
+                            parts.push(trimmed.to_string());
+                        }
+                    }
                 }
             }
         }

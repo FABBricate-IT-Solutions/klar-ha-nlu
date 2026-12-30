@@ -263,7 +263,8 @@ export function DashboardPage({
                 {voiceHealth.wyoming_stt_up ? "Wyoming STT" : "Offline"}
               </Badge>
               <Badge variant="outline" className="text-xs mono">
-                {voiceHealth.enrolled_people} voices · {voiceHealth.satellites} sats
+                {voiceHealth.enrolled_people} {locale.toLowerCase().startsWith("de") ? "Stimmen" : "voices"} · {voiceHealth.satellites}{" "}
+                {locale.toLowerCase().startsWith("de") ? "Satelliten" : "sats"}
               </Badge>
               {voiceHealth.voxlock_loaded ? <Badge variant="default" className="text-xs">VoxLock v2</Badge> : null}
             </div>

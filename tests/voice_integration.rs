@@ -682,3 +682,199 @@ fn wake_chime_classifier_does_not_clip_voiced_vowel_with_531hz_formant() {
         "voiced vowel with 531 Hz F1 must not trigger wake_chime suppression"
     );
 }
+
+#[tokio::test]
+async fn voice_settings_preserves_secrets_enforces_0600_and_blocks_prompt_traversal() {
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+
+    // 1. Save HA token and STT API key; verify redacted response exposes *_set booleans without leaking values.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri("/api/v2/voice/settings")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(
+            serde_json::to_vec(&json!({
+                "ha_url": "http://127.0.0.1:8123",
+                "ha_token": "secret-ha-token",
+                "stt_upstream_api_key": "secret-stt-key"
+            }))
+            .unwrap(),
+        ))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(body["ha_token"], "");
+    assert_eq!(body["stt_upstream_api_key"], "");
+    assert_eq!(body["ha_token_set"], true);
+    assert_eq!(body["stt_upstream_api_key_set"], true);
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(state.voice.voice_dir.join("settings.json")).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "voice/settings.json must be owner-rw only (0600)");
+    }
+
+    // 2. Patching with blank secret fields must preserve existing secrets (never wipe them).
+    let req = Request::builder()
+        .method("PATCH")
+        .uri("/api/v2/voice/settings")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(
+            serde_json::to_vec(&json!({
+                "default_language": "en",
+                "ha_token": "",
+                "stt_upstream_api_key": ""
+            }))
+            .unwrap(),
+        ))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let stored = state.voice.settings.get();
+    assert_eq!(stored.ha_token, "secret-ha-token");
+    assert_eq!(stored.stt_upstream_api_key, "secret-stt-key");
+
+    // 3. Reject path traversal or outside-dir paths in stt_prompt_file, invalid URLs, and port 0.
+    for bad_patch in [
+        json!({ "stt_prompt_file": "../../etc/passwd" }),
+        json!({ "stt_prompt_file": "/etc/passwd" }),
+        json!({ "ha_url": "ftp://invalid.local" }),
+        json!({ "stt_upstream_url": "file:///etc/passwd" }),
+        json!({ "stt_upstream_wyoming_port": 0 }),
+    ] {
+        let req = Request::builder()
+            .method("PATCH")
+            .uri("/api/v2/voice/settings")
+            .header("content-type", "application/json")
+            .extension(peer)
+            .body(Body::from(serde_json::to_vec(&bad_patch).unwrap()))
+            .unwrap();
+        let res = app.clone().oneshot(req).await.unwrap();
+        assert_eq!(res.status(), StatusCode::BAD_REQUEST, "expected 400 for {bad_patch}");
+    }
+}
+
+#[tokio::test]
+async fn sessions_and_wyoming_reject_path_traversal_and_oversized_frames() {
+    let (_dir, state) = test_state();
+    // Path traversal against SessionStore must fail closed.
+    assert!(state.voice.sessions.wav_path("../voices", false).is_none());
+    assert!(state.voice.sessions.wav_path("..", false).is_none());
+    assert!(state.voice.sessions.delete("../voices").is_err());
+
+    // Oversized Wyoming frame lengths must be rejected without allocating.
+    let huge_payload = b"{\"type\":\"audio-chunk\",\"payload_length\":999999999}\n";
+    let mut reader = BufReader::new(&huge_payload[..]);
+    let err = read_wyoming_event(&mut reader).await.unwrap_err();
+    assert!(err.contains("exceeds limit"), "{err}");
+
+    let huge_data = b"{\"type\":\"transcribe\",\"data_length\":999999999}\n";
+    let mut reader = BufReader::new(&huge_data[..]);
+    let err = read_wyoming_event(&mut reader).await.unwrap_err();
+    assert!(err.contains("exceeds limit"), "{err}");
+
+    let long_line = vec![b'a'; 20_000];
+    let mut reader = BufReader::new(&long_line[..]);
+    let err = read_wyoming_event(&mut reader).await.unwrap_err();
+    assert!(err.contains("exceeds"), "{err}");
+}
+
+#[test]
+fn wav_decode_sanitizes_non_finite_floats_and_rejects_bad_sample_rates() {
+    use hound::{SampleFormat, WavSpec, WavWriter};
+    use std::io::Cursor;
+
+    // 32-bit float WAV with NaN and Inf must decode to clean finite samples.
+    let mut cur = Cursor::new(Vec::new());
+    {
+        let mut w = WavWriter::new(
+            &mut cur,
+            WavSpec { channels: 1, sample_rate: SAMPLE_RATE, bits_per_sample: 32, sample_format: SampleFormat::Float },
+        )
+        .unwrap();
+        w.write_sample(0.25_f32).unwrap();
+        w.write_sample(f32::NAN).unwrap();
+        w.write_sample(f32::INFINITY).unwrap();
+        w.write_sample(-2.5_f32).unwrap();
+        w.finalize().unwrap();
+    }
+    let decoded = decode_wav_bytes(cur.get_ref(), SAMPLE_RATE).expect("decode float wav");
+    assert_eq!(decoded.len(), 4);
+    assert!(decoded.iter().all(|s| s.is_finite() && *s >= -1.0 && *s <= 1.0));
+
+    // Extreme low sample rate (resampling OOM bomb) must be rejected.
+    let mut bad = Cursor::new(Vec::new());
+    {
+        let mut w =
+            WavWriter::new(&mut bad, WavSpec { channels: 1, sample_rate: 10, bits_per_sample: 16, sample_format: SampleFormat::Int })
+                .unwrap();
+        w.write_sample(0_i16).unwrap();
+        w.finalize().unwrap();
+    }
+    assert!(decode_wav_bytes(bad.get_ref(), SAMPLE_RATE).is_err());
+}
+
+struct LightMockEmbedder;
+
+impl SpeakerEmbedder for LightMockEmbedder {
+    fn spec(&self) -> SpeakerModelSpec {
+        SpeakerModelKey::Light.spec()
+    }
+    fn last_inference_ms(&self) -> f32 {
+        1.0
+    }
+    fn embed(&self, _audio: &[f32]) -> Result<Vec<f32>, String> {
+        Ok(l2_normalize(&[0.5, 0.5, 0.5, 0.5]))
+    }
+}
+
+#[tokio::test]
+async fn people_invalidates_other_model_voiceprints_and_delete_clears_recent_speaker() {
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+    let vad = EnergyVadModel::new(0.015);
+    let acc = SpectralMockEmbedder;
+    let light = LightMockEmbedder;
+
+    let person = state.voice.people.add("Anna", Some("#10B981".into()), None).expect("add");
+    let sample =
+        state.voice.people.add_voice_sample(&person.id, &harmonic_voice(220.0, 2.0, 0.35), "browser", &vad, &acc, false).expect("sample");
+    // Build Light profile cache as well.
+    state.voice.people.ensure_profiles(&light).expect("light profiles");
+    assert!(state.voice.people.voiceprints(SpeakerModelKey::Light).0.contains_key(&person.id));
+
+    // Mutating samples under Accurate must invalidate the stale Light voiceprint cache.
+    state.voice.people.delete_voice_sample(&person.id, &sample.id, &acc).expect("delete sample");
+    assert!(
+        !state.voice.people.voiceprints(SpeakerModelKey::Light).0.contains_key(&person.id),
+        "other model profile cache should be invalidated when person samples change"
+    );
+
+    // Deleting a person via HTTP must also clear recent_speaker if it matched that person.
+    state.voice.record_recent_speaker(
+        "assist_satellite.kitchen",
+        "Kitchen",
+        &RecognizedSpeaker {
+            id: Some(person.id.clone()),
+            name: Some("Anna".into()),
+            color: Some("#10B981".into()),
+            person_entity: None,
+            score: Some(0.8),
+            margin: Some(0.4),
+            method: Some("voice".into()),
+        },
+    );
+    assert!(state.voice.recent_speaker(60.0).is_some());
+    let req =
+        Request::builder().method("DELETE").uri(format!("/api/v2/voice/people/{}", person.id)).extension(peer).body(Body::empty()).unwrap();
+    let res = app.oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert!(state.voice.recent_speaker(60.0).is_none());
+}

@@ -11,9 +11,9 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
-use std::time::Duration;
-use tokio::sync::watch;
-use tokio::time::sleep;
+use std::time::{Duration, Instant};
+use tokio::sync::{watch, Notify};
+use tokio::time::{interval, sleep, timeout, MissedTickBehavior};
 use tokio_tungstenite::{connect_async, tungstenite::Message};
 use tracing::{debug, info, warn};
 
@@ -45,6 +45,7 @@ pub struct HaBridge {
     fallback_creds: Option<FallbackHaCreds>,
     http: Client,
     cache: RwLock<HaDiscoveryCache>,
+    reconnect: Arc<Notify>,
 }
 
 impl HaBridge {
@@ -56,7 +57,20 @@ impl HaBridge {
         fallback_creds: Option<FallbackHaCreds>,
     ) -> Self {
         let http = Client::builder().timeout(Duration::from_secs(10)).build().unwrap_or_else(|_| Client::new());
-        Self { settings, satellites, people, events, fallback_creds, http, cache: RwLock::new(HaDiscoveryCache::default()) }
+        Self {
+            settings,
+            satellites,
+            people,
+            events,
+            fallback_creds,
+            http,
+            cache: RwLock::new(HaDiscoveryCache::default()),
+            reconnect: Arc::new(Notify::new()),
+        }
+    }
+
+    pub fn notify_credentials_changed(&self) {
+        self.reconnect.notify_waiters();
     }
 
     pub fn snapshot(&self) -> HaDiscoveryCache {
@@ -98,6 +112,7 @@ impl HaBridge {
                 }
                 tokio::select! {
                     _ = sleep(Duration::from_secs(5)) => continue,
+                    _ = self.reconnect.notified() => continue,
                     _ = shutdown.changed() => break,
                 }
             };
@@ -112,6 +127,7 @@ impl HaBridge {
                 }
                 tokio::select! {
                     _ = sleep(Duration::from_secs(5)) => continue,
+                    _ = self.reconnect.notified() => continue,
                     _ = shutdown.changed() => break,
                 }
             }
@@ -128,6 +144,7 @@ impl HaBridge {
 
             tokio::select! {
                 _ = sleep(Duration::from_secs(4)) => {}
+                _ = self.reconnect.notified() => {}
                 _ = shutdown.changed() => break,
             }
         }
@@ -202,22 +219,27 @@ impl HaBridge {
             return Err(format!("unsupported HA URL scheme: {base_url}"));
         };
 
-        let (mut ws, _) = connect_async(&ws_url).await.map_err(|e| format!("WS connect failed: {e}"))?;
-        if let Some(Ok(Message::Text(txt))) = ws.next().await {
+        let (mut ws, _) = timeout(Duration::from_secs(15), connect_async(&ws_url))
+            .await
+            .map_err(|_| "WS connect timed out".to_string())?
+            .map_err(|e| format!("WS connect failed: {e}"))?;
+        if let Ok(Some(Ok(Message::Text(txt)))) = timeout(Duration::from_secs(10), ws.next()).await {
             debug!("HA WS hello: {txt}");
         }
-        ws.send(Message::Text(json!({"type": "auth", "access_token": token}).to_string().into()))
+        timeout(Duration::from_secs(10), ws.send(Message::Text(json!({"type": "auth", "access_token": token}).to_string().into())))
             .await
+            .map_err(|_| "WS auth send timed out".to_string())?
             .map_err(|e| format!("WS auth send failed: {e}"))?;
 
-        match ws.next().await {
-            Some(Ok(Message::Text(txt))) => {
+        match timeout(Duration::from_secs(10), ws.next()).await {
+            Ok(Some(Ok(Message::Text(txt)))) => {
                 let v: Value = serde_json::from_str(&txt).unwrap_or_default();
                 if v.get("type").and_then(|t| t.as_str()) != Some("auth_ok") {
                     return Err(format!("HA WS auth failed: {txt}"));
                 }
             }
-            other => return Err(format!("HA WS auth unexpected: {other:?}")),
+            Ok(other) => return Err(format!("HA WS auth unexpected: {other:?}")),
+            Err(_) => return Err("HA WS auth timed out".to_string()),
         }
 
         ws.send(Message::Text(json!({"id": 1, "type": "subscribe_events", "event_type": "state_changed"}).to_string().into()))
@@ -231,15 +253,37 @@ impl HaBridge {
         }
         self.events.push_log("info", "ha_bridge", format!("Connected to Home Assistant WebSocket ({base_url})"));
 
+        let mut ping_id: u64 = 2;
+        let mut heartbeat = interval(Duration::from_secs(30));
+        heartbeat.set_missed_tick_behavior(MissedTickBehavior::Delay);
+        heartbeat.tick().await;
+        let mut last_activity = Instant::now();
+
         loop {
             let next_msg = tokio::select! {
                 _ = shutdown.changed() => return Ok(()),
+                _ = self.reconnect.notified() => {
+                    info!("HA credentials updated — reconnecting WebSocket");
+                    return Ok(());
+                }
+                _ = heartbeat.tick() => {
+                    if last_activity.elapsed() > Duration::from_secs(75) {
+                        return Err("HA WS heartbeat timeout".to_string());
+                    }
+                    let id = ping_id;
+                    ping_id = ping_id.wrapping_add(1).max(2);
+                    if let Err(e) = ws.send(Message::Text(json!({"id": id, "type": "ping"}).to_string().into())).await {
+                        return Err(format!("WS ping send failed: {e}"));
+                    }
+                    continue;
+                }
                 m = ws.next() => m,
             };
             let Some(msg) = next_msg else {
                 break;
             };
             let msg = msg.map_err(|e| format!("WS read error: {e}"))?;
+            last_activity = Instant::now();
             let Message::Text(txt) = msg else {
                 if matches!(msg, Message::Close(_)) {
                     break;
@@ -387,5 +431,10 @@ fn sanitize_slug(s: &str) -> String {
             out.push('_');
         }
     }
-    out.trim_matches('_').to_string()
+    let trimmed = out.trim_matches('_');
+    if trimmed.is_empty() {
+        "default".to_string()
+    } else {
+        trimmed.to_string()
+    }
 }

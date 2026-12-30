@@ -35,7 +35,9 @@ const BUDGET = {
   // browser/satellite enrollment, satellite policies, Replay Lab, ONNX model manager; first-paint entry stays < 500 kB gzip).
   // 4595/1580 JS + 185/30 CSS: Klar Voice Studio UI polish (studio masthead, visual signal-pipeline strip,
   // dark inline audio player, session filters, active-first satellite cards, and custom dark selects/sliders).
-  js: { raw: 4595 * KB, gzip: 1580 * KB },
+  // 4605/1580 JS: Klar Voice release hardening (delete confirmation dialog, authenticated LAN audio playback,
+  // Replay Lab threshold apply, secret-configured indicators, and full DE/EN localization in lazy Voice chunk).
+  js: { raw: 4605 * KB, gzip: 1580 * KB },
   css: { raw: 185 * KB, gzip: 30 * KB },
 };
 

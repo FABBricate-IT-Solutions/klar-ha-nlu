@@ -1,5 +1,5 @@
 import { PauseIcon, PlayIcon, SparklesIcon, Volume2Icon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { voiceApi, type SessionRecord } from "./voiceApi";
@@ -9,14 +9,38 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
   const [variant, setVariant] = useState<"raw" | "clean">(session.has_clean_audio ? "clean" : "raw");
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const activeVariant = variant === "clean" && session.has_clean_audio ? "clean" : "raw";
+  const directUrl = voiceApi.sessionAudioUrl(session.id, activeVariant);
   const peaks = activeVariant === "clean" && session.clean_peaks.length > 0 ? session.clean_peaks : session.raw_peaks;
   const totalDur = Math.max(
     0.1,
     activeVariant === "clean" ? session.summary.trimmed_speech_s || session.summary.audio_s : session.summary.audio_s,
   );
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    let objectUrl: string | null = null;
+    void voiceApi
+      .fetchAuthorizedAudioUrl(directUrl, ctrl.signal)
+      .then((blobUrl) => {
+        if (ctrl.signal.aborted) {
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          return;
+        }
+        objectUrl = blobUrl;
+        setResolvedSrc(blobUrl);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setResolvedSrc(null);
+      });
+    return () => {
+      ctrl.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [directUrl]);
 
   const switchVariant = (next: "raw" | "clean") => {
     const el = audioRef.current;
@@ -104,7 +128,7 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
 
       <audio
         ref={audioRef}
-        src={voiceApi.sessionAudioUrl(session.id, activeVariant)}
+        src={resolvedSrc ?? directUrl}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
           if (Number.isFinite(el.duration) && el.duration > 0) setProgress(el.currentTime / el.duration);
@@ -189,7 +213,7 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
       {activeVariant === "raw" ? (
         <div className="flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-emerald-500/45" /> Target speaker kept
+            <span className="size-2.5 rounded-sm bg-emerald-500/45" /> {copy.targetSpeakerKept}
           </span>
           {session.summary.removed_segments.length > 0 ? (
             <span className="inline-flex items-center gap-1.5">

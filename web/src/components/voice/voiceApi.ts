@@ -70,10 +70,12 @@ export type VoiceSettings = {
   auto_asr_boost: boolean;
   ha_url: string;
   ha_token: string;
+  ha_token_set?: boolean;
   stt_upstream_mode: "openai_http" | "audiocpp_live" | "wyoming";
   stt_upstream_url: string;
   stt_upstream_model: string;
   stt_upstream_api_key: string;
+  stt_upstream_api_key_set?: boolean;
   stt_upstream_wyoming_host: string;
   stt_upstream_wyoming_port: number;
   stt_prompt: string;
@@ -409,6 +411,19 @@ export const voiceApi = {
     }),
   sessionAudioUrl: (id: string, variant: "raw" | "clean") =>
     appPath(`/api/v2/voice/sessions/${encodeURIComponent(id)}/audio?variant=${variant}`),
+  /**
+   * Resolves a playable audio URL that works under direct token-authenticated LAN origins
+   * (where `<audio src>` cannot send `x-klar-token`). Returns `null` when no auth header is
+   * needed so the caller can use the direct streaming URL with zero extra fetch overhead.
+   */
+  fetchAuthorizedAudioUrl: async (url: string, signal?: AbortSignal): Promise<string | null> => {
+    const headers = authHeaders();
+    if (Object.keys(headers).length === 0) return null;
+    const res = await fetch(url, { headers, signal });
+    if (!res.ok) throw new Error(`Audio ${res.status}`);
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  },
   assignSession: (id: string, person_id: string, use_clean = true) =>
     jsonReq<{ assigned: boolean; sample: VoiceSampleMeta }>(
       `/api/v2/voice/sessions/${encodeURIComponent(id)}/assign`,

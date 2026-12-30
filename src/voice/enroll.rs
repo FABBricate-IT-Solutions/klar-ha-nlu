@@ -1,6 +1,6 @@
 //! Guided voice enrollment engine (works via browser mic OR any Home Assistant satellite).
 
-use crate::voice::audio::rms_dbfs;
+use crate::voice::audio::{highpass_voice, normalize_speech, rms_dbfs};
 use crate::voice::config::{FRAME_SAMPLES, SAMPLE_RATE};
 use crate::voice::embedder::SpeakerEmbedder;
 use crate::voice::scoring::dot;
@@ -187,9 +187,14 @@ impl GuidedEnrollment {
                 if self.reference.is_none() {
                     self.ref_audio.extend_from_slice(frame);
                     self.kept.extend_from_slice(frame);
-                    if self.ref_audio.len() >= (REFERENCE_S * SAMPLE_RATE as f32) as usize {
-                        if let Ok(emb) = self.embedder.embed(&self.ref_audio) {
+                    let max_ref_samples = (REFERENCE_S * SAMPLE_RATE as f32) as usize;
+                    if self.ref_audio.len() >= max_ref_samples {
+                        let leveled = normalize_speech(&highpass_voice(&self.ref_audio), -18.0, 0.85, 34.0);
+                        if let Ok(emb) = self.embedder.embed(&leveled) {
                             self.reference = Some(emb);
+                        } else if self.ref_audio.len() > max_ref_samples * 2 {
+                            let drain = self.ref_audio.len() - max_ref_samples;
+                            self.ref_audio.drain(..drain);
                         }
                     }
                 } else {
@@ -250,7 +255,8 @@ impl GuidedEnrollment {
             return;
         }
         if let Some(ref ref_emb) = self.reference {
-            if let Ok(emb) = self.embedder.embed(&block) {
+            let leveled = normalize_speech(&highpass_voice(&block), -18.0, 0.85, 34.0);
+            if let Ok(emb) = self.embedder.embed(&leveled) {
                 let score = dot(ref_emb, &emb);
                 if score >= self.same_threshold {
                     self.kept.extend_from_slice(&block);

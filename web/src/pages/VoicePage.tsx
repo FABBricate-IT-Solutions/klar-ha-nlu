@@ -100,7 +100,16 @@ export function VoicePage({
   useEffect(() => {
     const ctrl = new AbortController();
     let timer: number | null = null;
+    let refreshTimer: number | null = null;
     let attempt = 0;
+
+    const scheduleRefresh = () => {
+      if (refreshTimer !== null) return;
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        if (!ctrl.signal.aborted) void refreshAll();
+      }, 300);
+    };
 
     const connect = () => {
       if (ctrl.signal.aborted) return;
@@ -136,7 +145,7 @@ export function VoicePage({
               ev.event === "model_deleted" ||
               ev.event === "ha_sync"
             ) {
-              void refreshAll();
+              scheduleRefresh();
             }
           },
           ctrl.signal,
@@ -155,6 +164,7 @@ export function VoicePage({
     connect();
     return () => {
       if (timer !== null) window.clearTimeout(timer);
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       ctrl.abort();
     };
   }, [refreshAll]);
@@ -300,7 +310,7 @@ export function VoicePage({
 
       {!status && !error ? (
         <Card>
-          <CardContent className="py-8 text-sm text-muted-foreground">Loading Klar Voice…</CardContent>
+          <CardContent className="py-8 text-sm text-muted-foreground">{copy.loadingVoice}</CardContent>
         </Card>
       ) : null}
 
@@ -376,6 +386,7 @@ export function VoicePage({
               key={selectedSessionId ?? "default"}
               sessions={sessions}
               people={people}
+              settings={status.settings}
               initialSelectedId={selectedSessionId}
               locale={locale}
               copy={copy}

@@ -25,6 +25,12 @@ fn now_unix() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
 
+fn valid_hex_color(c: &str) -> bool {
+    let s = c.trim();
+    let Some(hex) = s.strip_prefix('#') else { return false };
+    matches!(hex.len(), 3 | 6) && hex.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PersonThings {
@@ -186,7 +192,7 @@ impl PeopleStore {
             return Err(format!("'{clean}' already exists"));
         }
         let used: HashSet<&str> = guard.values().map(|p| p.color.as_str()).collect();
-        let chosen_color = color.filter(|c| !c.trim().is_empty()).unwrap_or_else(|| {
+        let chosen_color = color.map(|c| c.trim().to_string()).filter(|c| valid_hex_color(c)).unwrap_or_else(|| {
             PALETTE.iter().copied().find(|c| !used.contains(c)).unwrap_or(PALETTE[guard.len() % PALETTE.len()]).to_string()
         });
         let person = Person {
@@ -225,8 +231,9 @@ impl PeopleStore {
             person.name = n.trim().to_string();
         }
         if let Some(c) = color {
-            if !c.trim().is_empty() {
-                person.color = c.trim().to_string();
+            let trimmed = c.trim();
+            if valid_hex_color(trimmed) {
+                person.color = trimmed.to_string();
             }
         }
         if let Some(t) = things {
@@ -380,6 +387,12 @@ impl PeopleStore {
         }
 
         let mut prof = self.profiles.write();
+        // Invalidate cached voiceprints for other model keys so switching models rebuilds from current samples.
+        for (&other_key, other_map) in prof.iter_mut() {
+            if other_key != key && other_map.remove(person_id).is_some() {
+                let _ = self.save_profiles_for_key(other_key, other_map);
+            }
+        }
         let map = prof.entry(key).or_default();
         if all_windows.is_empty() {
             map.remove(person_id);

@@ -13,6 +13,18 @@ fn now_unix() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
 
+fn is_safe_session_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 64 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+fn write_meta_atomic(dir: &Path, rec: &SessionRecord) -> Result<(), String> {
+    let json = serde_json::to_string_pretty(rec).map_err(|e| e.to_string())?;
+    let path = dir.join("meta.json");
+    let tmp = dir.join("meta.json.part");
+    fs::write(&tmp, json).map_err(|e| e.to_string())?;
+    fs::rename(&tmp, &path).map_err(|e| e.to_string())
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionRecord {
     pub id: String,
@@ -108,8 +120,7 @@ impl SessionStore {
             assigned_person_id: None,
         };
 
-        let json = serde_json::to_string_pretty(&rec).map_err(|e| e.to_string())?;
-        fs::write(dir.join("meta.json"), json).map_err(|e| e.to_string())?;
+        write_meta_atomic(&dir, &rec)?;
 
         let mut guard = self.records.write();
         guard.insert(0, rec.clone());
@@ -215,6 +226,9 @@ impl SessionStore {
     }
 
     pub fn wav_path(&self, id: &str, clean: bool) -> Option<PathBuf> {
+        if !is_safe_session_id(id) || self.get(id).is_none() {
+            return None;
+        }
         let name = if clean { "clean.wav" } else { "raw.wav" };
         let path = self.root.join(id).join(name);
         path.is_file().then_some(path)
@@ -227,14 +241,19 @@ impl SessionStore {
     }
 
     pub fn mark_assigned(&self, id: &str, person_id: &str) -> Result<(), String> {
+        if !is_safe_session_id(id) {
+            return Err(format!("invalid session id '{id}'"));
+        }
         let mut guard = self.records.write();
         let rec = guard.iter_mut().find(|r| r.id == id).ok_or_else(|| format!("session '{id}' not found"))?;
         rec.assigned_person_id = Some(person_id.to_string());
-        let json = serde_json::to_string_pretty(rec).map_err(|e| e.to_string())?;
-        fs::write(self.root.join(id).join("meta.json"), json).map_err(|e| e.to_string())
+        write_meta_atomic(&self.root.join(id), rec)
     }
 
     pub fn delete(&self, id: &str) -> Result<(), String> {
+        if !is_safe_session_id(id) {
+            return Err(format!("session '{id}' not found"));
+        }
         let mut guard = self.records.write();
         let before = guard.len();
         guard.retain(|r| r.id != id);

@@ -73,6 +73,7 @@ pub struct VoiceHealthSummary {
 pub struct BrowserEnrollSession {
     pub person_id: String,
     pub language: String,
+    pub created_at: Instant,
     pub enrollment: Mutex<GuidedEnrollment>,
 }
 
@@ -232,6 +233,18 @@ impl VoiceRuntime {
 
     pub fn clear_recent_speaker(&self) {
         *self.recent_speaker.write() = None;
+    }
+
+    pub fn clear_recent_speaker_if(&self, person_id: &str) {
+        let mut guard = self.recent_speaker.write();
+        if guard.as_ref().and_then(|(_, r)| r.speaker.id.as_deref()) == Some(person_id) {
+            *guard = None;
+        }
+    }
+
+    pub fn prune_stale_browser_enrolls(&self) {
+        const MAX_AGE_SECS: u64 = 900;
+        self.browser_enrolls.write().retain(|_, s| s.created_at.elapsed().as_secs() < MAX_AGE_SECS);
     }
 
     pub fn recent_speaker(&self, max_age_s: f64) -> Option<RecentSpeaker> {
