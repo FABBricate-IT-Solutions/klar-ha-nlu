@@ -1,3 +1,4 @@
+import { ActivityIcon, CpuIcon, MessageSquareIcon, MicIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
 import { JournalRetentionCard } from "../components/JournalRetentionCard";
@@ -83,6 +84,15 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
     }
   }
 }
+
+const settingsIcons: Record<SettingsView, typeof SparklesIcon> = {
+  llm: SparklesIcon,
+  voice: MicIcon,
+  languages: MessageSquareIcon,
+  engine: CpuIcon,
+  doctor: ActivityIcon,
+  backup: ShieldIcon,
+};
 
 export function SettingsPage({
   t,
@@ -197,8 +207,8 @@ export function SettingsPage({
     onRestored?.();
   };
   return (
-    <div className="page flex min-w-0 flex-col gap-6 overflow-x-hidden">
-      <section className="hero">
+    <div className="page flex min-w-0 flex-col gap-5 overflow-x-hidden">
+      <section className="hero mb-0">
         <div>
           <h1>{t.settings}</h1>
           <p className="muted">{t.engineHint}</p>
@@ -214,26 +224,32 @@ export function SettingsPage({
         </div>
       </section>
       {showDirty ? (
-        <div className="row" role="status" style={{ gap: 12, alignItems: "center" }}>
-          <span className="caption">{t.unsavedChanges}</span>
+        <div className="klar-dirty-bar" role="status">
+          <strong className="text-xs">{t.unsavedChanges}</strong>
           <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
         </div>
       ) : null}
-      <nav className="subnav" aria-label={t.settings}>
-        {settingsViews.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={view === item ? "active" : ""}
-            aria-current={view === item ? "page" : undefined}
-            onClick={() => onSettingsView(item)}
-          >
-            {settingsLabel(t, locale, item)}
-          </button>
-        ))}
-      </nav>
-      <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
-      <p className="caption" style={{ marginTop: -12 }}>{t.haGlueHint}</p>
+      <div className="flex flex-col gap-2">
+        <nav className="subnav mb-0" aria-label={t.settings}>
+          {settingsViews.map((item) => {
+            const Icon = settingsIcons[item];
+            return (
+              <button
+                key={item}
+                type="button"
+                className={view === item ? "active" : ""}
+                aria-current={view === item ? "page" : undefined}
+                onClick={() => onSettingsView(item)}
+              >
+                <Icon className="size-3.5" aria-hidden="true" />
+                {settingsLabel(t, locale, item)}
+              </button>
+            );
+          })}
+        </nav>
+        <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
+        <p className="caption m-0">{t.haGlueHint}</p>
+      </div>
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} locale={locale} /> : null}
       {view === "voice" && loaded ? (
         <SettingsVoiceSection t={t} settings={shown} onSettings={editDraft} locale={locale} llmReady={llmReady} />

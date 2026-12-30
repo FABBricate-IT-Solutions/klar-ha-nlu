@@ -17,13 +17,16 @@
   --brand: #df7e3e;
   --brand-soft: color-mix(in srgb, var(--brand) 10%, var(--surface));
   --brand-border: color-mix(in srgb, var(--brand) 52%, var(--line));
+  --tab-track: #121212;
+  --tab-active-bg: color-mix(in srgb, var(--brand) 16%, var(--surface-2));
   --cyan: #45c7ce;
   --high: #82a96d;
   --medium: #dda74f;
   --low: #b48272;
   --danger: #db7862;
   --grid: 8px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, .34);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, .5);
 }
 
@@ -105,17 +108,38 @@
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(14px);
+  box-shadow: 0 6px 24px -18px rgba(0, 0, 0, .55);
 }
-.topbar-start { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.topbar-brand-link { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; padding-inline-end: 6px; }
-.topbar-nav { align-items: center; gap: 2px; }
-.topbar-nav-link { text-decoration: none; color: var(--muted-foreground); font-weight: 500; }
+.topbar-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-brand-link { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; padding-inline-end: 4px; }
+.topbar-nav {
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--tab-track);
+  box-shadow: var(--shadow-inset);
+}
+.topbar-nav-link {
+  text-decoration: none;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.topbar-nav-link:hover:not(.is-active) { color: var(--text); background: var(--surface-2); }
 .topbar-nav-link.is-active {
   color: var(--text);
-  background: var(--brand-soft);
-  border: 1px solid var(--brand-border);
+  font-weight: 600;
+  background: var(--tab-active-bg);
+  border-color: var(--brand-border);
   box-shadow: var(--shadow-sm);
 }
+.topbar-nav-link.is-active svg { color: var(--brand); }
 .status-badge-btn { padding: 0; border: 0; background: transparent; }
 .status-badge-btn:hover [data-slot="badge"] { border-color: var(--brand); }
 .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: -.025em; line-height: 1; color: var(--brand); }
@@ -210,31 +234,71 @@
 
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
-.subnav {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 20px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  max-width: 100%;
+/* Unified Klar! tab rail in @layer components so Tailwind utilities (e.g. grid w-full, mb-0, p-0) still override cleanly. */
+@layer components {
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs, [data-slot="tabs-list"], [data-slot="toggle-group"]) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    width: fit-content;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--tab-track);
+    box-shadow: var(--shadow-inset);
+  }
+  .subnav { margin-bottom: 20px; }
+  .klar-segmented { padding: 3px; border-radius: 10px; gap: 2px; }
+  .policy-lane-tabs { display: none; margin-bottom: 10px; }
+
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button,
+  [data-slot="tabs-trigger"],
+  [data-slot="toggle-group-item"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    min-width: 44px;
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .klar-segmented > button { min-height: 30px; min-width: 0; padding: 5px 11px; font-size: 12.5px; border-radius: 7px; gap: 6px; }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button:hover:not(.active):not(.is-active),
+  [data-slot="tabs-trigger"]:hover:not([data-active]),
+  [data-slot="toggle-group-item"]:hover:not([data-pressed]):not([aria-pressed="true"]) {
+    color: var(--text);
+    background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button:is(.active, .is-active),
+  [data-slot="tabs-trigger"][data-active],
+  [data-slot="toggle-group-item"]:is([data-pressed], [aria-pressed="true"], [data-state="on"]) {
+    color: var(--text);
+    font-weight: 600;
+    background: var(--tab-active-bg);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-sm);
+  }
+  :is(.subnav, .klar-segmented, .policy-lane-tabs, .onboarding-mobile-tabs) > button:is(.active, .is-active) svg,
+  [data-slot="tabs-trigger"][data-active] svg,
+  [data-slot="toggle-group-item"]:is([data-pressed], [aria-pressed="true"], [data-state="on"]) svg {
+    color: var(--brand);
+  }
+  [data-slot="tabs-trigger"][data-active] .voice-tab-count {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
 }
-.subnav button {
-  color: var(--muted-foreground);
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  min-height: 40px;
-  min-width: 44px;
-  padding: 7px 14px;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-.subnav button:hover:not(.active) { color: var(--text); background: var(--surface-2); }
-.subnav button.active { color: var(--text); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--brand); }
 
 .sr-only, input.sr-only {
   position: absolute;
@@ -385,18 +449,6 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
 
 .flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-.policy-lane-tabs {
-  display: none;
-  gap: 4px;
-  margin-bottom: 0;
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-  padding: 4px 8px;
-  background: var(--surface);
-}
-.policy-lane-tabs button { color: var(--muted-foreground); background: none; border: 0; border-radius: 8px; min-height: 44px; min-width: 44px; padding: 6px 12px; font-weight: 500; }
-.policy-lane-tabs button.active { color: var(--text); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--brand); }
 .policy-lanes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -509,12 +561,15 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
   --text: #1a1918;
   /* Darker on light so brand text clears 4.5:1 against cream (U-15). */
   --brand: #9a4018;
+  --tab-track: #eae2d4;
+  --tab-active-bg: var(--surface);
   --cyan: #156368;
   --high: #3e6330;
   --medium: #7a530d;
   --low: #7a4c3f;
   --danger: #a44230;
-  --shadow-sm: 0 1px 2px rgba(26, 25, 24, .06), 0 1px 1px rgba(26, 25, 24, .03);
+  --shadow-sm: 0 1px 2px rgba(26, 25, 24, .07), 0 1px 1px rgba(26, 25, 24, .03);
+  --shadow-inset: inset 0 1px 2px rgba(26, 25, 24, .07);
   --shadow-lg: 0 18px 48px rgba(26, 25, 24, .16);
 }
 [data-theme="light"] .primary { color: #ffffff; }

@@ -1,4 +1,5 @@
 import { RotateCcwIcon, SparklesIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "../api";
@@ -17,6 +18,7 @@ export function CalibratePage({
   onRefresh,
   onInspect,
   onApply,
+  subnav,
 }: {
   data: Dashboard;
   ui: UiState;
@@ -26,6 +28,7 @@ export function CalibratePage({
   onRefresh: () => void;
   onInspect: (row: Assignment) => void;
   onApply: () => void;
+  subnav?: ReactNode;
 }) {
   const lCopy = lotseCopy(locale);
   const allOpen = data.assignment.filter((row) => row.confidence !== "high");
@@ -73,6 +76,7 @@ export function CalibratePage({
           )}
         </div>
       </section>
+      {subnav}
 
       {hiddenCount > 0 ? (
         <Card className="mb-4">

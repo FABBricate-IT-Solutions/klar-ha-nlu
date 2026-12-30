@@ -295,8 +295,8 @@ function VoiceEnrollSheetInner({
 
         <div className="mt-4 flex flex-col gap-4 px-1">
           <Tabs value={mode} onValueChange={(v) => setMode(v as "browser" | "satellite" | "upload")}>
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 border border-border/60 bg-card p-1">
-              <TabsTrigger value="browser" className="min-w-0 px-2 py-1.5 text-xs sm:text-sm">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="browser" className="min-w-0 px-2 text-xs sm:text-sm">
                 <MicIcon className="size-3.5 shrink-0" />
                 <span className="truncate">{copy.enrollBrowserTab}</span>
               </TabsTrigger>
