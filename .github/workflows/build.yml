@@ -27,38 +27,32 @@ permissions: {}
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_RELEASE_LTO: thin
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
   GHCR: ghcr.io/fabbricate-it-solutions/klar-nlu
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
+  # Static Alpine musl binaries + UI for HACS standalone (HA Core runs on Alpine).
+  # Runs in parallel with the native gnu+ONNX container builds so both ship in half the time.
+  build-hacs:
+    name: hacs-${{ matrix.name }}
     # Tag-push of an RC must not run Build on its own (would retag latest).
     # Staging.yml calls this workflow with release_tag after it creates the tag.
     # Same for a tag the release app pushes: release.yml calls this workflow for it, and
     # unlike GITHUB_TOKEN an app token also fires the push event. A tag pushed by hand builds.
     if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && inputs.release_tag == '' && (contains(github.ref_name, '-staging.') || contains(github.ref_name, '-rc.') || endsWith(github.actor, '[bot]'))) }}
     runs-on: ubuntu-26.04
-    # Builds the binary and a local image. Pushing waits for every arch (docker-publish).
     permissions:
       contents: read
-      packages: read
     strategy:
       fail-fast: true
       matrix:
         include:
-          # Hybrid packaging:
-          # - musl_target (--no-default-features): static Alpine binary for HACS standalone (HA Core is Alpine).
-          # - gnu_target (default + voice-onnx): Docker / HA Add-on binary with statically linked ONNX Runtime.
           - musl_target: x86_64-unknown-linux-musl
-            gnu_target: x86_64-unknown-linux-gnu
             name: linux-x86_64
-            ha_arch: amd64
-            platform: linux/amd64
           - musl_target: aarch64-unknown-linux-musl
-            gnu_target: aarch64-unknown-linux-gnu
             name: linux-aarch64
-            ha_arch: aarch64
-            platform: linux/arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,26 +61,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.100"
-          targets: ${{ matrix.musl_target }},${{ matrix.gnu_target }}
+          targets: ${{ matrix.musl_target }}
       - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
         with:
           target: ${{ matrix.musl_target }}
-      - name: Install aarch64 GNU C/C++ cross-toolchain
-        if: matrix.gnu_target == 'aarch64-unknown-linux-gnu'
-        run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
       # No build cache here: these binaries are published, so nothing restored from an
       # earlier run goes into them.
       - name: Build HACS standalone binary (musl, passthrough)
         run: cargo build --release --locked --no-default-features --target ${{ matrix.musl_target }}
-      - name: Build container binary (gnu + voice-onnx)
-        env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
-        run: cargo build --release --locked --target ${{ matrix.gnu_target }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -108,6 +90,61 @@ jobs:
           name: klar-${{ matrix.name }}
           path: klar-${{ matrix.name }}.tar.gz
           if-no-files-found: error
+          compression-level: 0
+
+  # Native gnu+ONNX container builds (no QEMU, no cross-compile): each arch builds on its own CPU.
+  build:
+    name: ${{ matrix.name }}
+    # Tag-push of an RC must not run Build on its own (would retag latest).
+    # Staging.yml calls this workflow with release_tag after it creates the tag.
+    # Same for a tag the release app pushes: release.yml calls this workflow for it, and
+    # unlike GITHUB_TOKEN an app token also fires the push event. A tag pushed by hand builds.
+    if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && inputs.release_tag == '' && (contains(github.ref_name, '-staging.') || contains(github.ref_name, '-rc.') || endsWith(github.actor, '[bot]'))) }}
+    runs-on: ${{ matrix.runner }}
+    # Builds the binary and a local image. Pushing waits for every arch (docker-publish).
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - gnu_target: x86_64-unknown-linux-gnu
+            name: linux-x86_64
+            ha_arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-26.04
+          - gnu_target: aarch64-unknown-linux-gnu
+            name: linux-aarch64
+            ha_arch: aarch64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100"
+          targets: ${{ matrix.gnu_target }}
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        with:
+          tool: mold
+      # No build cache here: these binaries are published, so nothing restored from an
+      # earlier run goes into them.
+      - name: Build container binary (gnu + voice-onnx)
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=mold
+        run: cargo build --release --locked --target ${{ matrix.gnu_target }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build UI
+        working-directory: web
+        run: npm ci && npm run build
       - name: Image version
         if: github.event_name != 'pull_request'
         id: meta
@@ -132,8 +169,6 @@ jobs:
           if [[ "${{ inputs.prerelease }}" == "true" || "$RELEASE_TAG" == *-staging.* || "$RELEASE_TAG" == *-rc.* || "$GITHUB_REF_NAME" == *-staging.* || "$GITHUB_REF_NAME" == *-rc.* ]]; then
             echo "channel=staging" >> "$GITHUB_OUTPUT"
           fi
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        if: github.event_name != 'pull_request'
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         if: github.event_name != 'pull_request'
       - name: Build container
@@ -142,6 +177,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           set -euo pipefail
+          python3 scripts/third-party-notices.py > THIRD_PARTY
           cp LICENSE docker/LICENSE
           cp THIRD_PARTY docker/THIRD_PARTY
           cp "target/${{ matrix.gnu_target }}/release/klar" docker/klar
@@ -171,18 +207,19 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
-          docker save "$local_tag" | gzip > "klar-image-${{ matrix.ha_arch }}.tar.gz"
+          docker save "$local_tag" | gzip -1 > "klar-image-${{ matrix.ha_arch }}.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request'
         with:
           name: klar-image-${{ matrix.ha_arch }}
           path: klar-image-${{ matrix.ha_arch }}.tar.gz
           if-no-files-found: error
+          compression-level: 0
 
   docker-publish:
     name: docker-publish
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, build-hacs]
     runs-on: ubuntu-26.04
     outputs:
       image: ${{ steps.push.outputs.image }}
@@ -231,18 +268,18 @@ jobs:
           if [[ "$PRERELEASE" == "true" || "$RELEASE_TAG" == *-staging.* || "$RELEASE_TAG" == *-rc.* || "$GITHUB_REF_NAME" == *-staging.* || "$GITHUB_REF_NAME" == *-rc.* ]]; then
             channel=staging
           fi
-          src=()
-          for arch in amd64 aarch64; do
-            archive="images/klar-image-${arch}.tar.gz"
+          push_arch() {
+            local arch="$1"
+            local archive="images/klar-image-${arch}.tar.gz"
             if [[ ! -f "$archive" ]]; then
               echo "missing image artifact: $archive" >&2
-              exit 1
+              return 1
             fi
             gzip -dc "$archive" | docker load
-            local_tag="klar-local-${arch}:${version}"
-            image="${GHCR}-${arch}"
+            local local_tag="klar-local-${arch}:${version}"
+            local image="${GHCR}-${arch}"
             docker tag "$local_tag" "${image}:${version}"
-            tags=("${image}:${version}")
+            local tags=("${image}:${version}")
             if [[ "${extra_edge:-}" == "true" ]]; then
               docker tag "$local_tag" "${image}:edge"
               tags+=("${image}:edge")
@@ -254,10 +291,20 @@ jobs:
               docker tag "$local_tag" "${image}:latest"
               tags+=("${image}:latest")
             fi
+            local tag
             for tag in "${tags[@]}"; do
               docker push "$tag"
             done
-            src+=("${image}:${version}")
+          }
+          pids=()
+          src=()
+          for arch in amd64 aarch64; do
+            push_arch "$arch" &
+            pids+=("$!")
+            src+=("${GHCR}-${arch}:${version}")
+          done
+          for pid in "${pids[@]}"; do
+            wait "$pid"
           done
           docker buildx imagetools create -t "${GHCR}:${version}" "${src[@]}"
           if [[ "${extra_edge:-}" == "true" ]]; then
@@ -307,7 +354,7 @@ jobs:
   release:
     name: release
     if: ${{ startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/20') || inputs.release_tag != '' }}
-    needs: [docker-publish, trivy]
+    needs: [build-hacs, docker-publish, trivy]
     runs-on: ubuntu-26.04
     permissions:
       contents: write
