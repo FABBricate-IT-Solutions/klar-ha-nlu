@@ -62,7 +62,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
 
     let (mut cleaned, mut summary) = session.finish_with_options(!will_try_voxlock);
     let raw = session.raw_audio().to_vec();
-    let speech_span = session.speech_span_samples(0.18);
+    let speech_span = session.speech_span_samples(0.25);
 
     if !summary.rejected {
         if let Some(ref spk) = summary.speaker {
@@ -109,7 +109,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                     (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => &raw[lo..hi],
                     _ => &raw[..],
                 };
-                let iso_input = highpass_voice(raw_span);
+                let iso_input = normalize_speech(&highpass_voice(raw_span), -18.0, 0.85, 24.0);
                 let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
 
                 let iso_res = tokio::task::spawn_blocking(move || {

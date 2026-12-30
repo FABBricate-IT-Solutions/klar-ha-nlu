@@ -548,3 +548,77 @@ fn speech_retention_ratio_detects_voxlock_collapse_and_ignores_silence_padding()
     let r_collapsed = speech_retention_ratio(&input, &collapsed);
     assert!(r_collapsed < 0.15, "expected <0.15 collapsed retention, got {r_collapsed}");
 }
+
+#[test]
+fn streaming_agc_lifts_quiet_far_field_satellite_audio() {
+    // Mimics quiet far-field satellite PCM (~-49 dBFS speech after 90 Hz HP).
+    let quiet = harmonic_voice(150.0, 0.8, 0.005);
+    let mut agc = StreamingAgc::new();
+    let mut out = Vec::with_capacity(quiet.len());
+    for chunk in quiet.chunks(512) {
+        out.extend(agc.process(chunk));
+    }
+    let tail = &out[out.len() / 4..];
+    let peak = tail.iter().map(|s| s.abs()).fold(0.0_f32, f32::max);
+    let rms_db = rms_dbfs(tail);
+    assert!(peak > 0.25 && peak <= 0.98, "expected AGC peak in (0.25, 0.98], got {peak}");
+    assert!(rms_db > -20.0, "expected AGC rms > -20 dBFS for quiet far-field audio, got {rms_db} dB");
+}
+
+struct LevelCheckingEmbedder;
+
+impl SpeakerEmbedder for LevelCheckingEmbedder {
+    fn spec(&self) -> SpeakerModelSpec {
+        SpeakerModelKey::Accurate.spec()
+    }
+
+    fn last_inference_ms(&self) -> f32 {
+        1.0
+    }
+
+    fn embed(&self, audio: &[f32]) -> Result<Vec<f32>, String> {
+        let db = rms_dbfs(audio);
+        // Only returns the "Alice" vector when input is normalized close to -18 dBFS.
+        if db > -24.0 && db < -10.0 {
+            Ok(vec![1.0, 0.0, 0.0, 0.0])
+        } else {
+            Ok(vec![0.0, 1.0, 0.0, 0.0])
+        }
+    }
+}
+
+#[test]
+fn voice_match_normalizes_quiet_turn_before_embedding() {
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.008);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(LevelCheckingEmbedder);
+
+    let alice = people.add("Alice", None, None).expect("add alice");
+    people.add_voice_sample(&alice.id, &harmonic_voice(160.0, 2.0, 0.35), "browser", &vad, emb.as_ref(), false).expect("alice sample");
+
+    // Quiet turn (~-35 dBFS RMS) that would fail LevelCheckingEmbedder without pre-embed normalization.
+    let mut turn = vec![0.0_f32; 4000];
+    turn.extend(harmonic_voice(160.0, 0.9, 0.025));
+    turn.extend(vec![0.0_f32; 12_000]);
+
+    let cfg = VoiceMatchConfig {
+        policy: AccessPolicy::Enrolled,
+        recognition_threshold: 0.70,
+        other_voice_threshold: 0.40,
+        eos_silence_s: 0.55,
+        eos_min_speech_s: 0.55,
+        ..VoiceMatchConfig::default()
+    };
+    let mut session = VoiceMatchSession::new(cfg, Arc::clone(&emb), &vad, Arc::clone(&people));
+    for chunk in turn.chunks(1024) {
+        let _ = session.feed(chunk);
+        if session.is_ended() {
+            break;
+        }
+    }
+    let (cleaned, summary) = session.finish();
+    assert!(!summary.rejected, "quiet turn should be recognized after normalization");
+    assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
+    assert!(!cleaned.is_empty());
+}
