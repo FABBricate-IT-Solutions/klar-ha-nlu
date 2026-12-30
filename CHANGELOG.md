@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.17](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.16...2026.12.17) - 2026-12-30
+
+
+
+### Bug Fixes
+
+- **engine,ha:** eliminate NLP hangs, semaphore slot leaks, pipe deadlocks, and stale child lockups (Closes #683) (#687)([524c77f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/524c77f4078b2723e7937229f8097bbd1e1e6b6e))
+
+
+### Features
+
+- **voice,nlu,web:** TTS metric via satellite idle, 500ms EOS speed fix, live audio SSE, compound NLU & chat_data_external fixes (#685)([f5e33a2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f5e33a2d0a4ced37ff4e0fc05149fdc7b4cde7ab))
+
+
+### Miscellaneous
+
+- bring main into the promotion([f057c5e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f057c5ec07ee59d0ff57a24bd6a2183e965af47d))
+
 ## [2026.12.16](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.15...2026.12.16) - 2026-12-30
 
 
