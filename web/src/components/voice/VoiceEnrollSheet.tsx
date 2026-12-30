@@ -1,4 +1,4 @@
-import { CheckCircle2Icon, MicIcon, RadioIcon, RefreshCwIcon, UploadIcon } from "lucide-react";
+import { AlertTriangleIcon, CheckCircle2Icon, MicIcon, RadioIcon, RefreshCwIcon, UploadIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,23 @@ type EnrollProgress = {
   dropped_s: number;
 };
 
+const INITIAL_PROGRESS: EnrollProgress = {
+  speech_s: 0,
+  target_s: 14,
+  sentence_text: "",
+  sentence_fill: 0,
+  level_dbfs: -60,
+  dropped_s: 0,
+};
+
+function hasBrowserMicSupport(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function"
+  );
+}
+
 function downsampleTo16kPcm16(input: Float32Array, srcRate: number): Uint8Array {
   const ratio = srcRate / 16000;
   const outLen = Math.max(1, Math.round(input.length / ratio));
@@ -34,17 +51,7 @@ function downsampleTo16kPcm16(input: Float32Array, srcRate: number): Uint8Array 
   return bytes;
 }
 
-export function VoiceEnrollSheet({
-  open,
-  person,
-  satellites,
-  language,
-  initialSatelliteId,
-  registerLiveListener,
-  copy,
-  onClose,
-  onSaved,
-}: {
+type VoiceEnrollSheetProps = {
   open: boolean;
   person: PersonSummary | null;
   satellites: SatelliteView[];
@@ -54,20 +61,34 @@ export function VoiceEnrollSheet({
   copy: VoiceCopy;
   onClose: () => void;
   onSaved: () => void;
-}) {
-  const [mode, setMode] = useState<"browser" | "satellite" | "upload">(initialSatelliteId ? "satellite" : "browser");
+};
+
+export function VoiceEnrollSheet(props: VoiceEnrollSheetProps) {
+  if (!props.person) return null;
+  const resetKey = `${props.open ? "open" : "closed"}:${props.person.id}:${props.initialSatelliteId ?? ""}`;
+  return <VoiceEnrollSheetInner key={resetKey} {...props} person={props.person} />;
+}
+
+function VoiceEnrollSheetInner({
+  open,
+  person,
+  satellites,
+  language,
+  initialSatelliteId,
+  registerLiveListener,
+  copy,
+  onClose,
+  onSaved,
+}: Omit<VoiceEnrollSheetProps, "person"> & { person: PersonSummary }) {
+  const browserMicSupported = hasBrowserMicSupport();
+  const defaultMode: "browser" | "satellite" | "upload" =
+    initialSatelliteId || (!browserMicSupported && satellites.length > 0) ? "satellite" : "browser";
+  const [mode, setMode] = useState<"browser" | "satellite" | "upload">(defaultMode);
   const [satId, setSatId] = useState(initialSatelliteId || satellites[0]?.entity_id || "");
   const [recording, setRecording] = useState(false);
   const [satActive, setSatActive] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [progress, setProgress] = useState<EnrollProgress>({
-    speech_s: 0,
-    target_s: 14,
-    sentence_text: "",
-    sentence_fill: 0,
-    level_dbfs: -60,
-    dropped_s: 0,
-  });
+  const [progress, setProgress] = useState<EnrollProgress>(INITIAL_PROGRESS);
 
   const activeSatId = satId || satellites[0]?.entity_id || "";
   const ctxRef = useRef<AudioContext | null>(null);
@@ -91,7 +112,7 @@ export function VoiceEnrollSheet({
 
   // Listen to satellite enrollment SSE events without calling setState synchronously in effect
   useEffect(() => {
-    if (!open || !satActive || !person) {
+    if (!open || !satActive) {
       registerLiveListener(null);
       return;
     }
@@ -123,10 +144,16 @@ export function VoiceEnrollSheet({
 
   useEffect(() => () => releaseMicNodes(), []);
 
-  if (!person) return null;
-
   const startBrowser = async () => {
+    if (!hasBrowserMicSupport()) {
+      toast.error(copy.browserMicUnavailableTitle);
+      return;
+    }
     try {
+      // Acquire microphone access before creating a backend enrollment session so denied/unsupported
+      // contexts never leave orphaned sessions or stale prompt text behind.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       const started = await voiceApi.startBrowserEnroll(person.id, language, 14);
       setProgress({
         speech_s: 0,
@@ -136,13 +163,11 @@ export function VoiceEnrollSheet({
         level_dbfs: -60,
         dropped_s: 0,
       });
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const ctx = new AudioContext();
       const source = ctx.createMediaStreamSource(stream);
       const proc = ctx.createScriptProcessor(4096, 1, 1);
       source.connect(proc);
       proc.connect(ctx.destination);
-      streamRef.current = stream;
       ctxRef.current = ctx;
       procRef.current = proc;
       setRecording(true);
@@ -270,24 +295,57 @@ export function VoiceEnrollSheet({
 
         <div className="mt-4 flex flex-col gap-4 px-1">
           <Tabs value={mode} onValueChange={(v) => setMode(v as "browser" | "satellite" | "upload")}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="browser"><MicIcon className="mr-1.5 size-3.5" />{copy.enrollBrowserTab}</TabsTrigger>
-              <TabsTrigger value="satellite"><RadioIcon className="mr-1.5 size-3.5" />{copy.enrollSatelliteTab}</TabsTrigger>
-              <TabsTrigger value="upload"><UploadIcon className="mr-1.5 size-3.5" />{copy.enrollUploadTab}</TabsTrigger>
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 border border-border/60 bg-card p-1">
+              <TabsTrigger value="browser" className="min-w-0 px-2 py-1.5 text-xs sm:text-sm">
+                <MicIcon className="size-3.5 shrink-0" />
+                <span className="truncate">{copy.enrollBrowserTab}</span>
+              </TabsTrigger>
+              <TabsTrigger value="satellite" className="min-w-0 px-2 py-1.5 text-xs sm:text-sm">
+                <RadioIcon className="size-3.5 shrink-0" />
+                <span className="truncate">{copy.enrollSatelliteTab}</span>
+              </TabsTrigger>
+              <TabsTrigger value="upload" className="min-w-0 px-2 py-1.5 text-xs sm:text-sm">
+                <UploadIcon className="size-3.5 shrink-0" />
+                <span className="truncate">{copy.enrollUploadTab}</span>
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="browser" className="mt-4 flex flex-col gap-4">
+              {!browserMicSupported ? (
+                <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-amber-400" />
+                    <div className="flex flex-col gap-2">
+                      <p className="font-medium text-foreground">{copy.browserMicUnavailableTitle}</p>
+                      <p className="text-xs leading-relaxed text-muted-foreground">{copy.browserMicUnavailableBody}</p>
+                      <div className="mt-1 flex flex-wrap gap-2">
+                        {satellites.length > 0 ? (
+                          <Button type="button" size="sm" onClick={() => setMode("satellite")}>
+                            <RadioIcon className="size-3.5" />
+                            {copy.switchToSatelliteTab}
+                          </Button>
+                        ) : null}
+                        <Button type="button" size="sm" variant="outline" onClick={() => setMode("upload")}>
+                          <UploadIcon className="size-3.5" />
+                          {copy.switchToUploadTab}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
               {progress.sentence_text ? (
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
                   <p className="text-lg font-medium leading-snug">{progress.sentence_text}</p>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-foreground/15">
                     <div className="h-full bg-primary transition-all duration-150" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                     <span className="mono">{progress.speech_s.toFixed(1)}s / {progress.target_s.toFixed(0)}s ({pct}%)</span>
                     <div className="flex items-center gap-2">
                       <span>Mic</span>
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-foreground/15">
                         <div className="h-full bg-emerald-500 transition-all duration-100" style={{ width: `${meterPct}%` }} />
                       </div>
                     </div>
@@ -297,7 +355,7 @@ export function VoiceEnrollSheet({
 
               <div className="flex flex-wrap gap-2">
                 {!recording ? (
-                  <Button type="button" onClick={() => void startBrowser()} disabled={saving}>
+                  <Button type="button" onClick={() => void startBrowser()} disabled={saving || !browserMicSupported}>
                     <MicIcon className="size-4" />
                     {copy.startRecording}
                   </Button>
@@ -340,7 +398,7 @@ export function VoiceEnrollSheet({
                         </span>
                       </div>
                       <p className="text-lg font-medium leading-snug">{progress.sentence_text}</p>
-                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-foreground/15">
                         <div className="h-full bg-primary transition-all duration-150" style={{ width: `${pct}%` }} />
                       </div>
                     </div>

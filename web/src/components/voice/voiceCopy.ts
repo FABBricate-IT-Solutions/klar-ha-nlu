@@ -114,6 +114,10 @@ export type VoiceCopy = {
   otherVoiceIgnored: string;
   enrollmentSaved: string;
   readAloudHint: string;
+  browserMicUnavailableTitle: string;
+  browserMicUnavailableBody: string;
+  switchToSatelliteTab: string;
+  switchToUploadTab: string;
   dashboardVoiceCard: string;
   dashboardVoiceOpen: string;
 };
@@ -232,6 +236,11 @@ const EN: VoiceCopy = {
   otherVoiceIgnored: "Background voice ignored",
   enrollmentSaved: "Voice sample saved & voiceprint updated",
   readAloudHint: "Read naturally at normal room distance. Background voices are filtered automatically.",
+  browserMicUnavailableTitle: "Browser microphone requires HTTPS or localhost",
+  browserMicUnavailableBody:
+    "Browsers block microphone access on plain HTTP LAN URLs. Enroll directly via an HA Satellite (also gives the best acoustic match for satellites) or upload a WAV file.",
+  switchToSatelliteTab: "Use HA Satellite",
+  switchToUploadTab: "Upload WAV File",
   dashboardVoiceCard: "Klar Voice",
   dashboardVoiceOpen: "Open Voice Studio",
 };
@@ -350,6 +359,11 @@ const DE: VoiceCopy = {
   otherVoiceIgnored: "Hintergrundstimme ignoriert",
   enrollmentSaved: "Stimmprobe gespeichert & Stimmprofil aktualisiert",
   readAloudHint: "Lies natürlich in normaler Raumlautstärke. Hintergrundstimmen werden automatisch herausgefiltert.",
+  browserMicUnavailableTitle: "Browser-Mikrofon braucht HTTPS oder localhost",
+  browserMicUnavailableBody:
+    "Browser sperren den Mikrofonzugriff auf unverschlüsselten HTTP-LAN-Adressen. Trainiere stattdessen direkt über einen HA-Satelliten (passt akustisch ohnehin am besten) oder lade eine WAV-Datei hoch.",
+  switchToSatelliteTab: "HA-Satellit nutzen",
+  switchToUploadTab: "WAV-Datei hochladen",
   dashboardVoiceCard: "Klar Voice",
   dashboardVoiceOpen: "Voice Studio öffnen",
 };
