@@ -199,6 +199,64 @@ fn note_spoken_patches_chat_reply_on_latest_turn() {
 }
 
 #[test]
+fn news_briefing_and_external_data_turns_classify_as_chat_data_external() {
+    let scratch = TestDir::new("journal-external-data");
+    let dir = scratch.path().to_path_buf();
+    let journal = ConversationJournal::open(&dir);
+
+    let briefing_outcome = ParseOutcome {
+        schema_version: "2.0".into(),
+        text: "Was gibt's Neues?".into(),
+        conversation_id: "c-news".into(),
+        decision: ParseDecision::Chat,
+        speech: String::new(),
+        confidence: 1.0,
+        margin: 1.0,
+        selected_candidate_id: None,
+        candidates: Vec::new(),
+        plan: None,
+        evidence: Vec::new(),
+        trace: Default::default(),
+        briefing: true,
+        news_topic: None,
+        retrieval: None,
+        policy_trace: None,
+        clock_answer: false,
+        delegate_default: false,
+        quiet_ack_eligible: false,
+        refine_band: None,
+        teach: None,
+    };
+    journal.append(turn_from_outcome(&briefing_outcome, Vec::new(), None));
+    assert_eq!(journal.list()[0].decision, "chat_data_external");
+
+    let lookup_outcome = ParseOutcome {
+        conversation_id: "c-lookup".into(),
+        text: "Wie hoch ist der Eiffelturm?".into(),
+        briefing: false,
+        ..briefing_outcome
+    };
+    journal.append(turn_from_outcome(&lookup_outcome, Vec::new(), None));
+    journal.note_spoken_with_decision(
+        Some("c-lookup"),
+        "Der Eiffelturm ist 330 Meter hoch.",
+        "chat",
+        Some("chat_data_external"),
+        Some(412),
+        Some(128),
+    );
+    let turns = journal.list();
+    let lookup_turn = turns.iter().find(|t| t.conversation_id == "c-lookup").expect("lookup turn");
+    assert_eq!(lookup_turn.decision, "chat_data_external");
+    assert_eq!(lookup_turn.llm_ms, Some(412));
+    assert_eq!(lookup_turn.llm_ttft_ms, Some(128));
+
+    journal.note_tts_ms(1450);
+    let after_tts = journal.list();
+    assert_eq!(after_tts.iter().find(|t| t.conversation_id == "c-lookup").and_then(|t| t.tts_ms), Some(1450));
+}
+
+#[test]
 fn journal_append_keeps_prior_lines_readable() {
     let scratch = TestDir::new("journal-append");
     let dir = scratch.path().to_path_buf();
@@ -268,6 +326,8 @@ fn synthetic_turn(id: &str, ts_ms: u64) -> ConversationTurn {
         speaker_score: None,
         parse_us: None,
         llm_ms: None,
+        llm_ttft_ms: None,
+        tts_ms: None,
     }
 }
 

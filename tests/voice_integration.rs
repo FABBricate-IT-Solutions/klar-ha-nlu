@@ -891,3 +891,38 @@ async fn people_invalidates_other_model_voiceprints_and_delete_clears_recent_spe
     assert_eq!(res.status(), StatusCode::OK);
     assert!(state.voice.recent_speaker(60.0).is_none());
 }
+
+#[test]
+fn voice_match_eos_fires_promptly_without_silence_check_reset() {
+    use klar_nlu::voice::voice_match::LiveEvent;
+    let dir = tempfile::TempDir::new().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(SpectralMockEmbedder);
+
+    let lars = people.add("Lars", Some("#E5533D".into()), None).expect("add");
+    people.add_voice_sample(&lars.id, &harmonic_voice(180.0, 2.0, 0.35), "browser", &vad, emb.as_ref(), false).expect("enroll");
+
+    let cfg = VoiceMatchConfig { eos_silence_s: 0.35, check_cadence_s: 0.20, trimming_enabled: true, ..VoiceMatchConfig::default() };
+    let mut session = VoiceMatchSession::new(cfg, emb, &vad, Arc::clone(&people));
+
+    // 0.3s pre-silence + 1.0s speech + 0.9s trailing silence, fed in 32ms frames.
+    let mut stream = vec![0.0_f32; 4_800];
+    stream.extend_from_slice(&harmonic_voice(180.0, 1.0, 0.35));
+    stream.extend_from_slice(&vec![0.0_f32; 14_400]);
+
+    let mut ended_at_s: Option<f32> = None;
+    for (idx, chunk) in stream.chunks(512).enumerate() {
+        let evs = session.feed(chunk);
+        if evs.iter().any(|e| matches!(e, LiveEvent::EndOfSpeech { .. })) {
+            ended_at_s = Some(((idx + 1) * 512) as f32 / SAMPLE_RATE as f32);
+            break;
+        }
+    }
+    let ended = ended_at_s.expect("EOS must fire during trailing silence");
+    // Speech ends at 1.30s; with eos_silence_s=0.35s, EOS must fire around ~1.66s (never stalled to >2.0s by silence checks).
+    assert!(ended <= 1.75, "EOS stalled too late at {ended:.3}s (expected <= 1.75s)");
+    let (_, summary) = session.finish();
+    assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Lars"));
+    assert_eq!(summary.checks, 0, "other-voice checks must not run during trailing silence");
+}

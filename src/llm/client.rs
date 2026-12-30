@@ -28,6 +28,7 @@ fn http_client(timeout: Duration, connect_timeout: Duration) -> Result<reqwest::
 /// address. Redirects are not followed, so the first host is the only host.
 fn http_client_with(timeout: Duration, connect_timeout: Duration, resolver: GuardedResolver) -> Result<reqwest::Client, LlmError> {
     reqwest::Client::builder()
+        .tcp_nodelay(true)
         .timeout(timeout)
         .connect_timeout(connect_timeout)
         .redirect(reqwest::redirect::Policy::none())

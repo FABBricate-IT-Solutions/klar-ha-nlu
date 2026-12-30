@@ -39,7 +39,23 @@ pub(super) fn tokenize_surfaces<S: AsRef<[String]>>(text: &str, extra_surfaces: 
     let mut tokens =
         if folded.chars().any(is_script_unit) { tokenize_script(&folded, extra_surfaces().as_ref()) } else { tokenize_latin(&folded) };
     repair_asr_off(&mut tokens);
+    repair_asr_german_licht(&folded, &mut tokens);
     tokens
+}
+
+/// German STT often mishears leading "Licht" as "Nicht" ("Nicht auf 50%" / "Nicht heller").
+/// Rewrite strictly when sentence-initial "nicht" directly precedes a brightness/percent target.
+fn repair_asr_german_licht(folded: &str, tokens: &mut [String]) {
+    if tokens.first().map(String::as_str) != Some("nicht") {
+        return;
+    }
+    let is_pct = tokens.get(1).map(String::as_str) == Some("auf")
+        && tokens.get(2).is_some_and(|t| !t.is_empty() && t.chars().all(|c| c.is_ascii_digit()))
+        && (folded.contains('%') || tokens.get(3).map(String::as_str) == Some("prozent"));
+    let is_dim = matches!(tokens.get(1).map(String::as_str), Some("heller" | "dunkler" | "dimmen"));
+    if is_pct || is_dim {
+        tokens[0] = "licht".into();
+    }
 }
 
 /// ASR often hears "off" as "of" ("turn of the hall light"). Rewrite when a power verb
@@ -302,5 +318,14 @@ mod tests {
     fn indic_virama_stays_inside_the_word() {
         assert_eq!(tokenize("জ্বালাও আলো বসার"), vec!["জ্বালাও", "আলো", "বসার"]);
         assert_eq!(tokenize("जलाओ बत्ती बैठक"), vec!["जलाओ", "बत्ती", "बैठक"]);
+    }
+
+    #[test]
+    fn repairs_german_stt_nicht_to_licht_only_on_brightness_commands() {
+        assert_eq!(tokenize("Nicht auf 50%."), vec!["licht", "auf", "50"]);
+        assert_eq!(tokenize("Nicht auf 50 Prozent"), vec!["licht", "auf", "50", "prozent"]);
+        assert_eq!(tokenize("Nicht heller"), vec!["licht", "heller"]);
+        assert_eq!(tokenize("nicht auf 50 grad"), vec!["nicht", "auf", "50", "grad"]);
+        assert_eq!(tokenize("nicht ausschalten"), vec!["nicht", "ausschalten"]);
     }
 }

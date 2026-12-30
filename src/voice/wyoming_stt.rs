@@ -99,6 +99,7 @@ async fn handle_connection(
     rt: Arc<VoiceRuntime>,
     mut stop: watch::Receiver<bool>,
 ) -> Result<(), String> {
+    let _ = stream.set_nodelay(true);
     let (read_half, mut write_half) = stream.into_split();
     let mut reader = BufReader::new(read_half);
 
@@ -115,6 +116,7 @@ async fn handle_connection(
     let mut agc = StreamingAgc::new();
     let mut speaker_pushed = false;
     let mut pushed_speaker_id: Option<String> = None;
+    let mut boost_task: Option<tokio::task::JoinHandle<Option<String>>> = None;
     let mut finalized = false;
 
     loop {
@@ -185,6 +187,13 @@ async fn handle_connection(
                     info!("Wyoming STT from {peer} captured for satellite enrollment ({})", enr.satellite_id);
                 } else {
                     let settings = rt.settings.get();
+                    boost_task = if settings.auto_asr_boost {
+                        let rt_boost = Arc::clone(&rt);
+                        let lang_boost = language.clone();
+                        Some(tokio::spawn(async move { rt_boost.resolve_asr_boost(&lang_boost).await }))
+                    } else {
+                        None
+                    };
                     let model_key = settings.resolved_model_key();
                     let rt_prep = Arc::clone(&rt);
                     let prep_res = tokio::task::spawn_blocking(move || {
@@ -284,12 +293,17 @@ async fn handle_connection(
                             }
                             LiveEvent::EndOfSpeech { reason, .. } => {
                                 debug!("VoiceMatch early EOS ({reason}) on {active_sat_id}");
+                                let prefetched_boost = match boost_task.take() {
+                                    Some(h) => h.await.ok().flatten(),
+                                    None => None,
+                                };
                                 finish_turn(
                                     &rt,
                                     session,
                                     &active_sat_id,
                                     &active_sat_name,
                                     &language,
+                                    prefetched_boost,
                                     speaker_pushed,
                                     pushed_speaker_id.as_deref(),
                                     &mut write_half,
@@ -353,12 +367,17 @@ async fn handle_connection(
                 }
 
                 if let Some(ref mut session) = vm_session {
+                    let prefetched_boost = match boost_task.take() {
+                        Some(h) => h.await.ok().flatten(),
+                        None => None,
+                    };
                     finish_turn(
                         &rt,
                         session,
                         &active_sat_id,
                         &active_sat_name,
                         &language,
+                        prefetched_boost,
                         speaker_pushed,
                         pushed_speaker_id.as_deref(),
                         &mut write_half,

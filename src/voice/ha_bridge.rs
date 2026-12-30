@@ -37,6 +37,8 @@ pub struct HaDiscoveryCache {
 
 pub type FallbackHaCreds = Arc<dyn Fn() -> Option<(String, String)> + Send + Sync>;
 
+pub type TtsDoneCallback = Arc<dyn Fn(u64) + Send + Sync>;
+
 pub struct HaBridge {
     settings: Arc<VoiceSettingsStore>,
     satellites: Arc<SatelliteStore>,
@@ -46,6 +48,7 @@ pub struct HaBridge {
     http: Client,
     cache: RwLock<HaDiscoveryCache>,
     reconnect: Arc<Notify>,
+    on_tts_done: RwLock<Option<TtsDoneCallback>>,
 }
 
 impl HaBridge {
@@ -66,7 +69,12 @@ impl HaBridge {
             http,
             cache: RwLock::new(HaDiscoveryCache::default()),
             reconnect: Arc::new(Notify::new()),
+            on_tts_done: RwLock::new(None),
         }
+    }
+
+    pub fn set_on_tts_done(&self, cb: TtsDoneCallback) {
+        *self.on_tts_done.write() = Some(cb);
     }
 
     pub fn notify_credentials_changed(&self) {
@@ -309,7 +317,12 @@ impl HaBridge {
             let friendly =
                 data.get("new_state").and_then(|ns| ns.get("attributes")).and_then(|a| a.get("friendly_name")).and_then(|s| s.as_str());
 
-            self.satellites.update_state(entity_id, new_state, friendly);
+            if let Some(tts_ms) = self.satellites.update_state(entity_id, new_state, friendly) {
+                if let Some(cb) = self.on_tts_done.read().clone() {
+                    cb(tts_ms);
+                }
+                self.events.emit("tts_done", json!({ "entity_id": entity_id, "tts_ms": tts_ms }));
+            }
             self.events.emit("satellite_state", json!({ "entity_id": entity_id, "state": new_state }));
         }
 

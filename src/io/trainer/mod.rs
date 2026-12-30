@@ -23,7 +23,7 @@ pub(crate) use settings::{checked_time_zone, patch_settings_http};
 pub(crate) use validate::validate;
 pub use validate::validate_proposal;
 
-use crate::home::gaps::leftover;
+use crate::home::gaps::open_leftover;
 use crate::home::overlay::load_overlay;
 use crate::io::auth::reads_allowed;
 use crate::io::state::AppState;
@@ -162,7 +162,7 @@ pub async fn load_context(state: &AppState, query: &TrainerQuery) -> Result<Trai
         layer: query.layer.clone().unwrap_or_else(|| "all".into()),
         prompt_version: PROMPT_VERSION.into(),
         graph: GraphOut { areas: home.areas.clone(), floors: home.floors.clone(), entities: home.entities.clone() },
-        gaps: leftover(&home, &catalog).into_iter().map(|entity| entity.entity_id).collect(),
+        gaps: open_leftover(&home, &catalog, &overlay.ui.dismissed).into_iter().map(|entity| entity.entity_id).collect(),
         matches: match_catalog(),
         seeds: govern_safety_seeds().to_vec(),
         overlays: OverlaysOut {

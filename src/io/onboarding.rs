@@ -6,7 +6,8 @@
 //! clickable quick-reply chips. When an LLM is configured, reports `dual_ready` so the UI can
 //! layer Lotse AI conversation on top while keeping instant deterministic actions.
 
-use crate::home::gaps::leftover;
+use crate::home::gaps::open_leftover;
+use crate::home::overlay::load_overlay;
 use crate::io::auth::reads_allowed;
 use crate::io::state::AppState;
 use crate::lang::catalog_for;
@@ -118,7 +119,8 @@ async fn interview(
         let graph = state.home.snapshot().await;
         let lang = if body.locale.trim().is_empty() { "en".to_string() } else { body.locale.trim().to_string() };
         let catalog = catalog_for(std::slice::from_ref(&lang));
-        let open = leftover(&graph, &catalog).len();
+        let dismissed = load_overlay(&state.data_dir).ui.dismissed;
+        let open = open_leftover(&graph, &catalog, &dismissed).len();
         HomeSummary { areas: graph.areas.len(), entities: graph.entities.len(), leftover: open }
     };
     let llm_configured = state.llm.lock().await.is_some();
