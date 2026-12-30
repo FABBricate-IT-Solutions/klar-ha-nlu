@@ -1,14 +1,74 @@
-import { SaveIcon, ServerIcon, TerminalIcon } from "lucide-react";
+import {
+  CpuIcon,
+  GaugeIcon,
+  LayersIcon,
+  SaveIcon,
+  ServerIcon,
+  SparklesIcon,
+  TerminalIcon,
+  ZapIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { VoiceModelsCard } from "./VoiceModelsCard";
-import { formatVoiceTime, voiceApi, type VoiceLogEntry, type VoiceSettings, type VoiceStatus } from "./voiceApi";
+import {
+  formatVoiceTime,
+  voiceApi,
+  type SttAccelerator,
+  type VoiceLogEntry,
+  type VoiceSettings,
+  type VoiceStatus,
+} from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
+
+const ACCEL_MODES: Array<{
+  id: SttAccelerator;
+  labelDe: string;
+  labelEn: string;
+  descDe: string;
+  descEn: string;
+}> = [
+  {
+    id: "auto",
+    labelDe: "Auto",
+    labelEn: "Auto",
+    descDe: "Beste Hardware automatisch",
+    descEn: "Best available device",
+  },
+  {
+    id: "cpu",
+    labelDe: "CPU",
+    labelEn: "CPU",
+    descDe: "Optimiert INT8/Q4 Multi-Core",
+    descEn: "Optimized INT8/Q4 multi-core",
+  },
+  {
+    id: "gpu",
+    labelDe: "GPU",
+    labelEn: "GPU",
+    descDe: "CUDA / ROCm / DirectML / Metal",
+    descEn: "CUDA / ROCm / DirectML / Metal",
+  },
+  {
+    id: "npu",
+    labelDe: "NPU",
+    labelEn: "NPU",
+    descDe: "OpenVINO / CoreML ANE / QNN",
+    descEn: "OpenVINO / CoreML ANE / QNN",
+  },
+  {
+    id: "hybrid",
+    labelDe: "Hybrid",
+    labelEn: "Hybrid",
+    descDe: "Encoder GPU/NPU + Decoder CPU",
+    descEn: "Encoder GPU/NPU + Decoder CPU",
+  },
+];
 
 export function VoiceEngine({
   status,
@@ -38,15 +98,14 @@ export function VoiceEngine({
     ? "other_voice_threshold_light"
     : "other_voice_threshold_accurate";
 
-  const save = async () => {
+  const sttModels = status.models.filter((m) => m.role === "stt");
+  const activeAccel: SttAccelerator = form.stt_accelerator || "auto";
+  const hw = status.hardware;
+
+  const savePatch = async (patch: Partial<VoiceSettings>) => {
     setSaving(true);
     try {
-      const payload: Partial<VoiceSettings> = { ...form };
-      delete payload.ha_token_set;
-      delete payload.stt_upstream_api_key_set;
-      if (!payload.ha_token?.trim()) delete payload.ha_token;
-      if (!payload.stt_upstream_api_key?.trim()) delete payload.stt_upstream_api_key;
-      const saved = await voiceApi.patchSettings(payload);
+      const saved = await voiceApi.patchSettings(patch);
       setForm(saved);
       toast.success(copy.saved);
       onRefresh();
@@ -57,9 +116,107 @@ export function VoiceEngine({
     }
   };
 
+  const save = async () => {
+    const payload: Partial<VoiceSettings> = { ...form };
+    delete payload.ha_token_set;
+    delete payload.stt_upstream_api_key_set;
+    if (!payload.ha_token?.trim()) delete payload.ha_token;
+    if (!payload.stt_upstream_api_key?.trim()) delete payload.stt_upstream_api_key;
+    await savePatch(payload);
+  };
+
+  const activateLocalSttModel = async (modelKey: string) => {
+    await savePatch({ stt_upstream_mode: "local_onnx", local_stt_model: modelKey });
+  };
+
   return (
     <div className="flex flex-col gap-5">
-      <VoiceModelsCard models={status.models} de={de} copy={copy} onRefresh={onRefresh} />
+      {/* Inference Hardware Accelerator Card (Auto / CPU / GPU / NPU / Hybrid) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ZapIcon className="size-4 text-primary" />
+                {de ? "STT & Voice Inferenz-Beschleunigung" : "STT & Voice Inference Acceleration"}
+              </CardTitle>
+              <CardDescription>
+                {de
+                  ? "Wähle wie lokale ONNX-STT-Modelle (Whisper, Parakeet, Cohere) auf deiner Hardware laufen."
+                  : "Choose how local ONNX STT models (Whisper, Parakeet, Cohere) execute on your hardware."}
+              </CardDescription>
+            </div>
+            {hw ? (
+              <Badge variant="outline" className="mono text-[11px] border-cyan-500/40 bg-cyan-500/10 text-cyan-300">
+                {hw.active_provider}
+              </Badge>
+            ) : null}
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="grid gap-2 sm:grid-cols-5">
+            {ACCEL_MODES.map((m) => {
+              const selected = activeAccel === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => set("stt_accelerator", m.id)}
+                  className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
+                    selected
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border/70 bg-muted/15 text-muted-foreground hover:border-border hover:text-foreground"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    {m.id === "auto" ? (
+                      <SparklesIcon className="size-3.5 text-primary" />
+                    ) : m.id === "hybrid" ? (
+                      <LayersIcon className="size-3.5 text-cyan-400" />
+                    ) : m.id === "gpu" || m.id === "npu" ? (
+                      <GaugeIcon className="size-3.5 text-amber-400" />
+                    ) : (
+                      <CpuIcon className="size-3.5 text-emerald-400" />
+                    )}
+                    <span>{de ? m.labelDe : m.labelEn}</span>
+                  </div>
+                  <span className="text-[11px] leading-snug text-muted-foreground">{de ? m.descDe : m.descEn}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {hw ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-[11px] text-muted-foreground">
+              <span>
+                <strong className="text-foreground">CPU:</strong> {hw.cpu_cores} {de ? "Kerne" : "cores"} ({hw.arch})
+              </span>
+              <span>
+                <strong className="text-foreground">GPU:</strong>{" "}
+                {hw.detected_gpu || (de ? "Keine erkannt" : "None detected")}
+              </span>
+              <span>
+                <strong className="text-foreground">NPU:</strong>{" "}
+                {hw.detected_npu || (de ? "Keine erkannt" : "None detected")}
+              </span>
+              {hw.hybrid_plan ? (
+                <span className="mono text-cyan-300">{hw.hybrid_plan}</span>
+              ) : null}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {/* Model Catalog (Local STT + Core Voice Pipeline) */}
+      <VoiceModelsCard
+        models={status.models}
+        activeSttModel={form.local_stt_model || "whisper-small"}
+        sttIsLocal={form.stt_upstream_mode === "local_onnx"}
+        de={de}
+        copy={copy}
+        onSelectSttModel={(key) => void activateLocalSttModel(key)}
+        onRefresh={onRefresh}
+      />
 
       {/* Upstream STT & HA Bridge + Audio/DSP Tuning */}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -78,13 +235,46 @@ export function VoiceEngine({
                 value={form.stt_upstream_mode}
                 onChange={(e) => set("stt_upstream_mode", e.target.value as VoiceSettings["stt_upstream_mode"])}
               >
+                <option value="local_onnx">
+                  {de
+                    ? "Eingebautes Lokales ONNX STT (Whisper / Parakeet / Cohere)"
+                    : "Built-in Local ONNX STT (Whisper / Parakeet / Cohere)"}
+                </option>
                 <option value="openai_http">OpenAI-compatible HTTP (/v1/audio/transcriptions)</option>
                 <option value="audiocpp_live">audio.cpp Live HTTP Stream (Voxtral Realtime)</option>
                 <option value="wyoming">Upstream Wyoming STT (TCP)</option>
               </select>
             </label>
 
-            {form.stt_upstream_mode === "wyoming" ? (
+            {form.stt_upstream_mode === "local_onnx" ? (
+              <div className="flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                <label className="voice-field flex flex-col gap-1">
+                  <span className="text-muted-foreground font-medium">
+                    {de ? "Aktives lokales STT-Modell" : "Active local STT model"}
+                  </span>
+                  <select
+                    className="voice-select rounded-md border border-input bg-background text-xs"
+                    value={form.local_stt_model || "whisper-small"}
+                    onChange={(e) => set("local_stt_model", e.target.value)}
+                  >
+                    {sttModels.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.title} ({Math.round(m.approx_mb)} MB){m.present ? " ✓" : de ? " (Download oben)" : " (download above)"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <span className="text-[11px] text-muted-foreground">
+                  {status.local_stt_ready
+                    ? de
+                      ? "Modell ist lokal installiert und sofort einsatzbereit."
+                      : "Model is installed locally and ready to transcribe."
+                    : de
+                      ? "Lade das gewählte Modell oben mit einem Klick herunter."
+                      : "Download the selected model above with one click."}
+                </span>
+              </div>
+            ) : form.stt_upstream_mode === "wyoming" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground font-medium">{copy.wyomingHost}</span>

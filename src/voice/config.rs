@@ -1,5 +1,6 @@
 //! Configuration and persistent runtime settings for Klar Voice inside Klar NLU.
 
+use crate::voice::accel::SttAccelerator;
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -86,6 +87,7 @@ impl EosMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum UpstreamMode {
+    LocalOnnx,
     #[default]
     OpenaiHttp,
     AudiocppLive,
@@ -125,6 +127,8 @@ pub struct VoiceSettings {
     pub ha_url: String,
     pub ha_token: String,
     pub stt_upstream_mode: UpstreamMode,
+    pub local_stt_model: String,
+    pub stt_accelerator: SttAccelerator,
     pub stt_upstream_url: String,
     pub stt_upstream_model: String,
     pub stt_upstream_api_key: String,
@@ -156,6 +160,8 @@ impl Default for VoiceSettings {
             ha_url: String::new(),
             ha_token: String::new(),
             stt_upstream_mode: UpstreamMode::OpenaiHttp,
+            local_stt_model: "whisper-small".to_string(),
+            stt_accelerator: SttAccelerator::Auto,
             stt_upstream_url: "http://127.0.0.1:8092/v1".to_string(),
             stt_upstream_model: "cohere-transcribe-nano".to_string(),
             stt_upstream_api_key: String::new(),
@@ -183,10 +189,19 @@ impl VoiceSettings {
         }
         if let Some(v) = env("STT_UPSTREAM_MODE") {
             s.stt_upstream_mode = match v.to_lowercase().as_str() {
+                "local_onnx" | "local" | "onnx" => UpstreamMode::LocalOnnx,
                 "audiocpp_live" => UpstreamMode::AudiocppLive,
                 "wyoming" => UpstreamMode::Wyoming,
                 _ => UpstreamMode::OpenaiHttp,
             };
+        }
+        if let Some(v) = env("KLAR_VOICE_LOCAL_STT_MODEL") {
+            s.local_stt_model = v;
+        }
+        if let Some(v) = env("KLAR_VOICE_STT_ACCELERATOR") {
+            if let Some(acc) = SttAccelerator::from_str_loose(&v) {
+                s.stt_accelerator = acc;
+            }
         }
         if let Some(v) = env("STT_UPSTREAM_URL") {
             s.stt_upstream_url = v;
@@ -272,6 +287,8 @@ pub struct VoiceSettingsPatch {
     pub ha_url: Option<String>,
     pub ha_token: Option<String>,
     pub stt_upstream_mode: Option<UpstreamMode>,
+    pub local_stt_model: Option<String>,
+    pub stt_accelerator: Option<SttAccelerator>,
     pub stt_upstream_url: Option<String>,
     pub stt_upstream_model: Option<String>,
     pub stt_upstream_api_key: Option<String>,
@@ -424,6 +441,15 @@ impl VoiceSettingsStore {
         }
         if let Some(v) = patch.stt_upstream_mode {
             guard.stt_upstream_mode = v;
+        }
+        if let Some(v) = patch.local_stt_model {
+            let trimmed = v.trim();
+            if !trimmed.is_empty() {
+                guard.local_stt_model = trimmed.to_string();
+            }
+        }
+        if let Some(v) = patch.stt_accelerator {
+            guard.stt_accelerator = v;
         }
         if let Some(v) = patch.stt_upstream_url {
             let trimmed = v.trim();

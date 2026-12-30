@@ -18,6 +18,12 @@ path = "src/bin/export_web_contract.rs"
 [features]
 default = ["voice-onnx"]
 voice-onnx = ["dep:ort", "dep:ndarray"]
+voice-cuda = ["voice-onnx", "ort/cuda"]
+voice-rocm = ["voice-onnx", "ort/rocm"]
+voice-openvino = ["voice-onnx", "ort/openvino"]
+voice-directml = ["voice-onnx", "ort/directml"]
+voice-coreml = ["voice-onnx", "ort/coreml"]
+voice-qnn = ["voice-onnx", "ort/qnn"]
 
 [dependencies]
 axum = { version = "0.8", features = ["json"] }

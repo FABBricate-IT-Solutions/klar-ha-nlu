@@ -111,6 +111,121 @@
   background: var(--brand-soft);
 }
 
+.klar-graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.klar-graph-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px;
+  align-items: start;
+}
+
+.klar-graph-room-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+  transition: border-color 140ms ease;
+}
+
+.klar-graph-room-card.is-wide {
+  grid-column: span 2;
+}
+
+.klar-graph-room-card.has-satellite {
+  border-color: color-mix(in srgb, var(--cyan) 48%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cyan) 8%, var(--surface)), var(--surface) 60%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 12%, transparent) inset;
+}
+
+.klar-graph-chip-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.klar-graph-chip-grid.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.klar-graph-device-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease;
+}
+
+.klar-graph-device-chip:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--brand-soft));
+}
+
+.klar-graph-device-chip.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.klar-graph-device-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.klar-graph-conf-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1120px) {
+  .klar-graph-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .klar-graph-room-card.is-wide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .klar-graph-bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .klar-graph-room-card.is-wide {
+    grid-column: span 1;
+  }
+  .klar-graph-chip-grid.is-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .house-device {
   display: flex;
   align-items: flex-start;

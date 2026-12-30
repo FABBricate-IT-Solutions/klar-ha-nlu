@@ -18,11 +18,30 @@ export type VoiceDownloadProgress = {
   error?: string | null;
 };
 
+export type SttAccelerator = "auto" | "cpu" | "gpu" | "npu" | "hybrid";
+
+export type HardwareCapabilities = {
+  arch: string;
+  os: string;
+  cpu_cores: number;
+  onnx_compiled: boolean;
+  detected_gpu?: string | null;
+  detected_npu?: string | null;
+  compiled_providers: string[];
+  selected_mode: SttAccelerator;
+  active_provider: string;
+  hybrid_plan?: string | null;
+  supported_modes: SttAccelerator[];
+};
+
 export type VoiceModelStatus = {
   key: string;
   filename: string;
   title: string;
-  role: "vad" | "speaker" | "isolator" | string;
+  role: "vad" | "speaker" | "isolator" | "stt" | string;
+  family?: string;
+  languages?: string;
+  recommended?: boolean;
   license: string;
   approx_mb: number;
   present: boolean;
@@ -71,7 +90,9 @@ export type VoiceSettings = {
   ha_url: string;
   ha_token: string;
   ha_token_set?: boolean;
-  stt_upstream_mode: "openai_http" | "audiocpp_live" | "wyoming";
+  stt_upstream_mode: "local_onnx" | "openai_http" | "audiocpp_live" | "wyoming";
+  local_stt_model?: string;
+  stt_accelerator?: SttAccelerator;
   stt_upstream_url: string;
   stt_upstream_model: string;
   stt_upstream_api_key: string;
@@ -117,6 +138,8 @@ export type VoiceStatus = {
   settings: VoiceSettings;
   ha: HaDiscovery;
   models: VoiceModelStatus[];
+  hardware?: HardwareCapabilities;
+  local_stt_ready?: boolean;
   people_count: number;
   sessions_count: number;
   recent_speaker?: RecentSpeaker | null;

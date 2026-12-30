@@ -1,6 +1,7 @@
 //! HTTP API & SSE stream for the embedded Klar Voice engine (`/api/v2/voice/...`).
 
 use crate::io::state::AppState;
+use crate::voice::accel::detect_hardware;
 use crate::voice::config::VoiceSettingsPatch;
 use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::people::PersonThings;
@@ -64,11 +65,15 @@ async fn get_status(State(state): State<AppState>) -> ApiResult {
     let recent_speaker = rt.recent_speaker(300.0);
     let iso_rtf = rt.current_isolator().map(|i| (i.last_rtf() * 100.0).round() / 100.0);
     let iso_model = rt.current_isolator().map(|i| i.chunk_filename().to_string());
+    let hardware = detect_hardware(settings.stt_accelerator);
+    let local_stt_ready = rt.local_stt.is_model_installed(&settings.local_stt_model);
     Ok(Json(json!({
         "health": health,
         "settings": settings.redacted(),
         "ha": ha,
         "models": models,
+        "hardware": hardware,
+        "local_stt_ready": local_stt_ready,
         "people_count": people_count,
         "sessions_count": sessions_count,
         "recent_speaker": recent_speaker,
@@ -83,9 +88,13 @@ async fn get_settings(State(state): State<AppState>) -> ApiResult {
 
 async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSettingsPatch>) -> ApiResult {
     let ha_creds_changed = patch.ha_url.is_some() || patch.ha_token.as_deref().is_some_and(|t| !t.trim().is_empty());
+    let stt_runtime_changed = patch.local_stt_model.is_some() || patch.stt_accelerator.is_some();
     let updated = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     if ha_creds_changed {
         state.voice.ha.notify_credentials_changed();
+    }
+    if stt_runtime_changed {
+        state.voice.local_stt.clear_cache();
     }
     let pruned = state.voice.sessions.prune(updated.session_retention_days, updated.max_stored_sessions);
     if pruned > 0 {
@@ -137,7 +146,7 @@ async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
         .models
         .list()
         .into_iter()
-        .filter(|m| !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
+        .filter(|m| m.role != "stt" && !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
         .map(|m| m.key)
         .collect();
     if ids.is_empty() {
