@@ -101,6 +101,7 @@ function RoomCluster({
   query,
   cursorId,
   placed,
+  dismissed,
   onInspect,
   onMove,
 }: {
@@ -109,15 +110,19 @@ function RoomCluster({
   query: string;
   cursorId?: string;
   placed: Set<string>;
+  dismissed: string[];
   onInspect: (row: Assignment) => void;
   onMove: (entityId: string, x: number, y: number) => void;
 }) {
   const clustered = block.rows.filter((row) => !placed.has(row.entity_id));
+  const openCount = block.rows.filter((row) => row.confidence !== "high" && !dismissed.includes(row.entity_id)).length;
   return (
     <article className="card house-cluster">
-      <div>
-        <h3>{block.name}</h3>
-        <p className="muted" style={{ margin: "4px 0 0" }}>{block.inbox} {t.open}</p>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="m-0">{block.name}</h3>
+        <span className="mono text-[11px] text-muted-foreground">
+          {openCount > 0 ? `${openCount} ${t.open}` : `${block.rows.length}`}
+        </span>
       </div>
       <div className="house-devices">
         {clustered.map((row) => (
@@ -144,6 +149,7 @@ function FloorSection({
   query,
   cursorId,
   placed,
+  dismissed,
   onInspect,
   onMove,
 }: {
@@ -153,6 +159,7 @@ function FloorSection({
   query: string;
   cursorId?: string;
   placed: Set<string>;
+  dismissed: string[];
   onInspect: (row: Assignment) => void;
   onMove: (entityId: string, x: number, y: number) => void;
 }) {
@@ -168,6 +175,7 @@ function FloorSection({
             query={query}
             cursorId={cursorId}
             placed={placed}
+            dismissed={dismissed}
             onInspect={onInspect}
             onMove={onMove}
           />
@@ -207,6 +215,7 @@ export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }:
             query={query}
             cursorId={cursorId}
             placed={placed}
+            dismissed={ui.dismissed}
             onInspect={onInspect}
             onMove={onMove}
           />
@@ -219,6 +228,7 @@ export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }:
             query={query}
             cursorId={cursorId}
             placed={placed}
+            dismissed={ui.dismissed}
             onInspect={onInspect}
             onMove={onMove}
           />
@@ -236,6 +246,7 @@ export function GraphCanvas({ tree, ui, t, query, cursorId, onInspect, onMove }:
             query={query}
             cursorId={cursorId}
             placed={placed}
+            dismissed={ui.dismissed}
             onInspect={onInspect}
             onMove={onMove}
           />

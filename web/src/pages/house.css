@@ -69,15 +69,18 @@
 
 .house-rooms {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  align-items: start;
 }
 
 .house-devices {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  align-content: start;
   gap: 8px;
 }
 
 .house-cluster {
   display: grid;
+  align-content: start;
   gap: 8px;
   min-width: 0;
   max-width: 100%;

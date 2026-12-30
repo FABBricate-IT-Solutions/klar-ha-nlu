@@ -157,9 +157,13 @@ export function SettingsVoiceSection({
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <SparklesIcon className="size-4 text-primary" aria-hidden="true" />
-            {t.refineSpeech}
+            {locale.toLowerCase().startsWith("de") ? "Sprach-Verhalten & Einheiten" : "Speech Behavior & Units"}
           </CardTitle>
-          <CardDescription>{t.refineSpeechHint}</CardDescription>
+          <CardDescription>
+            {locale.toLowerCase().startsWith("de")
+              ? "Antwort-Veredelung, Satelliten-Verhalten und Maßeinheiten."
+              : "Response refinement, satellite behavior, and measurement units."}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
@@ -293,7 +297,9 @@ export function SettingsLanguagesSection({
               {t.assistLanguages}
             </CardTitle>
             <span className="chip mono text-xs">
-              {allAssist ? `${offered.length || 67} active` : `${settings.languages.length} pinned`}
+              {allAssist
+                ? (locale.toLowerCase().startsWith("de") ? `Alle ${offered.length || 67} aktiv` : `All ${offered.length || 67} active`)
+                : (locale.toLowerCase().startsWith("de") ? `${settings.languages.length} gewählt` : `${settings.languages.length} pinned`)}
             </span>
           </div>
           <CardDescription>{t.assistLanguagesHint}</CardDescription>
@@ -516,9 +522,9 @@ export function SettingsEngineSection({
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2">
                 <WrenchIcon className="size-4 text-primary" aria-hidden="true" />
-                {t.allowLlmTools}
+                {t.newsBriefing && t.webLookup ? `${t.webLookup.split(" ")[0]} & Tools` : t.allowLlmTools}
               </CardTitle>
-              <CardDescription>{t.allowLlmToolsHint}</CardDescription>
+              <CardDescription>{t.webLookupHint}</CardDescription>
             </CardHeader>
             <CardContent>
               <FieldGroup>

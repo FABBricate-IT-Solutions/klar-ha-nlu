@@ -348,10 +348,15 @@ export function RulesPage({
 
   return (
     <div className={`page${view === "policies" ? " policy-workbench" : ""}`}>
-      <section className="hero">
-        <div>
-          <h1>{t.rules}</h1>
-          <p className="muted">{rulesHint(t, view)}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <ShieldIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.rules}</h1>
+          </div>
+          <p className="muted m-0 text-sm">{rulesHint(t, view)}</p>
         </div>
         {view === "policies" && (
           <div className="row">

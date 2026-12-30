@@ -1,3 +1,4 @@
+import { PlayIcon } from "lucide-react";
 import { useState } from "react";
 import { api, type CustomRule } from "../api";
 import { SearchSelect, useHouseCatalog, withCurrent } from "../components/SearchSelect";
@@ -80,10 +81,15 @@ export function RoutinesPage({ t }: { t: Messages }) {
         </div>
         {status && <p className="caption">{status}</p>}
       </div>
-      <div className="card">
+      <div className="card flex flex-col justify-center">
         {offline && <p className="muted">{t.engineOffline}</p>}
         {!offline && routines.length === 0 && (
-          <p className="muted">{t.noRoutines}</p>
+          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <PlayIcon className="size-4" />
+            </span>
+            <p className="muted m-0 text-sm">{t.noRoutines}</p>
+          </div>
         )}
         {routines.map(({ rule, index }) => (
           <div className="list-row" key={`${rule.phrase}-${index}`} style={{ borderBottom: "1px solid var(--line)", padding: "8px 0" }}>

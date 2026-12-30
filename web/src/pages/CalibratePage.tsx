@@ -58,11 +58,16 @@ export function CalibratePage({
 
   return (
     <div className="page">
-      <section className="hero">
-        <div>
-          <h1>{t.calibrate}</h1>
-          <p className="muted">{inbox.length ? `${inbox.length} ${t.open}` : t.noGaps}</p>
-          <p className="muted">{t.mappingHint}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <SparklesIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.calibrate}</h1>
+            <span className="chip mono text-xs">{inbox.length ? `${inbox.length} ${t.open}` : t.noGaps}</span>
+          </div>
+          <p className="muted m-0 text-sm">{t.mappingHint}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {allOpen.length > 0 ? (

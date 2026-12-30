@@ -1,4 +1,4 @@
-import { AudioLinesIcon, SearchIcon, SparklesIcon, WavesIcon } from "lucide-react";
+import { AudioLinesIcon, MessageSquareIcon, SearchIcon, SparklesIcon, WavesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -211,10 +211,13 @@ export function ConversationsPage({
 
   return (
     <div className="page">
-      <section className="hero">
-        <div className="flex flex-col gap-1.5 max-w-2xl">
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 max-w-2xl min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1>{t.conversations}</h1>
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <MessageSquareIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.conversations}</h1>
             {live ? (
               <span className="pill hot">
                 <span className="live-dot" aria-hidden="true" />
@@ -222,7 +225,7 @@ export function ConversationsPage({
               </span>
             ) : null}
           </div>
-          <p className="muted m-0">{t.journalHint}</p>
+          <p className="muted m-0 text-sm">{t.journalHint}</p>
         </div>
         {unified.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">

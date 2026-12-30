@@ -1,4 +1,4 @@
-import { PlayIcon, SparklesIcon } from "lucide-react";
+import { FlaskConicalIcon, PlayIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { DecisionBadge } from "../components/DecisionBadge";
@@ -354,11 +354,15 @@ export function ParsePage({
 
   return (
     <div className="page lab" data-band={band || ""}>
-      <section className="hero">
-        <div>
-          <h1>{t.lab}</h1>
-          <p className="muted">{t.labGuide}</p>
-          <p className="caption">{t.parseHint}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <FlaskConicalIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.lab}</h1>
+          </div>
+          <p className="muted m-0 text-sm">{t.labGuide} · {t.parseHint}</p>
         </div>
         {band ? (
           <div className="flex items-center gap-2">

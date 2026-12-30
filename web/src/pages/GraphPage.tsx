@@ -1,3 +1,4 @@
+import { HouseIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import type { Messages } from "../i18n";
@@ -73,10 +74,15 @@ export function GraphPage({
 
   return (
     <div className="page">
-      <section className="hero">
-        <div>
-          <h1>{t.graph}</h1>
-          <p className="muted">{t.graphHint}</p>
+      <section className="klar-settings-hero mb-5">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="klar-voice-badge-icon" aria-hidden="true">
+              <HouseIcon className="size-4" />
+            </span>
+            <h1 className="m-0">{t.graph}</h1>
+          </div>
+          <p className="muted m-0 text-sm">{t.graphHint}</p>
         </div>
         <button type="button" className="secondary" onClick={() => onUi({ ...ui, graph: {} })}>
           {t.resetLayout}

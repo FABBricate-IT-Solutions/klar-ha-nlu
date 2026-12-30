@@ -54,7 +54,7 @@ function settingsLabel(t: Messages, locale: string, view: SettingsView): string 
     case "llm":
       return t.settingsNavLlm;
     case "voice":
-      return t.settingsNavVoice;
+      return locale.toLowerCase().startsWith("de") ? "Persönlichkeit" : "Personality";
     case "klar_voice":
       return "Klar Voice";
     case "languages":
