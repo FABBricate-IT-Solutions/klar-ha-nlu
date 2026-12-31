@@ -194,7 +194,7 @@ speech:
   is_off: null
   temp_reading: '{target} {n} {unit}.'
   light_noun: Liecht
-  unit_c: Grad
+  unit_c: Grad Celsius
   lux: '{n} Lux'
   unit_f: Fahrenheit
   kind_smoke: Rauchmelder

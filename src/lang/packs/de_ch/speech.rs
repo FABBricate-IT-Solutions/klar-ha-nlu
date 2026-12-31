@@ -92,7 +92,7 @@ pub(super) const SPEECH: Speech = Speech {
     loc_home: "i de Wohnig",
     or_home: "s Grät",
     empty_place: "Kei Grät.",
-    unit_c: "Grad",
+    unit_c: "Grad Celsius",
     unit_f: "Fahrenheit",
     lux: "{n} Lux",
     reminder: "Erinnerig: {task}.",

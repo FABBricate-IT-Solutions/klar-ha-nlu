@@ -310,7 +310,7 @@ speech:
   light_noun: luce
   lights_on: 'luci accese: {n}'
   lights_off: 'luci spente: {n}'
-  unit_c: gradi
+  unit_c: gradi Celsius
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Promemoria: {task}.'

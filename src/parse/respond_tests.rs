@@ -70,12 +70,12 @@ fn climate_speech_does_not_repeat_heizung() {
         Intent::new("HassClimateSetTemperature").with("entity_id", "climate.better_thermostat_wohnzimmer").with("temperature", "21");
     let _de = bind(&["de".into()]);
     let de = speak(std::slice::from_ref(&intent), Personality::Default, false, Some(&home));
-    assert_eq!(de, "Heizung Wohnzimmer auf 21 Grad.");
+    assert_eq!(de, "Heizung Wohnzimmer auf 21 Grad Celsius.");
     assert_eq!(de.matches("Heizung").count(), 1, "{de}");
     drop(_de);
     let _en = bind(&["en".into()]);
     let en = speak(&[intent], Personality::Default, false, Some(&home));
-    assert_eq!(en, "Heizung Wohnzimmer is at 21 degrees.");
+    assert_eq!(en, "Heizung Wohnzimmer is at 21 degrees Celsius.");
     assert!(!en.contains("Heat Heizung"), "{en}");
 }
 
@@ -93,7 +93,7 @@ fn light_set_speaks_color_not_percent() {
 fn climate_speech_adds_noun_when_target_is_room_only() {
     let _de = bind(&["de".into()]);
     let intent = Intent::new("HassClimateSetTemperature").with("area", "wohnzimmer").with("temperature", "21");
-    assert_eq!(speak(&[intent], Personality::Default, false, None), "Heizung Wohnzimmer auf 21 Grad.");
+    assert_eq!(speak(&[intent], Personality::Default, false, None), "Heizung Wohnzimmer auf 21 Grad Celsius.");
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn climate_speech_humanizes_entity_id_names() {
         Intent::new("HassClimateSetTemperature").with("entity_id", "climate.better_thermostat_wohnzimmer").with("temperature", "21");
     let _de = bind(&["de".into()]);
     let speech = speak(std::slice::from_ref(&intent), Personality::Default, false, Some(&home));
-    assert_eq!(speech, "Better Thermostat Wohnzimmer auf 21 Grad.");
+    assert_eq!(speech, "Better Thermostat Wohnzimmer auf 21 Grad Celsius.");
     assert!(!speech.contains("climate."), "{speech}");
 }
 

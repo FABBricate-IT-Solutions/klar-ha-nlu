@@ -303,7 +303,7 @@ speech:
   light_noun: Luucht
   lights_on: '{n} Luuchten un'
   lights_off: '{n} Luuchten aus'
-  unit_c: Grad
+  unit_c: Grad Celsius
   lux: '{n} Lux'
   unit_f: Fahrenheit
   reminder: 'Erënnerung: {task}.'

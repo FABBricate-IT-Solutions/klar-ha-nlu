@@ -2,7 +2,7 @@
 
 use crate::lang::Speech;
 use crate::types::{SpeechEntity, SpeechSnapshot, UnitSystem};
-use crate::units::{entity_temperature, speak_converted};
+use crate::units::{entity_setpoint, entity_temperature, speak_converted};
 
 use super::render_place::slot;
 use super::weather_i18n::locale_temp;
@@ -45,10 +45,32 @@ pub(super) fn floor_temps(snap: &SpeechSnapshot, speech: Speech, entities: &[&Sp
 pub(super) fn climate_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity], speech: Speech) -> String {
     let area = slot(snap, "area_name").or_else(|| slot(snap, "area")).unwrap_or("");
     let unit = speech.unit_word(snap.unit_system);
+    let asking_setpoint = snap.intent.name == "HassGetState";
     for entity in entities {
+        if asking_setpoint && entity.domain == "climate" {
+            if entity.state.eq_ignore_ascii_case("off") {
+                let line = speech.entity_line(&entity.name, &entity.state);
+                if !line.trim().is_empty() {
+                    return line.trim().to_string();
+                }
+            }
+            if let Some((raw, ha)) = entity_setpoint(entity, snap.unit_system) {
+                let temp = locale_temp(speak_converted(raw, ha, snap.unit_system), &snap.language);
+                let target = if entity.name.trim().is_empty() { area } else { entity.name.as_str() };
+                return speech.climate_at.replace("{target}", target).replace("{n}", &temp).replace("{unit}", unit).trim().to_string();
+            }
+        }
         if let Some((raw, ha)) = entity_temperature(entity, snap.unit_system) {
             let temp = locale_temp(speak_converted(raw, ha, snap.unit_system), &snap.language);
-            let target = if area.is_empty() { entity.name.as_str() } else { area };
+            let target = if !area.is_empty() {
+                area
+            } else if let Some(room) =
+                entity.area_name.as_deref().filter(|s| !s.is_empty()).or_else(|| entity.area.as_deref().filter(|s| !s.is_empty()))
+            {
+                room
+            } else {
+                entity.name.as_str()
+            };
             return speech.temp_reading.replace("{target}", target).replace("{n}", &temp).replace("{unit}", unit).trim().to_string();
         }
         if entity.domain != "climate" && entity.domain != "weather" {

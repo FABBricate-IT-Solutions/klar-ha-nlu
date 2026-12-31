@@ -261,6 +261,9 @@ async def climate_query(
     shaped = {key: val for key, val in slots.items() if key not in {"entity_id", "domain", "device_class"}}
     if entity_id and state is not None:
         shaped["name"] = {"value": state.name}
+        if room_id := entity_area_id(hass, entity_id):
+            if label := area_label(hass, room_id):
+                item = _with_slot(item, "area_name", label)
     elif "area" in shaped:
         shaped, item = bind_area_name(hass, shaped, item)
     first = await invoke_intent(hass, user_input, "HassClimateGetTemperature", shaped, pack, item, assistant)
