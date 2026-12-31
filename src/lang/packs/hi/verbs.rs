@@ -53,7 +53,7 @@ pub(super) const VERBS: &[(&str, VerbKind)] = &[
     ("मिटाओ", VerbKind::ListRemove),
     ("म्यूट", VerbKind::Mute),
     ("रुको", VerbKind::Stop),
-    ("रोको", VerbKind::Stop),
+    ("रोको", VerbKind::Pause),
     ("लाल", VerbKind::Color),
     ("लॉक", VerbKind::Lock),
     ("सफेद", VerbKind::Color),

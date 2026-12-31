@@ -15,7 +15,7 @@ CI nutzt [cargo-nextest](https://nexte.st/) (`cargo nextest run --locked --profi
 
 | Test | Datensatz | Schwelle |
 |------|-----------|----------|
-| `tests/german.rs` / `german_except.rs` / `german_tags.rs` | feste Einzelsätze | alle grün |
+| `tests/integration/german.rs` / `german_except.rs` / `german_tags.rs` | feste Einzelsätze | alle grün |
 | `suite_deutsch` | `tests/datasets/wohnung_mittel` inkl. `assist/` | ≥ 95 %, Ziel 100 % |
 | `suite_wohnung_live_assist` | `tests/datasets/wohnung_live/assist` gegen `wohnung_live.json` | alle grün |
 | `suite_english_smoke` | `tests/datasets/wohnung_en` | ≥ 99 %, Ziel 100 % |
@@ -26,10 +26,10 @@ CI nutzt [cargo-nextest](https://nexte.st/) (`cargo nextest run --locked --profi
 | `compiled_assist_packs_execute_home_commands` | 2 Smokes je kompilierter Locale, inkl. de/en | alle grün (PR-CI) |
 | `tests/benchmark.rs` (`klar eval full-bench`) | Reiner Rust-Benchmark über alle 67 kompilierten Sprachen (3-Etagen-/18-Zimmer-/65+-Entity-Referenzhaus, 22 NLU-Kategorien inkl. Gold-Sätze & Sprachqualität) | **67/67 Sprachen 100,00 %** (`fail == 0`, 0 Soft-Waiver, ~1 s in Nextest, läuft auf jedem PR) |
 | `parity_*` + `voice_suite` | Wohn+Familie+m0+m2+Conversation-Overlays je Locale | Job `dataset-suites` läuft auf jedem PR: eigene Suites (`wohnung_*`, `parity_own_*`, `tests/benchmark.rs`), `fail == 0` bzw. Obergrenze in `tests/fixtures/suite_bounds.yaml`. Volle `parity_*`-Rubrik: Profil `ci` auf `main` und wöchentlich `language-parity.yml`, dort auch `parity_conversation_*` (`#[ignore]`, `--run-ignored all`) |
-| `tests/contract.rs` | V2-`ParseOutcome` | alle grün |
-| `tests/policy.rs` | Confirm/OOD/Multi-Intent | alle grün |
-| `tests/eval.rs` held-out | `m7_heldout` EN/DE, je ≥ 500 In-Domain-Sätze (generierter Teil: `scripts/eval_heldout/generate.py`) | Intent-F1 ≥ 0,98, Slot-F1 ≥ 0,99, Pairing ≥ 0,97, ASR ≥ 0,92, Clarify-P ≥ 0,95, Out-of-Domain ohne Reject oder Chat ≤ 1 %, abgelehnte In-Domain-Sätze ≤ 2 %, Handlung auf Out-of-Domain = 0, Tippfehler-Erholung ≥ 70 % |
-| `tests/privacy.rs` / `tests/migrate.rs` | Bundle-Redaktion, V1-Import | alle grün |
+| `tests/integration/contract.rs` | V2-`ParseOutcome` | alle grün |
+| `tests/integration/policy.rs` | Confirm/OOD/Multi-Intent | alle grün |
+| `tests/integration/eval.rs` held-out | `m7_heldout` EN/DE, je ≥ 500 In-Domain-Sätze (generierter Teil: `scripts/eval_heldout/generate.py`) | Intent-F1 ≥ 0,98, Slot-F1 ≥ 0,99, Pairing ≥ 0,97, ASR ≥ 0,92, Clarify-P ≥ 0,95, Out-of-Domain ohne Reject oder Chat ≤ 1 %, abgelehnte In-Domain-Sätze ≤ 2 %, Handlung auf Out-of-Domain = 0, Tippfehler-Erholung ≥ 70 % |
+| `tests/integration/privacy.rs` / `tests/integration/migrate.rs` | Bundle-Redaktion, V1-Import | alle grün |
 
 Nur die Voice-Suite:
 
@@ -158,4 +158,4 @@ klar eval gate          # volle Scorecard, Exit 1 unter den Schwellen; CI stempe
 klar migrate import --from /data/klar_nlu.json
 ```
 
-CI-Job `test` führt `cargo nextest run --locked --profile ci` aus (`[profile.test]` mit `opt-level = 1`). `release-gates` bleibt als Pflicht-Check, die Pack-Validierung und der Bench stecken in `tests/language.rs` bzw. `tests/eval.rs`. Engine und `custom_components/klar_nlu` gehören in denselben Cut: die Integration spricht nur `POST /api/v2/parse`.
+CI-Job `build` kompiliert die `x86_64-unknown-linux-musl`-Binaries und das Nextest-Archiv einmal (`--cargo-profile gate`). `test`, `dataset-suites` und `request-budget` laufen direkt aus diesem Archiv per `cargo nextest run --archive-file`; `web-smoke`, `benchmark` und `release-targets` (amd64) nutzen dasselbe `klar`-Binary. Job `build-arm64` baut nur das `aarch64-unknown-linux-musl`-`klar`-Binary für den arm64-Container-Smoke und Trivy-Scan (ohne volle Regression auf arm64). Releases (`build.yml`) bauen weiter frisch für `x86_64` und `aarch64` mit `--release`. `release-gates` bleibt als Pflicht-Check, die Pack-Validierung und der Bench stecken in `tests/integration/language.rs` bzw. `tests/integration/eval.rs`. Engine und `custom_components/klar_nlu` gehören in denselben Cut: die Integration spricht nur `POST /api/v2/parse`.

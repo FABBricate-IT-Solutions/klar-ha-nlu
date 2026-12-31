@@ -47,6 +47,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/conversations/{id}` | Read | Turns einer Conversation-ID. |
 | `GET` | `/api/v2/health` | öffentlich | Öffentliche Build-Identität, Home-Alter, Overlay, LLM, Wyoming, Ops-Zähler (ohne Token). |
 | `POST` | `/api/v2/home` | Write | Live-Home-Graph von der Home-Assistant-Integration. |
+| `PATCH` | `/api/v2/home/states` | Write | Inkrementelles Live-Status-Update für geänderte Home-Assistant-Entitäten. |
 | `GET` | `/api/v2/intents` | Read | Liste der bekannten Intent-Namen. |
 | `GET` | `/api/v2/languages` | Read | Wählbare Locales (Tier + offered). |
 | `GET` | `/api/v2/last-turn` | Read | Neuester Journal-Turn, oder null. |

@@ -293,3 +293,59 @@ async fn gaps_omits_the_overlay() {
     assert!(body.get("rooms").is_some(), "{body}");
     assert!(body.get("overlay").is_none(), "U-33: /api/gaps must not ship the overlay: {body}");
 }
+
+#[tokio::test]
+async fn gzip_snapshot_accepted_zip_bomb_rejected_and_incremental_patch_zero_clone() {
+    use flate2::{write::GzEncoder, Compression};
+    use std::io::Write;
+
+    let fixture = Fixture::new();
+    let json_bytes = serde_json::to_vec(&large_snapshot(64)).unwrap();
+    let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+    enc.write_all(&json_bytes).unwrap();
+    let gz_bytes = enc.finish().unwrap();
+    assert!(gz_bytes.len() < json_bytes.len());
+
+    let mut req = Request::post("/api/v2/home")
+        .header("content-type", "application/json")
+        .header("content-encoding", "gzip")
+        .body(Body::from(gz_bytes))
+        .unwrap();
+    req.extensions_mut().insert(ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap()));
+    let resp = web::router(fixture.state.clone()).oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let before = fixture.state.home.snapshot().await;
+    assert_eq!(before.entities.len(), 64);
+
+    // Zip bomb expanding beyond MAX_HOME_SNAPSHOT_BYTES must be rejected with 413.
+    let huge = vec![b' '; MAX_HOME_SNAPSHOT_BYTES + 2048];
+    let mut bomb_enc = GzEncoder::new(Vec::new(), Compression::fast());
+    bomb_enc.write_all(&huge).unwrap();
+    let bomb_gz = bomb_enc.finish().unwrap();
+    assert!(bomb_gz.len() < MAX_HOME_SNAPSHOT_BYTES);
+    let mut bomb_req = Request::post("/api/v2/home")
+        .header("content-type", "application/json")
+        .header("content-encoding", "gzip")
+        .body(Body::from(bomb_gz))
+        .unwrap();
+    bomb_req.extensions_mut().insert(ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap()));
+    let bomb_resp = web::router(fixture.state.clone()).oneshot(bomb_req).await.unwrap();
+    assert_eq!(bomb_resp.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert!(Arc::ptr_eq(&before, &fixture.state.home.snapshot().await));
+
+    // Incremental PATCH /api/v2/home/states updates live state in O(k) without cloning HomeGraph.
+    let patch_body = serde_json::to_vec(&json!({
+        "updates": [{"entity_id": "light.entity_0000", "state": "on", "attributes": {"brightness": 180}}]
+    }))
+    .unwrap();
+    let mut patch_req =
+        Request::patch("/api/v2/home/states").header("content-type", "application/json").body(Body::from(patch_body)).unwrap();
+    patch_req.extensions_mut().insert(ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap()));
+    let patch_resp = web::router(fixture.state.clone()).oneshot(patch_req).await.unwrap();
+    assert_eq!(patch_resp.status(), StatusCode::OK);
+    let after = fixture.state.home.snapshot().await;
+    assert!(Arc::ptr_eq(&before, &after));
+    let st = after.entity_state("light.entity_0000").expect("patched state");
+    assert_eq!(st.state, "on");
+    assert_eq!(st.attributes.get("brightness"), Some(&json!(180)));
+}

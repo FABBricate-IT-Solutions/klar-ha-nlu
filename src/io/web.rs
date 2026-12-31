@@ -238,6 +238,7 @@ async fn set_settings(
     }
     body.journal_retention_hours = body.journal_retention_hours.min(crate::types::MAX_JOURNAL_RETENTION_HOURS);
     body.journal_max_turns = body.journal_max_turns.min(crate::types::MAX_JOURNAL_MAX_TURNS);
+    body.home_sync_interval_secs = crate::types::clamp_home_sync_interval(body.home_sync_interval_secs);
     crate::io::change_history::save_settings(&state, body.clone(), "settings".into())?;
     *state.settings.lock().await = body.clone();
     state.journal.configure(body.journal_retention_hours, body.journal_max_turns);

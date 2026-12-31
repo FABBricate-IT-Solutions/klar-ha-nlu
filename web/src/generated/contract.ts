@@ -167,6 +167,7 @@ export const SETTINGS_FIELDS = [
   "news_feeds",
   "journal_retention_hours",
   "journal_max_turns",
+  "home_sync_interval_secs",
 ] as const;
 
 

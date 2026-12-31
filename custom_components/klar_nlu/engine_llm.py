@@ -25,6 +25,7 @@ from .stream import emit_delta_stream, iter_token_deltas
 
 _LOGGER = logging.getLogger(__name__)
 _CHAT_TIMEOUT = ClientTimeout(total=120)
+_SPEECH_RENDER_TIMEOUT = ClientTimeout(total=8)
 
 
 def engine_target(hass: HomeAssistant, url: str | None = None, token: str | None = None) -> tuple[str, str | None] | None:
@@ -463,7 +464,7 @@ async def complete_engine_speech_render(
                 f"{host}/api/v2/speech/render",
                 json=snapshot,
                 headers=headers,
-                timeout=_CHAT_TIMEOUT,
+                timeout=_SPEECH_RENDER_TIMEOUT,
             ) as resp:
                 if resp.status == 404:
                     raise EngineSpeechMissing

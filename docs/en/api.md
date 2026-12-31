@@ -47,6 +47,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/conversations/{id}` | Read | Turns for one conversation id. |
 | `GET` | `/api/v2/health` | public | Public build identity, home age, overlay, LLM, Wyoming, ops counters (no token). |
 | `POST` | `/api/v2/home` | Write | Live home-graph push from the Home Assistant integration. |
+| `PATCH` | `/api/v2/home/states` | Write | Incremental live-state patch for changed Home Assistant entities. |
 | `GET` | `/api/v2/intents` | Read | Known intent name list. |
 | `GET` | `/api/v2/languages` | Read | Locales that can be picked (tier + offered). |
 | `GET` | `/api/v2/last-turn` | Read | Newest journal turn, or null. |

@@ -296,6 +296,7 @@ pub fn redact_case(intended: &IntendedExpect, home: &HomeGraph) -> (IntendedExpe
         registered_intents: Vec::new(),
         device_classes: Default::default(),
         states: Default::default(),
+        live_states: None,
         label_index: None,
     };
     rebuild_label_index(&mut redacted);
@@ -345,6 +346,7 @@ fn home_snippet(intended: &IntendedExpect, home: &HomeGraph) -> HomeGraph {
         registered_intents: Vec::new(),
         device_classes: Default::default(),
         states: Default::default(),
+        live_states: None,
         label_index: None,
     }
 }

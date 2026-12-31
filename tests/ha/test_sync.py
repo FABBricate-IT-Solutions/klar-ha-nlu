@@ -696,6 +696,207 @@ class SyncTests(unittest.TestCase):
 
         asyncio.run(_run())
 
+    def test_configurable_sync_interval_and_incremental_state_patch(self) -> None:
+        import asyncio
+
+        async def _run() -> None:
+            loop = asyncio.get_running_loop()
+            scheduled: list[float] = []
+            patched_bodies: list[dict] = []
+            posted_urls: list[str] = []
+            patch_status = 200
+
+            class _Resp:
+                def __init__(self, status: int) -> None:
+                    self.status = status
+                async def __aenter__(self):
+                    return self
+                async def __aexit__(self, *_a):
+                    return False
+
+            class _Sess:
+                def post(self, url, **_kw):
+                    posted_urls.append(url)
+                    return _Resp(200)
+                def patch(self, _url, **kw):
+                    patched_bodies.append(kw.get("json") or {})
+                    return _Resp(patch_status)
+
+            async def _noop(*_a, **_kw):
+                return None
+
+            live_state = SimpleNamespace(state="off", attributes={"brightness": 100})
+            entry = SimpleNamespace(entry_id="e1", options={"assist_filter": False}, data={})
+            hass = SimpleNamespace(
+                loop=SimpleNamespace(call_later=lambda delay, cb: (scheduled.append(delay), SimpleNamespace(cancel=lambda: None))[1]),
+                bus=SimpleNamespace(async_listen=lambda _ev, _cb: (lambda: None)),
+                states=SimpleNamespace(get=lambda eid: live_state if eid == "light.living" else None, async_all=lambda: []),
+                data={sync.DOMAIN: {"e1": {"engine_settings": {"home_sync_interval_secs": 300}}}},
+                async_create_task=loop.create_task,
+                config=SimpleNamespace(language="en"),
+            )
+            light = SimpleNamespace(
+                entity_id="light.living", name="Living", original_name=None, has_entity_name=True,
+                area_id=None, device_id=None, platform="hue", aliases=[], labels=[], disabled_by=None,
+            )
+            sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(light))
+            sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+            sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+            sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+            sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+
+            pusher = sync.HomeGraphSync(hass, entry, "http://127.0.0.1:10520", None)
+            pusher._started = True
+
+            with (
+                patch.object(sync, "async_get_clientsession", return_value=_Sess()),
+                patch.object(sync, "async_refresh_klar_hosts", side_effect=_noop),
+                patch.object(sync, "export_asr_boost", side_effect=_noop),
+            ):
+                # 1. Initial full push sends POST /api/v2/home.
+                self.assertTrue(await pusher.async_push(force=True))
+                self.assertEqual(len(posted_urls), 1)
+
+                # 2. State change honors configured 300s interval and sends incremental PATCH only.
+                live_state = SimpleNamespace(state="on", attributes={"brightness": 220})
+                pusher._on_state_change(SimpleNamespace(data={
+                    "entity_id": "light.living",
+                    "old_state": SimpleNamespace(state="off", attributes={"brightness": 100}),
+                    "new_state": live_state,
+                }))
+                self.assertEqual(scheduled, [300.0])
+                self.assertTrue(await pusher.async_push())
+                self.assertEqual(len(posted_urls), 1)
+                self.assertEqual(patched_bodies, [{"updates": [{"entity_id": "light.living", "state": "on", "attributes": {"brightness": 220}}]}])
+
+                # 3. On 409 Conflict (engine restarted without full snapshot), falls back to full POST.
+                patch_status = 409
+                live_state = SimpleNamespace(state="off", attributes={})
+                pusher._dirty_state_ids.add("light.living")
+                self.assertTrue(await pusher.async_push())
+                self.assertEqual(len(posted_urls), 2)
+
+                # 4. home_sync_interval_secs = 0 disables live-state debounce pushes.
+                hass.data[sync.DOMAIN]["e1"]["engine_settings"]["home_sync_interval_secs"] = 0
+                scheduled.clear()
+                pusher._on_state_change(SimpleNamespace(data={
+                    "entity_id": "light.living",
+                    "old_state": SimpleNamespace(state="off", attributes={}),
+                    "new_state": SimpleNamespace(state="on", attributes={}),
+                }))
+                self.assertEqual(scheduled, [])
+
+        asyncio.run(_run())
+
+    def test_exposed_only_state_tracking_non_starving_throttle_and_gzip_push(self) -> None:
+        import asyncio
+        import gzip
+        import json as _json
+
+        async def _run() -> None:
+            loop = asyncio.get_running_loop()
+            now_clock = [100.0]
+            scheduled: list[float] = []
+            cancels = 0
+            posts: list[tuple[dict, bytes]] = []
+            post_statuses = [415, 200, 200]
+
+            class _Handle:
+                def cancel(self) -> None:
+                    nonlocal cancels
+                    cancels += 1
+
+            def fake_call_later(delay: float, _cb: Any) -> _Handle:
+                scheduled.append(delay)
+                return _Handle()
+
+            class _Resp:
+                def __init__(self, status: int) -> None:
+                    self.status = status
+                async def __aenter__(self):
+                    return self
+                async def __aexit__(self, *_a):
+                    return False
+
+            class _Sess:
+                def post(self, _url: str, data: bytes = b"", headers: dict | None = None, **_kw: Any):
+                    posts.append((dict(headers or {}), data))
+                    return _Resp(post_statuses.pop(0) if post_statuses else 200)
+
+            async def _noop(*_a: Any, **_kw: Any):
+                return None
+
+            entry = SimpleNamespace(entry_id="e2", options={"assist_filter": True}, data={})
+            hass = SimpleNamespace(
+                loop=SimpleNamespace(call_later=fake_call_later, time=lambda: now_clock[0]),
+                bus=SimpleNamespace(async_listen=lambda _ev, _cb: (lambda: None)),
+                states=SimpleNamespace(get=lambda _eid: SimpleNamespace(state="on", attributes={}), async_all=lambda: []),
+                data={sync.DOMAIN: {"e2": {"engine_settings": {"home_sync_interval_secs": 60}}}},
+                async_create_task=loop.create_task,
+                config=SimpleNamespace(language="en"),
+            )
+            # 120 entities so full JSON > 16 KiB (triggers gzip compression); only light.exposed is Assist-exposed.
+            rows = [
+                SimpleNamespace(
+                    entity_id="light.exposed", name="Exposed Lamp", original_name=None, has_entity_name=True,
+                    area_id=None, device_id=None, platform="hue", aliases=["desk lamp"], labels=[], disabled_by=None,
+                ),
+                *[
+                    SimpleNamespace(
+                        entity_id=f"light.hidden_{i:03d}", name=f"Hidden Fixture {i:03d} Long Label",
+                        original_name=None, has_entity_name=True, area_id=None, device_id=None,
+                        platform="hue", aliases=[f"hidden alias {i:03d}"], labels=[], disabled_by=None,
+                    )
+                    for i in range(120)
+                ],
+            ]
+            sync.entity_registry.async_get = lambda _: SimpleNamespace(entities=_Map(*rows))
+            sync.device_registry.async_get = lambda _: SimpleNamespace(devices=_Map())
+            sync.area_registry.async_get = lambda _: SimpleNamespace(areas=_Map())
+            sync.floor_registry.async_get = lambda _: SimpleNamespace(floors=_Map())
+            sync.label_registry.async_get = lambda _: SimpleNamespace(labels=_Map())
+
+            pusher = sync.HomeGraphSync(hass, entry, "http://127.0.0.1:10520", None)
+            pusher._started = True
+
+            with (
+                patch.object(sync, "_exposed", side_effect=lambda _h, eid: eid == "light.exposed"),
+                patch.object(sync, "async_get_clientsession", return_value=_Sess()),
+                patch.object(sync, "async_refresh_klar_hosts", side_effect=_noop),
+                patch.object(sync, "export_asr_boost", side_effect=_noop),
+            ):
+                # 1) Full push compresses >16KiB snapshot with gzip and falls back to plain JSON on 415.
+                self.assertTrue(await pusher.async_push(force=True))
+                self.assertEqual(len(posts), 2)
+                self.assertEqual(posts[0][0].get("Content-Encoding"), "gzip")
+                decompressed = _json.loads(gzip.decompress(posts[0][1]).decode("utf-8"))
+                self.assertEqual(len(decompressed["entities"]), 121)
+                self.assertNotIn("Content-Encoding", posts[1][0])
+
+                # 2) Exposed-only state tracking when assist_filter=True.
+                self.assertEqual(pusher._synced_ids, {"light.exposed"})
+
+                # 3) Non-starving throttle: repeated state changes do NOT reset/cancel the 60s window.
+                ev = SimpleNamespace(data={
+                    "entity_id": "light.exposed",
+                    "old_state": SimpleNamespace(state="off", attributes={}),
+                    "new_state": SimpleNamespace(state="on", attributes={}),
+                })
+                pusher._on_state_change(ev)
+                self.assertEqual(scheduled, [60.0])
+                self.assertEqual(cancels, 0)
+                now_clock[0] = 120.0
+                pusher._on_state_change(ev)
+                self.assertEqual(scheduled, [60.0])
+                self.assertEqual(cancels, 0)
+
+                # 4) Structural registry change DOES shorten the active 60s state timer to 0.6s.
+                pusher._on_change(SimpleNamespace())
+                self.assertEqual(cancels, 1)
+                self.assertEqual(scheduled, [60.0, sync._DEBOUNCE_S])
+
+        asyncio.run(_run())
+
 
 if __name__ == "__main__":
     unittest.main()
