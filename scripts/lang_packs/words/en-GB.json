@@ -1,5 +1,16 @@
 {
-  "color_names": {"red": "red", "blue": "blue", "green": "green", "yellow": "yellow", "orange": "orange", "pink": "pink", "black": "black", "white": "white", "purple": "purple", "warmwhite": "warm white"},
+  "color_names": {
+    "red": "red",
+    "blue": "blue",
+    "green": "green",
+    "yellow": "yellow",
+    "orange": "orange",
+    "pink": "pink",
+    "black": "black",
+    "white": "white",
+    "purple": "purple",
+    "warmwhite": "warm white"
+  },
   "notes": [
     "lexicon.extra_w.tv: \"telly\" stays first, generated test sentences use the first word. \"tv\" is still what most people say.",
     "Regional pack: the engine binds it on top of \"en\". Only lexicon.like and lexicon.add reach the parser; the other word lists seed the replies, the room aliases and the news lists.",
@@ -7,29 +18,96 @@
   ],
   "lexicon": {
     "native": "English (UK)",
-    "variants": ["en-GB"],
-    "on": ["enable"],
-    "off": ["extinguish"],
-    "open": ["open"],
-    "close": ["close"],
-    "query": ["what", "whats", "how", "is", "are", "check", "tell", "state", "show", "get", "read", "status", "where", "report", "remaining"],
-    "set": ["set"],
-    "light": ["light", "bulb"],
-    "cover": ["curtain", "blind"],
-    "climate": ["heating", "temperature"],
-    "media": ["telly", "music"],
-    "lock": ["lock"],
-    "door": ["door"],
-    "timer": ["timer"],
-    "list": ["list"],
-    "fan": ["fan"],
-    "vacuum": ["hoover"],
-    "scene": ["scene"],
-    "fillers": ["the", "a", "in"],
-    "and": ["and"],
-    "or": ["or"],
-    "yes": ["yes", "ok"],
-    "all": ["all"],
+    "variants": [
+      "en-GB"
+    ],
+    "on": [
+      "enable"
+    ],
+    "off": [
+      "extinguish"
+    ],
+    "open": [
+      "open"
+    ],
+    "close": [
+      "close"
+    ],
+    "query": [
+      "what",
+      "whats",
+      "how",
+      "is",
+      "are",
+      "check",
+      "tell",
+      "state",
+      "show",
+      "get",
+      "read",
+      "status",
+      "where",
+      "report",
+      "remaining"
+    ],
+    "set": [
+      "set"
+    ],
+    "light": [
+      "light",
+      "bulb"
+    ],
+    "cover": [
+      "curtain",
+      "blind"
+    ],
+    "climate": [
+      "heating",
+      "temperature"
+    ],
+    "media": [
+      "telly",
+      "music"
+    ],
+    "lock": [
+      "lock"
+    ],
+    "door": [
+      "door"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "list"
+    ],
+    "fan": [
+      "fan"
+    ],
+    "vacuum": [
+      "hoover"
+    ],
+    "scene": [
+      "scene"
+    ],
+    "fillers": [
+      "the",
+      "a",
+      "in"
+    ],
+    "and": [
+      "and"
+    ],
+    "or": [
+      "or"
+    ],
+    "yes": [
+      "yes",
+      "ok"
+    ],
+    "all": [
+      "all"
+    ],
     "living": "lounge",
     "kitchen": "kitchen",
     "unknown": "I did not catch that. Tell me which light to turn on, for example.",
@@ -55,40 +133,171 @@
       "list_complete": "Ticked {item} off the list."
     },
     "personality": {
-      "butler": ["Very well. ", "Gladly. ", ""],
-      "locker": ["Got it. ", "Done. ", ""],
-      "fuersorglich": ["Doing that now. ", "All good. ", ""],
-      "party": ["Let's go. ", "Nice. ", ""],
-      "grantig": ["Fine. ", "If I must. ", ""],
-      "sarkastisch": ["Of course. ", "What a surprise. ", ""],
-      "pirat": ["Aye. ", "Captain. ", ""],
-      "hippie": ["All good. ", "Easy. ", ""],
-      "gollum": ["Yes. ", "Yes, my precious. ", ""]
+      "butler": [
+        "Very well. ",
+        "Gladly. ",
+        ""
+      ],
+      "locker": [
+        "Got it. ",
+        "Done. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Doing that now. ",
+        "All good. ",
+        ""
+      ],
+      "party": [
+        "Let's go. ",
+        "Nice. ",
+        ""
+      ],
+      "grantig": [
+        "Fine. ",
+        "If I must. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Of course. ",
+        "What a surprise. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Captain. ",
+        ""
+      ],
+      "hippie": [
+        "All good. ",
+        "Easy. ",
+        ""
+      ],
+      "gollum": [
+        "Yes. ",
+        "Yes, my precious. ",
+        ""
+      ]
     },
     "numbers": [
-      "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
-      "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty",
-      "seventy", "eighty", "ninety", "hundred"
+      "zero",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "eleven",
+      "twelve",
+      "thirteen",
+      "fourteen",
+      "fifteen",
+      "sixteen",
+      "seventeen",
+      "eighteen",
+      "nineteen",
+      "twenty",
+      "thirty",
+      "forty",
+      "fifty",
+      "sixty",
+      "seventy",
+      "eighty",
+      "ninety",
+      "hundred"
     ],
     "colors": [
-      ["red", "red"],
-      ["blue", "blue"],
-      ["green", "green"],
-      ["yellow", "yellow"],
-      ["orange", "orange"],
-      ["pink", "pink"],
-      ["black", "black"],
-      ["white", "white"],
-      ["purple", "purple"]
+      [
+        "red",
+        "red"
+      ],
+      [
+        "blue",
+        "blue"
+      ],
+      [
+        "green",
+        "green"
+      ],
+      [
+        "yellow",
+        "yellow"
+      ],
+      [
+        "orange",
+        "orange"
+      ],
+      [
+        "pink",
+        "pink"
+      ],
+      [
+        "black",
+        "black"
+      ],
+      [
+        "white",
+        "white"
+      ],
+      [
+        "purple",
+        "purple"
+      ]
     ],
-    "extra_verbs": [["colour", "Color"], ["turn", "Switch"], ["switch", "Switch"], ["on", "OnParticle"], ["off", "Off"]],
+    "extra_verbs": [
+      [
+        "colour",
+        "Color"
+      ],
+      [
+        "turn",
+        "Switch"
+      ],
+      [
+        "switch",
+        "Switch"
+      ],
+      [
+        "on",
+        "OnParticle"
+      ],
+      [
+        "off",
+        "Off"
+      ]
+    ],
     "extra_w": {
-      "on_particles": ["on"],
-      "off_particles": ["off"],
-      "status": ["what", "status", "state"],
-      "tv": ["telly", "tv", "television"]
+      "on_particles": [
+        "on"
+      ],
+      "off_particles": [
+        "off"
+      ],
+      "status": [
+        "what",
+        "status",
+        "state"
+      ],
+      "tv": [
+        "telly",
+        "tv",
+        "television"
+      ]
     },
-    "smoke": [["switch on the living room light", "HassTurnOn"], ["switch off the kitchen light", "HassTurnOff"]],
+    "smoke": [
+      [
+        "switch on the living room light",
+        "HassTurnOn"
+      ],
+      [
+        "switch off the kitchen light",
+        "HassTurnOff"
+      ]
+    ],
     "and_join": " and ",
     "or_join": " or ",
     "parent": "en",
@@ -99,7 +308,12 @@
       "socket": "outlet"
     },
     "add": {
-      "verbs": [["halt", "Pause"]]
+      "verbs": [
+        [
+          "halt",
+          "Pause"
+        ]
+      ]
     }
   },
   "speech": {
@@ -125,7 +339,11 @@
     "light_suffix": " light",
     "area_light": "the light {loc}",
     "or_home": "the device",
-    "jarvis": ["Certainly, sir. ", "Right away. ", ""],
+    "jarvis": [
+      "Certainly, sir. ",
+      "Right away. ",
+      ""
+    ],
     "need_which": "Which device do you mean?",
     "cover_open": "Opened {target}.",
     "cover_close": "Closed {target}.",
@@ -143,7 +361,7 @@
     "light": "light",
     "present": "occupied",
     "absent": "empty",
-    "degrees": "degrees",
+    "degrees": "degrees Celsius",
     "lux": "{n} lux",
     "states": {
       "paused": "paused",
@@ -180,13 +398,33 @@
   },
   "empty_place": "No devices.",
   "calendar": {
-    "nouns": ["calendar", "diaries", "appointment"],
-    "query": ["upcoming", "diary"],
-    "create": ["schedule", "add", "book"],
-    "today": ["today"],
-    "tomorrow": ["tomorrow"],
-    "when": ["at"],
-    "resume": ["resume", "unpause"],
+    "nouns": [
+      "calendar",
+      "diaries",
+      "appointment"
+    ],
+    "query": [
+      "upcoming",
+      "diary"
+    ],
+    "create": [
+      "schedule",
+      "add",
+      "book"
+    ],
+    "today": [
+      "today"
+    ],
+    "tomorrow": [
+      "tomorrow"
+    ],
+    "when": [
+      "at"
+    ],
+    "resume": [
+      "resume",
+      "unpause"
+    ],
     "list_smoke": "whats on my calendar",
     "create_smoke": "add dentist tomorrow at 3 to my calendar",
     "speech": {
@@ -203,8 +441,13 @@
       "calendar_which": "Which event?",
       "calendar_no_uid": "That event has no identifier."
     },
-    "delete": ["delete", "cancel"],
-    "move": ["move"],
+    "delete": [
+      "delete",
+      "cancel"
+    ],
+    "move": [
+      "move"
+    ],
     "delete_smoke": "delete dentist calendar",
     "move_smoke": "move dentist tomorrow at 4 calendar"
   },
@@ -216,16 +459,51 @@
     "at_minute": "at {h12}:{mm} {ampm}"
   },
   "household": {
-    "clock": ["what time", "whats the time"],
-    "weekday": ["what day is", "what day of the week"],
-    "weather": ["whats the weather", "what is the weather", "weather forecast"],
-    "explain": ["what did you hear", "what did you understand", "why did you stop"],
-    "greet": ["hello", "hi"],
-    "teach": ["call this ", "call it ", "name this "],
-    "undo": ["undo that", "undo", "take that back"],
-    "date": ["what date", "whats the date", "what is the date"],
-    "today": ["whats today", "what is today"],
-    "clock_skip": ["timer", "alarm"],
+    "clock": [
+      "what time",
+      "whats the time"
+    ],
+    "weekday": [
+      "what day is",
+      "what day of the week"
+    ],
+    "weather": [
+      "whats the weather",
+      "what is the weather",
+      "weather forecast"
+    ],
+    "explain": [
+      "what did you hear",
+      "what did you understand",
+      "why did you stop"
+    ],
+    "greet": [
+      "hello",
+      "hi"
+    ],
+    "teach": [
+      "call this ",
+      "call it ",
+      "name this "
+    ],
+    "undo": [
+      "undo that",
+      "undo",
+      "take that back"
+    ],
+    "date": [
+      "what date",
+      "whats the date",
+      "what is the date"
+    ],
+    "today": [
+      "whats today",
+      "what is today"
+    ],
+    "clock_skip": [
+      "timer",
+      "alarm"
+    ],
     "heard_nothing": "I haven't heard anything yet.",
     "heard": "I heard: {text}.",
     "executed": " Executed: {names}.",
@@ -243,25 +521,60 @@
     "clock_missing": "The time isn't available right now.",
     "no_weather": "I can't see any weather data."
   },
-  "except": ["except", "without"],
+  "except": [
+    "except",
+    "without"
+  ],
   "floors": {
-    "upper": ["upstairs", "upper"],
-    "ground": ["downstairs", "ground"]
+    "upper": [
+      "upstairs",
+      "upper"
+    ],
+    "ground": [
+      "downstairs",
+      "ground"
+    ]
   },
   "rooms": {
-    "entryway": ["porch"],
-    "family_room": ["loungefam"],
-    "laundry": ["utility"],
-    "powder_room": ["loo"],
-    "garage": ["garage"],
-    "bedroom_2": ["bedroom2"],
-    "bedroom_3": ["bedroom3"],
-    "bedroom_4": ["bedroom4"],
-    "master_bath": ["ensuite"],
-    "kids": ["bedroomkids"],
-    "dining": ["loungefamess"],
-    "master_bedroom": ["bedroom"],
-    "hallway": ["porchgang"]
+    "entryway": [
+      "porch"
+    ],
+    "family_room": [
+      "loungefam"
+    ],
+    "laundry": [
+      "utility"
+    ],
+    "powder_room": [
+      "loo"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "bedroom2"
+    ],
+    "bedroom_3": [
+      "bedroom3"
+    ],
+    "bedroom_4": [
+      "bedroom4"
+    ],
+    "master_bath": [
+      "ensuite"
+    ],
+    "kids": [
+      "bedroomkids"
+    ],
+    "dining": [
+      "loungefamess"
+    ],
+    "master_bedroom": [
+      "bedroom"
+    ],
+    "hallway": [
+      "porchgang"
+    ]
   },
   "things": {
     "island": "island",
@@ -286,21 +599,52 @@
     "warmwhite": "warmwhite",
     "quiet": "quieter"
   },
-  "dock": ["dock", "station", "base"],
-  "play": ["play"],
+  "dock": [
+    "dock",
+    "station",
+    "base"
+  ],
+  "play": [
+    "play"
+  ],
   "timer": {
-    "decrease": ["decrease"],
+    "decrease": [
+      "decrease"
+    ],
     "how_long": "How long?",
     "units": {
-      "hours": ["hour", "hours"],
-      "minutes": ["minute", "minutes"],
-      "seconds": ["second", "seconds"]
+      "hours": [
+        "hour",
+        "hours"
+      ],
+      "minutes": [
+        "minute",
+        "minutes"
+      ],
+      "seconds": [
+        "second",
+        "seconds"
+      ]
     }
   },
   "no": "No",
   "news": {
-    "news": ["news", "headlines", "headline", "bulletin", "bulletins", "briefing", "flash", "what new", "whats new"],
-    "news_dismiss": ["stop", "enough", "no"],
+    "news": [
+      "news",
+      "headlines",
+      "headline",
+      "bulletin",
+      "bulletins",
+      "briefing",
+      "flash",
+      "what new",
+      "whats new"
+    ],
+    "news_dismiss": [
+      "stop",
+      "enough",
+      "no"
+    ],
     "news_intro": "Sure, I'll look up the latest news.",
     "news_nudge": "Would you like to hear more about any of those?",
     "news_done": "All right."
@@ -309,14 +653,42 @@
     "parent": "en",
     "open": true,
     "say": [
-      "What's in the news today?", "Tell me more about the schools", "What happened at the schools?",
-      "Give me all the current news about that", "sports news", "news about Tesla"
+      "What's in the news today?",
+      "Tell me more about the schools",
+      "What happened at the schools?",
+      "Give me all the current news about that",
+      "sports news",
+      "news about Tesla"
     ],
-    "want": ["sports", "tesla"]
+    "want": [
+      "sports",
+      "tesla"
+    ]
   },
   "dates": {
-    "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "weekdays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
     "pattern": "{d} {month} {y}"
   }
 }

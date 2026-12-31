@@ -432,7 +432,7 @@ speech:
   light_noun: lumière
   lights_on: '{n} lumières allumées'
   lights_off: '{n} lumières éteintes'
-  unit_c: degrés
+  unit_c: degrés Celsius
   lux: '{n} lux'
   unit_f: Fahrenheit
   presence_yes: quelqu'un est là

@@ -690,7 +690,7 @@
     "light": "lumière",
     "present": "quelqu'un est là",
     "absent": "vide",
-    "degrees": "degrés",
+    "degrees": "degrés Celsius",
     "lux": "{n} lux",
     "states": {
       "paused": "en pause",

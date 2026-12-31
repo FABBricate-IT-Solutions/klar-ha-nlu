@@ -623,7 +623,7 @@
     "light": "licht",
     "present": "iemand aanwezig",
     "absent": "leeg",
-    "degrees": "graden",
+    "degrees": "graden Celsius",
     "lux": "{n} lux",
     "states": {
       "paused": "gepauzeerd",
