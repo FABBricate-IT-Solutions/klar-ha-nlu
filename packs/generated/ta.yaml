@@ -101,6 +101,8 @@ verbs:
 - - துடைப்பு
   - VacuumNoun
 - - நிறுத்து
+  - Pause
+- - நில்
   - Stop
 - - நீக்கு
   - ListRemove

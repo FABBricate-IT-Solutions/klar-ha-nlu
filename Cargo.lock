@@ -888,7 +888,7 @@ dependencies = [
 
 [[package]]
 name = "klar-nlu"
-version = "2026.12.1"
+version = "2026.12.18"
 dependencies = [
  "axum",
  "clap",
