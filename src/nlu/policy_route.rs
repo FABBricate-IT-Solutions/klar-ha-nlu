@@ -60,7 +60,12 @@ fn apply_action(context: &ParseContext<'_>, rule: &PolicyRule, hit: PolicyHit) -
                 false,
             )
         }
-        PolicyHit::Confirm | PolicyHit::Block | PolicyHit::Allow | PolicyHit::PreferEntity | PolicyHit::PreferArea => return None,
+        PolicyHit::Confirm
+        | PolicyHit::Block
+        | PolicyHit::Allow
+        | PolicyHit::PreferEntity
+        | PolicyHit::PreferArea
+        | PolicyHit::FormatReply => return None,
     };
     draft.policy_trace = Some(action_trace(rule, hit));
     Some(draft)

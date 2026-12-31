@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "버튼을 클릭하거나 “{yes}” / “{no}”로 답장하세요.",
   "trainerApprovalPlaceholder": "승인 대기 중 — 위를 클릭하거나 “{yes}” / “{no}” 입력…",
-  "trainerApprovalInvalid": "승인이 필요합니다 ({tool}): 버튼을 클릭하거나 “{yes}” / “{no}”로 답장하세요."
+  "trainerApprovalInvalid": "승인이 필요합니다 ({tool}): 버튼을 클릭하거나 “{yes}” / “{no}”로 답장하세요.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

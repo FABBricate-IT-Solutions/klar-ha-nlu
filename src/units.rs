@@ -137,10 +137,16 @@ pub fn format_temp(value: f64) -> String {
 
 pub fn spoken_unit_word(system: UnitSystem, de: bool) -> &'static str {
     match system {
-        UnitSystem::Metric if de => "Grad",
-        UnitSystem::Metric => "degrees",
-        UnitSystem::Imperial => "Fahrenheit",
+        UnitSystem::Metric if de => "Grad Celsius",
+        UnitSystem::Metric => "degrees Celsius",
+        UnitSystem::Imperial if de => "Grad Fahrenheit",
+        UnitSystem::Imperial => "degrees Fahrenheit",
     }
+}
+
+pub fn entity_setpoint(entity: &SpeechEntity, operator: UnitSystem) -> Option<(f64, TempScale)> {
+    let raw = attr_num(entity, "temperature")?;
+    Some((raw, entity_temp_scale(Some(entity), operator)))
 }
 
 pub fn entity_temperature(entity: &SpeechEntity, operator: UnitSystem) -> Option<(f64, TempScale)> {
@@ -249,8 +255,10 @@ mod tests {
         assert_eq!(format_temp(convert_value(21.0, TempScale::Celsius, UnitSystem::Imperial)), "70");
         assert_eq!(format_temp(convert_value(21.5, TempScale::Celsius, UnitSystem::Imperial)), "70.7");
         assert_eq!(format_temp(convert_value(21.5, TempScale::Celsius, UnitSystem::Metric)), "21.5");
-        assert_eq!(spoken_unit_word(UnitSystem::Imperial, true), "Fahrenheit");
-        assert_eq!(spoken_unit_word(UnitSystem::Metric, true), "Grad");
+        assert_eq!(spoken_unit_word(UnitSystem::Imperial, true), "Grad Fahrenheit");
+        assert_eq!(spoken_unit_word(UnitSystem::Metric, true), "Grad Celsius");
+        assert_eq!(spoken_unit_word(UnitSystem::Imperial, false), "degrees Fahrenheit");
+        assert_eq!(spoken_unit_word(UnitSystem::Metric, false), "degrees Celsius");
     }
 
     #[test]

@@ -398,7 +398,7 @@
     "light": "Luucht",
     "present": "een do",
     "absent": "keen do",
-    "degrees": "Grad",
+    "degrees": "Grad Celsius",
     "lux": "{n} Lux",
     "states": {
       "paused": "pauséiert",

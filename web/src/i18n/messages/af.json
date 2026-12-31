@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "Klik ’n knoppie of antwoord “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Goedkeuring hangend — klik bo of tik “{yes}” / “{no}”…",
-  "trainerApprovalInvalid": "Goedkeuring nodig ({tool}): klik ’n knoppie of antwoord “{yes}” / “{no}”."
+  "trainerApprovalInvalid": "Goedkeuring nodig ({tool}): klik ’n knoppie of antwoord “{yes}” / “{no}”.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

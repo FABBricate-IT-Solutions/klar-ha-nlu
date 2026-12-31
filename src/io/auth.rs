@@ -209,6 +209,7 @@ static ROUTES: &[RouteRow] = &[
     (&Method::GET, "/api/v2/settings/history", Capability::Read),
     (&Method::POST, "/api/v2/settings/rollback", Capability::Write),
     (&Method::POST, "/api/v2/speech/render", Capability::Read),
+    (&Method::POST, "/api/v2/speech/preview", Capability::Read),
     (&Method::GET, "/api/v2/speech/asr_boost", Capability::Read),
     (&Method::POST, "/api/v2/lookup", Capability::Read),
     (&Method::POST, "/api/v2/lookup/ground", Capability::Read),

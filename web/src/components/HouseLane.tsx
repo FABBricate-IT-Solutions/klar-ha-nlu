@@ -1,7 +1,12 @@
 import { PlusIcon, ShieldCheckIcon } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { OriginChip } from "./OriginChip";
 import { SearchSelect, withCurrent } from "./SearchSelect";
+
+const ReplyTemplateEditor = lazy(async () => {
+  const mod = await import("./reply-studio/ReplyTemplateEditor");
+  return { default: mod.ReplyTemplateEditor };
+});
 import { policiesEmpty } from "./SetupHint";
 import type { Messages } from "../i18n";
 import { POLICY_EFFECTS, type Locale, type PolicyEffect, type PolicyRule, type SpeechBank } from "../types";
@@ -39,6 +44,8 @@ function effectLabel(t: Messages, effect: PolicyEffect): string {
       return t.effectTemplate;
     case "llm":
       return t.effectLlm;
+    case "format_reply":
+      return t.effectFormatReply;
     default: {
       const _never: never = effect;
       return _never;
@@ -56,6 +63,8 @@ function payloadHint(t: Messages, effect: PolicyEffect): string {
       return t.payloadTemplate;
     case "llm":
       return t.payloadLlm;
+    case "format_reply":
+      return t.payloadFormatReply;
     case "confirm":
     case "block":
     case "allow":
@@ -317,6 +326,26 @@ export function HouseLane({
                   allowEmpty={false}
                 />
               </>
+            )}
+            {current.effect === "format_reply" && (
+              <div className="mt-3">
+                <Suspense fallback={null}>
+                  <ReplyTemplateEditor
+                    locale={locale}
+                    template={current.payload || ""}
+                    onChange={(next) => onUpdate({ payload: next })}
+                    context={{
+                      intent: current.when.intent,
+                      domain: current.when.domain,
+                      entity_id: current.when.entity_id,
+                      area: current.when.area,
+                      floor: current.when.floor,
+                      language: locale === "de" ? "de" : "en",
+                      utterance: current.when.phrase,
+                    }}
+                  />
+                </Suspense>
+              </div>
             )}
             {ACTION_EFFECTS.includes(current.effect) && (
               <>

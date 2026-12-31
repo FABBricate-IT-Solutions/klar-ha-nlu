@@ -47,16 +47,54 @@
       "sunny": "sonnig",
       "clear": "klar"
     },
-    "sensors": ["Fenstersensoren", "Türsensoren", "Bewegungsmelder", "Rauchmelder"]
+    "sensors": [
+      "Fenstersensoren",
+      "Türsensoren",
+      "Bewegungsmelder",
+      "Rauchmelder"
+    ]
   },
   "calendar": {
-    "nouns": ["kalender", "termin", "termine", "agenda"],
-    "query": ["steht", "anstehend", "kommende", "nächste", "naechste"],
-    "create": ["anlegen", "eintragen", "planen", "setz"],
-    "today": ["heute"],
-    "tomorrow": ["morgen"],
-    "when": ["um", "uhr", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"],
-    "resume": ["weiter", "fortsetzen"],
+    "nouns": [
+      "kalender",
+      "termin",
+      "termine",
+      "agenda"
+    ],
+    "query": [
+      "steht",
+      "anstehend",
+      "kommende",
+      "nächste",
+      "naechste"
+    ],
+    "create": [
+      "anlegen",
+      "eintragen",
+      "planen",
+      "setz"
+    ],
+    "today": [
+      "heute"
+    ],
+    "tomorrow": [
+      "morgen"
+    ],
+    "when": [
+      "um",
+      "uhr",
+      "montag",
+      "dienstag",
+      "mittwoch",
+      "donnerstag",
+      "freitag",
+      "samstag",
+      "sonntag"
+    ],
+    "resume": [
+      "weiter",
+      "fortsetzen"
+    ],
     "list_smoke": "was steht im kalender",
     "create_smoke": "termin zahnarzt morgen um 15 uhr",
     "speech": {
@@ -73,16 +111,30 @@
       "calendar_which": "Welcher Termin?",
       "calendar_no_uid": "Dieser Termin hat keine Kennung."
     },
-    "delete": ["loesch", "lösch", "streich"],
-    "move": ["verschieb", "verleg"],
+    "delete": [
+      "loesch",
+      "lösch",
+      "streich"
+    ],
+    "move": [
+      "verschieb",
+      "verleg"
+    ],
     "delete_smoke": "loesch zahnarzt kalender",
     "move_smoke": "verschieb zahnarzt morgen um 16 kalender"
   },
   "news_follow": {
     "say": [
-      "Was gibt es heute für Nachrichten?", "Erzähl mir mehr über die Schulen", "Was ist an den Schulen passiert?",
-      "Gib mir dazu alle aktuellen Nachrichten", "Sportnachrichten", "Nachrichten über Tesla"
+      "Was gibt es heute für Nachrichten?",
+      "Erzähl mir mehr über die Schulen",
+      "Was ist an den Schulen passiert?",
+      "Gib mir dazu alle aktuellen Nachrichten",
+      "Sportnachrichten",
+      "Nachrichten über Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   }
 }

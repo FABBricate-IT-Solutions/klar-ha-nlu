@@ -323,7 +323,7 @@ speech:
   light_noun: luz
   lights_on: 'luces encendidas: {n}'
   lights_off: 'luces apagadas: {n}'
-  unit_c: grados
+  unit_c: grados Celsius
   lux: '{n} lux'
   unit_f: Fahrenheit
   reminder: 'Recordatorio: {task}.'

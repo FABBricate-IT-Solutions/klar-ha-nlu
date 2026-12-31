@@ -13,7 +13,11 @@ use super::render_weather::weather_query;
 pub fn render_snapshot(snap: &SpeechSnapshot) -> SpeechRenderOut {
     let speech = pack_for(&snap.language);
     let spoken = if snap.outcome == "error" { speech.unknown.to_string() } else { interpolate(snap, speech) };
-    SpeechRenderOut { speech: spoken, quiet_ack: false, source: "post_execute" }
+    SpeechRenderOut { speech: spoken, quiet_ack: false, source: "post_execute", matched_rule: None }
+}
+
+pub(super) fn pretty_where_phrase(snap: &SpeechSnapshot, speech: Speech) -> String {
+    pretty_where(snap, speech).phrase
 }
 
 fn interpolate(snap: &SpeechSnapshot, speech: Speech) -> String {
@@ -414,7 +418,7 @@ fn room_from_id(entity_id: Option<&str>, speech: Speech) -> Option<String> {
     speech.room_names.iter().find(|(key, _)| folded.contains(key)).map(|(_, name)| (*name).to_string())
 }
 
-fn roomish(raw: &str, speech: Speech) -> String {
+pub(super) fn roomish(raw: &str, speech: Speech) -> String {
     let folded = fold(raw);
     if let Some(name) = speech.room_name(&folded) {
         return name.to_string();
@@ -452,7 +456,7 @@ fn is_place_query(snap: &SpeechSnapshot, entities: &[&SpeechEntity]) -> bool {
         || entities.iter().any(|entity| entity.area_name.as_ref().is_some_and(|name| !name.is_empty()))
 }
 
-fn pack_for(language: &str) -> Speech {
+pub(super) fn pack_for(language: &str) -> Speech {
     LangId::from_tag(language).or_else(|| LangId::from_code(language)).unwrap_or(LangId::En).pack().speech
 }
 

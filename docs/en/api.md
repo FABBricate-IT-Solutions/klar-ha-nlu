@@ -85,6 +85,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/settings/rollback` | Write | Restore prior engine settings from history. |
 | `GET` | `/api/v2/setup/token` | Read | Supervisor/loopback claim of the auto-minted write token (fresh App install). |
 | `GET` | `/api/v2/speech/asr_boost` | Read | Ranked Whisper bias terms for external STT. |
+| `POST` | `/api/v2/speech/preview` | Read | Live preview of a format_reply speech template with placeholders. |
 | `POST` | `/api/v2/speech/render` | Read | Post-execute speech from an HA state snapshot. |
 | `GET` | `/api/v2/voice/enroll/passage` | Read | Language-specific reading sentences for guided voice enrollment. |
 | `GET` | `/api/v2/voice/ha` | Read | Cached Home Assistant discovery for satellites, persons, calendars, and media players. |

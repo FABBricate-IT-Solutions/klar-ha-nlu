@@ -47,16 +47,54 @@
       "sunny": "sunny",
       "clear": "clear"
     },
-    "sensors": ["window sensors", "door sensors", "motion sensors", "smoke detectors"]
+    "sensors": [
+      "window sensors",
+      "door sensors",
+      "motion sensors",
+      "smoke detectors"
+    ]
   },
   "calendar": {
-    "nouns": ["calendar", "calendars", "event", "events", "agenda", "appointment", "appointments"],
-    "query": ["upcoming", "schedule", "agenda"],
-    "create": ["schedule", "book", "add"],
-    "today": ["today"],
-    "tomorrow": ["tomorrow"],
-    "when": ["at", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
-    "resume": ["resume", "unpause", "continue"],
+    "nouns": [
+      "calendar",
+      "calendars",
+      "event",
+      "events",
+      "agenda",
+      "appointment",
+      "appointments"
+    ],
+    "query": [
+      "upcoming",
+      "schedule",
+      "agenda"
+    ],
+    "create": [
+      "schedule",
+      "book",
+      "add"
+    ],
+    "today": [
+      "today"
+    ],
+    "tomorrow": [
+      "tomorrow"
+    ],
+    "when": [
+      "at",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+      "sunday"
+    ],
+    "resume": [
+      "resume",
+      "unpause",
+      "continue"
+    ],
     "list_smoke": "whats on my calendar",
     "create_smoke": "add dentist tomorrow at 3 to my calendar",
     "speech": {
@@ -73,16 +111,30 @@
       "calendar_which": "Which event?",
       "calendar_no_uid": "That event has no identifier."
     },
-    "delete": ["delete", "cancel", "remove"],
-    "move": ["move", "reschedule"],
+    "delete": [
+      "delete",
+      "cancel",
+      "remove"
+    ],
+    "move": [
+      "move",
+      "reschedule"
+    ],
     "delete_smoke": "delete dentist calendar",
     "move_smoke": "move dentist tomorrow at 4 calendar"
   },
   "news_follow": {
     "say": [
-      "What's in the news today?", "Tell me more about the schools", "What happened at the schools?",
-      "Give me all the current news about that", "sports news", "news about Tesla"
+      "What's in the news today?",
+      "Tell me more about the schools",
+      "What happened at the schools?",
+      "Give me all the current news about that",
+      "sports news",
+      "news about Tesla"
     ],
-    "want": ["sports", "tesla"]
+    "want": [
+      "sports",
+      "tesla"
+    ]
   }
 }
