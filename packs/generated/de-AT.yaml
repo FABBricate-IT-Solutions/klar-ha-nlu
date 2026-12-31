@@ -130,7 +130,7 @@ speech:
   light_noun: Licht
   lights_on: '{n} Lichter an'
   lights_off: '{n} Lichter aus'
-  unit_c: Grad
+  unit_c: Grad Celsius
   lux: '{n} Lux'
   unit_f: Fahrenheit
   reminder: 'Erinnerung: {task}.'

@@ -434,7 +434,7 @@
     "light": "luz",
     "present": "hay alguien",
     "absent": "vacío",
-    "degrees": "grados",
+    "degrees": "grados Celsius",
     "lux": "{n} lux",
     "states": {
       "paused": "en pausa",

@@ -1,34 +1,116 @@
 {
-  "color_forms": [["grüen", "green"], ["gäl", "yellow"], ["wiiss", "white"], ["warmwiiss", "warmwhite"]],
-  "color_names": {"red": "rot", "blue": "blau", "green": "grüen", "yellow": "gäl", "orange": "orange", "pink": "pink", "black": "schwarz", "white": "wiiss", "purple": "lila", "warmwhite": "warmwiiss"},
+  "color_forms": [
+    [
+      "grüen",
+      "green"
+    ],
+    [
+      "gäl",
+      "yellow"
+    ],
+    [
+      "wiiss",
+      "white"
+    ],
+    [
+      "warmwiiss",
+      "warmwhite"
+    ]
+  ],
+  "color_names": {
+    "red": "rot",
+    "blue": "blau",
+    "green": "grüen",
+    "yellow": "gäl",
+    "orange": "orange",
+    "pink": "pink",
+    "black": "schwarz",
+    "white": "wiiss",
+    "purple": "lila",
+    "warmwhite": "warmwiiss"
+  },
   "notes": [
     "Regional pack: the engine binds it on top of \"de\". Only lexicon.like and lexicon.add reach the parser; the other word lists seed the replies, the room aliases and the news lists."
   ],
   "lexicon": {
     "native": "Schwyzerdütsch",
-    "variants": ["de-CH"],
-    "on": ["mach"],
-    "off": ["loesch"],
-    "open": ["ufmache"],
-    "close": ["zue"],
-    "query": ["was", "wie"],
-    "set": ["stell"],
-    "light": ["liecht"],
-    "cover": ["store", "vorhang"],
-    "climate": ["heizig", "temperatur"],
-    "media": ["fernseh", "musig"],
-    "lock": ["schloss"],
-    "door": ["tuer"],
-    "timer": ["timer"],
-    "list": ["liste"],
-    "fan": ["ventilator"],
-    "vacuum": ["staubsauger"],
-    "scene": ["szene"],
-    "fillers": ["s", "im", "d", "bitte"],
-    "and": ["und"],
-    "or": ["oder"],
-    "yes": ["ja", "ok"],
-    "all": ["alli"],
+    "variants": [
+      "de-CH"
+    ],
+    "on": [
+      "mach"
+    ],
+    "off": [
+      "loesch"
+    ],
+    "open": [
+      "ufmache"
+    ],
+    "close": [
+      "zue"
+    ],
+    "query": [
+      "was",
+      "wie"
+    ],
+    "set": [
+      "stell"
+    ],
+    "light": [
+      "liecht"
+    ],
+    "cover": [
+      "store",
+      "vorhang"
+    ],
+    "climate": [
+      "heizig",
+      "temperatur"
+    ],
+    "media": [
+      "fernseh",
+      "musig"
+    ],
+    "lock": [
+      "schloss"
+    ],
+    "door": [
+      "tuer"
+    ],
+    "timer": [
+      "timer"
+    ],
+    "list": [
+      "liste"
+    ],
+    "fan": [
+      "ventilator"
+    ],
+    "vacuum": [
+      "staubsauger"
+    ],
+    "scene": [
+      "szene"
+    ],
+    "fillers": [
+      "s",
+      "im",
+      "d",
+      "bitte"
+    ],
+    "and": [
+      "und"
+    ],
+    "or": [
+      "oder"
+    ],
+    "yes": [
+      "ja",
+      "ok"
+    ],
+    "all": [
+      "alli"
+    ],
     "living": "wohnzimmer",
     "kitchen": "chuchi",
     "unknown": "Das han i nöd verstande. Säg mer zum Biispil, weles Liecht aagah söll.",
@@ -52,39 +134,140 @@
       "list_add": "Stat uf de Liste."
     },
     "personality": {
-      "butler": ["Guet. ", "Gärn. ", ""],
-      "locker": ["Passt. ", "Klar. ", ""],
-      "fuersorglich": ["Mach i gli. ", "Alles guet. ", ""],
-      "party": ["Lauft. ", "Schön. ", ""],
-      "grantig": ["Scho guet. ", "Wenns si muess. ", ""],
-      "sarkastisch": ["Na klar. ", "Was für e Überraschig. ", ""],
-      "pirat": ["Aye. ", "Käpt'n. ", ""],
-      "hippie": ["Easy. ", "Ganz ruhig. ", ""],
-      "gollum": ["Ja. ", "Ja, mis Schätzli. ", ""]
+      "butler": [
+        "Guet. ",
+        "Gärn. ",
+        ""
+      ],
+      "locker": [
+        "Passt. ",
+        "Klar. ",
+        ""
+      ],
+      "fuersorglich": [
+        "Mach i gli. ",
+        "Alles guet. ",
+        ""
+      ],
+      "party": [
+        "Lauft. ",
+        "Schön. ",
+        ""
+      ],
+      "grantig": [
+        "Scho guet. ",
+        "Wenns si muess. ",
+        ""
+      ],
+      "sarkastisch": [
+        "Na klar. ",
+        "Was für e Überraschig. ",
+        ""
+      ],
+      "pirat": [
+        "Aye. ",
+        "Käpt'n. ",
+        ""
+      ],
+      "hippie": [
+        "Easy. ",
+        "Ganz ruhig. ",
+        ""
+      ],
+      "gollum": [
+        "Ja. ",
+        "Ja, mis Schätzli. ",
+        ""
+      ]
     },
     "numbers": [
-      "null", "eis", "zwai", "drue", "vier", "foif", "saechs", "sibe", "acht", "nuen", "zae", "elf", "zwoelf", "drizae",
-      "vierzae", "fuefzae", "saechzae", "sibzae", "achtzae", "nuenzae", "zwanzg", "drissg", "vierzg", "fuefzg", "saechzg",
-      "sibzg", "achtzg", "nuenzg", "hundert"
+      "null",
+      "eis",
+      "zwai",
+      "drue",
+      "vier",
+      "foif",
+      "saechs",
+      "sibe",
+      "acht",
+      "nuen",
+      "zae",
+      "elf",
+      "zwoelf",
+      "drizae",
+      "vierzae",
+      "fuefzae",
+      "saechzae",
+      "sibzae",
+      "achtzae",
+      "nuenzae",
+      "zwanzg",
+      "drissg",
+      "vierzg",
+      "fuefzg",
+      "saechzg",
+      "sibzg",
+      "achtzg",
+      "nuenzg",
+      "hundert"
     ],
     "extra_w": {
-      "on_particles": ["aa"],
-      "off_particles": ["uus"],
-      "scenes": ["filmabend"],
-      "named": ["kugel"],
-      "island": ["insel"],
-      "ceiling": ["decke"]
+      "on_particles": [
+        "aa"
+      ],
+      "off_particles": [
+        "uus"
+      ],
+      "scenes": [
+        "filmabend"
+      ],
+      "named": [
+        "kugel"
+      ],
+      "island": [
+        "insel"
+      ],
+      "ceiling": [
+        "decke"
+      ]
     },
     "colors": [
-      ["rot", "red"],
-      ["blau", "blue"],
-      ["gruen", "green"],
-      ["gelb", "yellow"],
-      ["orange", "orange"],
-      ["rosa", "pink"],
-      ["schwarz", "black"],
-      ["weiss", "white"],
-      ["violett", "purple"]
+      [
+        "rot",
+        "red"
+      ],
+      [
+        "blau",
+        "blue"
+      ],
+      [
+        "gruen",
+        "green"
+      ],
+      [
+        "gelb",
+        "yellow"
+      ],
+      [
+        "orange",
+        "orange"
+      ],
+      [
+        "rosa",
+        "pink"
+      ],
+      [
+        "schwarz",
+        "black"
+      ],
+      [
+        "weiss",
+        "white"
+      ],
+      [
+        "violett",
+        "purple"
+      ]
     ],
     "and_join": " und ",
     "or_join": " oder ",
@@ -117,10 +300,30 @@
       "d": "die"
     },
     "add": {
-      "cues.synonym_pairs": [["chuchi", "kueche"], ["stube", "wohnzimmer"]],
-      "chat.thanks": ["merci"]
+      "cues.synonym_pairs": [
+        [
+          "chuchi",
+          "kueche"
+        ],
+        [
+          "stube",
+          "wohnzimmer"
+        ]
+      ],
+      "chat.thanks": [
+        "merci"
+      ]
     },
-    "smoke": [["liecht wohnzimmer aa", "HassTurnOn"], ["liecht chuchi uus", "HassTurnOff"]]
+    "smoke": [
+      [
+        "liecht wohnzimmer aa",
+        "HassTurnOn"
+      ],
+      [
+        "liecht chuchi uus",
+        "HassTurnOff"
+      ]
+    ]
   },
   "speech": {
     "list_remove": "{item} isch vo de Liste gno.",
@@ -147,7 +350,11 @@
     "light_suffix": " Liecht",
     "area_light": "Liecht {loc}",
     "or_home": "s Grät",
-    "jarvis": ["Natürlich, Sir. ", "Sofort. ", ""],
+    "jarvis": [
+      "Natürlich, Sir. ",
+      "Sofort. ",
+      ""
+    ],
     "need_which": "Weles Grät meinsch?",
     "correction": "Guet, de letscht Satz laan i weg.",
     "toggle": "{target} wächslet.",
@@ -190,7 +397,7 @@
     "light": "Liecht",
     "present": "jemand da",
     "absent": "niemand da",
-    "degrees": "Grad",
+    "degrees": "Grad Celsius",
     "lux": "{n} Lux",
     "states": {
       "paused": "pausiert",
@@ -227,13 +434,33 @@
   },
   "empty_place": "Kei Grät.",
   "calendar": {
-    "nouns": ["kalender", "termin", "träff"],
-    "query": ["staht", "chömend"],
-    "create": ["ilegeh", "plane"],
-    "today": ["hüt"],
-    "tomorrow": ["morn"],
-    "when": ["um", "uhr"],
-    "resume": ["wiiter", "witer"],
+    "nouns": [
+      "kalender",
+      "termin",
+      "träff"
+    ],
+    "query": [
+      "staht",
+      "chömend"
+    ],
+    "create": [
+      "ilegeh",
+      "plane"
+    ],
+    "today": [
+      "hüt"
+    ],
+    "tomorrow": [
+      "morn"
+    ],
+    "when": [
+      "um",
+      "uhr"
+    ],
+    "resume": [
+      "wiiter",
+      "witer"
+    ],
     "list_smoke": "was staht im kalender",
     "create_smoke": "termin zahnarzt morn um 15 uhr",
     "speech": {
@@ -250,8 +477,13 @@
       "calendar_which": "Wele Termin?",
       "calendar_no_uid": "De Termin hät kei Kennig."
     },
-    "delete": ["lösch", "strich"],
-    "move": ["verschieb"],
+    "delete": [
+      "lösch",
+      "strich"
+    ],
+    "move": [
+      "verschieb"
+    ],
     "delete_smoke": "lösch zahnarzt kalender",
     "move_smoke": "verschieb zahnarzt morn um 16 kalender"
   },
@@ -263,15 +495,52 @@
     "at_minute": "um {h}:{mm} Uhr"
   },
   "household": {
-    "clock": ["wie spaet", "wie viel uhr", "d uhrzit"],
-    "weekday": ["welcher tag", "welcher wochentag"],
-    "weather": ["wie isch s wetter", "wetterbericht", "wetter"],
-    "explain": ["was hesch ghoert", "was hast du gehoert", "warum hast du gestoppt", "warum gestoppt"],
-    "greet": ["hallo", "grüezi"],
-    "teach": ["nenn das ", "nenne das ", "das heisst "],
-    "undo": ["rueckgaengig", "nimm das zurueck", "nimm das zrugg", "mach das rueckgaengig"],
-    "date": ["welches datum", "der wievielte", "weles datum", "weles datum haemmer", "de wievielt isch huet"],
-    "clock_skip": ["timer", "wecker"],
+    "clock": [
+      "wie spaet",
+      "wie viel uhr",
+      "d uhrzit"
+    ],
+    "weekday": [
+      "welcher tag",
+      "welcher wochentag"
+    ],
+    "weather": [
+      "wie isch s wetter",
+      "wetterbericht",
+      "wetter"
+    ],
+    "explain": [
+      "was hesch ghoert",
+      "was hast du gehoert",
+      "warum hast du gestoppt",
+      "warum gestoppt"
+    ],
+    "greet": [
+      "hallo",
+      "grüezi"
+    ],
+    "teach": [
+      "nenn das ",
+      "nenne das ",
+      "das heisst "
+    ],
+    "undo": [
+      "rueckgaengig",
+      "nimm das zurueck",
+      "nimm das zrugg",
+      "mach das rueckgaengig"
+    ],
+    "date": [
+      "welches datum",
+      "der wievielte",
+      "weles datum",
+      "weles datum haemmer",
+      "de wievielt isch huet"
+    ],
+    "clock_skip": [
+      "timer",
+      "wecker"
+    ],
     "date_ok": "Hüt isch {weekday}, de {date}.",
     "weekday_ok": "Hüt isch {weekday}.",
     "today_ok": "Hüt isch {weekday}, de {date}.",
@@ -292,30 +561,75 @@
     "clock_missing": "D Uhrziit isch grad nöd verfüegbar.",
     "no_weather": "I gseh kei Wätterdate."
   },
-  "except": ["ausser", "ohni"],
+  "except": [
+    "ausser",
+    "ohni"
+  ],
   "floors": {
-    "upper": ["obergeschoss", "obe"],
-    "ground": ["erdgeschoss", "unte"]
+    "upper": [
+      "obergeschoss",
+      "obe"
+    ],
+    "ground": [
+      "erdgeschoss",
+      "unte"
+    ]
   },
   "rooms": {
-    "entryway": ["eingang"],
-    "family_room": ["stube"],
-    "laundry": ["waschruum"],
-    "powder_room": ["toilette"],
-    "garage": ["garage"],
-    "bedroom_2": ["schlafzimmer2"],
-    "bedroom_3": ["schlafzimmer3"],
-    "bedroom_4": ["schlafzimmer4"],
-    "master_bath": ["badmaster"],
-    "kids": ["schlafzimmerkids"],
-    "dining": ["stubeess"],
-    "master_bedroom": ["schlafzimmer"],
-    "hallway": ["einganggang"],
-    "schlafzimmer": ["schlafzimmer"],
-    "flur": ["einganggang"],
-    "esszimmer": ["stubeess"],
-    "badezimmer": ["badmastermain"],
-    "main_bath": ["badmastermain"]
+    "entryway": [
+      "eingang"
+    ],
+    "family_room": [
+      "stube"
+    ],
+    "laundry": [
+      "waschruum"
+    ],
+    "powder_room": [
+      "toilette"
+    ],
+    "garage": [
+      "garage"
+    ],
+    "bedroom_2": [
+      "schlafzimmer2"
+    ],
+    "bedroom_3": [
+      "schlafzimmer3"
+    ],
+    "bedroom_4": [
+      "schlafzimmer4"
+    ],
+    "master_bath": [
+      "badmaster"
+    ],
+    "kids": [
+      "schlafzimmerkids"
+    ],
+    "dining": [
+      "stubeess"
+    ],
+    "master_bedroom": [
+      "schlafzimmer"
+    ],
+    "hallway": [
+      "einganggang"
+    ],
+    "schlafzimmer": [
+      "schlafzimmer"
+    ],
+    "flur": [
+      "einganggang"
+    ],
+    "esszimmer": [
+      "stubeess"
+    ],
+    "badezimmer": [
+      "badmastermain"
+    ],
+    "main_bath": [
+      "badmastermain"
+    ]
   },
   "things": {
     "island": "insel",
@@ -341,24 +655,54 @@
     "warmwhite": "warmweiss",
     "quiet": "leiser"
   },
-  "dock": ["zurueck", "station"],
-  "play": ["spiel"],
+  "dock": [
+    "zurueck",
+    "station"
+  ],
+  "play": [
+    "spiel"
+  ],
   "timer": {
-    "decrease": ["verringere"],
+    "decrease": [
+      "verringere"
+    ],
     "how_long": "Wie lang?",
     "units": {
-      "hours": ["stund"],
-      "minutes": ["minute"],
-      "seconds": ["sekunde"]
+      "hours": [
+        "stund"
+      ],
+      "minutes": [
+        "minute"
+      ],
+      "seconds": [
+        "sekunde"
+      ]
     }
   },
   "no": "Nei",
   "news": {
     "news": [
-      "nachrichten", "nachricht", "news", "meldungen", "meldung", "schlagzeilen", "headlines", "neuigkeiten", "neuigkeit",
-      "neues", "briefing", "flash"
+      "nachrichten",
+      "nachricht",
+      "news",
+      "meldungen",
+      "meldung",
+      "schlagzeilen",
+      "headlines",
+      "neuigkeiten",
+      "neuigkeit",
+      "neues",
+      "briefing",
+      "flash"
     ],
-    "news_dismiss": ["stop", "stopp", "reicht", "genug", "nei", "nein"],
+    "news_dismiss": [
+      "stop",
+      "stopp",
+      "reicht",
+      "genug",
+      "nei",
+      "nein"
+    ],
     "news_intro": "Ich lueg kurz d Nachrichte noche.",
     "news_nudge": "Wotsch zu einere Meldig meh ghöre?",
     "news_done": "Passt."
@@ -371,9 +715,16 @@
     "story": "meldig",
     "glue": "git gits isch hüt verzell mer alli aktuelli wott möcht lose ghöre säg a d",
     "say": [
-      "Was git es hüt für Nachrichte?", "Verzell mer meh über d Schuele", "Was isch a de Schuele passiert?",
-      "Gib mer dezue alli aktuelle Nachrichte", "Sportnachrichte", "Nachrichte über Tesla"
+      "Was git es hüt für Nachrichte?",
+      "Verzell mer meh über d Schuele",
+      "Was isch a de Schuele passiert?",
+      "Gib mer dezue alli aktuelle Nachrichte",
+      "Sportnachrichte",
+      "Nachrichte über Tesla"
     ],
-    "want": ["sport", "tesla"]
+    "want": [
+      "sport",
+      "tesla"
+    ]
   }
 }
