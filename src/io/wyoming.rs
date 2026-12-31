@@ -179,6 +179,7 @@ where
                 let policies = state.policies.lock().await.clone();
                 let speech_bank = state.speech_bank.lock().await.clone();
                 let match_controls = state.match_controls.lock().await.clone();
+                let rbac = Some(state.rbac.read().clone());
                 // Seed follow-ups with the satellite area already set (P-23). Wyoming events
                 // often omit preferred_area: omitted = keep; present valid = set; present empty
                 // or unknown = ignore (keep previous — safer than clearing a good satellite area).
@@ -199,7 +200,7 @@ where
                 session.active_speaker = state.voice.active_speaker(20.0);
                 let parsed = match run_parse(
                     &state.parse_limiter,
-                    ParseRequest { text: text.to_string(), home, session, custom, settings, policies, speech_bank, match_controls },
+                    ParseRequest { text: text.to_string(), home, session, custom, settings, policies, speech_bank, match_controls, rbac },
                 )
                 .await
                 {

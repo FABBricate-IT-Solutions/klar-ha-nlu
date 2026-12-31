@@ -10,6 +10,7 @@ use crate::io::result_metrics::ResultMetricsStore;
 use crate::io::trainer::TrainerConsentHub;
 use crate::io::wrong_case::WrongCaseStore;
 use crate::llm::LlmEndpoint;
+use crate::rbac::{load_rbac, RbacConfig};
 use crate::session::Sessions;
 use crate::speech::{build_asr_boost, DEFAULT_MAX_TOKENS};
 use crate::types::{CustomSentence, HomeGraph, MatchControl, ParseOutcome, ParseResult, PolicyRule, Settings, SpeechBank};
@@ -29,6 +30,7 @@ pub struct AppState {
     pub policies: Arc<Mutex<Vec<PolicyRule>>>,
     pub speech_bank: Arc<Mutex<SpeechBank>>,
     pub match_controls: Arc<Mutex<Vec<MatchControl>>>,
+    pub rbac: Arc<parking_lot::RwLock<RbacConfig>>,
     pub journal: ConversationJournal,
     pub bundle: BundleStore,
     pub wrong_cases: WrongCaseStore,
@@ -80,6 +82,7 @@ impl AppState {
         voice.ha.set_on_tts_done(Arc::new(move |tts_ms: u64| {
             tts_journal.note_tts_ms(tts_ms);
         }));
+        let rbac = Arc::new(parking_lot::RwLock::new(load_rbac(&data_dir)));
         Self {
             home,
             sessions: Arc::new(Mutex::new(Sessions::default())),
@@ -88,6 +91,7 @@ impl AppState {
             policies: Arc::new(Mutex::new(loaded.policies)),
             speech_bank: Arc::new(Mutex::new(loaded.speech_bank)),
             match_controls: Arc::new(Mutex::new(loaded.match_controls)),
+            rbac,
             journal,
             bundle: BundleStore::open(&data_dir),
             wrong_cases: WrongCaseStore::open(&data_dir),

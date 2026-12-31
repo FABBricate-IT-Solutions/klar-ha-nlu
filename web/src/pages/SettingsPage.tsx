@@ -1,4 +1,4 @@
-import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, KeyRoundIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -45,6 +45,11 @@ const VoiceSettingsTab = lazy(async () => {
   return { default: mod.VoiceSettingsTab };
 });
 
+const RbacSettingsTab = lazy(async () => {
+  const mod = await import("../components/rbac/RbacSettingsTab");
+  return { default: mod.RbacSettingsTab };
+});
+
 function readTheme(theme?: Theme): Theme {
   if (theme === "light" || theme === "dark") return theme;
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -58,6 +63,8 @@ function settingsLabel(t: Messages, locale: string, view: SettingsView): string 
       return locale.toLowerCase().startsWith("de") ? "Persönlichkeit" : "Personality";
     case "klar_voice":
       return "Klar Voice";
+    case "access":
+      return locale.toLowerCase().startsWith("de") ? "Zugriff & Rollen" : "Access & Roles";
     case "languages":
       return t.settingsNavLanguages;
     case "engine":
@@ -85,6 +92,10 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
       return locale.toLowerCase().startsWith("de")
         ? "ONNX-Sprachmodelle, Upstream-STT, Home-Assistant-Bridge, Schwellwerte & Audio-Aufbewahrung."
         : "ONNX voice models, upstream STT backend, Home Assistant bridge, thresholds & audio retention.";
+    case "access":
+      return locale.toLowerCase().startsWith("de")
+        ? "RBAC-Richtlinien für Personen, Gruppen und Rollen — jede Person startet mit vollen Rechten über die Rolle User."
+        : "RBAC policies for people, groups, and roles — every person starts with full permissions via the User role.";
     case "languages":
       return t.assistLanguagesHint;
     case "engine":
@@ -106,6 +117,7 @@ const settingsIcons: Record<SettingsView, typeof SparklesIcon> = {
   llm: SparklesIcon,
   voice: MicIcon,
   klar_voice: AudioLinesIcon,
+  access: KeyRoundIcon,
   languages: MessageSquareIcon,
   engine: CpuIcon,
   lab: FlaskConicalIcon,
@@ -262,8 +274,8 @@ export function SettingsPage({
           <Button variant="outline" size="sm" type="button" onClick={() => onReplayWizard?.()}>
             {t.setupReplay}
           </Button>
-          {/* LLM, Klar Voice & Lab have their own actions; Doctor is read-only (U-24 / 6.6). */}
-          {view === "llm" || view === "doctor" || view === "klar_voice" || view === "lab" ? null : (
+          {/* LLM, Klar Voice, Access & Lab have their own actions; Doctor is read-only (U-24 / 6.6). */}
+          {view === "llm" || view === "doctor" || view === "klar_voice" || view === "access" || view === "lab" ? null : (
             <Button type="button" size="sm" disabled={saving || !loaded} onClick={() => void save()}>{t.save}</Button>
           )}
         </div>
@@ -304,6 +316,11 @@ export function SettingsPage({
       {view === "klar_voice" ? (
         <Suspense fallback={null}>
           <VoiceSettingsTab locale={locale} />
+        </Suspense>
+      ) : null}
+      {view === "access" ? (
+        <Suspense fallback={null}>
+          <RbacSettingsTab t={t} locale={locale} />
         </Suspense>
       ) : null}
       {view === "languages" && loaded ? (

@@ -30,6 +30,7 @@ pub(crate) mod onboarding;
 pub(crate) mod parse_run;
 pub(crate) mod policies;
 pub(crate) mod privacy;
+pub(crate) mod rbac;
 pub(crate) mod restore;
 pub(crate) mod result_correlations;
 pub(crate) mod result_metrics;

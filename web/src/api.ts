@@ -29,6 +29,7 @@ import type {
   WrongCaseDryRun,
   WrongCaseUpdateDialog,
 } from "./types";
+import type { RbacBundleOut, RbacConfig, RbacEvaluateIn, RbacEvaluateOut } from "./components/rbac/rbacTypes";
 import { ApiError, readErrorBody } from "./lib/apiError";
 import { parseJournalLivePayload, type JournalLiveEvent } from "./lib/journalLive";
 import { takeSseEvents } from "./lib/sse";
@@ -280,6 +281,10 @@ export const api = {
     request<EvaluateOut>("/api/v2/policies/evaluate", { method: "POST", body: JSON.stringify(body) }),
   previewSpeechTemplate: (body: SpeechPreviewIn) =>
     request<SpeechPreviewOut>("/api/v2/speech/preview", { method: "POST", body: JSON.stringify(body) }),
+  rbac: () => request<RbacBundleOut>("/api/v2/rbac"),
+  saveRbac: (body: RbacConfig) => request<RbacBundleOut>("/api/v2/rbac", { method: "POST", body: JSON.stringify(body) }),
+  evaluateRbac: (body: RbacEvaluateIn) =>
+    request<RbacEvaluateOut>("/api/v2/rbac/evaluate", { method: "POST", body: JSON.stringify(body) }),
   trainerContext: (layer: string, language?: string) => {
     const query = new URLSearchParams({ layer });
     if (language) query.set("language", language);
