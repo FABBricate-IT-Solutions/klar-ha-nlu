@@ -339,6 +339,37 @@ land_addon() {
   fi
   gh pr merge "$pr" --merge --delete-branch
   echo "Landed add-on version ${tag} via PR #${pr}"
+  sync_main_to_staging "$tag" || echo "Note: staging sync PR skipped (non-fatal)"
+}
+
+sync_main_to_staging() {
+  # Keep staging's CalVer (Cargo.toml, const.py, manifest.json) aligned with main after each
+  # stable release so :staging builds never trigger version_mismatch repairs in Home Assistant.
+  local tag="$1"
+  local sync_branch="chore/sync-main-${tag}"
+  git fetch origin main staging
+  if git merge-base --is-ancestor origin/main origin/staging; then
+    echo "staging already includes origin/main (${tag})"
+    return 0
+  fi
+  git checkout -B "$sync_branch" origin/staging
+  if ! git merge origin/main --no-edit -m "chore(release): sync ${tag} from main into staging"; then
+    git merge --abort || true
+    return 1
+  fi
+  git push --force-with-lease origin "HEAD:refs/heads/${sync_branch}"
+  local existing
+  existing="$(gh pr list --head "$sync_branch" --base staging --state open --json number --jq '.[0].number // empty')"
+  if [[ -z "$existing" ]]; then
+    local url
+    url="$(gh pr create \
+      --base staging \
+      --head "$sync_branch" \
+      --title "chore(release): sync ${tag} from main into staging" \
+      --body "Back-merge release \`${tag}\` from \`main\` into \`staging\` so engine and integration versions stay aligned.")"
+    echo "Opened staging sync PR: ${url}"
+    gh pr merge "$url" --auto --merge --delete-branch || true
+  fi
 }
 
 self_test() {

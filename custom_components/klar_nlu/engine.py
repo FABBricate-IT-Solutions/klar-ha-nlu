@@ -134,8 +134,8 @@ class KlarEngine:
         if await self._ping():
             self.token = await self.hass.async_add_executor_job(self._existing_token)
             health = await async_fetch_health(self.hass, DEFAULT_URL, self.token)
-            running_ver = str((health or {}).get("version") or "").lstrip("v")
-            wanted_ver = ENGINE_VERSION.lstrip("v")
+            running_ver = str((health or {}).get("version") or "").lstrip("v").split("-", 1)[0]
+            wanted_ver = ENGINE_VERSION.lstrip("v").split("-", 1)[0]
             if self.channel != CHANNEL_STAGING and running_ver and running_ver != wanted_ver:
                 _LOGGER.info("Replacing stale Klar engine %s with %s", running_ver, wanted_ver)
                 await self._kill_child()
@@ -452,7 +452,7 @@ async def async_check_engine_version(
         return
     engine_version = str(payload.get("version") or "").lstrip("v")
     wanted = ENGINE_VERSION.lstrip("v")
-    if not engine_version or engine_version == wanted:
+    if not engine_version or engine_version == wanted or engine_version.split("-", 1)[0] == wanted.split("-", 1)[0]:
         ir.async_delete_issue(hass, DOMAIN, "version_mismatch")
         return
     ir.async_create_issue(
