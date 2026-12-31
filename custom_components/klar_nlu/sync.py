@@ -341,7 +341,8 @@ class HomeGraphSync:
                 continue
             try:
                 _replace_live_state(row, getter(eid))
-            except Exception:  # noqa: BLE001 — state lookup is best-effort
+            except Exception as err:  # noqa: BLE001 — state lookup is best-effort
+                _LOGGER.debug("Klar state patch skipped for %s: %s", eid, err)
                 continue
             entry_patch: dict[str, Any] = {"entity_id": eid}
             if "state" in row:
