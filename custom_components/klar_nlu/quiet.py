@@ -136,8 +136,12 @@ async def _wait_until_satellites_idle(hass: Any, satellites: list[str]) -> None:
     listen = getattr(getattr(hass, "bus", None), "async_listen", None)
     if callable(listen):
         idle, wanted = asyncio.Event(), set(satellites)
-        check = lambda ev: (getattr(ev, "data", None) or {}).get("entity_id") in wanted and all(_satellite_is_idle(hass, eid) for eid in satellites) and idle.set()  # noqa: E731
-        unsub = listen("state_changed", check)
+
+        def _on_state(ev: Any) -> None:
+            if (getattr(ev, "data", None) or {}).get("entity_id") in wanted and all(_satellite_is_idle(hass, eid) for eid in satellites):
+                idle.set()
+
+        unsub = listen("state_changed", _on_state)
         try:
             if not all(_satellite_is_idle(hass, eid) for eid in satellites):
                 with contextlib.suppress(TimeoutError):
@@ -202,8 +206,9 @@ def _sibling_entities(hass: Any, satellite_id: str, device_id: str, domain: str)
         registry = entity_registry.async_get(hass)
         wanted = {item for item in (device_id,) if item}
         entity = registry.async_get(satellite_id) if satellite_id else None
-        if entity and getattr(entity, "device_id", None):
-            wanted.add(entity.device_id)
+        ent_dev = getattr(entity, "device_id", None) if entity else None
+        if isinstance(ent_dev, str) and ent_dev:
+            wanted.add(ent_dev)
         if not wanted:
             return found
         for entry in registry.entities.values():
