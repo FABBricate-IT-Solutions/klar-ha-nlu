@@ -110,6 +110,12 @@ kind = "logic"
 job = "Pure-Rust local ONNX STT inference engine for Whisper, Parakeet TDT, and Cohere Transcribe."
 
 [[responsibility.module]]
+path = "src/voice/stt_upstream.rs"
+owner = "engine"
+kind = "logic"
+job = "Pluggable upstream STT transport adapters (local ONNX, Home Assistant STT entity, OpenAI HTTP, audio.cpp, Wyoming)."
+
+[[responsibility.module]]
 path = "web/src/components/voice/VoiceEngine.tsx"
 owner = "operator-ui"
 kind = "logic"

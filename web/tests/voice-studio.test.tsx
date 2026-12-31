@@ -67,6 +67,7 @@ const sampleStatus: VoiceStatus = {
     calendars: [],
     todos: [],
     media_players: [],
+    stt_entities: [{ entity_id: "stt.home_assistant_cloud", name: "Home Assistant Link", state: "unknown" }],
   },
   models: [
     {
@@ -516,5 +517,31 @@ describe("Klar Voice routing & Studio UI", () => {
     expect(merged[1]?.session).toBeUndefined();
     expect(merged[2]?.turn?.conversation_id).toBe("c1");
     expect(merged[2]?.session?.id).toBe("s1");
+  });
+
+  it("lets operators select a discovered Home Assistant STT entity (e.g. Home Assistant Link) as upstream STT", async () => {
+    const patchSpy = vi.spyOn(voiceApi, "patchSettings").mockImplementation(async (patch) => ({
+      ...sampleStatus.settings,
+      ...patch,
+    }));
+    const onRefresh = vi.fn();
+    const { user } = renderUi(
+      <VoiceEngine status={sampleStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={onRefresh} />,
+    );
+
+    const protocolSelect = screen.getByLabelText("Protokoll");
+    await user.selectOptions(protocolSelect, "ha_stt");
+
+    const haSttSelect = screen.getByLabelText("Home-Assistant-STT-Dienst") as HTMLSelectElement;
+    expect(haSttSelect.value).toBe("stt.home_assistant_cloud");
+
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(patchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stt_upstream_mode: "ha_stt",
+        stt_upstream_ha_entity: "stt.home_assistant_cloud",
+      }),
+    );
+    patchSpy.mockRestore();
   });
 });
