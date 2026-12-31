@@ -66,6 +66,12 @@ pub struct ConversationTurn {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub entity_ids: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub intent: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub area: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm_prompt: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub candidate_id: Option<String>,
@@ -363,7 +369,19 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         _ => None,
     };
     let mut entity_ids: Vec<String> = Vec::new();
+    let mut intent_name: Option<String> = None;
+    let mut domain_name: Option<String> = None;
+    let mut area_name: Option<String> = None;
     if let Some(plan) = &outcome.plan {
+        if let Some(first) = plan.steps.first() {
+            intent_name = Some(first.intent.name.clone());
+            domain_name = first
+                .intent
+                .slot("domain")
+                .or_else(|| first.intent.slot("entity_id").and_then(|id| id.split_once('.').map(|(d, _)| d)))
+                .map(str::to_string);
+            area_name = first.intent.slot("area").or_else(|| first.intent.slot("area_name")).map(str::to_string);
+        }
         for step in &plan.steps {
             if let Some(id) = step.intent.slot("entity_id") {
                 let id = id.trim();
@@ -395,6 +413,9 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         evidence_kinds: outcome.evidence.iter().map(|item| item.kind.clone()).take(16).collect(),
         last_names,
         entity_ids,
+        intent: intent_name,
+        domain: domain_name,
+        area: area_name,
         confirm_prompt,
         candidate_id,
         preferred_area,
@@ -485,6 +506,9 @@ fn llm_turn(
         evidence_kinds: Vec::new(),
         last_names: Vec::new(),
         entity_ids: Vec::new(),
+        intent: None,
+        domain: None,
+        area: None,
         confirm_prompt: None,
         candidate_id: None,
         preferred_area: None,

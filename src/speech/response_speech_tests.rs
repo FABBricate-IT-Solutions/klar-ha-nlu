@@ -21,6 +21,8 @@ fn snap(language: &str, name: &str, slots: &[(&str, &str)], entities: Vec<Speech
         media_queue: vec![],
         forecast: vec![],
         hourly: vec![],
+        speaker: None,
+        utterance: None,
     }
 }
 

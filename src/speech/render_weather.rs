@@ -214,6 +214,8 @@ mod tests {
                 precipitation_probability: Some(80.0),
             }],
             hourly: vec![],
+            speaker: None,
+            utterance: None,
         }
     }
 

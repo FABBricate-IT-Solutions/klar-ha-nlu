@@ -12,6 +12,7 @@ const DE_DEFAULT: Lines = {
   script: ["Ich starte das Skript.", "Skript läuft.", "Erledigt."],
   template: ["Einen Moment.", "Ich schaue nach.", "Kurz prüfen."],
   llm: ["Ich denke nach.", "Einen Augenblick.", "Ich formuliere das."],
+  format_reply: ["{default}"],
 };
 
 const EN_DEFAULT: Lines = {
@@ -24,6 +25,7 @@ const EN_DEFAULT: Lines = {
   script: ["Starting the script.", "Script is running.", "Done."],
   template: ["One moment.", "Let me check.", "Looking that up."],
   llm: ["Thinking.", "One moment.", "Let me phrase that."],
+  format_reply: ["{default}"],
 };
 
 function mix(base: Lines, reply: string[], allow: string[], confirm?: string[]): Lines {

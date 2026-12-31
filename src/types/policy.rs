@@ -31,6 +31,7 @@ pub enum PolicyEffect {
     Script,
     Template,
     Llm,
+    FormatReply,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -104,6 +105,7 @@ pub enum PolicyHit {
     Script,
     Template,
     Llm,
+    FormatReply,
 }
 
 impl PolicyHit {
@@ -118,6 +120,7 @@ impl PolicyHit {
             PolicyEffect::Script => Self::Script,
             PolicyEffect::Template => Self::Template,
             PolicyEffect::Llm => Self::Llm,
+            PolicyEffect::FormatReply => Self::FormatReply,
         }
     }
 
@@ -132,6 +135,7 @@ impl PolicyHit {
             Self::Script => "script",
             Self::Template => "template",
             Self::Llm => "llm",
+            Self::FormatReply => "format_reply",
         }
     }
 
@@ -178,6 +182,7 @@ pub fn sanitize_rules(rules: Vec<PolicyRule>) -> Result<Vec<PolicyRule>, &'stati
                 }
             }
             PolicyEffect::Template | PolicyEffect::Llm => require_payload(rule.payload.as_deref(), 1, 500)?,
+            PolicyEffect::FormatReply => require_payload(rule.payload.as_deref(), 1, 400)?,
             PolicyEffect::Confirm | PolicyEffect::Block | PolicyEffect::Allow | PolicyEffect::PreferEntity | PolicyEffect::PreferArea => {}
         }
     }
@@ -219,7 +224,7 @@ pub fn sanitize_speech_bank(bank: SpeechBank) -> Result<SpeechBank, &'static str
 }
 
 pub fn first_matching_rule<'a>(rules: &'a [PolicyRule], plan: &IntentPlan) -> Option<(&'a PolicyRule, PolicyHit)> {
-    rules.iter().filter(|rule| rule.enabled).find_map(|rule| {
+    rules.iter().filter(|rule| rule.enabled && rule.effect != PolicyEffect::FormatReply).find_map(|rule| {
         plan.steps.iter().any(|step| matches_when(&rule.when, &step.intent)).then_some((rule, PolicyHit::from_effect(rule.effect)))
     })
 }
@@ -232,7 +237,7 @@ pub fn step_rules<'a>(rules: &'a [PolicyRule], plan: &IntentPlan) -> Vec<Option<
         .map(|step| {
             rules
                 .iter()
-                .filter(|rule| rule.enabled)
+                .filter(|rule| rule.enabled && rule.effect != PolicyEffect::FormatReply)
                 .find(|rule| matches_when(&rule.when, &step.intent))
                 .map(|rule| (rule, PolicyHit::from_effect(rule.effect)))
         })
@@ -448,5 +453,45 @@ mod tests {
             payload: None,
         }];
         assert!(sanitize_rules(draft).is_ok());
+    }
+
+    #[test]
+    fn format_reply_requires_payload_and_does_not_shadow_safety_rules() {
+        let missing = vec![PolicyRule {
+            id: "fmt-empty".into(),
+            enabled: true,
+            label: "x".into(),
+            when: PolicyMatch { domain: Some("climate".into()), ..PolicyMatch::default() },
+            effect: PolicyEffect::FormatReply,
+            prefer: None,
+            payload: None,
+        }];
+        assert!(sanitize_rules(missing).is_err());
+
+        let rules = vec![
+            PolicyRule {
+                id: "fmt-lock".into(),
+                enabled: true,
+                label: "Format lock".into(),
+                when: PolicyMatch { domain: Some("lock".into()), ..PolicyMatch::default() },
+                effect: PolicyEffect::FormatReply,
+                prefer: None,
+                payload: Some("{name} ist jetzt {state}.".into()),
+            },
+            PolicyRule {
+                id: "confirm-lock".into(),
+                enabled: true,
+                label: "Confirm lock".into(),
+                when: PolicyMatch { domain: Some("lock".into()), ..PolicyMatch::default() },
+                effect: PolicyEffect::Confirm,
+                prefer: None,
+                payload: None,
+            },
+        ];
+        assert!(sanitize_rules(rules.clone()).is_ok());
+        let ready = plan(Intent::new("HassTurnOff").with("entity_id", "lock.front").with("domain", "lock"));
+        let (rule, hit) = first_matching_rule(&rules, &ready).expect("confirm rule must still match");
+        assert_eq!(rule.id, "confirm-lock");
+        assert_eq!(hit, PolicyHit::Confirm);
     }
 }

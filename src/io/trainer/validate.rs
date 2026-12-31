@@ -240,7 +240,8 @@ fn ground_rules(home: &HomeGraph, rules: &[PolicyRule]) -> Vec<Issue> {
             | PolicyEffect::Reply
             | PolicyEffect::Script
             | PolicyEffect::Template
-            | PolicyEffect::Llm => {}
+            | PolicyEffect::Llm
+            | PolicyEffect::FormatReply => {}
         }
     }
     errors

@@ -1,4 +1,4 @@
-import { AudioLinesIcon, SparklesIcon } from "lucide-react";
+import { AudioLinesIcon, PenLineIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { DecisionBadge } from "./DecisionBadge";
 import { lotseCopy } from "./lotse/lotseCopy";
 import { askLotse } from "./lotse/lotseAsk";
 import { MarkWrong } from "./MarkWrong";
+import { replyStudioCopy } from "./reply-studio/replyStudioCopy";
 import { canTeachFromMiss, TeachFromMiss, teachIntentFromNames } from "./TeachFromMiss";
 import { TurnLatencyWaterfall } from "./telemetry/TurnLatencyWaterfall";
 import { canJournalReplay, journalHeard, whyThisBand } from "./WhyDrawer";
@@ -54,6 +55,7 @@ export function ConversationTimelineRow({
   voiceSettings,
   onToggleAudio,
   onOpenWhy,
+  onFormatReply,
   onReplay,
   onTeach,
   onVoiceChanged,
@@ -66,12 +68,14 @@ export function ConversationTimelineRow({
   voiceSettings?: VoiceSettings;
   onToggleAudio: (sessionId: string) => void;
   onOpenWhy: (turn: ConversationTurn) => void;
+  onFormatReply?: (turn: ConversationTurn) => void;
   onReplay: (text: string) => void;
   onTeach?: (heard: string) => void;
   onVoiceChanged: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
   const lCopy = lotseCopy(locale);
+  const rCopy = replyStudioCopy(locale);
   const { turn, session } = item;
   const heard = turn ? journalHeard(turn) : session?.transcript || "";
   const refineBand = turn ? turnRefineBand(turn.refine_band) : null;
@@ -137,6 +141,12 @@ export function ConversationTimelineRow({
               ) : null}
               {turn ? (
                 <>
+                  {onFormatReply && (turn.decision === "execute" || Boolean(turn.speech)) ? (
+                    <Button variant="outline" size="sm" type="button" onClick={() => onFormatReply(turn)}>
+                      <PenLineIcon data-icon="inline-start" className="size-3.5" />
+                      {rCopy.actionButton}
+                    </Button>
+                  ) : null}
                   <Button variant="ghost" size="sm" type="button" onClick={() => onOpenWhy(turn)}>
                     {whyThisBand(t)}
                   </Button>

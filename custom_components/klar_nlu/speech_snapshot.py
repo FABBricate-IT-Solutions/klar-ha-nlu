@@ -39,8 +39,10 @@ def build_snapshot(
     forecast: list[dict[str, Any]] | None = None,
     hourly: list[dict[str, Any]] | None = None,
     unit_system: str = "metric",
+    speaker: str | None = None,
+    utterance: str | None = None,
 ) -> dict[str, Any]:
-    return {
+    snap = {
         "schema_version": SNAPSHOT_SCHEMA,
         "language": language,
         "personality": personality or "default",
@@ -72,6 +74,11 @@ def build_snapshot(
         "forecast": [_forecast(row) for row in (forecast or [])[:MAX_FORECAST] if isinstance(row, dict)],
         "hourly": [_forecast(row) for row in (hourly or [])[:MAX_HOURLY] if isinstance(row, dict)],
     }
+    if speaker and str(speaker).strip():
+        snap["speaker"] = str(speaker).strip()[:64]
+    if utterance and str(utterance).strip():
+        snap["utterance"] = str(utterance).strip()[:256]
+    return snap
 
 
 def _num(value: Any) -> float | None:

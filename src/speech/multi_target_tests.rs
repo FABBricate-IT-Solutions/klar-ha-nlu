@@ -35,6 +35,8 @@ fn snap_with(language: &str, intent: &str, slots: &[(&str, &str)], entities: Vec
         media_queue: vec![],
         forecast: vec![],
         hourly: vec![],
+        speaker: None,
+        utterance: None,
     }
 }
 

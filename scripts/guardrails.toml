@@ -44,6 +44,12 @@ kind = "logic"
 job = "OpenAI-compatible LLM request, response and streaming chat event types."
 
 [[responsibility.module]]
+path = "src/speech/render_template.rs"
+owner = "engine"
+kind = "logic"
+job = "Match post-execute format_reply policy rules and interpolate speech template placeholders."
+
+[[responsibility.module]]
 path = "src/llm/assist.rs"
 owner = "engine"
 kind = "logic"

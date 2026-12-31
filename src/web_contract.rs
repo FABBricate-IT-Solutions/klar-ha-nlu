@@ -16,7 +16,7 @@ use crate::types::{
 use std::fmt::Write as _;
 
 pub fn policy_effects() -> &'static [&'static str] {
-    &["confirm", "block", "allow", "prefer_entity", "prefer_area", "reply", "script", "template", "llm"]
+    &["confirm", "block", "allow", "prefer_entity", "prefer_area", "reply", "script", "template", "llm", "format_reply"]
 }
 
 pub fn refine_bands() -> &'static [&'static str] {
@@ -198,6 +198,7 @@ pub fn assert_enums_match_lists() {
         PolicyEffect::Script,
         PolicyEffect::Template,
         PolicyEffect::Llm,
+        PolicyEffect::FormatReply,
     ] {
         let wire = serde_json::to_value(effect).unwrap();
         assert_listed("PolicyEffect", wire.as_str().unwrap(), policy_effects());
@@ -210,7 +211,8 @@ pub fn assert_enums_match_lists() {
             | PolicyEffect::Reply
             | PolicyEffect::Script
             | PolicyEffect::Template
-            | PolicyEffect::Llm => {}
+            | PolicyEffect::Llm
+            | PolicyEffect::FormatReply => {}
         }
     }
 
