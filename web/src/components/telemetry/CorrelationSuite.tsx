@@ -155,7 +155,10 @@ export function CorrelationSuite({
     <Card className="mb-4 overflow-visible klar-corr-card">
       <CardHeader className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <CardTitle>{copy.corrTitle}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <FlameIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+            {copy.corrTitle}
+          </CardTitle>
           <CardDescription>{copy.corrSubtitle}</CardDescription>
         </div>
         <div className="klar-segmented" role="tablist" aria-label={copy.corrTitle}>

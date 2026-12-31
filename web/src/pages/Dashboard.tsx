@@ -1,4 +1,4 @@
-import { SparklesIcon } from "lucide-react";
+import { ActivityIcon, CpuIcon, LayersIcon, LayoutGridIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { api, type VoiceHealthSummary } from "../api";
 import { Bars, DecisionMix, Donut, LlmMix, type MixRow } from "../components/charts";
@@ -341,7 +341,10 @@ export function DashboardPage({
         <div className="lg:col-span-5 flex flex-col gap-4">
           <Card className="overflow-visible klar-surface-card">
             <CardHeader className="pb-2">
-              <CardTitle>{t.confidence}</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ShieldCheckIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                {t.confidence}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <Donut high={view.counts.high} medium={view.counts.medium} low={view.counts.low} readyLabel={t.coverageReady} />
@@ -349,7 +352,10 @@ export function DashboardPage({
           </Card>
           <Card className="overflow-visible klar-surface-card flex-1">
             <CardHeader className="pb-2">
-              <CardTitle>{t.coverage}</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <LayersIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                {t.coverage}
+              </CardTitle>
               <CardDescription>{t.coverageCaption}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -377,7 +383,10 @@ export function DashboardPage({
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 mb-4">
         <Card className="overflow-visible klar-surface-card">
           <CardHeader>
-            <CardTitle>{t.decisionMix}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ActivityIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              {t.decisionMix}
+            </CardTitle>
             <CardDescription>{t.mixCaption}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -394,7 +403,10 @@ export function DashboardPage({
         </Card>
         <Card className="overflow-visible klar-surface-card">
           <CardHeader>
-            <CardTitle>{t.rooms}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <LayoutGridIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              {t.rooms}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
@@ -408,7 +420,10 @@ export function DashboardPage({
 
       <Card className="mb-4 overflow-visible klar-surface-card">
         <CardHeader>
-          <CardTitle>{t.llmCalls}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <CpuIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+            {t.llmCalls}
+          </CardTitle>
           <CardDescription>{t.llmCallsCaption}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
