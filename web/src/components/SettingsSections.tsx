@@ -631,7 +631,10 @@ export function SettingsJournalSection({
     <Card className="w-full klar-surface-card">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t.supportBundle}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <WrenchIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+            {t.supportBundle}
+          </CardTitle>
           {bundle ? (
             <span className="chip mono text-xs">
               {fill(plural(bundle.count, { one: t.recordingsOne, other: t.recordingsOther }), {

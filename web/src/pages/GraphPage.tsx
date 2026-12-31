@@ -1,5 +1,7 @@
 import { HouseIcon, LayoutGridIcon, ListIcon, RadioIcon, SearchIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "../api";
 import { voiceApi, type SatelliteView } from "../components/voice/voiceApi";
 import type { Messages } from "../i18n";
@@ -55,37 +57,41 @@ function SpatialConstellationHero({
   const totalDevices = useMemo(() => rooms.reduce((s, r) => s + r.rows.length, 0), [rooms]);
 
   return (
-    <section className="klar-home-graph-card mb-5">
-      <div className="klar-home-graph-head">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="m-0 text-sm font-semibold">
-              {de ? "Raum- & Satelliten-Konstellation" : "Room & Satellite Constellation"}
-            </h2>
-            <span className="mono text-[11px] text-muted-foreground">
-              {rooms.length} {de ? "Räume" : "rooms"} · {totalDevices} {de ? "Geräte" : "devices"}
-            </span>
-            {satellites.length > 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-medium text-cyan-300">
-                <RadioIcon className="size-3" aria-hidden="true" />
-                {satellites.length} {de ? "Klar Voice Satelliten" : "Klar Voice Satellites"}
+    <Card className="mb-5 overflow-visible klar-surface-card klar-home-graph-card">
+      <CardHeader className="pb-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+              <span className="klar-voice-badge-icon" aria-hidden="true">
+                <HouseIcon className="size-4" />
               </span>
-            ) : null}
+              <span>{de ? "Raum- & Satelliten-Konstellation" : "Room & Satellite Constellation"}</span>
+              <span className="chip mono text-[11px]">
+                {rooms.length} {de ? "Räume" : "rooms"} · {totalDevices} {de ? "Geräte" : "devices"}
+              </span>
+              {satellites.length > 0 ? (
+                <span className="chip mono inline-flex items-center gap-1.5 text-[11px] border-cyan-500/35 bg-cyan-500/10 text-cyan-300">
+                  <RadioIcon className="size-3" aria-hidden="true" />
+                  {satellites.length} {de ? "Klar Voice Satelliten" : "Klar Voice Satellites"}
+                </span>
+              ) : null}
+            </CardTitle>
+            <CardDescription className="mt-1">
+              {de
+                ? "Klicke auf einen Raum, um unten gezielt seine Geräte und Satelliten anzuzeigen."
+                : "Click any room node to focus its devices and satellites below."}
+            </CardDescription>
           </div>
-          <p className="muted m-0 mt-0.5 text-xs">
-            {de
-              ? "Klicke auf einen Raum, um unten gezielt seine Geräte und Satelliten anzuzeigen."
-              : "Click any room node to focus its devices and satellites below."}
-          </p>
+          {selectedArea ? (
+            <Button variant="outline" size="sm" type="button" onClick={() => onSelectArea(null)}>
+              {de ? "Alle Räume zeigen" : "Show all rooms"}
+            </Button>
+          ) : null}
         </div>
-        {selectedArea ? (
-          <button type="button" className="secondary text-xs" onClick={() => onSelectArea(null)}>
-            {de ? "Alle Räume zeigen" : "Show all rooms"}
-          </button>
-        ) : null}
-      </div>
+      </CardHeader>
 
-      <div className="klar-home-graph-canvas">
+      <CardContent className="pt-1">
+        <div className="klar-home-graph-canvas">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label="House spatial graph">
           <defs>
             <radialGradient id={`gh-hub-${uid}`} cx="50%" cy="50%" r="50%">
@@ -219,9 +225,9 @@ function SpatialConstellationHero({
                   <RadioIcon className="size-3 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 truncate">{sat.name}</span>
                   {sat.area ? (
-                    <span className="text-[10px] opacity-75">· {sat.area}</span>
+                    <span className="shrink-0 whitespace-nowrap text-[10px] opacity-75">· {sat.area}</span>
                   ) : isUnassigned ? (
-                    <span className="text-[10px] opacity-65">· {de ? "kein Raum" : "unassigned"}</span>
+                    <span className="shrink-0 whitespace-nowrap text-[10px] opacity-65">· {de ? "kein Raum" : "unassigned"}</span>
                   ) : null}
                   <span className="mono shrink-0 whitespace-nowrap text-[10px] opacity-90">{sat.state}</span>
                 </span>
@@ -229,8 +235,9 @@ function SpatialConstellationHero({
             })}
           </div>
         ) : null}
-      </div>
-    </section>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

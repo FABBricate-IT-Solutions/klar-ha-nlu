@@ -376,7 +376,10 @@ export function VoiceEngine({
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">{copy.tuningTitle}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <GaugeIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              {copy.tuningTitle}
+            </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3.5 text-xs">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

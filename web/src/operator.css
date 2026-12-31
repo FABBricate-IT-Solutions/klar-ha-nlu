@@ -921,8 +921,8 @@ button.guide-step:hover {
   .trainer-dock {
     width: 100vw;
     height: 100%;
-    padding-top: env(safe-area-inset-top, 0);
-    padding-bottom: var(--klar-safe-bottom, env(safe-area-inset-bottom, 0));
+    padding-top: var(--klar-safe-top, env(safe-area-inset-top, 0px));
+    padding-bottom: var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px));
     box-shadow: none;
   }
 
