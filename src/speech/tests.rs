@@ -172,7 +172,7 @@ fn climate_set_speaks_degrees() {
         ],
         vec![],
     ));
-    assert_eq!(out.speech, "Heizung Wohnzimmer auf 21 Grad.");
+    assert_eq!(out.speech, "Heizung Wohnzimmer auf 21 Grad Celsius.");
     let missing = render_snapshot(&snap(
         "HassClimateSetTemperature",
         vec![SpeechSlot { name: "name".into(), value: "Heizung Wohnzimmer".into() }],
@@ -193,7 +193,7 @@ fn climate_speech_uses_operator_unit() {
         vec![],
     );
     set.unit_system = UnitSystem::Imperial;
-    assert_eq!(render_snapshot(&set).speech, "Heizung Wohnzimmer auf 70 Fahrenheit.");
+    assert_eq!(render_snapshot(&set).speech, "Heizung Wohnzimmer auf 70 Grad Fahrenheit.");
     let climate = entity(
         "climate.wohnzimmer",
         "Heizung Wohnzimmer",
@@ -210,7 +210,50 @@ fn climate_speech_uses_operator_unit() {
         vec![climate],
     );
     query.unit_system = UnitSystem::Imperial;
-    assert_eq!(render_snapshot(&query).speech, "Wohnzimmer 70,7 Fahrenheit.");
+    assert_eq!(render_snapshot(&query).speech, "Wohnzimmer 70,7 Grad Fahrenheit.");
+}
+
+#[test]
+fn climate_get_state_reports_setpoint_while_get_temperature_reports_current_reading() {
+    let mut climate = entity(
+        "climate.wohnzimmer_heizung_wohnzimmer",
+        "Heizung Wohnzimmer",
+        "climate",
+        "heat",
+        BTreeMap::from([
+            ("current_temperature".into(), serde_json::json!(21.6)),
+            ("temperature".into(), serde_json::json!(24.0)),
+            ("temperature_unit".into(), serde_json::json!("°C")),
+        ]),
+    );
+    climate.area_name = Some("Wohnzimmer".into());
+
+    // "Wie ist die Heizung im Wohnzimmer eingestellt?" -> HassGetState -> setpoint (24 Grad Celsius)
+    let setpoint_q = snap(
+        "HassGetState",
+        vec![SpeechSlot { name: "entity_id".into(), value: "climate.wohnzimmer_heizung_wohnzimmer".into() }],
+        vec![climate.clone()],
+    );
+    let setpoint_speech = render_snapshot(&setpoint_q).speech;
+    assert_eq!(setpoint_speech, "Heizung Wohnzimmer auf 24 Grad Celsius.");
+
+    // "Wie warm ist es im Wohnzimmer?" -> HassClimateGetTemperature -> current room temp (21,6 Grad Celsius)
+    let room_q = snap(
+        "HassClimateGetTemperature",
+        vec![SpeechSlot { name: "entity_id".into(), value: "climate.wohnzimmer_heizung_wohnzimmer".into() }],
+        vec![climate.clone()],
+    );
+    assert_eq!(render_snapshot(&room_q).speech, "Wohnzimmer 21,6 Grad Celsius.");
+
+    // Turned off thermostat reports "aus", not a stale setpoint.
+    let mut off_climate = climate;
+    off_climate.state = "off".into();
+    let off_q = snap(
+        "HassGetState",
+        vec![SpeechSlot { name: "entity_id".into(), value: "climate.wohnzimmer_heizung_wohnzimmer".into() }],
+        vec![off_climate],
+    );
+    assert!(render_snapshot(&off_q).speech.contains("aus"), "{}", render_snapshot(&off_q).speech);
 }
 
 #[test]

@@ -101,7 +101,7 @@ fn facts_follow_a_fixed_order() {
     ];
     assert_eq!(
         spoken("de", "Wohnzimmer", &rows),
-        "Im Wohnzimmer Licht an, Stecker aus, jemand da, 22 Grad, 40 Lux, R2D2 pausiert, Heizung heizt."
+        "Im Wohnzimmer Licht an, Stecker aus, jemand da, 22 Grad Celsius, 40 Lux, R2D2 pausiert, Heizung heizt."
     );
 }
 
@@ -112,7 +112,7 @@ fn a_reading_replaces_its_sensor_and_an_idle_thermostat() {
     let rows = [entity("light.kugel", "Kugel", "on"), entity("light.decke", "Schlafzimmer Licht", "on"), idle];
     let sensor = classed("sensor.temp", "Heizung Temperatur", "23", "temperature");
     let rows: Vec<Value> = rows.into_iter().chain([sensor]).collect();
-    assert_eq!(spoken("de", "Schlafzimmer", &rows), "Im Schlafzimmer Kugel an, Licht an, 23 Grad.");
+    assert_eq!(spoken("de", "Schlafzimmer", &rows), "Im Schlafzimmer Kugel an, Licht an, 23 Grad Celsius.");
 }
 
 #[test]
