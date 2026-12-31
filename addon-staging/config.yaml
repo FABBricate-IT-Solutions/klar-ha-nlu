@@ -1,5 +1,5 @@
 name: Klar NLU (Staging)
-version: "2026.12.17"
+version: "2026.12.18"
 slug: klar_nlu_staging
 description: Staging/RC von Klar NLU (67 Sprachen, Assist-Alternative). Nicht Produktion. Image-Tag staging.
 url: https://github.com/FABBricate-IT-Solutions/klar-ha-nlu

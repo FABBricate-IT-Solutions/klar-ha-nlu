@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.18](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.17...2026.12.18) - 2026-12-31
+
+
+
+### Bug Fixes
+
+- **web:** prevent duplicate top safe-area gap in Lotse dock and Wizard inside HA iframe (#695)([2b17bfb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2b17bfb8da681c6872e7c765adc2da906ee45728))
+
+- **web:** theme Home Assistant hass-subpage toolbar to Klar neutral gray (#693)([1a9da8b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1a9da8b7404b89098171878606b5be2a85a0f158))
+
+- **web:** expand HA hass-subpage iframe past bottom safe-area gap and fix VoicePeople mobile clipping (#692)([52a0b4c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/52a0b4cfb29caeb53c878f16806fa73697de5ac0))
+
+- **web,ha:** fix mobile iframe viewport height, Voice model card overflow, and responsive layouts (#691)([8524781](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8524781f190c582a2816dd4582c0ab0a5bd4dcee))
+
+
+### Miscellaneous
+
+- bring main into the promotion([2685ccf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2685ccf9bd5063ee94a2aef324b291f1d0925aee))
+
 ## [2026.12.17](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.16...2026.12.17) - 2026-12-30
 
 
