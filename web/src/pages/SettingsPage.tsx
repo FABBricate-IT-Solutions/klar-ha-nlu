@@ -1,4 +1,4 @@
-import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, KeyRoundIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, KeyRoundIcon, MessageSquareIcon, MicIcon, SaveIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -64,7 +64,7 @@ function settingsLabel(t: Messages, locale: string, view: SettingsView): string 
     case "klar_voice":
       return "Klar Voice";
     case "access":
-      return locale.toLowerCase().startsWith("de") ? "Zugriff & Rollen" : "Access & Roles";
+      return t.settingsNavAccess;
     case "languages":
       return t.settingsNavLanguages;
     case "engine":
@@ -93,9 +93,7 @@ function settingsHint(t: Messages, locale: string, view: SettingsView): string {
         ? "ONNX-Sprachmodelle, Upstream-STT, Home-Assistant-Bridge, Schwellwerte & Audio-Aufbewahrung."
         : "ONNX voice models, upstream STT backend, Home Assistant bridge, thresholds & audio retention.";
     case "access":
-      return locale.toLowerCase().startsWith("de")
-        ? "RBAC-Richtlinien für Personen, Gruppen und Rollen — jede Person startet mit vollen Rechten über die Rolle User."
-        : "RBAC policies for people, groups, and roles — every person starts with full permissions via the User role.";
+      return t.settingsAccessHint;
     case "languages":
       return t.assistLanguagesHint;
     case "engine":
@@ -283,7 +281,13 @@ export function SettingsPage({
       {showDirty ? (
         <div className="klar-dirty-bar" role="status">
           <strong className="text-xs">{t.unsavedChanges}</strong>
-          <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
+            <Button type="button" size="sm" variant="default" disabled={saving || !loaded} onClick={() => void save()}>
+              <SaveIcon className="size-3.5" />
+              {t.saveNow}
+            </Button>
+          </div>
         </div>
       ) : null}
       <div className="flex flex-col gap-2.5">

@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Kattints egy gombra, vagy válaszolj: „{yes}” / „{no}”.",
   "trainerApprovalPlaceholder": "Jóváhagyásra vár — kattints fent, vagy írd be: „{yes}” / „{no}”…",
   "trainerApprovalInvalid": "Jóváhagyás szükséges ({tool}): kattints egy gombra, vagy válaszolj „{yes}” / „{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Válasz formázása",
+  "payloadFormatReply": "Válaszsablon helyőrzőkkel, pl. A(z) {area} hőmérséklete {current_temp} {unit}.",
+  "saveNow": "Mentés most",
+  "settingsNavAccess": "Hozzáférés és szerepek",
+  "settingsAccessHint": "RBAC-irányelvek személyekhez, csoportokhoz és szerepekhez — mindenki teljes jogosultsággal indul a User szereppel.",
+  "customizeReply": "Válasz testreszabása"
 }

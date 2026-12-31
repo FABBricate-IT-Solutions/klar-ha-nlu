@@ -542,6 +542,10 @@
   "trainerApprovalHint": "બટન ક્લિક કરો અથવા “{yes}” / “{no}” જવાબ આપો.",
   "trainerApprovalPlaceholder": "મંજૂરી બાકી — ઉપર ક્લિક કરો અથવા “{yes}” / “{no}” લખો…",
   "trainerApprovalInvalid": "મંજૂરી જરૂરી ({tool}): બટન ક્લિક કરો અથવા “{yes}” / “{no}” જવાબ આપો.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "જવાબ ફોર્મેટ કરો",
+  "payloadFormatReply": "પ્લેસહોલ્ડર્સ સાથે જવાબ ટેમ્પ્લેટ, દા.ત. {area} માં {current_temp} {unit} છે.",
+  "saveNow": "હમણાં સાચવો",
+  "settingsNavAccess": "ઍક્સેસ અને ભૂમિકાઓ",
+  "settingsAccessHint": "વ્યક્તિઓ, જૂથો અને ભૂમિકાઓ માટે RBAC નીતિઓ — દરેક વ્યક્તિ User ભૂમિકાથી પૂર્ણ અધિકાર સાથે શરૂઆત કરે છે.",
+  "customizeReply": "જવાબ કસ્ટમાઇઝ કરો"
 }

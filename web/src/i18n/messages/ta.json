@@ -542,6 +542,10 @@
   "trainerApprovalHint": "பொத்தானை கிளிக் செய்யவும் அல்லது “{yes}” / “{no}” என பதிலளிக்கவும்.",
   "trainerApprovalPlaceholder": "அனுமதி நிலுவையில் — மேலே கிளிக் செய்யவும் அல்லது “{yes}” / “{no}” தட்டச்சு செய்யவும்…",
   "trainerApprovalInvalid": "அனுமதி தேவை ({tool}): பொத்தானை கிளிக் செய்யவும் அல்லது “{yes}” / “{no}” என பதிலளிக்கவும்.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "பதிலை வடிவமை",
+  "payloadFormatReply": "மாறிகளுடன் பதில் வார்ப்புரு, எ.கா. {area}-இல் {current_temp} {unit}.",
+  "saveNow": "இப்போது சேமி",
+  "settingsNavAccess": "அணுகல் & பங்குகள்",
+  "settingsAccessHint": "நபர்கள், குழுக்கள் மற்றும் பங்குகளுக்கான RBAC கொள்கைகள் — ஒவ்வொருவரும் User பங்கு மூலம் முழு உரிமைகளுடன் தொடங்குவர்.",
+  "customizeReply": "பதிலைத் தனிப்பயனாக்கு"
 }

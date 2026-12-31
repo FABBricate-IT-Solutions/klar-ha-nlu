@@ -142,7 +142,7 @@ export function ConversationTimelineRow({
                   {onFormatReply && (turn.decision === "execute" || Boolean(turn.speech)) ? (
                     <Button variant="outline" size="sm" type="button" onClick={() => onFormatReply(turn)}>
                       <PenLineIcon data-icon="inline-start" className="size-3.5" />
-                      {de ? "Antwort anpassen" : "Customize reply"}
+                      {t.customizeReply}
                     </Button>
                   ) : null}
                   <Button variant="ghost" size="sm" type="button" onClick={() => onOpenWhy(turn)}>

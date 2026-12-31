@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Натиснете бутон или отговорете „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Очаква се одобрение — натиснете отгоре или напишете „{yes}“ / „{no}“…",
   "trainerApprovalInvalid": "Необходимо е одобрение ({tool}): натиснете бутон или отговорете „{yes}“ / „{no}“.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Форматирай отговор",
+  "payloadFormatReply": "Шаблон за отговор с параметри, напр. В {area} е {current_temp} {unit}.",
+  "saveNow": "Запази сега",
+  "settingsNavAccess": "Достъп и роли",
+  "settingsAccessHint": "RBAC политики за хора, групи и роли — всеки човек започва с пълни права чрез ролята User.",
+  "customizeReply": "Персонализирай отговора"
 }

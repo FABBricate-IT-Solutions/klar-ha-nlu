@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Bir düğmeye tıklayın veya “{yes}” / “{no}” yanıtını verin.",
   "trainerApprovalPlaceholder": "Onay bekleniyor — yukarı tıklayın veya “{yes}” / “{no}” yazın…",
   "trainerApprovalInvalid": "Onay gerekli ({tool}): bir düğmeye tıklayın veya “{yes}” / “{no}” yanıtını verin.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Yanıtı biçimlendir",
+  "payloadFormatReply": "Yer tutuculu yanıt şablonu, örn. {area} sıcaklığı {current_temp} {unit}.",
+  "saveNow": "Şimdi kaydet",
+  "settingsNavAccess": "Erişim ve Roller",
+  "settingsAccessHint": "Kişiler, gruplar ve roller için RBAC politikaları — her kişi User rolüyle tam yetkiyle başlar.",
+  "customizeReply": "Yanıtı özelleştir"
 }

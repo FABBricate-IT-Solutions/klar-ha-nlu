@@ -542,6 +542,10 @@
   "trainerApprovalHint": "बटणावर क्लिक करा किंवा “{yes}” / “{no}” उत्तर द्या.",
   "trainerApprovalPlaceholder": "परवानगी प्रलंबित — वर क्लिक करा किंवा “{yes}” / “{no}” टाइप करा…",
   "trainerApprovalInvalid": "परवानगी आवश्यक ({tool}): बटणावर क्लिक करा किंवा “{yes}” / “{no}” उत्तर द्या.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "उत्तर फॉरमॅट करा",
+  "payloadFormatReply": "प्लेसहोल्डर्ससह उत्तर साचा, उदा. {area} मध्ये {current_temp} {unit} आहे.",
+  "saveNow": "आत्ता जतन करा",
+  "settingsNavAccess": "प्रवेश आणि भूमिका",
+  "settingsAccessHint": "व्यक्ती, गट आणि भूमिकांसाठी RBAC धोरणे — प्रत्येक व्यक्ती User भूमिकेसह पूर्ण अधिकारांसह सुरू होते.",
+  "customizeReply": "उत्तर सानुकूलित करा"
 }

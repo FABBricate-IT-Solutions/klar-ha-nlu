@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Sakatu botoi bat edo erantzun «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "Onarpenaren zain — sakatu goian edo idatzi «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Onarpena behar da ({tool}): sakatu botoi bat edo erantzun «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formateatu erantzuna",
+  "payloadFormatReply": "Erantzun-txantiloia leku-markekin, adib. {area} gelan {current_temp} {unit} daude.",
+  "saveNow": "Gorde orain",
+  "settingsNavAccess": "Sarbidea eta rolak",
+  "settingsAccessHint": "RBAC politikak pertsona, talde eta roletarako — pertsona bakoitzak baimen guztiak ditu User rolaren bidez.",
+  "customizeReply": "Pertsonalizatu erantzuna"
 }

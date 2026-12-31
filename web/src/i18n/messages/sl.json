@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Kliknite gumb ali odgovorite »{yes}« / »{no}«.",
   "trainerApprovalPlaceholder": "Čaka na odobritev — kliknite zgoraj ali vnesite »{yes}« / »{no}«…",
   "trainerApprovalInvalid": "Potrebna je odobritev ({tool}): kliknite gumb ali odgovorite »{yes}« / »{no}«.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Oblikuj odgovor",
+  "payloadFormatReply": "Predloga odgovora z oznakami, npr. V {area} je {current_temp} {unit}.",
+  "saveNow": "Shrani zdaj",
+  "settingsNavAccess": "Dostop in vloge",
+  "settingsAccessHint": "RBAC-pravila za osebe, skupine in vloge — vsaka oseba začne s polnimi pravicami prek vloge User.",
+  "customizeReply": "Prilagodi odgovor"
 }

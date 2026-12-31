@@ -542,6 +542,10 @@
   "trainerApprovalHint": "একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।",
   "trainerApprovalPlaceholder": "অনুমোদন বাকি — উপরে ক্লিক করুন বা “{yes}” / “{no}” টাইপ করুন…",
   "trainerApprovalInvalid": "অনুমোদন প্রয়োজন ({tool}): একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "উত্তর ফরম্যাট করুন",
+  "payloadFormatReply": "প্লেসহোল্ডারসহ উত্তর টেমপ্লেট, যেমন {area}-এ {current_temp} {unit}।",
+  "saveNow": "এখনই সংরক্ষণ করুন",
+  "settingsNavAccess": "অ্যাক্সেস ও ভূমিকা",
+  "settingsAccessHint": "ব্যক্তি, গোষ্ঠী ও ভূমিকার জন্য RBAC নীতি — প্রতিটি ব্যক্তি User ভূমিকার মাধ্যমে পূর্ণ অধিকার পায়।",
+  "customizeReply": "উত্তর কাস্টমাইজ করুন"
 }

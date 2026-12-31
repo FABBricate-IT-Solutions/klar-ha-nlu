@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։",
   "trainerApprovalPlaceholder": "Սպասում է հաստատման — սեղմեք վերևում կամ մուտքագրեք «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Պահանջվում է հաստատում ({tool}). սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Ձևաչափել պատասխանը",
+  "payloadFormatReply": "Պատասխանի ձևանմուշ տեղապահներով, օր.՝ {area}-ում {current_temp} {unit} է։",
+  "saveNow": "Պահպանել հիմա",
+  "settingsNavAccess": "Մուտք և դերեր",
+  "settingsAccessHint": "RBAC քաղաքականություններ մարդկանց, խմբերի և դերերի համար — յուրաքանչյուրը սկսում է լիարժեք իրավունքներով User դերով։",
+  "customizeReply": "Կարգավորել պատասխանը"
 }

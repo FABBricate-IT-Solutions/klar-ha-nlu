@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klik butang atau balas “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Menunggu kelulusan — klik di atas atau taip “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Kelulusan diperlukan ({tool}): klik butang atau balas “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Format balasan",
+  "payloadFormatReply": "Templat balasan dengan pemegang tempat, cth. Di {area} ialah {current_temp} {unit}.",
+  "saveNow": "Simpan sekarang",
+  "settingsNavAccess": "Akses & Peranan",
+  "settingsAccessHint": "Dasar RBAC untuk orang, kumpulan dan peranan — setiap orang bermula dengan hak penuh melalui peranan User.",
+  "customizeReply": "Sesuaikan balasan"
 }

@@ -139,4 +139,18 @@ describe("the Settings page", () => {
     expect(await screen.findByText(en.saveExperimentalRefused)).toBeInTheDocument();
     expect(engine.stored.settings.experimental_languages).toBe(false);
   });
+
+  it("lets the operator save directly from the sticky unsaved-changes bar", async () => {
+    const engine = fakeEngine();
+    const { user } = openSettings("engine");
+    const toggle = await screen.findByRole("switch", { name: en.nluRag });
+
+    await user.click(toggle);
+    expect(screen.getByText(en.unsavedChanges)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save now" }));
+
+    expect(await screen.findByText(en.saveOk)).toBeInTheDocument();
+    expect(engine.stored.settings.nlu_rag).toBe(true);
+    await waitFor(() => expect(screen.queryByText(en.unsavedChanges)).not.toBeInTheDocument());
+  });
 });

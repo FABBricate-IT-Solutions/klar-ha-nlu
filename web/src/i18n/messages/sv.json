@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klicka på en knapp eller svara ”{yes}” / ”{no}”.",
   "trainerApprovalPlaceholder": "Väntar på godkännande — klicka ovan eller skriv ”{yes}” / ”{no}”…",
   "trainerApprovalInvalid": "Godkännande krävs ({tool}): klicka på en knapp eller svara ”{yes}” / ”{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatera svar",
+  "payloadFormatReply": "Svarsmall med platshållare, t.ex. I {area} är det {current_temp} {unit}.",
+  "saveNow": "Spara nu",
+  "settingsNavAccess": "Åtkomst & Roller",
+  "settingsAccessHint": "RBAC-regler för personer, grupper och roller — varje person börjar med fulla rättigheter via rollen User.",
+  "customizeReply": "Anpassa svar"
 }

@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Товч дарна уу эсвэл “{yes}” / “{no}” гэж хариулна уу.",
   "trainerApprovalPlaceholder": "Зөвшөөрөл хүлээгдэж байна — дээр дарна уу эсвэл “{yes}” / “{no}” бичнэ үү…",
   "trainerApprovalInvalid": "Зөвшөөрөл шаардлагатай ({tool}): товч дарна уу эсвэл “{yes}” / “{no}” гэж хариулна уу.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Хариулт хэлбэржүүлэх",
+  "payloadFormatReply": "Орлуулагчтай хариултын загвар, ж.нь {area}-д {current_temp} {unit} байна.",
+  "saveNow": "Одоо хадгалах",
+  "settingsNavAccess": "Хандалт ба үүрэг",
+  "settingsAccessHint": "Хүмүүс, бүлэг болон үүргийн RBAC бодлого — хүн бүр User үүргээр бүрэн эрхтэй эхэлнэ.",
+  "customizeReply": "Хариулт тохируулах"
 }

@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Noklikšķiniet uz pogas vai atbildiet “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Gaida apstiprinājumu — noklikšķiniet augstāk vai ierakstiet “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Nepieciešams apstiprinājums ({tool}): noklikšķiniet uz pogas vai atbildiet “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatēt atbildi",
+  "payloadFormatReply": "Atbildes veidne ar vietturiem, piem., {area} ir {current_temp} {unit}.",
+  "saveNow": "Saglabāt tagad",
+  "settingsNavAccess": "Piekļuve un lomas",
+  "settingsAccessHint": "RBAC politikas personām, grupām un lomām — katra persona sāk ar pilnām tiesībām caur lomu User.",
+  "customizeReply": "Pielāgot atbildi"
 }

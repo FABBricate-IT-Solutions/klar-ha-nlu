@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Preme un botón ou responde «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "Aprobación pendente — preme arriba ou escribe «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Requírese aprobación ({tool}): preme un botón ou responde «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatar resposta",
+  "payloadFormatReply": "Modelo de resposta con marcadores, p. ex. En {area} hai {current_temp} {unit}.",
+  "saveNow": "Gardar agora",
+  "settingsNavAccess": "Acceso e roles",
+  "settingsAccessHint": "Políticas RBAC para persoas, grupos e roles — cada persoa comeza con todos os permisos co rol User.",
+  "customizeReply": "Personalizar resposta"
 }

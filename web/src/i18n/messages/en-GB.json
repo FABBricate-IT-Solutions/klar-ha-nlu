@@ -543,5 +543,9 @@
   "trainerApprovalPlaceholder": "Approval pending — click above or type “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Approval needed ({tool}): click a button or reply “{yes}” / “{no}”.",
   "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}.",
+  "saveNow": "Save now",
+  "settingsNavAccess": "Access & Roles",
+  "settingsAccessHint": "RBAC policies for people, groups, and roles — every person starts with full permissions via the User role.",
+  "customizeReply": "Customise reply"
 }

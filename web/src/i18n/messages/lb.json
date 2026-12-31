@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klick op e Knäppchen oder äntwert „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Fräigab steet aus — klick uewen oder tipp „{yes}“ / „{no}“…",
   "trainerApprovalInvalid": "Fräigab néideg ({tool}): klick op e Knäppchen oder äntwert „{yes}“ / „{no}“.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Äntwert formuléieren",
+  "payloadFormatReply": "Äntwert-Schema mat Plazhaler, z. B. Am {area} sinn et {current_temp} {unit}.",
+  "saveNow": "Elo späicheren",
+  "settingsNavAccess": "Zougrëff & Rollen",
+  "settingsAccessHint": "RBAC-Reegelen fir Persounen, Gruppen a Rollen — all Persoun start mat volle Rechter iwwer d'Roll User.",
+  "customizeReply": "Äntwert upassen"
 }

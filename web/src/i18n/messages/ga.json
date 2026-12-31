@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Cliceáil cnaipe nó freagair “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Ceadaíocht ar feitheamh — cliceáil thuas nó clóscríobh “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Ceadaíocht de dhíth ({tool}): cliceáil cnaipe nó freagair “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formáidigh freagra",
+  "payloadFormatReply": "Teimpléad freagra le sealbhóirí, m.sh. I {area} tá sé {current_temp} {unit}.",
+  "saveNow": "Sábháil anois",
+  "settingsNavAccess": "Rochtain & Róil",
+  "settingsAccessHint": "Polasaithe RBAC do dhaoine, grúpaí agus róil — tosaíonn gach duine le ceadanna iomlána tríd an ról User.",
+  "customizeReply": "Saincheap freagra"
 }

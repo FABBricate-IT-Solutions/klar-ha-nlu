@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Smelltu á hnapp eða svaraðu „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Beðið eftir samþykki — smelltu að ofan eða skrifaðu „{yes}“ / „{no}“…",
   "trainerApprovalInvalid": "Samþykki nauðsynlegt ({tool}): smelltu á hnapp eða svaraðu „{yes}“ / „{no}“.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Sníða svar",
+  "payloadFormatReply": "Svarsniðmát með breytum, t.d. Í {area} er {current_temp} {unit}.",
+  "saveNow": "Vista núna",
+  "settingsNavAccess": "Aðgangur og hlutverk",
+  "settingsAccessHint": "RBAC-reglur fyrir fólk, hópa og hlutverk — hver einstaklingur byrjar með full réttindi gegnum User-hlutverkið.",
+  "customizeReply": "Sérsníða svar"
 }

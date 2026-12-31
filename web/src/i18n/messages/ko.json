@@ -542,6 +542,10 @@
   "trainerApprovalHint": "버튼을 클릭하거나 “{yes}” / “{no}”로 답장하세요.",
   "trainerApprovalPlaceholder": "승인 대기 중 — 위를 클릭하거나 “{yes}” / “{no}” 입력…",
   "trainerApprovalInvalid": "승인이 필요합니다 ({tool}): 버튼을 클릭하거나 “{yes}” / “{no}”로 답장하세요.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "답변 형식 지정",
+  "payloadFormatReply": "자리 표시자가 있는 답변 템플릿(예: {area}의 온도는 {current_temp} {unit}입니다).",
+  "saveNow": "지금 저장",
+  "settingsNavAccess": "접근 및 역할",
+  "settingsAccessHint": "사람, 그룹 및 역할에 대한 RBAC 정책 — 모든 사용자는 User 역할로 전체 권한을 기본 보유합니다.",
+  "customizeReply": "답변 맞춤 설정"
 }
