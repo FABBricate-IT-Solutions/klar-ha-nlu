@@ -110,7 +110,7 @@ export function DoctorCard({ t, locale }: { t: Messages; locale: string }) {
             <p className="caption text-destructive">{copy.unavailable}</p>
           ) : (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <DoctorTile
                   icon={<CpuIcon className="size-4" />}
                   label={copy.build}
@@ -164,7 +164,7 @@ export function DoctorCard({ t, locale }: { t: Messages; locale: string }) {
                     req {reqs} · overlay {writes} · wyoming {wyomingConns}
                   </span>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <OpsBar label={de ? "HTTP-Anfragen" : "HTTP requests"} value={reqs} max={opsMax} tone="is-cyan" />
                   <OpsBar label={de ? "Overlay-Writes" : "Overlay writes"} value={writes} max={opsMax} tone="is-brand" />
                   <OpsBar label={de ? "Wyoming-Verbindungen" : "Wyoming connects"} value={wyomingConns} max={opsMax} tone="is-high" />

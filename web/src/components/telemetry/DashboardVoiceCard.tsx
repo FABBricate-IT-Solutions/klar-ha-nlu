@@ -145,7 +145,7 @@ export function DashboardVoiceCard({
           </div>
         ) : null}
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {/* Last Recognized Speaker */}
           <div className="klar-voice-stat">
             <span className="klar-voice-stat-label">

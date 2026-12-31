@@ -1,4 +1,4 @@
-import { SparklesIcon } from "lucide-react";
+import { GaugeIcon, SparklesIcon } from "lucide-react";
 import { Bars } from "./charts";
 import { Empty } from "./common";
 import { askLotse } from "./lotse/lotseAsk";
@@ -29,7 +29,10 @@ export function ResultMetricsCard({
     <Card className="mb-4 overflow-visible">
       <CardHeader className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-start">
         <div>
-          <CardTitle>{t.resultMetrics}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <GaugeIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+            {t.resultMetrics}
+          </CardTitle>
           <CardDescription>{t.resultMetricsCaption}</CardDescription>
         </div>
         <Button

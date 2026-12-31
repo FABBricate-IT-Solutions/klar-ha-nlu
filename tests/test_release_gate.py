@@ -51,8 +51,9 @@ class NoPartialPublishTests(unittest.TestCase):
     """V-05: do not publish a GitHub Release or push images until both arches and the scan succeed."""
 
     def test_build_matrix_fails_fast(self) -> None:
-        strategy = load("build.yml")["jobs"]["build"]["strategy"]
-        self.assertTrue(strategy["fail-fast"])
+        jobs = load("build.yml")["jobs"]
+        self.assertTrue(jobs["build"]["strategy"]["fail-fast"])
+        self.assertTrue(jobs["build-hacs"]["strategy"]["fail-fast"])
 
     def test_matrix_builds_and_smokes_before_any_push(self) -> None:
         build = load("build.yml")["jobs"]["build"]
@@ -69,7 +70,8 @@ class NoPartialPublishTests(unittest.TestCase):
     def test_images_are_pushed_only_after_every_arch_succeeds(self) -> None:
         jobs = load("build.yml")["jobs"]
         self.assertIn("docker-publish", jobs)
-        self.assertEqual(jobs["docker-publish"]["needs"], "build")
+        needs = jobs["docker-publish"]["needs"]
+        self.assertEqual(sorted(needs), ["build", "build-hacs"])
         publish_runs = run_steps(jobs["docker-publish"])
         self.assertIn("docker load", publish_runs)
         self.assertIn("docker push", publish_runs)
@@ -78,6 +80,7 @@ class NoPartialPublishTests(unittest.TestCase):
     def test_github_release_waits_for_images_and_scan(self) -> None:
         jobs = load("build.yml")["jobs"]
         needs = jobs["release"]["needs"]
+        self.assertIn("build-hacs", needs)
         self.assertIn("docker-publish", needs)
         self.assertIn("trivy", needs)
         self.assertEqual(jobs["trivy"]["needs"], "docker-publish")
@@ -105,18 +108,18 @@ class ReleaseTargetsOnEveryPrTests(unittest.TestCase):
         self.assertIn("docker-smoke.sh", runs)
 
         # Release workflow ships both musl standalone tarballs (--no-default-features) and gnu+ONNX images.
-        build_job = load("build.yml")["jobs"]["build"]
-        matrix = build_job["strategy"]["matrix"]["include"]
+        build_jobs = load("build.yml")["jobs"]
+        hacs_job = build_jobs["build-hacs"]
+        build_job = build_jobs["build"]
         self.assertEqual(
-            {row["musl_target"] for row in matrix},
+            {row["musl_target"] for row in hacs_job["strategy"]["matrix"]["include"]},
             {"x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"},
         )
         self.assertEqual(
-            {row["gnu_target"] for row in matrix},
+            {row["gnu_target"] for row in build_job["strategy"]["matrix"]["include"]},
             {"x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"},
         )
-        build_runs = run_steps(build_job)
-        self.assertIn("--no-default-features", build_runs)
+        self.assertIn("--no-default-features", run_steps(hacs_job))
 
     def test_ci_builds_the_root_dockerfile(self) -> None:
         job = load("ci.yml")["jobs"]["dockerfile-root"]

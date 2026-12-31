@@ -42,10 +42,10 @@ const BUDGET = {
   // 4645/1595 JS + 192/32 CSS: Dashboard Command Center, gradient/labeled charts, safe-zone scatter,
   // mirrored VoiceWaveform, Settings Studio overhaul (Doctor bento, Backup dropzone, tactile rows),
   // and designer Conversation/Voice Timelines with inline mini-waveforms & event traces (first-paint gzip ~369 kB / 500 kB).
-  // 4680/1610 JS + 202/34 CSS: Klar Voice Setup Wizard (Local ONNX STT Whisper/Parakeet/Cohere + CPU/GPU/NPU/Hybrid
-  // accelerator UI), VoiceModelsCard STT catalog, and redesigned Spatial House Constellation & Bento Room Map.
+  // 4680/1610 JS + 204/34 CSS: Klar Voice Setup Wizard (Local ONNX STT Whisper/Parakeet/Cohere + CPU/GPU/NPU/Hybrid
+  // accelerator UI), VoiceModelsCard STT catalog, Spatial House Constellation, and mobile safe-area/iframe polish.
   js: { raw: 4680 * KB, gzip: 1610 * KB },
-  css: { raw: 202 * KB, gzip: 34 * KB },
+  css: { raw: 204 * KB, gzip: 34 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

@@ -203,7 +203,10 @@ export function CustomPage({
         <Card className="klar-surface-card">
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-base">{t.advancedJson}</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Code2Icon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                {t.advancedJson}
+              </CardTitle>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" type="button" onClick={() => setJsonMode(false)}>
                   {de ? "Visueller Editor" : "Visual editor"}
@@ -240,7 +243,7 @@ export function CustomPage({
             />
           </Suspense>
 
-          <section className="grid gap-4 lg:grid-cols-12 items-start">
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
             {/* Step 2: Action, Target & Save */}
             <Card className="lg:col-span-6 klar-surface-card">
               <CardHeader className="pb-3">
@@ -285,7 +288,7 @@ export function CustomPage({
                     ))}
                   </select>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <label className="m-0 text-xs font-medium text-muted-foreground">{t.entityId}</label>
                     <SearchSelect

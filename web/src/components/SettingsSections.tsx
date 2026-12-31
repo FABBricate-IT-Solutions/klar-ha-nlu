@@ -83,7 +83,7 @@ export function SettingsVoiceSection({
   const sysLen = (settings.system_prompt || "").length;
   const sysPct = Math.min(100, Math.round((sysLen / 8000) * 100));
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-12 items-start">
+    <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-12 items-start">
       <Card className="lg:col-span-7 klar-surface-card">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2">
@@ -288,7 +288,7 @@ export function SettingsLanguagesSection({
   const pinned = settings.languages[0] || locale;
   const defaultPack = settings.default_language || "";
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-12 items-start">
+    <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-12 items-start">
       <Card className="lg:col-span-8 klar-surface-card">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -463,7 +463,7 @@ export function SettingsEngineSection({
   return (
     <div className="grid min-w-0 gap-4">
       {loaded ? (
-        <div className="grid min-w-0 gap-4 lg:grid-cols-2 items-start">
+        <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-2 items-start">
           <Card className="klar-surface-card">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2">
@@ -570,7 +570,7 @@ export function SettingsEngineSection({
           </CardTitle>
           <CardDescription>{t.operatorChromeHint}</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field>
             <FieldLabel>{t.operatorChrome}</FieldLabel>
             <ToggleGroup
@@ -631,7 +631,10 @@ export function SettingsJournalSection({
     <Card className="w-full klar-surface-card">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t.supportBundle}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <WrenchIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+            {t.supportBundle}
+          </CardTitle>
           {bundle ? (
             <span className="chip mono text-xs">
               {fill(plural(bundle.count, { one: t.recordingsOne, other: t.recordingsOther }), {

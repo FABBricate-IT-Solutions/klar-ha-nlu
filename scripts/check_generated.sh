@@ -19,8 +19,8 @@ if [[ -n "${EXPORT_WEB_CONTRACT_BIN:-}" ]]; then
   echo "== ${EXPORT_WEB_CONTRACT_BIN}"
   CARGO_MANIFEST_DIR="${PWD}" "${EXPORT_WEB_CONTRACT_BIN}" >/dev/null
 else
-  echo "== cargo run --bin export_web_contract"
-  cargo run --locked --bin export_web_contract >/dev/null
+  echo "== cargo run --no-default-features --bin export_web_contract"
+  cargo run --locked --no-default-features --bin export_web_contract >/dev/null
 fi
 
 state() {

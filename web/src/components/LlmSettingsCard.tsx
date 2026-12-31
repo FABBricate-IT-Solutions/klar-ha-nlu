@@ -1,3 +1,4 @@
+import { CpuIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api } from "../api";
@@ -65,7 +66,10 @@ export function LlmSettingsCard({ t, locale }: { t: Messages; locale?: string })
       <Card className="klar-surface-card">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>{t.llm}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CpuIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              {t.llm}
+            </CardTitle>
             <Badge
               variant="outline"
               className={

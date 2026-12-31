@@ -33,9 +33,10 @@
 @layer base {
   * { box-sizing: border-box; }
   html, body, #root { height: 100%; overflow: hidden; }
+  html { background: var(--bg); }
   body {
     margin: 0;
-    height: 100dvh;
+    height: 100%;
     color: var(--text);
     background: var(--bg);
     font: 15px/1.55 "IBM Plex Sans", "Noto Sans", sans-serif;
@@ -83,7 +84,7 @@
 *::-webkit-scrollbar-thumb:hover { background: var(--brand); }
 
 .app-shell {
-  height: 100dvh;
+  height: 100%;
   min-height: 0;
   overflow: hidden;
   display: grid;
@@ -94,7 +95,7 @@
     var(--bg);
 }
 .app-main { min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-.app-body { flex: 1; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; }
+.app-body { flex: 1; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
 
 .topbar {
   position: relative;
@@ -349,7 +350,7 @@
 .snackbar {
   position: fixed;
   inset-inline-start: 50%;
-  bottom: 24px;
+  bottom: max(24px, calc(16px + var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px))));
   transform: translateX(-50%);
   z-index: 30;
   display: flex;
@@ -540,20 +541,26 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
 .match-toggle { width: auto; flex-wrap: nowrap; white-space: nowrap; gap: 6px; font-size: 12px; color: var(--muted-foreground); margin: 0; }
 .match-precedence { width: 72px; padding: 5px 8px; font-family: "IBM Plex Mono", monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
 
+@media (max-width: 960px) {
+  .policy-lane-tabs { display: flex; }
+}
+
 @media (max-width: 860px) {
   .app-body { scrollbar-gutter: auto; }
   .topbar { align-items: center; padding: 10px 12px; gap: 10px; }
   .topbar .status { display: none; }
-  .page { width: calc(100% - 24px); padding: 16px 0 40px; }
+  .page { width: calc(100% - 24px); padding: 16px 0 calc(56px + var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px))); }
   h1 { font-size: 22px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select { font-size: 16px; }
   .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
   .inbox-card { grid-template-columns: minmax(0, 1fr); }
   .grid.two, .grid.three, .pipeline { grid-template-columns: 1fr; }
-  .policy-lane-tabs { display: flex; }
   .policy-lanes { grid-template-columns: 1fr; border-radius: 0 0 12px 12px; height: min(60vh, 32rem); max-height: min(60vh, 32rem); min-height: 0; }
   .policy-lane { display: none; border-inline-end: 0; }
   .policy-lane.active { display: flex; flex-direction: column; }
-  .drawer { top: auto; height: 82vh; border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
+  .drawer { top: auto; height: 82%; max-height: calc(100% - 48px); padding-bottom: max(24px, var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px))); border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
 }
 
 .lab .primary, .lab .secondary, .lab .ghost, .lab .search-select input { min-height: 44px; min-width: 44px; border-radius: 10px; }

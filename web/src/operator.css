@@ -27,7 +27,7 @@
   display: flex;
   flex-direction: column;
   width: min(var(--trainer-width, 28.75rem), 92vw);
-  height: 100dvh;
+  height: 100%;
   min-width: 0;
   border-inline-start: 1px solid var(--line);
   background: var(--bg);
@@ -920,9 +920,9 @@ button.guide-step:hover {
 
   .trainer-dock {
     width: 100vw;
-    height: 100dvh;
-    padding-top: env(safe-area-inset-top, 0);
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    height: 100%;
+    padding-top: var(--klar-safe-top, env(safe-area-inset-top, 0px));
+    padding-bottom: var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px));
     box-shadow: none;
   }
 
@@ -1739,7 +1739,8 @@ input.klar-hero-input {
   background: color-mix(in srgb, var(--surface-2) 75%, transparent);
 }
 
-.klar-waterfall-bar > span {
+.klar-waterfall-bar > span,
+.klar-waterfall-bar > .klar-waterfall-seg {
   display: block;
   height: 100%;
   min-width: 4px;
@@ -2378,7 +2379,7 @@ button.klar-rail-node:hover {
 /* ── Policies Workbench Polish (Dirty Bar & 2-Column Next-Gen Grid) ── */
 .klar-dirty-bar {
   position: sticky;
-  top: 64px;
+  top: 12px;
   z-index: 20;
   display: flex;
   flex-wrap: wrap;
@@ -2785,6 +2786,50 @@ button.klar-rail-node:hover {
   background: transparent;
   accent-color: var(--primary);
   cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  input.klar-cmd-input,
+  .voice-studio select,
+  .voice-studio select.voice-select,
+  .voice-studio input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .klar-hero-stage {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .klar-hero-form {
+    padding: 5px 5px 5px 10px;
+    gap: 8px;
+  }
+
+  .klar-settings-hero,
+  .klar-rail-stage,
+  .klar-voice-studio,
+  .voice-studio .voice-hero {
+    padding: 14px 16px;
+  }
+
+  .klar-timeline-group {
+    padding-inline-start: 18px;
+  }
+
+  .klar-timeline-group::before {
+    inset-inline-start: 5px;
+  }
+
+  .klar-timeline-day {
+    margin-inline-start: -18px;
+  }
+
+  .klar-timeline-node {
+    inset-inline-start: -17px;
+  }
 }
 
 

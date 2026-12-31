@@ -67,7 +67,7 @@ export function RoutinesPage({ t, locale = "en" }: { t: Messages; locale?: strin
   const starters = de ? STARTER_DE : STARTER_EN;
 
   return (
-    <section className="grid gap-4 lg:grid-cols-12 items-start">
+    <section className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
       <Card className="lg:col-span-6 klar-surface-card">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
@@ -135,7 +135,10 @@ export function RoutinesPage({ t, locale = "en" }: { t: Messages; locale?: strin
       <Card className="lg:col-span-6 klar-surface-card">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-2">
-            <CardTitle className="text-base">{de ? "Aktive Routinen" : "Active routines"}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <PlayIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              {de ? "Aktive Routinen" : "Active routines"}
+            </CardTitle>
             <span className="chip mono text-xs">{routines.length}</span>
           </div>
           <CardDescription>
