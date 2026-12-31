@@ -34,12 +34,17 @@ import {
   RBAC_PALETTE,
   rbacCopy,
   ROLE_ICONS,
-  roleIconComponent,
   WEEKDAYS,
 } from "./rbacCopy";
 import type { PermEffect, RbacCatalog, RbacRole, RolePermissions, TimeSchedule } from "./rbacTypes";
 
 type RoleSubTab = "capabilities" | "domains" | "spatial" | "intents";
+
+function RoleBadgeIcon({ iconId, className }: { iconId: string; className?: string }) {
+  const entry = ROLE_ICONS.find((item) => item.id === iconId) ?? ROLE_ICONS[1];
+  const Comp = entry.Icon;
+  return <Comp className={className} aria-hidden="true" />;
+}
 
 export function RoleEditorPanel({
   role,
@@ -63,7 +68,6 @@ export function RoleEditorPanel({
   const [domainQuery, setDomainQuery] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const Icon = roleIconComponent(role.icon);
   const perms = role.permissions;
 
   const updatePerms = (patch: Partial<RolePermissions>) => {
@@ -219,7 +223,7 @@ export function RoleEditorPanel({
                   color: role.color,
                 }}
               >
-                <Icon className="size-5" aria-hidden="true" />
+                <RoleBadgeIcon iconId={role.icon} className="size-5" />
               </span>
               <div className="min-w-0 flex-1 grid gap-2">
                 <div className="flex flex-wrap items-center gap-2">

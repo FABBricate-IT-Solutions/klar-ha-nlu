@@ -60,23 +60,25 @@ export function RbacSettingsTab({
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
 
-  const load = useCallback(async (keepDraft = false) => {
-    try {
-      setLoadError("");
-      const data = await api.rbac();
-      setBundle(data);
-      const snap = JSON.stringify(data.config);
-      setBaseline(snap);
-      if (!keepDraft) {
-        setDraft(data.config);
-      }
-    } catch (err) {
-      setLoadError(String(err));
-    }
+  const load = useCallback((keepDraft = false) => {
+    void api
+      .rbac()
+      .then((data) => {
+        setLoadError("");
+        setBundle(data);
+        const snap = JSON.stringify(data.config);
+        setBaseline(snap);
+        if (!keepDraft) {
+          setDraft(data.config);
+        }
+      })
+      .catch((err) => {
+        setLoadError(String(err));
+      });
   }, []);
 
   useEffect(() => {
-    void load(false);
+    load(false);
   }, [load]);
 
   const isDirty = Boolean(draft && baseline && JSON.stringify(draft) !== baseline);
