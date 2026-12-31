@@ -2,6 +2,7 @@ import {
   CpuIcon,
   GaugeIcon,
   LayersIcon,
+  RefreshCwIcon,
   SaveIcon,
   ServerIcon,
   SparklesIcon,
@@ -233,12 +234,23 @@ export function VoiceEngine({
               <select
                 className="voice-select rounded-md border border-input bg-background text-xs"
                 value={form.stt_upstream_mode}
-                onChange={(e) => set("stt_upstream_mode", e.target.value as VoiceSettings["stt_upstream_mode"])}
+                onChange={(e) => {
+                  const nextMode = e.target.value as VoiceSettings["stt_upstream_mode"];
+                  set("stt_upstream_mode", nextMode);
+                  if (nextMode === "ha_stt" && !form.stt_upstream_ha_entity && status.ha.stt_entities?.length) {
+                    set("stt_upstream_ha_entity", status.ha.stt_entities[0].entity_id);
+                  }
+                }}
               >
                 <option value="local_onnx">
                   {de
                     ? "Eingebautes Lokales ONNX STT (Whisper / Parakeet / Cohere)"
                     : "Built-in Local ONNX STT (Whisper / Parakeet / Cohere)"}
+                </option>
+                <option value="ha_stt">
+                  {de
+                    ? "Home Assistant STT-Entity (z. B. Home Assistant Link / Cloud)"
+                    : "Home Assistant STT Entity (e.g. Home Assistant Link / Cloud)"}
                 </option>
                 <option value="openai_http">OpenAI-compatible HTTP (/v1/audio/transcriptions)</option>
                 <option value="audiocpp_live">audio.cpp Live HTTP Stream (Voxtral Realtime)</option>
@@ -272,6 +284,59 @@ export function VoiceEngine({
                     : de
                       ? "Lade das gewählte Modell oben mit einem Klick herunter."
                       : "Download the selected model above with one click."}
+                </span>
+              </div>
+            ) : form.stt_upstream_mode === "ha_stt" ? (
+              <div className="flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">
+                    {de ? "Home-Assistant-STT-Dienst" : "Home Assistant STT Engine"}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => void voiceApi.refreshHa().then(onRefresh).catch(() => undefined)}
+                  >
+                    <RefreshCwIcon className="size-3.5" />
+                    {de ? "Aktualisieren" : "Refresh"}
+                  </Button>
+                </div>
+                {(status.ha.stt_entities?.length ?? 0) > 0 ? (
+                  <select
+                    aria-label={de ? "Home-Assistant-STT-Dienst" : "Home Assistant STT Engine"}
+                    className="voice-select rounded-md border border-input bg-background text-xs"
+                    value={form.stt_upstream_ha_entity || ""}
+                    onChange={(e) => set("stt_upstream_ha_entity", e.target.value)}
+                  >
+                    <option value="">{de ? "STT-Entity auswählen…" : "Choose STT entity…"}</option>
+                    {status.ha.stt_entities?.map((ent) => (
+                      <option key={ent.entity_id} value={ent.entity_id}>
+                        {ent.name} ({ent.entity_id})
+                      </option>
+                    ))}
+                    {form.stt_upstream_ha_entity &&
+                    !status.ha.stt_entities?.some((ent) => ent.entity_id === form.stt_upstream_ha_entity) ? (
+                      <option value={form.stt_upstream_ha_entity}>{form.stt_upstream_ha_entity}</option>
+                    ) : null}
+                  </select>
+                ) : (
+                  <Input
+                    aria-label={de ? "Home-Assistant-STT-Dienst" : "Home Assistant STT Engine"}
+                    placeholder="stt.home_assistant_cloud"
+                    value={form.stt_upstream_ha_entity || ""}
+                    onChange={(e) => set("stt_upstream_ha_entity", e.target.value)}
+                  />
+                )}
+                <span className="text-[11px] text-muted-foreground">
+                  {status.ha.connected
+                    ? de
+                      ? "Klar Voice führt Sprecher-Erkennung, VoxLock-Isolation & Trimming lokal aus und sendet das bereinigte Audio an den gewählten Home-Assistant-STT-Dienst (z. B. Home Assistant Link)."
+                      : "Klar Voice runs speaker identification, VoxLock isolation & trimming locally, then forwards cleaned audio to the selected Home Assistant STT entity (e.g. Home Assistant Link)."
+                    : de
+                      ? "Verbinde zuerst die Home-Assistant-Bridge unten (URL & Token), damit deine HA-STT-Dienste erkannt und aufgerufen werden können."
+                      : "Connect the Home Assistant Bridge below (URL & token) first so your HA STT entities can be discovered and called."}
                 </span>
               </div>
             ) : form.stt_upstream_mode === "wyoming" ? (

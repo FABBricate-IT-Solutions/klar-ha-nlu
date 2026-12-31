@@ -926,3 +926,78 @@ fn voice_match_eos_fires_promptly_without_silence_check_reset() {
     assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Lars"));
     assert_eq!(summary.checks, 0, "other-voice checks must not run during trailing silence");
 }
+
+#[tokio::test]
+async fn ha_stt_upstream_resolves_language_and_posts_pcm16_to_ha_entity() {
+    use axum::{body::Bytes, extract::State as AxumState, http::HeaderMap, routing::get, Json, Router};
+    use klar_nlu::voice::config::{UpstreamMode, VoiceSettings};
+    use klar_nlu::voice::stt_upstream::SttUpstream;
+    use std::sync::Mutex;
+
+    #[derive(Default)]
+    struct Capture {
+        auth: Option<String>,
+        speech_header: Option<String>,
+        body_len: usize,
+    }
+    let cap = Arc::new(Mutex::new(Capture::default()));
+    let app = Router::new()
+        .route(
+            "/api/stt/stt.home_assistant_cloud",
+            get(|| async {
+                Json(serde_json::json!({
+                    "languages": ["de-AT", "de-CH", "de-DE", "en-US"],
+                    "formats": ["wav"],
+                    "codecs": ["pcm"],
+                    "sample_rates": [16000],
+                    "bit_rates": [16],
+                    "channels": [1]
+                }))
+            })
+            .post(|AxumState(cap): AxumState<Arc<Mutex<Capture>>>, headers: HeaderMap, body: Bytes| async move {
+                let mut g = cap.lock().unwrap();
+                g.auth = headers.get("authorization").and_then(|v| v.to_str().ok()).map(String::from);
+                g.speech_header = headers.get("x-speech-content").and_then(|v| v.to_str().ok()).map(String::from);
+                g.body_len = body.len();
+                Json(serde_json::json!({ "result": "success", "text": "Licht im Wohnzimmer an" }))
+            }),
+        )
+        .with_state(Arc::clone(&cap));
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let server = tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+
+    let upstream = SttUpstream::new();
+    let mut settings = VoiceSettings {
+        stt_upstream_mode: UpstreamMode::HaStt,
+        stt_upstream_ha_entity: "stt.home_assistant_cloud".to_string(),
+        ha_url: format!("http://{addr}"),
+        ha_token: "ha-test-token".to_string(),
+        ..VoiceSettings::default()
+    };
+
+    let samples = vec![0.1_f32; 1600]; // 100ms at 16 kHz -> 3200 bytes PCM16
+    let res = upstream.transcribe(&settings, &samples, "de", None).await.expect("ha_stt transcribe");
+    assert_eq!(res.text, "Licht im Wohnzimmer an");
+    assert_eq!(res.backend, "ha_stt:stt.home_assistant_cloud");
+
+    {
+        let g = cap.lock().unwrap();
+        assert_eq!(g.auth.as_deref(), Some("Bearer ha-test-token"));
+        let hdr = g.speech_header.as_deref().unwrap_or("");
+        assert!(hdr.contains("format=wav"), "unexpected header: {hdr}");
+        assert!(hdr.contains("codec=pcm"), "unexpected header: {hdr}");
+        assert!(hdr.contains("sample_rate=16000"), "unexpected header: {hdr}");
+        assert!(hdr.contains("language=de-DE"), "short 'de' should resolve to 'de-DE': {hdr}");
+        assert_eq!(g.body_len, 3200);
+    }
+
+    // Self-loop protection: selecting Klar Voice's own entity must fail cleanly.
+    settings.stt_upstream_ha_entity = "stt.klar_voice".to_string();
+    assert!(upstream.transcribe(&settings, &samples, "de", None).await.is_err());
+
+    server.abort();
+}

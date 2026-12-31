@@ -141,7 +141,6 @@ impl VoiceRuntime {
         let vad = load_vad_model(&models_dir, threads);
         let isolator = VoxLockIsolator::try_load(&models_dir, threads);
         let local_stt = Arc::new(LocalSttEngine::new(models_dir.clone(), threads));
-        let stt = Arc::new(SttUpstream::with_local_stt(Arc::clone(&local_stt)));
         let ha = Arc::new(HaBridge::new(
             Arc::clone(&settings),
             Arc::clone(&satellites),
@@ -149,6 +148,9 @@ impl VoiceRuntime {
             Arc::clone(&events),
             fallback_ha_creds,
         ));
+        let ha_for_stt = Arc::clone(&ha);
+        let ha_creds_for_stt: FallbackHaCreds = Arc::new(move || ha_for_stt.resolve_credentials());
+        let stt = Arc::new(SttUpstream::with_backends(Arc::clone(&local_stt), Some(ha_creds_for_stt)));
 
         let rt = Arc::new(Self {
             voice_dir,

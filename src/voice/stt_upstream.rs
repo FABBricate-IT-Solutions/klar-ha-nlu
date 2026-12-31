@@ -1,10 +1,13 @@
 //! Pluggable pure-Rust upstream STT backends with optional Klar NLU ASR entity prompt boost.
 
 use crate::voice::audio::{encode_wav_bytes, f32_to_pcm16};
-use crate::voice::config::{UpstreamMode, VoiceSettings, SAMPLE_RATE};
+use crate::voice::config::{validate_ha_stt_entity, UpstreamMode, VoiceSettings, SAMPLE_RATE};
+use crate::voice::ha_bridge::FallbackHaCreds;
 use crate::voice::local_stt::LocalSttEngine;
+use parking_lot::RwLock;
 use reqwest::{multipart, Client};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -29,6 +32,8 @@ pub struct SttResult {
 pub struct SttUpstream {
     http: Client,
     local_stt: Option<Arc<LocalSttEngine>>,
+    ha_creds: Option<FallbackHaCreds>,
+    ha_stt_langs: RwLock<HashMap<String, Vec<String>>>,
 }
 
 impl Default for SttUpstream {
@@ -40,12 +45,16 @@ impl Default for SttUpstream {
 impl SttUpstream {
     pub fn new() -> Self {
         let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
-        Self { http, local_stt: None }
+        Self { http, local_stt: None, ha_creds: None, ha_stt_langs: RwLock::new(HashMap::new()) }
     }
 
     pub fn with_local_stt(local_stt: Arc<LocalSttEngine>) -> Self {
+        Self::with_backends(local_stt, None)
+    }
+
+    pub fn with_backends(local_stt: Arc<LocalSttEngine>, ha_creds: Option<FallbackHaCreds>) -> Self {
         let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
-        Self { http, local_stt: Some(local_stt) }
+        Self { http, local_stt: Some(local_stt), ha_creds, ha_stt_langs: RwLock::new(HashMap::new()) }
     }
 
     pub async fn transcribe(
@@ -89,6 +98,10 @@ impl SttUpstream {
             UpstreamMode::Wyoming => {
                 let t = self.transcribe_wyoming(settings, audio, lang).await?;
                 (t, "wyoming".to_string())
+            }
+            UpstreamMode::HaStt => {
+                let t = self.transcribe_ha_stt(settings, audio, lang).await?;
+                (t, format!("ha_stt:{}", settings.stt_upstream_ha_entity.trim()))
             }
         };
 
@@ -208,6 +221,79 @@ impl SttUpstream {
             Ok::<String, String>(final_text)
         };
         timeout(UPSTREAM_WYOMING_TIMEOUT, tx_rx).await.map_err(|_| format!("upstream wyoming {addr} timed out"))?
+    }
+
+    fn resolve_ha_credentials(&self, settings: &VoiceSettings) -> Option<(String, String)> {
+        let url = settings.ha_url.trim().trim_end_matches('/').to_string();
+        let token = settings.ha_token.trim().to_string();
+        if !url.is_empty() && !token.is_empty() {
+            return Some((url, token));
+        }
+        self.ha_creds
+            .as_ref()
+            .and_then(|f| f())
+            .map(|(u, t)| (u.trim().trim_end_matches('/').to_string(), t.trim().to_string()))
+            .filter(|(u, t)| !u.is_empty() && !t.is_empty())
+    }
+
+    async fn ha_stt_supported_languages(&self, base_url: &str, token: &str, entity_id: &str) -> Vec<String> {
+        let cache_key = format!("{base_url}|{entity_id}");
+        if let Some(langs) = self.ha_stt_langs.read().get(&cache_key).cloned() {
+            return langs;
+        }
+        let Ok(resp) = self.http.get(format!("{base_url}/api/stt/{entity_id}")).bearer_auth(token).send().await else {
+            return Vec::new();
+        };
+        if !resp.status().is_success() {
+            return Vec::new();
+        }
+        let langs: Vec<String> = resp
+            .json::<Value>()
+            .await
+            .ok()
+            .and_then(|v| v.get("languages").and_then(|a| a.as_array()).cloned())
+            .map(|arr| arr.into_iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .unwrap_or_default();
+        if !langs.is_empty() {
+            self.ha_stt_langs.write().insert(cache_key, langs.clone());
+        }
+        langs
+    }
+
+    async fn transcribe_ha_stt(&self, settings: &VoiceSettings, audio: &[f32], language: &str) -> Result<String, String> {
+        let entity_id = validate_ha_stt_entity(&settings.stt_upstream_ha_entity)?;
+        if entity_id.is_empty() {
+            return Err("No Home Assistant STT entity selected (configure under Settings → Klar Voice)".to_string());
+        }
+        let (base_url, token) =
+            self.resolve_ha_credentials(settings).ok_or_else(|| "Home Assistant URL / Token not configured for ha_stt".to_string())?;
+        let supported = self.ha_stt_supported_languages(&base_url, &token, &entity_id).await;
+        let resolved_lang = match_ha_stt_language(language, &supported);
+        let speech_header = format!("format=wav; codec=pcm; bit_rate=16; sample_rate={SAMPLE_RATE}; channel=1; language={resolved_lang}");
+        let pcm = f32_to_pcm16(audio);
+        let resp = self
+            .http
+            .post(format!("{base_url}/api/stt/{entity_id}"))
+            .bearer_auth(&token)
+            .header("Content-Type", format!("audio/wav; codecs=audio/pcm; samplerate={SAMPLE_RATE}"))
+            .header("X-Speech-Content", speech_header)
+            .body(pcm)
+            .send()
+            .await
+            .map_err(|e| format!("ha_stt ({entity_id}) request failed: {e}"))?;
+        if !resp.status().is_success() {
+            let status = resp.status();
+            if status.as_u16() == 415 {
+                self.ha_stt_langs.write().remove(&format!("{base_url}|{entity_id}"));
+            }
+            let err_txt = resp.text().await.unwrap_or_default();
+            return Err(format!("ha_stt ({entity_id}) HTTP {status}: {err_txt}"));
+        }
+        let payload: Value = resp.json().await.map_err(|e| format!("ha_stt ({entity_id}) invalid JSON response: {e}"))?;
+        if payload.get("result").and_then(|v| v.as_str()) == Some("error") {
+            return Err(format!("ha_stt ({entity_id}) returned error status"));
+        }
+        Ok(payload.get("text").and_then(|v| v.as_str()).unwrap_or_default().to_string())
     }
 }
 
@@ -352,4 +438,72 @@ fn urlencoding_simple(s: &str) -> String {
         }
     }
     out
+}
+
+pub fn match_ha_stt_language(requested: &str, supported: &[String]) -> String {
+    let req = requested.trim();
+    let req_norm = req.replace('_', "-").to_ascii_lowercase();
+    if !supported.is_empty() {
+        if let Some(hit) = supported.iter().find(|s| s.replace('_', "-").to_ascii_lowercase() == req_norm) {
+            return hit.clone();
+        }
+        let primary = req_norm.split('-').next().unwrap_or("");
+        if !primary.is_empty() {
+            if let Some(preferred) = default_region_for(primary) {
+                if let Some(hit) = supported.iter().find(|s| s.replace('_', "-").eq_ignore_ascii_case(preferred)) {
+                    return hit.clone();
+                }
+            }
+            if let Some(hit) = supported.iter().find(|s| s.replace('_', "-").to_ascii_lowercase().starts_with(&format!("{primary}-"))) {
+                return hit.clone();
+            }
+            if let Some(hit) = supported.iter().find(|s| s.eq_ignore_ascii_case(primary)) {
+                return hit.clone();
+            }
+        }
+        return supported[0].clone();
+    }
+    if req.is_empty() {
+        return "en-US".to_string();
+    }
+    if req.contains('-') || req.contains('_') {
+        req.to_string()
+    } else {
+        default_region_for(&req_norm).unwrap_or(req).to_string()
+    }
+}
+
+fn default_region_for(primary: &str) -> Option<&'static str> {
+    Some(match primary {
+        "de" => "de-DE",
+        "en" => "en-US",
+        "fr" => "fr-FR",
+        "es" => "es-ES",
+        "it" => "it-IT",
+        "nl" => "nl-NL",
+        "pt" => "pt-PT",
+        "pl" => "pl-PL",
+        "sv" => "sv-SE",
+        "da" => "da-DK",
+        "nb" | "no" => "nb-NO",
+        "fi" => "fi-FI",
+        "cs" => "cs-CZ",
+        "uk" => "uk-UA",
+        "tr" => "tr-TR",
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn match_ha_stt_language_maps_short_codes_to_cloud_regions() {
+        let cloud = vec!["de-AT".into(), "de-CH".into(), "de-DE".into(), "en-GB".into(), "en-US".into()];
+        assert_eq!(match_ha_stt_language("de", &cloud), "de-DE");
+        assert_eq!(match_ha_stt_language("de-AT", &cloud), "de-AT");
+        assert_eq!(match_ha_stt_language("en", &cloud), "en-US");
+        assert_eq!(match_ha_stt_language("de", &[]), "de-DE");
+    }
 }

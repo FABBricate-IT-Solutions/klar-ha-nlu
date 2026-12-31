@@ -92,6 +92,7 @@ pub enum UpstreamMode {
     OpenaiHttp,
     AudiocppLive,
     Wyoming,
+    HaStt,
 }
 
 pub fn detect_default_model() -> SpeakerModelKey {
@@ -134,6 +135,7 @@ pub struct VoiceSettings {
     pub stt_upstream_api_key: String,
     pub stt_upstream_wyoming_host: String,
     pub stt_upstream_wyoming_port: u16,
+    pub stt_upstream_ha_entity: String,
     pub stt_prompt: String,
     pub stt_prompt_file: String,
     pub default_language: String,
@@ -167,6 +169,7 @@ impl Default for VoiceSettings {
             stt_upstream_api_key: String::new(),
             stt_upstream_wyoming_host: "127.0.0.1".to_string(),
             stt_upstream_wyoming_port: 10300,
+            stt_upstream_ha_entity: String::new(),
             stt_prompt: String::new(),
             stt_prompt_file: String::new(),
             default_language: "de".to_string(),
@@ -192,8 +195,12 @@ impl VoiceSettings {
                 "local_onnx" | "local" | "onnx" => UpstreamMode::LocalOnnx,
                 "audiocpp_live" => UpstreamMode::AudiocppLive,
                 "wyoming" => UpstreamMode::Wyoming,
+                "ha_stt" | "ha" | "home_assistant" => UpstreamMode::HaStt,
                 _ => UpstreamMode::OpenaiHttp,
             };
+        }
+        if let Some(v) = env("STT_UPSTREAM_HA_ENTITY") {
+            s.stt_upstream_ha_entity = v;
         }
         if let Some(v) = env("KLAR_VOICE_LOCAL_STT_MODEL") {
             s.local_stt_model = v;
@@ -294,6 +301,7 @@ pub struct VoiceSettingsPatch {
     pub stt_upstream_api_key: Option<String>,
     pub stt_upstream_wyoming_host: Option<String>,
     pub stt_upstream_wyoming_port: Option<u16>,
+    pub stt_upstream_ha_entity: Option<String>,
     pub stt_prompt: Option<String>,
     pub stt_prompt_file: Option<String>,
     pub default_language: Option<String>,
@@ -303,6 +311,37 @@ const MAX_PROMPT_FILE_BYTES: usize = 16 * 1024;
 
 fn valid_http_url(url: &str) -> bool {
     url.is_empty() || url.starts_with("http://") || url.starts_with("https://")
+}
+
+pub fn is_klar_voice_stt_entity(entity_id: &str, friendly_name: Option<&str>) -> bool {
+    let lower = entity_id.trim().to_ascii_lowercase();
+    if lower == "stt.klar_voice" || lower.starts_with("stt.klar_voice_") {
+        return true;
+    }
+    if let Some(name) = friendly_name {
+        let n = name.trim().to_ascii_lowercase();
+        if n == "klar-voice" || n == "klar voice" {
+            return true;
+        }
+    }
+    false
+}
+
+pub fn validate_ha_stt_entity(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(String::new());
+    }
+    if !trimmed.starts_with("stt.") || trimmed.len() <= 4 {
+        return Err("stt_upstream_ha_entity must be a Home Assistant stt.* entity_id".to_string());
+    }
+    if !trimmed.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-')) {
+        return Err("stt_upstream_ha_entity contains invalid characters".to_string());
+    }
+    if is_klar_voice_stt_entity(trimmed, None) {
+        return Err("cannot select Klar Voice's own STT entity (would create a loop)".to_string());
+    }
+    Ok(trimmed.to_string())
 }
 
 fn validate_prompt_file_patch(voice_dir: &Path, raw: &str) -> Result<String, String> {
@@ -475,6 +514,9 @@ impl VoiceSettingsStore {
             }
             guard.stt_upstream_wyoming_port = v;
         }
+        if let Some(v) = patch.stt_upstream_ha_entity {
+            guard.stt_upstream_ha_entity = validate_ha_stt_entity(&v)?;
+        }
         if let Some(v) = patch.stt_prompt {
             guard.stt_prompt = v;
         }
@@ -530,5 +572,17 @@ mod tests {
         assert!((EosMode::Fast.silence_seconds() - 0.35).abs() < 1e-6);
         assert_eq!(serde_json::to_string(&EosMode::Fast).unwrap(), "\"fast\"");
         assert_eq!(serde_json::from_str::<EosMode>("\"fast\"").unwrap(), EosMode::Fast);
+    }
+
+    #[test]
+    fn ha_stt_entity_validation_blocks_loops_and_injection() {
+        assert_eq!(validate_ha_stt_entity("stt.home_assistant_cloud").unwrap(), "stt.home_assistant_cloud");
+        assert_eq!(validate_ha_stt_entity("").unwrap(), "");
+        assert!(validate_ha_stt_entity("stt.klar_voice").is_err());
+        assert!(validate_ha_stt_entity("stt.klar_voice_2").is_err());
+        assert!(validate_ha_stt_entity("stt.foo/bar").is_err());
+        assert!(validate_ha_stt_entity("sensor.temp").is_err());
+        assert_eq!(serde_json::to_string(&UpstreamMode::HaStt).unwrap(), "\"ha_stt\"");
+        assert_eq!(serde_json::from_str::<UpstreamMode>("\"ha_stt\"").unwrap(), UpstreamMode::HaStt);
     }
 }

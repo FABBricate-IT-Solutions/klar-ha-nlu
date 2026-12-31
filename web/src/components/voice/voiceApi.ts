@@ -92,7 +92,7 @@ export type VoiceSettings = {
   ha_url: string;
   ha_token: string;
   ha_token_set?: boolean;
-  stt_upstream_mode: "local_onnx" | "openai_http" | "audiocpp_live" | "wyoming";
+  stt_upstream_mode: "local_onnx" | "openai_http" | "audiocpp_live" | "wyoming" | "ha_stt";
   local_stt_model?: string;
   stt_accelerator?: SttAccelerator;
   stt_upstream_url: string;
@@ -101,6 +101,7 @@ export type VoiceSettings = {
   stt_upstream_api_key_set?: boolean;
   stt_upstream_wyoming_host: string;
   stt_upstream_wyoming_port: number;
+  stt_upstream_ha_entity?: string;
   stt_prompt: string;
   stt_prompt_file: string;
   default_language: string;
@@ -115,6 +116,7 @@ export type HaDiscovery = {
   calendars: HaEntityRef[];
   todos: HaEntityRef[];
   media_players: HaEntityRef[];
+  stt_entities?: HaEntityRef[];
   last_error?: string | null;
 };
 
