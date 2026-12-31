@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.22](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.21...2026.12.22) - 2026-12-31
+
+
+
+### Bug Fixes
+
+- **web:** expand Rules policy cards to full height without nested scroll (#709)([cfb03b9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cfb03b935642ba88c445c3616c11c3db92101509))
+
+
+### Features
+
+- **web:** add direct Save button to Settings sticky unsaved-changes bar (#711)([9baff0b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9baff0b5b183ebb6e673750e1cac1320afa9fcc6))
+
+- **rbac,ui:** RBAC policy system & Access & Roles Settings Studio (#706)([20927c9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/20927c951034874155990b8284aadfbb63c21313))
+
 ## [2026.12.21](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.20...2026.12.21) - 2026-12-31
 
 
