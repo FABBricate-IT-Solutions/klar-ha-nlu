@@ -1,24 +1,28 @@
 use crate::home::labels::rebuild_label_index;
 use crate::home::overlay::{apply_overlay, load_overlay};
-use crate::home::snapshot::{ingest, save_home_snapshot, HomeSnapshot, SnapshotError};
+use crate::home::snapshot::{ingest, sanitize_attributes, sanitize_live_state, save_home_snapshot, HomeSnapshot, SnapshotError};
 use crate::io::auth::home_writes_allowed;
 use crate::io::limits::MAX_HOME_SNAPSHOT_BYTES;
 use crate::io::state::AppState;
-use crate::types::HomeGraph;
+use crate::types::{EntityState, HomeGraph};
 use axum::extract::{ConnectInfo, DefaultBodyLimit, Request, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::middleware::{from_fn_with_state, Next};
 use axum::response::Response;
-use axum::routing::post;
+use axum::routing::{patch, post};
 use axum::{Json, Router};
+use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+const MAX_INCREMENTAL_STATE_UPDATES: usize = 512;
+
 pub fn routes(state: AppState) -> Router<AppState> {
     Router::new()
         .route("/api/v2/home", post(api_home))
+        .route("/api/v2/home/states", patch(api_home_states))
         .layer(DefaultBodyLimit::max(MAX_HOME_SNAPSHOT_BYTES))
         .layer(from_fn_with_state(state, authorize_home))
 }
@@ -54,18 +58,29 @@ async fn api_home(
     if !home_writes_allowed(Some(peer), &headers, &state.token) {
         return Err(StatusCode::UNAUTHORIZED);
     }
-    let ingested = match ingest(body.clone()) {
-        Ok(graph) => graph,
-        Err(SnapshotError::Caps) => return Err(StatusCode::PAYLOAD_TOO_LARGE),
-        Err(SnapshotError::Schema | SnapshotError::Malformed(_)) => return Err(StatusCode::BAD_REQUEST),
-    };
-    // D-17: keep the last push on disk so a restart does not drop the live home.
-    if let Err(err) = save_home_snapshot(&state.data_dir, &body) {
-        tracing::error!("home_snapshot.json nicht gespeichert: {err}");
-        return Err(StatusCode::INTERNAL_SERVER_ERROR);
-    }
-    *state.live_base.lock().await = Some(Arc::new(ingested.clone()));
-    let graph = apply_live_overlays(&state, ingested);
+    let data_dir = state.data_dir.clone();
+    let config_dir = state.config_dir.clone();
+    let (ingested, graph) = tokio::task::spawn_blocking(move || {
+        let ingested = ingest(body.clone()).map_err(|err| match err {
+            SnapshotError::Caps => StatusCode::PAYLOAD_TOO_LARGE,
+            SnapshotError::Schema | SnapshotError::Malformed(_) => StatusCode::BAD_REQUEST,
+        })?;
+        // D-17: keep the last push on disk so a restart does not drop the live home.
+        if let Err(err) = save_home_snapshot(&data_dir, &body) {
+            tracing::error!("home_snapshot.json nicht gespeichert: {err}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+        }
+        let mut graph = ingested.clone();
+        apply_overlay(&mut graph, &load_overlay(&config_dir));
+        if data_dir != config_dir {
+            apply_overlay(&mut graph, &load_overlay(&data_dir));
+        }
+        rebuild_label_index(&mut graph);
+        Ok((ingested, graph))
+    })
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)??;
+    *state.live_base.lock().await = Some(Arc::new(ingested));
     let ack = HomeAck {
         entities: graph.entities.len(),
         areas: graph.areas.len(),
@@ -77,6 +92,79 @@ async fn api_home(
     let synced_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64;
     state.home_synced_ms.store(synced_ms, Ordering::Relaxed);
     Ok(Json(ack))
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StatePatchIn {
+    updates: Vec<StateUpdateRow>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StateUpdateRow {
+    entity_id: String,
+    #[serde(default)]
+    state: Option<String>,
+    #[serde(default)]
+    attributes: HashMap<String, serde_json::Value>,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct StatePatchAck {
+    updated: usize,
+}
+
+/// Incremental live-state update for changed entities only. Avoids full snapshot
+/// serialization, disk rewrites, and label-index rebuilds on large homes.
+async fn api_home_states(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<StatePatchIn>,
+) -> Result<Json<StatePatchAck>, StatusCode> {
+    if !home_writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    if body.updates.len() > MAX_INCREMENTAL_STATE_UPDATES {
+        return Err(StatusCode::PAYLOAD_TOO_LARGE);
+    }
+    if !state.live_sync.load(Ordering::Relaxed) {
+        return Err(StatusCode::CONFLICT);
+    }
+    let updates: Vec<(String, Option<EntityState>)> = body
+        .updates
+        .into_iter()
+        .filter_map(|row| {
+            let eid = row.entity_id.trim().to_string();
+            if eid.is_empty() || eid.len() > 128 || !eid.contains('.') || eid.chars().any(char::is_control) {
+                return None;
+            }
+            let next = sanitize_live_state(row.state).map(|s| EntityState { state: s, attributes: sanitize_attributes(row.attributes) });
+            Some((eid, next))
+        })
+        .collect();
+    let updated = state
+        .home
+        .edit(|graph| {
+            let mut count = 0usize;
+            for (eid, next) in updates {
+                match next {
+                    Some(st) => {
+                        graph.states.insert(eid, st);
+                    }
+                    None => {
+                        graph.states.remove(&eid);
+                    }
+                }
+                count += 1;
+            }
+            count
+        })
+        .await;
+    let synced_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64;
+    state.home_synced_ms.store(synced_ms, Ordering::Relaxed);
+    Ok(Json(StatePatchAck { updated }))
 }
 
 /// The pushed home with the calibration of both directories on top. The label index is built
@@ -278,6 +366,53 @@ mod tests {
         .expect("snapshot json");
         let err = api_home(State(state), ConnectInfo("10.0.0.8:9".parse().unwrap()), HeaderMap::new(), Json(body)).await.unwrap_err();
         assert_eq!(err, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn incremental_state_patch_updates_live_state_without_full_snapshot() {
+        let scratch = TestDir::new("home-sync-patch");
+        let dir = scratch.path().to_path_buf();
+        let state = AppState::new(
+            LoadedHome {
+                graph: HomeGraph::default(),
+                settings: Settings::default(),
+                custom: Vec::new(),
+                language: Default::default(),
+                policies: Vec::new(),
+                speech_bank: Default::default(),
+                match_controls: Vec::new(),
+            },
+            dir,
+            None,
+        );
+        let peer = ConnectInfo("127.0.0.1:9".parse().unwrap());
+        let patch_before = serde_json::from_value::<StatePatchIn>(json!({
+            "updates": [{"entity_id": "light.living", "state": "on", "attributes": {"brightness": 200}}]
+        }))
+        .unwrap();
+        // Before initial full sync, incremental patch returns 409 so HA falls back to full POST /api/v2/home.
+        let conflict = api_home_states(State(state.clone()), peer, HeaderMap::new(), Json(patch_before)).await.unwrap_err();
+        assert_eq!(conflict, StatusCode::CONFLICT);
+
+        let full = serde_json::from_value::<HomeSnapshot>(json!({
+            "schema_version": HOME_SCHEMA_VERSION,
+            "entities": [{"entity_id": "light.living", "name": "Living", "area_id": "living", "state": "off"}],
+            "areas": [{"id": "living", "name": "Wohnzimmer"}]
+        }))
+        .unwrap();
+        let _ = api_home(State(state.clone()), peer, HeaderMap::new(), Json(full)).await.expect("initial full sync");
+        assert_eq!(state.home.snapshot().await.states.get("light.living").map(|s| s.state.as_str()), Some("off"));
+
+        let patch_after = serde_json::from_value::<StatePatchIn>(json!({
+            "updates": [{"entity_id": "light.living", "state": "on", "attributes": {"brightness": 200}}]
+        }))
+        .unwrap();
+        let ack = api_home_states(State(state.clone()), peer, HeaderMap::new(), Json(patch_after)).await.expect("patch ok").0;
+        assert_eq!(ack.updated, 1);
+        let snap = state.home.snapshot().await;
+        let living = snap.states.get("light.living").expect("living state");
+        assert_eq!(living.state, "on");
+        assert_eq!(living.attributes.get("brightness"), Some(&json!(200)));
     }
 }
 

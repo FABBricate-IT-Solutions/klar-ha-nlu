@@ -320,6 +320,7 @@ export function SettingsPage({
         <>
           <SettingsEngineSection
             t={t}
+            locale={locale}
             settings={shown}
             loaded={loaded}
             onSettings={editDraft}

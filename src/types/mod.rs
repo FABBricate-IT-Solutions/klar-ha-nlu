@@ -24,8 +24,9 @@ pub use policy::{
     SpeechBank, SpeechBankEntry, SpeechVariant, MAX_POLICY_RULES, MAX_SPEECH_VARIANTS,
 };
 pub use settings::{
-    checked_news_feeds, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits, DEFAULT_JOURNAL_MAX_TURNS,
-    DEFAULT_JOURNAL_RETENTION_HOURS, MAX_JOURNAL_MAX_TURNS, MAX_JOURNAL_RETENTION_HOURS,
+    checked_news_feeds, clamp_home_sync_interval, Mode, NewsFeed, Personality, RefineBand, Settings, UnitSystem, VoiceTraits,
+    DEFAULT_HOME_SYNC_INTERVAL_SECS, DEFAULT_JOURNAL_MAX_TURNS, DEFAULT_JOURNAL_RETENTION_HOURS, MAX_HOME_SYNC_INTERVAL_SECS,
+    MAX_JOURNAL_MAX_TURNS, MAX_JOURNAL_RETENTION_HOURS,
 };
 pub use speech_snapshot::{
     SnapshotError, SpeechCalendarEvent, SpeechEntity, SpeechForecast, SpeechIntent, SpeechQueueItem, SpeechRenderOut, SpeechSlot,

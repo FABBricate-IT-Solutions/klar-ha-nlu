@@ -133,9 +133,16 @@ class KlarEngine:
     async def async_start(self) -> None:
         if await self._ping():
             self.token = await self.hass.async_add_executor_job(self._existing_token)
-            _LOGGER.info("Klar already listens on %s", DEFAULT_URL)
-            await self.async_check_version(DEFAULT_URL, self.token)
-            return
+            health = await async_fetch_health(self.hass, DEFAULT_URL, self.token)
+            running_ver = str((health or {}).get("version") or "").lstrip("v")
+            wanted_ver = ENGINE_VERSION.lstrip("v")
+            if self.channel != CHANNEL_STAGING and running_ver and running_ver != wanted_ver:
+                _LOGGER.info("Replacing stale Klar engine %s with %s", running_ver, wanted_ver)
+                await self._kill_child()
+            else:
+                _LOGGER.info("Klar already listens on %s", DEFAULT_URL)
+                await self.async_check_version(DEFAULT_URL, self.token)
+                return
         await self._ensure_binary()
         await self._spawn()
         try:

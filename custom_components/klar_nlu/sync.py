@@ -39,8 +39,11 @@ _EVENTS = (
     "exposed_entities_updated",
 )
 _DEBOUNCE_S = 0.6
-_STATE_DEBOUNCE_S = 5.0
-_PUSH_EVERY_S = 900.0  # rare safety reconcile; steady state is event-driven + hash-diffed
+_STATE_DEBOUNCE_S = 60.0
+_MIN_STATE_INTERVAL_S = 5.0
+_MAX_STATE_INTERVAL_S = 3600.0
+_INCREMENTAL_BATCH_CAP = 256
+_PUSH_EVERY_S = 1800.0  # rare safety reconcile; steady state is event-driven + incremental state patches
 _RETRY_S = 15.0
 _YIELD_BATCH = 200  # yield to HA event loop during large registry scans (issue #662)
 _ID_CAP = 128
@@ -172,9 +175,23 @@ class HomeGraphSync:
         self._structure_dirty = True
         self._arm_debounce(_DEBOUNCE_S)
 
+    def _state_sync_interval_s(self) -> float:
+        """Read configurable live-state sync interval from cached engine settings."""
+        stored = (self.hass.data.get(DOMAIN) or {}).get(self._entry.entry_id) if getattr(self.hass, "data", None) else None
+        raw = (stored.get("engine_settings") or {}).get("home_sync_interval_secs") if isinstance(stored, dict) else None
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            return _STATE_DEBOUNCE_S
+        val = float(raw)
+        if val <= 0:
+            return 0.0
+        return max(_MIN_STATE_INTERVAL_S, min(_MAX_STATE_INTERVAL_S, val))
+
     @callback
     def _on_state_change(self, event: Event) -> None:
         if self._stopped:
+            return
+        interval_s = self._state_sync_interval_s()
+        if interval_s <= 0:
             return
         data = getattr(event, "data", None)
         if not isinstance(data, dict):
@@ -184,7 +201,7 @@ class HomeGraphSync:
         entity_id = data.get("entity_id")
         if isinstance(entity_id, str) and entity_id:
             self._dirty_state_ids.add(entity_id)
-        self._arm_debounce(_STATE_DEBOUNCE_S)
+        self._arm_debounce(interval_s)
 
     def _arm_debounce(self, delay_s: float) -> None:
         if self._stopped:
@@ -245,6 +262,13 @@ class HomeGraphSync:
                 assert snapshot is not None
                 dirty_ids = set(self._dirty_state_ids)
                 self._dirty_state_ids.clear()
+                if dirty_ids and len(dirty_ids) <= _INCREMENTAL_BATCH_CAP:
+                    patched = await self._async_push_state_patch(snapshot, dirty_ids)
+                    if patched is True:
+                        return True
+                    if patched is False:
+                        return False
+                    # patched is None -> engine needs full snapshot (404/405/409); fall through.
                 await self._async_patch_live_states(snapshot, dirty_ids)
                 if self._stopped:
                     return False
@@ -300,6 +324,63 @@ class HomeGraphSync:
                 _LOGGER.debug("Klar home snapshot not pushed: %s", last_err)
             self._last_ok = False
             return False
+
+    async def _async_push_state_patch(self, snapshot: dict[str, Any], dirty_ids: set[str]) -> bool | None:
+        """Send only changed entity states via PATCH /api/v2/home/states.
+
+        Returns True on success, False on transient error, or None to fall back to a full snapshot.
+        """
+        states = getattr(self.hass, "states", None)
+        getter = getattr(states, "get", None) if states is not None else None
+        if not callable(getter):
+            return None
+        updates: list[dict[str, Any]] = []
+        for eid in sorted(dirty_ids):
+            row = self._entity_index.get(eid)
+            if row is None:
+                continue
+            try:
+                _replace_live_state(row, getter(eid))
+            except Exception:  # noqa: BLE001 — state lookup is best-effort
+                continue
+            entry_patch: dict[str, Any] = {"entity_id": eid}
+            if "state" in row:
+                entry_patch["state"] = row["state"]
+            if "attributes" in row:
+                entry_patch["attributes"] = row["attributes"]
+            updates.append(entry_patch)
+        if not updates:
+            return True
+        await async_refresh_klar_hosts(self.hass)
+        if self._stopped:
+            return False
+        session = async_get_clientsession(self.hass)
+        patch_fn = getattr(session, "patch", None)
+        if not callable(patch_fn):
+            return None
+        headers = {**engine_headers(self._token), "Content-Type": "application/json"}
+        body = {"updates": updates}
+        for base in engine_url_candidates(self._url):
+            if self._stopped:
+                return False
+            try:
+                async with patch_fn(
+                    f"{base}/api/v2/home/states",
+                    json=body,
+                    headers=headers,
+                    timeout=ClientTimeout(total=5),
+                ) as resp:
+                    if resp.status in (404, 405, 409):
+                        return None
+                    if resp.status >= 400:
+                        self._last_ok = False
+                        return False
+                    self._last_ok = True
+                    return True
+            except (ClientError, TimeoutError, OSError):
+                continue
+        self._last_ok = False
+        return False
 
     async def _async_patch_live_states(self, snapshot: dict[str, Any], dirty_ids: set[str]) -> None:
         """Update live state/attributes on cached entity rows without rescanning registries."""

@@ -78,6 +78,7 @@ export type Settings = {
   news_feeds?: { pack: string; url: string }[];
   journal_retention_hours?: number;
   journal_max_turns?: number;
+  home_sync_interval_secs?: number;
 };
 
 export function effectiveRefineBands(settings: Settings): RefineBand[] {

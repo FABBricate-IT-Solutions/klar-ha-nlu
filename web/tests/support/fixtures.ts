@@ -47,6 +47,7 @@ export const storedSettings: Settings = {
   news_feeds: [{ pack: "de", url: "https://example.invalid/feed.xml" }],
   journal_retention_hours: 24,
   journal_max_turns: 200,
+  home_sync_interval_secs: 60,
 };
 
 export const storedUi: UiState = {

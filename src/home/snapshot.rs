@@ -314,7 +314,13 @@ fn sanitize_entity(mut entity: SnapshotEntity) -> Result<SnapshotEntity, Snapsho
     optional_id(entity.device_class.as_deref(), "entity device_class")?;
     entity.aliases = sanitize_aliases(entity.aliases);
     entity.labels = sanitize_aliases(entity.labels);
-    entity.state = entity.state.and_then(|raw| {
+    entity.state = sanitize_live_state(entity.state);
+    entity.attributes = sanitize_attributes(entity.attributes);
+    Ok(entity)
+}
+
+pub(crate) fn sanitize_live_state(raw: Option<String>) -> Option<String> {
+    raw.and_then(|raw| {
         let cleaned: String = raw.chars().filter(|ch| !ch.is_control()).take(64).collect();
         let trimmed = cleaned.trim();
         if trimmed.is_empty() {
@@ -322,12 +328,10 @@ fn sanitize_entity(mut entity: SnapshotEntity) -> Result<SnapshotEntity, Snapsho
         } else {
             Some(trimmed.to_string())
         }
-    });
-    entity.attributes = sanitize_attributes(entity.attributes);
-    Ok(entity)
+    })
 }
 
-fn sanitize_attributes(raw: HashMap<String, serde_json::Value>) -> HashMap<String, serde_json::Value> {
+pub(crate) fn sanitize_attributes(raw: HashMap<String, serde_json::Value>) -> HashMap<String, serde_json::Value> {
     raw.into_iter()
         .filter_map(|(key, val)| {
             let k: String = key.chars().filter(|ch| !ch.is_control()).take(48).collect();
