@@ -82,6 +82,7 @@ export function CommandPalette({
     { id: "conversations", label: t.conversations, hint: "Live voice journal", keywords: "conversations history journal log", icon: MessageSquareIcon, run: () => onGo("conversations") },
     { id: "settings-llm", label: `${t.settings} · LLM`, hint: "Fast voice endpoint", keywords: "settings llm endpoint model thinking", icon: SettingsIcon, run: () => onGo("settings", { settings_view: "llm" }) },
     { id: "settings-voice", label: `${t.settings} · ${t.voice}`, hint: "Personality & refine", keywords: "voice personality refine speech", icon: SettingsIcon, run: () => onGo("settings", { settings_view: "voice" }) },
+    { id: "settings-access", label: `${t.settings} · RBAC / Access`, hint: "Roles, groups & permissions", keywords: "rbac roles groups permissions access users security", icon: ShieldIcon, run: () => onGo("settings", { settings_view: "access" }) },
     { id: "settings-engine", label: `${t.settings} · Engine`, hint: "NLU modes & safety", keywords: "engine nlu rag safety confirm", icon: CpuIcon, run: () => onGo("settings", { settings_view: "engine" }) },
     { id: "action-lotse", label: copy.quickOpenLotse, hint: "⌘.", keywords: "lotse trainer assistant ai", icon: SparklesIcon, run: onOpenLotse },
     { id: "action-theme", label: copy.quickToggleTheme, hint: theme === "light" ? "Dark" : "Light", keywords: "theme dark light mode", icon: theme === "light" ? MoonIcon : SunIcon, run: onToggleTheme },

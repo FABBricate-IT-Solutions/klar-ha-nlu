@@ -50,6 +50,36 @@ kind = "logic"
 job = "Match post-execute format_reply policy rules and interpolate speech template placeholders."
 
 [[responsibility.module]]
+path = "src/nlu/draft.rs"
+owner = "engine"
+kind = "logic"
+job = "Build NLU decision drafts and run the unified safety and RBAC policy gate."
+
+[[responsibility.module]]
+path = "src/rbac/types.rs"
+owner = "engine"
+kind = "logic"
+job = "RBAC roles, groups, bindings, capability catalog, and config sanitization."
+
+[[responsibility.module]]
+path = "src/rbac/eval.rs"
+owner = "engine"
+kind = "logic"
+job = "Deterministic multi-role RBAC permission evaluation with explain traces."
+
+[[responsibility.module]]
+path = "web/src/components/rbac/RoleEditorPanel.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Role detail permission studio for capabilities, domains, spatial scopes, intents, and schedule."
+
+[[responsibility.module]]
+path = "web/src/api.ts"
+owner = "operator-ui"
+kind = "logic"
+job = "Typed HTTP and SSE client for every Klar engine endpoint."
+
+[[responsibility.module]]
 path = "src/llm/assist.rs"
 owner = "engine"
 kind = "logic"

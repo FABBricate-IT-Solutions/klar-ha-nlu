@@ -39,7 +39,7 @@ export type VoiceView = "people" | "satellites";
 export type HouseView = "graph" | "entities" | "calibrate";
 export type RulesView = "routines" | "sentences" | "policies";
 export type Theme = "dark" | "light";
-export type SettingsView = "llm" | "voice" | "klar_voice" | "languages" | "engine" | "lab" | "doctor" | "backup";
+export type SettingsView = "llm" | "voice" | "klar_voice" | "access" | "languages" | "engine" | "lab" | "doctor" | "backup";
 export type Confidence = "high" | "medium" | "low";
 
 export type Settings = {

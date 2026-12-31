@@ -12,7 +12,7 @@ export type Route = {
 const voiceViews: VoiceView[] = ["people", "satellites"];
 const houseViews: HouseView[] = ["graph", "entities", "calibrate"];
 const rulesViews: RulesView[] = ["routines", "sentences", "policies"];
-export const settingsViews: SettingsView[] = ["llm", "voice", "klar_voice", "languages", "engine", "lab", "doctor", "backup"];
+export const settingsViews: SettingsView[] = ["llm", "voice", "klar_voice", "access", "languages", "engine", "lab", "doctor", "backup"];
 
 const legacyTab: Record<string, Tab> = {
   dashboard: "home",

@@ -1,6 +1,7 @@
 //! Offload `/api/v2/parse` (and Wyoming) onto blocking workers with a slot and deadline (3.4).
 
-use crate::nlu::parse_with_controls;
+use crate::nlu::parse_with_rbac;
+use crate::rbac::RbacConfig;
 use crate::session::Session;
 use crate::types::{CustomSentence, HomeGraph, MatchControl, ParseOutcome, PolicyRule, Settings, SpeechBank};
 use axum::http::StatusCode;
@@ -41,6 +42,7 @@ pub struct ParseRequest {
     pub policies: Vec<PolicyRule>,
     pub speech_bank: SpeechBank,
     pub match_controls: Vec<MatchControl>,
+    pub rbac: Option<RbacConfig>,
 }
 
 pub struct ParseResponse {
@@ -63,7 +65,7 @@ async fn run_parse_with_timeout(
     let _permit = acquire_slot(limiter).await?;
     let text_len = request.text.len();
     let handle = tokio::task::spawn_blocking(move || {
-        let outcome = parse_with_controls(
+        let outcome = parse_with_rbac(
             &request.text,
             &request.home,
             &mut request.session,
@@ -72,6 +74,7 @@ async fn run_parse_with_timeout(
             &request.policies,
             &request.speech_bank,
             &request.match_controls,
+            request.rbac.as_ref(),
         );
         ParseResponse { outcome, session: request.session }
     });
@@ -113,6 +116,7 @@ mod tests {
                 policies: Vec::new(),
                 speech_bank: SpeechBank::default(),
                 match_controls: Vec::new(),
+                rbac: None,
             },
         )
         .await
@@ -132,6 +136,7 @@ mod tests {
             policies: Vec::new(),
             speech_bank: SpeechBank::default(),
             match_controls: Vec::new(),
+            rbac: None,
         };
         for _ in 0..(PARSE_SLOTS + 2) {
             let _ = run_parse_with_timeout(&limiter, req("turn on novelty land"), Duration::from_nanos(1)).await;

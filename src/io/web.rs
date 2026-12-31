@@ -64,6 +64,7 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::onboarding::routes())
         .merge(crate::io::setup::routes())
         .merge(crate::io::speech::routes().layer(DefaultBodyLimit::max(crate::io::limits::MAX_SPEECH_RENDER_BYTES)))
+        .merge(crate::io::rbac::routes().layer(DefaultBodyLimit::max(512 * 1024)))
         .merge(crate::io::voice_api::routes())
         .merge(crate::io::voice_api::model_upload_routes())
         .merge(crate::io::voice_api_media::routes())
@@ -153,6 +154,7 @@ async fn api_parse(
     let policies = state.policies.lock().await.clone();
     let speech_bank = state.speech_bank.lock().await.clone();
     let match_controls = state.match_controls.lock().await.clone();
+    let rbac = Some(state.rbac.read().clone());
     // Seed follow-ups before preferred_area is set would miss the satellite hint (P-23).
     let mut session = {
         let mut sessions = state.sessions.lock().await;
@@ -165,7 +167,7 @@ async fn api_parse(
     session.active_speaker = state.voice.active_speaker(20.0);
     let parsed = run_parse(
         &state.parse_limiter,
-        ParseRequest { text: body.text.clone(), home, session, custom, settings, policies, speech_bank, match_controls },
+        ParseRequest { text: body.text.clone(), home, session, custom, settings, policies, speech_bank, match_controls, rbac },
     )
     .await?;
     let mut outcome = parsed.outcome;
