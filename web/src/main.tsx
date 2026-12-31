@@ -37,6 +37,8 @@ function fitHomeAssistantIframe() {
     if (safeBottom && safeBottom !== "0px") {
       document.documentElement.style.setProperty("--klar-safe-bottom", safeBottom);
     }
+    // HA's .toolbar already sits above the iframe and absorbs safe-area-inset-top.
+    document.documentElement.style.setProperty("--klar-safe-top", "0px");
     content.style.paddingBottom = "0px";
     content.style.height = "calc(100% - 1px - var(--header-height, 0px) - var(--safe-area-inset-top, 0px))";
     content.style.overflow = "hidden";

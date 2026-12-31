@@ -228,10 +228,12 @@ test("the navigation menu opens on a phone-sized screen and leads to Settings", 
     const box = await frameEl.boundingBox();
     return box ? Math.round(box.y + box.height) : 0;
   }).toBeGreaterThanOrEqual(850);
-  const safeBottom = await page.frames()[1].evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue("--klar-safe-bottom").trim(),
-  );
-  expect(safeBottom).toBe("34px");
+  const safeInsets = await page.frames()[1].evaluate(() => ({
+    bottom: getComputedStyle(document.documentElement).getPropertyValue("--klar-safe-bottom").trim(),
+    top: getComputedStyle(document.documentElement).getPropertyValue("--klar-safe-top").trim(),
+  }));
+  expect(safeInsets.bottom).toBe("34px");
+  expect(safeInsets.top).toBe("0px");
   const headerBg = await page.evaluate(() =>
     getComputedStyle(document.querySelector("hass-subpage")!).getPropertyValue("--app-header-background-color").trim(),
   );
