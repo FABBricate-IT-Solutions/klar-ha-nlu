@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.20](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.19...2026.12.20) - 2026-12-31
+
+
+
+### Bug Fixes
+
+- **release,ha:** keep staging CalVer synced with main after releases and match prerelease base version([0335fee](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0335feebcfb88358eaf69cfc35ef53ff3664ce48))
+
+
+### Features
+
+- **sync,engine,web:** add incremental state patches (PATCH /api/v2/home/states) and configurable Home-Graph sync interval([1a406fa](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1a406fa53bdf37ee22d589dd6536d093b526cd75))
+
+
+### Performance
+
+- **sync,home:** zero-clone O(k) live state store, gzip snapshots, exposed-only tracking, and non-starving throttle([c4007be](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c4007beaad6d8f2f681255f2d58b0fd3bdb4daa2))
+
+
+### Styling
+
+- **ha:** log caught exceptions in HomeGraphSync state patch loop (ruff S112)([bc510ce](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bc510cef499334cac17a68b1557eb92087ab022a))
+
 ## [2026.12.19](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.18...2026.12.19) - 2026-12-31
 
 
