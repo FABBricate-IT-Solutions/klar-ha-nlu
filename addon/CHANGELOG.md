@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.19](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.18...2026.12.19) - 2026-12-31
+
+
+
+### Features
+
+- **voice,web:** add Home Assistant STT entity upstream mode (ha_stt) (#697)([92c86a1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/92c86a14177d5242deb1d88f13d05de114223c9e))
+
 ## [2026.12.18](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.17...2026.12.18) - 2026-12-31
 
 
