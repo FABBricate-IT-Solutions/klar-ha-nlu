@@ -441,6 +441,7 @@ function NewsFeedsField({
 
 export function SettingsEngineSection({
   t,
+  locale,
   settings,
   loaded,
   onSettings,
@@ -451,6 +452,7 @@ export function SettingsEngineSection({
   onTheme,
 }: {
   t: Messages;
+  locale?: string;
   settings: Settings;
   loaded: boolean;
   onSettings: (s: Settings) => void;
@@ -460,6 +462,9 @@ export function SettingsEngineSection({
   theme: Theme;
   onTheme: (theme: Theme) => void;
 }) {
+  const de = (locale || "").toLowerCase().startsWith("de");
+  const syncInterval = settings.home_sync_interval_secs ?? 60;
+  const syncPresets = [15, 30, 60, 180, 300, 900, 1800, 0];
   return (
     <div className="grid min-w-0 gap-4">
       {loaded ? (
@@ -514,6 +519,39 @@ export function SettingsEngineSection({
                   checked={settings.semantic_adapters}
                   onCheckedChange={(checked) => onSettings({ ...settings, semantic_adapters: checked })}
                 />
+                <Field>
+                  <FieldLabel htmlFor="klar-home-sync-interval">
+                    {de ? "Home-Graph Status-Sync-Intervall" : "Home-Graph live-state sync interval"}
+                  </FieldLabel>
+                  <select
+                    id="klar-home-sync-interval"
+                    aria-label={de ? "Home-Graph Status-Sync-Intervall" : "Home-Graph live-state sync interval"}
+                    value={String(syncInterval)}
+                    onChange={(ev) => {
+                      const next = Number(ev.target.value);
+                      if (Number.isFinite(next) && next >= 0) {
+                        onSettings({ ...settings, home_sync_interval_secs: Math.trunc(next) });
+                      }
+                    }}
+                  >
+                    <option value="15">{de ? "15 Sekunden (schnell)" : "15 seconds (fast)"}</option>
+                    <option value="30">{de ? "30 Sekunden" : "30 seconds"}</option>
+                    <option value="60">{de ? "60 Sekunden (Standard)" : "60 seconds (default)"}</option>
+                    <option value="180">{de ? "3 Minuten" : "3 minutes"}</option>
+                    <option value="300">{de ? "5 Minuten (große Häuser)" : "5 minutes (large homes)"}</option>
+                    <option value="900">{de ? "15 Minuten" : "15 minutes"}</option>
+                    <option value="1800">{de ? "30 Minuten" : "30 minutes"}</option>
+                    <option value="0">{de ? "Aus (nur bei Geräte-/Raum-Änderungen)" : "Off (registry changes & periodic reconcile only)"}</option>
+                    {!syncPresets.includes(syncInterval) ? (
+                      <option value={String(syncInterval)}>{`${syncInterval} s`}</option>
+                    ) : null}
+                  </select>
+                  <FieldDescription>
+                    {de
+                      ? "Bündelt inkrementelle Geräte-Status-Updates (PATCH /api/v2/home/states). Längere Intervalle schonen CPU bei großen Home-Assistant-Instanzen; neue/umbenannte Geräte & Räume synchronisieren weiterhin sofort."
+                      : "Batches incremental entity live-state patches (PATCH /api/v2/home/states). Longer intervals reduce CPU load on large Home Assistant graphs; added/renamed devices & rooms still sync immediately."}
+                  </FieldDescription>
+                </Field>
               </FieldGroup>
             </CardContent>
           </Card>

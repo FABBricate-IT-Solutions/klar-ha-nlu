@@ -45,6 +45,7 @@ export const defaultSettings: Settings = {
   news_feeds: [],
   journal_retention_hours: 24,
   journal_max_turns: 200,
+  home_sync_interval_secs: 60,
   custom_voice_traits: {
     warmth: 5,
     humor: 4,

@@ -125,6 +125,7 @@ pub fn settings_fields() -> &'static [&'static str] {
         "news_feeds",
         "journal_retention_hours",
         "journal_max_turns",
+        "home_sync_interval_secs",
     ]
 }
 

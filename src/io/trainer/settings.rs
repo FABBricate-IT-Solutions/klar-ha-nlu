@@ -40,6 +40,7 @@ const ENGINE_KEYS: &[&str] = &[
     "news_feeds",
     "journal_retention_hours",
     "journal_max_turns",
+    "home_sync_interval_secs",
 ];
 
 /// Fields the Home Assistant integration may PATCH onto `/api/settings`.
@@ -75,6 +76,7 @@ pub fn engine_view(settings: &Settings, theme: &str, locale: &str, locale_set: b
             "news_feeds": settings.news_feeds,
             "journal_retention_hours": settings.journal_retention_hours,
             "journal_max_turns": settings.journal_max_turns,
+            "home_sync_interval_secs": settings.home_sync_interval_secs,
             "time_zone": settings.time_zone,
             "theme": theme,
             "locale": locale,
@@ -171,7 +173,8 @@ fn public_settings(settings: &Settings) -> Value {
         "custom_voice_traits": settings.custom_voice_traits,
         "news_feeds": settings.news_feeds,
         "journal_retention_hours": settings.journal_retention_hours,
-        "journal_max_turns": settings.journal_max_turns
+        "journal_max_turns": settings.journal_max_turns,
+        "home_sync_interval_secs": settings.home_sync_interval_secs
     })
 }
 
@@ -320,6 +323,10 @@ fn patch_engine_fields(current: &Settings, args: &Value) -> Result<Settings, Str
     if let Some(value) = args.get("journal_max_turns") {
         let max = value.as_u64().ok_or("bad journal_max_turns")?;
         next.journal_max_turns = max.min(MAX_JOURNAL_MAX_TURNS as u64) as u32;
+    }
+    if let Some(value) = args.get("home_sync_interval_secs") {
+        let secs = value.as_u64().ok_or("bad home_sync_interval_secs")?;
+        next.home_sync_interval_secs = crate::types::clamp_home_sync_interval(secs.min(u32::MAX as u64) as u32);
     }
     Ok(next)
 }

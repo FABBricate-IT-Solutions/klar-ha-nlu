@@ -189,6 +189,9 @@ pub struct Settings {
     /// Maximum number of Klar conversation turns kept (`0` = disable recording).
     #[serde(default = "default_journal_max_turns")]
     pub journal_max_turns: u32,
+    /// Minimum seconds between live-state Home-Graph sync pushes from Home Assistant (`0` = registry changes & periodic reconcile only).
+    #[serde(default = "default_home_sync_interval_secs")]
+    pub home_sync_interval_secs: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -260,6 +263,8 @@ struct SettingsJson {
     journal_retention_hours: u32,
     #[serde(default = "default_journal_max_turns")]
     journal_max_turns: u32,
+    #[serde(default = "default_home_sync_interval_secs")]
+    home_sync_interval_secs: u32,
 }
 
 impl From<SettingsJson> for Settings {
@@ -301,6 +306,7 @@ impl From<SettingsJson> for Settings {
             news_feeds: kept_news_feeds(raw.news_feeds),
             journal_retention_hours: raw.journal_retention_hours.min(MAX_JOURNAL_RETENTION_HOURS),
             journal_max_turns: raw.journal_max_turns.min(MAX_JOURNAL_MAX_TURNS),
+            home_sync_interval_secs: clamp_home_sync_interval(raw.home_sync_interval_secs),
         }
     }
 }
@@ -339,6 +345,7 @@ impl Default for Settings {
             news_feeds: Vec::new(),
             journal_retention_hours: DEFAULT_JOURNAL_RETENTION_HOURS,
             journal_max_turns: DEFAULT_JOURNAL_MAX_TURNS,
+            home_sync_interval_secs: DEFAULT_HOME_SYNC_INTERVAL_SECS,
         }
     }
 }
@@ -347,6 +354,21 @@ pub const DEFAULT_JOURNAL_RETENTION_HOURS: u32 = 24;
 pub const MAX_JOURNAL_RETENTION_HOURS: u32 = 8760;
 pub const DEFAULT_JOURNAL_MAX_TURNS: u32 = 200;
 pub const MAX_JOURNAL_MAX_TURNS: u32 = 5000;
+pub const DEFAULT_HOME_SYNC_INTERVAL_SECS: u32 = 60;
+pub const MIN_HOME_SYNC_INTERVAL_SECS: u32 = 5;
+pub const MAX_HOME_SYNC_INTERVAL_SECS: u32 = 3600;
+
+pub fn clamp_home_sync_interval(secs: u32) -> u32 {
+    if secs == 0 {
+        0
+    } else {
+        secs.clamp(MIN_HOME_SYNC_INTERVAL_SECS, MAX_HOME_SYNC_INTERVAL_SECS)
+    }
+}
+
+fn default_home_sync_interval_secs() -> u32 {
+    DEFAULT_HOME_SYNC_INTERVAL_SECS
+}
 
 fn default_journal_retention_hours() -> u32 {
     DEFAULT_JOURNAL_RETENTION_HOURS
