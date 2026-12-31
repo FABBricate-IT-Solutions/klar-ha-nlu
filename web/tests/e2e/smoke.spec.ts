@@ -191,4 +191,45 @@ test("the navigation menu opens on a phone-sized screen and leads to Settings", 
   });
   expect(voiceOverflow.shellGap).toBeLessThanOrEqual(1);
   expect(voiceOverflow.cardOverflows).toBe(0);
+
+  // Voice People card with an enrolled person + all 7 color swatches + delete button must stay within 390px.
+  await engine.api("/api/v2/voice/people", { name: "Lars" });
+  await page.goto(`${engine.url}/#/voice/people`);
+  await expect(page.getByText("Lars", { exact: true })).toBeVisible();
+  const peopleOverflow = await page.evaluate(() => {
+    const vw = window.innerWidth;
+    return [...document.querySelectorAll('.voice-studio [data-slot="card"] *')].filter((node) => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") return false;
+      const r = node.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.right > vw + 2;
+    }).length;
+  });
+  expect(peopleOverflow).toBe(0);
+
+  // When embedded same-origin inside Home Assistant's <hass-subpage> iframe, Klar expands past the
+  // 34px bottom safe-area dead bar and forwards --safe-area-inset-bottom into --klar-safe-bottom.
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.setContent(`<!doctype html>
+    <html style="height:100%"><body style="margin:0;height:100%;--header-height:56px;--safe-area-inset-top:59px;--safe-area-inset-bottom:34px">
+      <hass-subpage style="display:block;height:100%"></hass-subpage>
+      <script>
+        const sp = document.querySelector("hass-subpage");
+        const sr = sp.attachShadow({ mode: "open" });
+        sr.innerHTML = '<style>.toolbar{height:115px}.content{position:relative;height:calc(100% - 1px - var(--header-height) - var(--safe-area-inset-top) - var(--safe-area-inset-bottom));padding-bottom:var(--safe-area-inset-bottom);overflow:auto}</style><div class="toolbar"></div><div class="content"><slot></slot></div>';
+        const f = document.createElement("iframe");
+        f.style.cssText = "border:0;display:block;width:100%;height:100%";
+        f.src = ${JSON.stringify(`${engine.url}/#/home`)};
+        sp.appendChild(f);
+      </script>
+    </body></html>`);
+  const frameEl = page.locator("iframe");
+  await expect.poll(async () => {
+    const box = await frameEl.boundingBox();
+    return box ? Math.round(box.y + box.height) : 0;
+  }).toBeGreaterThanOrEqual(850);
+  const safeBottom = await page.frames()[1].evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--klar-safe-bottom").trim(),
+  );
+  expect(safeBottom).toBe("34px");
 });

@@ -922,7 +922,7 @@ button.guide-step:hover {
     width: 100vw;
     height: 100%;
     padding-top: env(safe-area-inset-top, 0);
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-bottom: var(--klar-safe-bottom, env(safe-area-inset-bottom, 0));
     box-shadow: none;
   }
 

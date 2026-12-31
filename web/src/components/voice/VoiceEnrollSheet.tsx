@@ -327,7 +327,7 @@ function VoiceEnrollSheetInner({
 
   return (
     <Sheet open={open} onOpenChange={handleSheetOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+      <SheetContent className="w-full sm:max-w-lg overflow-y-auto px-4 pb-[calc(1.5rem+var(--klar-safe-bottom,env(safe-area-inset-bottom,0px)))]">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <span className="size-3 rounded-full" style={{ background: person.color }} />

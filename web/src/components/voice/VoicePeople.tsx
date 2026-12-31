@@ -121,7 +121,7 @@ export function VoicePeople({
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          className="max-w-xs"
+          className="w-full sm:max-w-xs"
           placeholder={copy.personNamePlaceholder}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -150,7 +150,7 @@ export function VoicePeople({
           return (
             <Card key={person.id} className="overflow-hidden">
               <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className="voice-avatar-lg shrink-0"
@@ -163,7 +163,7 @@ export function VoicePeople({
                       {person.name.slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <CardTitle className="text-base truncate">{person.name}</CardTitle>
                         <Badge
                           variant="outline"
@@ -205,7 +205,7 @@ export function VoicePeople({
 
                 {/* Voiceprint strength bar + color swatch picker */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 flex-1 min-w-[160px]">
+                  <div className="flex items-center gap-2 flex-1 min-w-[200px]">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                       <div
                         className="h-full rounded-full transition-all"
@@ -216,7 +216,7 @@ export function VoicePeople({
                       {person.total_speech_s.toFixed(1)}s / 15s
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5" aria-label={de ? "Farbe" : "Color"}>
+                  <div className="flex flex-wrap items-center gap-1.5" aria-label={de ? "Farbe" : "Color"}>
                     {COLOR_SWATCHES.map((swatch) => (
                       <button
                         key={swatch}

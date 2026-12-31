@@ -350,7 +350,7 @@
 .snackbar {
   position: fixed;
   inset-inline-start: 50%;
-  bottom: max(24px, calc(16px + env(safe-area-inset-bottom, 0px)));
+  bottom: max(24px, calc(16px + var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px))));
   transform: translateX(-50%);
   z-index: 30;
   display: flex;
@@ -549,7 +549,7 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
   .app-body { scrollbar-gutter: auto; }
   .topbar { align-items: center; padding: 10px 12px; gap: 10px; }
   .topbar .status { display: none; }
-  .page { width: calc(100% - 24px); padding: 16px 0 calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .page { width: calc(100% - 24px); padding: 16px 0 calc(56px + var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px))); }
   h1 { font-size: 22px; }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   textarea,
@@ -560,7 +560,7 @@ button.chip:hover { color: var(--text); border-color: var(--brand); background: 
   .policy-lanes { grid-template-columns: 1fr; border-radius: 0 0 12px 12px; height: min(60vh, 32rem); max-height: min(60vh, 32rem); min-height: 0; }
   .policy-lane { display: none; border-inline-end: 0; }
   .policy-lane.active { display: flex; flex-direction: column; }
-  .drawer { top: auto; height: 82%; max-height: calc(100% - 48px); padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
+  .drawer { top: auto; height: 82%; max-height: calc(100% - 48px); padding-bottom: max(24px, var(--klar-safe-bottom, env(safe-area-inset-bottom, 0px))); border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
 }
 
 .lab .primary, .lab .secondary, .lab .ghost, .lab .search-select input { min-height: 44px; min-width: 44px; border-radius: 10px; }

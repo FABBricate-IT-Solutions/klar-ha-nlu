@@ -81,12 +81,12 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="default" onClick={togglePlay}>
             {playing ? <PauseIcon className="size-3.5" /> : <PlayIcon className="size-3.5" />}
             <span>{playing ? "Pause" : "Play"}</span>
           </Button>
-          <div className="inline-flex rounded-lg border border-border/70 bg-background/70 p-0.5 text-xs">
+          <div className="inline-flex max-w-full flex-wrap rounded-lg border border-border/70 bg-background/70 p-0.5 text-xs">
             <button
               type="button"
               onClick={() => switchVariant("raw")}
