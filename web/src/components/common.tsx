@@ -19,7 +19,19 @@ function focusable(root: HTMLElement): HTMLElement[] {
   );
 }
 
-export function Drawer({ title, children, onClose, closeLabel = "Close" }: { title: string; children: ReactNode; onClose: () => void; closeLabel?: string }) {
+export function Drawer({
+  title,
+  children,
+  onClose,
+  closeLabel = "Close",
+  wide = false,
+}: {
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+  closeLabel?: string;
+  wide?: boolean;
+}) {
   const panel = useRef<HTMLElement>(null);
   const prior = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -54,7 +66,7 @@ export function Drawer({ title, children, onClose, closeLabel = "Close" }: { tit
   return (
     <>
       <button className="drawer-backdrop" aria-label={closeLabel} onClick={onClose} />
-      <aside ref={panel} className="drawer" role="dialog" aria-modal="true" aria-labelledby="klar-drawer-title">
+      <aside ref={panel} className={cn("drawer", wide && "drawer-wide")} role="dialog" aria-modal="true" aria-labelledby="klar-drawer-title">
         <div className="mb-[18px] flex items-center justify-between gap-3">
           <h2 id="klar-drawer-title">{title}</h2>
           <button className="ghost" onClick={onClose}>{closeLabel}</button>

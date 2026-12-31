@@ -85,6 +85,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/settings/rollback` | Write | Frühere Engine-Settings aus der Historie wiederherstellen. |
 | `GET` | `/api/v2/setup/token` | Read | Supervisor/Loopback holt das automatisch erzeugte Schreib-Token (frische App-Installation). |
 | `GET` | `/api/v2/speech/asr_boost` | Read | Whisper-Bias-Liste für externes STT. |
+| `POST` | `/api/v2/speech/preview` | Read | Live-Vorschau für ein Antwort-Schema (format_reply) mit Platzhaltern. |
 | `POST` | `/api/v2/speech/render` | Read | Sprache nach Execute aus HA-Zustandsschnappschuss. |
 | `GET` | `/api/v2/voice/enroll/passage` | Read | Sprachabhängige Vorlesesätze für das geführte Stimm-Training. |
 | `GET` | `/api/v2/voice/ha` | Read | Zwischengespeicherte HA-Discovery für Satelliten, Personen, Kalender und Mediaplayer. |

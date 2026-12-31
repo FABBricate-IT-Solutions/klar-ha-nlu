@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "Apasă un buton sau răspunde „{yes}” / „{no}”.",
   "trainerApprovalPlaceholder": "Așteaptă aprobare — apasă mai sus sau scrie „{yes}” / „{no}”…",
-  "trainerApprovalInvalid": "Este necesară aprobarea ({tool}): apasă un buton sau răspunde „{yes}” / „{no}”."
+  "trainerApprovalInvalid": "Este necesară aprobarea ({tool}): apasă un buton sau răspunde „{yes}” / „{no}”.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

@@ -189,9 +189,11 @@ async fn preview_turns(
         Some(rules) => sanitize_rules(rules).map_err(|msg| HttpError::new(StatusCode::BAD_REQUEST, msg).with_path("policies"))?,
         None => state.policies.lock().await.clone(),
     };
-    if !policies.iter().any(|rule| rule.id == rule_id) {
+    let target_rule = policies.iter().find(|rule| rule.id == rule_id).cloned();
+    if target_rule.is_none() {
         return Err(HttpError::new(StatusCode::BAD_REQUEST, "unknown rule_id").with_path("rule_id"));
     }
+    let target_is_format_reply = target_rule.as_ref().is_some_and(|r| r.effect == crate::types::PolicyEffect::FormatReply);
     let match_controls = match body.match_controls {
         Some(rows) => crate::parse::sanitize_match_controls(rows)
             .map_err(|msg| HttpError::new(StatusCode::BAD_REQUEST, msg).with_path("match_controls"))?,
@@ -216,7 +218,14 @@ async fn preview_turns(
         with_text += 1;
         let mut session = crate::session::Session::new();
         let outcome = parse_with_controls(&text, &home, &mut session, &custom, &settings, &policies, &speech_bank, &match_controls);
-        let hit = outcome.policy_trace.as_ref().and_then(|trace| trace.matched_rule.as_deref()) == Some(rule_id);
+        let hit = if target_is_format_reply {
+            let rule = target_rule.as_ref().expect("checked");
+            outcome.plan.as_ref().is_some_and(|plan| {
+                plan.steps.iter().any(|step| crate::speech::intent_matches_format_rule(&rule.when, &step.intent, Some(&text)))
+            })
+        } else {
+            outcome.policy_trace.as_ref().and_then(|trace| trace.matched_rule.as_deref()) == Some(rule_id)
+        };
         if hit {
             matched += 1;
             if samples.len() < 5 {

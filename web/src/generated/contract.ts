@@ -26,6 +26,7 @@ export const POLICY_EFFECTS = [
   "script",
   "template",
   "llm",
+  "format_reply",
 ] as const;
 
 export const REFINE_BANDS = [

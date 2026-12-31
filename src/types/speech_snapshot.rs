@@ -51,6 +51,10 @@ pub struct SpeechSnapshot {
     pub forecast: Vec<SpeechForecast>,
     #[serde(default)]
     pub hourly: Vec<SpeechForecast>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub utterance: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -117,6 +121,8 @@ pub struct SpeechRenderOut {
     pub speech: String,
     pub quiet_ack: bool,
     pub source: &'static str,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matched_rule: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -184,11 +190,23 @@ impl SpeechSnapshot {
             truncate_chars(&mut hour.datetime, 64);
             truncate_chars(&mut hour.condition, 64);
         }
+        if let Some(speaker) = &mut self.speaker {
+            truncate_chars(speaker, 64);
+            if speaker.trim().is_empty() {
+                self.speaker = None;
+            }
+        }
+        if let Some(utterance) = &mut self.utterance {
+            truncate_chars(utterance, 256);
+            if utterance.trim().is_empty() {
+                self.utterance = None;
+            }
+        }
         Ok(self)
     }
 
     pub fn unrendered(self) -> SpeechRenderOut {
-        SpeechRenderOut { speech: String::new(), quiet_ack: false, source: "unrendered" }
+        SpeechRenderOut { speech: String::new(), quiet_ack: false, source: "unrendered", matched_rule: None }
     }
 }
 
@@ -237,6 +255,8 @@ mod tests {
             media_queue: Vec::new(),
             forecast: Vec::new(),
             hourly: Vec::new(),
+            speaker: None,
+            utterance: None,
         }
     }
 

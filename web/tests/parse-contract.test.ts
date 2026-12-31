@@ -62,7 +62,8 @@ describe("parse contract fields (U-35)", () => {
   it("lists every settings and parse field the UI contract tracks", () => {
     expect(SETTINGS_FIELDS).toContain("time_zone");
     expect(REFINE_BANDS).toEqual(["status", "command", "prompt", "reject"]);
-    expect(POLICY_EFFECTS.length).toBe(9);
+    expect(POLICY_EFFECTS.length).toBe(10);
+    expect(POLICY_EFFECTS).toContain("format_reply");
     expect(REJECT_REASONS).toContain("no_target");
     expect(LANGUAGE_TIERS).toEqual(["reference", "beta", "experimental"]);
     expect(PARSE_SCHEMA_VERSION).toBe("2.0");

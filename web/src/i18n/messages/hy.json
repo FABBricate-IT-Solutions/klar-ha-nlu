@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "Սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։",
   "trainerApprovalPlaceholder": "Սպասում է հաստատման — սեղմեք վերևում կամ մուտքագրեք «{yes}» / «{no}»…",
-  "trainerApprovalInvalid": "Պահանջվում է հաստատում ({tool}). սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։"
+  "trainerApprovalInvalid": "Պահանջվում է հաստատում ({tool}). սեղմեք կոճակը կամ պատասխանեք «{yes}» / «{no}»։",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

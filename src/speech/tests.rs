@@ -16,6 +16,8 @@ fn snap(name: &str, slots: Vec<SpeechSlot>, entities: Vec<SpeechEntity>) -> Spee
         media_queue: vec![],
         forecast: vec![],
         hourly: vec![],
+        speaker: None,
+        utterance: None,
     }
 }
 

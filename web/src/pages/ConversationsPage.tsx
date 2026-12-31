@@ -1,5 +1,5 @@
 import { AudioLinesIcon, MessageSquareIcon, SearchIcon, SparklesIcon, WavesIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, type RetentionDeleteParams } from "../api";
@@ -10,6 +10,11 @@ import { lotseCopy } from "../components/lotse/lotseCopy";
 import { clearLotsePageSnapshot, publishLotsePageSnapshot } from "../components/lotse/lotsePageSnapshot";
 import { askLotse } from "../components/lotse/lotseAsk";
 import { WhyDrawer, journalHeard } from "../components/WhyDrawer";
+
+const ReplyFormatDrawer = lazy(async () => {
+  const mod = await import("../components/reply-studio/ReplyFormatDrawer");
+  return { default: mod.ReplyFormatDrawer };
+});
 import {
   voiceApi,
   type PersonSummary,
@@ -118,6 +123,7 @@ export function ConversationsPage({
 }) {
   const de = locale.toLowerCase().startsWith("de");
   const [why, setWhy] = useState<ConversationTurn | null>(null);
+  const [formatTurn, setFormatTurn] = useState<ConversationTurn | null>(null);
   const [query, setQuery] = useState("");
   const [decision, setDecision] = useState<DecisionFilter>("");
   const [audioOnly, setAudioOnly] = useState(false);
@@ -421,6 +427,7 @@ export function ConversationsPage({
                   voiceSettings={voiceSettings}
                   onToggleAudio={(sid) => setExpandedSessionId(activeExpandedId === sid ? null : sid)}
                   onOpenWhy={setWhy}
+                  onFormatReply={setFormatTurn}
                   onReplay={onReplay}
                   onTeach={onTeach}
                   onVoiceChanged={loadVoice}
@@ -431,6 +438,17 @@ export function ConversationsPage({
         ))}
       </div>
       {why && <WhyDrawer turn={why} t={t} onClose={() => setWhy(null)} />}
+      {formatTurn && (
+        <Suspense fallback={null}>
+          <ReplyFormatDrawer
+            turn={formatTurn}
+            t={t}
+            locale={locale}
+            onClose={() => setFormatTurn(null)}
+            onSaved={onRefresh}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

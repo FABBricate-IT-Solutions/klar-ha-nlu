@@ -380,6 +380,9 @@
   overflow-y: auto;
   z-index: 20;
 }
+.drawer.drawer-wide {
+  width: min(620px, 100%);
+}
 .drawer-backdrop {
   position: fixed;
   inset: 0;

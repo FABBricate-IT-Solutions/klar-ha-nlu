@@ -448,6 +448,8 @@ fn speech_snapshot_drops_unknown_attrs_and_rejects_missing_schema() {
         media_queue: vec![],
         forecast: vec![],
         hourly: vec![],
+        speaker: None,
+        utterance: None,
     };
     let clean = snap.sanitize().expect("valid snapshot");
     assert!(clean.entities[0].attributes.contains_key("media_title"));

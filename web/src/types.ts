@@ -359,6 +359,10 @@ export type ConversationTurn = {
   briefing: boolean;
   evidence_kinds: string[];
   last_names: string[];
+  entity_ids?: string[];
+  intent?: string | null;
+  domain?: string | null;
+  area?: string | null;
   confirm_prompt?: string | null;
   candidate_id?: string | null;
   preferred_area?: string | null;
@@ -372,6 +376,27 @@ export type ConversationTurn = {
   llm_ms?: number | null;
   llm_ttft_ms?: number | null;
   tts_ms?: number | null;
+};
+
+export type SpeechPreviewIn = {
+  template: string;
+  intent: string;
+  domain?: string;
+  entity_id?: string;
+  area?: string;
+  floor?: string;
+  slots?: Slot[];
+  language?: string;
+  speaker?: string;
+  utterance?: string;
+};
+
+export type SpeechPreviewOut = {
+  speech: string;
+  default_speech: string;
+  placeholders: Record<string, string>;
+  sample_entity_id?: string | null;
+  sample_entity_name?: string | null;
 };
 
 export type Suggestion = {

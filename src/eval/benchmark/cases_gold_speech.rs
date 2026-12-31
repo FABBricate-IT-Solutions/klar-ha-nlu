@@ -261,6 +261,8 @@ fn snapshot(lang: &str, intent: &str, slots: Vec<(&str, &str)>, entities: Vec<Sp
         media_queue: vec![],
         forecast: vec![],
         hourly: vec![],
+        speaker: None,
+        utterance: None,
     }
 }
 

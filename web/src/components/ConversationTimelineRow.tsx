@@ -1,4 +1,4 @@
-import { AudioLinesIcon, SparklesIcon } from "lucide-react";
+import { AudioLinesIcon, PenLineIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,7 @@ export function ConversationTimelineRow({
   voiceSettings,
   onToggleAudio,
   onOpenWhy,
+  onFormatReply,
   onReplay,
   onTeach,
   onVoiceChanged,
@@ -66,6 +67,7 @@ export function ConversationTimelineRow({
   voiceSettings?: VoiceSettings;
   onToggleAudio: (sessionId: string) => void;
   onOpenWhy: (turn: ConversationTurn) => void;
+  onFormatReply?: (turn: ConversationTurn) => void;
   onReplay: (text: string) => void;
   onTeach?: (heard: string) => void;
   onVoiceChanged: () => void;
@@ -137,6 +139,12 @@ export function ConversationTimelineRow({
               ) : null}
               {turn ? (
                 <>
+                  {onFormatReply && (turn.decision === "execute" || Boolean(turn.speech)) ? (
+                    <Button variant="outline" size="sm" type="button" onClick={() => onFormatReply(turn)}>
+                      <PenLineIcon data-icon="inline-start" className="size-3.5" />
+                      {de ? "Antwort anpassen" : "Customize reply"}
+                    </Button>
+                  ) : null}
                   <Button variant="ghost" size="sm" type="button" onClick={() => onOpenWhy(turn)}>
                     {whyThisBand(t)}
                   </Button>

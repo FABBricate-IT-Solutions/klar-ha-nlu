@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "Klik på en knap eller svar “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Afventer godkendelse — klik ovenfor eller skriv “{yes}” / “{no}”…",
-  "trainerApprovalInvalid": "Godkendelse påkrævet ({tool}): klik på en knap eller svar “{yes}” / “{no}”."
+  "trainerApprovalInvalid": "Godkendelse påkrævet ({tool}): klik på en knap eller svar “{yes}” / “{no}”.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

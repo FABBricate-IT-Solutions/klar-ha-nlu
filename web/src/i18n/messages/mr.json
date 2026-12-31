@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "बटणावर क्लिक करा किंवा “{yes}” / “{no}” उत्तर द्या.",
   "trainerApprovalPlaceholder": "परवानगी प्रलंबित — वर क्लिक करा किंवा “{yes}” / “{no}” टाइप करा…",
-  "trainerApprovalInvalid": "परवानगी आवश्यक ({tool}): बटणावर क्लिक करा किंवा “{yes}” / “{no}” उत्तर द्या."
+  "trainerApprovalInvalid": "परवानगी आवश्यक ({tool}): बटणावर क्लिक करा किंवा “{yes}” / “{no}” उत्तर द्या.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }
