@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import gzip
 import hashlib
 import json
 import logging
@@ -43,6 +44,7 @@ _STATE_DEBOUNCE_S = 60.0
 _MIN_STATE_INTERVAL_S = 5.0
 _MAX_STATE_INTERVAL_S = 3600.0
 _INCREMENTAL_BATCH_CAP = 256
+_GZIP_MIN_BYTES = 16 * 1024
 _PUSH_EVERY_S = 1800.0  # rare safety reconcile; steady state is event-driven + incremental state patches
 _RETRY_S = 15.0
 _YIELD_BATCH = 200  # yield to HA event loop during large registry scans (issue #662)
@@ -91,6 +93,7 @@ class HomeGraphSync:
         self._started = False
         self._stopped = False
         self._debounce: asyncio.TimerHandle | None = None
+        self._debounce_deadline: float | None = None
         self._tick: asyncio.Task[None] | None = None
         self._push_task: asyncio.Task[bool] | None = None
         self._reschedule_delay: float | None = None
@@ -127,6 +130,7 @@ class HomeGraphSync:
         if self._debounce is not None:
             self._debounce.cancel()
             self._debounce = None
+        self._debounce_deadline = None
         if self._state_unsub is not None:
             self._state_unsub()
             self._state_unsub = None
@@ -201,9 +205,9 @@ class HomeGraphSync:
         entity_id = data.get("entity_id")
         if isinstance(entity_id, str) and entity_id:
             self._dirty_state_ids.add(entity_id)
-        self._arm_debounce(interval_s)
+        self._arm_debounce(interval_s, throttle=True)
 
-    def _arm_debounce(self, delay_s: float) -> None:
+    def _arm_debounce(self, delay_s: float, *, throttle: bool = False) -> None:
         if self._stopped:
             return
         if self._push_task is not None and not self._push_task.done():
@@ -211,12 +215,20 @@ class HomeGraphSync:
             if self._reschedule_delay is None or delay_s < self._reschedule_delay:
                 self._reschedule_delay = delay_s
             return
+        now = self.hass.loop.time() if callable(getattr(self.hass.loop, "time", None)) else 0.0
+        target = now + delay_s
+        if throttle and self._debounce is not None:
+            # Non-starving throttle window: keep an existing timer if it fires sooner or equal.
+            if self._debounce_deadline is None or self._debounce_deadline <= target:
+                return
         if self._debounce is not None:
             self._debounce.cancel()
+        self._debounce_deadline = target
         self._debounce = self.hass.loop.call_later(delay_s, self._schedule)
 
     def _schedule(self) -> None:
         self._debounce = None
+        self._debounce_deadline = None
         if self._stopped:
             return
         if self._push_task is not None and not self._push_task.done():
@@ -255,7 +267,8 @@ class HomeGraphSync:
                     return False
                 self._cached_snapshot = snapshot
                 self._entity_index = {row["entity_id"]: row for row in snapshot["entities"]}
-                self._synced_ids = set(self._entity_index)
+                assist_filter = bool(self._entry.options.get(CONF_ASSIST_FILTER, DEFAULT_ASSIST_FILTER))
+                self._synced_ids = set(snapshot.get("assist") or []) if assist_filter else set(self._entity_index)
                 self._sync_state_tracker()
             else:
                 snapshot = self._cached_snapshot
@@ -279,47 +292,62 @@ class HomeGraphSync:
             if not force and digest == self._last_digest:
                 return True
 
+            gzip_bytes = (
+                await self._run_in_executor(gzip.compress, payload_bytes, 6)
+                if len(payload_bytes) >= _GZIP_MIN_BYTES
+                else None
+            )
+            if self._stopped:
+                return False
             await async_refresh_klar_hosts(self.hass)
             if self._stopped:
                 return False
             session = async_get_clientsession(self.hass)
-            headers = {**engine_headers(self._token), "Content-Type": "application/json"}
+            base_headers = {**engine_headers(self._token), "Content-Type": "application/json"}
             last_err: Exception | None = None
             for base in engine_url_candidates(self._url):
                 if self._stopped:
                     return False
-                try:
-                    async with session.post(
-                        f"{base}/api/v2/home",
-                        data=payload_bytes,
-                        headers=headers,
-                        timeout=ClientTimeout(total=8),
-                    ) as resp:
-                        if resp.status >= 400:
-                            _LOGGER.warning("Klar home snapshot rejected: %s", resp.status)
-                            ir.async_create_issue(
-                                self.hass,
-                                DOMAIN,
-                                "sync_rejected",
-                                is_fixable=False,
-                                severity=ir.IssueSeverity.WARNING,
-                                translation_key="sync_rejected",
-                                translation_placeholders={"status": str(resp.status)},
-                            )
-                            self._last_ok = False
-                            return False
-                        ir.async_delete_issue(self.hass, DOMAIN, "sync_rejected")
-                        self._last_digest = digest
-                        self._last_ok = True
-                        if rebuild_structure:
-                            struct_digest = await self._run_in_executor(_structure_digest, snapshot)
-                            if not self._stopped and struct_digest != self._last_structure_digest:
-                                self._last_structure_digest = struct_digest
-                                await self._refresh_asr_boost()
-                        return True
-                except (ClientError, TimeoutError, OSError) as err:
-                    last_err = err
-                    continue
+                attempts = (
+                    [(gzip_bytes, {**base_headers, "Content-Encoding": "gzip"}), (payload_bytes, base_headers)]
+                    if gzip_bytes is not None
+                    else [(payload_bytes, base_headers)]
+                )
+                for wire_bytes, headers in attempts:
+                    try:
+                        async with session.post(
+                            f"{base}/api/v2/home",
+                            data=wire_bytes,
+                            headers=headers,
+                            timeout=ClientTimeout(total=8),
+                        ) as resp:
+                            if resp.status == 415 and headers.get("Content-Encoding") == "gzip":
+                                continue
+                            if resp.status >= 400:
+                                _LOGGER.warning("Klar home snapshot rejected: %s", resp.status)
+                                ir.async_create_issue(
+                                    self.hass,
+                                    DOMAIN,
+                                    "sync_rejected",
+                                    is_fixable=False,
+                                    severity=ir.IssueSeverity.WARNING,
+                                    translation_key="sync_rejected",
+                                    translation_placeholders={"status": str(resp.status)},
+                                )
+                                self._last_ok = False
+                                return False
+                            ir.async_delete_issue(self.hass, DOMAIN, "sync_rejected")
+                            self._last_digest = digest
+                            self._last_ok = True
+                            if rebuild_structure:
+                                struct_digest = await self._run_in_executor(_structure_digest, snapshot)
+                                if not self._stopped and struct_digest != self._last_structure_digest:
+                                    self._last_structure_digest = struct_digest
+                                    await self._refresh_asr_boost()
+                            return True
+                    except (ClientError, TimeoutError, OSError) as err:
+                        last_err = err
+                        break
             if last_err is not None:
                 _LOGGER.debug("Klar home snapshot not pushed: %s", last_err)
             self._last_ok = False
@@ -378,7 +406,8 @@ class HomeGraphSync:
                         return False
                     self._last_ok = True
                     return True
-            except (ClientError, TimeoutError, OSError):
+            except (ClientError, TimeoutError, OSError) as err:
+                _LOGGER.debug("Klar state patch failed on %s: %s", base, err)
                 continue
         self._last_ok = False
         return False

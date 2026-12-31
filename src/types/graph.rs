@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, RwLock};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EntityRec {
@@ -73,6 +74,10 @@ pub struct HomeGraph {
     /// Optional compact live state + key attributes pushed by Home Assistant sync.
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub states: HashMap<String, EntityState>,
+    /// Shared lock-backed live states attached by [`HomeStore`] so incremental state patches
+    /// (`PATCH /api/v2/home/states`) mutate states in O(k) without cloning the full graph.
+    #[serde(skip)]
+    pub live_states: Option<Arc<RwLock<HashMap<String, EntityState>>>>,
     /// Folded names built at load. `None` means callers fold on the fly.
     #[serde(skip)]
     pub label_index: Option<LabelIndex>,
@@ -155,8 +160,11 @@ impl HomeGraph {
         self.device_classes.get(entity_id).map(String::as_str)
     }
 
-    pub fn entity_state(&self, entity_id: &str) -> Option<&EntityState> {
-        self.states.get(entity_id)
+    pub fn entity_state(&self, entity_id: &str) -> Option<EntityState> {
+        if let Some(live) = &self.live_states {
+            return live.read().unwrap_or_else(|e| e.into_inner()).get(entity_id).cloned();
+        }
+        self.states.get(entity_id).cloned()
     }
 
     pub fn allows_intent(&self, name: &str) -> bool {

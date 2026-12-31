@@ -5,13 +5,16 @@ use crate::io::auth::home_writes_allowed;
 use crate::io::limits::MAX_HOME_SNAPSHOT_BYTES;
 use crate::io::state::AppState;
 use crate::types::{EntityState, HomeGraph};
+use axum::body::Bytes;
 use axum::extract::{ConnectInfo, DefaultBodyLimit, Request, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{header, HeaderMap, StatusCode};
 use axum::middleware::{from_fn_with_state, Next};
 use axum::response::Response;
 use axum::routing::{patch, post};
 use axum::{Json, Router};
+use flate2::read::GzDecoder;
 use std::collections::HashMap;
+use std::io::Read;
 use std::net::SocketAddr;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -21,7 +24,7 @@ const MAX_INCREMENTAL_STATE_UPDATES: usize = 512;
 
 pub fn routes(state: AppState) -> Router<AppState> {
     Router::new()
-        .route("/api/v2/home", post(api_home))
+        .route("/api/v2/home", post(api_home_http))
         .route("/api/v2/home/states", patch(api_home_states))
         .layer(DefaultBodyLimit::max(MAX_HOME_SNAPSHOT_BYTES))
         .layer(from_fn_with_state(state, authorize_home))
@@ -47,6 +50,55 @@ struct HomeAck {
     areas: usize,
     floors: usize,
     assist: Option<usize>,
+}
+
+fn decode_home_snapshot_bytes(raw: &[u8], is_gzip: bool) -> Result<HomeSnapshot, StatusCode> {
+    let json_bytes: std::borrow::Cow<'_, [u8]> = if is_gzip {
+        let mut decoder = GzDecoder::new(raw).take(MAX_HOME_SNAPSHOT_BYTES as u64 + 1);
+        let mut out = Vec::with_capacity(raw.len().saturating_mul(4).min(MAX_HOME_SNAPSHOT_BYTES));
+        decoder.read_to_end(&mut out).map_err(|_| StatusCode::BAD_REQUEST)?;
+        if out.len() > MAX_HOME_SNAPSHOT_BYTES {
+            return Err(StatusCode::PAYLOAD_TOO_LARGE);
+        }
+        std::borrow::Cow::Owned(out)
+    } else {
+        std::borrow::Cow::Borrowed(raw)
+    };
+    serde_json::from_slice::<HomeSnapshot>(&json_bytes).map_err(|err| {
+        if err.is_data() {
+            StatusCode::UNPROCESSABLE_ENTITY
+        } else {
+            StatusCode::BAD_REQUEST
+        }
+    })
+}
+
+async fn api_home_http(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    raw: Bytes,
+) -> Result<Json<HomeAck>, StatusCode> {
+    if !home_writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    let content_type_ok = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(';').next().unwrap_or("").trim().eq_ignore_ascii_case("application/json"));
+    if !content_type_ok {
+        return Err(StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
+    let is_gzip = match headers.get(header::CONTENT_ENCODING).and_then(|v| v.to_str().ok()) {
+        None | Some("") => false,
+        Some(enc) if enc.trim().eq_ignore_ascii_case("gzip") => true,
+        Some(enc) if enc.trim().eq_ignore_ascii_case("identity") => false,
+        Some(_) => return Err(StatusCode::UNSUPPORTED_MEDIA_TYPE),
+    };
+    let snapshot = tokio::task::spawn_blocking(move || decode_home_snapshot_bytes(&raw, is_gzip))
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)??;
+    api_home(State(state), ConnectInfo(peer), headers, Json(snapshot)).await
 }
 
 async fn api_home(
@@ -144,24 +196,7 @@ async fn api_home_states(
             Some((eid, next))
         })
         .collect();
-    let updated = state
-        .home
-        .edit(|graph| {
-            let mut count = 0usize;
-            for (eid, next) in updates {
-                match next {
-                    Some(st) => {
-                        graph.states.insert(eid, st);
-                    }
-                    None => {
-                        graph.states.remove(&eid);
-                    }
-                }
-                count += 1;
-            }
-            count
-        })
-        .await;
+    let updated = state.home.patch_states(updates);
     let synced_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64;
     state.home_synced_ms.store(synced_ms, Ordering::Relaxed);
     Ok(Json(StatePatchAck { updated }))
@@ -401,7 +436,8 @@ mod tests {
         }))
         .unwrap();
         let _ = api_home(State(state.clone()), peer, HeaderMap::new(), Json(full)).await.expect("initial full sync");
-        assert_eq!(state.home.snapshot().await.states.get("light.living").map(|s| s.state.as_str()), Some("off"));
+        let before_ptr = state.home.snapshot().await;
+        assert_eq!(before_ptr.entity_state("light.living").map(|s| s.state), Some("off".to_string()));
 
         let patch_after = serde_json::from_value::<StatePatchIn>(json!({
             "updates": [{"entity_id": "light.living", "state": "on", "attributes": {"brightness": 200}}]
@@ -409,8 +445,10 @@ mod tests {
         .unwrap();
         let ack = api_home_states(State(state.clone()), peer, HeaderMap::new(), Json(patch_after)).await.expect("patch ok").0;
         assert_eq!(ack.updated, 1);
-        let snap = state.home.snapshot().await;
-        let living = snap.states.get("light.living").expect("living state");
+        let after_ptr = state.home.snapshot().await;
+        // Proof of zero-clone O(k) state patching: the Arc<HomeGraph> pointer must not change.
+        assert!(Arc::ptr_eq(&before_ptr, &after_ptr));
+        let living = after_ptr.entity_state("light.living").expect("living state");
         assert_eq!(living.state, "on");
         assert_eq!(living.attributes.get("brightness"), Some(&json!(200)));
     }
