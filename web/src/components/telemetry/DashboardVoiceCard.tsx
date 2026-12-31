@@ -62,6 +62,14 @@ export function DashboardVoiceCard({
   const downloadableMissing = models.filter((m) => !m.present && m.downloadable);
   const peopleTotal = status?.people_count ?? health.enrolled_people;
   const enrolledPct = peopleTotal > 0 ? Math.min(100, Math.round((health.enrolled_people / peopleTotal) * 100)) : 0;
+  const sttDisplayName =
+    settings?.stt_upstream_mode === "ha_stt"
+      ? status?.ha?.stt_entities?.find((e) => e.entity_id === settings.stt_upstream_ha_entity)?.name
+        || settings.stt_upstream_ha_entity
+        || "HA STT"
+      : settings?.stt_upstream_mode === "local_onnx"
+        ? settings.local_stt_model || "local_onnx"
+        : settings?.stt_upstream_model || "";
 
   const downloadMissing = async () => {
     try {
@@ -232,7 +240,7 @@ export function DashboardVoiceCard({
               ) : null}
             </div>
             <span className="mono text-[11px] text-muted-foreground truncate pt-0.5">
-              {settings?.stt_upstream_model || speakerModelLabel}
+              {sttDisplayName || speakerModelLabel}
             </span>
           </button>
         </div>
@@ -253,8 +261,8 @@ export function DashboardVoiceCard({
           <ArrowRightIcon className="size-3 text-muted-foreground/60 shrink-0 hidden sm:block" aria-hidden="true" />
           <StagePill
             label="Upstream STT"
-            value={settings?.stt_upstream_model || "—"}
-            active={Boolean(settings?.stt_upstream_model)}
+            value={sttDisplayName || "—"}
+            active={Boolean(sttDisplayName)}
           />
         </div>
       </CardContent>

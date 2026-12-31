@@ -1,6 +1,6 @@
 //! Home Assistant WebSocket & REST bridge (universal satellite discovery, correlation & speaker push).
 
-use crate::voice::config::VoiceSettingsStore;
+use crate::voice::config::{is_klar_voice_stt_entity, VoiceSettingsStore};
 use crate::voice::events::VoiceEventHub;
 use crate::voice::people::{PeopleStore, Person};
 use crate::voice::satellites::SatelliteStore;
@@ -32,6 +32,7 @@ pub struct HaDiscoveryCache {
     pub calendars: Vec<HaEntityRef>,
     pub todos: Vec<HaEntityRef>,
     pub media_players: Vec<HaEntityRef>,
+    pub stt_entities: Vec<HaEntityRef>,
     pub last_error: Option<String>,
 }
 
@@ -83,6 +84,10 @@ impl HaBridge {
 
     pub fn snapshot(&self) -> HaDiscoveryCache {
         self.cache.read().clone()
+    }
+
+    pub fn resolve_credentials(&self) -> Option<(String, String)> {
+        self.credentials()
     }
 
     fn credentials(&self) -> Option<(String, String)> {
@@ -172,7 +177,8 @@ impl HaBridge {
         }
         let states: Vec<Value> = resp.json().await.map_err(|e| format!("HA states parse error: {e}"))?;
 
-        let (mut persons, mut calendars, mut todos, mut media_players) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        let (mut persons, mut calendars, mut todos, mut media_players, mut stt_entities) =
+            (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
         let mut ha_person_pairs = Vec::new();
         let mut sat_count = 0usize;
 
@@ -196,8 +202,15 @@ impl HaBridge {
                 todos.push(item);
             } else if entity_id.starts_with("media_player.") {
                 media_players.push(item);
+            } else if entity_id.starts_with("stt.") && !is_klar_voice_stt_entity(entity_id, Some(name)) {
+                stt_entities.push(item);
             }
         }
+        stt_entities.sort_by(|a, b| {
+            let a_cloud = a.entity_id == "stt.home_assistant_cloud";
+            let b_cloud = b.entity_id == "stt.home_assistant_cloud";
+            b_cloud.cmp(&a_cloud).then_with(|| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()))
+        });
 
         let added = self.people.sync_ha_persons(&ha_person_pairs);
         if added > 0 {
@@ -212,6 +225,7 @@ impl HaBridge {
             c.calendars = calendars;
             c.todos = todos;
             c.media_players = media_players;
+            c.stt_entities = stt_entities;
             c.last_error = None;
         }
         self.events.emit("ha_sync", json!({ "connected": true, "satellites": sat_count }));

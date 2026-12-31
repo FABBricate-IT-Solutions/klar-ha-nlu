@@ -405,6 +405,13 @@ fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
     if !def.is_empty() && !languages.iter().any(|l| l.eq_ignore_ascii_case(def)) {
         languages.insert(0, def.to_string());
     }
+    let active_model_name = match settings.stt_upstream_mode {
+        crate::voice::config::UpstreamMode::LocalOnnx if !settings.local_stt_model.trim().is_empty() => settings.local_stt_model.clone(),
+        crate::voice::config::UpstreamMode::HaStt if !settings.stt_upstream_ha_entity.trim().is_empty() => {
+            settings.stt_upstream_ha_entity.clone()
+        }
+        _ => settings.stt_upstream_model.clone(),
+    };
     json!({
         "asr": [{
             "name": "klar-voice",
@@ -416,7 +423,7 @@ fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
             "installed": true,
             "version": env!("CARGO_PKG_VERSION"),
             "models": [{
-                "name": settings.stt_upstream_model,
+                "name": active_model_name,
                 "description": "Klar Voice Match + Upstream STT",
                 "attribution": {
                     "name": "Klar NLU",
