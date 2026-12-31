@@ -6,6 +6,434 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.17](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.16...2026.12.17) - 2026-12-30
+
+
+
+### Bug Fixes
+
+- **engine,ha:** eliminate NLP hangs, semaphore slot leaks, pipe deadlocks, and stale child lockups (Closes #683) (#687)([524c77f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/524c77f4078b2723e7937229f8097bbd1e1e6b6e))
+
+
+### Features
+
+- **voice,nlu,web:** TTS metric via satellite idle, 500ms EOS speed fix, live audio SSE, compound NLU & chat_data_external fixes (#685)([f5e33a2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f5e33a2d0a4ced37ff4e0fc05149fdc7b4cde7ab))
+
+
+### Miscellaneous
+
+- bring main into the promotion([f057c5e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f057c5ec07ee59d0ff57a24bd6a2183e965af47d))
+
+## [2026.12.16](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.15...2026.12.16) - 2026-12-30
+
+
+
+### Bug Fixes
+
+- **ha,web:** eliminate HomeGraphSync event-loop stalls (#662) and upgrade minimatch to 11.0.31 (Dependabot #26) (#681)([94971f8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/94971f888e342db6d4ee282a04c5daaf215f11f3))
+
+- **web:** replace wrapping mobile tabs with single-row scrollable tab rail (#679)([1dd6379](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1dd6379e8f9d7b244f822416ebc60a92f8654074))
+
+- **web:** fix mobile confidence donut overflow and room bar axis layout (#678)([3f932e4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3f932e41040ce90e30f714b1437a8e6d8b6fccba))
+
+- **voice,web:** harden Klar Voice security, performance, concurrency, and Studio UI for main release (#677)([0639874](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/06398748b2d539b4a81e8922ec0995bcf777eea4))
+
+- **parse,ha,web:** satellite volume commands after chat, non-silent tool fallback, and unified UI tabs (#675)([511cc9b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/511cc9bb219643aab3a3b18c25dde6fa07575b02))
+
+- **web:** guard browser mic enrollment on HTTP LAN and fix tab styling (#673)([f83e37a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f83e37a3c548b2c7b6bfd4696bf7fea44f24f379))
+
+- **voice:** add VoxLock consonant retention guard, clean-room gating, and tighten wake-chime detection (#672)([58a3a67](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/58a3a67409ac4d12a7e9ade490471b0f21a779a3))
+
+- **voice:** tune far-field AGC, pre-embed normalization, and trim padding (#671)([45cb458](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/45cb458beeaec734d447c758f78169f385c52d15))
+
+- **voice:** add 90 Hz 4th-order high-pass before AGC/VoxLock and speech-retention guard (#670)([4cdeadc](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4cdeadc9ccb9b947dc941ce9afe914045c68f21a))
+
+- **voice:** suppress leading wakeword chimes & pre-speech blips in VoiceMatch (#667)([9cb3038](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9cb30389e4f604a2e115d16361c555ef8c2cfdbb))
+
+- **voice-ui:** fix timestamps/selects and elevate Klar Voice Studio UI (#665)([8e9a668](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8e9a668c6e2433aa13894e257ca3bbeaabb1e826))
+
+- **docker:** patch ubuntu:26.04 base image CVEs and remove unused /usr/bin/pebble (#664)([4f7b960](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4f7b960cff57f34e371532548c9d8545ea76c0cc))
+
+
+### Features
+
+- **web:** elevate Klar Dashboard to Command Center, fix dismissed open count, and clean up topbar (#680)([d6d32ee](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d6d32ee21e7b6eb8feea0b179cc6d301b8026548))
+
+- **voice,nlu:** make recognized Klar Voice speaker known to NLU and LLM (#669)([3d2ee42](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/3d2ee42bc85953d49e410e2d4faa1ec44fa3d9dc))
+
+- **retention:** configurable GC and bulk/range delete for Voice sessions and Klar conversations (#668)([520e8fb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/520e8fbeb65d0c74677fcb334779fb0e2a14b836))
+
+- **voice:** live ONNX model download progress, speed/ETA, queue & upload bars (#666)([2bf934f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2bf934f92951bba38ee195e9b3f3f8eed1707f53))
+
+- **voice:** integrate Klar Voice (Wyoming STT, Speaker Recognition, VoxLock & Studio UI) (#663)([1288192](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/12881922925d529133e314aeda84c3606fff5f2e))
+
+
+### Miscellaneous
+
+- bring main into the promotion([2778187](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/277818743a51a52a12c4a5f094050259d73eedf9))
+
+
+### Performance
+
+- **voice,ha:** stream chat_tools to TTS, drop double LLM call, and remove blocking I/O from STT/turn hot paths (#676)([6807407](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/680740715993bf2a1988fc947a98e7943bd85651))
+
+
+### Styling
+
+- **web:** polish operator UI surfaces, cascade, and gitignore (#674)([3679112](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/36791128cb4b72dc17ae465aadcc76e09fb94706))
+
+## [2026.12.15](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.14...2026.12.15) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **ha:** make klar.lookup and klar.news tool prompt mandatory across languages (#659)([f9a2e25](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f9a2e2550dd190c0ca19a180274d6656faa5deb5))
+
+
+### Miscellaneous
+
+- bring main into the promotion([9b506cf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9b506cf7fbce4794cd8f62b8427eee5c47d85576))
+
+## [2026.12.14](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.13...2026.12.14) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **llm:** use voice-only prompt for Assist chat instead of NLU refine rules (#656)([91811c4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/91811c48b39321157e006b2cb6c034d6292175d6))
+
+- **web:** fix mobile header overlap, clipped dashboard cards, and journal layout (#655)([a45fc58](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a45fc58779452b4f5a0decee0b94d5838807a7ea))
+
+
+### Miscellaneous
+
+- bring main into the promotion([f8f0160](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f8f01607a995893a947516a01fa81e2fd6be13e1))
+
+## [2026.12.13](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.12...2026.12.13) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **lang:** keep hi/pa/ta/th pause verbs distinct from stop([921c7d9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/921c7d9bbbc5b024d6cd305f5b673d651d99c2c8))
+
+
+### Features
+
+- **benchmark:** pure-Rust 67-language 100% NLU benchmark replacing full_home (#651)([b5524d9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b5524d9e20421d205b02f75be1a8afd854528a1a))
+
+
+### Miscellaneous
+
+- bring main into the promotion([d2740b2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d2740b2c357884647bac36b03b2e2eea4c875384))
+
+
+### Refactor
+
+- **nlu,ha:** move reminder delegation regex into engine delegate_default flag (#652)([85e8247](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/85e8247f68f8238b6153970c882cf4d7a7bf838e))
+
+## [2026.12.12](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.11...2026.12.12) - 2026-12-29
+
+
+
+### Miscellaneous
+
+- bring main into the promotion([eddcf45](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/eddcf45cf6c8f8499eda34bcbfab8393134d9dd5))
+
+
+### Performance
+
+- **nlu:** optimize parse hot path for 3x faster utterance processing (#647)([b251aa7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b251aa7887680de474872967d1470536b56fb003))
+
+## [2026.12.11](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.10...2026.12.11) - 2026-12-29
+
+
+
+### Features
+
+- **nlu:** chat first, then lookup and news tools (#643)([ad5181a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ad5181a9a0c5c8d29373904959a22806a57a9ab4))
+
+
+### Miscellaneous
+
+- bring main into the promotion([0ecade0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/0ecade0dd39ef63935605a3f39d2120f801c103c))
+
+
+### Performance
+
+- **tests:** consolidate 79 integration tests into tests/integration([7eb2a5f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/7eb2a5fa8f59e110058235be0497635dd3317a2b))
+
+## [2026.12.10](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.9...2026.12.10) - 2026-12-29
+
+
+
+### Bug Fixes
+
+- **lang,nlu,lookup:** P0 67-language chat/OOD determinism and multilingual Wikidata lookup (#635)([526a624](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/526a6241018d0d623c511d5895fb80a200eaf52a))
+
+- **lotse:** JSON-safe tool clipping and direct smalltalk/joke replies (#633)([130b707](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/130b707b9e7f8aa8e0796c6dc555fa2f44db2aac))
+
+- **lotse:** live states, timezone journal, compound search, health card & stream polish (#631)([d97acf5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d97acf5668617141ffbb521118f8c16154ce4b84))
+
+- **lotse:** fix multi-turn house search, loose TRAINER_TOOL parsing, and live page context (#630)([99d4706](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/99d4706d0762766f3efade73c4e773f7bec5f82a))
+
+
+### Documentation
+
+- **api:** document /api/v2/onboarding/interview route([9ec6db9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9ec6db981ea15b204457998ec723f542d3ddc242))
+
+- **api:** document /api/v2/llm/probe route([de9d760](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/de9d760417d1bdb36217d4057e94fe79f2618a4d))
+
+
+### Features
+
+- **lotse:** support all 67 languages for approval UI and typed consent replies (#638)([414dd22](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/414dd220ab8c7522587369dfcfe1e53d1a7cf043))
+
+- **lotse:** clear approval UI and natural typed consent replies (#636)([55586f9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/55586f94e0da1f682a6d2b9923173b48fda2c130))
+
+- **web:** expose opt-in web_lookup and news_briefing switches in Engine settings (#634)([db9b4eb](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/db9b4ebcca8d7fafdcf252e1809f2b2c4e2bc74b))
+
+- **lotse:** action-first tool execution, no duplicate replies, full No-Code & Policy mastery (#629)([8b374ac](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8b374ac1a881f9555a3b71a8531b9ae7797f5bc3))
+
+- **ui:** consolidate policies workbench into unified signal-rail studio([5a8b023](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/5a8b023c19caea7fee2b4393f6484bc8737a71ea))
+
+- **onboarding:** dual-engine Lotse conversational onboarding studio([632ba5e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/632ba5e5b636267ae56eb1acdacd4623a39be111))
+
+- **web:** add NLU-First & Fast No-Thinking Voice-LLM Studio in Settings([feea889](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/feea889c93c8d9ade34681cb1fd5171c7f645a37))
+
+- **llm:** add No-Thinking stream guard, Ollama think:false, reasoning trap detection & live voice probe([903a692](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/903a692449193a4e1e89d3098a128395306a0e43))
+
+- **web:** add Visual Signal-Rail Studio & No-Code Pattern Builder([a05d12c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a05d12c9c29d532dea9afbac6d11f1e2d7f73839))
+
+- **nlu:** add language-agnostic No-Code concept/slot pattern engine([30c8296](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/30c8296efaf0482904051ffdf04a36e9afbd6db8))
+
+- **ui,telemetry:** next-gen command hero, correlation suite, and Cmd+K live palette([539350b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/539350bfd7063a67589c52362ef1ea5bf302b53d))
+
+
+### Testing
+
+- **e2e:** update policies panel scroll assertion for 2-column workbench([17f2a00](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/17f2a00ca86cd3c25cfc57ca50fcefeb0d46df2b))
+
+## [2026.12.9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.8...2026.12.9) - 2026-12-28
+
+
+
+### Features
+
+- overhaul Lotse (backend + frontend) and operator UI (#621)([1fda509](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/1fda5098c74eb451b8d250e68a2d7728f408f6f1))
+
+
+### Miscellaneous
+
+- promote staging into main([cdc2591](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cdc25912791ce71094902b349a59810f90a0d8c4))
+
+## [2026.12.8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.7...2026.12.8) - 2026-12-28
+
+
+
+### Features
+
+- **web:** redesign chosen Assist packs picker with search, pills, and tile grid([98c1880](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/98c1880f65aecc24a290f15dffca648ceb075eba))
+
+
+### Miscellaneous
+
+- promote staging into main([3033710](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/30337106294627679f718b522105b27c0ed2a3e9))
+
+
+### Refactor
+
+- **news:** move news briefing fetch and story picking into the Rust engine (#618)([f3effcd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f3effcdde7d23684f406555ac1961e9aa38ddbe5))
+
+- **lookup:** move Wikipedia/Wikidata lookup into the Rust engine (#617)([faff615](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/faff6156d7a4270780ab121a8b0b60939865f731))
+
+## [2026.12.7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.6...2026.12.7) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **lang:** unlock really unlocks, and on, off and cancel work in every language([e0cc4f3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e0cc4f30ae44c42a562f1b1827aa7a07a86f379d))
+
+
+### Miscellaneous
+
+- promote staging into main([984d1df](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/984d1df36e003579e19a8f992a8ff30d92428c66))
+
+## [2026.12.6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.5...2026.12.6) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **ui:** restore the meaning of leftover English and broken settings texts([6775eb8](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6775eb81c79075f668af4df0345b2270729d0aff))
+
+- **lang:** understand Vietnamese red without treating degrees as a color([ac4a22b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ac4a22bf67347de412d40295c726a6324fba4c6f))
+
+- **speech:** name the player when asked whether it is muted([462d093](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/462d0936539d29df15d5e063841366f75d264186))
+
+- **lang:** understand and speak colors in every language([44c3a8a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/44c3a8a4caddb6071d4be43cd8ddc5fefe342c03))
+
+- **lang:** Greek and Lithuanian sensor lists fit windows and doors([f4497c6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f4497c66651f487ff2077ab8add4f1ec5e7dbcf5))
+
+- **lang:** the word for light stands before the room where the language puts it there([a4a58ea](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a4a58ea4105d5e6c0370ad3a25c48bbf8089e664))
+
+- **lang:** say that someone is there instead of "busy", and lower-case sensor names inside a sentence([2fc73cf](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2fc73cf0c1029b69bc2f3b1525ff389b95caec89))
+
+- **ui:** use Home Assistant's own name for its Configure button([73314ec](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/73314ecfd5c7d555d21f4e021205f89341c40ace))
+
+- **ui:** quote the integration option exactly as it is shown([331b415](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/331b415c066e6b01fa7121e0369006a1e84e3760))
+
+- **lang:** replies say what happened, and door lists no longer talk about windows([19e866d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/19e866d28efa30bdf7a8b75f99c5822ba6a77c17))
+
+- **lang:** a state question no longer answers "I turned it on"([4bca344](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4bca34423d8218c13d8f024e7009ed36b0b170b2))
+
+- **lang:** list replies without an item and Slavic device lists read cleanly([52dce1e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/52dce1e895b43c10a7eab728dfbe12d46350c776))
+
+
+### Miscellaneous
+
+- promote staging into main([169754c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/169754c773b2159eb9274f8a767f99f385bb978b))
+
+- **lang:** regenerate packs([784c4be](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/784c4bee97ee390b174821b8052f59ce46c4df1a))
+
+## [2026.12.5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.4...2026.12.5) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **addon:** start again when /data belongs to root([915ea33](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/915ea33e40e94562f0033406d78f26dc5c94e0b8))
+
+- **lang:** understand Irish timers and sentences with "ar"([741f3b6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/741f3b63bf192817903958855c48ee4af139e893))
+
+- **nlu:** cancel timers in every language([21a9608](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/21a96082d2ce42cb09faf53a89e79f6de86073ed))
+
+- **speech:** answer date, thanks and explain questions in the user's language([9524444](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/952444421aaf56253aeea29620ca374a9023a002))
+
+- **speech:** correct what Klar says in 65 languages([2ad6a79](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/2ad6a79b314d4b9d1718e9f191fbd5596ce38e00))
+
+- **i18n:** translate the settings, wizard and integration texts that were still English([a5576b2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a5576b23a84e4f2128c925e5f0e04d9a7ac3714b))
+
+- **speech:** name the device in media and stop replies of the parse answer([9da622c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9da622cdab61bec7c822a777ab9b4bb1972f5f42))
+
+
+### Miscellaneous
+
+- promote staging into main([f9bbf87](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f9bbf87802919114b479415d7c468fa17c892387))
+
+- bring main into the promotion([ea1a54f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ea1a54f6643462ffffaa7816bf47c854e18f0a85))
+
+- promote staging into main([95beba7](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/95beba7b5fb8dac317671870f2539ad13bcdd28a))
+
+
+### Refactor
+
+- **calendar:** let the engine say when an event starts([748f8f6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/748f8f66e12c44b5f7f61703add63bfcf5cf0c2f))
+
+- **lang:** keep the words of each language in one JSON file([9f7cd31](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9f7cd3159051bc21f4401973cbcd541463450d8d))
+
+
+### Testing
+
+- **addon:** the image must be able to write the add-on's data([26ae44f](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/26ae44f6d3c178ceb02b0202f068c5ba2109526a))
+
+## [2026.12.4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.3...2026.12.4) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **addon:** start again when /data belongs to root([8490138](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8490138b655f2786b41f82e32016df2609879683))
+
+
+### Testing
+
+- **addon:** the image must be able to write the add-on's data([54bdf92](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/54bdf925d6281aef781baab7ecdc4265eb25ee68))
+
+## [2026.12.3](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.2...2026.12.3) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **parse:** a named thermostat wins over the preferred one([6e05668](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/6e05668a805c2f731234fa62ddf9a832c4432522))
+
+- **speech:** satisfy clippy 1.100 in the calendar clock([d2f106a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d2f106a88b7162b625591fb08f496617302621b6))
+
+- **speech:** speak weather conditions and weekdays in every language([02a770b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/02a770b18ffccd69002e30699bc71a8b5f980663))
+
+
+### Features
+
+- **speech:** let the engine say when a calendar event starts([fa021f4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/fa021f47b981fe0f00aae74a677557b9278bdcb2))
+
+
+### Miscellaneous
+
+- bring main into the promotion([03648a6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/03648a6fcb634c0779fc1c7eb3b7108687b06c4d))
+
+- promote staging into main([910062b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/910062b0dbb788d4aa01c522fc9d9034ad1523d5))
+
+
+### Refactor
+
+- **i18n:** make the shipped UI text files the source([03ac5d4](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/03ac5d462bc14d6ccc32b31fcf7a55e0cc014c16))
+
+## [2026.12.2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.1...2026.12.2) - 2026-12-28
+
+
+
+### Bug Fixes
+
+- **speech:** stop speaking English sentences in 51 languages([f061b31](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f061b31ba59b9d055f98652ac6be9c5a2961b6c8))
+
+- **speech:** say the room status in the words of each language([e799c89](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/e799c89f9dfc051a9264f3eec30b6316d7e85951))
+
+- **release:** do not count the landed release as a change([a6867d6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a6867d6a3935a8b257da23d53db61eb56b9ac660))
+
+
+### Documentation
+
+- say what the gate profile measures([a82e008](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/a82e008ac31b00fafa06910d1958e15cc756c00c))
+
+
+### Features
+
+- **llm:** add a system prompt that replaces the packed voice in Assist answers([217a74a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/217a74a38da60c5c61ff60c3c83fb39c1393b214))
+
+
+### Miscellaneous
+
+- promote staging into main([c079d96](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/c079d96104f65f889e77784ce763a24318e2b6ca))
+
+- merge main([353c680](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/353c6802d6fa68424ba1c6b4b43e929ddb83227c))
+
+- merge staging([79b9fca](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/79b9fcae7cfe5dac8ac4f7c7488697f9da4c065a))
+
+- merge the staging dependency updates([48a2b21](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/48a2b2109d922aadf83c7e270d90da5cdb4338c4))
+
+- merge main 2026.12.1 and its dependency updates([4f4faf2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4f4faf275fd5ad66ab827e47e325e582e59b5fbc))
+
+
+### Performance
+
+- build for speed, use mimalloc and guard parse time([687d03c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/687d03c812f95f58cb4a0653a4f3b8e4663dba9f))
+
+- **parse:** split sentence and room names less often([ed2920d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/ed2920daee40460a81d5b32038c4b0f3436d573f))
+
+- **parse:** share folded names between sentences([4e541a5](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/4e541a508826b0f9b7035e8445b6cdcc42b052cd))
+
+- **parse:** read names, scenes and targets once per sentence([8a2ad2a](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/8a2ad2a00ed6245b094678d0644cd551c3f1cd02))
+
+- **parse:** fold and compare words without spare allocations([f418915](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f41891579467f1b6d801a74ae8dd3d34d4a7e1c2))
+
+
+### Refactor
+
+- remove the Python room and calendar speech nothing calls([b47dbd2](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/b47dbd20e15285692a3c4660ebec02012dd27ebb))
+
 ## [2026.12.1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.0...2026.12.1) - 2026-12-28
 
 

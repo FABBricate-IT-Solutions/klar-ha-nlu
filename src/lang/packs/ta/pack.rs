@@ -78,7 +78,7 @@ pub const PACK: LanguagePack = LanguagePack {
         singular_lamp_block: &["vilakku", "விளக்கு"],
     },
     cues: Cues {
-        power_words: &["anai", "eru", "அணை", "ஆஃப்", "ஆன்", "எரியவிடு", "ஏற்று", "நிறுத்து"],
+        power_words: &["anai", "eru", "அணை", "ஆஃப்", "ஆன்", "எரியவிடு", "ஏற்று", "நில்"],
         command_hedges: &[],
         skip_light: &["dryer", "karuvi", "pattiram", "pc", "tv", "visiri", "washing", "டிவி", "விசிறி"],
         laundry_area: &["salavai"],
@@ -108,7 +108,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["pattiyal", "பட்டியல்"],
         chores: &["வீட்டுவேலை"],
         weak_scene: &["ai", "il"],
-        timer_cancel: &["அணை", "நிறுத்தவும்", "நிறுத்து", "ரத்து"],
+        timer_cancel: &["அணை", "நிறுத்தவும்", "நில்", "ரத்து"],
         timer_pause: &["halt", "hold", "இடைநிறுத்து", "நிறுத்து"],
         timer_add: &["சேர்"],
         timer_remove: &["kurai", "minus"],

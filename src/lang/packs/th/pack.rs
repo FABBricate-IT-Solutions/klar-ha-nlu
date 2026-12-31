@@ -78,7 +78,7 @@ pub const PACK: LanguagePack = LanguagePack {
         singular_lamp_block: &["fai", "ไฟ"],
     },
     cues: Cues {
-        power_words: &["pitfai", "poetfai", "ปิด", "หยุด", "เปิด"],
+        power_words: &["pitfai", "poetfai", "ปิด", "เปิด", "เลิก"],
         command_hedges: &[],
         skip_light: &["dryer", "khrueang", "langchan", "pc", "phat", "sakpha", "thorathat", "ทีวี", "พัดลม"],
         laundry_area: &["hongsakpha"],
@@ -108,7 +108,7 @@ pub const PACK: LanguagePack = LanguagePack {
         list_down: &["raikan", "รายการ"],
         chores: &["งานบ้าน"],
         weak_scene: &["ที่", "หน่อย", "ใน"],
-        timer_cancel: &["ปิด", "ยกเลิก", "ลบ", "หยุด"],
+        timer_cancel: &["ปิด", "ยกเลิก", "ลบ", "เลิก"],
         timer_pause: &["halt", "hold", "พัก", "หยุด"],
         timer_add: &["เพิ่ม"],
         timer_remove: &["minus", "ลด"],
