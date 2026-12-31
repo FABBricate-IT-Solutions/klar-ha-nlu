@@ -1,4 +1,4 @@
-import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, KeyRoundIcon, MessageSquareIcon, MicIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
+import { ActivityIcon, AudioLinesIcon, CpuIcon, FlaskConicalIcon, KeyRoundIcon, MessageSquareIcon, MicIcon, SaveIcon, SettingsIcon, ShieldIcon, SparklesIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useScrollableTabRail } from "@/components/ui/useScrollableTabRail";
 import { api, download, getToken, setToken, type LanguagePack } from "../api";
@@ -283,7 +283,13 @@ export function SettingsPage({
       {showDirty ? (
         <div className="klar-dirty-bar" role="status">
           <strong className="text-xs">{t.unsavedChanges}</strong>
-          <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={discard}>{t.discardChanges}</Button>
+            <Button type="button" size="sm" variant="default" disabled={saving || !loaded} onClick={() => void save()}>
+              <SaveIcon className="size-3.5" />
+              {locale.toLowerCase().startsWith("de") ? "Jetzt speichern" : "Save now"}
+            </Button>
+          </div>
         </div>
       ) : null}
       <div className="flex flex-col gap-2.5">
