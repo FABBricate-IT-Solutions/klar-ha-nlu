@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "ബട്ടൺ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” എന്ന് മറുപടി നൽകുക.",
   "trainerApprovalPlaceholder": "അനുമതി കാത്തിരിക്കുന്നു — മുകളിൽ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” ടൈപ്പ് ചെയ്യുക…",
-  "trainerApprovalInvalid": "അനുമതി ആവശ്യമാണ് ({tool}): ബട്ടൺ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” എന്ന് മറുപടി നൽകുക."
+  "trainerApprovalInvalid": "അനുമതി ആവശ്യമാണ് ({tool}): ബട്ടൺ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” എന്ന് മറുപടി നൽകുക.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

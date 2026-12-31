@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।",
   "trainerApprovalPlaceholder": "অনুমোদন বাকি — উপরে ক্লিক করুন বা “{yes}” / “{no}” টাইপ করুন…",
-  "trainerApprovalInvalid": "অনুমোদন প্রয়োজন ({tool}): একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।"
+  "trainerApprovalInvalid": "অনুমোদন প্রয়োজন ({tool}): একটি বোতামে ক্লিক করুন বা “{yes}” / “{no}” লিখুন।",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

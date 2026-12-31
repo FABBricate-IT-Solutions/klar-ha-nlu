@@ -541,5 +541,7 @@
   "newsBriefingHint": "Off by default. On: Klar may fetch RSS feeds and read news briefings. Off: no outbound feed fetch.",
   "trainerApprovalHint": "Kliknite gumb ili odgovorite „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Čeka se odobrenje — kliknite gore ili upišite „{yes}“ / „{no}“…",
-  "trainerApprovalInvalid": "Potrebno je odobrenje ({tool}): kliknite gumb ili odgovorite „{yes}“ / „{no}“."
+  "trainerApprovalInvalid": "Potrebno je odobrenje ({tool}): kliknite gumb ili odgovorite „{yes}“ / „{no}“.",
+  "effectFormatReply": "Format reply",
+  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
 }

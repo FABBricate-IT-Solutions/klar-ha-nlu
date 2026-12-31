@@ -7,7 +7,6 @@ import { DecisionBadge } from "./DecisionBadge";
 import { lotseCopy } from "./lotse/lotseCopy";
 import { askLotse } from "./lotse/lotseAsk";
 import { MarkWrong } from "./MarkWrong";
-import { replyStudioCopy } from "./reply-studio/replyStudioCopy";
 import { canTeachFromMiss, TeachFromMiss, teachIntentFromNames } from "./TeachFromMiss";
 import { TurnLatencyWaterfall } from "./telemetry/TurnLatencyWaterfall";
 import { canJournalReplay, journalHeard, whyThisBand } from "./WhyDrawer";
@@ -75,7 +74,6 @@ export function ConversationTimelineRow({
 }) {
   const de = locale.toLowerCase().startsWith("de");
   const lCopy = lotseCopy(locale);
-  const rCopy = replyStudioCopy(locale);
   const { turn, session } = item;
   const heard = turn ? journalHeard(turn) : session?.transcript || "";
   const refineBand = turn ? turnRefineBand(turn.refine_band) : null;
@@ -144,7 +142,7 @@ export function ConversationTimelineRow({
                   {onFormatReply && (turn.decision === "execute" || Boolean(turn.speech)) ? (
                     <Button variant="outline" size="sm" type="button" onClick={() => onFormatReply(turn)}>
                       <PenLineIcon data-icon="inline-start" className="size-3.5" />
-                      {rCopy.actionButton}
+                      {de ? "Antwort anpassen" : "Customize reply"}
                     </Button>
                   ) : null}
                   <Button variant="ghost" size="sm" type="button" onClick={() => onOpenWhy(turn)}>

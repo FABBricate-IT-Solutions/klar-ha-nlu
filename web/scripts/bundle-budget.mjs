@@ -44,7 +44,9 @@ const BUDGET = {
   // and designer Conversation/Voice Timelines with inline mini-waveforms & event traces (first-paint gzip ~369 kB / 500 kB).
   // 4680/1610 JS + 204/34 CSS: Klar Voice Setup Wizard (Local ONNX STT Whisper/Parakeet/Cohere + CPU/GPU/NPU/Hybrid
   // accelerator UI), VoiceModelsCard STT catalog, Spatial House Constellation, and mobile safe-area/iframe polish.
-  js: { raw: 4680 * KB, gzip: 1610 * KB },
+  // 4730/1625 JS: lazy-loaded No-Code Reply Format Studio (ReplyFormatDrawer + ReplyTemplateEditor)
+  // plus 2 format_reply i18n keys synced across 65 lazy locale packs (first-paint entry stays 1272 kB / 382 kB gzip).
+  js: { raw: 4730 * KB, gzip: 1625 * KB },
   css: { raw: 204 * KB, gzip: 34 * KB },
 };
 
