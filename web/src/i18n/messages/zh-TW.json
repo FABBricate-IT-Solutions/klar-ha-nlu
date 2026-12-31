@@ -542,6 +542,10 @@
   "trainerApprovalHint": "請點擊按鈕或回覆「{yes}」/「{no}」。",
   "trainerApprovalPlaceholder": "等待核准 — 點擊上方按鈕或輸入「{yes}」/「{no}」…",
   "trainerApprovalInvalid": "需要核准（{tool}）：請點擊按鈕或回覆「{yes}」/「{no}」。",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "格式化回覆",
+  "payloadFormatReply": "帶佔位符的回覆範本，例如：{area} 目前為 {current_temp} {unit}。",
+  "saveNow": "立即儲存",
+  "settingsNavAccess": "存取與角色",
+  "settingsAccessHint": "針對人員、群組與角色的 RBAC 政策 — 每位成員預設透過 User 角色擁有完整權限。",
+  "customizeReply": "自訂回覆"
 }

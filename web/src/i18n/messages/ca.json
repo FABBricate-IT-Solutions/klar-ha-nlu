@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Fes clic en un botó o respon «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "Aprovació pendent — fes clic a dalt o escriu «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Cal aprovació ({tool}): fes clic en un botó o respon «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formata la resposta",
+  "payloadFormatReply": "Plantilla de resposta amb marcadors, p. ex. A {area} fa {current_temp} {unit}.",
+  "saveNow": "Desa ara",
+  "settingsNavAccess": "Accés i rols",
+  "settingsAccessHint": "Polítiques RBAC per a persones, grups i rols — cada persona comença amb tots els permisos via el rol User.",
+  "customizeReply": "Personalitza la resposta"
 }

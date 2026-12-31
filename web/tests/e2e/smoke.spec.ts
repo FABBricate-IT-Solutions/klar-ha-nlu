@@ -89,15 +89,16 @@ test("a new house rule is stored by the engine and the rule lanes scroll inside 
   // New rules start disabled until a when clause is filled (U-09).
   expect(stored.policies[0].enabled).toBe(false);
 
-  // Long lists must scroll inside their panel instead of stretching the page.
+  // Policy panels expand to their full natural height without a nested inner scrollbar.
   const lanes = page.locator(".klar-policy-panel .lane-body");
   await expect(lanes).toHaveCount(2);
   for (const lane of await lanes.all()) {
     const style = await lane.evaluate((node) => {
       const computed = getComputedStyle(node);
-      return { overflowY: computed.overflowY };
+      return { overflowY: computed.overflowY, maxHeight: computed.maxHeight };
     });
-    expect(style.overflowY).toBe("auto");
+    expect(style.overflowY).toBe("visible");
+    expect(style.maxHeight).toBe("none");
   }
 });
 

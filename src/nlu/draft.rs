@@ -294,11 +294,33 @@ pub(super) fn safety_decision(mut draft: Draft, context: &ParseContext<'_>) -> D
     let phrase_action = draft.policy_trace.clone();
     let confirm_on = context.settings.confirm_risky_actions;
     let compiled_risky = confirm_on && (requires_confirmation(plan, context.home) || draft.inherits_risk);
+    // RBAC policy enforcement (speaker role / group / default User role).
+    let rbac_decision = context.rbac.filter(|cfg| cfg.enabled).map(|cfg| {
+        let speaker_id = context.session.active_speaker.as_ref().and_then(|s| s.id.as_deref());
+        crate::rbac::evaluate_plan(cfg, speaker_id, plan, context.home, &context.settings.time_zone)
+    });
+    if let Some(ref rbac) = rbac_decision {
+        if rbac.effect == crate::rbac::PermEffect::Deny {
+            let lang = context.settings.languages.first().map(String::as_str).unwrap_or(context.settings.default_pack());
+            let mut rejected = reject(RejectReason::Unsafe, crate::rbac::speak_rbac_denied(lang));
+            rejected.confidence = draft.confidence;
+            rejected.margin = draft.margin;
+            rejected.policy_trace = Some(crate::types::PolicyTrace {
+                matched_rule: rbac.matched_role_id.as_ref().map(|id| format!("rbac:{id}")),
+                hit: Some("rbac_deny".into()),
+                compiled_risky,
+                band: Some("reject".into()),
+                ..crate::types::PolicyTrace::default()
+            });
+            return rejected;
+        }
+    }
     if let Some(action) = super::policy_route::apply_matched_action(context, plan) {
         return action;
     }
     let verdict = judge(context.policies, plan, context.home, confirm_on, draft.inherits_risk);
-    let (matched, risky) = (verdict.rule, verdict.risky);
+    let rbac_confirm = rbac_decision.as_ref().is_some_and(|d| d.effect == crate::rbac::PermEffect::Confirm);
+    let (matched, risky) = (verdict.rule, verdict.risky || rbac_confirm);
     let seed_matched = first_seed_match(context.policies, plan);
     let policy_trace = super::policy_route::overlay_trace(&draft, matched, seed_matched, compiled_risky, "reject");
     if verdict.blocked {

@@ -1,4 +1,5 @@
 use crate::lang::Catalog;
+use crate::rbac::RbacConfig;
 use crate::session::Session;
 use crate::types::{CustomSentence, HomeGraph, MatchControl, PolicyRule, Settings, SpeechBank};
 use std::sync::{Arc, LazyLock};
@@ -13,6 +14,7 @@ pub struct ParseContext<'a> {
     pub policies: &'a [PolicyRule],
     pub speech_bank: &'a SpeechBank,
     pub match_controls: &'a [MatchControl],
+    pub rbac: Option<&'a RbacConfig>,
     /// A nested run that only asks what part of a sentence would do. It commits nothing and
     /// skips the mood guard, which is the one asking.
     pub(super) probe: bool,
@@ -37,6 +39,7 @@ impl<'a> ParseContext<'a> {
             policies: &[],
             speech_bank: empty_bank(),
             match_controls: empty_controls(),
+            rbac: None,
             probe: false,
         }
     }
@@ -62,12 +65,18 @@ impl<'a> ParseContext<'a> {
             policies: self.policies,
             speech_bank: self.speech_bank,
             match_controls: self.match_controls,
+            rbac: self.rbac,
             probe: self.probe,
         }
     }
 
     pub fn with_match_controls(mut self, match_controls: &'a [MatchControl]) -> Self {
         self.match_controls = match_controls;
+        self
+    }
+
+    pub fn with_rbac(mut self, rbac: Option<&'a RbacConfig>) -> Self {
+        self.rbac = rbac;
         self
     }
 }

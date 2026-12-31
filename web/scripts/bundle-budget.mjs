@@ -46,8 +46,12 @@ const BUDGET = {
   // accelerator UI), VoiceModelsCard STT catalog, Spatial House Constellation, and mobile safe-area/iframe polish.
   // 4730/1625 JS: lazy-loaded No-Code Reply Format Studio (ReplyFormatDrawer + ReplyTemplateEditor)
   // plus 2 format_reply i18n keys synced across 65 lazy locale packs (first-paint entry stays 1272 kB / 382 kB gzip).
-  js: { raw: 4730 * KB, gzip: 1625 * KB },
-  css: { raw: 204 * KB, gzip: 34 * KB },
+  // 4795/1645 JS + 208/35 CSS: lazy-loaded RBAC Access & Roles Studio (Role Studio, People, Groups,
+  // Live Permission Simulator + Matrix) with 3-state Allow/Confirm/Deny controls (first-paint entry stays ~1272 kB / 382 kB gzip).
+  // 4825/1645 JS + 208/35 CSS: native L10n for saveNow, Access & Roles, and Reply Format Studio keys
+  // across all 65 lazy locale packs (browsers load 1 pack; first-paint entry stays 1273.5 kB / 382.5 kB gzip).
+  js: { raw: 4825 * KB, gzip: 1645 * KB },
+  css: { raw: 208 * KB, gzip: 35 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

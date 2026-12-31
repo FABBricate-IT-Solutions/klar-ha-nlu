@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Spustelėkite mygtuką arba atsakykite „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Laukiama patvirtinimo — spustelėkite aukščiau arba įveskite „{yes}“ / „{no}“…",
   "trainerApprovalInvalid": "Reikalingas patvirtinimas ({tool}): spustelėkite mygtuką arba atsakykite „{yes}“ / „{no}“.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatuoti atsakymą",
+  "payloadFormatReply": "Atsakymo šablonas su kintamaisiais, pvz., {area} yra {current_temp} {unit}.",
+  "saveNow": "Išsaugoti dabar",
+  "settingsNavAccess": "Prieiga ir vaidmenys",
+  "settingsAccessHint": "RBAC taisyklės žmonėms, grupėms ir vaidmenims — kiekvienas pradeda su visomis teisėmis per User vaidmenį.",
+  "customizeReply": "Tinkinti atsakymą"
 }

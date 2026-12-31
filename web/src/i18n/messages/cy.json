@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Cliciwch fotwm neu atebwch “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Cymeradwyaeth yn yr arfaeth — cliciwch uchod neu teipiwch “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Angen cymeradwyaeth ({tool}): cliciwch fotwm neu atebwch “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Fformatio ateb",
+  "payloadFormatReply": "Templed ateb gyda dalfannau, e.e. Yn {area} mae'n {current_temp} {unit}.",
+  "saveNow": "Cadw nawr",
+  "settingsNavAccess": "Mynediad a Rolau",
+  "settingsAccessHint": "Polisïau RBAC ar gyfer pobl, grwpiau a rolau — mae pob person yn dechrau gyda hawliau llawn drwy rôl User.",
+  "customizeReply": "Addasu ateb"
 }

@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klikněte na tlačítko nebo odpovězte „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Čeká na schválení — klikněte nahoře nebo napište „{yes}“ / „{no}“…",
   "trainerApprovalInvalid": "Je potřeba schválení ({tool}): klikněte na tlačítko nebo odpovězte „{yes}“ / „{no}“.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formátovat odpověď",
+  "payloadFormatReply": "Šablona odpovědi se zástupci, např. V {area} je {current_temp} {unit}.",
+  "saveNow": "Uložit nyní",
+  "settingsNavAccess": "Přístup a role",
+  "settingsAccessHint": "RBAC zásady pro osoby, skupiny a role — každá osoba začíná s plnými právy přes roli User.",
+  "customizeReply": "Upravit odpověď"
 }

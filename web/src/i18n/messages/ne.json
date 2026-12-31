@@ -542,6 +542,10 @@
   "trainerApprovalHint": "बटन क्लिक गर्नुहोस् वा “{yes}” / “{no}” जवाफ दिनुहोस्।",
   "trainerApprovalPlaceholder": "अनुमति बाँकी — माथि क्लिक गर्नुहोस् वा “{yes}” / “{no}” टाइप गर्नुहोस्…",
   "trainerApprovalInvalid": "अनुमति आवश्यक ({tool}): बटन क्लिक गर्नुहोस् वा “{yes}” / “{no}” जवाफ दिनुहोस्।",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "जवाफ ढाँचा बनाउनुहोस्",
+  "payloadFormatReply": "प्लेसहोल्डरसहितको जवाफ खाका, जस्तै {area} मा {current_temp} {unit} छ।",
+  "saveNow": "अहिले बचत गर्नुहोस्",
+  "settingsNavAccess": "पहुँच र भूमिकाहरू",
+  "settingsAccessHint": "व्यक्ति, समूह र भूमिकाहरूका लागि RBAC नीतिहरू — प्रत्येक व्यक्ति User भूमिकाबाट पूर्ण अधिकारसहित सुरु हुन्छ।",
+  "customizeReply": "जवाफ अनुकूलन गर्नुहोस्"
 }

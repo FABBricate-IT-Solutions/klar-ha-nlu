@@ -542,6 +542,10 @@
   "trainerApprovalHint": "לחץ על כפתור או השב ״{yes}״ / ״{no}״.",
   "trainerApprovalPlaceholder": "ממתין לאישור — לחץ למעלה או הקלד ״{yes}״ / ״{no}״…",
   "trainerApprovalInvalid": "נדרש אישור ({tool}): לחץ על כפתור או השב ״{yes}״ / ״{no}״.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "עצב תשובה",
+  "payloadFormatReply": "תבנית תשובה עם משתנים, למשל ב-{area} הטמפרטורה היא {current_temp} {unit}.",
+  "saveNow": "שמור עכשיו",
+  "settingsNavAccess": "גישה ותפקידים",
+  "settingsAccessHint": "מדיניות RBAC לאנשים, קבוצות ותפקידים — כל אדם מתחיל עם הרשאות מלאות דרך תפקיד User.",
+  "customizeReply": "התאם תשובה"
 }

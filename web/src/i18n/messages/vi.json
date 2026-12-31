@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Nhấn một nút hoặc trả lời “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Đang chờ phê duyệt — nhấn ở trên hoặc nhập “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Cần phê duyệt ({tool}): nhấn một nút hoặc trả lời “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Định dạng câu trả lời",
+  "payloadFormatReply": "Mẫu trả lời có biến thay thế, vd. Ở {area} là {current_temp} {unit}.",
+  "saveNow": "Lưu ngay",
+  "settingsNavAccess": "Truy cập & Vai trò",
+  "settingsAccessHint": "Chính sách RBAC cho người dùng, nhóm và vai trò — mỗi người bắt đầu với đầy đủ quyền qua vai trò User.",
+  "customizeReply": "Tùy chỉnh câu trả lời"
 }

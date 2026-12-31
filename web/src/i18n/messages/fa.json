@@ -542,6 +542,10 @@
   "trainerApprovalHint": "روی یک دکمه کلیک کنید یا «{yes}» / «{no}» بنویسید.",
   "trainerApprovalPlaceholder": "در انتظار تأیید — بالا کلیک کنید یا «{yes}» / «{no}» تایپ کنید…",
   "trainerApprovalInvalid": "نیاز به تأیید ({tool}): روی یک دکمه کلیک کنید یا «{yes}» / «{no}» پاسخ دهید.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "قالب‌بندی پاسخ",
+  "payloadFormatReply": "قالب پاسخ با جای‌نگهدارها، مثلاً در {area} دما {current_temp} {unit} است.",
+  "saveNow": "اکنون ذخیره کن",
+  "settingsNavAccess": "دسترسی و نقش‌ها",
+  "settingsAccessHint": "سیاست‌های RBAC برای افراد، گروه‌ها و نقش‌ها — هر فرد با نقش User دسترسی کامل دارد.",
+  "customizeReply": "سفارشی‌سازی پاسخ"
 }

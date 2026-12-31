@@ -542,6 +542,10 @@
   "trainerApprovalHint": "బటన్ క్లిక్ చేయండి లేదా “{yes}” / “{no}” అని సమాధానం ఇవ్వండి.",
   "trainerApprovalPlaceholder": "ఆమోదం పెండింగ్‌లో ఉంది — పైన క్లిక్ చేయండి లేదా “{yes}” / “{no}” టైప్ చేయండి…",
   "trainerApprovalInvalid": "ఆమోదం అవసరం ({tool}): బటన్ క్లిక్ చేయండి లేదా “{yes}” / “{no}” అని సమాధానం ఇవ్వండి.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "సమాధానాన్ని ఫార్మాట్ చేయి",
+  "payloadFormatReply": "ప్లేస్‌హోల్డర్లతో సమాధాన మాదిరి, ఉదా. {area} లో {current_temp} {unit}.",
+  "saveNow": "ఇప్పుడే సేవ్ చేయి",
+  "settingsNavAccess": "యాక్సెస్ & పాత్రలు",
+  "settingsAccessHint": "వ్యక్తులు, సమూహాలు మరియు పాత్రల కోసం RBAC విధానాలు — ప్రతి ఒక్కరూ User పాత్రతో పూర్తి హక్కులతో ప్రారంభిస్తారు.",
+  "customizeReply": "సమాధానాన్ని మార్చు"
 }

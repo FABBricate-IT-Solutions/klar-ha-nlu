@@ -98,18 +98,35 @@ pub fn parse_with_controls(
     speech_bank: &SpeechBank,
     match_controls: &[MatchControl],
 ) -> ParseOutcome {
+    parse_with_rbac(text, home, session, custom, settings, policies, speech_bank, match_controls, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn parse_with_rbac(
+    text: &str,
+    home: &HomeGraph,
+    session: &mut Session,
+    custom: &[CustomSentence],
+    settings: &Settings,
+    policies: &[PolicyRule],
+    speech_bank: &SpeechBank,
+    match_controls: &[MatchControl],
+    rbac: Option<&crate::rbac::RbacConfig>,
+) -> ParseOutcome {
     let catalog = crate::lang::bound_catalog(settings);
     if catalog.pack_intents.is_empty() {
         let context = ParseContext::new(text, home, session, custom, settings, catalog)
             .with_policies(policies, speech_bank)
-            .with_match_controls(match_controls);
+            .with_match_controls(match_controls)
+            .with_rbac(rbac);
         return pipeline::run(context).commit(session);
     }
     let mut sentences = custom.to_vec();
     sentences.extend(catalog.pack_intents.iter().cloned());
     let context = ParseContext::new(text, home, session, &sentences, settings, catalog)
         .with_policies(policies, speech_bank)
-        .with_match_controls(match_controls);
+        .with_match_controls(match_controls)
+        .with_rbac(rbac);
     pipeline::run(context).commit(session)
 }
 
