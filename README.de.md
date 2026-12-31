@@ -73,13 +73,13 @@ Release Candidates: Konfigurieren → **Release-Kanal** → Staging. Das zeigt a
 
 ### Docker
 
-Image-Tag auf die Engine-CalVer pinnen (wie `Cargo.toml` / das GitHub-Release). Aktueller Stand: **2026.12.20**. Ein schreibbares `/data` mounten, damit Kalibrierung (Aliase, Räume, Settings) Neustarts überlebt.
+Image-Tag auf die Engine-CalVer pinnen (wie `Cargo.toml` / das GitHub-Release). Aktueller Stand: **2026.12.22**. Ein schreibbares `/data` mounten, damit Kalibrierung (Aliase, Räume, Settings) Neustarts überlebt.
 
 ```bash
 docker run --rm --network host \
   -v /pfad/zur/homeassistant/config:/config:ro \
   -v /pfad/zu/klar-data:/data \
-  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.12.20
+  ghcr.io/fabbricate-it-solutions/klar-nlu:2026.12.22
 ```
 
 Integrations-URL: `http://127.0.0.1:10520`. Es gibt auch Images pro Arch (`klar-nlu-amd64`, `klar-nlu-aarch64`). RC-Images: Tag `staging`.

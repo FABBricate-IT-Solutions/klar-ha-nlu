@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2026.12.22](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.21...2026.12.22) - 2026-12-31
+
+
+
+### Bug Fixes
+
+- **web:** expand Rules policy cards to full height without nested scroll (#709)([cfb03b9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/cfb03b935642ba88c445c3616c11c3db92101509))
+
+
+### Features
+
+- **web:** add direct Save button to Settings sticky unsaved-changes bar (#711)([9baff0b](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9baff0b5b183ebb6e673750e1cac1320afa9fcc6))
+
+- **rbac,ui:** RBAC policy system & Access & Roles Settings Studio (#706)([20927c9](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/20927c951034874155990b8284aadfbb63c21313))
+
+## [2026.12.21](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.20...2026.12.21) - 2026-12-31
+
+
+
+### Bug Fixes
+
+- **quiet:** prevent assist_satellite.announce circular deadlock during active pipeline (#683) (#707)([26ec846](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/26ec84691a3a1b8ffbab2216222d40878a01a9d5))
+
+- **speech:** climate setpoint on GetState, room label on GetTemperature, and explicit temperature units (#704)([bdd0650](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bdd0650731bdb68e1a0a155d6d2a0c79ddf70848))
+
+
+### Features
+
+- **speech,ui:** No-Code Reply Format Studio on conversations (format_reply rules + live placeholders) (#705)([9822b9d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/9822b9d39611fadfd7b489c81aca3a1f88546307))
+
 ## [2026.12.20](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.19...2026.12.20) - 2026-12-31
 
 
