@@ -16,14 +16,21 @@ if (storedTheme === "light" || storedTheme === "dark") {
 /**
  * Home Assistant's `hass-subpage` applies `padding-bottom: var(--safe-area-inset-bottom)`
  * outside its `height: calc(... - var(--safe-area-inset-bottom))`, leaving a dead ~34pt bar
- * below `ha-panel-iframe` on iOS. When running same-origin inside `<hass-subpage>`, let the
- * iframe fill the full height and forward the safe-area inset into `--klar-safe-bottom`.
+ * below `ha-panel-iframe` on iOS, and inherits HA's header background (e.g. purple theme).
+ * When running same-origin inside `<hass-subpage>`, let the iframe fill the full height,
+ * forward `--safe-area-inset-bottom` into `--klar-safe-bottom`, and match the HA toolbar
+ * to Klar's neutral dark/light palette.
  */
 function fitHomeAssistantIframe() {
   try {
     const frame = window.frameElement as HTMLElement | null;
     const subpage = frame?.parentElement;
     if (!frame || subpage?.tagName !== "HASS-SUBPAGE") return;
+    const light = document.documentElement.dataset.theme === "light";
+    subpage.style.setProperty("--app-header-background-color", light ? "#ece5d8" : "#1a1a1a");
+    subpage.style.setProperty("--app-header-text-color", light ? "#1a1918" : "#f4efe6");
+    subpage.style.setProperty("--sidebar-icon-color", light ? "#1a1918" : "#f4efe6");
+    subpage.style.setProperty("--app-header-border-bottom", light ? "1px solid #d6cdbe" : "1px solid #323232");
     const content = subpage.shadowRoot?.querySelector<HTMLElement>(".content");
     if (!content) return;
     const safeBottom = getComputedStyle(subpage).getPropertyValue("--safe-area-inset-bottom").trim();
@@ -41,6 +48,10 @@ function fitHomeAssistantIframe() {
 fitHomeAssistantIframe();
 window.requestAnimationFrame(fitHomeAssistantIframe);
 window.addEventListener("resize", fitHomeAssistantIframe);
+new MutationObserver(fitHomeAssistantIframe).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["data-theme"],
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

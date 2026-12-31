@@ -232,4 +232,8 @@ test("the navigation menu opens on a phone-sized screen and leads to Settings", 
     getComputedStyle(document.documentElement).getPropertyValue("--klar-safe-bottom").trim(),
   );
   expect(safeBottom).toBe("34px");
+  const headerBg = await page.evaluate(() =>
+    getComputedStyle(document.querySelector("hass-subpage")!).getPropertyValue("--app-header-background-color").trim(),
+  );
+  expect(headerBg).toBe("#1a1a1a");
 });
