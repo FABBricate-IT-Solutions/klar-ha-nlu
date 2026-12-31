@@ -36,6 +36,14 @@ pub fn pid_namespace_available() -> bool {
     Command::new(PID_NAMESPACE[0]).args(&PID_NAMESPACE[1..]).arg("true").output().is_ok_and(|out| out.status.success())
 }
 
+/// Runtime path first, so a nextest archive can remap the binary after the build job.
+fn klar_binary() -> PathBuf {
+    std::env::var_os("CARGO_BIN_EXE_klar")
+        .or_else(|| std::env::var_os("NEXTEST_BIN_EXE_klar"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_klar")))
+}
+
 /// `root/config` and `root/data` are created; the log goes to `root/engine.log`.
 pub fn command(root: &TempDir, http: SocketAddr, wyoming: SocketAddr) -> Command {
     command_via(root, http, wyoming, Launch::Direct)
@@ -47,7 +55,7 @@ pub fn command_via(root: &TempDir, http: SocketAddr, wyoming: SocketAddr, launch
     std::fs::create_dir_all(&config).expect("config dir");
     std::fs::create_dir_all(&data).expect("data dir");
     let log = std::fs::OpenOptions::new().create(true).append(true).open(root.file("engine.log")).expect("log file");
-    let binary = env!("CARGO_BIN_EXE_klar");
+    let binary = klar_binary();
     let mut command = match launch {
         Launch::Direct => Command::new(binary),
         Launch::AsPidOne => {

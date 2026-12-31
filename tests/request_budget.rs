@@ -11,7 +11,13 @@ use klar_nlu::parse::normalize::tokenize;
 use klar_nlu::parse::resolve::{resolve, MAX_FUZZY_TOKENS};
 use klar_nlu::session::Session;
 use klar_nlu::types::{HomeGraph, Settings};
+#[cfg(target_env = "musl")]
+use mimalloc::MiMalloc;
 use std::time::{Duration, Instant};
+
+#[cfg(target_env = "musl")]
+#[global_allocator]
+static ALLOCATOR: MiMalloc = MiMalloc;
 
 fn large_home(count: usize) -> HomeGraph {
     let areas = (0..24).map(|index| area(&format!("area_{index}"), &format!("Area {index}"))).collect();
