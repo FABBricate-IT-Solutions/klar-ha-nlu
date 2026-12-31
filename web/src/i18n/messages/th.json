@@ -542,6 +542,10 @@
   "trainerApprovalHint": "คลิกปุ่มหรือตอบกลับ “{yes}” / “{no}”",
   "trainerApprovalPlaceholder": "รอการอนุมัติ — คลิกด้านบนหรือพิมพ์ “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "ต้องได้รับการอนุมัติ ({tool}): คลิกปุ่มหรือตอบกลับ “{yes}” / “{no}”",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "จัดรูปแบบคำตอบ",
+  "payloadFormatReply": "แม่แบบคำตอบพร้อมตัวแปร เช่น ใน {area} อุณหภูมิ {current_temp} {unit}",
+  "saveNow": "บันทึกเลย",
+  "settingsNavAccess": "การเข้าถึงและบทบาท",
+  "settingsAccessHint": "นโยบาย RBAC สำหรับบุคคล กลุ่ม และบทบาท — ทุกคนเริ่มต้นด้วยสิทธิ์เต็มผ่านบทบาท User",
+  "customizeReply": "ปรับแต่งคำตอบ"
 }

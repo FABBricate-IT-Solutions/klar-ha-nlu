@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klik ’n knoppie of antwoord “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Goedkeuring hangend — klik bo of tik “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Goedkeuring nodig ({tool}): klik ’n knoppie of antwoord “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formateer antwoord",
+  "payloadFormatReply": "Antwoordsjabloon met plekhouers, bv. In {area} is dit {current_temp} {unit}.",
+  "saveNow": "Stoor nou",
+  "settingsNavAccess": "Toegang & Rolle",
+  "settingsAccessHint": "RBAC-beleide vir mense, groepe en rolle — elke persoon begin met volle regte via die User-rol.",
+  "customizeReply": "Pas antwoord aan"
 }

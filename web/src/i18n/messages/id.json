@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klik tombol atau balas “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Menunggu persetujuan — klik di atas atau ketik “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Persetujuan diperlukan ({tool}): klik tombol atau balas “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Format balasan",
+  "payloadFormatReply": "Templat balasan dengan placeholder, mis. Di {area} suhunya {current_temp} {unit}.",
+  "saveNow": "Simpan sekarang",
+  "settingsNavAccess": "Akses & Peran",
+  "settingsAccessHint": "Kebijakan RBAC untuk orang, grup, dan peran — setiap orang mulai dengan hak penuh melalui peran User.",
+  "customizeReply": "Ubah balasan"
 }

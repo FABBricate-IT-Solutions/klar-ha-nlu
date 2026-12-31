@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Button wählen oder „{yes}“ / „mach das“ / „{no}“ antworten.",
   "trainerApprovalPlaceholder": "Freigabe offen — klicken oder „{yes}“ / „mach das“ / „{no}“ tippen…",
   "trainerApprovalInvalid": "Freigabe für „{tool}“ offen: Button wählen oder „{yes}“ / „mach das“ / „{no}“ antworten.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Antwort umformulieren",
+  "payloadFormatReply": "Antwort-Schema mit Platzhaltern, z. B. Im {area} sind es {current_temp} {unit}.",
+  "saveNow": "Jetzt speichern",
+  "settingsNavAccess": "Zugriff & Rollen",
+  "settingsAccessHint": "RBAC-Richtlinien für Personen, Gruppen und Rollen — jede Person startet mit vollen Rechten über die Rolle User.",
+  "customizeReply": "Antwort anpassen"
 }

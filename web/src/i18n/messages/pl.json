@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Kliknij przycisk lub odpowiedz „{yes}” / „{no}”.",
   "trainerApprovalPlaceholder": "Oczekuje na zatwierdzenie — kliknij powyżej lub wpisz „{yes}” / „{no}”…",
   "trainerApprovalInvalid": "Wymagane zatwierdzenie ({tool}): kliknij przycisk lub odpowiedz „{yes}” / „{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatuj odpowiedź",
+  "payloadFormatReply": "Szablon odpowiedzi ze zmiennymi, np. W {area} jest {current_temp} {unit}.",
+  "saveNow": "Zapisz teraz",
+  "settingsNavAccess": "Dostęp i role",
+  "settingsAccessHint": "Zasady RBAC dla osób, grup i ról — każda osoba zaczyna z pełnymi uprawnieniami poprzez rolę User.",
+  "customizeReply": "Dostosuj odpowiedź"
 }

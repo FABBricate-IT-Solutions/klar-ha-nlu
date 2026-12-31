@@ -542,6 +542,10 @@
   "trainerApprovalHint": "انقر على زر أو أجب بـ «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "بانتظار الموافقة — انقر أعلاه أو اكتب «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "الموافقة مطلوبة ({tool}): انقر على زر أو أجب بـ «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "تنسيق الرد",
+  "payloadFormatReply": "قالب رد مع عناصر نائبة، مثل: في {area} الحرارة {current_temp} {unit}.",
+  "saveNow": "احفظ الآن",
+  "settingsNavAccess": "الوصول والأدوار",
+  "settingsAccessHint": "سياسات RBAC للأشخاص والمجموعات والأدوار — يبدأ كل شخص بكامل الصلاحيات عبر دور User.",
+  "customizeReply": "تخصيص الرد"
 }

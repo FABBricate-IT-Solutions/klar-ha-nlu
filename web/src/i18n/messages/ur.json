@@ -542,6 +542,10 @@
   "trainerApprovalHint": "بٹن پر کلک کریں یا «{yes}» / «{no}» جواب دیں۔",
   "trainerApprovalPlaceholder": "منظوری باقی — اوپر کلک کریں یا «{yes}» / «{no}» ٹائپ کریں…",
   "trainerApprovalInvalid": "منظوری درکار ہے ({tool}): بٹن پر کلک کریں یا «{yes}» / «{no}» جواب دیں۔",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "جواب فارمیٹ کریں",
+  "payloadFormatReply": "پلیس ہولڈرز کے ساتھ جوابی سانچہ، مثلاً {area} میں {current_temp} {unit} ہے۔",
+  "saveNow": "ابھی محفوظ کریں",
+  "settingsNavAccess": "رسائی اور کردار",
+  "settingsAccessHint": "افراد، گروپس اور کرداروں کے لیے RBAC پالیسیاں — ہر شخص User کردار کے ساتھ مکمل اختیارات سے شروع کرتا ہے۔",
+  "customizeReply": "جواب حسبِ منشا بنائیں"
 }

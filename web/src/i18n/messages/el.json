@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Πατήστε ένα κουμπί ή απαντήστε «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "Εκκρεμεί έγκριση — πατήστε επάνω ή πληκτρολογήστε «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Απαιτείται έγκριση ({tool}): πατήστε ένα κουμπί ή απαντήστε «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Μορφοποίηση απάντησης",
+  "payloadFormatReply": "Πρότυπο απάντησης με παραμέτρους, π.χ. Στο {area} έχει {current_temp} {unit}.",
+  "saveNow": "Αποθήκευση τώρα",
+  "settingsNavAccess": "Πρόσβαση & Ρόλοι",
+  "settingsAccessHint": "Πολιτικές RBAC για άτομα, ομάδες και ρόλους — κάθε άτομο ξεκινά με πλήρη δικαιώματα μέσω του ρόλου User.",
+  "customizeReply": "Προσαρμογή απάντησης"
 }

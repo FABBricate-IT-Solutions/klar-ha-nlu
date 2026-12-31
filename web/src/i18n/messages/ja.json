@@ -542,6 +542,10 @@
   "trainerApprovalHint": "ボタンをクリックするか「{yes}」/「{no}」と返信してください。",
   "trainerApprovalPlaceholder": "承認待ち — 上をクリックするか「{yes}」/「{no}」と入力…",
   "trainerApprovalInvalid": "承認が必要です（{tool}）: ボタンをクリックするか「{yes}」/「{no}」と返信してください。",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "返答を整形",
+  "payloadFormatReply": "プレースホルダー付き返答テンプレート（例: {area}は{current_temp} {unit}です）。",
+  "saveNow": "今すぐ保存",
+  "settingsNavAccess": "アクセスとロール",
+  "settingsAccessHint": "人・グループ・ロールのRBACポリシー — 各ユーザーはUserロールで全権限から開始します。",
+  "customizeReply": "返答をカスタマイズ"
 }

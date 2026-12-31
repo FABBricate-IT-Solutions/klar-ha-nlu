@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klyckyewgh boton po gorthebewgh “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Gortos kummyas — klyckyewgh a-ugh po jynnyskrifewgh “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Kummyas res ({tool}): klyckyewgh boton po gorthebewgh “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formya gorthyp",
+  "payloadFormatReply": "Skantlyn gorthyp gans leow, e.e. Yn {area} yma {current_temp} {unit}.",
+  "saveNow": "Gwitha lemmyn",
+  "settingsNavAccess": "Hedhas ha Rolyow",
+  "settingsAccessHint": "Polisis RBAC rag tus, bagasow ha rolyow — pub den a dhallath gans gwiryon leun dre'n rol User.",
+  "customizeReply": "Personela gorthyp"
 }

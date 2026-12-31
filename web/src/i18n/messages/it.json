@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Fai clic su un pulsante o rispondi «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "Approvazione in attesa — fai clic sopra o scrivi «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Approvazione richiesta ({tool}): fai clic su un pulsante o rispondi «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatta risposta",
+  "payloadFormatReply": "Modello di risposta con segnaposto, es. In {area} ci sono {current_temp} {unit}.",
+  "saveNow": "Salva ora",
+  "settingsNavAccess": "Accesso e ruoli",
+  "settingsAccessHint": "Criteri RBAC per persone, gruppi e ruoli — ogni persona parte con tutti i permessi tramite il ruolo User.",
+  "customizeReply": "Personalizza risposta"
 }

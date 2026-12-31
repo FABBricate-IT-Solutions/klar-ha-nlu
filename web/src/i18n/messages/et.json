@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klõpsa nuppu või vasta „{yes}“ / „{no}“.",
   "trainerApprovalPlaceholder": "Kinnitus ootel — klõpsa ülal või kirjuta „{yes}“ / „{no}“…",
   "trainerApprovalInvalid": "Vajalik on kinnitus ({tool}): klõpsa nuppu või vasta „{yes}“ / „{no}“.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Vorminda vastus",
+  "payloadFormatReply": "Vastuse mall kohatäidetega, nt {area} temperatuur on {current_temp} {unit}.",
+  "saveNow": "Salvesta kohe",
+  "settingsNavAccess": "Ligipääs ja rollid",
+  "settingsAccessHint": "RBAC-reeglid inimestele, rühmadele ja rollidele — iga inimene alustab täisõigustega rolli User kaudu.",
+  "customizeReply": "Kohanda vastust"
 }

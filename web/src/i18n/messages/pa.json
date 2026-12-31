@@ -542,6 +542,10 @@
   "trainerApprovalHint": "ਬਟਨ 'ਤੇ ਕਲਿੱਕ ਕਰੋ ਜਾਂ “{yes}” / “{no}” ਜਵਾਬ ਦਿਓ।",
   "trainerApprovalPlaceholder": "ਮਨਜ਼ੂਰੀ ਬਾਕੀ — ਉੱਪਰ ਕਲਿੱਕ ਕਰੋ ਜਾਂ “{yes}” / “{no}” ਟਾਈਪ ਕਰੋ…",
   "trainerApprovalInvalid": "ਮਨਜ਼ੂਰੀ ਲੋੜੀਂਦੀ ({tool}): ਬਟਨ 'ਤੇ ਕਲਿੱਕ ਕਰੋ ਜਾਂ “{yes}” / “{no}” ਜਵਾਬ ਦਿਓ।",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "ਜਵਾਬ ਫਾਰਮੈਟ ਕਰੋ",
+  "payloadFormatReply": "ਪਲੇਸਹੋਲਡਰਾਂ ਵਾਲਾ ਜਵਾਬ ਫਰਮਾ, ਜਿਵੇਂ {area} ਵਿੱਚ {current_temp} {unit} ਹੈ।",
+  "saveNow": "ਹੁਣੇ ਸੰਭਾਲੋ",
+  "settingsNavAccess": "ਪਹੁੰਚ ਅਤੇ ਭੂਮਿਕਾਵਾਂ",
+  "settingsAccessHint": "ਵਿਅਕਤੀਆਂ, ਸਮੂਹਾਂ ਅਤੇ ਭੂਮਿਕਾਵਾਂ ਲਈ RBAC ਨੀਤੀਆਂ — ਹਰ ਵਿਅਕਤੀ User ਭੂਮਿਕਾ ਨਾਲ ਪੂਰੇ ਅਧਿਕਾਰਾਂ ਨਾਲ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।",
+  "customizeReply": "ਜਵਾਬ ਬਦਲੋ"
 }

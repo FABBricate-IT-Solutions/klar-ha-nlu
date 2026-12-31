@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Натисніть кнопку або відповідайте «{yes}» / «{no}».",
   "trainerApprovalPlaceholder": "Очікується підтвердження — натисніть вище або введіть «{yes}» / «{no}»…",
   "trainerApprovalInvalid": "Потрібне підтвердження ({tool}): натисніть кнопку або відповідайте «{yes}» / «{no}».",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Форматувати відповідь",
+  "payloadFormatReply": "Шаблон відповіді зі змінними, напр. У {area} зараз {current_temp} {unit}.",
+  "saveNow": "Зберегти зараз",
+  "settingsNavAccess": "Доступ і ролі",
+  "settingsAccessHint": "Політики RBAC для людей, груп і ролей — кожна людина починає з повними правами через роль User.",
+  "customizeReply": "Налаштувати відповідь"
 }

@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Apasă un buton sau răspunde „{yes}” / „{no}”.",
   "trainerApprovalPlaceholder": "Așteaptă aprobare — apasă mai sus sau scrie „{yes}” / „{no}”…",
   "trainerApprovalInvalid": "Este necesară aprobarea ({tool}): apasă un buton sau răspunde „{yes}” / „{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatează răspunsul",
+  "payloadFormatReply": "Șablon de răspuns cu variabile, ex. În {area} sunt {current_temp} {unit}.",
+  "saveNow": "Salvează acum",
+  "settingsNavAccess": "Acces și roluri",
+  "settingsAccessHint": "Politici RBAC pentru persoane, grupuri și roluri — fiecare persoană pornește cu drepturi depline prin rolul User.",
+  "customizeReply": "Personalizează răspunsul"
 }

@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Napsauta painiketta tai vastaa ”{yes}” / ”{no}”.",
   "trainerApprovalPlaceholder": "Odottaa hyväksyntää — napsauta yllä tai kirjoita ”{yes}” / ”{no}”…",
   "trainerApprovalInvalid": "Hyväksyntä vaaditaan ({tool}): napsauta painiketta tai vastaa ”{yes}” / ”{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Muotoile vastaus",
+  "payloadFormatReply": "Vastausmalli paikkamerkeillä, esim. Tilassa {area} on {current_temp} {unit}.",
+  "saveNow": "Tallenna nyt",
+  "settingsNavAccess": "Käyttöoikeudet ja roolit",
+  "settingsAccessHint": "RBAC-käytännöt henkilöille, ryhmille ja rooleille — jokainen aloittaa täysin oikeuksin User-roolilla.",
+  "customizeReply": "Muokkaa vastausta"
 }

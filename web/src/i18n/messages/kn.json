@@ -542,6 +542,10 @@
   "trainerApprovalHint": "ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ “{yes}” / “{no}” ಎಂದು ಉತ್ತರಿಸಿ.",
   "trainerApprovalPlaceholder": "ಅನುಮೋದನೆ ಬಾಕಿ ಇದೆ — ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ “{yes}” / “{no}” ಟೈಪ್ ಮಾಡಿ…",
   "trainerApprovalInvalid": "ಅನುಮೋದನೆ ಅಗತ್ಯವಿದೆ ({tool}): ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ “{yes}” / “{no}” ಎಂದು ಉತ್ತರಿಸಿ.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "ಉತ್ತರ ರೂಪಿಸಿ",
+  "payloadFormatReply": "ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳೊಂದಿಗೆ ಉತ್ತರ ನಮೂನೆ, ಉದಾ. {area} ನಲ್ಲಿ {current_temp} {unit} ಇದೆ.",
+  "saveNow": "ಈಗ ಉಳಿಸಿ",
+  "settingsNavAccess": "ಪ್ರವೇಶ ಮತ್ತು ಪಾತ್ರಗಳು",
+  "settingsAccessHint": "ವ್ಯಕ್ತಿಗಳು, ಗುಂಪುಗಳು ಮತ್ತು ಪಾತ್ರಗಳಿಗಾಗಿ RBAC ನೀತಿಗಳು — ಪ್ರತಿ ವ್ಯಕ್ತಿಯು User ಪಾತ್ರದೊಂದಿಗೆ ಪೂರ್ಣ ಹಕ್ಕುಗಳಿಂದ ಪ್ರಾರಂಭಿಸುತ್ತಾರೆ.",
+  "customizeReply": "ಉತ್ತರ ಹೊಂದಿಸಿ"
 }

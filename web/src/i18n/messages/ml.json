@@ -542,6 +542,10 @@
   "trainerApprovalHint": "ബട്ടൺ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” എന്ന് മറുപടി നൽകുക.",
   "trainerApprovalPlaceholder": "അനുമതി കാത്തിരിക്കുന്നു — മുകളിൽ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” ടൈപ്പ് ചെയ്യുക…",
   "trainerApprovalInvalid": "അനുമതി ആവശ്യമാണ് ({tool}): ബട്ടൺ ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ “{yes}” / “{no}” എന്ന് മറുപടി നൽകുക.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "മറുപടി ഫോർമാറ്റ് ചെയ്യുക",
+  "payloadFormatReply": "പ്ലേസ്ഹോൾഡറുകളുള്ള മറുപടി ടെംപ്ലേറ്റ്, ഉദാ. {area}-ൽ {current_temp} {unit} ആണ്.",
+  "saveNow": "ഇപ്പോൾ സേവ് ചെയ്യുക",
+  "settingsNavAccess": "ആക്സസും റോളുകളും",
+  "settingsAccessHint": "വ്യക്തികൾ, ഗ്രൂപ്പുകൾ, റോളുകൾ എന്നിവയ്ക്കുള്ള RBAC നയങ്ങൾ — ഓരോരുത്തരും User റോൾ വഴി പൂർണ്ണ അവകാശത്തോടെ ആരംഭിക്കുന്നു.",
+  "customizeReply": "മറുപടി മാറ്റുക"
 }

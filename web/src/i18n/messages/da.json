@@ -542,6 +542,10 @@
   "trainerApprovalHint": "Klik på en knap eller svar “{yes}” / “{no}”.",
   "trainerApprovalPlaceholder": "Afventer godkendelse — klik ovenfor eller skriv “{yes}” / “{no}”…",
   "trainerApprovalInvalid": "Godkendelse påkrævet ({tool}): klik på en knap eller svar “{yes}” / “{no}”.",
-  "effectFormatReply": "Format reply",
-  "payloadFormatReply": "Reply template with placeholders, e.g. In {area} it is {current_temp} {unit}."
+  "effectFormatReply": "Formatér svar",
+  "payloadFormatReply": "Svarskabelon med pladsholdere, f.eks. I {area} er det {current_temp} {unit}.",
+  "saveNow": "Gem nu",
+  "settingsNavAccess": "Adgang & Roller",
+  "settingsAccessHint": "RBAC-politikker for personer, grupper og roller — hver person starter med fulde rettigheder via rollen User.",
+  "customizeReply": "Tilpas svar"
 }
