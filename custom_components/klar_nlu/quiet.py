@@ -1,21 +1,17 @@
 """Quiet replies: skip TTS on simple on/off and play a short chime.
 
-Issue #683: ``play_chime`` runs inside an active Assist satellite pipeline.
-Calling ``assist_satellite.announce`` with ``blocking=True`` (or before the
-pipeline exits) creates a 3-task circular deadlock with
-``AssistSatelliteEntity.async_internal_announce()`` and triggers
-``RecursionError`` in ``_abort_pipeline()``. Chime delivery therefore runs in
-a detached background task after the satellite returns to idle, always with
-``blocking=False``.
+Issue #683: ``play_chime`` runs inside an active Assist satellite pipeline, so
+``assist_satellite.announce`` must never run inline or with ``blocking=True``
+(which deadlocks ``async_internal_announce`` against the active pipeline).
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import math
 import struct
-import time
 from typing import Any
 
 try:
@@ -105,11 +101,8 @@ async def play_chime(hass: Any, user_input: Any) -> None:
 
 def _schedule_background(hass: Any, coro: Any) -> asyncio.Task[Any] | None:
     creator = getattr(hass, "async_create_background_task", None)
-    if callable(creator):
-        task = creator(coro, "klar_nlu_quiet_chime")
-    else:
-        alt = getattr(hass, "async_create_task", None)
-        task = alt(coro) if callable(alt) else asyncio.create_task(coro)
+    alt = getattr(hass, "async_create_task", None)
+    task = creator(coro, "klar_nlu_quiet_chime") if callable(creator) else (alt(coro) if callable(alt) else asyncio.create_task(coro))
     if isinstance(task, asyncio.Task):
         _PENDING_TASKS.add(task)
         task.add_done_callback(_PENDING_TASKS.discard)
@@ -121,20 +114,42 @@ async def _deliver_chime_after_pipeline(
 ) -> None:
     try:
         await asyncio.sleep(_PIPELINE_EXIT_INITIAL_DELAY_S)
-        deadline = time.monotonic() + _PIPELINE_EXIT_MAX_WAIT_S
-        while satellites and time.monotonic() < deadline and not all(_satellite_is_idle(hass, eid) for eid in satellites):
-            await asyncio.sleep(_PIPELINE_EXIT_POLL_S)
+        await _wait_until_satellites_idle(hass, satellites)
+        announce_data = {"preannounce": not media_id, **({"media_id": media_id} if media_id else {})}
         for entity_id in satellites:
-            if _satellite_is_idle(hass, entity_id) and await _announce(hass, entity_id, media_id):
+            if _satellite_is_idle(hass, entity_id) and await _call(hass, "assist_satellite", "announce", announce_data, entity_id):
                 return
+        media_data = {"media_content_id": media_id, "media_content_type": "music", "announce": True}
         for entity_id in media_players:
-            if await _play_media(hass, entity_id, media_id):
+            if media_id and await _call(hass, "media_player", "play_media", media_data, entity_id):
                 return
         _fire_ack_event(hass, satellite_id, device_id)
     except asyncio.CancelledError:
         raise
     except Exception as err:  # noqa: BLE001 — background audio delivery is optional
         _LOGGER.debug("Quiet ack background delivery failed: %s", err)
+
+
+async def _wait_until_satellites_idle(hass: Any, satellites: list[str]) -> None:
+    if not satellites or all(_satellite_is_idle(hass, eid) for eid in satellites):
+        return
+    listen = getattr(getattr(hass, "bus", None), "async_listen", None)
+    if callable(listen):
+        idle, wanted = asyncio.Event(), set(satellites)
+        check = lambda ev: (getattr(ev, "data", None) or {}).get("entity_id") in wanted and all(_satellite_is_idle(hass, eid) for eid in satellites) and idle.set()  # noqa: E731
+        unsub = listen("state_changed", check)
+        try:
+            if not all(_satellite_is_idle(hass, eid) for eid in satellites):
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(idle.wait(), timeout=_PIPELINE_EXIT_MAX_WAIT_S)
+        finally:
+            if callable(unsub):
+                unsub()
+        return
+    for _ in range(max(1, int(_PIPELINE_EXIT_MAX_WAIT_S / _PIPELINE_EXIT_POLL_S))):
+        if all(_satellite_is_idle(hass, eid) for eid in satellites):
+            return
+        await asyncio.sleep(_PIPELINE_EXIT_POLL_S)
 
 
 def _satellite_is_idle(hass: Any, entity_id: str) -> bool:
@@ -161,38 +176,18 @@ def _chime_url(hass: Any) -> str:
 
 async def _esphome_ack(hass: Any, satellite_id: str) -> bool:
     slug = satellite_id.split(".", 1)[-1] if "." in satellite_id else satellite_id
-    if not slug:
-        return False
-    name = f"{slug}_play_ack"
-    try:
-        if not hass.services.has_service("esphome", name):
-            return False
-        await hass.services.async_call("esphome", name, {}, blocking=False)
-        return True
-    except Exception as err:  # noqa: BLE001 — device service is optional
-        _LOGGER.debug("Quiet ack via esphome.%s failed: %s", name, err)
-        return False
+    return bool(slug) and await _call(hass, "esphome", f"{slug}_play_ack", {}, None)
 
 
-async def _announce(hass: Any, entity_id: str, media_id: str) -> bool:
-    data: dict[str, Any] = {"preannounce": False, "media_id": media_id} if media_id else {"preannounce": True}
-    return await _call(hass, "assist_satellite", "announce", data, entity_id)
-
-
-async def _play_media(hass: Any, entity_id: str, media_id: str) -> bool:
-    if not media_id:
-        return False
-    return await _call(
-        hass, "media_player", "play_media", {"media_content_id": media_id, "media_content_type": "music", "announce": True}, entity_id
-    )
-
-
-async def _call(hass: Any, domain: str, service: str, data: dict[str, Any], entity_id: str) -> bool:
+async def _call(hass: Any, domain: str, service: str, data: dict[str, Any], entity_id: str | None) -> bool:
     try:
         has_service = getattr(hass.services, "has_service", None)
         if callable(has_service) and not has_service(domain, service):
             return False
-        await hass.services.async_call(domain, service, data, target={"entity_id": entity_id}, blocking=False)
+        kwargs: dict[str, Any] = {"blocking": False}
+        if entity_id:
+            kwargs["target"] = {"entity_id": entity_id}
+        await hass.services.async_call(domain, service, data, **kwargs)
         return True
     except Exception as err:  # noqa: BLE001 — satellite audio is optional
         _LOGGER.debug("Quiet ack via %s.%s failed: %s", domain, service, err)
