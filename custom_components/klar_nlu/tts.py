@@ -107,7 +107,7 @@ async def async_setup_entry(
 
 class KlarVoiceTTSEntity(TextToSpeechEntity):
     _attr_has_entity_name = True
-    _attr_name = "Klar Voice TTS"
+    _attr_name = "Voice TTS"
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass

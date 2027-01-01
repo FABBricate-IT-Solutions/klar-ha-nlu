@@ -176,6 +176,11 @@ class KlarConversationEntity(ConversationEntity):
     _attr_supported_features = conversation.ConversationEntityFeature.CONTROL
     _attr_supports_streaming = True
 
+    @property
+    def suggested_object_id(self) -> str:
+        """Keep `conversation.klar_nlu` stable for existing Assist pipelines while displaying `Klar`."""
+        return DOMAIN
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self._entry = entry
