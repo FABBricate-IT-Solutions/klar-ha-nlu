@@ -20,7 +20,7 @@ use ort::value::Tensor;
 #[cfg(feature = "voice-onnx")]
 use parking_lot::{Mutex, RwLock};
 #[cfg(feature = "voice-onnx")]
-use tracing::info;
+use tracing::{info, warn};
 
 pub const KOKORO_SAMPLE_RATE: u32 = 24_000;
 const MAX_KOKORO_TOKENS: usize = 510;
@@ -634,7 +634,7 @@ impl KokoroOnnxEngine {
         load_npz_voices(&voices_path).map(|m| m.into_keys().collect()).unwrap_or_default()
     }
 
-    /// Synthesize one sentence into 24 kHz mono f32 samples directly via ONNX Runtime.
+    /// Synthesize one sentence into 24 kHz mono f32 samples directly via ONNX Runtime (with automatic zero-crash CPU fallback).
     pub fn synthesize_sentence(
         &self,
         text: &str,
@@ -644,9 +644,36 @@ impl KokoroOnnxEngine {
         accel: SttAccelerator,
         custom_dir: &str,
     ) -> Result<Vec<f32>, String> {
+        self.synthesize_sentence_inner(text, voice, speed, language, accel, custom_dir, true)
+    }
+
+    /// Benchmark-mode Kokoro synthesis without silent CPU fallback so GPU/NPU/Hybrid issues surface honestly.
+    pub fn synthesize_sentence_strict(
+        &self,
+        text: &str,
+        voice: &str,
+        speed: f32,
+        language: &str,
+        accel: SttAccelerator,
+        custom_dir: &str,
+    ) -> Result<Vec<f32>, String> {
+        self.synthesize_sentence_inner(text, voice, speed, language, accel, custom_dir, false)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn synthesize_sentence_inner(
+        &self,
+        text: &str,
+        voice: &str,
+        speed: f32,
+        language: &str,
+        accel: SttAccelerator,
+        custom_dir: &str,
+        allow_cpu_fallback: bool,
+    ) -> Result<Vec<f32>, String> {
         #[cfg(not(feature = "voice-onnx"))]
         {
-            let _ = (text, voice, speed, language, accel, custom_dir);
+            let _ = (text, voice, speed, language, accel, custom_dir, allow_cpu_fallback);
             Err("Binary compiled without voice-onnx feature".to_string())
         }
         #[cfg(feature = "voice-onnx")]
@@ -665,11 +692,26 @@ impl KokoroOnnxEngine {
             };
             if needs_load {
                 let env = shared_ort_env()?;
-                let session = build_ort_session_builder(env, accel, self.threads, SessionRole::Audio)?
-                    .commit_from_file(&model_path)
-                    .map_err(|e| format!("kokoro onnx load failed ({}): {e}", model_path.display()))?;
+                let sess_res = build_ort_session_builder(env, accel, self.threads, SessionRole::Tts).and_then(|mut b| {
+                    b.commit_from_file(&model_path).map_err(|e| format!("kokoro onnx load failed ({}): {e}", model_path.display()))
+                });
+                let session = match sess_res {
+                    Ok(s) => s,
+                    Err(e) if allow_cpu_fallback && accel != SttAccelerator::Cpu => {
+                        drop(guard);
+                        warn!("Kokoro ONNX failed to load on {:?} ({e}) — falling back to CPU", accel);
+                        return self.synthesize_sentence_inner(text, voice, speed, language, SttAccelerator::Cpu, custom_dir, false);
+                    }
+                    Err(e) => return Err(e),
+                };
                 let voices = load_npz_voices(&voices_path)?;
-                info!("Loaded Kokoro ONNX TTS ({}, accel={}, voices={})", model_path.display(), accel.as_str(), voices.len());
+                info!(
+                    "Loaded Kokoro ONNX TTS ({}, accel={}, threads={}, voices={})",
+                    model_path.display(),
+                    accel.as_str(),
+                    self.threads,
+                    voices.len()
+                );
                 *guard = Some(LoadedKokoro { model_path, accel, session, voices });
             }
 
@@ -690,16 +732,26 @@ impl KokoroOnnxEngine {
             let speed_t = Tensor::from_array(([1usize], vec![speed.clamp(0.5, 2.0)])).map_err(|e| format!("kokoro speed tensor: {e}"))?;
 
             let input_name = loaded.session.inputs().first().map(|i| i.name().to_string()).unwrap_or_else(|| "tokens".to_string());
-            let out = loaded
+            let run_res = loaded
                 .session
                 .run(ort::inputs![
                     input_name.as_str() => tokens_t,
                     "style" => style_t,
                     "speed" => speed_t,
                 ])
-                .map_err(|e| format!("kokoro run failed: {e}"))?;
-            let (_, wave) = out[0].try_extract_tensor::<f32>().map_err(|e| format!("kokoro waveform extract: {e}"))?;
-            Ok(wave.to_vec())
+                .map_err(|e| format!("kokoro run failed: {e}"))
+                .and_then(|out| {
+                    out[0].try_extract_tensor::<f32>().map(|(_, w)| w.to_vec()).map_err(|e| format!("kokoro waveform extract: {e}"))
+                });
+            if let Err(e) = &run_res {
+                if allow_cpu_fallback && accel != SttAccelerator::Cpu {
+                    *guard = None;
+                    drop(guard);
+                    warn!("Kokoro ONNX failed at runtime on {:?} ({e}) — falling back to CPU", accel);
+                    return self.synthesize_sentence_inner(text, voice, speed, language, SttAccelerator::Cpu, custom_dir, false);
+                }
+            }
+            run_res
         }
     }
 }

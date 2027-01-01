@@ -78,7 +78,12 @@ impl LocalSttEngine {
     }
 
     pub fn transcribe(&self, model_key: &str, accel: SttAccelerator, audio: &[f32], language: &str) -> Result<String, String> {
-        self.transcribe_with_prompt(model_key, accel, audio, language, None)
+        self.transcribe_inner(model_key, accel, audio, language, None, true)
+    }
+
+    /// Benchmark-mode transcription with no silent CPU fallback so GPU/NPU/Hybrid issues surface honestly.
+    pub fn transcribe_strict(&self, model_key: &str, accel: SttAccelerator, audio: &[f32], language: &str) -> Result<String, String> {
+        self.transcribe_inner(model_key, accel, audio, language, None, false)
     }
 
     pub fn transcribe_with_prompt(
@@ -89,12 +94,24 @@ impl LocalSttEngine {
         language: &str,
         prompt: Option<&str>,
     ) -> Result<String, String> {
+        self.transcribe_inner(model_key, accel, audio, language, prompt, true)
+    }
+
+    fn transcribe_inner(
+        &self,
+        model_key: &str,
+        accel: SttAccelerator,
+        audio: &[f32],
+        language: &str,
+        prompt: Option<&str>,
+        allow_cpu_fallback: bool,
+    ) -> Result<String, String> {
         if audio.is_empty() {
             return Ok(String::new());
         }
         #[cfg(not(feature = "voice-onnx"))]
         {
-            let _ = (model_key, accel, language, prompt, &self.models_dir);
+            let _ = (model_key, accel, language, prompt, allow_cpu_fallback, &self.models_dir);
             Err("Binary compiled without voice-onnx feature".to_string())
         }
         #[cfg(feature = "voice-onnx")]
@@ -116,14 +133,24 @@ impl LocalSttEngine {
             let slot: Arc<Mutex<LoadedSttModel>> = match existing {
                 Some(found) => found,
                 None => {
-                    let loaded = match spec.family {
+                    let loaded_res = match spec.family {
                         "whisper" => {
                             let n_mels = if spec.key.contains("large-v3") { 128 } else { 80 };
-                            LoadedSttModel::Whisper(Box::new(WhisperSession::load(&dir, n_mels, accel, self.threads)?))
+                            WhisperSession::load(&dir, n_mels, accel, self.threads).map(|w| LoadedSttModel::Whisper(Box::new(w)))
                         }
-                        "parakeet_tdt" => LoadedSttModel::ParakeetTdt(Box::new(ParakeetTdtSession::load(&dir, accel, self.threads)?)),
-                        "cohere_asr" => LoadedSttModel::CohereAsr(Box::new(CohereAsrSession::load(&dir, accel, self.threads)?)),
-                        other => return Err(format!("unsupported local STT family '{other}'")),
+                        "parakeet_tdt" => {
+                            ParakeetTdtSession::load(&dir, accel, self.threads).map(|p| LoadedSttModel::ParakeetTdt(Box::new(p)))
+                        }
+                        "cohere_asr" => CohereAsrSession::load(&dir, accel, self.threads).map(|c| LoadedSttModel::CohereAsr(Box::new(c))),
+                        other => Err(format!("unsupported local STT family '{other}'")),
+                    };
+                    let loaded = match loaded_res {
+                        Ok(m) => m,
+                        Err(e) if allow_cpu_fallback && accel != SttAccelerator::Cpu => {
+                            warn!("Local STT '{}' failed to load on {:?} ({e}) — falling back to CPU", spec.title, accel);
+                            return self.transcribe_inner(model_key, SttAccelerator::Cpu, audio, language, prompt, false);
+                        }
+                        Err(e) => return Err(e),
                     };
                     info!("Loaded local ONNX STT model '{}' (accel={})", spec.title, accel.as_str());
                     let arc = Arc::new(Mutex::new(loaded));
@@ -159,10 +186,10 @@ impl LocalSttEngine {
             };
 
             // Automatic zero-crash fallback to CPU if a hardware GPU/NPU EP rejects an op at runtime.
-            if res.is_err() && accel != SttAccelerator::Cpu {
+            if res.is_err() && allow_cpu_fallback && accel != SttAccelerator::Cpu {
                 warn!("Local STT '{}' failed on {:?} ({:?}) — falling back to CPU", spec.title, accel, res.as_ref().err());
                 self.cache.write().remove(&cache_key);
-                return self.transcribe_with_prompt(model_key, SttAccelerator::Cpu, audio, language, prompt);
+                return self.transcribe_inner(model_key, SttAccelerator::Cpu, audio, language, prompt, false);
             }
             res
         }
@@ -186,7 +213,7 @@ impl WhisperSession {
         let want_gpu_enc = has_gpu_ep && matches!(accel, SttAccelerator::Auto | SttAccelerator::Gpu | SttAccelerator::Hybrid);
         let fp16_enc = dir.join("encoder_model_fp16.onnx");
         let enc_path = if want_gpu_enc && fp16_enc.is_file() { fp16_enc } else { dir.join("encoder_model.onnx") };
-        let encoder = build_ort_session_builder(env, accel, threads, SessionRole::Encoder)?
+        let encoder = build_ort_session_builder(env, accel, threads, SessionRole::StaticEncoder)?
             .commit_from_file(&enc_path)
             .map_err(|e| format!("whisper encoder load failed ({}): {e}", enc_path.display()))?;
         let decoder = build_ort_session_builder(env, accel, threads, SessionRole::Decoder)?

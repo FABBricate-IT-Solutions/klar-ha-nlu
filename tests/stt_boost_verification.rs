@@ -324,3 +324,14 @@ fn all_67_compiled_languages_generate_valid_command_boost_and_tts_phrase() {
         assert!(!espeak.trim().is_empty(), "{code}: empty espeak voice");
     }
 }
+
+#[tokio::test]
+#[ignore = "runs live CPU/GPU/NPU/Hybrid STT+TTS benchmark on host hardware using local models"]
+async fn live_host_gpu_npu_hybrid_cpu_benchmark() {
+    let data_dir = std::path::PathBuf::from("/home/lars/AI/klar-nlu/runtime-data");
+    let rt = VoiceRuntime::init(&data_dir, None);
+    let report = klar_nlu::voice::benchmark::run_auto_benchmark(&rt, true, true, false, Some("de")).await.expect("benchmark run");
+    println!("{}", serde_json::to_string_pretty(&report).unwrap());
+    assert!(report.stt_candidates.iter().any(|c| c.ok), "expected at least one ok STT candidate");
+    assert!(report.tts_candidates.iter().any(|c| c.ok), "expected at least one ok TTS candidate");
+}
