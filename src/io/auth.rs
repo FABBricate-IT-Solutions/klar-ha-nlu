@@ -283,6 +283,7 @@ static ROUTES: &[RouteRow] = &[
     (&Method::DELETE, "/api/v2/voice/people/{id}", Capability::Write),
     (&Method::GET, "/api/v2/voice/satellites", Capability::Read),
     (&Method::PATCH, "/api/v2/voice/satellites/{id}", Capability::Write),
+    (&Method::POST, "/api/v2/voice/satellites/{id}/test-led", Capability::Write),
     (&Method::POST, "/api/v2/voice/satellites/{id}/enroll/start", Capability::Write),
     (&Method::POST, "/api/v2/voice/satellites/{id}/enroll/prompt", Capability::Write),
     (&Method::POST, "/api/v2/voice/satellites/{id}/enroll/stop", Capability::Write),

@@ -28,6 +28,7 @@ pub enum AccessPolicy {
     Anyone,
     Enrolled,
     People,
+    Groups,
 }
 
 #[derive(Debug, Clone)]
@@ -561,11 +562,14 @@ impl VoiceMatchSession {
             self.speaker_ref = self.centroids.get(&top.person_id).cloned();
             self.next_check_sample = end_sample;
             self.set_speaker(person.as_ref(), Some(top.score), Some(top.margin), Some("voice"), end_sample, events);
-            if self.cfg.policy == AccessPolicy::People && !self.cfg.allowed_people.contains(&top.person_id) {
+            if matches!(self.cfg.policy, AccessPolicy::People | AccessPolicy::Groups) && !self.cfg.allowed_people.contains(&top.person_id) {
                 let name = person.as_ref().map(|p| p.name.as_str()).unwrap_or("person");
                 self.reject_turn(end_sample, Some(top.score), format!("{name} is not allowed on this satellite"), events);
             }
-        } else if speech_s >= 2.2 && self.speaker.is_none() && matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People) {
+        } else if speech_s >= 2.2
+            && self.speaker.is_none()
+            && matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People | AccessPolicy::Groups)
+        {
             self.set_speaker(None, Some(top.score), Some(top.margin), None, end_sample, events);
             self.reject_turn(
                 end_sample,
@@ -579,7 +583,7 @@ impl VoiceMatchSession {
     fn run_final_rescore(&mut self, events: &mut Vec<LiveEvent>) {
         let speech_s = self.kept_speech_seconds();
         if speech_s < 0.20 {
-            if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People) {
+            if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People | AccessPolicy::Groups) {
                 self.reject_turn(self.buf.len(), None, "too little speech to verify speaker".to_string(), events);
             }
             return;
@@ -608,14 +612,15 @@ impl VoiceMatchSession {
         if top.score >= self.cfg.recognition_threshold {
             self.speaker_ref = self.centroids.get(&top.person_id).cloned();
             self.set_speaker(person.as_ref(), Some(top.score), Some(top.margin), Some("voice"), self.buf.len(), events);
-            if self.cfg.policy == AccessPolicy::People && !self.cfg.allowed_people.contains(&top.person_id) {
+            if matches!(self.cfg.policy, AccessPolicy::People | AccessPolicy::Groups) && !self.cfg.allowed_people.contains(&top.person_id) {
                 self.reject_turn(self.buf.len(), Some(top.score), "speaker not allowed on this satellite".to_string(), events);
             }
             return;
         }
 
         if self.cfg.take_short_answers {
-            let allowed = self.cfg.policy != AccessPolicy::People || self.cfg.allowed_people.contains(&top.person_id);
+            let allowed =
+                !matches!(self.cfg.policy, AccessPolicy::People | AccessPolicy::Groups) || self.cfg.allowed_people.contains(&top.person_id);
             let clear_margin = top.margin >= 0.15;
             if self.cfg.is_followup && speech_s < 2.0 {
                 let short_thr = short_answer_threshold(speech_s, self.cfg.recognition_threshold, self.cfg.other_voice_threshold);
@@ -638,7 +643,7 @@ impl VoiceMatchSession {
         }
 
         self.set_speaker(None, Some(top.score), Some(top.margin), None, self.buf.len(), events);
-        if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People) {
+        if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People | AccessPolicy::Groups) {
             self.reject_turn(
                 self.buf.len(),
                 Some(top.score),

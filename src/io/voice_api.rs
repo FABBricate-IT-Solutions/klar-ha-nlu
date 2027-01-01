@@ -5,7 +5,7 @@ use crate::voice::accel::detect_hardware;
 use crate::voice::config::{RejectFeedbackMode, VoiceSettingsPatch};
 use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::feedback::{deliver_guard_feedback, sound_wav, GuardRejectKind, GuardRejectNotice};
-use crate::voice::people::PersonThings;
+use crate::voice::people::{PersonPreferences, PersonThings};
 use crate::voice::satellites::{ActiveSatelliteEnroll, SatellitePatch};
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
@@ -44,6 +44,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/voice/satellites", get(get_satellites))
         .route("/api/v2/voice/satellites/{id}", patch(patch_satellite))
         .route("/api/v2/voice/satellites/{id}/test-feedback", post(post_sat_test_feedback))
+        .route("/api/v2/voice/satellites/{id}/test-led", post(post_sat_test_led))
         .route("/api/v2/voice/satellites/{id}/enroll/start", post(post_sat_enroll_start))
         .route("/api/v2/voice/satellites/{id}/enroll/prompt", post(post_sat_enroll_prompt))
         .route("/api/v2/voice/satellites/{id}/enroll/stop", post(post_sat_enroll_stop))
@@ -228,6 +229,7 @@ struct PersonCreateIn {
     name: String,
     color: Option<String>,
     things: Option<PersonThings>,
+    prefs: Option<PersonPreferences>,
 }
 
 #[derive(Deserialize)]
@@ -235,6 +237,7 @@ struct PersonPatchIn {
     name: Option<String>,
     color: Option<String>,
     things: Option<PersonThings>,
+    prefs: Option<PersonPreferences>,
 }
 
 async fn get_people(State(state): State<AppState>) -> ApiResult {
@@ -242,12 +245,20 @@ async fn get_people(State(state): State<AppState>) -> ApiResult {
 }
 
 async fn post_person(State(state): State<AppState>, Json(body): Json<PersonCreateIn>) -> ApiResult {
-    let created = state.voice.people.add(&body.name, body.color, body.things).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    let created = state
+        .voice
+        .people
+        .add_with_prefs(&body.name, body.color, body.things, body.prefs)
+        .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     Ok(Json(json!(created)))
 }
 
 async fn patch_person(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<PersonPatchIn>) -> ApiResult {
-    let updated = state.voice.people.update(&id, body.name, body.color, body.things).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    let updated = state
+        .voice
+        .people
+        .update_with_prefs(&id, body.name, body.color, body.things, body.prefs)
+        .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     Ok(Json(json!(updated)))
 }
 
@@ -311,6 +322,42 @@ async fn post_sat_test_feedback(State(state): State<AppState>, Path(id): Path<St
         deliver_guard_feedback(rt, notice).await;
     });
     Ok(Json(json!({ "ok": true, "satellite_id": id, "kind": kind.as_str(), "mode": mode })))
+}
+
+#[derive(Deserialize)]
+struct TestLedIn {
+    led_entity: Option<String>,
+    color: Option<String>,
+    effect: Option<String>,
+}
+
+async fn post_sat_test_led(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<TestLedIn>) -> ApiResult {
+    let sat_cfg = state.voice.satellites.get_config(&id);
+    let led_entity = body
+        .led_entity
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .or(sat_cfg.led_entity)
+        .ok_or_else(|| err_json(StatusCode::BAD_REQUEST, "no LED light entity configured on this satellite"))?;
+    let color = body
+        .color
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| s.starts_with('#'))
+        .map(String::from)
+        .or_else(|| state.voice.people.list().into_iter().next().map(|p| p.color))
+        .unwrap_or_else(|| "#4F8A6E".to_string());
+    let effect = body.effect.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or(sat_cfg.led_effect.as_str()).to_string();
+    let ha = Arc::clone(&state.voice.ha);
+    let ent_bg = led_entity.clone();
+    let col_bg = color.clone();
+    let eff_bg = effect.clone();
+    tokio::spawn(async move {
+        let _ = ha.flash_person_led(&ent_bg, &col_bg, &eff_bg).await;
+    });
+    Ok(Json(json!({ "ok": true, "satellite_id": id, "led_entity": led_entity, "color": color, "effect": effect })))
 }
 
 #[derive(Deserialize)]

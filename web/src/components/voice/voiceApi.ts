@@ -40,11 +40,12 @@ export type VoiceModelStatus = {
   key: string;
   filename: string;
   title: string;
-  role: "vad" | "speaker" | "isolator" | "stt" | string;
+  role: "vad" | "speaker" | "isolator" | "stt" | "tts" | string;
   family?: string;
   languages?: string;
   recommended?: boolean;
   license: string;
+  project_url?: string;
   approx_mb: number;
   present: boolean;
   size_bytes: number;
@@ -332,6 +333,7 @@ export type HaDiscovery = {
   calendars: HaEntityRef[];
   todos: HaEntityRef[];
   media_players: HaEntityRef[];
+  lights?: HaEntityRef[];
   stt_entities?: HaEntityRef[];
   last_error?: string | null;
 };
@@ -385,11 +387,20 @@ export type VoiceSampleMeta = {
   created_at: number;
 };
 
+export type PersonPreferences = {
+  personality?: string | null;
+  extra_prompt?: string | null;
+  tts_voice?: string | null;
+  language?: string | null;
+  led_effect?: string | null;
+};
+
 export type PersonSummary = {
   id: string;
   name: string;
   color: string;
   things: PersonThings;
+  prefs?: PersonPreferences;
   sample_count: number;
   total_speech_s: number;
   has_voice: boolean;
@@ -397,7 +408,7 @@ export type PersonSummary = {
   created_at: number;
 };
 
-export type AccessPolicy = "anyone" | "enrolled" | "people";
+export type AccessPolicy = "anyone" | "enrolled" | "people" | "groups";
 
 export type SatelliteView = {
   entity_id: string;
@@ -406,6 +417,7 @@ export type SatelliteView = {
   voice_match_enabled: boolean;
   policy: AccessPolicy;
   allowed_people: string[];
+  allowed_groups?: string[];
   trimming_enabled: boolean;
   denoise_enabled: boolean;
   isolation_enabled: boolean;
@@ -415,6 +427,9 @@ export type SatelliteView = {
   recognition_threshold_override?: number | null;
   other_voice_threshold_override?: number | null;
   reject_feedback_override?: RejectFeedbackMode | null;
+  led_entity?: string | null;
+  led_indicator_enabled?: boolean;
+  led_effect?: string;
   state: string;
   listening_since?: number | null;
   last_seen_at?: number | null;
@@ -597,9 +612,9 @@ export const voiceApi = {
     jsonReq<{ deleted: string }>(`/api/v2/voice/models/${encodeURIComponent(key)}`, { method: "DELETE" }),
 
   people: async () => (await jsonReq<{ people: PersonSummary[] }>("/api/v2/voice/people")).people,
-  addPerson: (name: string, color?: string, things?: PersonThings) =>
-    jsonReq<PersonSummary>("/api/v2/voice/people", { method: "POST", body: JSON.stringify({ name, color, things }) }),
-  patchPerson: (id: string, patch: { name?: string; color?: string; things?: PersonThings }) =>
+  addPerson: (name: string, color?: string, things?: PersonThings, prefs?: PersonPreferences) =>
+    jsonReq<PersonSummary>("/api/v2/voice/people", { method: "POST", body: JSON.stringify({ name, color, things, prefs }) }),
+  patchPerson: (id: string, patch: { name?: string; color?: string; things?: PersonThings; prefs?: PersonPreferences }) =>
     jsonReq<PersonSummary>(`/api/v2/voice/people/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }),
   deletePerson: (id: string) =>
     jsonReq<{ deleted: string }>(`/api/v2/voice/people/${encodeURIComponent(id)}`, { method: "DELETE" }),
@@ -641,6 +656,11 @@ export const voiceApi = {
     jsonReq<{ ok: boolean; satellite_id: string; kind: string; mode: RejectFeedbackMode }>(
       `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/test-feedback`,
       { method: "POST", body: JSON.stringify({ kind, mode }) },
+    ),
+  testSatelliteLed: (entityId: string, body: { led_entity?: string; color?: string; effect?: string } = {}) =>
+    jsonReq<{ ok: boolean; satellite_id: string; led_entity: string; color: string; effect: string }>(
+      `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/test-led`,
+      { method: "POST", body: JSON.stringify(body) },
     ),
   soundUrl: (name: "reject.wav" | "authz_denied.wav") => appPath(`/api/v2/voice/sounds/${name}`),
   startSatEnroll: (entityId: string, person_id: string, language: string, target_s = 14, trigger_prompt = true) =>

@@ -305,7 +305,12 @@ async fn post_replay_session(State(state): State<AppState>, Path(id): Path<Strin
     let sat_cfg = voice.sessions.get(&id).map(|rec| voice.satellites.get_config(&rec.satellite_id));
     let default_policy =
         sat_cfg.as_ref().map(|s| if s.voice_match_enabled { s.policy } else { AccessPolicy::Anyone }).unwrap_or(AccessPolicy::Anyone);
-    let allowed_people = sat_cfg.as_ref().map(|s| s.allowed_people.clone()).unwrap_or_default();
+    let effective_policy = body.policy.unwrap_or(default_policy);
+    let allowed_people = if effective_policy == AccessPolicy::Groups {
+        sat_cfg.as_ref().map(|s| voice.resolve_group_people(&s.allowed_groups)).unwrap_or_default()
+    } else {
+        sat_cfg.as_ref().map(|s| s.allowed_people.clone()).unwrap_or_default()
+    };
     let default_rec_thr = sat_cfg
         .as_ref()
         .map(|s| s.effective_recognition_threshold(settings.recognition_threshold(model_key)))
@@ -320,7 +325,7 @@ async fn post_replay_session(State(state): State<AppState>, Path(id): Path<Strin
     let eos = sat_cfg.as_ref().and_then(|s| s.eos_override).unwrap_or(settings.finished_speaking);
 
     let cfg = VoiceMatchConfig {
-        policy: body.policy.unwrap_or(default_policy),
+        policy: effective_policy,
         allowed_people,
         recognition_threshold: body.recognition_threshold.filter(|v| v.is_finite()).map(|v| v.clamp(0.10, 0.95)).unwrap_or(default_rec_thr),
         other_voice_threshold: body

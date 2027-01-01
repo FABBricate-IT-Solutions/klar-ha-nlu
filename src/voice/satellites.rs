@@ -35,6 +35,7 @@ pub struct SatelliteConfig {
     pub voice_match_enabled: bool,
     pub policy: AccessPolicy,
     pub allowed_people: Vec<String>,
+    pub allowed_groups: Vec<String>,
     pub trimming_enabled: bool,
     pub denoise_enabled: bool,
     pub isolation_enabled: bool,
@@ -44,6 +45,11 @@ pub struct SatelliteConfig {
     pub recognition_threshold_override: Option<f32>,
     pub other_voice_threshold_override: Option<f32>,
     pub reject_feedback_override: Option<RejectFeedbackMode>,
+    /// Optional RGB light entity (e.g. satellite LED ring) flashed with the recognized person's Klar color.
+    pub led_entity: Option<String>,
+    pub led_indicator_enabled: bool,
+    /// Visual LED effect on speaker recognition: "pulse" | "blink" | "double_blink" | "breathe" | "solid" | "rainbow".
+    pub led_effect: String,
 }
 
 impl SatelliteConfig {
@@ -73,6 +79,7 @@ impl Default for SatelliteConfig {
             voice_match_enabled: true,
             policy: AccessPolicy::Anyone,
             allowed_people: Vec::new(),
+            allowed_groups: Vec::new(),
             trimming_enabled: true,
             denoise_enabled: true,
             isolation_enabled: true,
@@ -82,6 +89,9 @@ impl Default for SatelliteConfig {
             recognition_threshold_override: None,
             other_voice_threshold_override: None,
             reject_feedback_override: None,
+            led_entity: None,
+            led_indicator_enabled: false,
+            led_effect: "pulse".to_string(),
         }
     }
 }
@@ -92,6 +102,7 @@ pub struct SatellitePatch {
     pub voice_match_enabled: Option<bool>,
     pub policy: Option<AccessPolicy>,
     pub allowed_people: Option<Vec<String>>,
+    pub allowed_groups: Option<Vec<String>>,
     pub trimming_enabled: Option<bool>,
     pub denoise_enabled: Option<bool>,
     pub isolation_enabled: Option<bool>,
@@ -105,6 +116,10 @@ pub struct SatellitePatch {
     pub other_voice_threshold_override: Option<Option<f32>>,
     #[serde(default, deserialize_with = "deserialize_double_option")]
     pub reject_feedback_override: Option<Option<RejectFeedbackMode>>,
+    #[serde(default, deserialize_with = "deserialize_double_option")]
+    pub led_entity: Option<Option<String>>,
+    pub led_indicator_enabled: Option<bool>,
+    pub led_effect: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -342,6 +357,9 @@ impl SatelliteStore {
         if let Some(v) = patch.allowed_people {
             cfg.allowed_people = v;
         }
+        if let Some(v) = patch.allowed_groups {
+            cfg.allowed_groups = v;
+        }
         if let Some(v) = patch.trimming_enabled {
             cfg.trimming_enabled = v;
         }
@@ -368,6 +386,18 @@ impl SatelliteStore {
         }
         if let Some(v) = patch.reject_feedback_override {
             cfg.reject_feedback_override = v;
+        }
+        if let Some(v) = patch.led_entity {
+            cfg.led_entity = v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        }
+        if let Some(v) = patch.led_indicator_enabled {
+            cfg.led_indicator_enabled = v;
+        }
+        if let Some(v) = patch.led_effect {
+            let trimmed = v.trim().to_ascii_lowercase();
+            if matches!(trimmed.as_str(), "blink" | "double_blink" | "pulse" | "breathe" | "solid" | "rainbow") {
+                cfg.led_effect = trimmed;
+            }
         }
         let cloned = cfg.clone();
         self.save_locked(&cfgs)?;

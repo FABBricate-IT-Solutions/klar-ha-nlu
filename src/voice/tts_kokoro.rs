@@ -153,14 +153,17 @@ pub fn resolve_kokoro_paths(models_dir: &Path, custom_dir: &str) -> Option<(Path
         let p = PathBuf::from(custom_dir.trim());
         if p.is_file() {
             if let Some(parent) = p.parent() {
-                for vname in ["voices-martin.npz", "voices-v1.0.npz", "voices.npz"] {
+                for vname in ["voices-martin.npz", "voices-v1.0.bin", "voices-v1.0.npz", "voices.npz"] {
                     let vp = parent.join(vname);
                     if vp.is_file() {
                         return Some((p, vp));
                     }
                 }
             }
+        } else if p.is_absolute() {
+            dirs.push(p);
         } else {
+            dirs.push(models_dir.join(&p));
             dirs.push(p);
         }
     }
@@ -172,14 +175,21 @@ pub fn resolve_kokoro_paths(models_dir: &Path, custom_dir: &str) -> Option<(Path
         }
     }
     dirs.push(models_dir.join("kokoro-german-martin"));
+    dirs.push(models_dir.join("kokoro-v1-int8"));
     dirs.push(models_dir.join("kokoro"));
     dirs.push(models_dir.to_path_buf());
     dirs.push(PathBuf::from("/opt/kokoro"));
     dirs.push(PathBuf::from("/home/lars/AI/Kokoro-82M-ONNX-German-Martin"));
 
     for dir in dirs {
-        let model = ["kokoro-martin.onnx", "kokoro-v1.0.onnx", "kokoro.onnx"].into_iter().map(|f| dir.join(f)).find(|p| p.is_file());
-        let voices = ["voices-martin.npz", "voices-v1.0.npz", "voices.npz"].into_iter().map(|f| dir.join(f)).find(|p| p.is_file());
+        let model = ["kokoro-martin.onnx", "kokoro-v1.0.int8.onnx", "kokoro-v1.0.onnx", "kokoro.onnx"]
+            .into_iter()
+            .map(|f| dir.join(f))
+            .find(|p| p.is_file());
+        let voices = ["voices-martin.npz", "voices-v1.0.bin", "voices-v1.0.npz", "voices.npz"]
+            .into_iter()
+            .map(|f| dir.join(f))
+            .find(|p| p.is_file());
         if let (Some(m), Some(v)) = (model, voices) {
             return Some((m, v));
         }

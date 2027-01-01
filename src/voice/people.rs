@@ -40,6 +40,32 @@ pub struct PersonThings {
     pub playlist: Option<String>,
 }
 
+/// Per-person Klar preferences: personality, custom prompt, preferred TTS voice, language & LED effect.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PersonPreferences {
+    pub personality: Option<String>,
+    pub extra_prompt: Option<String>,
+    pub tts_voice: Option<String>,
+    pub language: Option<String>,
+    pub led_effect: Option<String>,
+}
+
+impl PersonPreferences {
+    pub fn sanitized(mut self) -> Self {
+        let clean_opt = |v: Option<String>, max_chars: usize| -> Option<String> {
+            v.map(|s| s.trim().chars().take(max_chars).collect::<String>()).filter(|s| !s.is_empty())
+        };
+        self.personality = clean_opt(self.personality, 32);
+        self.extra_prompt = clean_opt(self.extra_prompt, 1200);
+        self.tts_voice = clean_opt(self.tts_voice, 80);
+        self.language = clean_opt(self.language, 16);
+        self.led_effect = clean_opt(self.led_effect, 24)
+            .filter(|e| matches!(e.as_str(), "off" | "blink" | "double_blink" | "pulse" | "breathe" | "solid" | "rainbow"));
+        self
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VoiceSampleMeta {
     pub id: String,
@@ -57,6 +83,8 @@ pub struct Person {
     #[serde(default)]
     pub things: PersonThings,
     #[serde(default)]
+    pub prefs: PersonPreferences,
+    #[serde(default)]
     pub samples: Vec<VoiceSampleMeta>,
     pub created_at: f64,
 }
@@ -67,6 +95,7 @@ pub struct PersonSummary {
     pub name: String,
     pub color: String,
     pub things: PersonThings,
+    pub prefs: PersonPreferences,
     pub sample_count: usize,
     pub total_speech_s: f32,
     pub has_voice: bool,
@@ -177,12 +206,23 @@ impl PeopleStore {
             name: p.name,
             color: p.color,
             things: p.things,
+            prefs: p.prefs,
             samples: p.samples,
             created_at: p.created_at,
         }
     }
 
     pub fn add(&self, name: &str, color: Option<String>, things: Option<PersonThings>) -> Result<PersonSummary, String> {
+        self.add_with_prefs(name, color, things, None)
+    }
+
+    pub fn add_with_prefs(
+        &self,
+        name: &str,
+        color: Option<String>,
+        things: Option<PersonThings>,
+        prefs: Option<PersonPreferences>,
+    ) -> Result<PersonSummary, String> {
         let clean = name.trim();
         if clean.is_empty() || clean.chars().count() > 48 {
             return Err("name must be 1 to 48 characters".to_string());
@@ -200,6 +240,7 @@ impl PeopleStore {
             name: clean.to_string(),
             color: chosen_color,
             things: things.unwrap_or_default(),
+            prefs: prefs.unwrap_or_default().sanitized(),
             samples: Vec::new(),
             created_at: now_unix(),
         };
@@ -215,6 +256,17 @@ impl PeopleStore {
         name: Option<String>,
         color: Option<String>,
         things: Option<PersonThings>,
+    ) -> Result<PersonSummary, String> {
+        self.update_with_prefs(person_id, name, color, things, None)
+    }
+
+    pub fn update_with_prefs(
+        &self,
+        person_id: &str,
+        name: Option<String>,
+        color: Option<String>,
+        things: Option<PersonThings>,
+        prefs: Option<PersonPreferences>,
     ) -> Result<PersonSummary, String> {
         let mut guard = self.people.write();
         if let Some(ref new_name) = name {
@@ -238,6 +290,9 @@ impl PeopleStore {
         }
         if let Some(t) = things {
             person.things = t;
+        }
+        if let Some(pr) = prefs {
+            person.prefs = pr.sanitized();
         }
         let cloned = person.clone();
         self.save_people_locked(&guard)?;

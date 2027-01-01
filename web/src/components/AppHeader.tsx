@@ -9,6 +9,7 @@ import {
   SettingsIcon,
   ShieldIcon,
   SunIcon,
+  UserIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -155,6 +156,16 @@ export function AppHeader({
               </button>
             ) : null}
           </div>
+          <Button
+            type="button"
+            variant={ui.tab === "voice" && ui.voice_view === "profile" ? "secondary" : "ghost"}
+            size="icon-sm"
+            title={locale.toLowerCase().startsWith("de") ? "Mein Profil" : "My Profile"}
+            aria-label={locale.toLowerCase().startsWith("de") ? "Mein Profil" : "My Profile"}
+            onClick={() => onGo("voice", { voice_view: "profile" })}
+          >
+            <UserIcon className="size-4" />
+          </Button>
           <Button
             type="button"
             variant="ghost"

@@ -1,7 +1,9 @@
 //! Assist product LLM: engine owns prompts, RAG protocol, and yarn canned replies.
 
 use super::assist_prompt::{history_prompt, system_for, with_personality, AssistKind};
-use super::assist_rag::{holds_klar_tool_prefix, parse_tool_reply, KlarTool};
+use super::assist_rag::{
+    declared_tool_names, extract_textual_tool_calls, holds_klar_tool_prefix, holds_textual_tool_prefix, parse_tool_reply, KlarTool,
+};
 use super::assist_yarn::{yarn_asks_permission, yarn_canned, yarn_nudge};
 use super::client::chat;
 use super::endpoint::LlmEndpoint;
@@ -254,6 +256,14 @@ where
             turn.text = String::new();
         }
     }
+    if turn.tool_calls.is_empty() && body.uses_ha_tools() {
+        let names = declared_tool_names(body.tools.as_deref());
+        let recovered = extract_textual_tool_calls(&turn.text, &names);
+        if !recovered.is_empty() {
+            turn.tool_calls = recovered;
+            turn.text.clear();
+        }
+    }
     Ok(emit_outcome(outcome_from_turn(turn, false), &mut on_event))
 }
 
@@ -322,6 +332,7 @@ where
     let kind = body.resolved_kind();
     let rag = kind == AssistKind::Rag || body.nlu_rag;
     let yarn = kind == AssistKind::Yarn;
+    let tool_names = if body.uses_ha_tools() { declared_tool_names(body.tools.as_deref()) } else { Vec::new() };
     let mut events = Vec::new();
     let mut acc = String::new();
     let mut released = 0usize;
@@ -330,7 +341,7 @@ where
             return true;
         }
         acc.push_str(delta);
-        if let Some(piece) = flush_assist_delta(rag, yarn, &acc, &mut released) {
+        if let Some(piece) = flush_assist_delta(rag, yarn, &tool_names, &acc, &mut released) {
             let event = ChatEvent::Delta { text: piece };
             on_event(&event);
             events.push(event);
@@ -359,6 +370,19 @@ where
             turn.text = String::new();
         }
     }
+    if turn.tool_calls.is_empty() && !tool_names.is_empty() {
+        let recovered = extract_textual_tool_calls(&turn.text, &tool_names);
+        if !recovered.is_empty() {
+            turn.tool_calls = recovered;
+            turn.text.clear();
+        }
+    }
+    if released < turn.text.len() && !turn.text.is_empty() {
+        let piece = turn.text[released..].to_string();
+        let event = ChatEvent::Delta { text: piece };
+        on_event(&event);
+        events.push(event);
+    }
     for call in &turn.tool_calls {
         let event =
             ChatEvent::ToolCall { id: call.id.clone(), name: call.function.name.clone(), arguments: call.function.arguments.clone() };
@@ -371,8 +395,11 @@ where
     Ok(AssistOutcome { text: turn.text, tool: None, tool_calls: turn.tool_calls, events, usage: turn.usage })
 }
 
-fn flush_assist_delta(rag: bool, yarn: bool, acc: &str, released: &mut usize) -> Option<String> {
+fn flush_assist_delta(rag: bool, yarn: bool, tool_names: &[String], acc: &str, released: &mut usize) -> Option<String> {
     if rag && (parse_tool_reply(acc).is_some() || holds_klar_tool_prefix(acc)) {
+        return None;
+    }
+    if !tool_names.is_empty() && holds_textual_tool_prefix(acc, tool_names) {
         return None;
     }
     if yarn && yarn_asks_permission(acc) {

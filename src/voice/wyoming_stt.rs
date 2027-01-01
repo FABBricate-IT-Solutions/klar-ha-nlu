@@ -183,10 +183,9 @@ async fn handle_connection(
                 let effective_cut_ms = if is_followup { 0 } else { sat_cfg.effective_chime_cut_ms() };
                 chime_cut_remaining = (effective_cut_ms as usize * SAMPLE_RATE as usize) / 1000;
 
-                let enroll_match = rt
-                    .satellites
-                    .active_enrollment(&active_sat_id)
-                    .or_else(|| (active_sat_id == "assist_satellite.default").then(|| rt.satellites.any_active_enrollment()).flatten());
+                // Universal enrollment capture: if ANY satellite enrollment session is active, route incoming
+                // Wyoming STT audio into it even when HA state correlation lags or the user triggered via wake word.
+                let enroll_match = rt.satellites.active_enrollment(&active_sat_id).or_else(|| rt.satellites.any_active_enrollment());
 
                 if let Some(enr) = enroll_match {
                     enrolling_sat_id = Some(enr.satellite_id.clone());
@@ -219,9 +218,15 @@ async fn handle_connection(
                         Ok(embedder) => {
                             let vad = rt.current_vad();
                             let eos = sat_cfg.eos_override.unwrap_or(settings.finished_speaking);
+                            let effective_policy = if sat_cfg.voice_match_enabled { sat_cfg.policy } else { AccessPolicy::Anyone };
+                            let resolved_allowed = if effective_policy == AccessPolicy::Groups {
+                                rt.resolve_group_people(&sat_cfg.allowed_groups)
+                            } else {
+                                sat_cfg.allowed_people.clone()
+                            };
                             let vm_cfg = VoiceMatchConfig {
-                                policy: if sat_cfg.voice_match_enabled { sat_cfg.policy } else { AccessPolicy::Anyone },
-                                allowed_people: sat_cfg.allowed_people.clone(),
+                                policy: effective_policy,
+                                allowed_people: resolved_allowed,
                                 recognition_threshold: sat_cfg.effective_recognition_threshold(settings.recognition_threshold(model_key)),
                                 other_voice_threshold: sat_cfg.effective_other_voice_threshold(settings.other_voice_threshold(model_key)),
                                 eos_silence_s: eos.silence_seconds(),
@@ -315,10 +320,25 @@ async fn handle_connection(
                                 let ha = Arc::clone(&rt.ha);
                                 let sat_id = active_sat_id.clone();
                                 let sat_name = active_sat_name.clone();
+                                let sat_led = rt.satellites.get_config(&active_sat_id);
                                 let spk_owned = spk.clone();
                                 let person = spk.id.as_deref().and_then(|id| rt.people.get(id));
                                 tokio::spawn(async move {
                                     ha.publish_speaker(&sat_id, &sat_name, Some(&spk_owned), person.as_ref()).await;
+                                    if sat_led.led_indicator_enabled {
+                                        if let Some(led_ent) = sat_led.led_entity.as_deref() {
+                                            let color = person
+                                                .as_ref()
+                                                .map(|p| p.color.as_str())
+                                                .or(spk_owned.color.as_deref())
+                                                .unwrap_or("#4F8A6E");
+                                            let eff = person
+                                                .as_ref()
+                                                .and_then(|p| p.prefs.led_effect.as_deref())
+                                                .unwrap_or(sat_led.led_effect.as_str());
+                                            let _ = ha.flash_person_led(led_ent, color, eff).await;
+                                        }
+                                    }
                                 });
                                 speaker_pushed = true;
                                 pushed_speaker_id = spk.id.clone();

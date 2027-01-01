@@ -9,7 +9,7 @@ export type Route = {
   entity_id?: string;
 };
 
-const voiceViews: VoiceView[] = ["people", "satellites"];
+const voiceViews: VoiceView[] = ["profile", "people", "satellites"];
 const houseViews: HouseView[] = ["graph", "entities", "calibrate"];
 const rulesViews: RulesView[] = ["routines", "sentences", "policies"];
 export const settingsViews: SettingsView[] = ["llm", "voice", "klar_voice", "access", "languages", "engine", "lab", "doctor", "backup"];
@@ -176,6 +176,8 @@ function rulesHash(view: RulesView | undefined): string {
 export function voiceHash(view: VoiceView | undefined): string {
   const current: VoiceView = view || "people";
   switch (current) {
+    case "profile":
+      return "#/voice/profile";
     case "people":
       return "#/voice/people";
     case "satellites":

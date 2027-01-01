@@ -1,20 +1,32 @@
-import { MicIcon, RadioIcon, RotateCcwIcon, SparklesIcon, Volume2Icon } from "lucide-react";
-import { useState } from "react";
+import { LightbulbIcon, MicIcon, RadioIcon, RotateCcwIcon, SparklesIcon, UsersIcon, Volume2Icon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { api } from "../../api";
 import { dictionaries, matchLocale } from "../../i18n";
+import type { RbacGroup } from "../rbac/rbacTypes";
 import {
   voiceApi,
   type AccessPolicy,
+  type HaEntityRef,
   type PersonSummary,
   type RejectFeedbackMode,
   type SatelliteView,
   type VoiceSettings,
 } from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
+
+const LED_EFFECT_OPTIONS = [
+  { id: "pulse", de: "Sanftes Pulsieren (Pulse)", en: "Gentle Pulse" },
+  { id: "blink", de: "Kurzes Blinken (Blink)", en: "Single Blink" },
+  { id: "double_blink", de: "Doppel-Blink (2×)", en: "Double Blink (2×)" },
+  { id: "breathe", de: "Ruhiges Atmen (Breathe)", en: "Calm Breathe" },
+  { id: "solid", de: "Kurz Leuchten (Solid)", en: "Short Solid" },
+  { id: "rainbow", de: "Farb-Akzent (Rainbow)", en: "Color Accent" },
+];
 
 function satPriority(state: string): number {
   if (state === "listening" || state === "processing" || state === "responding") return 0;
@@ -26,6 +38,7 @@ function satPriority(state: string): number {
 export function VoiceSatellites({
   satellites,
   people,
+  haLights = [],
   settings,
   locale,
   copy,
@@ -34,6 +47,7 @@ export function VoiceSatellites({
 }: {
   satellites: SatelliteView[];
   people: PersonSummary[];
+  haLights?: HaEntityRef[];
   settings?: VoiceSettings;
   locale: string;
   copy: VoiceCopy;
@@ -41,6 +55,19 @@ export function VoiceSatellites({
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const [rbacGroups, setRbacGroups] = useState<RbacGroup[]>([]);
+  useEffect(() => {
+    let active = true;
+    void api
+      .rbac()
+      .then((res) => {
+        if (active) setRbacGroups(res.config?.groups ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const isLight = settings?.speaker_model === "light";
   const globalRecThr = isLight
     ? (settings?.recognition_threshold_light ?? 0.4)
@@ -219,6 +246,7 @@ export function VoiceSatellites({
                     <option value="anyone">{copy.policyAnyone}</option>
                     <option value="enrolled">{copy.policyEnrolled}</option>
                     <option value="people">{copy.policyPeople}</option>
+                    <option value="groups">{de ? "Ausgewählte Gruppen" : "Selected Groups"}</option>
                   </select>
                 </label>
 
@@ -439,7 +467,120 @@ export function VoiceSatellites({
                 </div>
               ) : null}
 
+              {sat.policy === "groups" ? (
+                <div className="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
+                  <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
+                    <UsersIcon className="size-3 text-primary" />
+                    {de ? "Erlaubte RBAC-Gruppen" : "Allowed RBAC Groups"}
+                  </span>
+                  {rbacGroups.length === 0 ? (
+                    <span className="text-[11px] text-muted-foreground">
+                      {de
+                        ? "Noch keine Gruppen angelegt (Einstellungen → Zugriff & Rollen → Gruppen)."
+                        : "No RBAC groups yet (Settings → Access & Roles → Groups)."}
+                    </span>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {rbacGroups.map((g) => {
+                        const current = sat.allowed_groups ?? [];
+                        const allowed = current.includes(g.id);
+                        const toggle = () => {
+                          const next = allowed ? current.filter((x) => x !== g.id) : [...current, g.id];
+                          void patch(sat.entity_id, { allowed_groups: next });
+                        };
+                        return (
+                          <button
+                            key={g.id}
+                            type="button"
+                            onClick={toggle}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
+                              allowed
+                                ? "border-primary bg-primary/15 text-foreground"
+                                : "border-border text-muted-foreground hover:text-foreground"
+                            }`}
+                          >
+                            <UsersIcon className="size-3" />
+                            <span>{g.name}</span>
+                            <span className="mono text-[10px] opacity-70">{g.member_ids.length}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : null}
+
+              {/* Person LED Color Indicator & Visual Effects */}
+              <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/10 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium flex items-center gap-1.5">
+                    <LightbulbIcon className="size-3.5 text-amber-400" />
+                    {de ? "Personen-LED-Farbe bei Stimmerkennung" : "Person Color LED Indicator"}
+                  </span>
+                  <Switch
+                    checked={Boolean(sat.led_indicator_enabled)}
+                    onCheckedChange={(v) => void patch(sat.entity_id, { led_indicator_enabled: v })}
+                  />
+                </div>
+                {sat.led_indicator_enabled ? (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <label className="voice-field flex flex-col gap-1">
+                      <span className="text-[11px] text-muted-foreground">{de ? "LED / RGB-Licht" : "LED / RGB Light"}</span>
+                      <select
+                        className="voice-select rounded-md border border-input bg-background text-xs"
+                        value={sat.led_entity || ""}
+                        onChange={(e) => void patch(sat.entity_id, { led_entity: e.target.value || null })}
+                      >
+                        <option value="">{de ? "— LED-Entität wählen —" : "— Select LED entity —"}</option>
+                        {haLights.map((lt) => (
+                          <option key={lt.entity_id} value={lt.entity_id}>
+                            {lt.name} ({lt.entity_id})
+                          </option>
+                        ))}
+                        {sat.led_entity && !haLights.some((lt) => lt.entity_id === sat.led_entity) ? (
+                          <option value={sat.led_entity}>{sat.led_entity}</option>
+                        ) : null}
+                      </select>
+                    </label>
+                    <label className="voice-field flex flex-col gap-1">
+                      <span className="text-[11px] text-muted-foreground">{de ? "Effekt" : "Effect"}</span>
+                      <select
+                        className="voice-select rounded-md border border-input bg-background text-xs"
+                        value={sat.led_effect || "pulse"}
+                        onChange={(e) => void patch(sat.entity_id, { led_effect: e.target.value })}
+                      >
+                        {LED_EFFECT_OPTIONS.map((ef) => (
+                          <option key={ef.id} value={ef.id}>
+                            {de ? ef.de : ef.en}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                ) : null}
+              </div>
+
               <div className="flex flex-wrap justify-end gap-2 pt-0.5">
+                {sat.led_indicator_enabled && sat.led_entity ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      void voiceApi
+                        .testSatelliteLed(sat.entity_id, {
+                          led_entity: sat.led_entity || undefined,
+                          color: people[0]?.color || "#4F8A6E",
+                          effect: sat.led_effect || "pulse",
+                        })
+                        .then(() => toast.success(de ? "LED-Effekt ausgelöst" : "LED effect triggered"))
+                        .catch((err) => toast.error(err instanceof Error ? err.message : String(err)))
+                    }
+                  >
+                    <LightbulbIcon className="size-3.5 text-amber-400" />
+                    {de ? "LED testen" : "Test LED"}
+                  </Button>
+                ) : null}
                 <Button
                   type="button"
                   size="sm"

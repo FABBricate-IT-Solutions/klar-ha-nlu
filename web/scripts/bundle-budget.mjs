@@ -8,9 +8,9 @@ import { gzipSync } from "node:zlib";
 const KB = 1024;
 const BUDGET = {
   // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
-  // 1280 kB raw: Command Center Dashboard (TurnLatencyWaterfall, Home Topology Graph with Klar Voice satellites),
-  // redesigned Rules/No-Code Studio, Spatial House Graph Bento Map, and designer Timelines (gzip stays ~380 kB of 500 kB).
-  entry: { raw: 1280 * KB, gzip: 500 * KB },
+  // 1300 kB raw: Command Center Dashboard (parallel-lane Gantt TurnLatencyWaterfall, Home Topology Graph,
+  // topbar Profile shortcut, Rules/No-Code Studio, Spatial House Map, and designer Timelines; gzip stays ~385 kB of 500 kB).
+  entry: { raw: 1300 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).

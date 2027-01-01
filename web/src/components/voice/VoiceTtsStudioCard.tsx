@@ -390,18 +390,18 @@ export function VoiceTtsStudioCard({
                 role="tab"
                 aria-selected={tab === item.id}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   tab === item.id
                     ? "border-primary/60 bg-primary/15 text-foreground shadow-sm"
                     : "border-border/60 bg-background/50 text-muted-foreground hover:border-border hover:text-foreground"
                 }`}
               >
-                <Icon className="size-3.5" />
+                <Icon className="size-3.5 shrink-0" />
                 <span>{item.label}</span>
                 {"count" in item ? (
-                  <span className="mono rounded-full bg-muted/60 px-1.5 text-[10px]">{item.count}</span>
+                  <span className="mono whitespace-nowrap shrink-0 rounded-full bg-muted/60 px-1.5 text-[10px]">{item.count}</span>
                 ) : (
-                  <span className={`size-1.5 rounded-full ${item.supported ? "bg-emerald-400" : "bg-muted-foreground/40"}`} />
+                  <span className={`size-1.5 shrink-0 rounded-full ${item.supported ? "bg-emerald-400" : "bg-muted-foreground/40"}`} />
                 )}
               </button>
             );

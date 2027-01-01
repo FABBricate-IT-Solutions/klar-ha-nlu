@@ -7,7 +7,7 @@
 root = "custom_components/klar_nlu"
 # Lines of Python in the integration, all files together (blank lines and comments included). Raising it
 # needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
-line_budget = 11900
+line_budget = 12100
 line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
@@ -167,7 +167,25 @@ job = "Extract language-specific Klar command lexicon, clean room/compound terms
 path = "src/voice/people.rs"
 owner = "engine"
 kind = "logic"
-job = "Manage household people, voice enrollment samples, personal HA links, and cached speaker voiceprints."
+job = "Manage household people, voice enrollment samples, personal HA links, per-person Klar preferences, and cached speaker voiceprints."
+
+[[responsibility.module]]
+path = "src/voice/ha_bridge.rs"
+owner = "engine"
+kind = "logic"
+job = "Home Assistant WebSocket/REST bridge for satellite discovery, speaker publication, enrollment prompting, and LED color indicators."
+
+[[responsibility.module]]
+path = "src/voice/mod.rs"
+owner = "engine"
+kind = "logic"
+job = "Assemble and coordinate the embedded Klar Voice runtime stores, ONNX models, background warmers, and speaker context."
+
+[[responsibility.module]]
+path = "src/io/voice_api.rs"
+owner = "engine"
+kind = "logic"
+job = "HTTP routes and SSE event stream for Klar Voice status, settings, models, people, satellites, and enrollment control."
 
 [[responsibility.module]]
 path = "src/voice/stt_trainer.rs"
@@ -210,6 +228,24 @@ path = "web/src/components/voice/VoiceTtsStudioCard.tsx"
 owner = "operator-ui"
 kind = "logic"
 job = "TTS Voice Studio for browsing standard voices, managing saved voice profiles, and launching cloning and voice design."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceModelsCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "ONNX model catalog for downloading, verifying, uploading, and activating local STT, TTS, and core voice pipeline models."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceSatellites.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Per-satellite Voice Match controls, DSP toggles, person/group access policies, thresholds, audio feedback, and LED indicators."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceEnrollSheet.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Guided voice enrollment drawer supporting browser microphone, universal Home Assistant satellite capture, and WAV upload."
 
 [[responsibility.module]]
 path = "web/src/components/voice/voiceApi.ts"

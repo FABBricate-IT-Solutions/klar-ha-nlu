@@ -7,6 +7,7 @@ import {
   RefreshCwIcon,
   SettingsIcon,
   ShieldCheckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VoiceEnrollSheet } from "../components/voice/VoiceEnrollSheet";
 import { VoicePeople } from "../components/voice/VoicePeople";
+import { VoiceProfilePanel } from "../components/voice/VoiceProfilePanel";
 import { VoiceSatellites } from "../components/voice/VoiceSatellites";
 import {
   formatBytesMb,
@@ -303,6 +305,10 @@ export function VoicePage({
       {status ? (
         <Tabs value={voiceView} onValueChange={(v) => onVoiceView(v as VoiceView)}>
           <TabsList className="mb-5">
+            <TabsTrigger value="profile" className="gap-1.5">
+              <UserIcon className="size-3.5" />
+              <span>{de ? "Mein Profil" : "My Profile"}</span>
+            </TabsTrigger>
             <TabsTrigger value="people" className="gap-1.5">
               <UsersIcon className="size-3.5" />
               <span>{copy.tabPeople}</span>
@@ -315,6 +321,16 @@ export function VoicePage({
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="profile">
+            <VoiceProfilePanel
+              people={people}
+              ha={status.ha}
+              status={status}
+              locale={locale}
+              onEnroll={(person) => setEnrollTarget({ person })}
+              onRefresh={() => void refreshAll()}
+            />
+          </TabsContent>
           <TabsContent value="people">
             <VoicePeople
               people={people}
@@ -329,6 +345,7 @@ export function VoicePage({
             <VoiceSatellites
               satellites={satellites}
               people={people}
+              haLights={status.ha.lights ?? []}
               settings={status.settings}
               locale={locale}
               copy={copy}

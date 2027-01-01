@@ -120,6 +120,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Satelliten-Stimm-Training beenden und gesammelte Sprache optional speichern. |
 | `POST` | `/api/v2/voice/satellites/{id}/test-feedback` | öffentlich | Voice-Guard- oder Authz-Ablehnungs-Feedback (Ton/Sprache) auf einem Satelliten testen. |
+| `POST` | `/api/v2/voice/satellites/{id}/test-led` | Write | Konfigurierte LED eines Satelliten testweise in der Klar-Farbe und dem gewählten Effekt aufleuchten lassen. |
 | `DELETE` | `/api/v2/voice/sessions` | Write | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `GET` | `/api/v2/voice/sessions` | Read | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Details einer Sprachsession abrufen oder Session löschen. |
