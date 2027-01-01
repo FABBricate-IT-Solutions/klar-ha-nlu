@@ -1,6 +1,7 @@
 //! Configuration and persistent runtime settings for Klar Voice inside Klar NLU.
 
 use crate::voice::accel::SttAccelerator;
+use crate::voice::tts::TtsEngineKind;
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -68,6 +69,7 @@ pub struct SpeakerModelSpec {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum EosMode {
+    UltraFast,
     Fast,
     #[default]
     Default,
@@ -77,6 +79,7 @@ pub enum EosMode {
 impl EosMode {
     pub fn silence_seconds(self) -> f32 {
         match self {
+            Self::UltraFast => 0.22,
             Self::Fast => 0.35,
             Self::Default => 0.55,
             Self::Relaxed => 1.15,
@@ -151,6 +154,20 @@ pub struct VoiceSettings {
     pub stt_prompt: String,
     pub stt_prompt_file: String,
     pub default_language: String,
+    pub auto_stt_repair: bool,
+    pub asr_boost_full_commands: bool,
+    pub tts_engine: TtsEngineKind,
+    pub tts_accelerator: SttAccelerator,
+    pub tts_upstream_url: String,
+    pub tts_qwen_url: String,
+    pub tts_qwen_model: String,
+    pub tts_kokoro_dir: String,
+    pub tts_model: String,
+    pub tts_voice: String,
+    pub tts_api_key: String,
+    pub tts_speed: f32,
+    pub tts_streaming: bool,
+    pub tts_cache_enabled: bool,
 }
 
 impl Default for VoiceSettings {
@@ -188,6 +205,20 @@ impl Default for VoiceSettings {
             stt_prompt: String::new(),
             stt_prompt_file: String::new(),
             default_language: "de".to_string(),
+            auto_stt_repair: true,
+            asr_boost_full_commands: true,
+            tts_engine: TtsEngineKind::Auto,
+            tts_accelerator: SttAccelerator::Auto,
+            tts_upstream_url: "http://127.0.0.1:8092/v1".to_string(),
+            tts_qwen_url: String::new(),
+            tts_qwen_model: "qwentts".to_string(),
+            tts_kokoro_dir: String::new(),
+            tts_model: "neutts-mini".to_string(),
+            tts_voice: "felix".to_string(),
+            tts_api_key: String::new(),
+            tts_speed: 1.05,
+            tts_streaming: true,
+            tts_cache_enabled: true,
         }
     }
 }
@@ -242,6 +273,24 @@ impl VoiceSettings {
                 s.default_language = first.to_string();
             }
         }
+        if let Some(v) = env("KLAR_TTS_ENGINE").and_then(|raw| TtsEngineKind::from_str_loose(&raw)) {
+            s.tts_engine = v;
+        }
+        if let Some(v) = env("KLAR_TTS_ACCELERATOR").and_then(|raw| SttAccelerator::from_str_loose(&raw)) {
+            s.tts_accelerator = v;
+        }
+        if let Some(v) = env("TTS_UPSTREAM_URL") {
+            s.tts_upstream_url = v;
+        }
+        if let Some(v) = env("TTS_QWEN_URL") {
+            s.tts_qwen_url = v;
+        }
+        if let Some(v) = env("TTS_KOKORO_DIR") {
+            s.tts_kokoro_dir = v;
+        }
+        if let Some(v) = env("TTS_VOICE") {
+            s.tts_voice = v;
+        }
         s
     }
 
@@ -249,9 +298,11 @@ impl VoiceSettings {
         let mut copy = self.clone();
         let ha_token_set = !copy.ha_token.trim().is_empty();
         let stt_upstream_api_key_set = !copy.stt_upstream_api_key.trim().is_empty();
+        let tts_api_key_set = !copy.tts_api_key.trim().is_empty();
         copy.ha_token.clear();
         copy.stt_upstream_api_key.clear();
-        VoiceSettingsPublic { settings: copy, ha_token_set, stt_upstream_api_key_set }
+        copy.tts_api_key.clear();
+        VoiceSettingsPublic { settings: copy, ha_token_set, stt_upstream_api_key_set, tts_api_key_set }
     }
 
     pub fn resolved_model_key(&self) -> SpeakerModelKey {
@@ -287,6 +338,7 @@ pub struct VoiceSettingsPublic {
     pub settings: VoiceSettings,
     pub ha_token_set: bool,
     pub stt_upstream_api_key_set: bool,
+    pub tts_api_key_set: bool,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -323,6 +375,20 @@ pub struct VoiceSettingsPatch {
     pub stt_prompt: Option<String>,
     pub stt_prompt_file: Option<String>,
     pub default_language: Option<String>,
+    pub auto_stt_repair: Option<bool>,
+    pub asr_boost_full_commands: Option<bool>,
+    pub tts_engine: Option<TtsEngineKind>,
+    pub tts_accelerator: Option<SttAccelerator>,
+    pub tts_upstream_url: Option<String>,
+    pub tts_qwen_url: Option<String>,
+    pub tts_qwen_model: Option<String>,
+    pub tts_kokoro_dir: Option<String>,
+    pub tts_model: Option<String>,
+    pub tts_voice: Option<String>,
+    pub tts_api_key: Option<String>,
+    pub tts_speed: Option<f32>,
+    pub tts_streaming: Option<bool>,
+    pub tts_cache_enabled: Option<bool>,
 }
 
 const MAX_PROMPT_FILE_BYTES: usize = 16 * 1024;
@@ -574,6 +640,63 @@ impl VoiceSettingsStore {
         }
         if let Some(v) = patch.default_language {
             guard.default_language = v.trim().to_string();
+        }
+        if let Some(v) = patch.auto_stt_repair {
+            guard.auto_stt_repair = v;
+        }
+        if let Some(v) = patch.asr_boost_full_commands {
+            guard.asr_boost_full_commands = v;
+        }
+        if let Some(v) = patch.tts_engine {
+            guard.tts_engine = v;
+        }
+        if let Some(v) = patch.tts_accelerator {
+            guard.tts_accelerator = v;
+        }
+        if let Some(v) = patch.tts_upstream_url {
+            let trimmed = v.trim();
+            if !valid_http_url(trimmed) {
+                return Err("tts_upstream_url must start with http:// or https://".to_string());
+            }
+            guard.tts_upstream_url = trimmed.to_string();
+        }
+        if let Some(v) = patch.tts_qwen_url {
+            let trimmed = v.trim();
+            if !valid_http_url(trimmed) {
+                return Err("tts_qwen_url must start with http:// or https://".to_string());
+            }
+            guard.tts_qwen_url = trimmed.to_string();
+        }
+        if let Some(v) = patch.tts_qwen_model {
+            if !v.trim().is_empty() {
+                guard.tts_qwen_model = v.trim().to_string();
+            }
+        }
+        if let Some(v) = patch.tts_kokoro_dir {
+            guard.tts_kokoro_dir = v.trim().to_string();
+        }
+        if let Some(v) = patch.tts_model {
+            guard.tts_model = v.trim().to_string();
+        }
+        if let Some(v) = patch.tts_voice {
+            guard.tts_voice = v.trim().to_string();
+        }
+        if let Some(v) = patch.tts_api_key {
+            if !v.trim().is_empty() {
+                guard.tts_api_key = v.trim().to_string();
+            }
+        }
+        if let Some(v) = patch.tts_speed {
+            if !v.is_finite() {
+                return Err("tts_speed must be a finite number".to_string());
+            }
+            guard.tts_speed = v.clamp(0.5, 2.0);
+        }
+        if let Some(v) = patch.tts_streaming {
+            guard.tts_streaming = v;
+        }
+        if let Some(v) = patch.tts_cache_enabled {
+            guard.tts_cache_enabled = v;
         }
 
         let json = serde_json::to_string_pretty(&*guard).map_err(|e| e.to_string())?;

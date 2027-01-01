@@ -83,6 +83,9 @@ async fn get_status(State(state): State<AppState>) -> ApiResult {
     let iso_model = rt.current_isolator().map(|i| i.chunk_filename().to_string());
     let hardware = detect_hardware(settings.stt_accelerator);
     let local_stt_ready = rt.local_stt.is_model_installed(&settings.local_stt_model);
+    let tts_status = rt.tts.status(&settings);
+    let stt_trainer = rt.stt_trainer.status();
+    let last_benchmark = crate::voice::benchmark::load_last_benchmark(&rt.voice_dir);
     Ok(Json(json!({
         "health": health,
         "settings": settings.redacted(),
@@ -90,6 +93,9 @@ async fn get_status(State(state): State<AppState>) -> ApiResult {
         "models": models,
         "hardware": hardware,
         "local_stt_ready": local_stt_ready,
+        "tts": tts_status,
+        "stt_trainer": stt_trainer,
+        "last_benchmark": last_benchmark,
         "people_count": people_count,
         "sessions_count": sessions_count,
         "recent_speaker": recent_speaker,
@@ -105,12 +111,24 @@ async fn get_settings(State(state): State<AppState>) -> ApiResult {
 async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSettingsPatch>) -> ApiResult {
     let ha_creds_changed = patch.ha_url.is_some() || patch.ha_token.as_deref().is_some_and(|t| !t.trim().is_empty());
     let stt_runtime_changed = patch.local_stt_model.is_some() || patch.stt_accelerator.is_some();
+    let tts_runtime_changed = patch.tts_engine.is_some()
+        || patch.tts_accelerator.is_some()
+        || patch.tts_kokoro_dir.is_some()
+        || patch.tts_model.is_some()
+        || patch.tts_voice.is_some();
+    let boost_changed = patch.asr_boost_full_commands.is_some() || patch.auto_asr_boost.is_some();
     let updated = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     if ha_creds_changed {
         state.voice.ha.notify_credentials_changed();
     }
     if stt_runtime_changed {
         state.voice.local_stt.clear_cache();
+    }
+    if tts_runtime_changed {
+        state.voice.tts.clear_cache();
+    }
+    if boost_changed {
+        state.voice.invalidate_asr_boost_cache();
     }
     let pruned = state.voice.sessions.prune(updated.session_retention_days, updated.max_stored_sessions);
     if pruned > 0 {
@@ -162,7 +180,7 @@ async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
         .models
         .list()
         .into_iter()
-        .filter(|m| m.role != "stt" && !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
+        .filter(|m| m.role != "stt" && m.role != "tts" && !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
         .map(|m| m.key)
         .collect();
     if ids.is_empty() {

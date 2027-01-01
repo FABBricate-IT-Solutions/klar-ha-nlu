@@ -74,6 +74,124 @@ export function formatEtaSeconds(remainingBytes: number, speedBps?: number): str
 }
 
 export type RejectFeedbackMode = "off" | "sound" | "speech";
+export type EosMode = "ultrafast" | "fast" | "default" | "relaxed";
+export type TtsEngineKind = "auto" | "kokoro" | "neutts_mini" | "ming_tts" | "qwentts";
+
+export type SttBenchCandidate = {
+  id: string;
+  mode: string;
+  model: string;
+  accelerator: SttAccelerator;
+  provider: string;
+  device_class: string;
+  cold_ms: number;
+  warm_ms: number;
+  audio_ms: number;
+  rtf: number;
+  ok: boolean;
+  sample_text: string;
+  error?: string | null;
+};
+
+export type TtsBenchCandidate = {
+  id: string;
+  engine: TtsEngineKind;
+  model: string;
+  voice: string;
+  accelerator: SttAccelerator;
+  provider: string;
+  device_class: string;
+  streaming: boolean;
+  ttfb_ms: number;
+  total_ms: number;
+  audio_ms: number;
+  rtf: number;
+  perceived_score_ms: number;
+  ok: boolean;
+  error?: string | null;
+};
+
+export type BenchmarkReport = {
+  ran_at: number;
+  cpu_cores: number;
+  detected_gpu?: string | null;
+  detected_npu?: string | null;
+  compiled_providers: string[];
+  stt_candidates: SttBenchCandidate[];
+  tts_candidates: TtsBenchCandidate[];
+  recommendation: {
+    stt_id?: string | null;
+    stt_mode?: string | null;
+    stt_model?: string | null;
+    stt_accelerator?: SttAccelerator | null;
+    stt_warm_ms?: number | null;
+    stt_reason: string;
+    tts_id?: string | null;
+    tts_engine?: TtsEngineKind | null;
+    tts_model?: string | null;
+    tts_voice?: string | null;
+    tts_accelerator?: SttAccelerator | null;
+    tts_ttfb_ms?: number | null;
+    tts_total_ms?: number | null;
+    tts_reason: string;
+    estimated_voice_pipeline_ms: number;
+    recommended_eos: EosMode;
+    applied: boolean;
+  };
+};
+
+export type SttConfusionRule = {
+  heard: string;
+  target: string;
+  language: string;
+  source: string;
+  confidence: number;
+  hits: number;
+  enabled: boolean;
+  updated_at: number;
+};
+
+export type SttTrainerStatus = {
+  auto_repair_enabled: boolean;
+  auto_learn_enabled: boolean;
+  rules_count: number;
+  enabled_rules: number;
+  boost_terms: string[];
+  samples_count: number;
+  verified_audio_s: number;
+  avg_wer_before: number;
+  avg_wer_after: number;
+  total_repairs_applied: number;
+  indexed_vocab_count: number;
+  dataset_path: string;
+  ready_for_finetune: boolean;
+  last_auto_train_at?: number | null;
+  rules: SttConfusionRule[];
+};
+
+export type TtsStatusSummary = {
+  active_engine: string;
+  kokoro_local_available: boolean;
+  kokoro_voices: string[];
+  cache_entries: number;
+  cache_hits: number;
+  cache_misses: number;
+  last_ttfb_ms: number;
+  last_total_ms: number;
+  voices: Array<{ id: string; engine: string; model: string; language: string; streaming: boolean; available: boolean }>;
+};
+
+export type AsrBoostVerifyReport = {
+  language: string;
+  prompt: string;
+  estimated_tokens: number;
+  max_tokens: number;
+  term_count: number;
+  dropped: number;
+  learned_terms_injected: number;
+  command_vocab_pool: number;
+  noise_leaks: string[];
+};
 
 export type VoiceSettings = {
   speaker_model: "auto" | "accurate" | "light" | string;
@@ -81,7 +199,7 @@ export type VoiceSettings = {
   recognition_threshold_light: number;
   other_voice_threshold_accurate: number;
   other_voice_threshold_light: number;
-  finished_speaking: "fast" | "default" | "relaxed";
+  finished_speaking: EosMode;
   take_short_answers: boolean;
   trailing_silence_s: number;
   spectral_denoise: boolean;
@@ -110,6 +228,21 @@ export type VoiceSettings = {
   stt_prompt: string;
   stt_prompt_file: string;
   default_language: string;
+  auto_stt_repair?: boolean;
+  asr_boost_full_commands?: boolean;
+  tts_engine?: TtsEngineKind;
+  tts_accelerator?: SttAccelerator;
+  tts_upstream_url?: string;
+  tts_qwen_url?: string;
+  tts_qwen_model?: string;
+  tts_kokoro_dir?: string;
+  tts_model?: string;
+  tts_voice?: string;
+  tts_api_key?: string;
+  tts_api_key_set?: boolean;
+  tts_speed?: number;
+  tts_streaming?: boolean;
+  tts_cache_enabled?: boolean;
 };
 
 export type HaEntityRef = { entity_id: string; name: string; state: string };
@@ -149,6 +282,9 @@ export type VoiceStatus = {
   models: VoiceModelStatus[];
   hardware?: HardwareCapabilities;
   local_stt_ready?: boolean;
+  tts?: TtsStatusSummary;
+  stt_trainer?: SttTrainerStatus;
+  last_benchmark?: BenchmarkReport | null;
   people_count: number;
   sessions_count: number;
   recent_speaker?: RecentSpeaker | null;
@@ -197,7 +333,7 @@ export type SatelliteView = {
   isolation_enabled: boolean;
   agc_enabled?: boolean;
   chime_cut_ms: number;
-  eos_override?: "fast" | "default" | "relaxed" | null;
+  eos_override?: EosMode | null;
   recognition_threshold_override?: number | null;
   other_voice_threshold_override?: number | null;
   reject_feedback_override?: RejectFeedbackMode | null;
@@ -491,6 +627,53 @@ export const voiceApi = {
     }),
 
   logs: async (limit = 100) => (await jsonReq<{ logs: VoiceLogEntry[] }>(`/api/v2/voice/logs?limit=${limit}`)).logs,
+
+  runBenchmark: (opts: { run_stt?: boolean; run_tts?: boolean; apply?: boolean; language?: string } = {}) =>
+    jsonReq<BenchmarkReport>("/api/v2/voice/benchmark", { method: "POST", body: JSON.stringify(opts) }),
+  sttTrainerStatus: () => jsonReq<SttTrainerStatus>("/api/v2/voice/stt-trainer"),
+  runSttAutoTrain: () =>
+    jsonReq<{ report: Record<string, number>; status: SttTrainerStatus }>("/api/v2/voice/stt-trainer/auto-train", {
+      method: "POST",
+      body: "{}",
+    }),
+  addSttRule: (heard: string, target: string, language?: string) =>
+    jsonReq<{ rule: SttConfusionRule }>("/api/v2/voice/stt-trainer/rules", {
+      method: "POST",
+      body: JSON.stringify({ heard, target, language }),
+    }),
+  deleteSttRule: (heard: string) =>
+    jsonReq<{ deleted: boolean }>(`/api/v2/voice/stt-trainer/rules/${encodeURIComponent(heard)}`, { method: "DELETE" }),
+  verifyAsrBoost: (language?: string) =>
+    jsonReq<AsrBoostVerifyReport>(
+      `/api/v2/voice/asr-boost/verify${language ? `?language=${encodeURIComponent(language)}` : ""}`,
+    ),
+  clearTtsCache: () => jsonReq<{ cleared: boolean }>("/api/v2/voice/tts/cache/clear", { method: "POST", body: "{}" }),
+  synthesizeTts: async (body: {
+    text: string;
+    engine?: TtsEngineKind;
+    voice?: string;
+    language?: string;
+    speed?: number;
+    accelerator?: SttAccelerator;
+  }): Promise<{ blob: Blob; engine: string; ttfbMs: number; totalMs: number; cache: string }> => {
+    const res = await fetch(appPath("/api/v2/voice/tts/synthesize"), {
+      method: "POST",
+      headers: { "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(txt || `TTS HTTP ${res.status}`);
+    }
+    const blob = await res.blob();
+    return {
+      blob,
+      engine: res.headers.get("x-klar-tts-engine") || "tts",
+      ttfbMs: Number(res.headers.get("x-klar-tts-ttfb-ms") || 0),
+      totalMs: Number(res.headers.get("x-klar-tts-total-ms") || 0),
+      cache: res.headers.get("x-klar-tts-cache") || "miss",
+    };
+  },
 
   subscribeLive: async (
     onEvent: (ev: VoiceLiveEnvelope) => void,

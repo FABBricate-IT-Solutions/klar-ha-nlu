@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { dictionaries, matchLocale } from "../../i18n";
 import {
   voiceApi,
   type AccessPolicy,
@@ -228,11 +229,14 @@ export function VoiceSatellites({
                     value={sat.eos_override || ""}
                     onChange={(e) =>
                       void patch(sat.entity_id, {
-                        eos_override: (e.target.value || null) as "fast" | "default" | "relaxed" | null,
+                        eos_override: (e.target.value || null) as "ultrafast" | "fast" | "default" | "relaxed" | null,
                       })
                     }
                   >
                     <option value="">{copy.eosInherit}</option>
+                    <option value="ultrafast">
+                      {(dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en).voiceEosUltraFast}
+                    </option>
                     <option value="fast">{copy.eosFast}</option>
                     <option value="default">{copy.eosDefault}</option>
                     <option value="relaxed">{copy.eosRelaxed}</option>

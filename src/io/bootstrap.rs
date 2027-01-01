@@ -17,6 +17,7 @@ pub struct RuntimeArgs {
     pub http: String,
     pub wyoming: String,
     pub wyoming_stt: Option<String>,
+    pub wyoming_tts: Option<String>,
     pub config_dir: PathBuf,
     pub data_dir: PathBuf,
     pub token: Option<String>,
@@ -36,6 +37,10 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
     let wyoming_listener = bind("Wyoming", &args.wyoming).await?;
     let wyoming_stt_listener = match args.wyoming_stt.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         Some(addr) => Some(bind("Wyoming STT", addr).await?),
+        None => None,
+    };
+    let wyoming_tts_listener = match args.wyoming_tts.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(addr) => Some(bind("Wyoming TTS", addr).await?),
         None => None,
     };
     // Handlers before the slow part of the start. As PID 1 in a container the kernel only
@@ -110,11 +115,18 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
     let mut http = tokio::spawn(http_server::serve(http_listener, web::router(state.clone()), HttpLimits::default(), stopping.clone()));
     tracing::info!("Wyoming lauscht auf {}", args.wyoming);
     let voice_rt = std::sync::Arc::clone(&state.voice);
+    let voice_rt_tts = std::sync::Arc::clone(&state.voice);
     let mut wyoming = tokio::spawn(wyoming::serve(wyoming_listener, state, stopping.clone()));
     let mut wyoming_stt = wyoming_stt_listener.map(|listener| {
         let stop_rx = stopping.clone();
         tokio::spawn(async move {
             crate::voice::wyoming_stt::serve_wyoming_stt_listener(listener, voice_rt, stop_rx).await.map_err(std::io::Error::other)
+        })
+    });
+    let mut wyoming_tts = wyoming_tts_listener.map(|listener| {
+        let stop_rx = stopping.clone();
+        tokio::spawn(async move {
+            crate::voice::wyoming_tts::serve_wyoming_tts_listener(listener, voice_rt_tts, stop_rx).await.map_err(std::io::Error::other)
         })
     });
 
@@ -127,6 +139,12 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
                 None => std::future::pending().await,
             }
         } => Err(server_ended("Wyoming STT", ended)),
+        ended = async {
+            match wyoming_tts.as_mut() {
+                Some(handle) => handle.await,
+                None => std::future::pending().await,
+            }
+        } => Err(server_ended("Wyoming TTS", ended)),
         signal = signals.next() => {
             tracing::info!("{signal} empfangen, fahre herunter");
             let _ = stop.send(true);
@@ -136,7 +154,12 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
                         let _ = handle.await;
                     }
                 };
-                tokio::join!(http, wyoming, stt_drain)
+                let tts_drain = async {
+                    if let Some(handle) = wyoming_tts {
+                        let _ = handle.await;
+                    }
+                };
+                tokio::join!(http, wyoming, stt_drain, tts_drain)
             })
             .await;
             match drained {

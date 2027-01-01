@@ -201,14 +201,20 @@ async fn handle_connection(
                         None
                     };
                     let model_key = settings.resolved_model_key();
-                    let rt_prep = Arc::clone(&rt);
-                    let prep_res = tokio::task::spawn_blocking(move || {
-                        let embedder = rt_prep.embedders.get(model_key)?;
-                        let _ = rt_prep.people.ensure_profiles(embedder.as_ref());
-                        Ok::<_, String>(embedder)
-                    })
-                    .await
-                    .unwrap_or_else(|e| Err(format!("embedder load join error: {e}")));
+                    // Fast zero-hop path when speaker embedder & voiceprints are already warmed in memory (<50 us).
+                    let prep_res = match rt.embedders.get_cached(model_key) {
+                        Some(emb) if rt.people.profiles_ready(emb.spec().key) => Ok(emb),
+                        _ => {
+                            let rt_prep = Arc::clone(&rt);
+                            tokio::task::spawn_blocking(move || {
+                                let embedder = rt_prep.embedders.get(model_key)?;
+                                let _ = rt_prep.people.ensure_profiles(embedder.as_ref());
+                                Ok::<_, String>(embedder)
+                            })
+                            .await
+                            .unwrap_or_else(|e| Err(format!("embedder load join error: {e}")))
+                        }
+                    };
                     match prep_res {
                         Ok(embedder) => {
                             let vad = rt.current_vad();
@@ -429,10 +435,7 @@ async fn handle_connection(
 }
 
 fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
-    let mut languages: Vec<String> = ["de", "en", "fr", "es", "it", "nl", "pl", "pt", "da", "sv", "nb", "fi", "cs", "ro", "hu", "tr", "uk"]
-        .into_iter()
-        .map(String::from)
-        .collect();
+    let mut languages: Vec<String> = crate::lang::LangId::compiled_codes();
     let def = settings.default_language.trim();
     if !def.is_empty() && !languages.iter().any(|l| l.eq_ignore_ascii_case(def)) {
         languages.insert(0, def.to_string());

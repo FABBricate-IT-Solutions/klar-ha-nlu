@@ -6,6 +6,7 @@ use crate::home::expose::assist_visible;
 use crate::home::policy::{is_infra, is_nlu_ignored};
 use crate::lang::Catalog;
 use crate::parse::normalize::fold_umlaut;
+use crate::speech::asr_boost_commands::{command_vocabulary_for_catalog, household_place_terms, is_technical_noise_token};
 use crate::types::{CustomSentence, HomeGraph};
 use serde::Serialize;
 use std::collections::HashSet;
@@ -20,6 +21,19 @@ const MAX_TERM_CHARS: usize = 40;
 /// Prefer short confusable names, but ignore 1–2 letter noise (`pc`, `ac`).
 const FUZZY_SHORT_CHARS: usize = 6;
 const MIN_FUZZY_SHORT_CHARS: usize = 4;
+
+/// Optional extensions for full-command, household-place, people, and STT-Trainer boosting.
+#[derive(Debug, Clone, Default)]
+pub struct AsrBoostOptions<'a> {
+    /// Tier-1 terms promoted by the automatic STT Trainer (highest priority).
+    pub learned_terms: &'a [String],
+    /// Enrolled household member names for speaker-referenced commands.
+    pub people_names: &'a [String],
+    /// Include distinctive room / area / floor names.
+    pub include_places: bool,
+    /// Include full Klar intent command vocabulary from the active language `Catalog`.
+    pub include_commands: bool,
+}
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct AsrBoostTerm {
@@ -56,25 +70,50 @@ struct Candidate {
 /// generic device words (`Licht`, `an`, …) are intentionally omitted so
 /// they cannot bias everyday commands.
 pub fn build_asr_boost(home: &HomeGraph, catalog: &Catalog, custom: &[CustomSentence], language: &str, max_tokens: usize) -> AsrBoostOut {
+    build_asr_boost_with_options(home, catalog, custom, language, max_tokens, &AsrBoostOptions::default())
+}
+
+/// Build a multi-tier ASR boost prompt combining STT-Trainer learned terms (Tier 1),
+/// clean hard entity names (Tiers 2–3), optional household places/people & custom anchors (Tier 4),
+/// and optional full Klar command vocabulary across all intent domains (Tier 5).
+pub fn build_asr_boost_with_options(
+    home: &HomeGraph,
+    catalog: &Catalog,
+    custom: &[CustomSentence],
+    language: &str,
+    max_tokens: usize,
+    opts: &AsrBoostOptions<'_>,
+) -> AsrBoostOut {
     let budget = max_tokens.clamp(1, MAX_MAX_TOKENS);
     let mut seen_fold = HashSet::new();
     let mut candidates: Vec<Candidate> = Vec::new();
 
+    for term in opts.learned_terms {
+        accept(&mut candidates, &mut seen_fold, term, 1, None, 0);
+    }
     push_hard_entities(home, &mut candidates, &mut seen_fold, catalog);
     push_custom_anchors(custom, catalog, &mut candidates, &mut seen_fold);
+    if opts.include_places {
+        for place in household_place_terms(home) {
+            accept(&mut candidates, &mut seen_fold, &place, 3, None, 3);
+        }
+        for person in opts.people_names {
+            if !is_technical_noise_token(person) {
+                accept(&mut candidates, &mut seen_fold, person, 3, None, 3);
+            }
+        }
+    }
+    if opts.include_commands {
+        for cmd in command_vocabulary_for_catalog(catalog, language) {
+            accept(&mut candidates, &mut seen_fold, &cmd, 5, None, 4);
+        }
+    }
 
     candidates.sort_by(|a, b| {
         a.sort_group
             .cmp(&b.sort_group)
             .then_with(|| a.tier.cmp(&b.tier))
-            .then_with(|| {
-                // Prefer short confusable entity names; longer custom anchors next.
-                if a.sort_group == 1 {
-                    a.text.len().cmp(&b.text.len())
-                } else {
-                    b.text.len().cmp(&a.text.len())
-                }
-            })
+            .then_with(|| if a.sort_group == 1 { a.text.len().cmp(&b.text.len()) } else { b.text.len().cmp(&a.text.len()) })
             .then_with(|| a.text.to_lowercase().cmp(&b.text.to_lowercase()))
     });
 
@@ -234,28 +273,7 @@ fn is_cover_curtain_noun(text: &str, catalog: &Catalog) -> bool {
 }
 
 fn is_noise_token(text: &str) -> bool {
-    matches!(
-        fold_umlaut(text).as_str(),
-        "all"
-            | "alle"
-            | "ac"
-            | "pc"
-            | "tv"
-            | "led"
-            | "amp"
-            | "usb"
-            | "rgb"
-            | "og"
-            | "eg"
-            | "kg"
-            | "ml"
-            | "front"
-            | "door"
-            | "night"
-            | "movie"
-            | "decke"
-            | "termin"
-    )
+    is_technical_noise_token(text)
 }
 
 /// Everyday command lexicon — never boost these (they poison "Licht aus" / "schalte ein").

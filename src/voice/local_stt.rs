@@ -72,13 +72,30 @@ impl LocalSttEngine {
         spec.bundle_files.iter().all(|bf| dir.join(bf.local_name).is_file())
     }
 
+    pub fn prewarm(&self, model_key: &str, accel: SttAccelerator) -> Result<(), String> {
+        let silent = vec![0.0_f32; 8_000];
+        let _ = self.transcribe_with_prompt(model_key, accel, &silent, "de", None)?;
+        Ok(())
+    }
+
     pub fn transcribe(&self, model_key: &str, accel: SttAccelerator, audio: &[f32], language: &str) -> Result<String, String> {
+        self.transcribe_with_prompt(model_key, accel, audio, language, None)
+    }
+
+    pub fn transcribe_with_prompt(
+        &self,
+        model_key: &str,
+        accel: SttAccelerator,
+        audio: &[f32],
+        language: &str,
+        prompt: Option<&str>,
+    ) -> Result<String, String> {
         if audio.is_empty() {
             return Ok(String::new());
         }
         #[cfg(not(feature = "voice-onnx"))]
         {
-            let _ = (model_key, accel, language, &self.models_dir);
+            let _ = (model_key, accel, language, prompt, &self.models_dir);
             Err("Binary compiled without voice-onnx feature".to_string())
         }
         #[cfg(feature = "voice-onnx")]
@@ -116,9 +133,9 @@ impl LocalSttEngine {
 
             let cached = guard.as_mut().ok_or_else(|| "STT cache unexpectedly empty".to_string())?;
             let res = match &mut cached.model {
-                LoadedSttModel::Whisper(w) => w.transcribe(audio, language),
+                LoadedSttModel::Whisper(w) => w.transcribe(audio, language, prompt),
                 LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
-                LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language),
+                LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language, prompt),
             };
             // Automatic zero-crash fallback to CPU if a hardware GPU/NPU EP rejects an op at runtime.
             if res.is_err() && accel != SttAccelerator::Cpu {
@@ -137,9 +154,9 @@ impl LocalSttEngine {
                 *guard = Some(CachedModel { key: spec.key.to_string(), accel: SttAccelerator::Cpu, model: loaded_cpu });
                 let fallback = guard.as_mut().ok_or_else(|| "STT cache unexpectedly empty".to_string())?;
                 return match &mut fallback.model {
-                    LoadedSttModel::Whisper(w) => w.transcribe(audio, language),
+                    LoadedSttModel::Whisper(w) => w.transcribe(audio, language, prompt),
                     LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
-                    LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language),
+                    LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language, prompt),
                 };
             }
             res
@@ -174,7 +191,7 @@ impl WhisperSession {
         Ok(Self { encoder, decoder, tokenizer, n_mels })
     }
 
-    fn transcribe(&mut self, audio: &[f32], language: &str) -> Result<String, String> {
+    fn transcribe(&mut self, audio: &[f32], language: &str, prompt: Option<&str>) -> Result<String, String> {
         let mel = whisper_log_mel(audio, self.n_mels);
         let mel_tensor = Tensor::from_array(([1usize, self.n_mels, 3000], mel)).map_err(|e| format!("whisper mel tensor error: {e}"))?;
 
@@ -182,7 +199,8 @@ impl WhisperSession {
             self.encoder.run(ort::inputs!["input_features" => mel_tensor]).map_err(|e| format!("whisper encoder run error: {e}"))?;
         let (enc_shape, enc_data) = enc_out[0].try_extract_tensor::<f32>().map_err(|e| format!("whisper encoder output error: {e}"))?;
         let enc_dims: Vec<usize> = enc_shape.iter().map(|&d| d as usize).collect();
-        let enc_vec = enc_data.to_vec();
+        let hidden_tensor =
+            Tensor::from_array((enc_dims.as_slice(), enc_data.to_vec())).map_err(|e| format!("whisper hidden tensor error: {e}"))?;
 
         let sot = self.tokenizer.token_id("<|startoftranscript|>").unwrap_or(50258);
         let eos = self.tokenizer.token_id("<|endoftext|>").unwrap_or(50257);
@@ -192,27 +210,36 @@ impl WhisperSession {
         let lang_code = language.split(['-', '_']).next().unwrap_or("de").to_ascii_lowercase();
         let lang_tok = self.tokenizer.token_id(&format!("<|{lang_code}|>"));
 
-        let mut tokens: Vec<i64> = vec![sot];
+        let mut tokens: Vec<i64> = Vec::with_capacity(140);
+        if let Some(p) = prompt.map(str::trim).filter(|s| !s.is_empty()) {
+            if let Some(sop) = self.tokenizer.token_id("<|startofprev|>") {
+                let p_ids = self.tokenizer.encode(p, 110);
+                if !p_ids.is_empty() {
+                    tokens.push(sop);
+                    tokens.extend(p_ids);
+                }
+            }
+        }
+        tokens.push(sot);
         if let Some(lt) = lang_tok {
             tokens.push(lt);
         }
         tokens.push(transcribe_tok);
         tokens.push(no_ts_tok);
 
-        let max_new = 96usize;
+        let audio_secs = audio.len().div_ceil(16_000);
+        let max_new = (audio_secs * 10 + 18).clamp(24, 96);
         let mut generated: Vec<i64> = Vec::with_capacity(32);
 
         for _ in 0..max_new {
             let ids_tensor =
                 Tensor::from_array(([1usize, tokens.len()], tokens.clone())).map_err(|e| format!("whisper ids tensor error: {e}"))?;
-            let hidden_tensor =
-                Tensor::from_array((enc_dims.as_slice(), enc_vec.clone())).map_err(|e| format!("whisper hidden tensor error: {e}"))?;
 
             let dec_out = self
                 .decoder
                 .run(ort::inputs![
                     "input_ids" => ids_tensor,
-                    "encoder_hidden_states" => hidden_tensor,
+                    "encoder_hidden_states" => &hidden_tensor,
                 ])
                 .map_err(|e| format!("whisper decoder run error: {e}"))?;
 
@@ -389,7 +416,7 @@ impl CohereAsrSession {
         Ok(Self { encoder, decoder, tokenizer })
     }
 
-    fn transcribe(&mut self, audio: &[f32], language: &str) -> Result<String, String> {
+    fn transcribe(&mut self, audio: &[f32], language: &str, bias_prompt: Option<&str>) -> Result<String, String> {
         let (mel, frames) = nemo_log_mel_128(audio);
         // Transpose [128, frames] -> [1, frames, 128] if encoder expects [B, T, 128].
         let mut features = vec![0.0_f32; frames * 128];
@@ -419,16 +446,16 @@ impl CohereAsrSession {
         let eos = self.tokenizer.token_id("<|endoftext|>").unwrap_or(3);
         let lang_code = language.split(['-', '_']).next().unwrap_or("de").to_ascii_lowercase();
         let mut prompt: Vec<i64> = Vec::new();
-        for tok in [
-            "<|startoftranscript|>",
-            "<|startofcontext|>",
-            &format!("<|{lang_code}|>"),
-            "<|emo:undefined|>",
-            "<|pnc|>",
-            "<|noitn|>",
-            "<|notimestamp|>",
-            "<|nodiarize|>",
-        ] {
+        if let Some(id) = self.tokenizer.token_id("<|startoftranscript|>") {
+            prompt.push(id);
+        }
+        if let Some(id) = self.tokenizer.token_id("<|startofcontext|>") {
+            prompt.push(id);
+            if let Some(p) = bias_prompt.map(str::trim).filter(|s| !s.is_empty()) {
+                prompt.extend(self.tokenizer.encode(p, 80));
+            }
+        }
+        for tok in [&format!("<|{lang_code}|>"), "<|emo:undefined|>", "<|pnc|>", "<|noitn|>", "<|notimestamp|>", "<|nodiarize|>"] {
             if let Some(id) = self.tokenizer.token_id(tok) {
                 prompt.push(id);
             }

@@ -90,6 +90,9 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/speech/asr_boost` | Read | Ranked Whisper bias terms for external STT. |
 | `POST` | `/api/v2/speech/preview` | Read | Live preview of a format_reply speech template with placeholders. |
 | `POST` | `/api/v2/speech/render` | Read | Post-execute speech from an HA state snapshot. |
+| `GET` | `/api/v2/voice/asr-boost/verify` | Read | Verify multi-tier STT Boost coverage across all Klar command domains with noise-leak checks. |
+| `GET` | `/api/v2/voice/benchmark` | Read | Inspect or run live hardware auto-benchmarks (CPU/GPU/NPU/Hybrid) and auto-select fastest STT and TTS engines. |
+| `POST` | `/api/v2/voice/benchmark` | Write | Inspect or run live hardware auto-benchmarks (CPU/GPU/NPU/Hybrid) and auto-select fastest STT and TTS engines. |
 | `GET` | `/api/v2/voice/enroll/passage` | Read | Language-specific reading sentences for guided voice enrollment. |
 | `GET` | `/api/v2/voice/ha` | Read | Cached Home Assistant discovery for satellites, persons, calendars, and media players. |
 | `POST` | `/api/v2/voice/ha/refresh` | Write | Trigger immediate Home Assistant state discovery refresh for Klar Voice. |
@@ -127,6 +130,14 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `PATCH` | `/api/v2/voice/settings` | Write | Klar Voice runtime settings (GET/PATCH). |
 | `GET` | `/api/v2/voice/sounds/{name}` | public | Public synthesized 16 kHz PCM WAV feedback cues (`reject.wav`, `authz_denied.wav`). |
 | `GET` | `/api/v2/voice/status` | Read | Klar Voice health, redacted settings, HA discovery, ONNX models, and recent speaker. |
+| `GET` | `/api/v2/voice/stt-trainer` | Read | Inspect automatic STT Trainer confusion rules, Tier-1 boost terms, verified dataset, and WER metrics. |
+| `POST` | `/api/v2/voice/stt-trainer/auto-train` | Write | Trigger automatic STT self-finetuning harvest across WrongCases, Voice Sessions, and HomeGraph. |
+| `POST` | `/api/v2/voice/stt-trainer/correct` | Write | Submit a corrected session transcript to learn confusion rules and append a verified training sample. |
+| `POST` | `/api/v2/voice/stt-trainer/rules` | Write | Add a manual STT confusion repair rule and promote its target to Tier-1 ASR boost. |
+| `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Delete an STT Trainer confusion repair rule. |
+| `POST` | `/api/v2/voice/tts/cache/clear` | Write | Clear the in-memory TTS reply audio cache and reload local Kokoro ONNX state. |
+| `GET` | `/api/v2/voice/tts/status` | Read | Inspect unified Rust TTS engines (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), voices, and reply cache. |
+| `POST` | `/api/v2/voice/tts/synthesize` | Read | Synthesize speech via the unified Rust TTS engine returning WAV or raw PCM with latency headers. |
 | `GET` | `/api/v2/wrong-cases` | Read | List operator-marked regression cases. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Download marked-wrong cases as nlu_expect YAML. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Dry-run saved per-home regression cases against the live engine. |

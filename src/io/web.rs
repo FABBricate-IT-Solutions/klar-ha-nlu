@@ -67,6 +67,7 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::rbac::routes().layer(DefaultBodyLimit::max(512 * 1024)))
         .merge(crate::io::voice_api::routes())
         .merge(crate::io::voice_api::model_upload_routes())
+        .merge(crate::io::voice_api_engine::routes())
         .merge(crate::io::voice_api_media::routes())
         .layer(from_fn_with_state(state.clone(), authorize));
     Router::new()

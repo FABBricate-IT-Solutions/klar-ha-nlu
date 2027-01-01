@@ -201,7 +201,8 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         final_cleaned = session.build_cleaned_audio_now();
     }
 
-    let (transcript, stt_ms) = if summary.rejected || final_cleaned.is_empty() {
+    let turn_t0 = std::time::Instant::now();
+    let (raw_transcript, stt_ms) = if summary.rejected || final_cleaned.is_empty() {
         (String::new(), 0)
     } else {
         match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
@@ -214,11 +215,38 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         }
     };
 
+    // Sub-millisecond automatic STT Trainer repair (learned confusion rules + unique household phonetic homophones).
+    let (transcript, trainer_us, repaired_rules) = if settings.auto_stt_repair && !raw_transcript.is_empty() {
+        let rep = rt.stt_trainer.repair_transcript(&raw_transcript, language);
+        (rep.text, rep.elapsed_us, rep.applied_rules)
+    } else {
+        (raw_transcript.clone(), 0, Vec::new())
+    };
+    if !repaired_rules.is_empty() {
+        rt.events.push_log(
+            "info",
+            "stt_trainer",
+            format!("[{satellite_name}] Auto-repaired \"{raw_transcript}\" -> \"{transcript}\" ({trainer_us}us)"),
+        );
+    }
+
     summary.isolated_by_voxlock = isolated_by_voxlock;
     summary.isolation_ms = isolation_ms;
     summary.trimmed_speech_s = ((final_cleaned.len() as f32 / SAMPLE_RATE as f32) * 100.0).round() / 100.0;
 
     send_transcript(writer, &transcript).await?;
+    let total_finalize_ms = turn_t0.elapsed().as_millis() as u64;
+    rt.events.emit(
+        "turn_latency",
+        json!({
+            "satellite_id": satellite_id,
+            "stt_ms": stt_ms,
+            "isolation_ms": isolation_ms,
+            "trainer_us": trainer_us,
+            "finalize_ms": total_finalize_ms,
+            "repaired": !repaired_rules.is_empty(),
+        }),
+    );
 
     if summary.rejected {
         let feedback_mode = sat_cfg.effective_reject_feedback(settings.reject_feedback);
