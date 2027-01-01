@@ -6,6 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2027.1.1](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2027.1.0...2027.1.1) - 2027-01-01
+
+
+
+### Bug Fixes
+
+- **voice,lookup,llm,ha:** fix Cohere ONNX Q4 crash & KV cache, German genitive Wikidata lookup, Jarvis prefix leak, DE STT benchmark & real profile personalities (#722)([f9d8cbd](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/f9d8cbd9c82cdc8a31c7878602a2b30cf0a298d9))
+
+
+### Documentation
+
+- **branding:** rebrand product to Klar, update bilingual README/docs & add comprehensive ACKNOWLEDGMENTS.md (#726)([00f451c](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/00f451ce2404febfef716717dddef14909f0bfb8))
+
+
+### Features
+
+- **voice,tts,ha:** add Turbo Preset (0.14s EOS), speculative live streaming STT (~25ms), zero-FFmpeg streaming TTS & truthful latency waterfall (#724)([bcafc0d](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/bcafc0d91a9f4d0d26ee953e7535e88b312b01ac))
+
+- **voice,tts,i18n:** fix STT denoise self-cancellation & pre-speech cropping, add Piper/PicoTTS/Supertonic/PocketTTS/QwenTTS & 67-language L10n (#723)([82f5f7e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/82f5f7e3773cbd858f548c58c6a2f96f8ac23eed))
+
+- **voice,llm,ha:** Gemma-4 lookup fix, Silero SHA-256 & TTS catalog, HA MCP server, parallel latency waterfall, RBAC group policies, person LED blink, My Profile & dual-zone threshold UI (#721)([79b9fb6](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/79b9fb65f67818fcf7b3f2d96c6008f32dd26f5b))
+
+- **voice,ha:** TTS Voice Studio (cloning/design/saved/standard), SSE noise fix, language-aware STT benchmark & boost, HA TTS & decision endpoint (#720)([960a412](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/960a4126431aa280909481b6df0ce21d269bd64a))
+
+- **voice,i18n:** whine notch filter, full-command STT boost, automatic STT trainer, unified Rust TTS (Kokoro/NeuTTS-Mini/MingTTS/QwenTTS), GPU/NPU/CPU auto-benchmark & 67-language L10n (#719)([d057010](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d05701033141450afbe952e1499bc2dbebc2f2c2))
+
+
+### Styling
+
+- **ui:** unify orange active highlight on all checkboxes, switches & toggle cards across entire UI (#725)([39cde83](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/39cde83338dd027f7f0596fc02ade0d70197a026))
+
 ## [2027.1.0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.22...2027.1.0) - 2027-01-01
 
 
