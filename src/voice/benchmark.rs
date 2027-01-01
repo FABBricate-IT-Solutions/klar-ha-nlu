@@ -182,14 +182,27 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
     let upstream_url = settings.stt_upstream_url.trim();
     if !upstream_url.is_empty() {
         let remote_models = rt.tts.probe_upstream_models(upstream_url).await;
-        let asr_models: Vec<String> = remote_models
+        let mut asr_models: Vec<String> = remote_models
             .into_iter()
             .filter(|id| {
                 let l = id.to_ascii_lowercase();
-                l.contains("transcribe") || l.contains("whisper") || l.contains("asr") || l.contains("owsm")
+                l.contains("transcribe") || l.contains("whisper") || l.contains("asr")
             })
-            .take(2)
             .collect();
+        // Prioritize streaming Cohere/Whisper models ahead of offline models.
+        asr_models.sort_by_key(|id| {
+            let l = id.to_ascii_lowercase();
+            if l.contains("cohere") {
+                0
+            } else if l.contains("whisper") {
+                1
+            } else if l.contains("lfm3") {
+                2
+            } else {
+                3
+            }
+        });
+        asr_models.truncate(3);
         let models_to_test = if asr_models.is_empty() && !settings.stt_upstream_model.trim().is_empty() {
             vec![settings.stt_upstream_model.clone()]
         } else {
@@ -460,11 +473,16 @@ fn distinct_accel_modes() -> Vec<(SttAccelerator, String, String)> {
         let key = format!("{}|{}", hw.active_provider, hw.hybrid_plan.as_deref().unwrap_or(""));
         if acc == SttAccelerator::Cpu || seen_providers.insert(key.clone()) {
             seen_providers.insert(key);
-            let dev = match acc {
-                SttAccelerator::Gpu => "gpu",
-                SttAccelerator::Npu => "npu",
-                SttAccelerator::Hybrid => "hybrid",
-                _ => "cpu",
+            let is_cpu_fallback = hw.active_provider.to_ascii_lowercase().contains("fallback");
+            let dev = if is_cpu_fallback {
+                "cpu"
+            } else {
+                match acc {
+                    SttAccelerator::Gpu => "gpu",
+                    SttAccelerator::Npu => "npu",
+                    SttAccelerator::Hybrid => "hybrid",
+                    _ => "cpu",
+                }
             };
             modes.push((acc, hw.active_provider, dev.to_string()));
         }

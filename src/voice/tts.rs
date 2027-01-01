@@ -483,20 +483,31 @@ impl TtsEngine {
     ) -> Result<(u32, Option<u64>), String> {
         let url = if base_url.ends_with("/audio/speech") { base_url.to_string() } else { format!("{base_url}/audio/speech") };
         let fmt = if stream { "pcm" } else { "wav" };
-        let body = json!({
+        let mut body = json!({
             "model": model,
             "input": input,
             "voice": voice,
-            "speed": speed,
             "language": language,
             "response_format": fmt,
             "stream": stream,
         });
+        // Some local servers (e.g. audio.cpp NeuTTS-Mini / MingTTS) reject the optional `speed` field with HTTP 400.
+        if (speed - 1.0).abs() > 0.01 && !model.contains("neutts") && !model.contains("ming") {
+            body["speed"] = json!(speed);
+        }
         let mut req = self.http.post(&url).json(&body);
         if !api_key.trim().is_empty() {
             req = req.bearer_auth(api_key.trim());
         }
-        let resp = req.send().await.map_err(|e| format!("TTS HTTP request to {url} failed: {e}"))?;
+        let mut resp = req.send().await.map_err(|e| format!("TTS HTTP request to {url} failed: {e}"))?;
+        if resp.status().as_u16() == 400 && body.get("speed").is_some() {
+            body.as_object_mut().map(|m| m.remove("speed"));
+            let mut retry = self.http.post(&url).json(&body);
+            if !api_key.trim().is_empty() {
+                retry = retry.bearer_auth(api_key.trim());
+            }
+            resp = retry.send().await.map_err(|e| format!("TTS HTTP retry to {url} failed: {e}"))?;
+        }
         if !resp.status().is_success() {
             let status = resp.status();
             let err = resp.text().await.unwrap_or_default();

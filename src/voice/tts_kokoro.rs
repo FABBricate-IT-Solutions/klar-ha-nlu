@@ -164,14 +164,17 @@ pub fn resolve_kokoro_paths(models_dir: &Path, custom_dir: &str) -> Option<(Path
             dirs.push(p);
         }
     }
-    if let Ok(env_p) = std::env::var("KLAR_TTS_KOKORO_DIR") {
-        if !env_p.trim().is_empty() {
-            dirs.push(PathBuf::from(env_p.trim()));
+    for env_key in ["KLAR_TTS_KOKORO_DIR", "TTS_KOKORO_DIR"] {
+        if let Ok(env_p) = std::env::var(env_key) {
+            if !env_p.trim().is_empty() {
+                dirs.push(PathBuf::from(env_p.trim()));
+            }
         }
     }
     dirs.push(models_dir.join("kokoro-german-martin"));
     dirs.push(models_dir.join("kokoro"));
     dirs.push(models_dir.to_path_buf());
+    dirs.push(PathBuf::from("/opt/kokoro"));
     dirs.push(PathBuf::from("/home/lars/AI/Kokoro-82M-ONNX-German-Martin"));
 
     for dir in dirs {
