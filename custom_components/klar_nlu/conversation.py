@@ -172,18 +172,15 @@ def _speech_result(pack: str, speech: str, published: bool, open_mic: bool) -> C
 
 
 class KlarConversationEntity(ConversationEntity):
-    _attr_name = "Klar"
+    _attr_has_entity_name = True
+    _attr_name = None
     _attr_supported_features = conversation.ConversationEntityFeature.CONTROL
     _attr_supports_streaming = True
-
-    @property
-    def suggested_object_id(self) -> str:
-        """Keep `conversation.klar_nlu` stable for existing Assist pipelines while displaying `Klar`."""
-        return DOMAIN
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self._entry = entry
+        self.entity_id = f"conversation.{DOMAIN}"
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
