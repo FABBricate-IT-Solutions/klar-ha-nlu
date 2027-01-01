@@ -1,9 +1,10 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultUi } from "../src/appDefaults";
 import { VoiceEngine } from "../src/components/voice/VoiceEngine";
 import { VoiceEnrollSheet } from "../src/components/voice/VoiceEnrollSheet";
 import { VoicePeople } from "../src/components/voice/VoicePeople";
+import { VoiceSatellites } from "../src/components/voice/VoiceSatellites";
 import { VoiceSessions } from "../src/components/voice/VoiceSessions";
 import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
 import {
@@ -281,6 +282,7 @@ describe("Klar Voice routing & Studio UI", () => {
       trimming_enabled: true,
       denoise_enabled: true,
       isolation_enabled: true,
+      chime_cut_ms: 0,
       policy: "anyone",
       allowed_people: [],
       eos_override: null,
@@ -543,5 +545,123 @@ describe("Klar Voice routing & Studio UI", () => {
       }),
     );
     patchSpy.mockRestore();
+  });
+
+  it("lets operators configure and reset per-satellite recognition thresholds in VoiceSatellites", async () => {
+    const sat: SatelliteView = {
+      entity_id: "assist_satellite.wohnzimmer",
+      name: "Wohnzimmer Satellite",
+      state: "idle",
+      area: "Wohnzimmer",
+      voice_match_enabled: true,
+      trimming_enabled: true,
+      denoise_enabled: true,
+      isolation_enabled: true,
+      chime_cut_ms: 500,
+      policy: "enrolled",
+      allowed_people: [],
+      eos_override: null,
+      recognition_threshold_override: 0.38,
+      other_voice_threshold_override: null,
+      last_speaker: null,
+      last_transcript: null,
+      last_seen_at: null,
+    };
+    const patchSpy = vi.spyOn(voiceApi, "patchSatellite").mockResolvedValue(sat);
+    const { user } = renderUi(
+      <VoiceSatellites
+        satellites={[sat]}
+        people={[]}
+        settings={sampleStatus.settings}
+        locale="de"
+        copy={voiceCopy("de")}
+        onEnrollSatellite={() => {}}
+        onRefresh={() => {}}
+      />,
+    );
+
+    const slider = screen.getByLabelText("Wohnzimmer Satellite Erkennungs-Schwellwert") as HTMLInputElement;
+    expect(slider.value).toBe("0.38");
+    fireEvent.change(slider, { target: { value: "0.35" } });
+    fireEvent.pointerUp(slider);
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", {
+      recognition_threshold_override: 0.35,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Global übernehmen Erkennungs-Schwellwert" }));
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", {
+      recognition_threshold_override: null,
+    });
+
+    const fbSelect = screen.getByLabelText("Wohnzimmer Satellite Voice-Match-Ablehnung");
+    await user.selectOptions(fbSelect, "sound");
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", {
+      reject_feedback_override: "sound",
+    });
+
+    const chimeSlider = screen.getByLabelText("Wohnzimmer Satellite Wakeword-Chime-Cut") as HTMLInputElement;
+    expect(chimeSlider.value).toBe("500");
+    fireEvent.change(chimeSlider, { target: { value: "700" } });
+    fireEvent.pointerUp(chimeSlider);
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", {
+      chime_cut_ms: 700,
+    });
+    await user.click(screen.getByRole("button", { name: "Auto Wakeword-Chime-Cut" }));
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", {
+      chime_cut_ms: 0,
+    });
+
+    const testSpy = vi.spyOn(voiceApi, "testSatelliteFeedback").mockResolvedValue({
+      ok: true,
+      satellite_id: "assist_satellite.wohnzimmer",
+      kind: "voice_match",
+      mode: "sound",
+    });
+    await user.click(screen.getByRole("button", { name: "Ton testen" }));
+    expect(testSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", "voice_match");
+  });
+
+  it("displays reject_reason and applies Replay Lab thresholds directly to a satellite", async () => {
+    const patchSatSpy = vi.spyOn(voiceApi, "patchSatellite").mockResolvedValue({
+      entity_id: "assist_satellite.wohnzimmer",
+      name: "Wohnzimmer",
+      state: "idle",
+      voice_match_enabled: true,
+      trimming_enabled: true,
+      denoise_enabled: true,
+      isolation_enabled: true,
+      chime_cut_ms: 0,
+      policy: "enrolled",
+      allowed_people: [],
+      recognition_threshold_override: 0.5,
+      other_voice_threshold_override: 0.29,
+    });
+    const rejectedSession: SessionRecord = {
+      ...sampleSession,
+      id: "s-rej",
+      transcript: "",
+      summary: {
+        ...sampleSession.summary,
+        rejected: true,
+        reject_reason: "voice did not reach recognition threshold (0.39 < 0.43)",
+      },
+    };
+    const { user } = renderUi(
+      <VoiceSessions
+        sessions={[rejectedSession]}
+        people={[]}
+        settings={sampleStatus.settings}
+        locale="en"
+        copy={voiceCopy("en")}
+        onRefresh={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/0\.39 < 0\.43/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Apply to Satellite/i }));
+    expect(patchSatSpy).toHaveBeenCalledWith("assist_satellite.wohnzimmer", {
+      recognition_threshold_override: 0.5,
+      other_voice_threshold_override: 0.29,
+    });
   });
 });

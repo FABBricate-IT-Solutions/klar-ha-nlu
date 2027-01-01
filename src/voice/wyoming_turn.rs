@@ -4,6 +4,7 @@ use crate::voice::audio::{
     append_trailing_silence, consonant_retention_ratio, highpass_voice, normalize_speech, speech_retention_ratio, speech_snr_db,
 };
 use crate::voice::config::SAMPLE_RATE;
+use crate::voice::feedback::{deliver_guard_feedback, GuardRejectKind, GuardRejectNotice};
 use crate::voice::isolator::VOXLOCK_SAMPLE_SAMPLES;
 use crate::voice::stt_upstream::write_wyoming_event;
 use crate::voice::voice_match::VoiceMatchSession;
@@ -74,6 +75,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
 
     let (mut cleaned, mut summary) = session.finish_with_options(false);
     let raw = session.raw_audio().to_vec();
+    let post_chime_raw = &raw[session.chime_floor_sample()..];
     let speech_span = session.speech_span_samples(0.25);
 
     if !summary.rejected {
@@ -87,11 +89,13 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     }
 
     let speaker_id = summary.speaker.as_ref().and_then(|s| s.id.clone());
-    let raw_snr_db = speech_snr_db(&raw);
+    let raw_snr_db = speech_snr_db(post_chime_raw);
     let skip_clean_single_speaker = summary.other_voice_removed_s <= 0.0 && raw_snr_db >= 16.0;
-    let needs_fallback_ready = will_try_voxlock && !summary.rejected && speaker_id.is_none() && raw.len() < VOXLOCK_SAMPLE_SAMPLES;
-    let run_voxlock = will_try_voxlock && !skip_clean_single_speaker && !summary.rejected && !raw.is_empty() && !needs_fallback_ready;
-    if skip_clean_single_speaker && will_try_voxlock && !summary.rejected && !raw.is_empty() {
+    let needs_fallback_ready =
+        will_try_voxlock && !summary.rejected && speaker_id.is_none() && post_chime_raw.len() < VOXLOCK_SAMPLE_SAMPLES;
+    let run_voxlock =
+        will_try_voxlock && !skip_clean_single_speaker && !summary.rejected && !post_chime_raw.is_empty() && !needs_fallback_ready;
+    if skip_clean_single_speaker && will_try_voxlock && !summary.rejected && !post_chime_raw.is_empty() {
         debug!("VoxLock skipped on {satellite_name} (clean single-speaker audio, snr={raw_snr_db:.1}dB)");
     }
     if !run_voxlock && !summary.rejected {
@@ -135,7 +139,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
             let raw_span = match (&pid_opt, speech_span) {
                 (Some(_), Some((lo, hi))) => &raw[lo..hi],
                 (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => &raw[lo..hi],
-                _ => &raw[..],
+                _ => post_chime_raw,
             };
             let iso_input = normalize_speech(&highpass_voice(raw_span), -18.0, 0.85, 24.0);
             let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
@@ -210,6 +214,26 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
 
     send_transcript(writer, &transcript).await?;
 
+    if summary.rejected {
+        let feedback_mode = sat_cfg.effective_reject_feedback(settings.reject_feedback);
+        let notice = GuardRejectNotice {
+            satellite_id: satellite_id.to_string(),
+            satellite_name: satellite_name.to_string(),
+            kind: GuardRejectKind::VoiceMatch,
+            mode: feedback_mode,
+            language: language.to_string(),
+            reason: summary.reject_reason.clone().unwrap_or_else(|| "voice rejected".to_string()),
+            score: summary.speaker.as_ref().and_then(|s| s.score),
+            threshold: summary.applied_recognition_threshold,
+            speaker_name: summary.speaker.as_ref().and_then(|s| s.name.clone()),
+            custom_sound_url: settings.reject_sound_url.clone(),
+        };
+        let rt_fb = Arc::clone(rt);
+        tokio::spawn(async move {
+            deliver_guard_feedback(rt_fb, notice).await;
+        });
+    }
+
     rt.satellites.record_turn_result(satellite_id, summary.speaker.clone(), (!transcript.is_empty()).then_some(transcript.clone()));
 
     let spk_name = summary.speaker.as_ref().and_then(|s| s.name.as_deref()).unwrap_or("unknown");
@@ -221,6 +245,18 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
             summary.rejected, summary.trimmed_speech_s, summary.other_voice_removed_s, summary.isolation_ms, stt_ms, transcript
         ),
     );
+
+    let chime_floor = session.chime_floor_sample();
+    let saved_raw = if chime_floor > 0 && chime_floor < raw.len() {
+        let cut_s = chime_floor as f32 / SAMPLE_RATE as f32;
+        summary.strip_leading_chime(cut_s, raw.len() - chime_floor);
+        raw[chime_floor..].to_vec()
+    } else if chime_floor > 0 && chime_floor >= raw.len() {
+        summary.strip_leading_chime(raw.len() as f32 / SAMPLE_RATE as f32, 0);
+        Vec::new()
+    } else {
+        raw
+    };
 
     let max_stored = settings.max_stored_sessions;
     let retention_days = settings.session_retention_days;
@@ -236,7 +272,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                 &lang_bg,
                 &transcript,
                 stt_ms,
-                &raw,
+                &saved_raw,
                 &final_cleaned,
                 summary,
                 retention_days,

@@ -91,3 +91,23 @@ pub fn short_answer_threshold(speech_s: f32, recognition_threshold: f32, other_t
     let frac = (speech_s - 0.75) / (2.0 - 0.75);
     base + frac * (recognition_threshold - base)
 }
+
+/// Conservative length-compensated threshold for short single-turn commands (`0.2 s – 1.2 s`).
+///
+/// Speaker embeddings trained on multi-second windows naturally drop ~0.04–0.06 cosine similarity
+/// on sub-second utterances ("Licht aus", "Stopp"). Ease the threshold slightly only when the
+/// caller also checks for a clear margin over competing speakers, and never dip below
+/// `other_threshold + 0.04`.
+pub fn short_command_threshold(speech_s: f32, recognition_threshold: f32, other_threshold: f32) -> f32 {
+    const FULL_LEN_S: f32 = 1.2;
+    const SHORT_LEN_S: f32 = 0.4;
+    const MAX_RELIEF: f32 = 0.06;
+
+    if speech_s >= FULL_LEN_S {
+        return recognition_threshold;
+    }
+    let floor = (other_threshold + 0.04).min(recognition_threshold);
+    let relief_cap = (recognition_threshold - floor).clamp(0.0, MAX_RELIEF);
+    let t = ((FULL_LEN_S - speech_s) / (FULL_LEN_S - SHORT_LEN_S)).clamp(0.0, 1.0);
+    (recognition_threshold - t * relief_cap).max(floor)
+}

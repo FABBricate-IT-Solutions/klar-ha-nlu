@@ -115,6 +115,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Re-open a satellite microphone with a spoken enrollment prompt. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Start guided voice enrollment via a Home Assistant Assist satellite. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Stop satellite voice enrollment and optionally save the collected speech. |
+| `POST` | `/api/v2/voice/satellites/{id}/test-feedback` | public | Trigger a Voice Guard or Authz reject sound/speech test cue on a satellite. |
 | `DELETE` | `/api/v2/voice/sessions` | Write | List captured Wyoming STT voice sessions with waveforms and timelines. |
 | `GET` | `/api/v2/voice/sessions` | Read | List captured Wyoming STT voice sessions with waveforms and timelines. |
 | `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Fetch or delete a captured voice session. |
@@ -124,6 +125,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/voice/sessions/{id}/replay` | Read | Dry-run Voice Match replay of a captured session with custom thresholds. |
 | `GET` | `/api/v2/voice/settings` | Read | Klar Voice runtime settings (GET/PATCH). |
 | `PATCH` | `/api/v2/voice/settings` | Write | Klar Voice runtime settings (GET/PATCH). |
+| `GET` | `/api/v2/voice/sounds/{name}` | public | Public synthesized 16 kHz PCM WAV feedback cues (`reject.wav`, `authz_denied.wav`). |
 | `GET` | `/api/v2/voice/status` | Read | Klar Voice health, redacted settings, HA discovery, ONNX models, and recent speaker. |
 | `GET` | `/api/v2/wrong-cases` | Read | List operator-marked regression cases. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Download marked-wrong cases as nlu_expect YAML. |

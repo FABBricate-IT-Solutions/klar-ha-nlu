@@ -90,6 +90,10 @@ impl HaBridge {
         self.credentials()
     }
 
+    pub fn http_client(&self) -> &Client {
+        &self.http
+    }
+
     fn credentials(&self) -> Option<(String, String)> {
         let s = self.settings.get();
         let url = s.ha_url.trim().trim_end_matches('/').to_string();
@@ -416,6 +420,7 @@ impl HaBridge {
     pub async fn trigger_satellite_enrollment_prompt(&self, satellite_id: &str, prompt: &str) -> Result<(), String> {
         let (base_url, token) = self.credentials().ok_or_else(|| "HA URL / Token not configured".to_string())?;
 
+        let started = Instant::now();
         let ask_resp = self
             .http
             .post(format!("{base_url}/api/services/assist_satellite/ask_question?return_response"))
@@ -427,7 +432,23 @@ impl HaBridge {
 
         match ask_resp {
             Ok(resp) if resp.status().is_success() => return Ok(()),
-            Ok(resp) => debug!("ask_question returned {}, falling back to start_conversation", resp.status()),
+            Ok(resp) => {
+                let status = resp.status();
+                let body = resp.text().await.unwrap_or_default();
+                let lower = body.to_ascii_lowercase();
+                // Klar intentionally returns an empty Wyoming transcript during enrollment so HA never
+                // executes the read-aloud passage as a command. HA's `ask_question` reports that as
+                // "No answer received" (HTTP 500) after the satellite has already spoken and listened —
+                // never fall back to `start_conversation` in that case or the prompt would play twice.
+                if lower.contains("no answer received")
+                    || lower.contains("stt-no-text-recognized")
+                    || (status.is_server_error() && started.elapsed() >= Duration::from_secs(2))
+                {
+                    debug!("ask_question completed enrollment capture ({status}): {body}");
+                    return Ok(());
+                }
+                debug!("ask_question returned {status} ({body}), falling back to start_conversation");
+            }
             Err(e) => debug!("ask_question error ({e}), falling back to start_conversation"),
         }
 

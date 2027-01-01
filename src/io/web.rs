@@ -73,6 +73,8 @@ pub fn router(state: AppState) -> Router {
         .route("/", get(index))
         // R-19: public health for watchdog / healthcheck / version compare (no token).
         .merge(crate::io::health::routes())
+        // Public synthesized cue tones for ESPHome / Assist satellites (no user data, no token).
+        .merge(crate::io::voice_api::public_sound_routes())
         .merge(api)
         // U-20: gzip UI assets when the client asks; long-cache hashed files, no-cache HTML.
         .fallback_service(
@@ -172,6 +174,38 @@ async fn api_parse(
     .await?;
     let mut outcome = parsed.outcome;
     let mut session = parsed.session;
+    if outcome.policy_trace.as_ref().and_then(|t| t.hit.as_deref()) == Some("rbac_deny") {
+        let v_settings = state.voice.settings.get();
+        let authz_mode = v_settings.authz_reject_feedback;
+        let sat_target = state
+            .voice
+            .recent_speaker(30.0)
+            .map(|r| (r.satellite_id, r.satellite_name, r.speaker.name))
+            .or_else(|| state.voice.satellites.correlate_active_satellite().map(|c| (c.entity_id, c.name, None)));
+        if let Some((sat_id, sat_name, spk_name)) = sat_target {
+            let has_real_sat = !sat_id.is_empty() && sat_id != "assist_satellite.default" && state.voice.ha.snapshot().connected;
+            if authz_mode == crate::voice::config::RejectFeedbackMode::Sound && has_real_sat {
+                // Skip verbose TTS on the active satellite and play the crisp Authz denied cue instead.
+                outcome.speech.clear();
+            }
+            let notice = crate::voice::feedback::GuardRejectNotice {
+                satellite_id: sat_id,
+                satellite_name: sat_name,
+                kind: crate::voice::feedback::GuardRejectKind::Authz,
+                mode: authz_mode,
+                language: body.language.clone().unwrap_or_else(|| v_settings.default_language.clone()),
+                reason: outcome.policy_trace.as_ref().and_then(|t| t.matched_rule.clone()).unwrap_or_else(|| "rbac_deny".to_string()),
+                score: None,
+                threshold: None,
+                speaker_name: spk_name,
+                custom_sound_url: v_settings.reject_sound_url,
+            };
+            let rt_fb = std::sync::Arc::clone(&state.voice);
+            tokio::spawn(async move {
+                crate::voice::feedback::deliver_guard_feedback(rt_fb, notice).await;
+            });
+        }
+    }
     // D-18: teach is a proposal; Assist confirms via POST /api/entities (PersistParse).
     if let Some((entity_id, alias)) = session.pending_teach.take() {
         outcome.teach = Some(TeachProposal { entity_id, alias });

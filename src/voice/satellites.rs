@@ -1,6 +1,6 @@
 //! Universal Home Assistant Assist Satellite registry, per-device policies & satellite enrollment mode.
 
-use crate::voice::config::EosMode;
+use crate::voice::config::{EosMode, RejectFeedbackMode};
 use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::voice_match::{AccessPolicy, RecognizedSpeaker};
 use parking_lot::{Mutex, RwLock};
@@ -9,11 +9,22 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use tokio::sync::Notify;
 
 fn now_unix() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
+
+fn deserialize_double_option<'de, T, D>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    T: Deserialize<'de>,
+    D: serde::Deserializer<'de>,
+{
+    Deserialize::deserialize(deserializer).map(Some)
+}
+
+pub const MAX_CHIME_CUT_MS: u32 = 2000;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -27,7 +38,30 @@ pub struct SatelliteConfig {
     pub trimming_enabled: bool,
     pub denoise_enabled: bool,
     pub isolation_enabled: bool,
+    pub agc_enabled: bool,
+    pub chime_cut_ms: u32,
     pub eos_override: Option<EosMode>,
+    pub recognition_threshold_override: Option<f32>,
+    pub other_voice_threshold_override: Option<f32>,
+    pub reject_feedback_override: Option<RejectFeedbackMode>,
+}
+
+impl SatelliteConfig {
+    pub fn effective_recognition_threshold(&self, global: f32) -> f32 {
+        self.recognition_threshold_override.filter(|v| v.is_finite()).map(|v| v.clamp(0.10, 0.95)).unwrap_or(global)
+    }
+
+    pub fn effective_other_voice_threshold(&self, global: f32) -> f32 {
+        self.other_voice_threshold_override.filter(|v| v.is_finite()).map(|v| v.clamp(0.05, 0.85)).unwrap_or(global)
+    }
+
+    pub fn effective_reject_feedback(&self, global: RejectFeedbackMode) -> RejectFeedbackMode {
+        self.reject_feedback_override.unwrap_or(global)
+    }
+
+    pub fn effective_chime_cut_ms(&self) -> u32 {
+        self.chime_cut_ms.min(MAX_CHIME_CUT_MS)
+    }
 }
 
 impl Default for SatelliteConfig {
@@ -42,7 +76,12 @@ impl Default for SatelliteConfig {
             trimming_enabled: true,
             denoise_enabled: true,
             isolation_enabled: true,
+            agc_enabled: true,
+            chime_cut_ms: 0,
             eos_override: None,
+            recognition_threshold_override: None,
+            other_voice_threshold_override: None,
+            reject_feedback_override: None,
         }
     }
 }
@@ -56,7 +95,16 @@ pub struct SatellitePatch {
     pub trimming_enabled: Option<bool>,
     pub denoise_enabled: Option<bool>,
     pub isolation_enabled: Option<bool>,
+    pub agc_enabled: Option<bool>,
+    pub chime_cut_ms: Option<u32>,
+    #[serde(default, deserialize_with = "deserialize_double_option")]
     pub eos_override: Option<Option<EosMode>>,
+    #[serde(default, deserialize_with = "deserialize_double_option")]
+    pub recognition_threshold_override: Option<Option<f32>>,
+    #[serde(default, deserialize_with = "deserialize_double_option")]
+    pub other_voice_threshold_override: Option<Option<f32>>,
+    #[serde(default, deserialize_with = "deserialize_double_option")]
+    pub reject_feedback_override: Option<Option<RejectFeedbackMode>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -65,6 +113,8 @@ pub struct SatelliteRuntime {
     pub listening_since: Option<f64>,
     #[serde(skip)]
     pub responding_since: Option<f64>,
+    #[serde(skip)]
+    pub last_responded_at: Option<f64>,
     pub last_seen_at: Option<f64>,
     pub last_speaker: Option<RecognizedSpeaker>,
     pub last_transcript: Option<String>,
@@ -77,6 +127,7 @@ impl Default for SatelliteRuntime {
             state: "unknown".to_string(),
             listening_since: None,
             responding_since: None,
+            last_responded_at: None,
             last_seen_at: None,
             last_speaker: None,
             last_transcript: None,
@@ -110,6 +161,7 @@ pub struct SatelliteStore {
     configs: RwLock<HashMap<String, SatelliteConfig>>,
     runtime: RwLock<HashMap<String, SatelliteRuntime>>,
     active_enroll: RwLock<HashMap<String, Arc<ActiveSatelliteEnroll>>>,
+    state_notify: Arc<Notify>,
 }
 
 impl SatelliteStore {
@@ -124,7 +176,13 @@ impl SatelliteStore {
                 }
             }
         }
-        Self { path, configs: RwLock::new(map), runtime: RwLock::new(HashMap::new()), active_enroll: RwLock::new(HashMap::new()) }
+        Self {
+            path,
+            configs: RwLock::new(map),
+            runtime: RwLock::new(HashMap::new()),
+            active_enroll: RwLock::new(HashMap::new()),
+            state_notify: Arc::new(Notify::new()),
+        }
     }
 
     pub fn list(&self) -> Vec<SatelliteView> {
@@ -199,6 +257,9 @@ impl SatelliteStore {
         let rt = rts.entry(entity_id.to_string()).or_default();
         let mut tts_ms: Option<u64> = None;
         if state == "listening" {
+            if rt.state == "responding" || rt.responding_since.is_some() {
+                rt.last_responded_at = Some(now);
+            }
             rt.listening_since = Some(now);
             rt.responding_since = None;
         } else if state == "responding" {
@@ -207,6 +268,7 @@ impl SatelliteStore {
             }
         } else if state == "idle" {
             if let Some(since) = rt.responding_since.take() {
+                rt.last_responded_at = Some(now);
                 let elapsed = ((now - since).max(0.0) * 1000.0).round() as u64;
                 if (50..=120_000).contains(&elapsed) {
                     tts_ms = Some(elapsed);
@@ -215,10 +277,55 @@ impl SatelliteStore {
         }
         rt.state = state.to_string();
         rt.last_seen_at = Some(now);
+        drop(rts);
+        self.state_notify.notify_waiters();
         tts_ms
     }
 
+    pub fn is_idle(&self, entity_id: &str) -> bool {
+        let rts = self.runtime.read();
+        match rts.get(entity_id).map(|rt| rt.state.as_str()) {
+            None => true,
+            Some(st) => !matches!(st, "listening" | "processing" | "responding"),
+        }
+    }
+
+    pub async fn wait_until_idle(&self, entity_id: &str, max_wait: Duration) {
+        let deadline = Instant::now() + max_wait;
+        while !self.is_idle(entity_id) {
+            let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
+                break;
+            };
+            let notified = self.state_notify.notified();
+            if self.is_idle(entity_id) {
+                break;
+            }
+            if tokio::time::timeout(rem, notified).await.is_err() {
+                break;
+            }
+        }
+    }
+
+    pub fn is_followup_turn(&self, entity_id: &str, window_s: f64) -> bool {
+        let now = now_unix();
+        let rts = self.runtime.read();
+        let Some(rt) = rts.get(entity_id) else {
+            return false;
+        };
+        rt.last_responded_at.is_some_and(|ts| now >= ts && (now - ts) <= window_s)
+    }
+
     pub fn patch(&self, entity_id: &str, patch: SatellitePatch) -> Result<SatelliteView, String> {
+        if let Some(Some(v)) = patch.recognition_threshold_override {
+            if !v.is_finite() {
+                return Err("recognition_threshold_override must be a finite number".to_string());
+            }
+        }
+        if let Some(Some(v)) = patch.other_voice_threshold_override {
+            if !v.is_finite() {
+                return Err("other_voice_threshold_override must be a finite number".to_string());
+            }
+        }
         let mut cfgs = self.configs.write();
         let cfg = cfgs.get_mut(entity_id).ok_or_else(|| format!("satellite '{entity_id}' not found"))?;
         if let Some(n) = patch.name {
@@ -244,8 +351,23 @@ impl SatelliteStore {
         if let Some(v) = patch.isolation_enabled {
             cfg.isolation_enabled = v;
         }
+        if let Some(v) = patch.agc_enabled {
+            cfg.agc_enabled = v;
+        }
+        if let Some(v) = patch.chime_cut_ms {
+            cfg.chime_cut_ms = v.min(MAX_CHIME_CUT_MS);
+        }
         if let Some(v) = patch.eos_override {
             cfg.eos_override = v;
+        }
+        if let Some(v) = patch.recognition_threshold_override {
+            cfg.recognition_threshold_override = v.map(|x| (x.clamp(0.10, 0.95) * 100.0).round() / 100.0);
+        }
+        if let Some(v) = patch.other_voice_threshold_override {
+            cfg.other_voice_threshold_override = v.map(|x| (x.clamp(0.05, 0.85) * 100.0).round() / 100.0);
+        }
+        if let Some(v) = patch.reject_feedback_override {
+            cfg.reject_feedback_override = v;
         }
         let cloned = cfg.clone();
         self.save_locked(&cfgs)?;

@@ -2,13 +2,14 @@
 
 use crate::io::state::AppState;
 use crate::voice::accel::detect_hardware;
-use crate::voice::config::VoiceSettingsPatch;
+use crate::voice::config::{RejectFeedbackMode, VoiceSettingsPatch};
 use crate::voice::enroll::GuidedEnrollment;
+use crate::voice::feedback::{deliver_guard_feedback, sound_wav, GuardRejectKind, GuardRejectNotice};
 use crate::voice::people::PersonThings;
 use crate::voice::satellites::{ActiveSatelliteEnroll, SatellitePatch};
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
-use axum::http::StatusCode;
+use axum::http::{header, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::IntoResponse;
 use axum::routing::{delete, get, patch, post};
@@ -42,6 +43,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/voice/people/{id}", patch(patch_person).delete(delete_person))
         .route("/api/v2/voice/satellites", get(get_satellites))
         .route("/api/v2/voice/satellites/{id}", patch(patch_satellite))
+        .route("/api/v2/voice/satellites/{id}/test-feedback", post(post_sat_test_feedback))
         .route("/api/v2/voice/satellites/{id}/enroll/start", post(post_sat_enroll_start))
         .route("/api/v2/voice/satellites/{id}/enroll/prompt", post(post_sat_enroll_prompt))
         .route("/api/v2/voice/satellites/{id}/enroll/stop", post(post_sat_enroll_stop))
@@ -52,6 +54,20 @@ pub fn routes() -> Router<AppState> {
 
 pub fn model_upload_routes() -> Router<AppState> {
     Router::new().route("/api/v2/voice/models/{id}/upload", post(post_upload_model)).layer(DefaultBodyLimit::max(220 * 1024 * 1024))
+}
+
+/// Public synthesized WAV sound endpoints (no token) so ESPHome / HA satellites can fetch cue tones directly.
+pub fn public_sound_routes() -> Router<AppState> {
+    Router::new().route("/api/v2/voice/sounds/{name}", get(get_voice_sound))
+}
+
+async fn get_voice_sound(Path(name): Path<String>) -> axum::response::Response {
+    match sound_wav(&name) {
+        Some(bytes) => {
+            ([(header::CONTENT_TYPE, "audio/wav"), (header::CACHE_CONTROL, "public, max-age=86400")], bytes.to_vec()).into_response()
+        }
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 async fn get_status(State(state): State<AppState>) -> ApiResult {
@@ -233,8 +249,50 @@ async fn get_satellites(State(state): State<AppState>) -> ApiResult {
 }
 
 async fn patch_satellite(State(state): State<AppState>, Path(id): Path<String>, Json(patch): Json<SatellitePatch>) -> ApiResult {
-    let updated = state.voice.satellites.patch(&id, patch).map_err(|e| err_json(StatusCode::NOT_FOUND, e))?;
+    let updated = state.voice.satellites.patch(&id, patch).map_err(|e| {
+        let status = if e.contains("not found") { StatusCode::NOT_FOUND } else { StatusCode::BAD_REQUEST };
+        err_json(status, e)
+    })?;
     Ok(Json(json!(updated)))
+}
+
+#[derive(Deserialize)]
+struct TestFeedbackIn {
+    kind: Option<String>,
+    mode: Option<RejectFeedbackMode>,
+}
+
+async fn post_sat_test_feedback(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<TestFeedbackIn>) -> ApiResult {
+    let settings = state.voice.settings.get();
+    let sat_cfg = state.voice.satellites.get_config(&id);
+    let kind = if body.kind.as_deref() == Some("authz") { GuardRejectKind::Authz } else { GuardRejectKind::VoiceMatch };
+    let mode = body.mode.unwrap_or_else(|| match kind {
+        GuardRejectKind::VoiceMatch => match sat_cfg.effective_reject_feedback(settings.reject_feedback) {
+            RejectFeedbackMode::Off => RejectFeedbackMode::Sound,
+            other => other,
+        },
+        GuardRejectKind::Authz => match settings.authz_reject_feedback {
+            RejectFeedbackMode::Off => RejectFeedbackMode::Sound,
+            other => other,
+        },
+    });
+    let notice = GuardRejectNotice {
+        satellite_id: id.clone(),
+        satellite_name: sat_cfg.name,
+        kind,
+        mode,
+        language: settings.default_language.clone(),
+        reason: "test feedback".to_string(),
+        score: None,
+        threshold: None,
+        speaker_name: None,
+        custom_sound_url: settings.reject_sound_url,
+    };
+    let rt = Arc::clone(&state.voice);
+    tokio::spawn(async move {
+        deliver_guard_feedback(rt, notice).await;
+    });
+    Ok(Json(json!({ "ok": true, "satellite_id": id, "kind": kind.as_str(), "mode": mode })))
 }
 
 #[derive(Deserialize)]
