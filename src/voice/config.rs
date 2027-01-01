@@ -86,6 +86,15 @@ impl EosMode {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+pub enum RejectFeedbackMode {
+    #[default]
+    Off,
+    Sound,
+    Speech,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
 pub enum UpstreamMode {
     LocalOnnx,
     #[default]
@@ -124,6 +133,9 @@ pub struct VoiceSettings {
     /// Days to keep recorded Voice sessions (`0` = keep until `max_stored_sessions`).
     pub session_retention_days: u32,
     pub publish_ha_sensors: bool,
+    pub reject_feedback: RejectFeedbackMode,
+    pub authz_reject_feedback: RejectFeedbackMode,
+    pub reject_sound_url: String,
     pub auto_asr_boost: bool,
     pub ha_url: String,
     pub ha_token: String,
@@ -158,6 +170,9 @@ impl Default for VoiceSettings {
             max_stored_sessions: 200,
             session_retention_days: 14,
             publish_ha_sensors: true,
+            reject_feedback: RejectFeedbackMode::Off,
+            authz_reject_feedback: RejectFeedbackMode::Off,
+            reject_sound_url: String::new(),
             auto_asr_boost: true,
             ha_url: String::new(),
             ha_token: String::new(),
@@ -290,6 +305,9 @@ pub struct VoiceSettingsPatch {
     pub max_stored_sessions: Option<usize>,
     pub session_retention_days: Option<u32>,
     pub publish_ha_sensors: Option<bool>,
+    pub reject_feedback: Option<RejectFeedbackMode>,
+    pub authz_reject_feedback: Option<RejectFeedbackMode>,
+    pub reject_sound_url: Option<String>,
     pub auto_asr_boost: Option<bool>,
     pub ha_url: Option<String>,
     pub ha_token: Option<String>,
@@ -425,15 +443,27 @@ impl VoiceSettingsStore {
             guard.speaker_model = m;
         }
         if let Some(v) = patch.recognition_threshold_accurate {
+            if !v.is_finite() {
+                return Err("recognition_threshold_accurate must be a finite number".to_string());
+            }
             guard.recognition_threshold_accurate = v.clamp(0.10, 0.95);
         }
         if let Some(v) = patch.recognition_threshold_light {
+            if !v.is_finite() {
+                return Err("recognition_threshold_light must be a finite number".to_string());
+            }
             guard.recognition_threshold_light = v.clamp(0.10, 0.95);
         }
         if let Some(v) = patch.other_voice_threshold_accurate {
+            if !v.is_finite() {
+                return Err("other_voice_threshold_accurate must be a finite number".to_string());
+            }
             guard.other_voice_threshold_accurate = v.clamp(0.05, 0.85);
         }
         if let Some(v) = patch.other_voice_threshold_light {
+            if !v.is_finite() {
+                return Err("other_voice_threshold_light must be a finite number".to_string());
+            }
             guard.other_voice_threshold_light = v.clamp(0.05, 0.85);
         }
         if let Some(v) = patch.finished_speaking {
@@ -443,6 +473,9 @@ impl VoiceSettingsStore {
             guard.take_short_answers = v;
         }
         if let Some(v) = patch.trailing_silence_s {
+            if !v.is_finite() {
+                return Err("trailing_silence_s must be a finite number".to_string());
+            }
             guard.trailing_silence_s = v.clamp(0.0, 1.5);
         }
         if let Some(v) = patch.spectral_denoise {
@@ -452,6 +485,9 @@ impl VoiceSettingsStore {
             guard.voice_isolation = v;
         }
         if let Some(v) = patch.max_session_s {
+            if !v.is_finite() {
+                return Err("max_session_s must be a finite number".to_string());
+            }
             guard.max_session_s = v.clamp(5.0, 120.0);
         }
         if let Some(v) = patch.max_stored_sessions {
@@ -462,6 +498,19 @@ impl VoiceSettingsStore {
         }
         if let Some(v) = patch.publish_ha_sensors {
             guard.publish_ha_sensors = v;
+        }
+        if let Some(v) = patch.reject_feedback {
+            guard.reject_feedback = v;
+        }
+        if let Some(v) = patch.authz_reject_feedback {
+            guard.authz_reject_feedback = v;
+        }
+        if let Some(v) = patch.reject_sound_url {
+            let trimmed = v.trim();
+            if !crate::voice::feedback::valid_sound_url(trimmed) {
+                return Err("reject_sound_url must start with http://, https://, media-source://, or /".to_string());
+            }
+            guard.reject_sound_url = trimmed.to_string();
         }
         if let Some(v) = patch.auto_asr_boost {
             guard.auto_asr_boost = v;

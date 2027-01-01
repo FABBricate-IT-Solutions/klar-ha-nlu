@@ -41,6 +41,7 @@ export function VoiceSessions({
   const [otherThr, setOtherThr] = useState(() =>
     isLight ? (settings?.other_voice_threshold_light ?? 0.26) : (settings?.other_voice_threshold_accurate ?? 0.29),
   );
+  const [chimeCutMs, setChimeCutMs] = useState<number | null>(null);
   const [replay, setReplay] = useState<VoiceMatchSummary | null>(null);
   const [replaying, setReplaying] = useState(false);
   const [applyingThr, setApplyingThr] = useState(false);
@@ -95,6 +96,7 @@ export function VoiceSessions({
       const res = await voiceApi.replaySession(active.id, {
         recognition_threshold: recThr,
         other_voice_threshold: otherThr,
+        ...(chimeCutMs !== null ? { chime_cut_ms: chimeCutMs } : {}),
       });
       setReplay(res.summary);
     } catch (err) {
@@ -104,13 +106,21 @@ export function VoiceSessions({
     }
   };
 
-  const applyThresholds = async () => {
+  const applyThresholds = async (scope: "engine" | "satellite") => {
     setApplyingThr(true);
     try {
-      const patch: Partial<VoiceSettings> = isLight
-        ? { recognition_threshold_light: recThr, other_voice_threshold_light: otherThr }
-        : { recognition_threshold_accurate: recThr, other_voice_threshold_accurate: otherThr };
-      await voiceApi.patchSettings(patch);
+      if (scope === "satellite" && active && active.satellite_id !== "assist_satellite.default") {
+        await voiceApi.patchSatellite(active.satellite_id, {
+          recognition_threshold_override: recThr,
+          other_voice_threshold_override: otherThr,
+          ...(chimeCutMs !== null ? { chime_cut_ms: chimeCutMs } : {}),
+        });
+      } else {
+        const patch: Partial<VoiceSettings> = isLight
+          ? { recognition_threshold_light: recThr, other_voice_threshold_light: otherThr }
+          : { recognition_threshold_accurate: recThr, other_voice_threshold_accurate: otherThr };
+        await voiceApi.patchSettings(patch);
+      }
       toast.success(copy.saved);
       onRefresh();
     } catch (err) {
@@ -337,11 +347,13 @@ export function VoiceSessions({
             </CardHeader>
 
             <CardContent className="flex flex-col gap-4">
-              <VoiceWaveform
-                key={active.id}
-                session={replay ? { ...active, summary: replay } : active}
-                copy={copy}
-              />
+              <VoiceWaveform key={active.id} session={replay ? { ...active, summary: replay } : active} copy={copy} />
+
+              {(replay ?? active.summary).rejected && (replay ?? active.summary).reject_reason ? (
+                <div className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300">
+                  {(replay ?? active.summary).reject_reason}
+                </div>
+              ) : null}
 
               {(replay ? replay.timeline : active.summary.timeline).length > 0 ? (
                 <div className="klar-event-trace">
@@ -391,47 +403,40 @@ export function VoiceSessions({
                     <Button type="button" size="sm" variant="secondary" disabled={replaying} onClick={() => void runReplay()}>
                       {replaying ? "…" : copy.replayRun}
                     </Button>
-                    <Button type="button" size="sm" variant="outline" disabled={applyingThr} onClick={() => void applyThresholds()}>
+                    {active.satellite_id && active.satellite_id !== "assist_satellite.default" ? (
+                      <Button type="button" size="sm" variant="outline" disabled={applyingThr} onClick={() => void applyThresholds("satellite")}>
+                        {copy.applyToSatellite}
+                      </Button>
+                    ) : null}
+                    <Button type="button" size="sm" variant="outline" disabled={applyingThr} onClick={() => void applyThresholds("engine")}>
                       {copy.applyThresholds}
                     </Button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 text-xs">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 text-xs">
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="voice-replay-rec-thr" className="text-muted-foreground">
-                        {copy.replayRecThr}
-                      </label>
+                      <label htmlFor="voice-replay-rec-thr" className="text-muted-foreground">{copy.replayRecThr}</label>
                       <span className="mono font-medium">{recThr.toFixed(2)}</span>
                     </div>
-                    <input
-                      id="voice-replay-rec-thr"
-                      type="range"
-                      min={0.25}
-                      max={0.85}
-                      step={0.01}
-                      value={recThr}
-                      onChange={(e) => setRecThr(Number(e.target.value))}
-                    />
+                    <input id="voice-replay-rec-thr" type="range" min={0.1} max={0.95} step={0.01} value={recThr} onChange={(e) => setRecThr(Number(e.target.value))} />
                   </div>
-
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="voice-replay-other-thr" className="text-muted-foreground">
-                        {copy.replayOtherThr}
-                      </label>
+                      <label htmlFor="voice-replay-other-thr" className="text-muted-foreground">{copy.replayOtherThr}</label>
                       <span className="mono font-medium">{otherThr.toFixed(2)}</span>
                     </div>
-                    <input
-                      id="voice-replay-other-thr"
-                      type="range"
-                      min={0.1}
-                      max={0.6}
-                      step={0.01}
-                      value={otherThr}
-                      onChange={(e) => setOtherThr(Number(e.target.value))}
-                    />
+                    <input id="voice-replay-other-thr" type="range" min={0.05} max={0.85} step={0.01} value={otherThr} onChange={(e) => setOtherThr(Number(e.target.value))} />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="voice-replay-chime-cut" className="text-muted-foreground">{copy.chimeCutLabel}</label>
+                      <span className="mono font-medium">
+                        {chimeCutMs === null ? copy.chimeCutAuto : chimeCutMs === 0 ? "0 ms" : `${chimeCutMs} ms`}
+                      </span>
+                    </div>
+                    <input id="voice-replay-chime-cut" type="range" min={0} max={2000} step={10} value={chimeCutMs ?? 0} onChange={(e) => setChimeCutMs(Number(e.target.value))} />
                   </div>
                 </div>
 

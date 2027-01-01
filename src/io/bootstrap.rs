@@ -86,6 +86,9 @@ pub async fn run(args: RuntimeArgs) -> std::io::Result<()> {
     }
     let restored_base = crate::home::snapshot::load_home_snapshot(&data_dir);
     let mut state = AppState::new(loaded, data_dir.clone(), token);
+    if let Ok(addr) = http_listener.local_addr() {
+        state.voice.http_port.store(addr.port(), Ordering::Relaxed);
+    }
     state.config_dir = args.config_dir.clone();
     if let Some(base) = restored_base {
         // D-17: treat the persisted push as live so registry polling does not overwrite it.

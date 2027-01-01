@@ -172,7 +172,10 @@ pub fn build_cleaned_audio(
     }
     if !trimming_enabled {
         let start = (min_keep_frame * FRAME_SAMPLES).min(buf.len());
-        let trimmed = if start < buf.len() { &buf[start..] } else { buf };
+        if start >= buf.len() {
+            return Vec::new();
+        }
+        let trimmed = &buf[start..];
         let base = if denoise_enabled {
             let mask = sample_speech_mask(buf.len(), speech_frames, other_voice_frames, false);
             let mask_slice = if start < mask.len() { &mask[start..] } else { &mask };

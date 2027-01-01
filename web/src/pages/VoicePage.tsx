@@ -329,6 +329,7 @@ export function VoicePage({
             <VoiceSatellites
               satellites={satellites}
               people={people}
+              settings={status.settings}
               locale={locale}
               copy={copy}
               onEnrollSatellite={openSatEnroll}

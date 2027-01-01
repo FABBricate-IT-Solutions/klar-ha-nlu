@@ -8,6 +8,7 @@ pub mod denoise;
 pub mod embedder;
 pub mod enroll;
 pub mod events;
+pub mod feedback;
 pub mod ha_bridge;
 pub mod isolator;
 pub mod local_stt;
@@ -44,7 +45,7 @@ use std::collections::HashMap;
 use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::watch;
@@ -100,6 +101,7 @@ pub struct VoiceRuntime {
     pub browser_enrolls: RwLock<HashMap<String, Arc<BrowserEnrollSession>>>,
     pub wyoming_stt_up: Arc<AtomicBool>,
     pub wyoming_stt_addr: RwLock<Option<String>>,
+    pub http_port: AtomicU16,
     asr_boost_provider: RwLock<Option<AsrBoostProvider>>,
     recent_speaker: RwLock<Option<(Instant, RecentSpeaker)>>,
 }
@@ -171,6 +173,7 @@ impl VoiceRuntime {
             browser_enrolls: RwLock::new(HashMap::new()),
             wyoming_stt_up: Arc::new(AtomicBool::new(false)),
             wyoming_stt_addr: RwLock::new(None),
+            http_port: AtomicU16::new(10520),
             asr_boost_provider: RwLock::new(None),
             recent_speaker: RwLock::new(None),
         });

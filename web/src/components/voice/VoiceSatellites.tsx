@@ -1,10 +1,18 @@
-import { MicIcon, RadioIcon, SparklesIcon } from "lucide-react";
+import { MicIcon, RadioIcon, RotateCcwIcon, SparklesIcon, Volume2Icon } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { voiceApi, type AccessPolicy, type PersonSummary, type SatelliteView } from "./voiceApi";
+import {
+  voiceApi,
+  type AccessPolicy,
+  type PersonSummary,
+  type RejectFeedbackMode,
+  type SatelliteView,
+  type VoiceSettings,
+} from "./voiceApi";
 import type { VoiceCopy } from "./voiceCopy";
 
 function satPriority(state: string): number {
@@ -17,6 +25,7 @@ function satPriority(state: string): number {
 export function VoiceSatellites({
   satellites,
   people,
+  settings,
   locale,
   copy,
   onEnrollSatellite,
@@ -24,12 +33,21 @@ export function VoiceSatellites({
 }: {
   satellites: SatelliteView[];
   people: PersonSummary[];
+  settings?: VoiceSettings;
   locale: string;
   copy: VoiceCopy;
   onEnrollSatellite: (satelliteId: string) => void;
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const isLight = settings?.speaker_model === "light";
+  const globalRecThr = isLight
+    ? (settings?.recognition_threshold_light ?? 0.4)
+    : (settings?.recognition_threshold_accurate ?? 0.5);
+  const globalOtherThr = isLight
+    ? (settings?.other_voice_threshold_light ?? 0.26)
+    : (settings?.other_voice_threshold_accurate ?? 0.29);
+  const [thrDrafts, setThrDrafts] = useState<Record<string, { rec?: number; other?: number; chime?: number }>>({});
 
   const patch = async (entityId: string, body: Partial<SatelliteView>) => {
     try {
@@ -39,6 +57,28 @@ export function VoiceSatellites({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
     }
+  };
+
+  const commitDraft = async (entityId: string, field: "rec" | "other" | "chime", value: number) => {
+    setThrDrafts((prev) => {
+      const next = { ...prev };
+      if (next[entityId]) {
+        const entry = { ...next[entityId] };
+        delete entry[field];
+        if (Object.keys(entry).length === 0) delete next[entityId];
+        else next[entityId] = entry;
+      }
+      return next;
+    });
+    if (field === "chime") {
+      await patch(entityId, { chime_cut_ms: Math.max(0, Math.min(2000, Math.round(value))) });
+      return;
+    }
+    const rounded = Math.round(value * 100) / 100;
+    await patch(
+      entityId,
+      field === "rec" ? { recognition_threshold_override: rounded } : { other_voice_threshold_override: rounded },
+    );
   };
 
   if (satellites.length === 0) {
@@ -157,9 +197,17 @@ export function VoiceSatellites({
                     onCheckedChange={(v) => void patch(sat.entity_id, { isolation_enabled: v })}
                   />
                 </label>
+
+                <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border sm:col-span-2">
+                  <span>{copy.softwareAgc}</span>
+                  <Switch
+                    checked={sat.agc_enabled ?? true}
+                    onCheckedChange={(v) => void patch(sat.entity_id, { agc_enabled: v })}
+                  />
+                </label>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <label className="voice-field flex flex-col gap-1">
                   <span className="text-muted-foreground font-medium">{copy.policyLabel}</span>
                   <select
@@ -190,7 +238,173 @@ export function VoiceSatellites({
                     <option value="relaxed">{copy.eosRelaxed}</option>
                   </select>
                 </label>
+
+                <label className="voice-field flex flex-col gap-1">
+                  <span className="text-muted-foreground font-medium">{copy.rejectFeedbackVoice}</span>
+                  <select
+                    aria-label={`${sat.name} ${copy.rejectFeedbackVoice}`}
+                    className="voice-select rounded-md border border-input bg-background text-xs"
+                    value={sat.reject_feedback_override || ""}
+                    onChange={(e) =>
+                      void patch(sat.entity_id, {
+                        reject_feedback_override: (e.target.value || null) as RejectFeedbackMode | null,
+                      })
+                    }
+                  >
+                    <option value="">{copy.eosInherit}</option>
+                    <option value="off">{copy.rejectFeedbackOff}</option>
+                    <option value="sound">{copy.rejectFeedbackSound}</option>
+                    <option value="speech">{copy.rejectFeedbackSpeech}</option>
+                  </select>
+                </label>
               </div>
+
+              {(() => {
+                const chimeVal = thrDrafts[sat.entity_id]?.chime ?? sat.chime_cut_ms ?? 0;
+                return (
+                  <div className="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-3">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-muted-foreground font-medium">{copy.chimeCutLabel}</span>
+                      <div className="flex items-center gap-1">
+                        <span className="mono text-[11px] font-medium">
+                          {chimeVal === 0 ? `${copy.chimeCutAuto} (0 ms)` : `${chimeVal} ms`}
+                        </span>
+                        {(sat.chime_cut_ms ?? 0) > 0 ? (
+                          <button
+                            type="button"
+                            title={copy.chimeCutAuto}
+                            aria-label={`${copy.chimeCutAuto} ${copy.chimeCutLabel}`}
+                            onClick={() => void patch(sat.entity_id, { chime_cut_ms: 0 })}
+                            className="inline-flex items-center rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          >
+                            <RotateCcwIcon className="size-3" />
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      aria-label={`${sat.name} ${copy.chimeCutLabel}`}
+                      min={0}
+                      max={2000}
+                      step={10}
+                      value={chimeVal}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setThrDrafts((prev) => ({ ...prev, [sat.entity_id]: { ...prev[sat.entity_id], chime: v } }));
+                      }}
+                      onPointerUp={(e) => void commitDraft(sat.entity_id, "chime", Number(e.currentTarget.value))}
+                      onTouchEnd={(e) => void commitDraft(sat.entity_id, "chime", Number(e.currentTarget.value))}
+                      onKeyUp={(e) => void commitDraft(sat.entity_id, "chime", Number(e.currentTarget.value))}
+                      onBlur={(e) => {
+                        if (thrDrafts[sat.entity_id]?.chime != null) {
+                          void commitDraft(sat.entity_id, "chime", Number(e.currentTarget.value));
+                        }
+                      }}
+                    />
+                    <span className="text-[11px] text-muted-foreground">{copy.chimeCutHint}</span>
+                  </div>
+                );
+              })()}
+
+              {sat.voice_match_enabled ? (
+                <div className="grid grid-cols-1 gap-3 rounded-lg border border-border/60 bg-muted/10 p-3 sm:grid-cols-2">
+                  {(() => {
+                    const draft = thrDrafts[sat.entity_id];
+                    const recSaved = sat.recognition_threshold_override;
+                    const recVal = draft?.rec ?? recSaved ?? globalRecThr;
+                    const otherSaved = sat.other_voice_threshold_override;
+                    const otherVal = draft?.other ?? otherSaved ?? globalOtherThr;
+                    return (
+                      <>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-muted-foreground font-medium">{copy.recThresholdLabel}</span>
+                            <div className="flex items-center gap-1">
+                              <span className="mono text-[11px] font-medium">
+                                {recSaved == null && draft?.rec == null
+                                  ? `${copy.inheritGlobal} (${recVal.toFixed(2)})`
+                                  : `${recVal.toFixed(2)} (${Math.round(recVal * 100)}%)`}
+                              </span>
+                              {recSaved != null ? (
+                                <button
+                                  type="button"
+                                  title={copy.eosInherit}
+                                  aria-label={`${copy.eosInherit} ${copy.recThresholdLabel}`}
+                                  onClick={() => void patch(sat.entity_id, { recognition_threshold_override: null })}
+                                  className="inline-flex items-center rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                >
+                                  <RotateCcwIcon className="size-3" />
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                          <input
+                            type="range"
+                            aria-label={`${sat.name} ${copy.recThresholdLabel}`}
+                            min={0.1}
+                            max={0.95}
+                            step={0.01}
+                            value={recVal}
+                            onChange={(e) => {
+                              const v = Number(e.target.value);
+                              setThrDrafts((prev) => ({ ...prev, [sat.entity_id]: { ...prev[sat.entity_id], rec: v } }));
+                            }}
+                            onPointerUp={(e) => void commitDraft(sat.entity_id, "rec", Number(e.currentTarget.value))}
+                            onTouchEnd={(e) => void commitDraft(sat.entity_id, "rec", Number(e.currentTarget.value))}
+                            onKeyUp={(e) => void commitDraft(sat.entity_id, "rec", Number(e.currentTarget.value))}
+                            onBlur={(e) => {
+                              if (draft?.rec != null) void commitDraft(sat.entity_id, "rec", Number(e.currentTarget.value));
+                            }}
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-muted-foreground font-medium">{copy.otherThresholdLabel}</span>
+                            <div className="flex items-center gap-1">
+                              <span className="mono text-[11px] font-medium">
+                                {otherSaved == null && draft?.other == null
+                                  ? `${copy.inheritGlobal} (${otherVal.toFixed(2)})`
+                                  : `${otherVal.toFixed(2)} (${Math.round(otherVal * 100)}%)`}
+                              </span>
+                              {otherSaved != null ? (
+                                <button
+                                  type="button"
+                                  title={copy.eosInherit}
+                                  aria-label={`${copy.eosInherit} ${copy.otherThresholdLabel}`}
+                                  onClick={() => void patch(sat.entity_id, { other_voice_threshold_override: null })}
+                                  className="inline-flex items-center rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                >
+                                  <RotateCcwIcon className="size-3" />
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                          <input
+                            type="range"
+                            aria-label={`${sat.name} ${copy.otherThresholdLabel}`}
+                            min={0.05}
+                            max={0.85}
+                            step={0.01}
+                            value={otherVal}
+                            onChange={(e) => {
+                              const v = Number(e.target.value);
+                              setThrDrafts((prev) => ({ ...prev, [sat.entity_id]: { ...prev[sat.entity_id], other: v } }));
+                            }}
+                            onPointerUp={(e) => void commitDraft(sat.entity_id, "other", Number(e.currentTarget.value))}
+                            onTouchEnd={(e) => void commitDraft(sat.entity_id, "other", Number(e.currentTarget.value))}
+                            onKeyUp={(e) => void commitDraft(sat.entity_id, "other", Number(e.currentTarget.value))}
+                            onBlur={(e) => {
+                              if (draft?.other != null) void commitDraft(sat.entity_id, "other", Number(e.currentTarget.value));
+                            }}
+                          />
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              ) : null}
 
               {sat.policy === "people" && people.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -221,7 +435,21 @@ export function VoiceSatellites({
                 </div>
               ) : null}
 
-              <div className="flex justify-end pt-0.5">
+              <div className="flex flex-wrap justify-end gap-2 pt-0.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    void voiceApi
+                      .testSatelliteFeedback(sat.entity_id, "voice_match")
+                      .then(() => toast.success(copy.testOnSat))
+                      .catch((err) => toast.error(err instanceof Error ? err.message : String(err)))
+                  }
+                >
+                  <Volume2Icon className="size-3.5" />
+                  {copy.testOnSat}
+                </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => onEnrollSatellite(sat.entity_id)}>
                   <MicIcon className="size-3.5" />
                   {copy.enrollViaSat}
