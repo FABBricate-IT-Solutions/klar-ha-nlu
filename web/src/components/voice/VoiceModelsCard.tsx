@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { dictionaries, type Messages } from "../../i18n";
 import {
   formatBytesMb,
   formatEtaSeconds,
@@ -38,6 +39,7 @@ export function VoiceModelsCard({
   sttIsLocal = false,
   activeTtsModel,
   ttsIsLocal = false,
+  msg,
   de,
   copy,
   onSelectSttModel,
@@ -49,12 +51,14 @@ export function VoiceModelsCard({
   sttIsLocal?: boolean;
   activeTtsModel?: string;
   ttsIsLocal?: boolean;
+  msg?: Messages;
   de: boolean;
   copy: VoiceCopy;
   onSelectSttModel?: (key: string) => void;
   onSelectTtsModel?: (key: string) => void;
   onRefresh: () => void;
 }) {
+  const m = msg ?? (de ? dictionaries.de : dictionaries.en);
   const [uploads, setUploads] = useState<Record<string, UploadState>>({});
   const [startingAll, setStartingAll] = useState(false);
 
@@ -144,25 +148,26 @@ export function VoiceModelsCard({
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {sttModels.map((m) => (
+            {sttModels.map((item) => (
               <ModelCard
-                key={m.key}
-                model={m}
-                isActive={sttIsLocal && activeSttModel === m.key}
-                uploadState={uploads[m.key]}
+                key={item.key}
+                model={item}
+                isActive={sttIsLocal && activeSttModel === item.key}
+                uploadState={uploads[item.key]}
+                msg={m}
                 de={de}
                 copy={copy}
-                onSelect={onSelectSttModel ? () => onSelectSttModel(m.key) : undefined}
-                onDownload={() => void download(m.key)}
-                onUpload={(file) => void upload(m.key, file)}
-                onRemove={() => void remove(m.key)}
+                onSelect={onSelectSttModel ? () => onSelectSttModel(item.key) : undefined}
+                onDownload={() => void download(item.key)}
+                onUpload={(file) => void upload(item.key, file)}
+                onRemove={() => void remove(item.key)}
               />
             ))}
           </CardContent>
         </Card>
       ) : null}
 
-      {/* 2. Local ONNX TTS Models (Kokoro ONNX — Zero External Server Required) */}
+      {/* 2. Local ONNX TTS Models (Kokoro & Piper ONNX — Zero External Server Required) */}
       {ttsModels.length > 0 ? (
         <Card>
           <CardHeader className="pb-3">
@@ -170,32 +175,29 @@ export function VoiceModelsCard({
               <div>
                 <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                   <Volume2Icon className="size-4 text-primary" />
-                  {de ? "Lokale TTS-Modelle (Eingebaute Sprachausgabe)" : "Local ONNX TTS Models (Built-in Speech Synthesis)"}
+                  {m.voiceModelsLocalTts}
                   <Badge variant="outline" className="mono text-[11px]">
                     {ttsReady}/{ttsModels.length}
                   </Badge>
                 </CardTitle>
-                <CardDescription>
-                  {de
-                    ? "Lade lokale ONNX-TTS-Modelle direkt in Klar herunter und aktiviere sie nach eigener Wahl — kein externer TTS-Server nötig."
-                    : "Download local ONNX TTS models directly into Klar and activate whichever you prefer — zero external TTS server required."}
-                </CardDescription>
+                <CardDescription>{m.voiceModelsLocalTtsDesc}</CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {ttsModels.map((m) => (
+            {ttsModels.map((item) => (
               <ModelCard
-                key={m.key}
-                model={m}
-                isActive={ttsIsLocal && (activeTtsModel === m.key || (!activeTtsModel && m.key === "kokoro-german-martin"))}
-                uploadState={uploads[m.key]}
+                key={item.key}
+                model={item}
+                isActive={ttsIsLocal && (activeTtsModel === item.key || (!activeTtsModel && item.key === "kokoro-german-martin"))}
+                uploadState={uploads[item.key]}
+                msg={m}
                 de={de}
                 copy={copy}
-                onSelect={onSelectTtsModel ? () => onSelectTtsModel(m.key) : undefined}
-                onDownload={() => void download(m.key)}
-                onUpload={(file) => void upload(m.key, file)}
-                onRemove={() => void remove(m.key)}
+                onSelect={onSelectTtsModel ? () => onSelectTtsModel(item.key) : undefined}
+                onDownload={() => void download(item.key)}
+                onUpload={(file) => void upload(item.key, file)}
+                onRemove={() => void remove(item.key)}
               />
             ))}
           </CardContent>
@@ -265,17 +267,18 @@ export function VoiceModelsCard({
         </CardHeader>
 
         <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {coreModels.map((m) => (
+          {coreModels.map((item) => (
             <ModelCard
-              key={m.key}
-              model={m}
+              key={item.key}
+              model={item}
               isActive={false}
-              uploadState={uploads[m.key]}
+              uploadState={uploads[item.key]}
+              msg={m}
               de={de}
               copy={copy}
-              onDownload={() => void download(m.key)}
-              onUpload={(file) => void upload(m.key, file)}
-              onRemove={() => void remove(m.key)}
+              onDownload={() => void download(item.key)}
+              onUpload={(file) => void upload(item.key, file)}
+              onRemove={() => void remove(item.key)}
             />
           ))}
         </CardContent>
@@ -288,6 +291,7 @@ function ModelCard({
   model,
   isActive,
   uploadState,
+  msg,
   de,
   copy,
   onSelect,
@@ -298,6 +302,7 @@ function ModelCard({
   model: VoiceModelStatus;
   isActive: boolean;
   uploadState?: UploadState;
+  msg: Messages;
   de: boolean;
   copy: VoiceCopy;
   onSelect?: () => void;
@@ -346,7 +351,7 @@ function ModelCard({
             {model.recommended && isBundle ? (
               <Badge variant="outline" className="gap-0.5 border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px]">
                 <SparklesIcon className="size-2.5" />
-                {de ? "Empfehlung" : "Recommended"}
+                {msg.voiceBenchRec}
               </Badge>
             ) : null}
           </div>
@@ -361,7 +366,7 @@ function ModelCard({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-0.5 text-primary/90 hover:text-primary underline decoration-primary/40 underline-offset-2"
               >
-                <span>{de ? "Projekt" : "Upstream"}</span>
+                <span>{msg.voiceModelsProject}</span>
                 <ExternalLinkIcon className="size-2.5" />
               </a>
             ) : null}
@@ -371,7 +376,7 @@ function ModelCard({
         {isActive ? (
           <Badge variant="outline" className="shrink-0 gap-1 border-primary/50 bg-primary/15 text-primary text-[11px]">
             <CheckIcon className="size-3" />
-            {de ? "Aktiv" : "Active"}
+            {msg.voiceTtsActive}
           </Badge>
         ) : isDownloading ? (
           <Badge variant="outline" className="shrink-0 gap-1 border-primary/45 bg-primary/10 text-primary text-[11px]">

@@ -298,10 +298,14 @@ export function VoiceBenchmarkTtsCard({
                 onChange={(e) => setField("tts_engine", e.target.value as TtsEngineKind)}
               >
                 <option value="auto">Auto (fastest verified)</option>
-                <option value="neutts_mini">NeuTTS-Mini (Streaming · Ultra-Low TTFB)</option>
-                <option value="ming_tts">MingTTS (ming-tts / ming3-audio-tts)</option>
+                <option value="neutts_mini">NeuTTS-Mini (Streaming · Voice Cloning)</option>
+                <option value="ming_tts">MingTTS (ming-tts / ming3-audio)</option>
                 <option value="kokoro">Kokoro 82M ONNX (In-Process Rust)</option>
-                <option value="qwentts">QwenTTS / Qwen3-TTS</option>
+                <option value="piper">Piper VITS ONNX (In-Process CPU · DE/EN)</option>
+                <option value="picotts">PicoTTS SVOX (Offline · Ultra-Light)</option>
+                <option value="qwentts">QwenTTS / Qwen3-TTS (Cloning + Voice Design)</option>
+                <option value="supertonic">Supertonic 3 (31 Languages · Streaming)</option>
+                <option value="pocket_tts">PocketTTS 100M (CPU Streaming · Cloning)</option>
               </select>
             </label>
             <label className="voice-field flex flex-col gap-1">
@@ -332,7 +336,7 @@ export function VoiceBenchmarkTtsCard({
                 onChange={(e) => setField("tts_voice", e.target.value)}
               >
                 {savedVoices.length > 0 ? (
-                  <optgroup label={de ? "Gespeicherte Stimmen" : "Saved Voices"}>
+                  <optgroup label={msg.voiceTtsTabSaved}>
                     {savedVoices.map((sv) => (
                       <option key={`saved:${sv.id}`} value={`saved:${sv.id}`}>
                         ★ {sv.name} ({sv.kind})
@@ -340,7 +344,7 @@ export function VoiceBenchmarkTtsCard({
                     ))}
                   </optgroup>
                 ) : null}
-                <optgroup label={de ? "Standard-Stimmen" : "Standard Voices"}>
+                <optgroup label={msg.voiceTtsTabStandard}>
                   {engineStandardVoices.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.label}
@@ -362,7 +366,7 @@ export function VoiceBenchmarkTtsCard({
                 id="voice-tts-model"
                 value={form.tts_model ?? "neutts-mini"}
                 onChange={(e) => setField("tts_model", e.target.value)}
-                placeholder="neutts-mini / ming-tts"
+                placeholder="neutts-mini / piper / qwentts / supertonic"
               />
             </div>
             <div className="voice-field flex flex-col gap-1">
@@ -462,6 +466,7 @@ export function VoiceBenchmarkTtsCard({
         status={status}
         form={form}
         setField={setField}
+        msg={msg}
         de={de}
         testText={testText}
         onRefresh={onRefresh}

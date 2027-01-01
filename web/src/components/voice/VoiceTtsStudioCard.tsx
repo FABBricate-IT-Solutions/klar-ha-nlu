@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import type { Messages } from "../../i18n";
 import { VoiceTtsClonePanel } from "./VoiceTtsClonePanel";
 import { VoiceTtsDesignPanel } from "./VoiceTtsDesignPanel";
 import {
@@ -36,6 +37,7 @@ export function VoiceTtsStudioCard({
   status,
   form,
   setField,
+  msg,
   de,
   testText,
   onRefresh,
@@ -44,6 +46,7 @@ export function VoiceTtsStudioCard({
   status: VoiceStatus;
   form: VoiceSettings;
   setField: <K extends keyof VoiceSettings>(k: K, v: VoiceSettings[K]) => void;
+  msg: Messages;
   de: boolean;
   testText: string;
   onRefresh: () => void;
@@ -320,17 +323,13 @@ export function VoiceTtsStudioCard({
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
               <AudioLinesIcon className="size-4 text-primary" />
-              {de ? "TTS Voice Studio · Stimmen, Cloning & Voice Design" : "TTS Voice Studio · Voices, Cloning & Voice Design"}
+              {msg.voiceTtsStudioTitle}
             </CardTitle>
-            <CardDescription>
-              {de
-                ? "Standardstimmen wählen, Stimmen in Sekunden klonen, Stimmstile designen und deine Stimmen-Bibliothek speichern oder laden."
-                : "Select standard voices, clone voices in seconds, design voices by prompt, and save/load your voice library."}
-            </CardDescription>
+            <CardDescription>{msg.voiceTtsStudioDesc}</CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant="outline" className="mono text-[10px] border-cyan-500/35 bg-cyan-500/10 text-cyan-300">
-              {de ? "Aktiv:" : "Active:"} {form.tts_voice || "lena"}
+              {msg.voiceTtsActive}: {form.tts_voice || "lena"}
             </Badge>
             <Badge
               variant="outline"
@@ -340,7 +339,7 @@ export function VoiceTtsStudioCard({
                   : "border-border/60 text-muted-foreground opacity-70"
               }`}
             >
-              Cloning {activeCaps.supports_voice_cloning ? "✓" : "—"}
+              {msg.voiceTtsTabClone} {activeCaps.supports_voice_cloning ? "✓" : "—"}
             </Badge>
             <Badge
               variant="outline"
@@ -350,7 +349,7 @@ export function VoiceTtsStudioCard({
                   : "border-border/60 text-muted-foreground opacity-70"
               }`}
             >
-              Voice Design {activeCaps.supports_voice_design ? "✓" : "—"}
+              {msg.voiceTtsTabDesign} {activeCaps.supports_voice_design ? "✓" : "—"}
             </Badge>
             <input
               ref={importInputRef}
@@ -365,7 +364,7 @@ export function VoiceTtsStudioCard({
             />
             <Button type="button" size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={() => importInputRef.current?.click()}>
               <FolderOpenIcon className="size-3.5" />
-              {de ? "Laden (.json)" : "Import (.json)"}
+              {msg.voiceTtsImportJson}
             </Button>
             <Button type="button" size="sm" variant="ghost" className="h-7 w-7 p-0" disabled={loading} onClick={() => void loadVoices()}>
               <RefreshCwIcon className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -376,10 +375,10 @@ export function VoiceTtsStudioCard({
         <div className="mt-3 flex flex-wrap gap-1.5" role="tablist">
           {(
             [
-              { id: "standard", icon: SparklesIcon, label: de ? "Standard-Stimmen" : "Standard Voices", count: standardVoices.length },
-              { id: "saved", icon: BookmarkIcon, label: de ? "Gespeicherte Stimmen" : "Saved Voices", count: savedVoices.length },
-              { id: "clone", icon: MicIcon, label: "Voice Cloning", supported: activeCaps.supports_voice_cloning },
-              { id: "design", icon: Wand2Icon, label: "Voice Design", supported: activeCaps.supports_voice_design },
+              { id: "standard", icon: SparklesIcon, label: msg.voiceTtsTabStandard, count: standardVoices.length },
+              { id: "saved", icon: BookmarkIcon, label: msg.voiceTtsTabSaved, count: savedVoices.length },
+              { id: "clone", icon: MicIcon, label: msg.voiceTtsTabClone, supported: activeCaps.supports_voice_cloning },
+              { id: "design", icon: Wand2Icon, label: msg.voiceTtsTabDesign, supported: activeCaps.supports_voice_design },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -416,11 +415,15 @@ export function VoiceTtsStudioCard({
               <div className="flex flex-wrap gap-1.5">
                 {[
                   { id: "all", label: de ? "Alle" : "All" },
-                  { id: "active", label: de ? `Aktiv (${resolvedEngine})` : `Active (${resolvedEngine})` },
+                  { id: "active", label: `${msg.voiceTtsActive} (${resolvedEngine})` },
                   { id: "neutts_mini", label: "NeuTTS-Mini" },
                   { id: "ming_tts", label: "MingTTS" },
                   { id: "kokoro", label: "Kokoro ONNX" },
+                  { id: "piper", label: "Piper ONNX" },
+                  { id: "picotts", label: "PicoTTS" },
                   { id: "qwentts", label: "QwenTTS" },
+                  { id: "supertonic", label: "Supertonic" },
+                  { id: "pocket_tts", label: "PocketTTS" },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -436,7 +439,7 @@ export function VoiceTtsStudioCard({
                   </button>
                 ))}
               </div>
-              <Input className="h-8 w-48 text-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={de ? "Stimme suchen…" : "Search voice…"} />
+              <Input className="h-8 w-48 text-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={msg.voiceTtsSearchVoice} />
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
@@ -477,7 +480,7 @@ export function VoiceTtsStudioCard({
                         </Button>
                         <Button type="button" size="sm" variant={isActive ? "secondary" : "outline"} className="h-7 px-2.5 text-[11px]" disabled={!v.available || busyKey === `use-std-${v.engine}-${v.id}`} onClick={() => void applyStandard(v)}>
                           {isActive ? <CheckIcon className="size-3 text-emerald-400" /> : null}
-                          {isActive ? (de ? "Aktiv" : "Active") : de ? "Wählen" : "Select"}
+                          {isActive ? msg.voiceTtsActive : msg.voiceTtsSelect}
                         </Button>
                       </div>
                     </div>
@@ -492,16 +495,16 @@ export function VoiceTtsStudioCard({
           savedVoices.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border/70 bg-muted/10 p-8 text-center">
               <BookmarkIcon className="size-7 text-muted-foreground/60" />
-              <p className="font-medium text-foreground m-0">{de ? "Noch keine Stimmen gespeichert" : "No saved voices yet"}</p>
+              <p className="font-medium text-foreground m-0">{msg.voiceTtsNoSaved}</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" variant="outline" onClick={() => setTab("clone")}>
-                  <MicIcon className="size-3.5" /> Voice Cloning
+                  <MicIcon className="size-3.5" /> {msg.voiceTtsTabClone}
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setTab("design")}>
-                  <Wand2Icon className="size-3.5" /> Voice Design
+                  <Wand2Icon className="size-3.5" /> {msg.voiceTtsTabDesign}
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => importInputRef.current?.click()}>
-                  <FolderOpenIcon className="size-3.5" /> {de ? "JSON laden" : "Import JSON"}
+                  <FolderOpenIcon className="size-3.5" /> {msg.voiceTtsImportJson}
                 </Button>
               </div>
             </div>
@@ -551,7 +554,7 @@ export function VoiceTtsStudioCard({
                       </div>
                       <Button type="button" size="sm" variant={isActive ? "secondary" : "default"} className="h-7 px-3 text-[11px]" disabled={busyKey === `act-${sv.id}`} onClick={() => void activateSaved(sv)}>
                         {isActive ? <CheckIcon className="size-3 text-emerald-400" /> : null}
-                        {isActive ? (de ? "Aktiv" : "Active") : de ? "Laden" : "Load"}
+                        {isActive ? msg.voiceTtsActive : msg.voiceTtsLoad}
                       </Button>
                     </div>
                   </div>
@@ -566,6 +569,7 @@ export function VoiceTtsStudioCard({
             activeCaps={activeCaps}
             resolvedEngine={resolvedEngine}
             form={form}
+            msg={msg}
             de={de}
             testText={testText}
             onQuickSwitch={(eng, mdl, v) => void quickSwitch(eng, mdl, v)}
@@ -579,6 +583,7 @@ export function VoiceTtsStudioCard({
             activeCaps={activeCaps}
             resolvedEngine={resolvedEngine}
             form={form}
+            msg={msg}
             de={de}
             testText={testText}
             onQuickSwitch={(eng, mdl, v) => void quickSwitch(eng, mdl, v)}

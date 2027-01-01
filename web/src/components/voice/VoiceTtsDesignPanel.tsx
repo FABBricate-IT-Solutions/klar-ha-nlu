@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Messages } from "../../i18n";
 import { voiceApi, type TtsEngineCapabilities, type TtsEngineKind, type VoiceSettings } from "./voiceApi";
 
 const PRESETS_DE = [
@@ -23,6 +24,7 @@ export function VoiceTtsDesignPanel({
   activeCaps,
   resolvedEngine,
   form,
+  msg,
   de,
   testText,
   onQuickSwitch,
@@ -32,6 +34,7 @@ export function VoiceTtsDesignPanel({
   activeCaps: TtsEngineCapabilities;
   resolvedEngine: TtsEngineKind;
   form: VoiceSettings;
+  msg: Messages;
   de: boolean;
   testText: string;
   onQuickSwitch: (eng: TtsEngineKind, model: string, voice: string) => void;
@@ -49,9 +52,7 @@ export function VoiceTtsDesignPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-500/35 bg-violet-500/10 p-4">
         <div>
           <p className="font-semibold text-foreground m-0">
-            {de
-              ? `Aktives Modell (${activeCaps.model}) unterstützt kein Text-Voice-Design`
-              : `Active model (${activeCaps.model}) does not support prompt-based Voice Design`}
+            {msg.voiceTtsDesignUnsupported} ({activeCaps.model})
           </p>
           <p className="text-[11px] text-muted-foreground mt-1 mb-0">
             {de
@@ -133,20 +134,20 @@ export function VoiceTtsDesignPanel({
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="design-voice-name" className="text-muted-foreground font-medium">
-            {de ? "Name des Stimm-Designs" : "Voice Design Name"}
+            {msg.voiceTtsDesignName}
           </label>
           <Input id="design-voice-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={de ? "z. B. Abend-Assistent" : "e.g. Evening Assistant"} />
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="design-base-voice" className="text-muted-foreground font-medium">
-            {de ? "Basis-Sprecher (optional)" : "Base Speaker (optional)"}
+            {msg.voiceTtsDesignBase}
           </label>
           <Input id="design-base-voice" value={baseVoice} onChange={(e) => setBaseVoice(e.target.value)} placeholder="Serena / Ryan / Vivian" />
         </div>
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="design-instruct" className="text-muted-foreground font-medium">
-          {de ? "Stimm-Beschreibung (Tonlage, Tempo, Charakter, Emotion)" : "Voice Description (timbre, pace, character, mood)"}
+          {msg.voiceTtsDesignInstruct}
         </label>
         <textarea
           id="design-instruct"
@@ -159,11 +160,11 @@ export function VoiceTtsDesignPanel({
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void runAction(false)}>
           <PlayIcon className="size-3.5" />
-          {busy === "test" ? "…" : de ? "Vorschau sprechen" : "Preview Design"}
+          {busy === "test" ? "…" : msg.voiceTtsPreview}
         </Button>
         <Button type="button" size="sm" disabled={busy !== null} onClick={() => void runAction(true)}>
           <SaveIcon className="size-3.5" />
-          {busy === "save" ? "…" : de ? "Speichern & Aktivieren" : "Save & Activate"}
+          {busy === "save" ? "…" : msg.voiceTtsSaveActivate}
         </Button>
       </div>
     </div>

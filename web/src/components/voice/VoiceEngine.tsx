@@ -231,18 +231,33 @@ export function VoiceEngine({
         models={status.models}
         activeSttModel={form.local_stt_model || "whisper-small"}
         sttIsLocal={form.stt_upstream_mode === "local_onnx"}
-        activeTtsModel={form.tts_kokoro_dir || "kokoro-german-martin"}
-        ttsIsLocal={form.tts_engine === "kokoro"}
+        activeTtsModel={
+          form.tts_engine === "piper"
+            ? form.tts_voice?.startsWith("piper-")
+              ? form.tts_voice
+              : form.tts_model || "piper-de-thorsten"
+            : form.tts_kokoro_dir || "kokoro-german-martin"
+        }
+        ttsIsLocal={form.tts_engine === "kokoro" || form.tts_engine === "piper"}
+        msg={m}
         de={de}
         copy={copy}
         onSelectSttModel={(key) => void activateLocalSttModel(key)}
         onSelectTtsModel={(key) =>
-          void savePatch({
-            tts_engine: "kokoro",
-            tts_model: "kokoro-82m-onnx",
-            tts_kokoro_dir: key,
-            tts_voice: key === "kokoro-v1-int8" ? "af_heart" : "martin",
-          })
+          void savePatch(
+            key.startsWith("piper-")
+              ? {
+                  tts_engine: "piper",
+                  tts_model: key,
+                  tts_voice: key,
+                }
+              : {
+                  tts_engine: "kokoro",
+                  tts_model: "kokoro-82m-onnx",
+                  tts_kokoro_dir: key,
+                  tts_voice: key === "kokoro-v1-int8" ? "af_heart" : "martin",
+                },
+          )
         }
         onRefresh={onRefresh}
       />
@@ -531,6 +546,7 @@ export function VoiceEngine({
               otherValue={form[otherKey]}
               recLabel={copy.recThresholdLabel}
               otherLabel={copy.otherThresholdLabel}
+              msg={m}
               de={de}
               onRecChange={(v) => set(recKey, v)}
               onOtherChange={(v) => set(otherKey, v)}

@@ -8,6 +8,7 @@ use crate::voice::tts_http::{
     probe_upstream_models, probe_upstream_voices, stream_openai_speech, style_cache_fingerprint, OpenAiTtsRequest,
 };
 use crate::voice::tts_kokoro::{split_sentences, KokoroOnnxEngine, KOKORO_SAMPLE_RATE};
+use crate::voice::tts_piper::{is_picotts_available, synthesize_picotts, PiperOnnxEngine};
 use crate::voice::tts_voices::{
     all_engine_capabilities, base64_decode, base64_encode, build_standard_voices, normalize_clone_wav, SavedTtsVoice, StandardVoicePreset,
     TtsEngineCapabilities, TtsVoiceKind, TtsVoiceStore,
@@ -31,9 +32,13 @@ pub enum TtsEngineKind {
     #[default]
     Auto,
     Kokoro,
+    Piper,
+    PicoTts,
     NeuttsMini,
     MingTts,
     QwenTts,
+    Supertonic,
+    PocketTts,
 }
 
 impl TtsEngineKind {
@@ -41,9 +46,13 @@ impl TtsEngineKind {
         match self {
             Self::Auto => "auto",
             Self::Kokoro => "kokoro",
+            Self::Piper => "piper",
+            Self::PicoTts => "picotts",
             Self::NeuttsMini => "neutts_mini",
             Self::MingTts => "ming_tts",
             Self::QwenTts => "qwentts",
+            Self::Supertonic => "supertonic",
+            Self::PocketTts => "pocket_tts",
         }
     }
 
@@ -51,9 +60,13 @@ impl TtsEngineKind {
         match raw.trim().to_ascii_lowercase().replace('-', "_").as_str() {
             "auto" => Some(Self::Auto),
             "kokoro" | "kokoro_onnx" | "kokoro_martin" => Some(Self::Kokoro),
+            "piper" | "piper_tts" | "piper_onnx" => Some(Self::Piper),
+            "picotts" | "pico" | "pico_tts" | "pico2wave" => Some(Self::PicoTts),
             "neutts_mini" | "neutts" => Some(Self::NeuttsMini),
             "ming_tts" | "mingtts" | "ming3" | "ming3_audio_tts" => Some(Self::MingTts),
             "qwentts" | "qwen_tts" | "qwen3_tts" => Some(Self::QwenTts),
+            "supertonic" | "supertonic2" | "supertonic3" | "supertone" => Some(Self::Supertonic),
+            "pocket_tts" | "pockettts" | "pocket" => Some(Self::PocketTts),
             _ => None,
         }
     }
@@ -167,6 +180,7 @@ impl TtsLruCache {
 pub struct TtsEngine {
     http: Client,
     pub kokoro: Arc<KokoroOnnxEngine>,
+    pub piper: Arc<PiperOnnxEngine>,
     pub voices: Arc<TtsVoiceStore>,
     qwen_registered_voices: Mutex<HashSet<String>>,
     cache: Mutex<TtsLruCache>,
@@ -188,7 +202,8 @@ impl TtsEngine {
             .unwrap_or_else(|_| Client::new());
         Self {
             http,
-            kokoro: Arc::new(KokoroOnnxEngine::new(models_dir, threads)),
+            kokoro: Arc::new(KokoroOnnxEngine::new(models_dir.clone(), threads)),
+            piper: Arc::new(PiperOnnxEngine::new(models_dir, threads)),
             voices: Arc::new(TtsVoiceStore::load(&voice_dir)),
             qwen_registered_voices: Mutex::new(HashSet::new()),
             cache: Mutex::new(TtsLruCache::new()),
@@ -202,10 +217,12 @@ impl TtsEngine {
     pub fn clear_cache(&self) {
         self.cache.lock().clear();
         self.kokoro.clear_cache();
+        self.piper.clear_cache();
         self.qwen_registered_voices.lock().clear();
     }
 
-    /// Resolve `Auto` to the fastest concrete backend (preferring streaming NeuTTS-Mini/MingTTS when configured, or local Kokoro ONNX).
+    /// Resolve `Auto` to the fastest concrete backend (preferring streaming NeuTTS-Mini when configured,
+    /// then local Kokoro ONNX, local Piper ONNX, or offline PicoTTS).
     pub fn resolve_engine(&self, settings: &VoiceSettings, requested: Option<TtsEngineKind>) -> TtsEngineKind {
         let kind = requested.unwrap_or(settings.tts_engine);
         if kind != TtsEngineKind::Auto {
@@ -217,6 +234,12 @@ impl TtsEngine {
         if self.kokoro.is_available(&settings.tts_kokoro_dir) {
             return TtsEngineKind::Kokoro;
         }
+        if self.piper.is_available() {
+            return TtsEngineKind::Piper;
+        }
+        if is_picotts_available() {
+            return TtsEngineKind::PicoTts;
+        }
         TtsEngineKind::MingTts
     }
 
@@ -227,7 +250,9 @@ impl TtsEngine {
     pub fn status_with_server_voices(&self, settings: &VoiceSettings, server_voices: &[(String, String, Vec<String>)]) -> TtsStatusSummary {
         let kokoro_ok = self.kokoro.is_available(&settings.tts_kokoro_dir);
         let kokoro_voices = if kokoro_ok { self.kokoro.available_voices(&settings.tts_kokoro_dir) } else { Vec::new() };
-        let standard_voices = build_standard_voices(settings, kokoro_ok, &kokoro_voices, server_voices);
+        let piper_voices = self.piper.available_voices();
+        let pico_ok = is_picotts_available();
+        let standard_voices = build_standard_voices(settings, kokoro_ok, &kokoro_voices, &piper_voices, pico_ok, server_voices);
         let saved_voices = self.voices.list();
         let capabilities = all_engine_capabilities(settings);
         let voices: Vec<TtsVoiceInfo> = standard_voices
@@ -540,7 +565,60 @@ impl TtsEngine {
                     }
                 }
             }
-            TtsEngineKind::NeuttsMini | TtsEngineKind::MingTts | TtsEngineKind::QwenTts | TtsEngineKind::Auto => {
+            TtsEngineKind::Piper => {
+                streaming = true;
+                let sentences = split_sentences(cleaned);
+                let piper = Arc::clone(&self.piper);
+                let mut resolved_sr = 22_050u32;
+                for (idx, sent) in sentences.iter().enumerate() {
+                    let p = Arc::clone(&piper);
+                    let s_owned = sent.clone();
+                    let v = voice.clone();
+                    let l = language.to_string();
+                    let (pcm, sr) = tokio::task::spawn_blocking(move || p.synthesize(&s_owned, &v, speed, &l, accel))
+                        .await
+                        .map_err(|e| format!("piper join error: {e}"))??;
+                    resolved_sr = sr;
+                    if !pcm.is_empty() {
+                        if ttfb_ms.is_none() {
+                            ttfb_ms = Some(t0.elapsed().as_millis() as u64);
+                        }
+                        acc_pcm.extend_from_slice(&pcm);
+                        for slice in pcm.chunks(8192) {
+                            let _ = tx.send(TtsAudioChunk { pcm16: slice.to_vec(), sample_rate: sr }).await;
+                        }
+                        if idx + 1 < sentences.len() {
+                            let pause = vec![0u8; ((sr as f32 * 0.12) as usize) * 2];
+                            acc_pcm.extend_from_slice(&pause);
+                            let _ = tx.send(TtsAudioChunk { pcm16: pause, sample_rate: sr }).await;
+                        }
+                    }
+                }
+                sample_rate = resolved_sr;
+            }
+            TtsEngineKind::PicoTts => {
+                streaming = false;
+                let text_owned = cleaned.to_string();
+                let lang_owned = language.to_string();
+                let voice_owned = voice.clone();
+                let (pcm, sr) = tokio::task::spawn_blocking(move || synthesize_picotts(&text_owned, &lang_owned, &voice_owned))
+                    .await
+                    .map_err(|e| format!("picotts join error: {e}"))??;
+                sample_rate = sr;
+                if !pcm.is_empty() {
+                    ttfb_ms = Some(t0.elapsed().as_millis() as u64);
+                    acc_pcm.extend_from_slice(&pcm);
+                    for slice in pcm.chunks(8192) {
+                        let _ = tx.send(TtsAudioChunk { pcm16: slice.to_vec(), sample_rate: sr }).await;
+                    }
+                }
+            }
+            TtsEngineKind::NeuttsMini
+            | TtsEngineKind::MingTts
+            | TtsEngineKind::QwenTts
+            | TtsEngineKind::Supertonic
+            | TtsEngineKind::PocketTts
+            | TtsEngineKind::Auto => {
                 let is_dedicated_qwen = engine == TtsEngineKind::QwenTts && !settings.tts_qwen_url.trim().is_empty();
                 let base_url = if is_dedicated_qwen {
                     settings.tts_qwen_url.trim().trim_end_matches('/')
@@ -628,16 +706,24 @@ fn resolve_model_and_voice(
 ) -> (String, String) {
     let default_model = match engine {
         TtsEngineKind::Kokoro => "kokoro-82m-onnx",
+        TtsEngineKind::Piper => "piper-de-thorsten",
+        TtsEngineKind::PicoTts => "picotts-svox",
         TtsEngineKind::NeuttsMini => "neutts-mini",
         TtsEngineKind::MingTts => "ming-tts",
         TtsEngineKind::QwenTts => settings.tts_qwen_model.as_str(),
+        TtsEngineKind::Supertonic => "supertonic",
+        TtsEngineKind::PocketTts => "pocket-tts",
         TtsEngineKind::Auto => settings.tts_model.as_str(),
     };
     let default_voice = match engine {
         TtsEngineKind::Kokoro => "martin",
+        TtsEngineKind::Piper => "piper-de-thorsten",
+        TtsEngineKind::PicoTts => "de-DE",
         TtsEngineKind::NeuttsMini => "felix",
         TtsEngineKind::MingTts => "lena",
-        TtsEngineKind::QwenTts => "qwen_default",
+        TtsEngineKind::QwenTts => "Serena",
+        TtsEngineKind::Supertonic => "F1",
+        TtsEngineKind::PocketTts => "default",
         TtsEngineKind::Auto => settings.tts_voice.as_str(),
     };
     let model = model_override

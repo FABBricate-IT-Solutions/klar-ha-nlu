@@ -1,5 +1,6 @@
 import { ShieldAlertIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { dictionaries, type Messages } from "../../i18n";
 
 /**
  * Visual dual-zone speaker score spectrum clearly showing what
@@ -11,6 +12,7 @@ export function VoiceThresholdSlider({
   otherValue,
   recLabel,
   otherLabel,
+  msg,
   de,
   onRecChange,
   onOtherChange,
@@ -19,10 +21,12 @@ export function VoiceThresholdSlider({
   otherValue: number;
   recLabel: string;
   otherLabel: string;
+  msg?: Messages;
   de: boolean;
   onRecChange: (v: number) => void;
   onOtherChange: (v: number) => void;
 }) {
+  const m = msg ?? (de ? dictionaries.de : dictionaries.en);
   const safeOther = Math.max(0.05, Math.min(0.85, Number(otherValue.toFixed(2))));
   const safeRec = Math.max(0.1, Math.min(0.95, Number(recValue.toFixed(2))));
   const otherPct = Math.round(safeOther * 100);
@@ -36,7 +40,7 @@ export function VoiceThresholdSlider({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <SparklesIcon className="size-3.5 text-primary" />
-          {de ? "Stimm-Ähnlichkeitszonen (0% – 100%)" : "Voice Similarity Zones (0% – 100%)"}
+          {m.voiceThresholdZones}
         </span>
         <span className="mono text-[10px] text-muted-foreground">
           {de
@@ -68,17 +72,17 @@ export function VoiceThresholdSlider({
           <div className="flex items-start gap-1 text-rose-300/90">
             <ShieldAlertIcon className="size-3 shrink-0 mt-0.5" />
             <span>
-              <strong>{de ? "Fremdstimme" : "Foreign voice"}</strong> ({`< ${otherPct}%`}):{" "}
+              <strong>{m.voiceThresholdForeign}</strong> ({`< ${otherPct}%`}):{" "}
               {de ? "TV/Hintergrund wird herausgeschnitten" : "TV/background speech excised"}
             </span>
           </div>
           <div className="text-amber-300/90 text-center">
-            <strong>{de ? "Grenzbereich" : "Gray zone"}</strong> ({lowEnd}–{recPct}%):{" "}
+            <strong>{m.voiceThresholdGray}</strong> ({lowEnd}–{recPct}%):{" "}
             {de ? "nur bei klarem Abstand / Rückfragen" : "short follow-ups if margin clear"}
           </div>
           <div className="flex items-start justify-end gap-1 text-emerald-300/90 text-right">
             <span>
-              <strong>{de ? "Erkannt" : "Matched"}</strong> (≥ {recPct}%):{" "}
+              <strong>{m.voiceThresholdMatched}</strong> (≥ {recPct}%):{" "}
               {de ? "Person sicher identifiziert" : "speaker verified"}
             </span>
             <ShieldCheckIcon className="size-3 shrink-0 mt-0.5" />

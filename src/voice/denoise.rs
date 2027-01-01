@@ -314,6 +314,7 @@ pub fn spectral_denoise(audio: &[f32], speech_mask: Option<&[bool]>, strength: f
     }
 
     let mut noise_frames: Vec<usize> = Vec::new();
+    let mut from_mask = false;
     if let Some(mask) = speech_mask {
         if mask.len() == audio.len() {
             for f in 0..num_frames {
@@ -321,17 +322,43 @@ pub fn spectral_denoise(audio: &[f32], speech_mask: Option<&[bool]>, strength: f
                 let hi = (f * hop + hop).min(mask.len());
                 if hi > lo {
                     let speech_count = mask[lo..hi].iter().filter(|&&b| b).count();
-                    if (speech_count as f32 / (hi - lo) as f32) < 0.15 {
+                    if (speech_count as f32 / (hi - lo) as f32) < 0.05 {
                         noise_frames.push(f);
                     }
                 }
             }
+            from_mask = noise_frames.len() >= 4;
         }
     }
-    if noise_frames.len() < 3 {
-        frame_energies.sort_by(|a, b| a.1.total_cmp(&b.1));
-        let k = ((num_frames as f32 * 0.20).round() as usize).max(2);
-        noise_frames = frame_energies.iter().take(k).map(|&(idx, _)| idx).collect();
+    if !from_mask {
+        let mut active: Vec<(usize, f32)> = frame_energies.iter().copied().filter(|&(_, e)| e > 1e-12).collect();
+        if active.len() < 8 {
+            return x;
+        }
+        active.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let p15 = active[(active.len() as f32 * 0.15) as usize].1;
+        let p90 = active[((active.len() as f32 * 0.90) as usize).min(active.len() - 1)].1;
+        // Speech-protection gate: without >= 10 dB speech-to-silence contrast, the quietest frames
+        // still contain speech syllables/consonants; skip broadband subtraction so speech is never self-cancelled!
+        if p90 / p15.max(1e-18) < 10.0 {
+            return x;
+        }
+        let k = ((active.len() as f32 * 0.15).round() as usize).max(3);
+        noise_frames = active.iter().take(k).map(|&(idx, _)| idx).collect();
+    } else {
+        // Even with an explicit mask, refuse subtraction if masked non-speech frames are nearly as loud
+        // as peak speech (e.g. late VAD trigger where opening syllables sit inside mask==false).
+        let mut nf_e: Vec<f32> = noise_frames.iter().map(|&idx| frame_energies[idx].1).filter(|&e| e > 1e-12).collect();
+        let mut all_e: Vec<f32> = frame_energies.iter().map(|&(_, e)| e).filter(|&e| e > 1e-12).collect();
+        if nf_e.len() < 4 || all_e.len() < 6 {
+            return x;
+        }
+        let n_med = median_f32(&mut nf_e);
+        all_e.sort_by(|a, b| a.total_cmp(b));
+        let sp_p90 = all_e[((all_e.len() as f32 * 0.90) as usize).min(all_e.len() - 1)];
+        if sp_p90 / n_med.max(1e-18) < 4.5 {
+            return x;
+        }
     }
 
     let mut noise_psd = vec![0.0_f32; n_fft];

@@ -25,6 +25,7 @@ pub mod stt_upstream;
 pub mod tts;
 pub mod tts_http;
 pub mod tts_kokoro;
+pub mod tts_piper;
 pub mod tts_voices;
 pub mod vad;
 pub mod voice_match;

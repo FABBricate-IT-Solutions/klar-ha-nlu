@@ -1,4 +1,5 @@
 import { GitForkIcon, MicIcon, TimerIcon } from "lucide-react";
+import { dictionaries, matchLocale } from "../../i18n";
 import type { SessionRecord } from "../voice/voiceApi";
 import type { ConversationTurn } from "../../types";
 
@@ -182,7 +183,7 @@ export function TurnLatencyWaterfall({
   locale: string;
   compact?: boolean;
 }) {
-  const de = locale.toLowerCase().startsWith("de");
+  const msg = dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const timeline = buildLatencyTimeline(turn, session, locale);
   if (timeline.steps.length === 0) return null;
 
@@ -195,27 +196,27 @@ export function TurnLatencyWaterfall({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className="inline-flex flex-wrap items-center gap-1.5 font-medium text-muted-foreground">
           <TimerIcon className="size-3 text-primary" aria-hidden="true" />
-          <span>{de ? "Antwort-Latenz (nach Satzende)" : "Response latency (post-speech)"}</span>
+          <span>{msg.voiceLatencyPostSpeech}</span>
           {speechS ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-1.5 py-px text-[10px] text-muted-foreground">
               <MicIcon className="size-2.5" aria-hidden="true" />
-              {speechS.toFixed(2)} s {de ? "gesprochen" : "spoken"}
+              {speechS.toFixed(2)} s {msg.voiceLatencySpoken}
             </span>
           ) : null}
           {hasParallel && parallelSavedMs >= 10 ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-px text-[10px] text-emerald-300">
               <GitForkIcon className="size-2.5" aria-hidden="true" />
-              {de ? `Parallel −${fmtMs(parallelSavedMs)}` : `Parallel −${fmtMs(parallelSavedMs)}`}
+              {`${msg.voiceLatencyParallel} −${fmtMs(parallelSavedMs)}`}
             </span>
           ) : parallelDuringSpeech ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-px text-[10px] text-cyan-300">
               <GitForkIcon className="size-2.5" aria-hidden="true" />
-              {de ? "Voice-Match parallel" : "Voice-Match parallel"}
+              {`Voice-Match ${msg.voiceLatencyParallel.toLowerCase()}`}
             </span>
           ) : null}
         </span>
         <span className="mono font-semibold text-foreground">
-          {de ? "Reaktion" : "Response"} {fmtMs(wallMs)}
+          {msg.voiceLatencyResponse} {fmtMs(wallMs)}
         </span>
       </div>
 
