@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow Home Assistant calendar versioning (`YYYY.M.PATCH`)
 and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [2027.1.0](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.22...2027.1.0) - 2027-01-01
+
+
+
+### Features
+
+- **voice,web:** automatic wake-chime stripping, zero-clip AGC, per-satellite tuning & Voice Guard reject feedback (#715)([d662f5e](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/commit/d662f5edf46d3a1f375ccd7dca2e5ae8ee833181))
+
 ## [2026.12.22](https://github.com/FABBricate-IT-Solutions/klar-ha-nlu/compare/2026.12.21...2026.12.22) - 2026-12-31
 
 
