@@ -5,6 +5,7 @@ use crate::io::voice_api::err_json;
 use crate::voice::audio::{decode_wav_bytes, pcm16_to_f32};
 use crate::voice::config::{SpeakerModelKey, SAMPLE_RATE};
 use crate::voice::enroll::{default_passage, GuidedEnrollment};
+use crate::voice::satellites::MAX_CHIME_CUT_MS;
 use crate::voice::voice_match::{AccessPolicy, VoiceMatchConfig, VoiceMatchSession};
 use crate::voice::BrowserEnrollSession;
 use axum::body::Bytes;
@@ -291,6 +292,9 @@ struct ReplayIn {
     trimming_enabled: Option<bool>,
     denoise_enabled: Option<bool>,
     policy: Option<AccessPolicy>,
+    take_short_answers: Option<bool>,
+    is_followup: Option<bool>,
+    chime_cut_ms: Option<u32>,
     model: Option<SpeakerModelKey>,
 }
 
@@ -298,13 +302,39 @@ async fn post_replay_session(State(state): State<AppState>, Path(id): Path<Strin
     let settings = state.voice.settings.get();
     let model_key = body.model.unwrap_or_else(|| settings.resolved_model_key());
     let voice = Arc::clone(&state.voice);
+    let sat_cfg = voice.sessions.get(&id).map(|rec| voice.satellites.get_config(&rec.satellite_id));
+    let default_policy =
+        sat_cfg.as_ref().map(|s| if s.voice_match_enabled { s.policy } else { AccessPolicy::Anyone }).unwrap_or(AccessPolicy::Anyone);
+    let allowed_people = sat_cfg.as_ref().map(|s| s.allowed_people.clone()).unwrap_or_default();
+    let default_rec_thr = sat_cfg
+        .as_ref()
+        .map(|s| s.effective_recognition_threshold(settings.recognition_threshold(model_key)))
+        .unwrap_or_else(|| settings.recognition_threshold(model_key));
+    let default_other_thr = sat_cfg
+        .as_ref()
+        .map(|s| s.effective_other_voice_threshold(settings.other_voice_threshold(model_key)))
+        .unwrap_or_else(|| settings.other_voice_threshold(model_key));
+    let default_trimming = sat_cfg.as_ref().map(|s| s.voice_match_enabled && s.trimming_enabled).unwrap_or(true);
+    let default_denoise = sat_cfg.as_ref().map(|s| s.denoise_enabled && settings.spectral_denoise).unwrap_or(settings.spectral_denoise);
+    let default_chime_cut_ms = sat_cfg.as_ref().map(|s| s.effective_chime_cut_ms()).unwrap_or(0);
+    let eos = sat_cfg.as_ref().and_then(|s| s.eos_override).unwrap_or(settings.finished_speaking);
+
     let cfg = VoiceMatchConfig {
-        policy: body.policy.unwrap_or(AccessPolicy::Anyone),
-        recognition_threshold: body.recognition_threshold.unwrap_or_else(|| settings.recognition_threshold(model_key)),
-        other_voice_threshold: body.other_voice_threshold.unwrap_or_else(|| settings.other_voice_threshold(model_key)),
-        trimming_enabled: body.trimming_enabled.unwrap_or(true),
-        denoise_enabled: body.denoise_enabled.unwrap_or(settings.spectral_denoise),
-        eos_silence_s: settings.finished_speaking.silence_seconds(),
+        policy: body.policy.unwrap_or(default_policy),
+        allowed_people,
+        recognition_threshold: body.recognition_threshold.filter(|v| v.is_finite()).map(|v| v.clamp(0.10, 0.95)).unwrap_or(default_rec_thr),
+        other_voice_threshold: body
+            .other_voice_threshold
+            .filter(|v| v.is_finite())
+            .map(|v| v.clamp(0.05, 0.85))
+            .unwrap_or(default_other_thr),
+        trimming_enabled: body.trimming_enabled.unwrap_or(default_trimming),
+        denoise_enabled: body.denoise_enabled.unwrap_or(default_denoise),
+        eos_silence_s: eos.silence_seconds(),
+        trailing_silence_s: settings.trailing_silence_s,
+        take_short_answers: body.take_short_answers.unwrap_or(settings.take_short_answers),
+        is_followup: body.is_followup.unwrap_or(false),
+        chime_cut_ms: body.chime_cut_ms.map(|v| v.min(MAX_CHIME_CUT_MS)).unwrap_or(default_chime_cut_ms),
         ..VoiceMatchConfig::default()
     };
     let summary = tokio::task::spawn_blocking(move || {

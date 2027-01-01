@@ -7,6 +7,7 @@ import {
   ServerIcon,
   SparklesIcon,
   TerminalIcon,
+  Volume2Icon,
   ZapIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -20,6 +21,7 @@ import { VoiceModelsCard } from "./VoiceModelsCard";
 import {
   formatVoiceTime,
   voiceApi,
+  type RejectFeedbackMode,
   type SttAccelerator,
   type VoiceLogEntry,
   type VoiceSettings,
@@ -495,41 +497,85 @@ export function VoiceEngine({
               </label>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <label className="voice-field flex flex-col gap-1">
-                <span className="text-muted-foreground font-medium">{copy.recThresholdLabel}</span>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0.1"
-                  max="0.95"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="voice-field flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="voice-engine-rec-thr" className="text-muted-foreground font-medium">
+                    {copy.recThresholdLabel}
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <span className="mono text-[11px] text-primary font-semibold">≥ {Math.round(form[recKey] * 100)}%</span>
+                    <Input
+                      id="voice-engine-rec-thr"
+                      type="number"
+                      step="0.01"
+                      min="0.1"
+                      max="0.95"
+                      className="h-7 w-20 px-2 text-xs mono"
+                      value={form[recKey]}
+                      onChange={(e) => {
+                        const n = Number(e.target.value);
+                        if (Number.isFinite(n)) set(recKey, Math.max(0.1, Math.min(0.95, Math.round(n * 100) / 100)));
+                      }}
+                    />
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  aria-label={copy.recThresholdLabel}
+                  min={0.1}
+                  max={0.95}
+                  step={0.01}
                   value={form[recKey]}
-                  onChange={(e) => set(recKey, Math.max(0.1, Math.min(0.95, Number(e.target.value) || 0.5)))}
+                  onChange={(e) => set(recKey, Math.round(Number(e.target.value) * 100) / 100)}
                 />
-              </label>
-              <label className="voice-field flex flex-col gap-1">
-                <span className="text-muted-foreground font-medium">{copy.otherThresholdLabel}</span>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0.05"
-                  max="0.85"
+              </div>
+              <div className="voice-field flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="voice-engine-other-thr" className="text-muted-foreground font-medium">
+                    {copy.otherThresholdLabel}
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <span className="mono text-[11px] text-muted-foreground font-semibold">&lt; {Math.round(form[otherKey] * 100)}%</span>
+                    <Input
+                      id="voice-engine-other-thr"
+                      type="number"
+                      step="0.01"
+                      min="0.05"
+                      max="0.85"
+                      className="h-7 w-20 px-2 text-xs mono"
+                      value={form[otherKey]}
+                      onChange={(e) => {
+                        const n = Number(e.target.value);
+                        if (Number.isFinite(n)) set(otherKey, Math.max(0.05, Math.min(0.85, Math.round(n * 100) / 100)));
+                      }}
+                    />
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  aria-label={copy.otherThresholdLabel}
+                  min={0.05}
+                  max={0.85}
+                  step={0.01}
                   value={form[otherKey]}
-                  onChange={(e) => set(otherKey, Math.max(0.05, Math.min(0.85, Number(e.target.value) || 0.29)))}
+                  onChange={(e) => set(otherKey, Math.round(Number(e.target.value) * 100) / 100)}
                 />
-              </label>
-              <label className="voice-field flex flex-col gap-1">
-                <span className="text-muted-foreground font-medium">{copy.maxSessionLabel}</span>
-                <Input
-                  type="number"
-                  step="1"
-                  min="5"
-                  max="120"
-                  value={form.max_session_s}
-                  onChange={(e) => set("max_session_s", Math.max(5, Math.min(120, Number(e.target.value) || 30)))}
-                />
-              </label>
+              </div>
             </div>
+            <p className="text-[11px] text-muted-foreground -mt-1.5 m-0">{copy.thresholdHint}</p>
+
+            <label className="voice-field flex flex-col gap-1 sm:max-w-[220px]">
+              <span className="text-muted-foreground font-medium">{copy.maxSessionLabel}</span>
+              <Input
+                type="number"
+                step="1"
+                min="5"
+                max="120"
+                value={form.max_session_s}
+                onChange={(e) => set("max_session_s", Math.max(5, Math.min(120, Number(e.target.value) || 30)))}
+              />
+            </label>
 
             <div className="grid gap-2">
               <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
@@ -543,6 +589,73 @@ export function VoiceEngine({
               <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
                 <span>{copy.voxlockIsolation}</span>
                 <Switch checked={form.voice_isolation} onCheckedChange={(v) => set("voice_isolation", v)} />
+              </label>
+            </div>
+
+            <div className="mt-1 border-t border-border/60 pt-3 flex flex-col gap-3">
+              <span className="text-sm font-medium flex items-center gap-1.5">
+                <Volume2Icon className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+                {copy.rejectFeedbackTitle}
+              </span>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="voice-field flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="voice-reject-feedback" className="text-muted-foreground font-medium">
+                      {copy.rejectFeedbackVoice}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void new Audio(voiceApi.soundUrl("reject.wav")).play().catch(() => {})}
+                      className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                    >
+                      <Volume2Icon className="size-3" />
+                      {copy.previewSound}
+                    </button>
+                  </div>
+                  <select
+                    id="voice-reject-feedback"
+                    className="voice-select rounded-md border border-input bg-background text-xs"
+                    value={form.reject_feedback ?? "off"}
+                    onChange={(e) => set("reject_feedback", e.target.value as RejectFeedbackMode)}
+                  >
+                    <option value="off">{copy.rejectFeedbackOff}</option>
+                    <option value="sound">{copy.rejectFeedbackSound}</option>
+                    <option value="speech">{copy.rejectFeedbackSpeech}</option>
+                  </select>
+                </div>
+                <div className="voice-field flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="voice-authz-reject-feedback" className="text-muted-foreground font-medium">
+                      {copy.rejectFeedbackAuthz}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void new Audio(voiceApi.soundUrl("authz_denied.wav")).play().catch(() => {})}
+                      className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                    >
+                      <Volume2Icon className="size-3" />
+                      {copy.previewSound}
+                    </button>
+                  </div>
+                  <select
+                    id="voice-authz-reject-feedback"
+                    className="voice-select rounded-md border border-input bg-background text-xs"
+                    value={form.authz_reject_feedback ?? "off"}
+                    onChange={(e) => set("authz_reject_feedback", e.target.value as RejectFeedbackMode)}
+                  >
+                    <option value="off">{copy.rejectFeedbackOff}</option>
+                    <option value="sound">{copy.rejectFeedbackSound}</option>
+                    <option value="speech">{copy.rejectFeedbackSpeech}</option>
+                  </select>
+                </div>
+              </div>
+              <label className="voice-field flex flex-col gap-1">
+                <span className="text-muted-foreground font-medium">{copy.rejectSoundUrl}</span>
+                <Input
+                  placeholder={de ? "Leer = eingebauter Klar-Ton" : "Blank = built-in Klar tone"}
+                  value={form.reject_sound_url ?? ""}
+                  onChange={(e) => set("reject_sound_url", e.target.value)}
+                />
               </label>
             </div>
 

@@ -15,7 +15,7 @@ use klar_nlu::voice::config::{SpeakerModelKey, SpeakerModelSpec, SAMPLE_RATE};
 use klar_nlu::voice::embedder::SpeakerEmbedder;
 use klar_nlu::voice::isolator::{fit_sample, loud_sample, VOXLOCK_SAMPLE_SAMPLES};
 use klar_nlu::voice::people::{PeopleStore, PersonThings};
-use klar_nlu::voice::scoring::{dot, l2_normalize, score_voiceprints};
+use klar_nlu::voice::scoring::{dot, l2_normalize, score_voiceprints, short_answer_threshold, short_command_threshold};
 use klar_nlu::voice::stt_upstream::{read_wyoming_event, write_wyoming_event};
 use klar_nlu::voice::vad::EnergyVadModel;
 use klar_nlu::voice::voice_match::{AccessPolicy, RecognizedSpeaker, VoiceMatchConfig, VoiceMatchSession};
@@ -1000,4 +1000,701 @@ async fn ha_stt_upstream_resolves_language_and_posts_pcm16_to_ha_entity() {
     assert!(upstream.transcribe(&settings, &samples, "de", None).await.is_err());
 
     server.abort();
+}
+
+#[tokio::test]
+async fn satellite_threshold_and_eos_overrides_patch_preserve_and_reset_to_global() {
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+    let sat_id = "assist_satellite.wohnzimmer_sat1";
+    state.voice.satellites.upsert_discovered(sat_id, "Wohnzimmer Satellite", "idle", Some("Wohnzimmer".into()));
+
+    // 1. Set per-satellite recognition/other threshold overrides + EOS override + Enrolled policy.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri(format!("/api/v2/voice/satellites/{sat_id}"))
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(
+            serde_json::to_vec(&json!({
+                "policy": "enrolled",
+                "eos_override": "fast",
+                "recognition_threshold_override": 0.37,
+                "other_voice_threshold_override": 0.24
+            }))
+            .unwrap(),
+        ))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(body["policy"], "enrolled");
+    assert_eq!(body["eos_override"], "fast");
+    assert!((body["recognition_threshold_override"].as_f64().unwrap() - 0.37).abs() < 1e-3);
+    assert!((body["other_voice_threshold_override"].as_f64().unwrap() - 0.24).abs() < 1e-3);
+
+    // 2. Patching unrelated field must preserve existing overrides.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri(format!("/api/v2/voice/satellites/{sat_id}"))
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "name": "Wohnzimmer Sat1" })).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let cfg = state.voice.satellites.get_config(sat_id);
+    assert!((cfg.effective_recognition_threshold(0.50) - 0.37).abs() < 1e-3);
+    assert!((cfg.effective_other_voice_threshold(0.29) - 0.24).abs() < 1e-3);
+    assert_eq!(cfg.eos_override, Some(klar_nlu::voice::config::EosMode::Fast));
+
+    // 3. Explicit null resets overrides back to global inheritance.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri(format!("/api/v2/voice/satellites/{sat_id}"))
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(
+            serde_json::to_vec(&json!({
+                "eos_override": null,
+                "recognition_threshold_override": null,
+                "other_voice_threshold_override": null
+            }))
+            .unwrap(),
+        ))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let cfg = state.voice.satellites.get_config(sat_id);
+    assert_eq!(cfg.eos_override, None);
+    assert_eq!(cfg.recognition_threshold_override, None);
+    assert_eq!(cfg.other_voice_threshold_override, None);
+    assert!((cfg.effective_recognition_threshold(0.50) - 0.50).abs() < 1e-6);
+
+    // 4. Out-of-range overrides clamp safely.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri(format!("/api/v2/voice/satellites/{sat_id}"))
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "recognition_threshold_override": 0.02 })).unwrap()))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert!((state.voice.satellites.get_config(sat_id).effective_recognition_threshold(0.50) - 0.10).abs() < 1e-6);
+
+    // 5. Follow-up window activates after responding -> idle or responding -> listening.
+    assert!(!state.voice.satellites.is_followup_turn(sat_id, 15.0));
+    state.voice.satellites.update_state(sat_id, "responding", None);
+    state.voice.satellites.update_state(sat_id, "listening", None);
+    assert!(state.voice.satellites.is_followup_turn(sat_id, 15.0));
+}
+
+#[test]
+fn wake_chime_tail_does_not_clip_speech_onset_after_silence_gap() {
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(SpectralMockEmbedder);
+
+    let alice = people.add("Alice", None, None).expect("add alice");
+    people.add_voice_sample(&alice.id, &harmonic_voice(160.0, 2.5, 0.35), "browser", &vad, emb.as_ref(), false).expect("alice sample");
+
+    // Reproduces Satellite1 turn cb7afb03bb22:
+    // - 0.064s..0.096s: faint 938 Hz chime tail (sets chime_seen=true)
+    // - 0.096s..0.544s: 448 ms silence (> WAKE_CHIME_TAIL_FRAMES -> chime is finished)
+    // - 0.544s..0.608s: 2 frames of voiced speech onset (160 Hz harmonic)
+    // - 0.608s..0.640s: 3rd frame (frame 19, still < WAKE_CHIME_WINDOW_FRAMES=20) with strong 587 Hz formant
+    // - 0.640s..1.200s: rest of speech, then trailing silence.
+    let mut audio = vec![0.0_f32; 2 * 512];
+    audio.extend(sine_wave(938.0, 0.032, 0.05));
+    audio.extend(vec![0.0_f32; 14 * 512]);
+    let speech_start_s = audio.len() as f32 / SAMPLE_RATE as f32; // 0.544s
+    audio.extend(harmonic_voice(160.0, 0.064, 0.30));
+    audio.extend(sine_wave(587.0, 0.032, 0.30)); // would falsely match Direct chime if chime_seen never expired
+    audio.extend(harmonic_voice(160.0, 0.56, 0.30));
+    audio.extend(vec![0.0_f32; (0.8 * SAMPLE_RATE as f32) as usize]);
+
+    let cfg = VoiceMatchConfig {
+        policy: AccessPolicy::Enrolled,
+        recognition_threshold: 0.70,
+        other_voice_threshold: 0.40,
+        eos_silence_s: 0.55,
+        eos_min_speech_s: 0.55,
+        ..VoiceMatchConfig::default()
+    };
+    let mut session = VoiceMatchSession::new(cfg, Arc::clone(&emb), &vad, Arc::clone(&people));
+    for chunk in audio.chunks(512) {
+        let _ = session.feed(chunk);
+        if session.is_ended() {
+            break;
+        }
+    }
+    let (_, summary) = session.finish();
+    assert!(!summary.rejected, "speech after expired chime tail must not be rejected: {:?}", summary.reject_reason);
+    assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
+    assert!(!summary.kept_segments.is_empty());
+    assert!(
+        summary.kept_segments[0].0 <= speech_start_s + 0.02,
+        "speech onset at {speech_start_s:.3}s was clipped by stale chime_seen: {:?}",
+        summary.kept_segments
+    );
+}
+
+struct FixedVectorEmbedder(Vec<f32>);
+
+impl SpeakerEmbedder for FixedVectorEmbedder {
+    fn spec(&self) -> SpeakerModelSpec {
+        SpeakerModelKey::Accurate.spec()
+    }
+    fn last_inference_ms(&self) -> f32 {
+        1.0
+    }
+    fn embed(&self, _audio: &[f32]) -> Result<Vec<f32>, String> {
+        Ok(l2_normalize(&self.0))
+    }
+}
+
+#[test]
+fn short_utterance_and_followup_thresholds_respect_toggle_and_margin() {
+    assert!((short_command_threshold(1.2, 0.43, 0.29) - 0.43).abs() < 1e-5);
+    assert!(short_command_threshold(0.6, 0.43, 0.29) < 0.40);
+    assert!(short_command_threshold(0.4, 0.43, 0.29) >= 0.33);
+    assert!(short_answer_threshold(0.6, 0.43, 0.29) < 0.32);
+
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let alice = people.add("Alice", None, None).expect("alice");
+    let bob = people.add("Bob", None, None).expect("bob");
+
+    // Enroll Alice along [1, 0, 0, 0] and Bob along [0, 1, 0, 0].
+    let alice_emb = FixedVectorEmbedder(vec![1.0, 0.0, 0.0, 0.0]);
+    let bob_emb = FixedVectorEmbedder(vec![0.0, 1.0, 0.0, 0.0]);
+    people.add_voice_sample(&alice.id, &harmonic_voice(160.0, 2.0, 0.35), "browser", &vad, &alice_emb, false).unwrap();
+    people.add_voice_sample(&bob.id, &harmonic_voice(260.0, 2.0, 0.35), "browser", &vad, &bob_emb, false).unwrap();
+
+    // Short 0.65s turn + trailing silence.
+    let mut short_turn = vec![0.0_f32; 3200];
+    short_turn.extend(harmonic_voice(160.0, 0.65, 0.35));
+    short_turn.extend(vec![0.0_f32; 12_800]);
+
+    // Case 1: Clear-margin short command scoring ~0.40 vs Alice (0.0 vs Bob -> margin 0.40) against rec_thr=0.43.
+    // With take_short_answers=true, accepted as short_utterance.
+    let clear_emb: Arc<dyn SpeakerEmbedder> = Arc::new(FixedVectorEmbedder(vec![0.40, 0.0, 0.9165, 0.0]));
+    let base_cfg = VoiceMatchConfig {
+        policy: AccessPolicy::Enrolled,
+        recognition_threshold: 0.43,
+        other_voice_threshold: 0.29,
+        take_short_answers: true,
+        is_followup: false,
+        ..VoiceMatchConfig::default()
+    };
+    let mut s1 = VoiceMatchSession::new(base_cfg.clone(), Arc::clone(&clear_emb), &vad, Arc::clone(&people));
+    for chunk in short_turn.chunks(512) {
+        let _ = s1.feed(chunk);
+        if s1.is_ended() {
+            break;
+        }
+    }
+    let (_, sum1) = s1.finish();
+    assert!(!sum1.rejected, "clear-margin short command should be accepted");
+    assert_eq!(sum1.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
+    assert_eq!(sum1.speaker.as_ref().and_then(|s| s.method.as_deref()), Some("short_utterance"));
+    assert_eq!(sum1.applied_recognition_threshold, Some(0.43));
+
+    // Case 2: Same clip with take_short_answers=false must be strictly rejected with threshold details.
+    let mut s2 =
+        VoiceMatchSession::new(VoiceMatchConfig { take_short_answers: false, ..base_cfg.clone() }, clear_emb, &vad, Arc::clone(&people));
+    for chunk in short_turn.chunks(512) {
+        let _ = s2.feed(chunk);
+        if s2.is_ended() {
+            break;
+        }
+    }
+    let (_, sum2) = s2.finish();
+    assert!(sum2.rejected);
+    assert!(sum2.reject_reason.as_deref().unwrap_or("").contains("0.43"), "reject_reason should cite threshold: {:?}", sum2.reject_reason);
+
+    // Case 3: Ambiguous voice (0.40 Alice vs 0.35 Bob -> margin 0.05 < 0.15) must NOT pass short_command relief.
+    let ambig_emb: Arc<dyn SpeakerEmbedder> = Arc::new(FixedVectorEmbedder(vec![0.40, 0.35, 0.847, 0.0]));
+    let mut s3 = VoiceMatchSession::new(base_cfg.clone(), ambig_emb, &vad, Arc::clone(&people));
+    for chunk in short_turn.chunks(512) {
+        let _ = s3.feed(chunk);
+        if s3.is_ended() {
+            break;
+        }
+    }
+    let (_, sum3) = s3.finish();
+    assert!(sum3.rejected, "ambiguous low-margin short command must still be rejected");
+
+    // Case 4: Follow-up turn scoring 0.34 against Alice (margin 0.34) passes short_answer_threshold (~0.31).
+    let followup_emb: Arc<dyn SpeakerEmbedder> = Arc::new(FixedVectorEmbedder(vec![0.34, 0.0, 0.9404, 0.0]));
+    let mut s4 = VoiceMatchSession::new(VoiceMatchConfig { is_followup: true, ..base_cfg }, followup_emb, &vad, people);
+    for chunk in short_turn.chunks(512) {
+        let _ = s4.feed(chunk);
+        if s4.is_ended() {
+            break;
+        }
+    }
+    let (_, sum4) = s4.finish();
+    assert!(!sum4.rejected, "follow-up reply above short_answer_threshold should be accepted");
+    assert_eq!(sum4.speaker.as_ref().and_then(|s| s.method.as_deref()), Some("short_answer"));
+}
+
+#[tokio::test]
+async fn enrollment_prompt_treats_no_answer_received_as_ok_without_double_prompting() {
+    use axum::{extract::State as AxumState, routing::post, Json, Router};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[derive(Default)]
+    struct Counts {
+        ask_calls: AtomicUsize,
+        start_calls: AtomicUsize,
+        ask_status: AtomicUsize,
+    }
+    let counts = Arc::new(Counts { ask_calls: AtomicUsize::new(0), start_calls: AtomicUsize::new(0), ask_status: AtomicUsize::new(500) });
+    let app = Router::new()
+        .route(
+            "/api/services/assist_satellite/ask_question",
+            post(|AxumState(c): AxumState<Arc<Counts>>| async move {
+                c.ask_calls.fetch_add(1, Ordering::Relaxed);
+                let code = c.ask_status.load(Ordering::Relaxed);
+                if code == 500 {
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "message": "No answer received from the satellite" })))
+                } else {
+                    (StatusCode::NOT_FOUND, Json(json!({ "message": "Service not found" })))
+                }
+            }),
+        )
+        .route(
+            "/api/services/assist_satellite/start_conversation",
+            post(|AxumState(c): AxumState<Arc<Counts>>| async move {
+                c.start_calls.fetch_add(1, Ordering::Relaxed);
+                (StatusCode::OK, Json(json!([])))
+            }),
+        )
+        .with_state(Arc::clone(&counts));
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let server = tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+
+    let (_dir, state) = test_state();
+    state
+        .voice
+        .settings
+        .update(klar_nlu::voice::config::VoiceSettingsPatch {
+            ha_url: Some(format!("http://{addr}")),
+            ha_token: Some("tok".into()),
+            ..Default::default()
+        })
+        .unwrap();
+
+    // 1. HTTP 500 "No answer received" must NOT fall back to start_conversation.
+    state.voice.ha.trigger_satellite_enrollment_prompt("assist_satellite.sat1", "Lies vor").await.expect("ok on captured silence");
+    assert_eq!(counts.ask_calls.load(Ordering::Relaxed), 1);
+    assert_eq!(counts.start_calls.load(Ordering::Relaxed), 0);
+
+    // 2. HTTP 404 (older HA without ask_question) still falls back cleanly to start_conversation.
+    counts.ask_status.store(404, Ordering::Relaxed);
+    state.voice.ha.trigger_satellite_enrollment_prompt("assist_satellite.sat1", "Lies vor").await.expect("fallback ok");
+    assert_eq!(counts.ask_calls.load(Ordering::Relaxed), 2);
+    assert_eq!(counts.start_calls.load(Ordering::Relaxed), 1);
+
+    server.abort();
+}
+
+#[tokio::test]
+async fn public_reject_sounds_and_guard_feedback_delivery_wait_for_idle() {
+    use axum::{extract::State as AxumState, routing::post, Json, Router};
+    use klar_nlu::voice::config::RejectFeedbackMode;
+    use klar_nlu::voice::feedback::{deliver_guard_feedback, GuardRejectKind, GuardRejectNotice};
+    use std::sync::Mutex;
+
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+
+    // 1. Public WAV routes require no token and decode cleanly as 16 kHz PCM WAV.
+    for file in ["reject.wav", "authz_denied.wav"] {
+        let res = app.clone().oneshot(Request::get(format!("/api/v2/voice/sounds/{file}")).body(Body::empty()).unwrap()).await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK, "expected 200 for {file}");
+        let bytes = to_bytes(res.into_body(), 128 * 1024).await.unwrap();
+        let decoded = decode_wav_bytes(&bytes, SAMPLE_RATE).expect("valid wav");
+        assert!(decoded.len() > 2_000, "tone {file} too short: {} samples", decoded.len());
+    }
+    let res = app.clone().oneshot(Request::get("/api/v2/voice/sounds/unknown.wav").body(Body::empty()).unwrap()).await.unwrap();
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+
+    // 2. Settings + per-satellite reject_feedback_override validation & persistence.
+    let req = Request::builder()
+        .method("PATCH")
+        .uri("/api/v2/voice/settings")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(
+            serde_json::to_vec(&json!({
+                "reject_feedback": "sound",
+                "authz_reject_feedback": "sound",
+                "reject_sound_url": ""
+            }))
+            .unwrap(),
+        ))
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(state.voice.settings.get().reject_feedback, RejectFeedbackMode::Sound);
+    assert_eq!(state.voice.settings.get().authz_reject_feedback, RejectFeedbackMode::Sound);
+
+    let bad_req = Request::builder()
+        .method("PATCH")
+        .uri("/api/v2/voice/settings")
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "reject_sound_url": "ftp://invalid" })).unwrap()))
+        .unwrap();
+    assert_eq!(app.clone().oneshot(bad_req).await.unwrap().status(), StatusCode::BAD_REQUEST);
+
+    let sat_id = "assist_satellite.wohnzimmer_sat1";
+    state.voice.satellites.upsert_discovered(sat_id, "Wohnzimmer Satellite", "listening", None);
+    let patch_req = Request::builder()
+        .method("PATCH")
+        .uri(format!("/api/v2/voice/satellites/{sat_id}"))
+        .header("content-type", "application/json")
+        .extension(peer)
+        .body(Body::from(serde_json::to_vec(&json!({ "reject_feedback_override": "speech" })).unwrap()))
+        .unwrap();
+    assert_eq!(app.clone().oneshot(patch_req).await.unwrap().status(), StatusCode::OK);
+    assert_eq!(state.voice.satellites.get_config(sat_id).effective_reject_feedback(RejectFeedbackMode::Off), RejectFeedbackMode::Speech);
+
+    // 3. Deadlock-free delivery waits for satellite idle, posts HA event, and calls assist_satellite.announce.
+    #[derive(Default)]
+    struct MockHa {
+        events: Mutex<Vec<Value>>,
+        announces: Mutex<Vec<Value>>,
+    }
+    let mock = Arc::new(MockHa::default());
+    let ha_app = Router::new()
+        .route(
+            "/api/events/klar_voice_guard_rejected",
+            post(|AxumState(m): AxumState<Arc<MockHa>>, Json(v): Json<Value>| async move {
+                m.events.lock().unwrap().push(v);
+                (StatusCode::OK, Json(json!({"message": "event fired"})))
+            }),
+        )
+        .route(
+            "/api/services/assist_satellite/announce",
+            post(|AxumState(m): AxumState<Arc<MockHa>>, Json(v): Json<Value>| async move {
+                m.announces.lock().unwrap().push(v);
+                (StatusCode::OK, Json(json!([])))
+            }),
+        )
+        .with_state(Arc::clone(&mock));
+    let ha_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let ha_addr = ha_listener.local_addr().expect("addr");
+    let ha_server = tokio::spawn(async move {
+        let _ = axum::serve(ha_listener, ha_app).await;
+    });
+
+    state
+        .voice
+        .settings
+        .update(klar_nlu::voice::config::VoiceSettingsPatch {
+            ha_url: Some(format!("http://{ha_addr}")),
+            ha_token: Some("tok".into()),
+            ..Default::default()
+        })
+        .unwrap();
+    state.voice.http_port.store(10520, std::sync::atomic::Ordering::Relaxed);
+
+    // Flip satellite to idle shortly after delivery starts.
+    let sats_bg = Arc::clone(&state.voice.satellites);
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(80)).await;
+        sats_bg.update_state(sat_id, "idle", None);
+    });
+
+    deliver_guard_feedback(
+        Arc::clone(&state.voice),
+        GuardRejectNotice {
+            satellite_id: sat_id.into(),
+            satellite_name: "Wohnzimmer Satellite".into(),
+            kind: GuardRejectKind::VoiceMatch,
+            mode: RejectFeedbackMode::Sound,
+            language: "de".into(),
+            reason: "voice did not reach recognition threshold (0.39 < 0.43)".into(),
+            score: Some(0.39),
+            threshold: Some(0.43),
+            speaker_name: None,
+            custom_sound_url: String::new(),
+        },
+    )
+    .await;
+
+    {
+        let evs = mock.events.lock().unwrap();
+        assert_eq!(evs.len(), 1);
+        assert_eq!(evs[0]["kind"], "voice_match");
+        let anns = mock.announces.lock().unwrap();
+        assert_eq!(anns.len(), 1);
+        assert_eq!(anns[0]["entity_id"], sat_id);
+        assert_eq!(anns[0]["preannounce"], false);
+        assert!(
+            anns[0]["media_id"].as_str().unwrap_or("").ends_with("/api/v2/voice/sounds/reject.wav"),
+            "unexpected media_id: {:?}",
+            anns[0]
+        );
+    }
+
+    // Speech mode sends localized German message.
+    deliver_guard_feedback(
+        Arc::clone(&state.voice),
+        GuardRejectNotice {
+            satellite_id: sat_id.into(),
+            satellite_name: "Wohnzimmer Satellite".into(),
+            kind: GuardRejectKind::VoiceMatch,
+            mode: RejectFeedbackMode::Speech,
+            language: "de".into(),
+            reason: "voice did not reach recognition threshold".into(),
+            score: Some(0.36),
+            threshold: Some(0.43),
+            speaker_name: None,
+            custom_sound_url: String::new(),
+        },
+    )
+    .await;
+    {
+        let anns = mock.announces.lock().unwrap();
+        assert_eq!(anns.len(), 2);
+        assert_eq!(anns[1]["message"], "Stimme nicht erkannt.");
+    }
+
+    // Off mode fires event only, never announces.
+    deliver_guard_feedback(
+        Arc::clone(&state.voice),
+        GuardRejectNotice {
+            satellite_id: sat_id.into(),
+            satellite_name: "Wohnzimmer Satellite".into(),
+            kind: GuardRejectKind::VoiceMatch,
+            mode: RejectFeedbackMode::Off,
+            language: "de".into(),
+            reason: "voice rejected".into(),
+            score: None,
+            threshold: None,
+            speaker_name: None,
+            custom_sound_url: String::new(),
+        },
+    )
+    .await;
+    assert_eq!(mock.announces.lock().unwrap().len(), 2);
+    assert_eq!(mock.events.lock().unwrap().len(), 3);
+
+    ha_server.abort();
+}
+
+#[tokio::test]
+async fn per_satellite_chime_cut_strips_arbitrary_wake_sound_and_skips_followups() {
+    let (_dir, state) = test_state();
+    let app = web::router(state.clone());
+    let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
+    let sat_id = "assist_satellite.sat1_assist_satellite";
+    state.voice.satellites.upsert_discovered(sat_id, "Sat1 Voice Assistant", "idle", Some("Wohnzimmer".into()));
+
+    // 1. Default is 0 ms; patching persists, clamps >2000 ms, and resets cleanly to 0 ms.
+    assert_eq!(state.voice.satellites.get_config(sat_id).effective_chime_cut_ms(), 0);
+    let patch = |ms: u32| {
+        Request::builder()
+            .method("PATCH")
+            .uri(format!("/api/v2/voice/satellites/{sat_id}"))
+            .header("content-type", "application/json")
+            .extension(peer)
+            .body(Body::from(serde_json::to_vec(&json!({ "chime_cut_ms": ms })).unwrap()))
+            .unwrap()
+    };
+    let res = app.clone().oneshot(patch(700)).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body: Value = serde_json::from_slice(&to_bytes(res.into_body(), 64 * 1024).await.unwrap()).unwrap();
+    assert_eq!(body["chime_cut_ms"], 700);
+    assert_eq!(state.voice.satellites.get_config(sat_id).effective_chime_cut_ms(), 700);
+
+    let res = app.clone().oneshot(patch(5000)).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(state.voice.satellites.get_config(sat_id).effective_chime_cut_ms(), 2000);
+
+    // 2. Broadband custom wake sound (low-frequency harmonic like Bob's voice, NOT caught by spectral tone detector)
+    // followed by Alice's speech at 0.72 s: chime_cut_ms=700 strips the custom sound and identifies Alice cleanly.
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(SpectralMockEmbedder);
+
+    let alice = people.add("Alice", None, None).expect("add alice");
+    people.add_voice_sample(&alice.id, &harmonic_voice(150.0, 2.5, 0.35), "browser", &vad, emb.as_ref(), false).expect("alice sample");
+    let bob = people.add("Bob", None, None).expect("add bob");
+    people.add_voice_sample(&bob.id, &harmonic_voice(460.0, 2.5, 0.35), "browser", &vad, emb.as_ref(), false).expect("bob sample");
+
+    let mut turn = harmonic_voice(460.0, 0.65, 0.35); // custom broadband wake sound (0.00..0.65s)
+    turn.extend(vec![0.0_f32; (0.07 * SAMPLE_RATE as f32) as usize]); // tiny gap to 0.72s
+    turn.extend(harmonic_voice(150.0, 1.0, 0.30)); // Alice speaks (0.72..1.72s)
+    turn.extend(vec![0.0_f32; (0.8 * SAMPLE_RATE as f32) as usize]);
+
+    let base_cfg = VoiceMatchConfig {
+        policy: AccessPolicy::Enrolled,
+        recognition_threshold: 0.70,
+        other_voice_threshold: 0.40,
+        eos_silence_s: 0.55,
+        eos_min_speech_s: 0.55,
+        chime_cut_ms: 700,
+        ..VoiceMatchConfig::default()
+    };
+    let mut s1 = VoiceMatchSession::new(base_cfg.clone(), Arc::clone(&emb), &vad, Arc::clone(&people));
+    for chunk in turn.chunks(512) {
+        let _ = s1.feed(chunk);
+        if s1.is_ended() {
+            break;
+        }
+    }
+    let (cleaned1, sum1) = s1.finish();
+    assert!(!sum1.rejected, "Alice after 700ms chime cut should be accepted: {:?}", sum1.reject_reason);
+    assert_eq!(sum1.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
+    assert!(!cleaned1.is_empty());
+    assert!(sum1.kept_segments[0].0 >= 0.70, "chime window must be excluded from kept_segments: {:?}", sum1.kept_segments);
+    assert!(
+        sum1.timeline.iter().any(|e| e.kind == "wake_chime" && e.detail.as_deref() == Some("cut 700ms")),
+        "expected wake_chime timeline marker: {:?}",
+        sum1.timeline
+    );
+    assert!(s1.chime_floor_sample() >= (0.70 * SAMPLE_RATE as f32) as usize);
+
+    // 3. Follow-up turn (continued conversation) must NOT cut leading speech even when chime_cut_ms=700.
+    let mut followup_turn = harmonic_voice(150.0, 0.9, 0.30);
+    followup_turn.extend(vec![0.0_f32; (0.8 * SAMPLE_RATE as f32) as usize]);
+    let mut s2 =
+        VoiceMatchSession::new(VoiceMatchConfig { is_followup: true, ..base_cfg.clone() }, Arc::clone(&emb), &vad, Arc::clone(&people));
+    for chunk in followup_turn.chunks(512) {
+        let _ = s2.feed(chunk);
+        if s2.is_ended() {
+            break;
+        }
+    }
+    let (_, sum2) = s2.finish();
+    assert!(!sum2.rejected, "follow-up turn must keep leading speech");
+    assert_eq!(s2.chime_floor_sample(), 0);
+    assert!(sum2.kept_segments[0].0 <= 0.05, "follow-up onset must not be cut: {:?}", sum2.kept_segments);
+
+    // 4. Clip shorter than chime_cut_ms with trimming_enabled=false must yield empty audio (never leak chime to STT).
+    let chime_only = harmonic_voice(460.0, 0.45, 0.35);
+    let mut s3 =
+        VoiceMatchSession::new(VoiceMatchConfig { policy: AccessPolicy::Anyone, trimming_enabled: false, ..base_cfg }, emb, &vad, people);
+    for chunk in chime_only.chunks(512) {
+        let _ = s3.feed(chunk);
+    }
+    let (cleaned3, _) = s3.finish();
+    assert!(cleaned3.is_empty(), "pure wake chime shorter than chime_cut_ms must produce empty cleaned audio");
+}
+
+#[test]
+fn streaming_agc_never_clips_speech_onset_or_pumps_silence_gaps() {
+    // Reproduces Tater Native Sat1 (20 ms chunks = 320 samples):
+    // 0.30s quiet room noise (peak 0.008) -> 0.50s speech (peak 0.25) -> 0.60s pause (peak 0.008) -> 0.50s speech (peak 0.25).
+    let quiet1 = sine_wave(180.0, 0.30, 0.008);
+    let speech1 = harmonic_voice(150.0, 0.50, 0.25);
+    let pause = sine_wave(180.0, 0.60, 0.008);
+    let speech2 = harmonic_voice(150.0, 0.50, 0.25);
+
+    let mut input = Vec::new();
+    input.extend_from_slice(&quiet1);
+    input.extend_from_slice(&speech1);
+    input.extend_from_slice(&pause);
+    input.extend_from_slice(&speech2);
+
+    let mut agc = StreamingAgc::new();
+    let mut out = Vec::with_capacity(input.len());
+    for chunk in input.chunks(320) {
+        out.extend(agc.process(chunk));
+    }
+
+    let clipped = out.iter().filter(|&&s| s.abs() >= 0.99).count();
+    assert_eq!(clipped, 0, "StreamingAgc must never hard-clip speech onsets after quiet room noise");
+    let peak = out.iter().map(|s| s.abs()).fold(0.0_f32, f32::max);
+    assert!(peak <= 0.85, "expected output peak <= 0.85, got {peak}");
+
+    // Inter-word pause must NOT be pumped up near speech level (preserve >18 dB SNR).
+    let pause_start = (0.80 * SAMPLE_RATE as f32) as usize;
+    let pause_end = (1.40 * SAMPLE_RATE as f32) as usize;
+    let speech2_start = pause_end;
+    let pause_db = rms_dbfs(&out[pause_start..pause_end]);
+    let speech_db = rms_dbfs(&out[speech2_start..]);
+    assert!(
+        speech_db - pause_db > 18.0,
+        "StreamingAgc pumped inter-word silence: speech={speech_db:.1}dB pause={pause_db:.1}dB (snr={:.1}dB)",
+        speech_db - pause_db
+    );
+}
+
+#[test]
+fn auto_wake_chime_detector_catches_late_preroll_chime_and_strips_raw_timeline() {
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(SpectralMockEmbedder);
+
+    let alice = people.add("Alice", None, None).expect("add alice");
+    people.add_voice_sample(&alice.id, &harmonic_voice(150.0, 2.5, 0.35), "browser", &vad, emb.as_ref(), false).expect("alice sample");
+
+    // Reproduces Tater Sat1 with Wake Boundary pre-roll (e.g. turn 70a3fd97b015 & 9bb86ddcca8d):
+    // 0.00..0.77s silence -> 0.77..0.80s quiet chime onset -> 0.80..1.18s 938 Hz chime -> 1.18..1.65s silence -> 1.65..2.55s Alice speech.
+    let mut audio = vec![0.0_f32; (0.768 * SAMPLE_RATE as f32) as usize];
+    audio.extend(sine_wave(781.0, 0.032, 0.025)); // onset frame before main burst
+    audio.extend(sine_wave(938.0, 0.384, 0.35)); // main wake chime burst (0.80..1.184s)
+    audio.extend(vec![0.0_f32; (0.48 * SAMPLE_RATE as f32) as usize]); // post-chime pause (1.184..1.664s)
+    audio.extend(harmonic_voice(150.0, 0.90, 0.30)); // Alice speaks
+    audio.extend(vec![0.0_f32; (0.80 * SAMPLE_RATE as f32) as usize]);
+
+    for is_followup in [false, true] {
+        let cfg = VoiceMatchConfig {
+            policy: AccessPolicy::Enrolled,
+            recognition_threshold: 0.70,
+            other_voice_threshold: 0.40,
+            eos_silence_s: 0.55,
+            eos_min_speech_s: 0.55,
+            chime_cut_ms: 0, // pure automatic detection!
+            is_followup,
+            ..VoiceMatchConfig::default()
+        };
+        let mut session = VoiceMatchSession::new(cfg, Arc::clone(&emb), &vad, Arc::clone(&people));
+        for chunk in audio.chunks(320) {
+            let _ = session.feed(chunk);
+            if session.is_ended() {
+                break;
+            }
+        }
+        let (cleaned, mut summary) = session.finish();
+        assert!(!summary.rejected, "Alice should be accepted after auto-stripped late chime (followup={is_followup})");
+        assert_eq!(summary.speaker.as_ref().and_then(|s| s.name.as_deref()), Some("Alice"));
+        assert!(!cleaned.is_empty());
+
+        let floor = session.chime_floor_sample();
+        let floor_s = floor as f32 / SAMPLE_RATE as f32;
+        assert!(floor_s >= 1.15, "late chime at 0.80..1.18s must be detected automatically (got floor={floor_s:.3}s)");
+        assert!(summary.kept_segments[0].0 >= 1.60, "chime must not enter kept_segments: {:?}", summary.kept_segments);
+
+        let raw = session.raw_audio();
+        let remaining = raw.len().saturating_sub(floor);
+        summary.strip_leading_chime(floor_s, remaining);
+        assert!(
+            summary.kept_segments[0].0 <= 0.55,
+            "shifted kept_segments must align with stripped raw audio: {:?}",
+            summary.kept_segments
+        );
+        assert!(
+            summary.timeline.iter().any(|e| e.kind == "wake_chime" && e.t == 0.0),
+            "stripped timeline must preserve wake_chime notice at t=0: {:?}",
+            summary.timeline
+        );
+    }
 }

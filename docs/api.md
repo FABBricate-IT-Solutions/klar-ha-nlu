@@ -115,6 +115,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Satelliten-Stimm-Training beenden und gesammelte Sprache optional speichern. |
+| `POST` | `/api/v2/voice/satellites/{id}/test-feedback` | öffentlich | Voice-Guard- oder Authz-Ablehnungs-Feedback (Ton/Sprache) auf einem Satelliten testen. |
 | `DELETE` | `/api/v2/voice/sessions` | Write | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `GET` | `/api/v2/voice/sessions` | Read | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Details einer Sprachsession abrufen oder Session löschen. |
@@ -124,6 +125,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/sessions/{id}/replay` | Read | Voice-Match-Replay einer Session mit eigenen Schwellwerten ohne Speicherung. |
 | `GET` | `/api/v2/voice/settings` | Read | Klar-Voice-Einstellungen (GET/PATCH). |
 | `PATCH` | `/api/v2/voice/settings` | Write | Klar-Voice-Einstellungen (GET/PATCH). |
+| `GET` | `/api/v2/voice/sounds/{name}` | öffentlich | Öffentliche synthetisierte 16-kHz-PCM-WAV-Signaltöne (`reject.wav`, `authz_denied.wav`). |
 | `GET` | `/api/v2/voice/status` | Read | Klar-Voice-Status, redigierte Einstellungen, HA-Discovery, ONNX-Modelle und letzter Sprecher. |
 | `GET` | `/api/v2/wrong-cases` | Read | Vom Operator markierte Regressionsfälle listen. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML laden. |

@@ -73,6 +73,8 @@ export function formatEtaSeconds(remainingBytes: number, speedBps?: number): str
   return `~${mins}m ${rem}s`;
 }
 
+export type RejectFeedbackMode = "off" | "sound" | "speech";
+
 export type VoiceSettings = {
   speaker_model: "auto" | "accurate" | "light" | string;
   recognition_threshold_accurate: number;
@@ -88,6 +90,9 @@ export type VoiceSettings = {
   max_stored_sessions: number;
   session_retention_days: number;
   publish_ha_sensors: boolean;
+  reject_feedback?: RejectFeedbackMode;
+  authz_reject_feedback?: RejectFeedbackMode;
+  reject_sound_url?: string;
   auto_asr_boost: boolean;
   ha_url: string;
   ha_token: string;
@@ -190,7 +195,12 @@ export type SatelliteView = {
   trimming_enabled: boolean;
   denoise_enabled: boolean;
   isolation_enabled: boolean;
+  agc_enabled?: boolean;
+  chime_cut_ms: number;
   eos_override?: "fast" | "default" | "relaxed" | null;
+  recognition_threshold_override?: number | null;
+  other_voice_threshold_override?: number | null;
+  reject_feedback_override?: RejectFeedbackMode | null;
   state: string;
   listening_since?: number | null;
   last_seen_at?: number | null;
@@ -223,6 +233,7 @@ export type VoiceMatchSummary = {
   wall_ms: number;
   isolated_by_voxlock: boolean;
   isolation_ms: number;
+  applied_recognition_threshold?: number | null;
   vad_segments: [number, number][];
   kept_segments: [number, number][];
   removed_segments: [number, number][];
@@ -412,6 +423,12 @@ export const voiceApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
+  testSatelliteFeedback: (entityId: string, kind: "voice_match" | "authz" = "voice_match", mode?: RejectFeedbackMode) =>
+    jsonReq<{ ok: boolean; satellite_id: string; kind: string; mode: RejectFeedbackMode }>(
+      `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/test-feedback`,
+      { method: "POST", body: JSON.stringify({ kind, mode }) },
+    ),
+  soundUrl: (name: "reject.wav" | "authz_denied.wav") => appPath(`/api/v2/voice/sounds/${name}`),
   startSatEnroll: (entityId: string, person_id: string, language: string, target_s = 14, trigger_prompt = true) =>
     jsonReq<{ active: boolean; sentence_text: string; prompt_error?: string | null }>(
       `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/enroll/start`,
@@ -464,6 +481,8 @@ export const voiceApi = {
       trimming_enabled?: boolean;
       denoise_enabled?: boolean;
       policy?: AccessPolicy;
+      take_short_answers?: boolean;
+      chime_cut_ms?: number;
     },
   ) =>
     jsonReq<{ summary: VoiceMatchSummary }>(`/api/v2/voice/sessions/${encodeURIComponent(id)}/replay`, {

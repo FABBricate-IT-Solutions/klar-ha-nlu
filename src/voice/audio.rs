@@ -439,13 +439,18 @@ fn soft_limit(x: f32) -> f32 {
 }
 
 /// Real-time streaming Automatic Gain Control (AGC) for far-field Assist Satellites.
+///
+/// Uses chunk-size-invariant time constants, an instantaneous per-chunk headroom limiter so sudden
+/// speech onsets or wake chimes never hard-clip, and silence-gap gain hold so ambient room noise is
+/// never pumped between words or after a hardware-AGC satellite's quiet lead-in.
 #[derive(Debug, Clone)]
 pub struct StreamingAgc {
     gain: f32,
-    initialized: bool,
     target_peak: f32,
+    headroom_peak: f32,
     min_active_peak: f32,
     max_gain: f32,
+    speech_env_peak: f32,
 }
 
 impl Default for StreamingAgc {
@@ -456,7 +461,7 @@ impl Default for StreamingAgc {
 
 impl StreamingAgc {
     pub fn new() -> Self {
-        Self { gain: 1.0, initialized: false, target_peak: 0.45, min_active_peak: 0.0005, max_gain: 64.0 }
+        Self { gain: 1.0, target_peak: 0.42, headroom_peak: 0.80, min_active_peak: 0.0005, max_gain: 64.0, speech_env_peak: 0.0 }
     }
 
     pub fn current_gain(&self) -> f32 {
@@ -468,22 +473,34 @@ impl StreamingAgc {
             return Vec::new();
         }
         let chunk_peak = chunk.iter().fold(0.0_f32, |acc, &s| acc.max(s.abs()));
-        let prev_gain = self.gain;
+        let dt_s = chunk.len() as f32 / SAMPLE_RATE as f32;
 
-        if chunk_peak >= self.min_active_peak {
-            let desired = (self.target_peak / chunk_peak).clamp(1.0, self.max_gain);
-            if !self.initialized {
-                self.gain = desired;
-                self.initialized = true;
-            } else if desired < self.gain {
-                self.gain += (desired - self.gain) * 0.45;
+        // Instant headroom clamp before multiplying any sample: prevents hard square-wave clipping
+        // when a loud speech onset or wake chime follows quiet room noise.
+        let headroom_cap = if chunk_peak > 1e-6 { (self.headroom_peak / chunk_peak).max(1.0) } else { self.max_gain };
+        if self.gain > headroom_cap {
+            self.gain = headroom_cap;
+        }
+        let start_g = self.gain;
+
+        // Track recent active speech envelope (~6 s decay) and hold gain during inter-word silence
+        // pauses (>12 dB below recent speech) instead of pumping room noise back up.
+        let env_decay = (-dt_s / 6.0).exp();
+        self.speech_env_peak = (self.speech_env_peak * env_decay).max(chunk_peak);
+        let is_silence_gap = self.speech_env_peak > 0.03 && chunk_peak < self.speech_env_peak * 0.25;
+
+        if chunk_peak >= self.min_active_peak && !is_silence_gap {
+            let desired = (self.target_peak / chunk_peak).clamp(1.0, self.max_gain).min(headroom_cap);
+            if desired < self.gain {
+                let alpha = 1.0 - (-dt_s / 0.045).exp();
+                self.gain += (desired - self.gain) * alpha;
             } else {
-                self.gain += (desired - self.gain) * 0.18;
+                let alpha = 1.0 - (-dt_s / 0.14).exp();
+                self.gain += (desired - self.gain) * alpha;
             }
         }
 
-        let start_g = if self.initialized && prev_gain == 1.0 && chunk_peak >= self.min_active_peak { self.gain } else { prev_gain };
-        let end_g = self.gain;
+        let end_g = self.gain.min(headroom_cap);
         let n = chunk.len() as f32;
         let mut out = Vec::with_capacity(chunk.len());
         for (i, &s) in chunk.iter().enumerate() {

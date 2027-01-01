@@ -126,6 +126,18 @@ export type VoiceCopy = {
   passthroughTitle: string;
   loadingVoice: string;
   applyThresholds: string;
+  applyToSatellite: string;
+  inheritGlobal: string;
+  thresholdHint: string;
+  rejectFeedbackTitle: string;
+  rejectFeedbackVoice: string;
+  rejectFeedbackAuthz: string;
+  rejectFeedbackOff: string;
+  rejectFeedbackSound: string;
+  rejectFeedbackSpeech: string;
+  rejectSoundUrl: string;
+  previewSound: string;
+  testOnSat: string;
   deletePersonConfirmTitle: string;
   deletePersonConfirmBody: string;
   entriesLabel: string;
@@ -134,6 +146,10 @@ export type VoiceCopy = {
   maxSessionLabel: string;
   secretConfiguredPlaceholder: string;
   utterancePausedHint: string;
+  chimeCutLabel: string;
+  chimeCutAuto: string;
+  chimeCutHint: string;
+  softwareAgc: string;
 };
 
 const EN: VoiceCopy = {
@@ -237,7 +253,7 @@ const EN: VoiceCopy = {
   speakerModel: "Speaker Model",
   defaultLanguage: "Default Language",
   finishedSpeaking: "Smart End-of-Speech",
-  takeShortAnswers: "Accept short follow-up answers",
+  takeShortAnswers: "Accept short commands & follow-up answers",
   trailingSilence: "Trailing silence pad (s)",
   logsTitle: "Voice Engine Logs",
   enrollTitle: "Guided Voice Enrollment",
@@ -263,6 +279,18 @@ const EN: VoiceCopy = {
   passthroughTitle: "Passthrough Mode",
   loadingVoice: "Loading Klar Voice…",
   applyThresholds: "Apply to Engine",
+  applyToSatellite: "Apply to Satellite",
+  inheritGlobal: "Global",
+  thresholdHint: "Lower accepts short/far-field commands more easily; higher enforces stricter speaker matching.",
+  rejectFeedbackTitle: "Voice Guard & Authz Reject Feedback",
+  rejectFeedbackVoice: "Voice Match reject",
+  rejectFeedbackAuthz: "Authz / RBAC deny",
+  rejectFeedbackOff: "Off",
+  rejectFeedbackSound: "Sound cue",
+  rejectFeedbackSpeech: "Spoken notice",
+  rejectSoundUrl: "Custom reject sound URL / media_id (optional)",
+  previewSound: "Preview",
+  testOnSat: "Test cue",
   deletePersonConfirmTitle: "Delete person?",
   deletePersonConfirmBody: "This permanently deletes the person and all stored voice samples.",
   entriesLabel: "entries",
@@ -271,6 +299,10 @@ const EN: VoiceCopy = {
   maxSessionLabel: "Max turn length (s)",
   secretConfiguredPlaceholder: "•••••••• (saved)",
   utterancePausedHint: "Satellite paused — tap Re-open Satellite Mic to continue reading.",
+  chimeCutLabel: "Wake chime cut",
+  chimeCutAuto: "Auto",
+  chimeCutHint: "Drops the first ms after wake to strip custom satellite wake sounds (0 ms = automatic tone detection only; skipped on follow-ups).",
+  softwareAgc: "Software AGC",
 };
 
 const DE: VoiceCopy = {
@@ -374,7 +406,7 @@ const DE: VoiceCopy = {
   speakerModel: "Sprechermodell",
   defaultLanguage: "Standardsprache",
   finishedSpeaking: "Smart End-of-Speech",
-  takeShortAnswers: "Kurze Rückfragen/Antworten zulassen",
+  takeShortAnswers: "Kurze Befehle & Rückfragen zulassen",
   trailingSilence: "End-Stille-Puffer (s)",
   logsTitle: "Voice-Engine-Logs",
   enrollTitle: "Geführtes Stimm-Training",
@@ -400,6 +432,18 @@ const DE: VoiceCopy = {
   passthroughTitle: "Passthrough-Modus",
   loadingVoice: "Lade Klar Voice…",
   applyThresholds: "Für Engine übernehmen",
+  applyToSatellite: "Für Satellit übernehmen",
+  inheritGlobal: "Global",
+  thresholdHint: "Niedriger akzeptiert kurze/entfernte Befehle leichter; höher prüft Stimmen strenger.",
+  rejectFeedbackTitle: "Voice-Guard- & Authz-Ablehnungs-Feedback",
+  rejectFeedbackVoice: "Voice-Match-Ablehnung",
+  rejectFeedbackAuthz: "Authz- / RBAC-Sperre",
+  rejectFeedbackOff: "Aus",
+  rejectFeedbackSound: "Ton-Feedback",
+  rejectFeedbackSpeech: "Sprachansage",
+  rejectSoundUrl: "Eigene Reject-Sound-URL / media_id (optional)",
+  previewSound: "Vorhören",
+  testOnSat: "Ton testen",
   deletePersonConfirmTitle: "Person löschen?",
   deletePersonConfirmBody: "Die Person und alle gespeicherten Stimmproben werden unwiderruflich gelöscht.",
   entriesLabel: "Einträge",
@@ -408,6 +452,10 @@ const DE: VoiceCopy = {
   maxSessionLabel: "Max. Turn-Länge (s)",
   secretConfiguredPlaceholder: "•••••••• (gespeichert)",
   utterancePausedHint: "Satellit pausiert — tippe auf „Satelliten-Mikro erneut öffnen“, um weiterzulesen.",
+  chimeCutLabel: "Wakeword-Chime-Cut",
+  chimeCutAuto: "Auto",
+  chimeCutHint: "Schneidet die ersten ms nach dem Wakeword ab – ideal für freie Tater-Wake-Sounds (0 ms = nur automatische Ton-Erkennung; bei Folgefragen inaktiv).",
+  softwareAgc: "Software-AGC",
 };
 
 export function voiceCopy(locale: string): VoiceCopy {
