@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import voluptuous as vol
+import probatio
 from aiohttp import ClientTimeout
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
@@ -69,10 +69,10 @@ async def _engine_call(
 class _KlarParseTool(llm.Tool):
     name = "klar_parse"
     description = "Parse a natural-language smart-home command using Klar NLU's deterministic 67-language Rust engine."
-    parameters = vol.Schema(
+    parameters = probatio.Schema(
         {
-            vol.Required("text"): str,
-            vol.Optional("language"): str,
+            probatio.Required("text"): str,
+            probatio.Optional("language"): str,
         }
     )
 
@@ -92,7 +92,7 @@ class _KlarParseTool(llm.Tool):
 class _KlarStatusTool(llm.Tool):
     name = "klar_status"
     description = "Inspect Klar Voice & NLU engine health, active STT/TTS engines, hardware acceleration, and benchmark status."
-    parameters = vol.Schema({})
+    parameters = probatio.Schema({})
 
     async def async_call(
         self,
@@ -106,7 +106,7 @@ class _KlarStatusTool(llm.Tool):
 class _KlarVoicesTool(llm.Tool):
     name = "klar_tts_voices"
     description = "List Klar's standard TTS voices, saved/cloned/designed voice profiles, and per-model TTS capabilities."
-    parameters = vol.Schema({})
+    parameters = probatio.Schema({})
 
     async def async_call(
         self,
@@ -120,11 +120,11 @@ class _KlarVoicesTool(llm.Tool):
 class _KlarTeachSttTool(llm.Tool):
     name = "klar_teach_stt_rule"
     description = "Teach Klar's automatic STT Trainer a persistent mishearing repair rule (heard -> target) and Tier-1 ASR boost term."
-    parameters = vol.Schema(
+    parameters = probatio.Schema(
         {
-            vol.Required("heard"): str,
-            vol.Required("target"): str,
-            vol.Optional("language"): str,
+            probatio.Required("heard"): str,
+            probatio.Required("target"): str,
+            probatio.Optional("language"): str,
         }
     )
 
@@ -144,7 +144,7 @@ class _KlarTeachSttTool(llm.Tool):
 class _KlarRecentTurnsTool(llm.Tool):
     name = "klar_recent_conversations"
     description = "Inspect recent Klar NLU conversation journal turns, decisions, recognized speakers, and stage latencies."
-    parameters = vol.Schema({vol.Optional("limit", default=20): vol.All(int, vol.Range(min=1, max=100))})
+    parameters = probatio.Schema({probatio.Optional("limit", default=20): probatio.All(probatio.Coerce(int), probatio.Range(min=1, max=100))})
 
     async def async_call(
         self,
