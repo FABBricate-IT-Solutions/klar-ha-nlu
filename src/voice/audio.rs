@@ -7,7 +7,7 @@ use std::fs;
 use std::io::Cursor;
 use std::path::Path;
 
-pub use crate::voice::denoise::spectral_denoise;
+pub use crate::voice::denoise::{spectral_denoise, suppress_stationary_whine};
 
 /// Convert little-endian signed 16-bit mono PCM bytes to `f32` in `[-1.0, 1.0]`.
 pub fn pcm16_to_f32(pcm: &[u8]) -> Vec<f32> {

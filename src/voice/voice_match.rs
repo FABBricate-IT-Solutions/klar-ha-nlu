@@ -1,6 +1,6 @@
 //! Real-time Voice Match engine: speaker recognition, surgical other-voice trimming & smart EOS.
 
-use crate::voice::audio::normalize_speech;
+use crate::voice::audio::{normalize_speech, suppress_stationary_whine};
 use crate::voice::config::{FRAME_SAMPLES, SAMPLE_RATE};
 use crate::voice::embedder::SpeakerEmbedder;
 use crate::voice::people::{PeopleStore, Person};
@@ -530,7 +530,8 @@ impl VoiceMatchSession {
     }
 
     fn embed_normalized(&self, audio: &[f32]) -> Result<Vec<f32>, String> {
-        let leveled = normalize_speech(audio, -18.0, 0.85, 34.0);
+        let cleaned = if self.cfg.denoise_enabled { suppress_stationary_whine(audio, None) } else { audio.to_vec() };
+        let leveled = normalize_speech(&cleaned, -18.0, 0.85, 34.0);
         self.embedder.embed(&leveled)
     }
 

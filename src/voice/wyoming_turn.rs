@@ -2,6 +2,7 @@
 
 use crate::voice::audio::{
     append_trailing_silence, consonant_retention_ratio, highpass_voice, normalize_speech, speech_retention_ratio, speech_snr_db,
+    suppress_stationary_whine,
 };
 use crate::voice::config::SAMPLE_RATE;
 use crate::voice::feedback::{deliver_guard_feedback, GuardRejectKind, GuardRejectNotice};
@@ -141,7 +142,12 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
                 (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => &raw[lo..hi],
                 _ => post_chime_raw,
             };
-            let iso_input = normalize_speech(&highpass_voice(raw_span), -18.0, 0.85, 24.0);
+            let pre_vox = if sat_cfg.denoise_enabled && settings.spectral_denoise {
+                suppress_stationary_whine(&highpass_voice(raw_span), None)
+            } else {
+                highpass_voice(raw_span)
+            };
+            let iso_input = normalize_speech(&pre_vox, -18.0, 0.85, 24.0);
             let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
             let min_hi_retention = if summary.other_voice_removed_s > 0.0 { 0.42 } else { 0.65 };
 
