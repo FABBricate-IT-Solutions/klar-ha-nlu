@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Tích hợp này nói chuyện với Assist. Một động cơ riêng phân tích giọng nói: ứng dụng Klar NLU, tiến trình kèm theo hoặc Docker. Trên Home Assistant OS hãy cài ứng dụng và chọn Dùng ứng dụng Klar NLU. Không có ứng dụng thì khởi động động cơ kèm theo. Đừng chạy cả hai. {apps}",
+        "title": "Klar",
+        "description": "Tích hợp này nói chuyện với Assist. Một động cơ riêng phân tích giọng nói: ứng dụng Klar, tiến trình kèm theo hoặc Docker. Trên Home Assistant OS hãy cài ứng dụng và chọn Dùng ứng dụng Klar. Không có ứng dụng thì khởi động động cơ kèm theo. Đừng chạy cả hai. {apps}",
         "data": {
           "mode": "Động cơ",
           "channel": "Kênh phát hành",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar không trả lời tại URL đó. Hãy kiểm tra App hoặc URL."
     },
     "abort": {
-      "already_configured": "Klar NLU đã được thiết lập",
+      "already_configured": "Klar đã được thiết lập",
       "reauth_successful": "Đã cập nhật kết nối Klar"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Giọng nói, ngôn ngữ Assist và LLM nằm trong UI vận hành Klar (Cài đặt). Biểu mẫu này chỉ kết nối máy: URL, token và kênh. {apps}",
         "data": {
           "mode": "Động cơ",
@@ -37,7 +37,7 @@
           "mode": "App hoặc động cơ tích hợp sẵn. Chuyển đổi bất cứ lúc nào. Trên thanh bên, động cơ tích hợp sẵn có tên Klar engine và không nằm trong mục Apps.",
           "token": "Cùng token với ứng dụng Klar.",
           "assist_filter": "Bật: chỉ những gì Assist thấy. Tắt: cả thực thể ẩn.",
-          "channel": "Đổi bất cứ lúc nào. Staging trỏ tới Klar NLU (Staging)."
+          "channel": "Đổi bất cứ lúc nào. Staging trỏ tới Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Khởi động động cơ kèm theo (không có app)",
-        "remote": "Dùng ứng dụng Klar NLU hoặc Docker"
+        "remote": "Dùng ứng dụng Klar hoặc Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Động cơ Klar đã dừng",
-      "description": "Tiến trình Klar kèm theo không chạy. Tải lại Klar NLU trong Cài đặt → Thiết bị và dịch vụ."
+      "description": "Tiến trình Klar kèm theo không chạy. Tải lại Klar trong Cài đặt → Thiết bị và dịch vụ."
     },
     "version_mismatch": {
       "title": "Phiên bản Klar không khớp",

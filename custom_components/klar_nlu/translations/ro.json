@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Această integrare vorbește cu Assist. Un motor separat analizează vorbirea: aplicația Klar NLU, procesul inclus sau Docker. Pe Home Assistant OS instalați și aplicația, apoi alegeți Folosește aplicația Klar NLU. Fără aplicație porniți motorul inclus. Nu rulați ambele. {apps}",
+        "title": "Klar",
+        "description": "Această integrare vorbește cu Assist. Un motor separat analizează vorbirea: aplicația Klar, procesul inclus sau Docker. Pe Home Assistant OS instalați și aplicația, apoi alegeți Folosește aplicația Klar. Fără aplicație porniți motorul inclus. Nu rulați ambele. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Canal de lansare",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar nu a răspuns la acest URL. Verificați App sau URL-ul."
     },
     "abort": {
-      "already_configured": "Klar NLU este deja configurat",
+      "already_configured": "Klar este deja configurat",
       "reauth_successful": "Conexiunea Klar a fost actualizată"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Vocea, limbile Assist și LLM-ul sunt în UI-ul operator Klar (Setări). Acest formular conectează doar motorul: URL, token și canal. {apps}",
         "data": {
           "mode": "Motor",
@@ -37,7 +37,7 @@
           "mode": "App sau motorul inclus. Puteți schimba oricând. Motorul inclus apare în bara laterală ca Klar engine și nu este listat în Apps.",
           "token": "Același token ca în aplicația Klar.",
           "assist_filter": "Pornit: doar ce vede Assist. Oprit: și entități ascunse.",
-          "channel": "Oricând. Staging indică Klar NLU (Staging)."
+          "channel": "Oricând. Staging indică Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Pornește motorul inclus (fără aplicație)",
-        "remote": "Folosește aplicația Klar NLU sau Docker"
+        "remote": "Folosește aplicația Klar sau Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Motorul Klar s-a oprit",
-      "description": "Procesul Klar inclus nu rulează. Reîncărcați Klar NLU din Setări → Dispozitive și servicii."
+      "description": "Procesul Klar inclus nu rulează. Reîncărcați Klar din Setări → Dispozitive și servicii."
     },
     "version_mismatch": {
       "title": "Versiunile Klar nu se potrivesc",

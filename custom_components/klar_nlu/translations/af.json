@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Hierdie integrasie praat met Assist. ’n Aparte enjin ontleed spraak: die Klar NLU-app, hierdie gebundelde proses of Docker. Op Home Assistant OS installeer ook die app en kies Gebruik die Klar NLU-app. Sonder die app, begin die gebundelde enjin. Moenie albei laat loop nie. {apps}",
+        "title": "Klar",
+        "description": "Hierdie integrasie praat met Assist. ’n Aparte enjin ontleed spraak: die Klar-app, hierdie gebundelde proses of Docker. Op Home Assistant OS installeer ook die app en kies Gebruik die Klar-app. Sonder die app, begin die gebundelde enjin. Moenie albei laat loop nie. {apps}",
         "data": {
           "mode": "Enjin",
           "channel": "Vrystellingskanaal",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar het nie by daardie URL geantwoord nie. Gaan die App of die URL na."
     },
     "abort": {
-      "already_configured": "Klar NLU is al opgestel",
+      "already_configured": "Klar is al opgestel",
       "reauth_successful": "Klar-verbinding opgedateer"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Stem, Assist-tale en die LLM leef in die Klar-operateur-UI (Instellings). Hierdie vorm verbind net die enjin: URL, token en kanaal. {apps}",
         "data": {
           "mode": "Enjin",
@@ -37,7 +37,7 @@
           "mode": "App of ingeboude enjin. Wissel enige tyd. Die ingeboude enjin se kantbalk heet Klar engine en word nie onder Apps gelys nie.",
           "token": "Dieselfde token as in die Klar-app.",
           "assist_filter": "Aan: net wat Assist mag sien. Af: ook versteekte entiteite.",
-          "channel": "Enige tyd. Staging wys na Klar NLU (Staging)."
+          "channel": "Enige tyd. Staging wys na Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Begin die gebundelde enjin (sonder app)",
-        "remote": "Gebruik die Klar NLU-app of Docker"
+        "remote": "Gebruik die Klar-app of Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar-enjin gestop",
-      "description": "Die gebundelde Klar-proses loop nie. Herlaai Klar NLU in Instellings → Toestelle en dienste."
+      "description": "Die gebundelde Klar-proses loop nie. Herlaai Klar in Instellings → Toestelle en dienste."
     },
     "version_mismatch": {
       "title": "Klar-weergawes stem nie ooreen nie",

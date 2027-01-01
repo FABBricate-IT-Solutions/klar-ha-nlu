@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Integrazio honek Assist-ekin hitz egiten du. Motor bereizi batek aztertzen du ahotsa: Klar NLU aplikazioa, prozesu bildua edo Docker. Home Assistant OS-en instalatu aplikazioa eta aukeratu Erabili Klar NLU aplikazioa. Aplikaziorik gabe, abiarazi motor bildua. Ez exekutatu biak. {apps}",
+        "title": "Klar",
+        "description": "Integrazio honek Assist-ekin hitz egiten du. Motor bereizi batek aztertzen du ahotsa: Klar aplikazioa, prozesu bildua edo Docker. Home Assistant OS-en instalatu aplikazioa eta aukeratu Erabili Klar aplikazioa. Aplikaziorik gabe, abiarazi motor bildua. Ez exekutatu biak. {apps}",
         "data": {
           "mode": "Motorra",
           "channel": "Argitalpen kanala",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar-ek ez du erantzun URL horretan. Egiaztatu aplikazioa edo URLa."
     },
     "abort": {
-      "already_configured": "Klar NLU dagoeneko konfiguratuta dago",
+      "already_configured": "Klar dagoeneko konfiguratuta dago",
       "reauth_successful": "Klar konexioa eguneratu da"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Ahotsa, Assist hizkuntzak eta LLM Klar operadorearen UIan daude (Ezarpenak). Inprimaki honek motorra soilik konektatzen du: URL, tokena eta kanala. {apps}",
         "data": {
           "mode": "Motorra",
@@ -37,7 +37,7 @@
           "mode": "Aplikazioa edo motor integratua. Edozein unetan alda dezakezu. Motor integratuak Klar engine izena du alboko barran, eta ez dago aplikazioen zerrendan.",
           "token": "Klar aplikazioko token bera.",
           "assist_filter": "Piztuta: Assist-ek ikusten duena soilik. Itzalita: ezkutuko entitateak ere.",
-          "channel": "Edozein unetan. Staging-ek Klar NLU (Staging) seinalatzen du."
+          "channel": "Edozein unetan. Staging-ek Klar (Staging) seinalatzen du."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Abiarazi motor bildua (aplikaziorik gabe)",
-        "remote": "Erabili Klar NLU aplikazioa edo Docker"
+        "remote": "Erabili Klar aplikazioa edo Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar motorra gelditu da",
-      "description": "Klar prozesu bildua ez dago martxan. Kargatu berriro Klar NLU Ezarpenak → Gailuak eta zerbitzuak atalean."
+      "description": "Klar prozesu bildua ez dago martxan. Kargatu berriro Klar Ezarpenak → Gailuak eta zerbitzuak atalean."
     },
     "version_mismatch": {
       "title": "Klar bertsioak ez datoz bat",

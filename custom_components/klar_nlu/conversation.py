@@ -172,7 +172,7 @@ def _speech_result(pack: str, speech: str, published: bool, open_mic: bool) -> C
 
 
 class KlarConversationEntity(ConversationEntity):
-    _attr_name = "Klar NLU"
+    _attr_name = "Klar"
     _attr_supported_features = conversation.ConversationEntityFeature.CONTROL
     _attr_supports_streaming = True
 
@@ -182,7 +182,7 @@ class KlarConversationEntity(ConversationEntity):
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="Klar NLU",
+            name="Klar",
             manufacturer="FABBricate IT Solutions",
         )
 

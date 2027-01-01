@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "See integratsioon räägib Assistiga. Eraldi mootor parsib kõne: Klar NLU rakendus, kaasasolev protsess või Docker. Home Assistant OS-is paigalda ka rakendus ja vali Kasuta Klar NLU rakendust. Ilma rakenduseta käivita kaasasolev mootor. Ära jooksuta mõlemat. {apps}",
+        "title": "Klar",
+        "description": "See integratsioon räägib Assistiga. Eraldi mootor parsib kõne: Klar rakendus, kaasasolev protsess või Docker. Home Assistant OS-is paigalda ka rakendus ja vali Kasuta Klar rakendust. Ilma rakenduseta käivita kaasasolev mootor. Ära jooksuta mõlemat. {apps}",
         "data": {
           "mode": "Mootor",
           "channel": "Väljalaskekanal",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar ei vastanud sellel URL-il. Kontrolli rakendust või URL-i."
     },
     "abort": {
-      "already_configured": "Klar NLU on juba seadistatud",
+      "already_configured": "Klar on juba seadistatud",
       "reauth_successful": "Klari ühendus on uuendatud"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Hääl, Assisti keeled ja LLM on Klari operaatori UI-s (Seaded). See vorm ühendab ainult mootori: URL, token ja kanal. {apps}",
         "data": {
           "mode": "Mootor",
@@ -37,7 +37,7 @@
           "mode": "Rakendus või kaasapandud mootor. Saad igal ajal vahetada. Kaasapandud mootori nimi külgribal on Klar engine ja seda ei ole rakenduste loendis.",
           "token": "Sama tõend mis Klar rakenduses.",
           "assist_filter": "Sees: ainult see, mida Assist näeb. Väljas: ka peidetud olemid.",
-          "channel": "Igal ajal. Staging osutab Klar NLU (Staging)."
+          "channel": "Igal ajal. Staging osutab Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Käivita kaasasolev mootor (ilma rakenduseta)",
-        "remote": "Kasuta Klar NLU rakendust või Dockerit"
+        "remote": "Kasuta Klar rakendust või Dockerit"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar mootor seiskus",
-      "description": "Kaasasolev Klar protsess ei tööta. Laadi Klar NLU uuesti jaotisest Seaded → Seadmed ja teenused."
+      "description": "Kaasasolev Klar protsess ei tööta. Laadi Klar uuesti jaotisest Seaded → Seadmed ja teenused."
     },
     "version_mismatch": {
       "title": "Klari versioonid ei ühti",

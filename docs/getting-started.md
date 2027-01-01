@@ -54,17 +54,18 @@ Sagt Assist, das Gerät fehle, ist es meist nicht freigegeben — kein Sprachpro
 
 Einstellungen → Sprachassistenten → Pipeline bearbeiten:
 
-- **Conversation-Agent:** Klar NLU
-- Sprache-zu-Text / Text-zu-Sprache: beliebig. Klar embeddet weder Whisper noch Piper. Home Assistant Cloud ist der einzige Eintrag, bis eine lokale Sprach-App installiert ist (Wyoming Whisper oder Speech-to-Phrase, und Piper).
+- **Conversation-Agent:** `Klar` (`conversation.klar_nlu`)
+- **Sprache-zu-Text (STT):** `klar-voice` (`stt.klar_voice` über Wyoming-Port `10541` — eingebaute lokale ONNX-Modelle Whisper/Parakeet/Cohere, Live-Streaming-GPU oder Weiterleitung an jeden HA-STT-Dienst) oder beliebiges eigenes STT.
+- **Text-zu-Sprache (TTS):** `Klar Voice TTS` (`tts.klar_nlu_klar_voice_tts` — eingebautes Kokoro/Piper ONNX, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic & PocketTTS mit Zero-FFmpeg-Streaming) oder beliebiges eigenes TTS.
 
-**Freigeben** listet Assistenten, keine Conversation-Agents. Klar fügt keine Spalte hinzu. Sichtbar sind Assist und, falls installiert, Alexa. Geräte für **Assist** freigeben. Alexa ist ein anderer Assistent. Danach die Assist-Pipeline bearbeiten und den Conversation-Agent auf Klar NLU stellen.
+**Freigeben** listet Assistenten, keine Conversation-Agents. Klar fügt keine Spalte hinzu. Sichtbar sind Assist und, falls installiert, Alexa. Geräte für **Assist** freigeben. Alexa ist ein anderer Assistent. Danach die Assist-Pipeline bearbeiten und den Conversation-Agent auf Klar stellen.
 
 ## Sprachsatellit
 
-Ein 3rd-Reality-Voice-&-Music-Assistant (und jeder andere Assist-Satellit) ist Mikrofon und Lautsprecher. Klar ist nur das Sprachverständnis.
+Ein Voice-PE-, Satellite1- oder 3rd-Reality-Assist-Satellit ist Mikrofon und Lautsprecher.
 
-- Wakeword: Klar hat keines. Auf diesem Lautsprecher ist der Standard **Okay Nabu**. Ändern auf der ESPHome-Geräteseite unter Konfiguration (Okay Nabu, Hey Jarvis, Hey Mycroft). Erst das Wakeword, dann der Satz.
-- Die Pipeline dieses Satelliten braucht den Conversation-Agent **Klar NLU** plus die oben gewählte Sprache-zu-Text- und Text-zu-Sprache-Engine. „Lokal“ heißt: diese Sprach-Apps laufen im Haus. Klar ersetzt sie nicht.
+- Wakeword: läuft direkt auf dem Satelliten (z. B. **Okay Nabu**, **Hey Jarvis**, **Hey Mycroft**). Erst das Wakeword, dann der Satz. Klar entfernt den Satelliten-Wakeword-Chime automatisch.
+- Die Pipeline dieses Satelliten nutzt den Conversation-Agent **Klar**, optional kombiniert mit **Klar Voice** (`stt.klar_voice`) für Sprechererkennung, VoxLock, LED-Personenfarbe & Turbo-Preset sowie **Klar Voice TTS** (`tts.klar_nlu_klar_voice_tts`) für Streaming-Sprachausgabe.
 
 Nicht den LLM-Agenten als Engine wählen. Sonst umgeht Assist Klar und das Modell darf Geräte anfassen.
 

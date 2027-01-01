@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "An kesunwans ma a gews orth Assist. Jynn dyffrans a dhiskwedh kows: an app Klar NLU, an argerdh kessyss, po Docker. War Home Assistant OS gwra installya an app ynwedh ha dewis Usya an app Klar NLU. Heb an app, dalleth an jynn kessyss. Na wra rewlya an dhew. {apps}",
+        "title": "Klar",
+        "description": "An kesunwans ma a gews orth Assist. Jynn dyffrans a dhiskwedh kows: an app Klar, an argerdh kessyss, po Docker. War Home Assistant OS gwra installya an app ynwedh ha dewis Usya an app Klar. Heb an app, dalleth an jynn kessyss. Na wra rewlya an dhew. {apps}",
         "data": {
           "mode": "Jynn",
           "channel": "Kanel dyllo",
@@ -17,14 +17,14 @@
       "cannot_connect": "Ny worthybis Klar orth an URL na. Hwither an App po an URL."
     },
     "abort": {
-      "already_configured": "Klar NLU yw settys seulabrys",
+      "already_configured": "Klar yw settys seulabrys",
       "reauth_successful": "Junyans Klar nowedhys"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Y lev, yethow Assist, ha'n LLM yw y'n UI gwithyas Klar (Settyansow). An furvlen ma a jun an jynn hepken: URL, tokn ha kanel. {apps}",
         "data": {
           "mode": "Jynn",
@@ -37,7 +37,7 @@
           "mode": "App po jynn a-ji. Y hyllir chanjya pub prys. Barr tenewen an jynn a-ji yw henwys Klar engine ha nyns yw rolys yn-dann Apps.",
           "token": "An keth tokyn avel y’n app Klar.",
           "assist_filter": "War: yn unnik an pyth a wel Assist. Dhe-ves: entites kudh ynwedh.",
-          "channel": "Pub termyn. Staging a boynt orth Klar NLU (Staging)."
+          "channel": "Pub termyn. Staging a boynt orth Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Dalleth an jynn kessyss (heb app)",
-        "remote": "Usya an app Klar NLU po Docker"
+        "remote": "Usya an app Klar po Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Jynn Klar a hedhis",
-      "description": "Nyns yw an argerdh Klar kessyss ow rewlya. Dasgarga Klar NLU yn Settyansow → Devisys ha gonisyow."
+      "description": "Nyns yw an argerdh Klar kessyss ow rewlya. Dasgarga Klar yn Settyansow → Devisys ha gonisyow."
     },
     "version_mismatch": {
       "title": "Versyons Klar dihaval",

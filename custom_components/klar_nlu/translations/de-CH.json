@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Die Integration redet mit Assist. D'Engine lauft als Klar-NLU-App, mitglieferte Prozess oder Docker. Uf Home Assistant OS d App installiere und Klar-NLU-App wähle. Ohni App Mitglieferte Engine starte. Nöd beides. De Release-Kanal cha mer spöter wächsle. {apps}",
+        "title": "Klar",
+        "description": "Die Integration redet mit Assist. D'Engine lauft als Klar-App, mitglieferte Prozess oder Docker. Uf Home Assistant OS d App installiere und Klar-App wähle. Ohni App Mitglieferte Engine starte. Nöd beides. De Release-Kanal cha mer spöter wächsle. {apps}",
         "data": {
           "mode": "Engine",
           "channel": "Release-Kanal",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar hat unter dieser URL nicht geantwortet. App oder URL prüfen."
     },
     "abort": {
-      "already_configured": "Klar NLU isch scho ygrichtet",
+      "already_configured": "Klar isch scho ygrichtet",
       "reauth_successful": "Klar-Verbindung aktualisiert"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Stimm, Assist-Sprache und s LLM liged i de Klar-Operator-UI (Istellige). Das Formular verbindet nur d Engine: URL, Token und Kanal. {apps}",
         "data": {
           "mode": "Engine",
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Mitglieferte Engine starte (ohne App)",
-        "remote": "Klar-NLU-App oder Docker bruche"
+        "remote": "Klar-App oder Docker bruche"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar-Engine gstoppt",
-      "description": "De mitglieferte Klar-Prozess lauft nöd. Lad Klar NLU under Istellige → Grät und Dienst neu."
+      "description": "De mitglieferte Klar-Prozess lauft nöd. Lad Klar under Istellige → Grät und Dienst neu."
     },
     "version_mismatch": {
       "title": "Klar-Versionsmix",

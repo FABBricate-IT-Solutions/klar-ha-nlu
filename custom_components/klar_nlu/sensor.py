@@ -60,7 +60,7 @@ class KlarTurnSensor(SensorEntity):
         self._attr_icon = icon
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="Klar NLU",
+            name="Klar",
             manufacturer="FABBricate IT Solutions",
         )
 

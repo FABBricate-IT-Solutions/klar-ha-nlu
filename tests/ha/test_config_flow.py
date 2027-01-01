@@ -182,19 +182,19 @@ class AddonDetectionTests(unittest.TestCase):
             },
             config=types.SimpleNamespace(language="de"),
         )
-        self.assertEqual(config_flow.detected_klar_apps(hass), ["Klar NLU (Staging)"])
-        self.assertIn("Klar NLU (Staging)", config_flow.addon_status_note(hass))
+        self.assertEqual(config_flow.detected_klar_apps(hass), ["Klar (Staging)"])
+        self.assertIn("Klar (Staging)", config_flow.addon_status_note(hass))
         hass.config.language = "en"
         self.assertIn("Detected", config_flow.addon_status_note(hass))
         hass.data["frontend_panels"] = {}
         self.assertIn("No Klar App", config_flow.addon_status_note(hass))
 
     def test_suggested_setup_prefers_the_running_app(self) -> None:
-        stable = config_flow.suggested_setup(["Klar NLU", "Klar NLU (Staging)"])
+        stable = config_flow.suggested_setup(["Klar", "Klar (Staging)"])
         self.assertEqual(stable[config_flow.CONF_MODE], config_flow.MODE_REMOTE)
         self.assertEqual(stable[config_flow.CONF_URL], config_flow.DEFAULT_ADDON_URL)
         self.assertEqual(stable[config_flow.CONF_CHANNEL], config_flow.CHANNEL_STABLE)
-        staging = config_flow.suggested_setup(["Klar NLU (Staging)"])
+        staging = config_flow.suggested_setup(["Klar (Staging)"])
         self.assertEqual(staging[config_flow.CONF_URL], config_flow.DEFAULT_STAGING_ADDON_URL)
         bundled = config_flow.suggested_setup([])
         self.assertEqual(bundled[config_flow.CONF_MODE], config_flow.MODE_LOCAL)
@@ -202,11 +202,11 @@ class AddonDetectionTests(unittest.TestCase):
 
     def test_suggested_setup_uses_supervisor_hostname(self) -> None:
         stable = config_flow.suggested_setup(
-            ["Klar NLU"], {"stable": "8db2ab02-klar-nlu"}
+            ["Klar"], {"stable": "8db2ab02-klar-nlu"}
         )
         self.assertEqual(stable[config_flow.CONF_URL], "http://8db2ab02-klar-nlu:10520")
         staging = config_flow.suggested_setup(
-            ["Klar NLU (Staging)"], {"staging": "8db2ab02-klar-nlu-staging"}
+            ["Klar (Staging)"], {"staging": "8db2ab02-klar-nlu-staging"}
         )
         self.assertEqual(
             staging[config_flow.CONF_URL], "http://8db2ab02-klar-nlu-staging:10520"

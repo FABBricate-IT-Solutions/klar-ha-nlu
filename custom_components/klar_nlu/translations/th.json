@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "การเชื่อมต่อนี้คุยกับ Assist เครื่องแยกจะถอดเสียง: แอป Klar NLU โปรเซสที่มากับตัว หรือ Docker บน Home Assistant OS ให้ติดตั้งแอปแล้วเลือกใช้แอป Klar NLU ถ้าไม่มีแอป ให้เริ่มเอนจินที่มากับตัว อย่าเปิดทั้งสอง {apps}",
+        "title": "Klar",
+        "description": "การเชื่อมต่อนี้คุยกับ Assist เครื่องแยกจะถอดเสียง: แอป Klar โปรเซสที่มากับตัว หรือ Docker บน Home Assistant OS ให้ติดตั้งแอปแล้วเลือกใช้แอป Klar ถ้าไม่มีแอป ให้เริ่มเอนจินที่มากับตัว อย่าเปิดทั้งสอง {apps}",
         "data": {
           "mode": "เอนจิน",
           "channel": "ช่องเผยแพร่",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar ไม่ตอบสนองที่ URL นั้น ตรวจสอบ App หรือ URL"
     },
     "abort": {
-      "already_configured": "ตั้งค่า Klar NLU แล้ว",
+      "already_configured": "ตั้งค่า Klar แล้ว",
       "reauth_successful": "อัปเดตการเชื่อมต่อ Klar แล้ว"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "เสียง ภาษา Assist และ LLM อยู่ใน UI ผู้ปฏิบัติการของ Klar (การตั้งค่า) แบบฟอร์มนี้เชื่อมต่อเอนจินเท่านั้น: URL โทเค็น และช่องทาง {apps}",
         "data": {
           "mode": "เอนจิน",
@@ -37,7 +37,7 @@
           "mode": "App หรือเอนจินในตัว สลับได้ทุกเมื่อ เอนจินในตัวจะแสดงในแถบข้างด้วยชื่อ Klar engine และไม่อยู่ในรายการ Apps",
           "token": "โทเคนเดียวกับแอป Klar",
           "assist_filter": "เปิด: เฉพาะที่ Assist เห็น ปิด: รวมเอนทิตีที่ซ่อน",
-          "channel": "เปลี่ยนได้ตลอด Staging ชี้ไปที่ Klar NLU (Staging)"
+          "channel": "เปลี่ยนได้ตลอด Staging ชี้ไปที่ Klar (Staging)"
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "เริ่มเอนจินที่มากับตัว (ไม่มีแอป)",
-        "remote": "ใช้แอป Klar NLU หรือ Docker"
+        "remote": "ใช้แอป Klar หรือ Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "เอนจิน Klar หยุด",
-      "description": "โปรเซส Klar ที่มากับตัวไม่ได้ทำงาน โหลด Klar NLU ใหม่ที่ การตั้งค่า → อุปกรณ์และบริการ"
+      "description": "โปรเซส Klar ที่มากับตัวไม่ได้ทำงาน โหลด Klar ใหม่ที่ การตั้งค่า → อุปกรณ์และบริการ"
     },
     "version_mismatch": {
       "title": "เวอร์ชันของ Klar ไม่ตรงกัน",

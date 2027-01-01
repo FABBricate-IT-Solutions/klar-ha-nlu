@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Ši integracija kalba su Assist. Atskiras variklis analizuoja kalbą: Klar NLU programa, pridedamas procesas arba Docker. Home Assistant OS įdiekite ir programą, tada rinkitės Naudoti Klar NLU programą. Be programos paleiskite pridedamą variklį. Nenaudokite abiejų. {apps}",
+        "title": "Klar",
+        "description": "Ši integracija kalba su Assist. Atskiras variklis analizuoja kalbą: Klar programa, pridedamas procesas arba Docker. Home Assistant OS įdiekite ir programą, tada rinkitės Naudoti Klar programą. Be programos paleiskite pridedamą variklį. Nenaudokite abiejų. {apps}",
         "data": {
           "mode": "Variklis",
           "channel": "Leidimo kanalas",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar šiuo URL neatsakė. Patikrinkite programą arba URL."
     },
     "abort": {
-      "already_configured": "Klar NLU jau sukonfigūruotas",
+      "already_configured": "Klar jau sukonfigūruotas",
       "reauth_successful": "Klar ryšys atnaujintas"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Balsas, Assist kalbos ir LLM yra Klar operatoriaus sąsajoje (Nuostatos). Ši forma tik prijungia variklį: URL, prieigos raktas ir kanalas. {apps}",
         "data": {
           "mode": "Variklis",
@@ -37,7 +37,7 @@
           "mode": "Programa arba integruotas variklis. Perjungti galima bet kada. Integruoto variklio šoninė juosta vadinasi Klar engine ir nerodoma tarp programų.",
           "token": "Tas pats raktas kaip Klar programoje.",
           "assist_filter": "Įjungta: tik tai, ką mato Assist. Išjungta: ir paslėpti objektai.",
-          "channel": "Bet kada. Staging nurodo Klar NLU (Staging)."
+          "channel": "Bet kada. Staging nurodo Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Paleisti pridedamą variklį (be programėlės)",
-        "remote": "Naudoti Klar NLU programą arba Docker"
+        "remote": "Naudoti Klar programą arba Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar variklis sustojo",
-      "description": "Pridedamas Klar procesas neveikia. Įkelkite Klar NLU iš naujo: Nuostatos → Įrenginiai ir paslaugos."
+      "description": "Pridedamas Klar procesas neveikia. Įkelkite Klar iš naujo: Nuostatos → Įrenginiai ir paslaugos."
     },
     "version_mismatch": {
       "title": "Klar versijos nesutampa",

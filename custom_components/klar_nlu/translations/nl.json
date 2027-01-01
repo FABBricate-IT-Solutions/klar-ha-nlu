@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Deze integratie praat met Assist. Een aparte engine herkent spraak: de Klar NLU-app, dit meegeleverde proces of Docker. Op Home Assistant OS ook de app installeren en Klar NLU-app gebruiken kiezen. Zonder app de meegeleverde engine starten. Niet allebei. Het releasekanaal kun je later wijzigen. {apps}",
+        "title": "Klar",
+        "description": "Deze integratie praat met Assist. Een aparte engine herkent spraak: de Klar-app, dit meegeleverde proces of Docker. Op Home Assistant OS ook de app installeren en Klar-app gebruiken kiezen. Zonder app de meegeleverde engine starten. Niet allebei. Het releasekanaal kun je later wijzigen. {apps}",
         "data": {
           "mode": "Engine",
           "channel": "Releasekanaal",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar gaf geen antwoord op die URL. Controleer de App of de URL."
     },
     "abort": {
-      "already_configured": "Klar NLU is al ingesteld",
+      "already_configured": "Klar is al ingesteld",
       "reauth_successful": "Klar-verbinding bijgewerkt"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Stem, Assist-talen en de LLM staan in de Klar-operator-UI (Instellingen). Dit formulier koppelt alleen de engine: URL, token en kanaal. {apps}",
         "data": {
           "mode": "Engine",
@@ -37,7 +37,7 @@
           "mode": "App of meegeleverde engine. Je kunt altijd wisselen. De meegeleverde engine heet in de zijbalk Klar engine en staat niet bij Apps.",
           "token": "Dezelfde token als in de Klar-app.",
           "assist_filter": "Aan: alleen wat Assist mag zien. Uit: ook verborgen entiteiten.",
-          "channel": "Altijd. Staging wijst naar Klar NLU (Staging), Stable naar de app of de meegeleverde engine."
+          "channel": "Altijd. Staging wijst naar Klar (Staging), Stable naar de app of de meegeleverde engine."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Meegeleverde engine starten (zonder app)",
-        "remote": "Klar NLU-app of Docker gebruiken"
+        "remote": "Klar-app of Docker gebruiken"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar-engine gestopt",
-      "description": "Het meegeleverde Klar-proces draait niet. Herlaad Klar NLU via Instellingen → Apparaten en diensten."
+      "description": "Het meegeleverde Klar-proces draait niet. Herlaad Klar via Instellingen → Apparaten en diensten."
     },
     "version_mismatch": {
       "title": "Klar-versies komen niet overeen",

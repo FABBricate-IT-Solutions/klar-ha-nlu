@@ -503,7 +503,7 @@ fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
     json!({
         "asr": [{
             "name": "klar-voice",
-            "description": "Klar Voice — Native Speaker Recognition, VoxLock Isolation & Voice Trimming STT (Klar NLU)",
+            "description": "Klar Voice — Native Speaker Recognition, VoxLock Isolation & Voice Trimming STT (Klar)",
             "attribution": {
                 "name": "FABBricate IT Solutions",
                 "url": "https://github.com/FABBricate-IT-Solutions/klar-ha-nlu"

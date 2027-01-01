@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Táto integrácia hovorí s Assistom. Samostatný engine rozoberá reč: aplikácia Klar NLU, priložený proces alebo Docker. Na Home Assistant OS nainštalujte aj aplikáciu a zvoľte Použiť aplikáciu Klar NLU. Bez aplikácie spustite priložený engine. Nespúšťajte oboje. {apps}",
+        "title": "Klar",
+        "description": "Táto integrácia hovorí s Assistom. Samostatný engine rozoberá reč: aplikácia Klar, priložený proces alebo Docker. Na Home Assistant OS nainštalujte aj aplikáciu a zvoľte Použiť aplikáciu Klar. Bez aplikácie spustite priložený engine. Nespúšťajte oboje. {apps}",
         "data": {
           "mode": "Engine",
           "channel": "Kanál vydania",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar na tejto URL neodpovedal. Skontroluj aplikáciu alebo URL."
     },
     "abort": {
-      "already_configured": "Klar NLU je už nastavené",
+      "already_configured": "Klar je už nastavené",
       "reauth_successful": "Pripojenie ku Klar aktualizované"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Hlas, jazyky Assist a LLM sú v operátorskom UI Klar (Nastavenia). Tento formulár len pripája engine: URL, token a kanál. {apps}",
         "data": {
           "mode": "Engine",
@@ -37,7 +37,7 @@
           "mode": "Aplikácia alebo vstavaný engine. Prepnúť môžeš kedykoľvek. Vstavaný engine má v bočnom paneli názov Klar engine a medzi aplikáciami ho nenájdeš.",
           "token": "Rovnaký token ako v aplikácii Klar.",
           "assist_filter": "Zapnuté: len to, čo vidí Assist. Vypnuté: aj skryté entity.",
-          "channel": "Kedykoľvek. Staging ukazuje na Klar NLU (Staging)."
+          "channel": "Kedykoľvek. Staging ukazuje na Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Spustiť priložený engine (bez aplikácie)",
-        "remote": "Použiť aplikáciu Klar NLU alebo Docker"
+        "remote": "Použiť aplikáciu Klar alebo Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar engine zastavený",
-      "description": "Priložený proces Klar nebeží. Znova načítajte Klar NLU v Nastavenia → Zariadenia a služby."
+      "description": "Priložený proces Klar nebeží. Znova načítajte Klar v Nastavenia → Zariadenia a služby."
     },
     "version_mismatch": {
       "title": "Nezhoda verzií Klar",

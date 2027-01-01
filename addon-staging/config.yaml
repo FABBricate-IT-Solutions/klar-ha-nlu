@@ -1,7 +1,7 @@
-name: Klar NLU (Staging)
+name: Klar (Staging)
 version: "2027.1.0"
 slug: klar_nlu_staging
-description: Staging/RC von Klar NLU (67 Sprachen, Assist-Alternative). Nicht Produktion. Image-Tag staging.
+description: Staging/RC von Klar (67-Sprachen-NLU, Klar Voice STT/TTS, VoxLock, Turbo-Preset). Nicht Produktion. Image-Tag staging.
 url: https://github.com/FABBricate-IT-Solutions/klar-ha-nlu
 stage: experimental
 arch:
@@ -17,15 +17,17 @@ ingress: true
 ingress_port: 10520
 ingress_panel: true
 panel_icon: mdi:brain
-panel_title: Klar NLU Staging
+panel_title: Klar Staging
 ports:
   10520/tcp: null
   10500/tcp: null
   10541/tcp: null
+  10542/tcp: null
 ports_description:
   10520/tcp: Web-UI und Parse-API
   10500/tcp: Wyoming Intent
   10541/tcp: Wyoming STT (Klar Voice)
+  10542/tcp: Wyoming TTS (Klar Voice)
 map:
   - type: homeassistant_config
     read_only: true

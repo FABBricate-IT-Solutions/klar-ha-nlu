@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Ta integracija se pogovarja z Assistom. Ločen pogon razčleni govor: aplikacija Klar NLU, priložen proces ali Docker. Na Home Assistant OS namestite tudi aplikacijo in izberite Uporabi aplikacijo Klar NLU. Brez aplikacije zaženite priložen pogon. Ne zaganjajte obojega. {apps}",
+        "title": "Klar",
+        "description": "Ta integracija se pogovarja z Assistom. Ločen pogon razčleni govor: aplikacija Klar, priložen proces ali Docker. Na Home Assistant OS namestite tudi aplikacijo in izberite Uporabi aplikacijo Klar. Brez aplikacije zaženite priložen pogon. Ne zaganjajte obojega. {apps}",
         "data": {
           "mode": "Pogon",
           "channel": "Kanal izdaje",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar se na tem URL-ju ni odzval. Preveri aplikacijo ali URL."
     },
     "abort": {
-      "already_configured": "Klar NLU je že nastavljen",
+      "already_configured": "Klar je že nastavljen",
       "reauth_successful": "Povezava s Klarom posodobljena"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Glas, jeziki Assist in LLM so v Klarjevem operatorskem vmesniku (Nastavitve). Ta obrazec samo poveže motor: URL, žeton in kanal. {apps}",
         "data": {
           "mode": "Pogon",
@@ -37,7 +37,7 @@
           "mode": "Aplikacija ali vgrajeni motor. Preklopiš lahko kadar koli. Vgrajeni motor ima v stranski vrstici ime Klar engine in ni na seznamu aplikacij.",
           "token": "Isti žeton kot v aplikaciji Klar.",
           "assist_filter": "Vklopljeno: samo kar vidi Assist. Izklopljeno: tudi skrite entitete.",
-          "channel": "Kadarkoli. Staging kaže na Klar NLU (Staging)."
+          "channel": "Kadarkoli. Staging kaže na Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Zaženi priložen pogon (brez aplikacije)",
-        "remote": "Uporabi aplikacijo Klar NLU ali Docker"
+        "remote": "Uporabi aplikacijo Klar ali Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Pogon Klar se je ustavil",
-      "description": "Priložen proces Klar ne teče. Ponovno naložite Klar NLU v Nastavitve → Naprave in storitve."
+      "description": "Priložen proces Klar ne teče. Ponovno naložite Klar v Nastavitve → Naprave in storitve."
     },
     "version_mismatch": {
       "title": "Neujemanje različic Klar",
