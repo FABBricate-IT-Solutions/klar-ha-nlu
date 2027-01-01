@@ -199,3 +199,18 @@ async fn lookup_facts_uses_wikidata_and_caches_and_falls_back_to_wikipedia() {
     let wiki = lookup_facts_cached("de", "Wie hoch ist der Mount Everest?", &cache, &fetcher).await;
     assert_eq!(wiki, vec!["Mount Everest. Der Mount Everest ist 8848 Meter hoch."]);
 }
+
+#[test]
+fn genitive_and_inflected_german_fact_subjects_normalize_for_wikidata() {
+    use super::wikidata::{fact_kind, fact_subject, subject_search_candidates};
+
+    assert_eq!(fact_kind("Präsident Deutschlands"), "head");
+    let subj = fact_subject("Präsident Deutschlands", "head");
+    assert_eq!(subj, "deutschlands");
+    assert!(subject_search_candidates(&subj).contains(&"deutschland".to_string()));
+
+    assert_eq!(fact_kind("Wie ist der Name von dem Präsidenten von Deutsch für Deutschland?"), "head");
+    let subj2 = fact_subject("Wie ist der Name von dem Präsidenten von Deutsch für Deutschland?", "head");
+    assert!(!subj2.contains("name"));
+    assert!(subject_search_candidates(&subj2).contains(&"deutschland".to_string()));
+}

@@ -40,11 +40,17 @@ const LED_EFFECTS = [
 
 const PERSONALITIES = [
   { id: "", labelDe: "Globale Klar-Persönlichkeit übernehmen", labelEn: "Use global Klar personality" },
-  { id: "neutral", labelDe: "Neutral · Sachlich & klar", labelEn: "Neutral · Crisp & clear" },
-  { id: "warm", labelDe: "Warm · Freundlich & persönlich", labelEn: "Warm · Friendly & welcoming" },
-  { id: "terse", labelDe: "Kompakt · Ultraschnell & knapp", labelEn: "Terse · Ultra-short & fast" },
-  { id: "witty", labelDe: "Charmant · Leicht humorvoll", labelEn: "Witty · Lightly playful" },
-  { id: "formal", labelDe: "Förmlich · Höflich (Sie)", labelEn: "Formal · Polite & structured" },
+  { id: "default", labelDe: "Standard · Sachlich & klar", labelEn: "Default · Crisp & clear" },
+  { id: "jarvis", labelDe: "Jarvis · Präzise & elegant", labelEn: "Jarvis · Precise & refined" },
+  { id: "butler", labelDe: "Butler · Höflich & zuvorkommend", labelEn: "Butler · Polite & attentive" },
+  { id: "locker", labelDe: "Locker · Entspannt & direkt", labelEn: "Casual · Relaxed & friendly" },
+  { id: "fuersorglich", labelDe: "Fürsorglich · Warm & herzlich", labelEn: "Caring · Warm & supportive" },
+  { id: "party", labelDe: "Party · Gut gelaunt & energisch", labelEn: "Party · Upbeat & lively" },
+  { id: "sarkastisch", labelDe: "Sarkastisch · Trockener Humor", labelEn: "Sarcastic · Dry wit" },
+  { id: "grantig", labelDe: "Grantig · Kurz & brummig", labelEn: "Grumpy · Short & gruff" },
+  { id: "pirat", labelDe: "Pirat · Ahoi-Tonfall", labelEn: "Pirate · Ahoy flavor" },
+  { id: "hippie", labelDe: "Hippie · Entspannt & friedlich", labelEn: "Hippie · Chill & peaceful" },
+  { id: "gollum", labelDe: "Gollum · Mein Schatz", labelEn: "Gollum · My precious" },
 ];
 
 export function VoiceProfilePanel({

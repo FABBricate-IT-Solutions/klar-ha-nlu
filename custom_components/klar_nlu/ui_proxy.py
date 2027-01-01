@@ -341,5 +341,9 @@ class KlarUiProxyView(HomeAssistantView):
                 await streamed.write_eof()
                 return streamed
         except (ClientError, TimeoutError, OSError) as err:
-            _LOGGER.warning("Klar UI proxy failed: %s", err)
+            detail = str(err).strip() or type(err).__name__
+            if isinstance(err, (TimeoutError, ConnectionResetError)) or not str(err).strip():
+                _LOGGER.debug("Klar UI proxy closed (%s)", detail)
+            else:
+                _LOGGER.warning("Klar UI proxy failed (%s): %s", type(err).__name__, detail)
             return web.Response(status=502, text="Klar engine is unreachable")
