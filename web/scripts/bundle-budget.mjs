@@ -60,7 +60,9 @@ const BUDGET = {
   // parallel-lane latency waterfall) synced across all 67 lazy locale packs (~250 kB raw / ~80 kB gzip
   // across 65 on-demand locale chunks; browsers load 1 pack, first-paint entry stays 1286.6 kB / 386.4 kB gzip).
   js: { raw: 5350 * KB, gzip: 1830 * KB },
-  css: { raw: 218 * KB, gzip: 36 * KB },
+  // 222/36 CSS: universal active-orange toggle/checkbox highlight cards (`.klar-toggle-card`, `.voice-toggle`,
+  // `.match-toggle`) matching `.klar-setting-row[data-checked="true"]` across the entire UI (gzip stays ~34.6 kB).
+  css: { raw: 222 * KB, gzip: 36 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

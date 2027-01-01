@@ -195,7 +195,11 @@ export function LexiconLane({
                     onSelectSeed?.(seed.id);
                   }}
                 >
-                  <label className="row match-toggle" onClick={(ev) => ev.stopPropagation()}>
+                  <label
+                    className="row match-toggle"
+                    data-checked={enabled ? "true" : "false"}
+                    onClick={(ev) => ev.stopPropagation()}
+                  >
                     <input
                       type="checkbox"
                       checked={enabled}

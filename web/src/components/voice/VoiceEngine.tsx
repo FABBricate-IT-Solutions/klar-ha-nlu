@@ -434,7 +434,10 @@ export function VoiceEngine({
               </>
             )}
 
-            <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+            <label
+              data-checked={form.auto_asr_boost ? "true" : "false"}
+              className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+            >
               <span>{copy.autoAsrBoost}</span>
               <Switch checked={form.auto_asr_boost} onCheckedChange={(v) => set("auto_asr_boost", v)} />
             </label>
@@ -474,7 +477,10 @@ export function VoiceEngine({
                   />
                 </label>
               </div>
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.publish_ha_sensors ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.publishHaSensors}</span>
                 <Switch checked={form.publish_ha_sensors} onCheckedChange={(v) => set("publish_ha_sensors", v)} />
               </label>
@@ -566,15 +572,24 @@ export function VoiceEngine({
             </label>
 
             <div className="grid gap-2">
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.take_short_answers ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.takeShortAnswers}</span>
                 <Switch checked={form.take_short_answers} onCheckedChange={(v) => set("take_short_answers", v)} />
               </label>
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.spectral_denoise ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.denoise}</span>
                 <Switch checked={form.spectral_denoise} onCheckedChange={(v) => set("spectral_denoise", v)} />
               </label>
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.voice_isolation ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.voxlockIsolation}</span>
                 <Switch checked={form.voice_isolation} onCheckedChange={(v) => set("voice_isolation", v)} />
               </label>

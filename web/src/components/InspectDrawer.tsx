@@ -72,27 +72,35 @@ export function InspectDrawer({
         placeholder={t.searchDevice}
         autoComplete="off"
       />
-      <FieldGroup className="mt-3">
-        <Field orientation="horizontal">
+      <FieldGroup className="mt-3 gap-2">
+        <Field
+          orientation="horizontal"
+          data-checked={preferred ? "true" : "false"}
+          className="klar-toggle-card rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5"
+        >
           <Checkbox
             id="klar-inspect-preferred"
             checked={preferred}
             onCheckedChange={(next) => setPreferred(Boolean(next))}
           />
           <FieldContent className="min-w-0">
-            <FieldLabel htmlFor="klar-inspect-preferred" className="max-w-full">
+            <FieldLabel htmlFor="klar-inspect-preferred" className="max-w-full cursor-pointer">
               {t.preferred}
             </FieldLabel>
           </FieldContent>
         </Field>
-        <Field orientation="horizontal">
+        <Field
+          orientation="horizontal"
+          data-checked={nluIgnore ? "true" : "false"}
+          className="klar-toggle-card rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5"
+        >
           <Checkbox
             id="klar-inspect-nlu-ignore"
             checked={nluIgnore}
             onCheckedChange={(next) => setNluIgnore(Boolean(next))}
           />
           <FieldContent className="min-w-0">
-            <FieldLabel htmlFor="klar-inspect-nlu-ignore" className="max-w-full">
+            <FieldLabel htmlFor="klar-inspect-nlu-ignore" className="max-w-full cursor-pointer">
               {t.nluIgnore}
             </FieldLabel>
             <FieldDescription>{t.nluIgnoreHint}</FieldDescription>

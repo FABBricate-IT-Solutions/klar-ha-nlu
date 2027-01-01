@@ -93,7 +93,10 @@ export function VoiceSttTrainerCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-xs">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2">
+          <div
+            data-checked={(form.auto_stt_repair ?? true) ? "true" : "false"}
+            className="klar-toggle-card flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2"
+          >
             <label htmlFor="voice-auto-stt-repair" className="cursor-pointer">
               {msg.voiceTrainerRepair}
             </label>
@@ -103,7 +106,10 @@ export function VoiceSttTrainerCard({
               onCheckedChange={(v) => setField("auto_stt_repair", v)}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2">
+          <div
+            data-checked={(form.asr_boost_full_commands ?? true) ? "true" : "false"}
+            className="klar-toggle-card flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2"
+          >
             <label htmlFor="voice-asr-boost-full" className="cursor-pointer">
               {msg.voiceTrainerFullBoost}
             </label>

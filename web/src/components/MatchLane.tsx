@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { OriginChip } from "./OriginChip";
 import type { Messages } from "../i18n";
 import type { MatchCatalogRow, MatchControl } from "../types";
@@ -58,11 +59,15 @@ export function MatchLane({
             key={row.id}
             onClick={() => onSelect(index)}
           >
-            <label className="row match-toggle" onClick={(ev) => ev.stopPropagation()}>
-              <input
-                type="checkbox"
+            <label
+              className="row match-toggle"
+              data-checked={enabled ? "true" : "false"}
+              onClick={(ev) => ev.stopPropagation()}
+            >
+              <Checkbox
                 checked={enabled}
-                onChange={(ev) => onChange(upsertMatchControl(controls, catalog, row.id, { enabled: ev.target.checked }))}
+                aria-label={enabled ? t.matchEnabled : t.matchDisabled}
+                onCheckedChange={(next) => onChange(upsertMatchControl(controls, catalog, row.id, { enabled: next === true }))}
               />
               {enabled ? t.matchEnabled : t.matchDisabled}
             </label>
