@@ -177,9 +177,9 @@ pub fn build_cleaned_audio(
         }
         let trimmed = &buf[start..];
         let base = if denoise_enabled {
-            let mask = sample_speech_mask(buf.len(), speech_frames, other_voice_frames, false);
-            let mask_slice = if start < mask.len() { &mask[start..] } else { &mask };
-            spectral_denoise(trimmed, Some(mask_slice), 0.80, 0.14)
+            let dilated = dilated_speech_mask(buf.len(), speech_frames, other_voice_frames, 10, false);
+            let mask_slice = if start < dilated.len() { &dilated[start..] } else { &dilated };
+            spectral_denoise(trimmed, Some(mask_slice), 0.50, 0.25)
         } else {
             trimmed.to_vec()
         };
@@ -189,12 +189,34 @@ pub fn build_cleaned_audio(
 
     let total_frames = speech_frames.len();
     let floor_frame = min_keep_frame.min(total_frames);
+    let floor_sample = (floor_frame * FRAME_SAMPLES).min(buf.len());
+    let has_other_voice = other_voice_frames.iter().skip(floor_frame).any(|&b| b);
+
+    // Run spectral denoise BEFORE cropping on the full uncropped post-chime audio using a dilated
+    // (±320 ms) speech mask so opening/closing syllables ("Wie", "Schalte", "Wetter") are NEVER
+    // mistaken for background noise and subtracted out of the speaker's own voice!
+    let source_owned: Vec<f32>;
+    let source_buf: &[f32] = if denoise_enabled && buf.len().saturating_sub(floor_sample) >= 1024 {
+        let dilated = dilated_speech_mask(buf.len(), speech_frames, other_voice_frames, 10, false);
+        let denoised_tail = spectral_denoise(&buf[floor_sample..], Some(&dilated[floor_sample..]), 0.50, 0.25);
+        let mut full = Vec::with_capacity(buf.len());
+        full.extend_from_slice(&buf[..floor_sample]);
+        full.extend_from_slice(&denoised_tail);
+        source_owned = full;
+        &source_owned
+    } else {
+        buf
+    };
+
     let mut keep = vec![false; total_frames];
-    let pad = 8usize;
+    // Use generous pre-speech pad (704 ms) when no foreign voice was present so late Silero VAD
+    // triggers on soft far-field opening words ("Wie ist...") NEVER clip the start of a command!
+    let pre_pad = if has_other_voice { 12usize } else { 22usize };
+    let post_pad = 10usize;
     for f in floor_frame..total_frames {
         if speech_frames[f] && !other_voice_frames[f] {
-            let lo = f.saturating_sub(pad).max(floor_frame);
-            let hi = (f + pad + 1).min(total_frames);
+            let lo = f.saturating_sub(pre_pad).max(floor_frame);
+            let hi = (f + post_pad + 1).min(total_frames);
             for k in lo..hi {
                 if !other_voice_frames[k] {
                     keep[k] = true;
@@ -207,15 +229,14 @@ pub fn build_cleaned_audio(
         return Vec::new();
     }
 
-    let mut spliced = Vec::with_capacity(buf.len());
-    let mut mask = Vec::with_capacity(buf.len());
+    let mut spliced = Vec::with_capacity(source_buf.len());
     let mut gap_frames = 0usize;
     let max_gap_frames = 8usize;
     let mut started = false;
 
     for (f, &k) in keep.iter().enumerate() {
         let s = f * FRAME_SAMPLES;
-        let e = (s + FRAME_SAMPLES).min(buf.len());
+        let e = (s + FRAME_SAMPLES).min(source_buf.len());
         if e <= s {
             continue;
         }
@@ -223,20 +244,44 @@ pub fn build_cleaned_audio(
             if started && gap_frames > 0 {
                 let insert = gap_frames.min(max_gap_frames) * FRAME_SAMPLES;
                 spliced.resize(spliced.len() + insert, 0.0);
-                mask.resize(mask.len() + insert, false);
             }
             started = true;
             gap_frames = 0;
-            spliced.extend_from_slice(&buf[s..e]);
-            mask.resize(mask.len() + (e - s), speech_frames[f]);
+            spliced.extend_from_slice(&source_buf[s..e]);
         } else if started {
             gap_frames += 1;
         }
     }
 
-    let denoised = if denoise_enabled && spliced.len() >= 1024 { spectral_denoise(&spliced, Some(&mask), 0.80, 0.14) } else { spliced };
-    let leveled = normalize_speech(&denoised, -18.0, 0.85, 28.0);
+    let leveled = normalize_speech(&spliced, -18.0, 0.85, 28.0);
     append_trailing_silence(&leveled, trailing_silence_s)
+}
+
+fn dilated_speech_mask(
+    buf_len: usize,
+    speech_frames: &[bool],
+    other_voice_frames: &[bool],
+    pad_frames: usize,
+    exclude_other: bool,
+) -> Vec<bool> {
+    let total = speech_frames.len();
+    let mut frame_mask = vec![false; total];
+    for f in 0..total {
+        if speech_frames[f] && (!exclude_other || !other_voice_frames[f]) {
+            let lo = f.saturating_sub(pad_frames);
+            let hi = (f + pad_frames + 1).min(total);
+            frame_mask[lo..hi].fill(true);
+        }
+    }
+    let mut out = vec![false; buf_len];
+    for (f, &is_sp) in frame_mask.iter().enumerate() {
+        if is_sp {
+            let s = f * FRAME_SAMPLES;
+            let e = (s + FRAME_SAMPLES).min(out.len());
+            out[s..e].fill(true);
+        }
+    }
+    out
 }
 
 pub fn frames_to_segments(flags: &[bool]) -> Vec<(f32, f32)> {
@@ -263,4 +308,57 @@ pub fn round2(v: f32) -> f32 {
 
 pub fn round3(v: f32) -> f32 {
     (v * 1000.0).round() / 1000.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cleaned_audio_preserves_pre_vad_opening_syllable_without_self_cancellation() {
+        // 120 frames = 3.84 s at 16 kHz:
+        // - frames 0..34: quiet stationary room noise (rms ~0.004)
+        // - frames 34..48 (1.09s..1.54s): soft opening syllable ("Wie") BEFORE Silero VAD fires
+        // - frames 48..88 (1.54s..2.82s): main utterance ("geht es dir?") where Silero VAD fires
+        // - frames 88..120: trailing room noise
+        let total_frames = 120usize;
+        let mut buf = vec![0.0_f32; total_frames * FRAME_SAMPLES];
+        for (i, sample) in buf.iter_mut().enumerate() {
+            let t = i as f32 / SR as f32;
+            // Quiet broadband-ish hum/noise floor
+            let noise = 0.003 * (2.0 * PI * 180.0 * t).sin() + 0.002 * (2.0 * PI * 1100.0 * t).sin();
+            let f = i / FRAME_SAMPLES;
+            let voice = if (34..48).contains(&f) {
+                // Soft opening syllable (e.g. far-field "Wie") — same vocal formants as main speech
+                0.08 * (2.0 * PI * 260.0 * t).sin() + 0.05 * (2.0 * PI * 520.0 * t).sin()
+            } else if (48..88).contains(&f) {
+                0.20 * (2.0 * PI * 260.0 * t).sin() + 0.14 * (2.0 * PI * 520.0 * t).sin()
+            } else {
+                0.0
+            };
+            *sample = noise + voice;
+        }
+        let mut speech = vec![false; total_frames];
+        for flag in &mut speech[48..88] {
+            *flag = true;
+        }
+        let other = vec![false; total_frames];
+
+        let cleaned = build_cleaned_audio(&buf, &speech, &other, false, true, true, 0.0, 0);
+        // Kept frames start at 48 - 22 = 26, so opening syllable (frames 34..48) maps to frames 8..22 in `cleaned`
+        let onset_start = (34 - (48 - 22)) * FRAME_SAMPLES;
+        let onset_end = (48 - (48 - 22)) * FRAME_SAMPLES;
+        let main_start = (48 - (48 - 22)) * FRAME_SAMPLES;
+        let main_end = (80 - (48 - 22)) * FRAME_SAMPLES;
+        assert!(cleaned.len() >= main_end, "expected full utterance plus pre-pad, got {} samples", cleaned.len());
+        let rms = |xs: &[f32]| (xs.iter().map(|&v| v * v).sum::<f32>() / xs.len().max(1) as f32).sqrt();
+        let onset_rms = rms(&cleaned[onset_start..onset_end]);
+        let main_rms = rms(&cleaned[main_start..main_end]);
+        // Opening syllable must retain at least 25% of main speech RMS (input ratio was 0.08 / 0.20 = 40%);
+        // previously post-crop denoise subtracted it almost completely as "noise"!
+        assert!(
+            onset_rms > main_rms * 0.25,
+            "opening syllable was clipped or self-cancelled: onset_rms={onset_rms:.4}, main_rms={main_rms:.4}"
+        );
+    }
 }

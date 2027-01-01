@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { dictionaries, matchLocale, type Messages } from "../../i18n";
 import {
   voiceApi,
   type HaDiscovery,
@@ -69,6 +70,7 @@ export function VoiceProfilePanel({
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const msg = dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const [selectedId, setSelectedId] = useState<string>(() => {
     try {
       const stored = localStorage.getItem(SELF_KEY);
@@ -112,6 +114,7 @@ export function VoiceProfilePanel({
       people={people}
       ha={ha}
       status={status}
+      msg={msg}
       de={de}
       onSelectPerson={selectPerson}
       onEnroll={onEnroll}
@@ -125,6 +128,7 @@ function ProfileEditorInner({
   people,
   ha,
   status,
+  msg,
   de,
   onSelectPerson,
   onEnroll,
@@ -134,6 +138,7 @@ function ProfileEditorInner({
   people: PersonSummary[];
   ha: HaDiscovery;
   status: VoiceStatus;
+  msg: Messages;
   de: boolean;
   onSelectPerson: (id: string) => void;
   onEnroll: (person: PersonSummary) => void;
@@ -192,7 +197,7 @@ function ProfileEditorInner({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 mr-1">
               <UserIcon className="size-3.5 text-primary" />
-              {de ? "Mein Profil:" : "My Profile:"}
+              {msg.voiceMyProfile}:
             </span>
             {people.map((p) => {
               const active = p.id === person.id;
@@ -221,7 +226,7 @@ function ProfileEditorInner({
             </Button>
             <Button type="button" size="sm" disabled={saving} onClick={() => void saveProfile()}>
               <SaveIcon className="size-3.5" />
-              {saving ? "…" : de ? "Profil speichern" : "Save profile"}
+              {saving ? "…" : msg.voiceProfileSave}
             </Button>
           </div>
         </CardContent>
@@ -233,7 +238,7 @@ function ProfileEditorInner({
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <LightbulbIcon className="size-4 text-primary" />
-              {de ? "Identität, Farbe & LED-Indikator" : "Identity, Color & LED Indicator"}
+              {msg.voiceProfileIdentity}
             </CardTitle>
             <CardDescription>
               {de
@@ -248,7 +253,7 @@ function ProfileEditorInner({
             </label>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-muted-foreground font-medium">{de ? "Deine Klar- & LED-Farbe" : "Your Klar & LED Color"}</span>
+              <span className="text-muted-foreground font-medium">{msg.voiceProfileColor}</span>
               <div className="flex flex-wrap items-center gap-2">
                 {PALETTE.map((c) => (
                   <button
@@ -272,9 +277,7 @@ function ProfileEditorInner({
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="text-muted-foreground font-medium">
-                {de ? "Persönlicher Satelliten-LED-Effekt" : "Personal Satellite LED Effect"}
-              </span>
+              <span className="text-muted-foreground font-medium">{msg.voiceProfileLedEffect}</span>
               <select
                 className="voice-select rounded-md border border-input bg-background text-xs"
                 value={prefs.led_effect ?? ""}
@@ -315,7 +318,7 @@ function ProfileEditorInner({
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <SparklesIcon className="size-4 text-primary" />
-              {de ? "Persönliche Klar-Einstellungen & Stimme" : "Personal Klar Behavior & Voice"}
+              {msg.voiceProfileBehavior}
             </CardTitle>
             <CardDescription>
               {de
@@ -353,7 +356,7 @@ function ProfileEditorInner({
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground font-medium flex items-center gap-1.5">
                 <Volume2Icon className="size-3.5 text-primary" />
-                {de ? "Meine bevorzugte TTS-Stimme" : "My Preferred TTS Voice"}
+                {msg.voiceProfilePreferredTts}
               </span>
               <div className="flex items-center gap-2">
                 <select
@@ -363,7 +366,7 @@ function ProfileEditorInner({
                 >
                   <option value="">{de ? "— Globale Klar-Stimme nutzen —" : "— Use global Klar voice —"}</option>
                   {savedVoices.length > 0 ? (
-                    <optgroup label={de ? "Gespeicherte & geklonte Stimmen" : "Saved & cloned voices"}>
+                    <optgroup label={msg.voiceTtsTabSaved}>
                       {savedVoices.map((sv) => (
                         <option key={`saved:${sv.id}`} value={`saved:${sv.id}`}>
                           ★ {sv.name} ({sv.kind})
@@ -371,7 +374,7 @@ function ProfileEditorInner({
                       ))}
                     </optgroup>
                   ) : null}
-                  <optgroup label={de ? "Standard-Stimmen" : "Standard voices"}>
+                  <optgroup label={msg.voiceTtsTabStandard}>
                     {standardVoices.map((v) => (
                       <option key={`${v.engine}:${v.id}`} value={v.id}>
                         {v.label} ({v.engine})
@@ -386,9 +389,7 @@ function ProfileEditorInner({
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="text-muted-foreground font-medium">
-                {de ? "Persönlicher Extra-Prompt für Klar" : "Personal Extra Prompt for Klar"}
-              </span>
+              <span className="text-muted-foreground font-medium">{msg.voiceProfileExtraPrompt}</span>
               <textarea
                 rows={3}
                 value={prefs.extra_prompt ?? ""}
@@ -409,7 +410,7 @@ function ProfileEditorInner({
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <HomeIcon className="size-4 text-primary" />
-              {de ? "Meine Home-Assistant-Verknüpfungen" : "My Home Assistant Links"}
+              {msg.voiceProfileLinks}
             </CardTitle>
             <CardDescription>
               {de

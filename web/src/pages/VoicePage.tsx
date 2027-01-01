@@ -31,6 +31,7 @@ import {
   type VoiceStatus,
 } from "../components/voice/voiceApi";
 import { voiceCopy } from "../components/voice/voiceCopy";
+import { dictionaries, matchLocale } from "../i18n";
 import type { VoiceView } from "../types";
 
 export function VoicePage({
@@ -45,6 +46,7 @@ export function VoicePage({
   onOpenVoiceSettings?: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const msg = dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const copy = voiceCopy(locale);
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [people, setPeople] = useState<PersonSummary[]>([]);
@@ -307,7 +309,7 @@ export function VoicePage({
           <TabsList className="mb-5">
             <TabsTrigger value="profile" className="gap-1.5">
               <UserIcon className="size-3.5" />
-              <span>{de ? "Mein Profil" : "My Profile"}</span>
+              <span>{msg.voiceMyProfile}</span>
             </TabsTrigger>
             <TabsTrigger value="people" className="gap-1.5">
               <UsersIcon className="size-3.5" />

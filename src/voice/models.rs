@@ -205,6 +205,32 @@ const KOKORO_V1_INT8_FILES: &[BundleFile] = &[
     },
 ];
 
+const PIPER_DE_THORSTEN_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "de_DE-thorsten-high.onnx",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx",
+        approx_bytes: 113_895_201,
+    },
+    BundleFile {
+        local_name: "de_DE-thorsten-high.onnx.json",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json",
+        approx_bytes: 5_000,
+    },
+];
+
+const PIPER_EN_LESSAC_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "en_US-lessac-medium.onnx",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+        approx_bytes: 63_201_294,
+    },
+    BundleFile {
+        local_name: "en_US-lessac-medium.onnx.json",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+        approx_bytes: 4_885,
+    },
+];
+
 pub const MODEL_SPECS: &[ModelSpec] = &[
     ModelSpec {
         key: "silero_vad",
@@ -387,6 +413,36 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         sha256: "",
         approx_mb: 115.0,
         bundle_files: KOKORO_V1_INT8_FILES,
+    },
+    ModelSpec {
+        key: "piper-de-thorsten",
+        filename: "piper-de-thorsten/",
+        title: "Piper VITS ONNX (DE Thorsten High)",
+        role: "tts",
+        family: "piper",
+        languages: "DE · Ultra-fast CPU ONNX",
+        recommended: true,
+        license: "CC0-1.0",
+        project_url: "https://huggingface.co/rhasspy/piper-voices",
+        url: "",
+        sha256: "",
+        approx_mb: 108.6,
+        bundle_files: PIPER_DE_THORSTEN_FILES,
+    },
+    ModelSpec {
+        key: "piper-en-lessac",
+        filename: "piper-en-lessac/",
+        title: "Piper VITS ONNX (EN Lessac Medium)",
+        role: "tts",
+        family: "piper",
+        languages: "EN · Ultra-fast CPU ONNX",
+        recommended: false,
+        license: "MIT",
+        project_url: "https://huggingface.co/rhasspy/piper-voices",
+        url: "",
+        sha256: "",
+        approx_mb: 60.3,
+        bundle_files: PIPER_EN_LESSAC_FILES,
     },
 ];
 

@@ -232,9 +232,13 @@ async fn post_tts_voice(State(state): State<AppState>, Json(body): Json<SaveTtsV
         .unwrap_or_else(|| state.voice.tts.resolve_engine(&settings, None));
     let model = body.model.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(String::from).unwrap_or_else(|| match engine {
         TtsEngineKind::Kokoro => "kokoro-82m-onnx".into(),
+        TtsEngineKind::Piper => "piper-de-thorsten".into(),
+        TtsEngineKind::PicoTts => "picotts-svox".into(),
         TtsEngineKind::NeuttsMini => "neutts-mini".into(),
         TtsEngineKind::MingTts => "ming-tts".into(),
         TtsEngineKind::QwenTts => settings.tts_qwen_model.clone(),
+        TtsEngineKind::Supertonic => "supertonic".into(),
+        TtsEngineKind::PocketTts => "pocket-tts".into(),
         TtsEngineKind::Auto => settings.tts_model.clone(),
     });
 

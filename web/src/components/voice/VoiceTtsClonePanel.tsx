@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Messages } from "../../i18n";
 import {
   voiceApi,
   type SessionRecord,
@@ -16,6 +17,7 @@ export function VoiceTtsClonePanel({
   activeCaps,
   resolvedEngine,
   form,
+  msg,
   de,
   testText,
   onQuickSwitch,
@@ -25,6 +27,7 @@ export function VoiceTtsClonePanel({
   activeCaps: TtsEngineCapabilities;
   resolvedEngine: TtsEngineKind;
   form: VoiceSettings;
+  msg: Messages;
   de: boolean;
   testText: string;
   onQuickSwitch: (eng: TtsEngineKind, model: string, voice: string) => void;
@@ -62,14 +65,12 @@ export function VoiceTtsClonePanel({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4">
         <div>
           <p className="font-semibold text-foreground m-0">
-            {de
-              ? `Aktives Modell (${activeCaps.model}) unterstützt kein Voice Cloning`
-              : `Active model (${activeCaps.model}) does not support Voice Cloning`}
+            {msg.voiceTtsCloneUnsupported} ({activeCaps.model})
           </p>
           <p className="text-[11px] text-muted-foreground mt-1 mb-0">
             {de
-              ? "Zero-Shot Voice Cloning wird von NeuTTS-Mini, MingTTS und QwenTTS unterstützt."
-              : "Zero-shot Voice Cloning is supported by NeuTTS-Mini, MingTTS, and QwenTTS."}
+              ? "Zero-Shot Voice Cloning wird von NeuTTS-Mini, MingTTS, QwenTTS und PocketTTS unterstützt."
+              : "Zero-shot Voice Cloning is supported by NeuTTS-Mini, MingTTS, QwenTTS, and PocketTTS."}
           </p>
         </div>
         <Button type="button" size="sm" onClick={() => onQuickSwitch("neutts_mini", "neutts-mini", "lena")}>
@@ -180,9 +181,9 @@ export function VoiceTtsClonePanel({
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: "mic", label: de ? "Mikrofon" : "Record Mic", icon: MicIcon },
-              { id: "upload", label: de ? "WAV hochladen" : "Upload WAV", icon: UploadIcon },
-              { id: "session", label: de ? "Klar-Aufnahme" : "Klar Recording", icon: AudioLinesIcon },
+              { id: "mic", label: msg.voiceTtsCloneMic, icon: MicIcon },
+              { id: "upload", label: msg.voiceTtsCloneUpload, icon: UploadIcon },
+              { id: "session", label: msg.voiceTtsCloneRecording, icon: AudioLinesIcon },
             ] as const
           ).map((s) => {
             const Icon = s.icon;
@@ -289,13 +290,13 @@ export function VoiceTtsClonePanel({
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-col gap-1">
             <label htmlFor="clone-voice-name" className="text-muted-foreground font-medium">
-              {de ? "Name der geklonten Stimme" : "Cloned Voice Name"}
+              {msg.voiceTtsCloneName}
             </label>
             <Input id="clone-voice-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={de ? "z. B. Lars Assistent" : "e.g. Alex Assistant"} />
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="clone-ref-text" className="text-muted-foreground font-medium">
-              {de ? "Gesprochener Referenztext (empfohlen)" : "Reference Transcript (recommended)"}
+              {msg.voiceTtsCloneRefText}
             </label>
             <Input
               id="clone-ref-text"
@@ -308,11 +309,11 @@ export function VoiceTtsClonePanel({
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/40">
           <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void runAction(false)}>
             <PlayIcon className="size-3.5" />
-            {busy === "test" ? "…" : de ? "Vorschau sprechen" : "Preview Clone"}
+            {busy === "test" ? "…" : msg.voiceTtsPreview}
           </Button>
           <Button type="button" size="sm" disabled={busy !== null} onClick={() => void runAction(true)}>
             <SaveIcon className="size-3.5" />
-            {busy === "save" ? "…" : de ? "Speichern & Aktivieren" : "Save & Activate"}
+            {busy === "save" ? "…" : msg.voiceTtsSaveActivate}
           </Button>
         </div>
       </div>

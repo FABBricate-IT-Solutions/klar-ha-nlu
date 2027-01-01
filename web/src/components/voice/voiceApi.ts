@@ -76,7 +76,16 @@ export function formatEtaSeconds(remainingBytes: number, speedBps?: number): str
 
 export type RejectFeedbackMode = "off" | "sound" | "speech";
 export type EosMode = "ultrafast" | "fast" | "default" | "relaxed";
-export type TtsEngineKind = "auto" | "kokoro" | "neutts_mini" | "ming_tts" | "qwentts";
+export type TtsEngineKind =
+  | "auto"
+  | "kokoro"
+  | "piper"
+  | "picotts"
+  | "neutts_mini"
+  | "ming_tts"
+  | "qwentts"
+  | "supertonic"
+  | "pocket_tts";
 
 export type SttBenchCandidate = {
   id: string;

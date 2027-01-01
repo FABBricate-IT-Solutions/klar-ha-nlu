@@ -160,8 +160,8 @@ export function AppHeader({
             type="button"
             variant={ui.tab === "voice" && ui.voice_view === "profile" ? "secondary" : "ghost"}
             size="icon-sm"
-            title={locale.toLowerCase().startsWith("de") ? "Mein Profil" : "My Profile"}
-            aria-label={locale.toLowerCase().startsWith("de") ? "Mein Profil" : "My Profile"}
+            title={t.voiceMyProfile}
+            aria-label={t.voiceMyProfile}
             onClick={() => onGo("voice", { voice_view: "profile" })}
           >
             <UserIcon className="size-4" />

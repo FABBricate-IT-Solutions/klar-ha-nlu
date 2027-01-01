@@ -343,6 +343,42 @@ pub fn capabilities_for(engine: TtsEngineKind, model: &str) -> TtsEngineCapabili
             supports_streaming: true,
             supports_speed: true,
         },
+        TtsEngineKind::Piper => TtsEngineCapabilities {
+            engine: "piper".into(),
+            model: if model.is_empty() { "piper-de-thorsten".into() } else { model.to_string() },
+            supports_standard_voices: true,
+            supports_voice_cloning: false,
+            supports_voice_design: false,
+            supports_streaming: true,
+            supports_speed: true,
+        },
+        TtsEngineKind::PicoTts => TtsEngineCapabilities {
+            engine: "picotts".into(),
+            model: "picotts-svox".into(),
+            supports_standard_voices: true,
+            supports_voice_cloning: false,
+            supports_voice_design: false,
+            supports_streaming: false,
+            supports_speed: false,
+        },
+        TtsEngineKind::Supertonic => TtsEngineCapabilities {
+            engine: "supertonic".into(),
+            model: if model.is_empty() { "supertonic".into() } else { model.to_string() },
+            supports_standard_voices: true,
+            supports_voice_cloning: false,
+            supports_voice_design: false,
+            supports_streaming: true,
+            supports_speed: true,
+        },
+        TtsEngineKind::PocketTts => TtsEngineCapabilities {
+            engine: "pocket_tts".into(),
+            model: if model.is_empty() { "pocket-tts".into() } else { model.to_string() },
+            supports_standard_voices: true,
+            supports_voice_cloning: true,
+            supports_voice_design: false,
+            supports_streaming: true,
+            supports_speed: false,
+        },
         TtsEngineKind::NeuttsMini => TtsEngineCapabilities {
             engine: "neutts_mini".into(),
             model: if model.is_empty() { "neutts-mini".into() } else { model.to_string() },
@@ -374,13 +410,17 @@ pub fn capabilities_for(engine: TtsEngineKind, model: &str) -> TtsEngineCapabili
     }
 }
 
-/// Build the full capability matrix for all 4 engines given current settings.
+/// Build the full capability matrix for all TTS engines given current settings.
 pub fn all_engine_capabilities(settings: &VoiceSettings) -> Vec<TtsEngineCapabilities> {
     vec![
         capabilities_for(TtsEngineKind::NeuttsMini, "neutts-mini"),
         capabilities_for(TtsEngineKind::MingTts, "ming-tts"),
         capabilities_for(TtsEngineKind::Kokoro, "kokoro-82m-onnx"),
+        capabilities_for(TtsEngineKind::Piper, "piper-de-thorsten"),
+        capabilities_for(TtsEngineKind::PicoTts, "picotts-svox"),
         capabilities_for(TtsEngineKind::QwenTts, &settings.tts_qwen_model),
+        capabilities_for(TtsEngineKind::Supertonic, "supertonic"),
+        capabilities_for(TtsEngineKind::PocketTts, "pocket-tts"),
     ]
 }
 
@@ -389,6 +429,8 @@ pub fn build_standard_voices(
     settings: &VoiceSettings,
     kokoro_ok: bool,
     kokoro_voices: &[String],
+    piper_voices: &[String],
+    pico_ok: bool,
     server_voices: &[(String, String, Vec<String>)], // (engine, model, voice_ids)
 ) -> Vec<StandardVoicePreset> {
     let has_upstream = !settings.tts_upstream_url.trim().is_empty();
@@ -491,6 +533,10 @@ pub fn build_standard_voices(
         ("Ryan", "Ryan · Qwen3 Clear", "en", "male"),
         ("Vivian", "Vivian · Qwen3 Bright", "multi", "female"),
         ("Aiden", "Aiden · Qwen3 Studio", "en", "male"),
+        ("Dylan", "Dylan · Qwen3 Natural", "multi", "male"),
+        ("Eric", "Eric · Qwen3 Deep", "multi", "male"),
+        ("Ono_Anna", "Ono Anna · Qwen3 JA", "ja", "female"),
+        ("Sohee", "Sohee · Qwen3 KO", "ko", "female"),
     ];
     for &(id, label, lang, gender) in curated_qwen {
         seen.insert(("qwentts".into(), id.into()));
@@ -507,6 +553,90 @@ pub fn build_standard_voices(
             from_server: false,
         });
     }
+
+    // Piper VITS ONNX local voices (zero external server).
+    for &(id, label, lang, gender) in &[
+        ("piper-de-thorsten", "Thorsten High · Piper ONNX", "de", "male"),
+        ("piper-en-lessac", "Lessac Medium · Piper ONNX", "en", "female"),
+    ] {
+        let installed = piper_voices.iter().any(|v| v == id);
+        seen.insert(("piper".into(), id.into()));
+        out.push(StandardVoicePreset {
+            id: id.into(),
+            label: label.into(),
+            engine: "piper".into(),
+            model: id.into(),
+            language: lang.into(),
+            gender: gender.into(),
+            style: "local".into(),
+            streaming: true,
+            available: installed,
+            from_server: installed,
+        });
+    }
+
+    // Native SVOX PicoTTS offline voices (<15 MB RAM, zero GPU).
+    for &(id, label, lang) in &[
+        ("de-DE", "Pico DE · SVOX Offline", "de"),
+        ("en-US", "Pico EN-US · SVOX Offline", "en"),
+        ("en-GB", "Pico EN-GB · SVOX Offline", "en"),
+        ("fr-FR", "Pico FR · SVOX Offline", "fr"),
+        ("es-ES", "Pico ES · SVOX Offline", "es"),
+        ("it-IT", "Pico IT · SVOX Offline", "it"),
+    ] {
+        seen.insert(("picotts".into(), id.into()));
+        out.push(StandardVoicePreset {
+            id: id.into(),
+            label: label.into(),
+            engine: "picotts".into(),
+            model: "picotts-svox".into(),
+            language: lang.into(),
+            gender: "female".into(),
+            style: "offline".into(),
+            streaming: false,
+            available: pico_ok,
+            from_server: pico_ok,
+        });
+    }
+
+    // Supertone Supertonic 3 (31 languages, ultra-fast streaming).
+    for &(id, label, gender) in &[
+        ("F1", "Supertonic F1 · 31 Langs", "female"),
+        ("F2", "Supertonic F2 · 31 Langs", "female"),
+        ("F3", "Supertonic F3 · 31 Langs", "female"),
+        ("M1", "Supertonic M1 · 31 Langs", "male"),
+        ("M2", "Supertonic M2 · 31 Langs", "male"),
+        ("M3", "Supertonic M3 · 31 Langs", "male"),
+    ] {
+        seen.insert(("supertonic".into(), id.into()));
+        out.push(StandardVoicePreset {
+            id: id.into(),
+            label: label.into(),
+            engine: "supertonic".into(),
+            model: "supertonic".into(),
+            language: "multi".into(),
+            gender: gender.into(),
+            style: "fast".into(),
+            streaming: true,
+            available: has_upstream,
+            from_server: false,
+        });
+    }
+
+    // Kyutai PocketTTS 100M (CPU-friendly streaming + small-footprint Voice Cloning).
+    seen.insert(("pocket_tts".into(), "default".into()));
+    out.push(StandardVoicePreset {
+        id: "default".into(),
+        label: "PocketTTS Default · EU 6 Langs".into(),
+        engine: "pocket_tts".into(),
+        model: "pocket-tts".into(),
+        language: "multi".into(),
+        gender: "neutral".into(),
+        style: "clone".into(),
+        streaming: true,
+        available: has_upstream,
+        from_server: false,
+    });
 
     // Merge dynamically probed server voices (marks matching presets as `from_server` and appends custom ones).
     for (eng, mdl, ids) in server_voices {

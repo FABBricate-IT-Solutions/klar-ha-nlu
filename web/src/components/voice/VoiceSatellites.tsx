@@ -55,6 +55,7 @@ export function VoiceSatellites({
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const msg = dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const [rbacGroups, setRbacGroups] = useState<RbacGroup[]>([]);
   useEffect(() => {
     let active = true;
@@ -246,7 +247,7 @@ export function VoiceSatellites({
                     <option value="anyone">{copy.policyAnyone}</option>
                     <option value="enrolled">{copy.policyEnrolled}</option>
                     <option value="people">{copy.policyPeople}</option>
-                    <option value="groups">{de ? "Ausgewählte Gruppen" : "Selected Groups"}</option>
+                    <option value="groups">{msg.voiceSatPolicyGroups}</option>
                   </select>
                 </label>
 
@@ -262,9 +263,7 @@ export function VoiceSatellites({
                     }
                   >
                     <option value="">{copy.eosInherit}</option>
-                    <option value="ultrafast">
-                      {(dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en).voiceEosUltraFast}
-                    </option>
+                    <option value="ultrafast">{msg.voiceEosUltraFast}</option>
                     <option value="fast">{copy.eosFast}</option>
                     <option value="default">{copy.eosDefault}</option>
                     <option value="relaxed">{copy.eosRelaxed}</option>
@@ -471,7 +470,7 @@ export function VoiceSatellites({
                 <div className="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
                   <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
                     <UsersIcon className="size-3 text-primary" />
-                    {de ? "Erlaubte RBAC-Gruppen" : "Allowed RBAC Groups"}
+                    {msg.voiceSatAllowedGroups}
                   </span>
                   {rbacGroups.length === 0 ? (
                     <span className="text-[11px] text-muted-foreground">
@@ -515,7 +514,7 @@ export function VoiceSatellites({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground font-medium flex items-center gap-1.5">
                     <LightbulbIcon className="size-3.5 text-amber-400" />
-                    {de ? "Personen-LED-Farbe bei Stimmerkennung" : "Person Color LED Indicator"}
+                    {msg.voiceSatLedTitle}
                   </span>
                   <Switch
                     checked={Boolean(sat.led_indicator_enabled)}
@@ -578,7 +577,7 @@ export function VoiceSatellites({
                     }
                   >
                     <LightbulbIcon className="size-3.5 text-amber-400" />
-                    {de ? "LED testen" : "Test LED"}
+                    {msg.voiceSatLedTest}
                   </Button>
                 ) : null}
                 <Button

@@ -55,7 +55,11 @@ const BUDGET = {
   // translated across all 67 locales (browsers load 1 lazy pack; first-paint entry stays ~384 kB / 500 kB gzip).
   // 5050/1720 JS + 218/36 CSS: lazy-loaded TTS Voice Studio (Standard Voices browser, Saved Voices library,
   // browser WAV mic recorder, Voice Cloning & Voice Design panels; first-paint entry stays ~384 kB / 500 kB gzip).
-  js: { raw: 5050 * KB, gzip: 1720 * KB },
+  // 5350/1830 JS: 48 new localized UI keys (TTS Voice Studio, Piper/PicoTTS/Supertonic/PocketTTS/QwenTTS,
+  // My Profile studio, 3-zone speaker threshold slider, RBAC group satellite policies, LED indicator,
+  // parallel-lane latency waterfall) synced across all 67 lazy locale packs (~250 kB raw / ~80 kB gzip
+  // across 65 on-demand locale chunks; browsers load 1 pack, first-paint entry stays 1286.6 kB / 386.4 kB gzip).
+  js: { raw: 5350 * KB, gzip: 1830 * KB },
   css: { raw: 218 * KB, gzip: 36 * KB },
 };
 

@@ -290,7 +290,7 @@ async fn voice_http_api_status_settings_people_and_models() {
     let res = app.clone().oneshot(req).await.unwrap();
     assert_eq!(res.status(), StatusCode::OK);
     let st: Value = serde_json::from_slice(&to_bytes(res.into_body(), 128 * 1024).await.unwrap()).unwrap();
-    assert!(st["models"].as_array().is_some_and(|a| a.len() == 12));
+    assert!(st["models"].as_array().is_some_and(|a| a.len() == 14));
     assert!(st["hardware"]["supported_modes"].as_array().is_some_and(|a| a.len() == 5));
 
     // 3. Patch voice settings (including local ONNX STT model + accelerator)

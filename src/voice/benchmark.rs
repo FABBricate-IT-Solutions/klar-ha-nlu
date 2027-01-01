@@ -582,6 +582,93 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                 }
             }
         }
+        // Also benchmark local Piper VITS ONNX & offline SVOX PicoTTS when installed locally.
+        if rt.tts.piper.is_available() {
+            let p_voice = if lang.starts_with("en") { "piper-en-lessac" } else { "piper-de-thorsten" };
+            let _ = rt
+                .tts
+                .synthesize_pcm(
+                    settings,
+                    "Hallo.",
+                    Some(TtsEngineKind::Piper),
+                    Some(p_voice),
+                    Some(p_voice),
+                    Some(lang),
+                    None,
+                    Some(SttAccelerator::Cpu),
+                    true,
+                )
+                .await;
+            if let Ok((_, meta)) = rt
+                .tts
+                .synthesize_pcm(
+                    settings,
+                    phrase,
+                    Some(TtsEngineKind::Piper),
+                    Some(p_voice),
+                    Some(p_voice),
+                    Some(lang),
+                    None,
+                    Some(SttAccelerator::Cpu),
+                    true,
+                )
+                .await
+            {
+                out.push(TtsBenchCandidate {
+                    id: format!("piper:{p_voice}:cpu"),
+                    engine: TtsEngineKind::Piper,
+                    model: p_voice.to_string(),
+                    voice: p_voice.to_string(),
+                    accelerator: SttAccelerator::Cpu,
+                    provider: "CPU (Piper VITS ONNX)".to_string(),
+                    device_class: "cpu".to_string(),
+                    streaming: true,
+                    ttfb_ms: meta.ttfb_ms,
+                    total_ms: meta.total_ms,
+                    audio_ms: meta.audio_ms,
+                    rtf: meta.rtf,
+                    perceived_score_ms: meta.total_ms as f32,
+                    ok: true,
+                    error: None,
+                });
+            }
+        }
+        if crate::voice::tts_piper::is_picotts_available() {
+            let pv = if lang.starts_with("de") { "de-DE" } else { "en-US" };
+            if let Ok((_, meta)) = rt
+                .tts
+                .synthesize_pcm(
+                    settings,
+                    phrase,
+                    Some(TtsEngineKind::PicoTts),
+                    Some("picotts-svox"),
+                    Some(pv),
+                    Some(lang),
+                    None,
+                    Some(SttAccelerator::Cpu),
+                    true,
+                )
+                .await
+            {
+                out.push(TtsBenchCandidate {
+                    id: format!("picotts:{pv}:cpu"),
+                    engine: TtsEngineKind::PicoTts,
+                    model: "picotts-svox".to_string(),
+                    voice: pv.to_string(),
+                    accelerator: SttAccelerator::Cpu,
+                    provider: "CPU (SVOX PicoTTS Offline)".to_string(),
+                    device_class: "cpu".to_string(),
+                    streaming: false,
+                    ttfb_ms: meta.ttfb_ms,
+                    total_ms: meta.total_ms,
+                    audio_ms: meta.audio_ms,
+                    rtf: meta.rtf,
+                    perceived_score_ms: meta.total_ms as f32,
+                    ok: true,
+                    error: None,
+                });
+            }
+        }
         out
     };
 
@@ -599,7 +686,13 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             remote_specs.push((TtsEngineKind::MingTts, "ming3-audio-tts".into(), "US_James".into(), false));
         }
         if !settings.tts_qwen_url.trim().is_empty() || remote_models.iter().any(|m| m.to_ascii_lowercase().contains("qwen")) {
-            remote_specs.push((TtsEngineKind::QwenTts, settings.tts_qwen_model.clone(), "qwen_default".into(), true));
+            remote_specs.push((TtsEngineKind::QwenTts, settings.tts_qwen_model.clone(), "Serena".into(), true));
+        }
+        if remote_models.iter().any(|m| m.to_ascii_lowercase().contains("supertonic")) {
+            remote_specs.push((TtsEngineKind::Supertonic, "supertonic".into(), "F1".into(), true));
+        }
+        if remote_models.iter().any(|m| m.to_ascii_lowercase().contains("pocket")) {
+            remote_specs.push((TtsEngineKind::PocketTts, "pocket-tts".into(), "default".into(), true));
         }
 
         for (engine, model, voice, stream_flag) in remote_specs {
