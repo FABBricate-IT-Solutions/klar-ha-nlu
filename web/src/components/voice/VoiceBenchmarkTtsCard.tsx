@@ -264,7 +264,7 @@ export function VoiceBenchmarkTtsCard({
                 step="0.05"
                 min="0.5"
                 max="2.0"
-                value={form.tts_speed ?? 1.05}
+                value={Math.round((form.tts_speed ?? 1.05) * 100) / 100}
                 onChange={(e) => setField("tts_speed", Math.max(0.5, Math.min(2.0, Number(e.target.value) || 1.0)))}
               />
             </div>
