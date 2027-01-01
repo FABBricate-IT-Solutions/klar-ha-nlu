@@ -120,6 +120,16 @@ BLURB: dict[str, str] = {
     "/api/v2/voice/sessions/{id}/audio": "Stream raw or cleaned/isolated WAV audio for a captured session.",
     "/api/v2/voice/sessions/{id}/assign": "Assign a captured session recording to a person as a calibration voice sample.",
     "/api/v2/voice/sessions/{id}/replay": "Dry-run Voice Match replay of a captured session with custom thresholds.",
+    "/api/v2/voice/benchmark": "Inspect or run live hardware auto-benchmarks (CPU/GPU/NPU/Hybrid) and auto-select fastest STT and TTS engines.",
+    "/api/v2/voice/stt-trainer": "Inspect automatic STT Trainer confusion rules, Tier-1 boost terms, verified dataset, and WER metrics.",
+    "/api/v2/voice/stt-trainer/auto-train": "Trigger automatic STT self-finetuning harvest across WrongCases, Voice Sessions, and HomeGraph.",
+    "/api/v2/voice/stt-trainer/rules": "Add a manual STT confusion repair rule and promote its target to Tier-1 ASR boost.",
+    "/api/v2/voice/stt-trainer/rules/{heard}": "Delete an STT Trainer confusion repair rule.",
+    "/api/v2/voice/stt-trainer/correct": "Submit a corrected session transcript to learn confusion rules and append a verified training sample.",
+    "/api/v2/voice/tts/status": "Inspect unified Rust TTS engines (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), voices, and reply cache.",
+    "/api/v2/voice/tts/synthesize": "Synthesize speech via the unified Rust TTS engine returning WAV or raw PCM with latency headers.",
+    "/api/v2/voice/tts/cache/clear": "Clear the in-memory TTS reply audio cache and reload local Kokoro ONNX state.",
+    "/api/v2/voice/asr-boost/verify": "Verify multi-tier STT Boost coverage across all Klar command domains with noise-leak checks.",
 }
 
 DE_BLURB: dict[str, str] = {
@@ -223,6 +233,16 @@ DE_BLURB: dict[str, str] = {
     "/api/v2/voice/sessions/{id}/audio": "Rohe oder bereinigte/isolierte WAV-Datei einer Sprachsession streamen.",
     "/api/v2/voice/sessions/{id}/assign": "Aufgezeichnete Session-Aufnahme als Kalibrierungs-Stimmprobe einer Person zuordnen.",
     "/api/v2/voice/sessions/{id}/replay": "Voice-Match-Replay einer Session mit eigenen Schwellwerten ohne Speicherung.",
+    "/api/v2/voice/benchmark": "Hardware-Auto-Benchmark (CPU/GPU/NPU/Hybrid) für STT & TTS abrufen oder live starten und Auto-Select anwenden.",
+    "/api/v2/voice/stt-trainer": "Status des automatischen STT-Trainers (Regeln, Tier-1-Boost, Datensatz, WER-Reduktion) abrufen.",
+    "/api/v2/voice/stt-trainer/auto-train": "Automatisches STT-Self-Finetuning über WrongCases, Voice-Sessions und Home-Graph ausführen.",
+    "/api/v2/voice/stt-trainer/rules": "Manuelle STT-Korrekturregel hinzufügen und Zielbegriff in Tier-1-ASR-Boost aufnehmen.",
+    "/api/v2/voice/stt-trainer/rules/{heard}": "Eine STT-Trainer-Korrekturregel entfernen.",
+    "/api/v2/voice/stt-trainer/correct": "Korrigiertes Transkript einreichen, um Verwechslungsregeln und Trainingsdaten automatisch zu lernen.",
+    "/api/v2/voice/tts/status": "Status der Rust-TTS-Engine (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), Stimmen und Cache abrufen.",
+    "/api/v2/voice/tts/synthesize": "Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen.",
+    "/api/v2/voice/tts/cache/clear": "In-Memory-TTS-Antwortcache leeren und lokalen Kokoro-ONNX-Zustand neu laden.",
+    "/api/v2/voice/asr-boost/verify": "STT-Boost-Abdeckung über alle Klar-Befehlsdomänen inkl. Rauschfilter-Prüfung verifizieren.",
 }
 
 ROUTE_RE = re.compile(

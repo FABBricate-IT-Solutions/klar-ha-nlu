@@ -7,7 +7,7 @@ use std::fs;
 use std::io::Cursor;
 use std::path::Path;
 
-pub use crate::voice::denoise::spectral_denoise;
+pub use crate::voice::denoise::{spectral_denoise, suppress_stationary_whine};
 
 /// Convert little-endian signed 16-bit mono PCM bytes to `f32` in `[-1.0, 1.0]`.
 pub fn pcm16_to_f32(pcm: &[u8]) -> Vec<f32> {
@@ -263,13 +263,18 @@ impl StreamingHighpass {
         if chunk.is_empty() {
             return Vec::new();
         }
-        let mut out = Vec::with_capacity(chunk.len());
-        for &x in chunk {
-            let y1 = self.s1.process_sample(x);
-            let y2 = self.s2.process_sample(y1);
-            out.push(y2.clamp(-1.0, 1.0));
-        }
+        let mut out = chunk.to_vec();
+        self.process_in_place(&mut out);
         out
+    }
+
+    /// Zero-allocation in-place filtering for real-time Wyoming audio chunks.
+    pub fn process_in_place(&mut self, buf: &mut [f32]) {
+        for s in buf.iter_mut() {
+            let y1 = self.s1.process_sample(*s);
+            let y2 = self.s2.process_sample(y1);
+            *s = y2.clamp(-1.0, 1.0);
+        }
     }
 }
 
@@ -472,8 +477,18 @@ impl StreamingAgc {
         if chunk.is_empty() {
             return Vec::new();
         }
-        let chunk_peak = chunk.iter().fold(0.0_f32, |acc, &s| acc.max(s.abs()));
-        let dt_s = chunk.len() as f32 / SAMPLE_RATE as f32;
+        let mut out = chunk.to_vec();
+        self.process_in_place(&mut out);
+        out
+    }
+
+    /// Zero-allocation in-place AGC for real-time Wyoming streaming frames.
+    pub fn process_in_place(&mut self, buf: &mut [f32]) {
+        if buf.is_empty() {
+            return;
+        }
+        let chunk_peak = buf.iter().fold(0.0_f32, |acc, &s| acc.max(s.abs()));
+        let dt_s = buf.len() as f32 / SAMPLE_RATE as f32;
 
         // Instant headroom clamp before multiplying any sample: prevents hard square-wave clipping
         // when a loud speech onset or wake chime follows quiet room noise.
@@ -501,13 +516,11 @@ impl StreamingAgc {
         }
 
         let end_g = self.gain.min(headroom_cap);
-        let n = chunk.len() as f32;
-        let mut out = Vec::with_capacity(chunk.len());
-        for (i, &s) in chunk.iter().enumerate() {
+        let n = buf.len() as f32;
+        for (i, s) in buf.iter_mut().enumerate() {
             let g = start_g + (end_g - start_g) * (i as f32 / n);
-            out.push(soft_limit(s * g));
+            *s = soft_limit(*s * g);
         }
-        out
     }
 }
 

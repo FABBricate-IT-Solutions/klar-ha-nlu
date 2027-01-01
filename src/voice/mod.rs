@@ -3,6 +3,7 @@
 
 pub mod accel;
 pub mod audio;
+pub mod benchmark;
 pub mod config;
 pub mod denoise;
 pub mod embedder;
@@ -18,14 +19,19 @@ pub mod people;
 pub mod satellites;
 pub mod scoring;
 pub mod sessions;
+pub mod stt_phonetics;
+pub mod stt_trainer;
 pub mod stt_upstream;
+pub mod tts;
+pub mod tts_kokoro;
 pub mod vad;
 pub mod voice_match;
 pub mod voice_match_audio;
 pub mod wyoming_stt;
+pub mod wyoming_tts;
 pub mod wyoming_turn;
 
-use crate::voice::config::VoiceSettingsStore;
+use crate::voice::config::{UpstreamMode, VoiceSettingsStore};
 use crate::voice::embedder::EmbedderManager;
 use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::events::VoiceEventHub;
@@ -36,7 +42,9 @@ use crate::voice::models::ModelManager;
 use crate::voice::people::PeopleStore;
 use crate::voice::satellites::SatelliteStore;
 use crate::voice::sessions::SessionStore;
+use crate::voice::stt_trainer::SttTrainer;
 use crate::voice::stt_upstream::SttUpstream;
+use crate::voice::tts::{TtsEngine, TtsEngineKind};
 use crate::voice::vad::{load_vad_model, VadModel};
 use crate::voice::voice_match::RecognizedSpeaker;
 use parking_lot::{Mutex, RwLock};
@@ -67,6 +75,8 @@ pub struct VoiceHealthSummary {
     pub onnx_compiled: bool,
     pub wyoming_stt_up: bool,
     pub wyoming_stt_addr: Option<String>,
+    pub wyoming_tts_up: bool,
+    pub wyoming_tts_addr: Option<String>,
     pub vad_backend: String,
     pub voxlock_loaded: bool,
     pub available_models: Vec<String>,
@@ -96,13 +106,18 @@ pub struct VoiceRuntime {
     pub isolator: RwLock<Option<Arc<VoxLockIsolator>>>,
     pub local_stt: Arc<LocalSttEngine>,
     pub stt: Arc<SttUpstream>,
+    pub stt_trainer: Arc<SttTrainer>,
+    pub tts: Arc<TtsEngine>,
     pub events: Arc<VoiceEventHub>,
     pub ha: Arc<HaBridge>,
     pub browser_enrolls: RwLock<HashMap<String, Arc<BrowserEnrollSession>>>,
     pub wyoming_stt_up: Arc<AtomicBool>,
     pub wyoming_stt_addr: RwLock<Option<String>>,
+    pub wyoming_tts_up: Arc<AtomicBool>,
+    pub wyoming_tts_addr: RwLock<Option<String>>,
     pub http_port: AtomicU16,
     asr_boost_provider: RwLock<Option<AsrBoostProvider>>,
+    asr_boost_cache: RwLock<HashMap<String, (u64, Instant, String)>>,
     recent_speaker: RwLock<Option<(Instant, RecentSpeaker)>>,
 }
 
@@ -124,12 +139,13 @@ impl VoiceRuntime {
         let threads = std::env::var("KLAR_VOICE_THREADS")
             .ok()
             .and_then(|s| s.parse::<usize>().ok())
-            .unwrap_or_else(|| std::thread::available_parallelism().map(|n| n.get().clamp(1, 4)).unwrap_or(2));
+            .unwrap_or_else(|| std::thread::available_parallelism().map(|n| (n.get() / 2).clamp(2, 8)).unwrap_or(2));
 
         let settings = Arc::new(VoiceSettingsStore::load(&voice_dir));
         let people = Arc::new(PeopleStore::load(&voice_dir));
         let satellites = Arc::new(SatelliteStore::load(&voice_dir));
         let sessions = Arc::new(SessionStore::load(&voice_dir));
+        let stt_trainer = Arc::new(SttTrainer::load(&voice_dir));
         {
             let cfg = settings.get();
             let pruned = sessions.prune(cfg.session_retention_days, cfg.max_stored_sessions);
@@ -143,6 +159,7 @@ impl VoiceRuntime {
         let vad = load_vad_model(&models_dir, threads);
         let isolator = VoxLockIsolator::try_load(&models_dir, threads);
         let local_stt = Arc::new(LocalSttEngine::new(models_dir.clone(), threads));
+        let tts = Arc::new(TtsEngine::new(models_dir.clone(), threads));
         let ha = Arc::new(HaBridge::new(
             Arc::clone(&settings),
             Arc::clone(&satellites),
@@ -168,13 +185,18 @@ impl VoiceRuntime {
             isolator: RwLock::new(isolator),
             local_stt,
             stt,
+            stt_trainer,
+            tts,
             events,
             ha,
             browser_enrolls: RwLock::new(HashMap::new()),
             wyoming_stt_up: Arc::new(AtomicBool::new(false)),
             wyoming_stt_addr: RwLock::new(None),
+            wyoming_tts_up: Arc::new(AtomicBool::new(false)),
+            wyoming_tts_addr: RwLock::new(None),
             http_port: AtomicU16::new(10520),
             asr_boost_provider: RwLock::new(None),
+            asr_boost_cache: RwLock::new(HashMap::new()),
             recent_speaker: RwLock::new(None),
         });
         rt.prewarm_loaded_models();
@@ -183,12 +205,26 @@ impl VoiceRuntime {
 
     pub fn set_asr_boost_provider(&self, provider: AsrBoostProvider) {
         *self.asr_boost_provider.write() = Some(provider);
+        self.invalidate_asr_boost_cache();
+    }
+
+    pub fn invalidate_asr_boost_cache(&self) {
+        self.asr_boost_cache.write().clear();
     }
 
     pub async fn resolve_asr_boost(&self, language: &str) -> Option<String> {
+        let gen = self.stt_trainer.generation();
+        // Fast-path cached lookup (<5 us) — avoids locking HomeGraph/Catalog on every voice turn.
+        if let Some((cached_gen, cached_at, prompt)) = self.asr_boost_cache.read().get(language).cloned() {
+            if cached_gen == gen && cached_at.elapsed().as_secs() < 30 {
+                return (!prompt.is_empty()).then_some(prompt);
+            }
+        }
         let provider = self.asr_boost_provider.read().clone()?;
         let s = provider(language.to_string()).await;
-        (!s.trim().is_empty()).then_some(s)
+        let trimmed = s.trim().to_string();
+        self.asr_boost_cache.write().insert(language.to_string(), (gen, Instant::now(), trimmed.clone()));
+        (!trimmed.is_empty()).then_some(trimmed)
     }
 
     pub fn current_vad(&self) -> Arc<dyn VadModel> {
@@ -199,10 +235,11 @@ impl VoiceRuntime {
         self.isolator.read().clone()
     }
 
-    /// Hot-reload Silero VAD, ReDimNet2 embedders, VoxLock, and Local ONNX STT after a model download/upload.
+    /// Hot-reload Silero VAD, ReDimNet2 embedders, VoxLock, Local ONNX STT, and Kokoro TTS after a model download/upload.
     pub fn reload_models(&self) {
         self.embedders.clear_cache();
         self.local_stt.clear_cache();
+        self.tts.clear_cache();
         *self.vad.write() = load_vad_model(&self.models_dir, self.threads);
         *self.isolator.write() = VoxLockIsolator::try_load(&self.models_dir, self.threads);
         self.prewarm_loaded_models();
@@ -290,6 +327,56 @@ impl VoiceRuntime {
 
     pub fn spawn_background(self: &Arc<Self>, shutdown: watch::Receiver<bool>) {
         self.ha.spawn(shutdown.clone());
+        // Parallel startup pre-warming of Local ONNX STT, Kokoro ONNX TTS & frequent reply cache entries
+        // so the very first voice turn incurs zero cold-load penalty.
+        let rt_warm = Arc::clone(self);
+        tokio::spawn(async move {
+            let cfg = rt_warm.settings.get();
+            let warm_stt = async {
+                if cfg.stt_upstream_mode == UpstreamMode::LocalOnnx && rt_warm.local_stt.is_model_installed(&cfg.local_stt_model) {
+                    let stt = Arc::clone(&rt_warm.local_stt);
+                    let model = cfg.local_stt_model.clone();
+                    let acc = cfg.stt_accelerator;
+                    let _ = tokio::task::spawn_blocking(move || {
+                        if let Err(e) = stt.prewarm(&model, acc) {
+                            debug!("Local ONNX STT prewarm skipped ({model}): {e}");
+                        } else {
+                            info!("Pre-warmed Local ONNX STT model '{model}' (accel={})", acc.as_str());
+                        }
+                    })
+                    .await;
+                }
+            };
+            let warm_tts = async {
+                if cfg.tts_engine == TtsEngineKind::Kokoro && rt_warm.tts.kokoro.is_available(&cfg.tts_kokoro_dir) {
+                    let kokoro = Arc::clone(&rt_warm.tts.kokoro);
+                    let dir = cfg.tts_kokoro_dir.clone();
+                    let acc = cfg.tts_accelerator;
+                    let voice = cfg.tts_voice.clone();
+                    let lang = cfg.default_language.clone();
+                    let _ = tokio::task::spawn_blocking(move || {
+                        if let Err(e) = kokoro.synthesize_sentence("Hallo.", &voice, 1.0, &lang, acc, &dir) {
+                            debug!("Kokoro ONNX TTS prewarm skipped: {e}");
+                        } else {
+                            info!("Pre-warmed Kokoro ONNX TTS (voice={voice}, accel={})", acc.as_str());
+                        }
+                    })
+                    .await;
+                }
+                if cfg.tts_cache_enabled {
+                    let acks: &[&str] = if cfg.default_language.to_ascii_lowercase().starts_with("de") {
+                        &["Alles klar.", "Erledigt."]
+                    } else {
+                        &["Done.", "Okay."]
+                    };
+                    for phrase in acks {
+                        let _ = rt_warm.tts.synthesize_pcm(&cfg, phrase, None, None, None, None, None, None, false).await;
+                    }
+                }
+            };
+            tokio::join!(warm_stt, warm_tts);
+        });
+
         let rt = Arc::clone(self);
         let mut stop = shutdown;
         tokio::spawn(async move {
@@ -328,6 +415,8 @@ impl VoiceRuntime {
             onnx_compiled: cfg!(feature = "voice-onnx"),
             wyoming_stt_up: self.wyoming_stt_up.load(Ordering::Relaxed),
             wyoming_stt_addr: self.wyoming_stt_addr.read().clone(),
+            wyoming_tts_up: self.wyoming_tts_up.load(Ordering::Relaxed),
+            wyoming_tts_addr: self.wyoming_tts_addr.read().clone(),
             vad_backend: self.current_vad().backend_name().to_string(),
             voxlock_loaded: self.current_isolator().is_some(),
             available_models: self.embedders.available_models().into_iter().map(|m| m.as_str().to_string()).collect(),

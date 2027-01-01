@@ -301,6 +301,17 @@ static ROUTES: &[RouteRow] = &[
     (&Method::GET, "/api/v2/voice/sessions/{id}/audio", Capability::Read),
     (&Method::POST, "/api/v2/voice/sessions/{id}/assign", Capability::Write),
     (&Method::POST, "/api/v2/voice/sessions/{id}/replay", Capability::Read),
+    (&Method::GET, "/api/v2/voice/benchmark", Capability::Read),
+    (&Method::POST, "/api/v2/voice/benchmark", Capability::Write),
+    (&Method::GET, "/api/v2/voice/stt-trainer", Capability::Read),
+    (&Method::POST, "/api/v2/voice/stt-trainer/auto-train", Capability::Write),
+    (&Method::POST, "/api/v2/voice/stt-trainer/rules", Capability::Write),
+    (&Method::DELETE, "/api/v2/voice/stt-trainer/rules/{heard}", Capability::Write),
+    (&Method::POST, "/api/v2/voice/stt-trainer/correct", Capability::Write),
+    (&Method::GET, "/api/v2/voice/tts/status", Capability::Read),
+    (&Method::POST, "/api/v2/voice/tts/synthesize", Capability::Read),
+    (&Method::POST, "/api/v2/voice/tts/cache/clear", Capability::Write),
+    (&Method::GET, "/api/v2/voice/asr-boost/verify", Capability::Read),
 ];
 
 #[allow(dead_code)] // exercised by auth route-table tests

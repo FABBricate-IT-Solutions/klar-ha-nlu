@@ -39,9 +39,16 @@ impl SttAccelerator {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionRole {
+    /// Fixed-shape encoder (e.g. Whisper `[1, 80|128, 3000]`) — safe and fast on static graph compilers like MIGraphX.
+    StaticEncoder,
+    /// Dynamic-shape encoder (e.g. Parakeet TDT `[1, 128, T]`, Cohere ASR) — uses CUDA/ROCm/WebGPU/DirectML/CoreML/NPU or multi-core CPU (skips MIGraphX JIT recompile stalls).
     Encoder,
+    /// Autoregressive token-by-token decoder — optimized for low-latency sequential execution (2T in Hybrid mode).
     Decoder,
+    /// Lightweight streaming audio models (Silero VAD, ReDimNet2 speaker, Mel preprocessor).
     Audio,
+    /// Heavy dynamic-shape TTS vocoder (Kokoro-82M ISTFTNet) — multi-core CPU or non-JIT-recompiling GPU/NPU EP.
+    Tts,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -278,6 +285,19 @@ pub fn detect_hardware(selected_mode: SttAccelerator) -> HardwareCapabilities {
     }
 }
 
+pub fn has_gpu_ep() -> bool {
+    available_runtime_providers().iter().any(|p| matches!(p.as_str(), "cuda" | "migraphx" | "rocm" | "webgpu" | "directml" | "coreml"))
+}
+
+/// GPU Execution Providers that handle dynamic input shapes without per-shape hiprtc JIT stalls.
+pub fn has_dynamic_gpu_ep() -> bool {
+    available_runtime_providers().iter().any(|p| matches!(p.as_str(), "cuda" | "rocm" | "webgpu" | "directml" | "coreml"))
+}
+
+pub fn has_npu_ep() -> bool {
+    available_runtime_providers().iter().any(|p| matches!(p.as_str(), "vitis" | "openvino" | "qnn" | "coreml"))
+}
+
 #[cfg(feature = "voice-onnx")]
 pub fn build_ort_session_builder(
     env: &ort::environment::Environment,
@@ -287,23 +307,38 @@ pub fn build_ort_session_builder(
 ) -> Result<ort::session::builder::SessionBuilder, String> {
     use ort::session::builder::GraphOptimizationLevel;
 
+    let t = threads.clamp(1, 8);
     let intra = match (accel, role) {
-        (SttAccelerator::Hybrid, SessionRole::Encoder) => threads.max(2),
-        (SttAccelerator::Hybrid, SessionRole::Decoder) => (threads / 2).clamp(1, 4),
-        (_, SessionRole::Audio) => threads.clamp(1, 2),
-        _ => threads.max(1),
+        (SttAccelerator::Hybrid, SessionRole::StaticEncoder | SessionRole::Encoder | SessionRole::Tts) => t.max(2),
+        (SttAccelerator::Hybrid, SessionRole::Decoder) => t.clamp(1, 2),
+        (_, SessionRole::Tts) => t.max(2),
+        (_, SessionRole::Audio) => t.clamp(1, 2),
+        _ => t,
     };
 
-    let mut builder = ort::session::Session::builder(env)
-        .map_err(|e| format!("ort builder error: {e}"))?
-        .with_optimization_level(GraphOptimizationLevel::Level3)
-        .map_err(|e| format!("ort opt level error: {e}"))?
-        .with_intra_threads(intra)
-        .map_err(|e| format!("ort intra_threads error: {e}"))?;
+    let make_base = || -> Result<ort::session::builder::SessionBuilder, String> {
+        ort::session::Session::builder(env)
+            .map_err(|e| format!("ort builder error: {e}"))?
+            .with_optimization_level(GraphOptimizationLevel::Level3)
+            .map_err(|e| format!("ort opt level error: {e}"))?
+            .with_intra_threads(intra)
+            .map_err(|e| format!("ort intra_threads error: {e}"))?
+            .with_inter_threads(1)
+            .map_err(|e| format!("ort inter_threads error: {e}"))
+    };
 
+    let mut builder = make_base()?;
     let providers = execution_providers_for(accel, role);
     if !providers.is_empty() {
-        builder = builder.with_execution_providers(providers).map_err(|e| format!("ort execution provider error: {e}"))?;
+        match builder.with_execution_providers(providers) {
+            Ok(b) => builder = b,
+            Err(_) => {
+                // Safe zero-crash fallback if a dynamic host EP (e.g. missing libdnnl.so.3) rejects registration.
+                builder = make_base()?
+                    .with_execution_providers([ort::ep::CPU::default().build()])
+                    .map_err(|e| format!("ort cpu fallback provider error: {e}"))?;
+            }
+        }
     }
     Ok(builder)
 }
@@ -314,37 +349,22 @@ fn execution_providers_for(accel: SttAccelerator, role: SessionRole) -> Vec<ort:
     use ort::ep::ExecutionProvider;
 
     let mut eps: Vec<ort::ep::ExecutionProviderDispatch> = Vec::new();
-    let want_gpu =
-        matches!((accel, role), (SttAccelerator::Auto | SttAccelerator::Gpu, _) | (SttAccelerator::Hybrid, SessionRole::Encoder));
+    let want_gpu = matches!(
+        (accel, role),
+        (SttAccelerator::Auto | SttAccelerator::Gpu, _)
+            | (SttAccelerator::Hybrid, SessionRole::StaticEncoder | SessionRole::Encoder | SessionRole::Tts)
+    );
     let want_npu = matches!(
         (accel, role),
         (SttAccelerator::Auto | SttAccelerator::Npu, _) | (SttAccelerator::Hybrid, SessionRole::Decoder | SessionRole::Audio)
     );
 
-    if want_npu {
-        #[cfg(any(feature = "voice-vitis", feature = "voice-dynamic"))]
-        if ort::ep::Vitis::is_available().unwrap_or(false) {
-            eps.push(ort::ep::Vitis::default().build());
-        }
-        #[cfg(any(feature = "voice-openvino", feature = "voice-dynamic"))]
-        if ort::ep::OpenVINO::is_available().unwrap_or(false) {
-            eps.push(ort::ep::OpenVINO::default().with_device_type("NPU").build());
-        }
-        #[cfg(any(feature = "voice-qnn", feature = "voice-dynamic"))]
-        if ort::ep::QNN::is_available().unwrap_or(false) {
-            eps.push(ort::ep::QNN::default().build());
-        }
-        #[cfg(any(feature = "voice-coreml", feature = "voice-dynamic"))]
-        if ort::ep::CoreML::is_available().unwrap_or(false) {
-            eps.push(ort::ep::CoreML::default().build());
-        }
-    }
-
+    // Priority matches `detect_hardware`: GPU first (except explicit Npu mode, or Hybrid Decoder/Audio), then NPU, then CPU.
     if want_gpu {
-        // MIGraphX excels on static-shape FP16 encoders (~4.6 ms on Radeon 8060S), while dynamic-shape
-        // autoregressive INT8 decoders run faster and without JIT recompiles on CPU/OneDNN.
+        // MIGraphX compiles graphs per input shape via hiprtc: blazing fast (~4.6 ms) on fixed-shape Whisper
+        // encoders (`StaticEncoder`), whereas dynamic-shape Parakeet/Cohere/Kokoro would stall on JIT recompiles.
         #[cfg(any(feature = "voice-migraphx", feature = "voice-dynamic"))]
-        if role == SessionRole::Encoder && ort::ep::MIGraphX::is_available().unwrap_or(false) {
+        if role == SessionRole::StaticEncoder && ort::ep::MIGraphX::is_available().unwrap_or(false) {
             eps.push(ort::ep::MIGraphX::default().with_device_id(0).with_fp16(true).build());
         }
         #[cfg(any(feature = "voice-cuda", feature = "voice-dynamic"))]
@@ -364,14 +384,28 @@ fn execution_providers_for(accel: SttAccelerator, role: SessionRole) -> Vec<ort:
             eps.push(ort::ep::DirectML::default().build());
         }
         #[cfg(any(feature = "voice-coreml", feature = "voice-dynamic"))]
-        if !want_npu && ort::ep::CoreML::is_available().unwrap_or(false) {
+        if ort::ep::CoreML::is_available().unwrap_or(false) {
             eps.push(ort::ep::CoreML::default().build());
         }
     }
 
-    #[cfg(any(feature = "voice-onednn", feature = "voice-dynamic"))]
-    if ort::ep::OneDNN::is_available().unwrap_or(false) {
-        eps.push(ort::ep::OneDNN::default().build());
+    if want_npu {
+        #[cfg(any(feature = "voice-vitis", feature = "voice-dynamic"))]
+        if ort::ep::Vitis::is_available().unwrap_or(false) {
+            eps.push(ort::ep::Vitis::default().build());
+        }
+        #[cfg(any(feature = "voice-openvino", feature = "voice-dynamic"))]
+        if ort::ep::OpenVINO::is_available().unwrap_or(false) {
+            eps.push(ort::ep::OpenVINO::default().with_device_type("NPU").build());
+        }
+        #[cfg(any(feature = "voice-qnn", feature = "voice-dynamic"))]
+        if ort::ep::QNN::is_available().unwrap_or(false) {
+            eps.push(ort::ep::QNN::default().build());
+        }
+        #[cfg(any(feature = "voice-coreml", feature = "voice-dynamic"))]
+        if !want_gpu && ort::ep::CoreML::is_available().unwrap_or(false) {
+            eps.push(ort::ep::CoreML::default().build());
+        }
     }
 
     // Always append CPU as final safe fallback so session creation never crashes on missing drivers.

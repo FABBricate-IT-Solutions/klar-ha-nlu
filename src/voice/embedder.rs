@@ -135,6 +135,18 @@ impl EmbedderManager {
         out
     }
 
+    pub fn get_cached(&self, requested: SpeakerModelKey) -> Option<Arc<dyn SpeakerEmbedder>> {
+        let guard = self.cache.read();
+        if let Some(found) = guard.get(&requested) {
+            return Some(Arc::clone(found));
+        }
+        let fallback = match requested {
+            SpeakerModelKey::Accurate => SpeakerModelKey::Light,
+            SpeakerModelKey::Light => SpeakerModelKey::Accurate,
+        };
+        guard.get(&fallback).map(Arc::clone)
+    }
+
     pub fn get(&self, requested: SpeakerModelKey) -> Result<Arc<dyn SpeakerEmbedder>, String> {
         if let Some(found) = self.cache.read().get(&requested) {
             return Ok(Arc::clone(found));

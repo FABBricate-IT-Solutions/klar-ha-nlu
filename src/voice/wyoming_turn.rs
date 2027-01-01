@@ -2,6 +2,7 @@
 
 use crate::voice::audio::{
     append_trailing_silence, consonant_retention_ratio, highpass_voice, normalize_speech, speech_retention_ratio, speech_snr_db,
+    suppress_stationary_whine,
 };
 use crate::voice::config::SAMPLE_RATE;
 use crate::voice::feedback::{deliver_guard_feedback, GuardRejectKind, GuardRejectNotice};
@@ -115,79 +116,90 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         });
     }
 
-    let nlu_boost = if settings.auto_asr_boost {
-        match prefetched_boost {
-            Some(b) => Some(b),
-            None => rt.resolve_asr_boost(language).await,
+    let boost_fut = async {
+        if settings.auto_asr_boost {
+            match prefetched_boost {
+                Some(b) => Some(b),
+                None => rt.resolve_asr_boost(language).await,
+            }
+        } else {
+            None
         }
-    } else {
-        None
     };
-    let prompt_str = rt.settings.resolve_stt_prompt(nlu_boost.as_deref());
-    let stt_prompt = (!prompt_str.is_empty()).then_some(prompt_str);
 
     let mut isolated_by_voxlock = false;
     let mut isolation_ms = 0u64;
     let mut final_cleaned = cleaned;
 
-    if run_voxlock {
-        if let Some(ref iso) = isolator_opt {
-            let iso_arc = Arc::clone(iso);
-            let people_arc = Arc::clone(&rt.people);
-            let pid_opt = speaker_id.clone();
-
-            let raw_span = match (&pid_opt, speech_span) {
-                (Some(_), Some((lo, hi))) => &raw[lo..hi],
-                (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => &raw[lo..hi],
-                _ => post_chime_raw,
+    // Run ASR boost resolution concurrently with off-thread DSP whine-notch + VoxLock isolation!
+    let vox_fut = async {
+        if !run_voxlock {
+            return None;
+        }
+        let iso = isolator_opt.as_ref()?;
+        let iso_arc = Arc::clone(iso);
+        let people_arc = Arc::clone(&rt.people);
+        let pid_opt = speaker_id.clone();
+        let raw_span = match (&pid_opt, speech_span) {
+            (Some(_), Some((lo, hi))) => raw[lo..hi].to_vec(),
+            (None, Some((lo, hi))) if hi - lo >= VOXLOCK_SAMPLE_SAMPLES => raw[lo..hi].to_vec(),
+            _ => post_chime_raw.to_vec(),
+        };
+        let do_whine = sat_cfg.denoise_enabled && settings.spectral_denoise;
+        let res = tokio::task::spawn_blocking(move || {
+            let hp = highpass_voice(&raw_span);
+            let pre_vox = if do_whine { suppress_stationary_whine(&hp, None) } else { hp };
+            let iso_input = normalize_speech(&pre_vox, -18.0, 0.85, 24.0);
+            let out = if let Some(ref pid) = pid_opt {
+                iso_arc
+                    .get_or_enroll_person(pid, || people_arc.combined_voice_audio(pid))
+                    .and_then(|enr| iso_arc.isolate_with_enrollment(&iso_input, &enr))
+            } else if iso_input.len() >= VOXLOCK_SAMPLE_SAMPLES {
+                iso_arc.isolate_self(&iso_input)
+            } else {
+                Err("utterance shorter than 3 s without enrolled speaker".to_string())
             };
-            let iso_input = normalize_speech(&highpass_voice(raw_span), -18.0, 0.85, 24.0);
-            let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
-            let min_hi_retention = if summary.other_voice_removed_s > 0.0 { 0.42 } else { 0.65 };
-
-            let iso_res = tokio::task::spawn_blocking(move || {
-                let res = if let Some(ref pid) = pid_opt {
-                    iso_arc
-                        .get_or_enroll_person(pid, || people_arc.combined_voice_audio(pid))
-                        .and_then(|enr| iso_arc.isolate_with_enrollment(&iso_input, &enr))
-                } else if iso_input.len() >= VOXLOCK_SAMPLE_SAMPLES {
-                    iso_arc.isolate_self(&iso_input)
-                } else {
-                    Err("utterance shorter than 3 s without enrolled speaker".to_string())
-                };
-                res.map(|(isolated, iso_ms)| {
-                    let isolated_hp = highpass_voice(&isolated);
-                    let retention = speech_retention_ratio(&iso_input, &isolated_hp);
-                    let hi_retention = consonant_retention_ratio(&iso_input, &isolated_hp);
-                    (isolated_hp, iso_ms, retention, hi_retention)
-                })
+            out.map(|(isolated, iso_ms)| {
+                let isolated_hp = highpass_voice(&isolated);
+                let retention = speech_retention_ratio(&iso_input, &isolated_hp);
+                let hi_retention = consonant_retention_ratio(&iso_input, &isolated_hp);
+                (isolated_hp, iso_ms, retention, hi_retention)
             })
-            .await
-            .unwrap_or_else(|e| Err(format!("voxlock task join error: {e}")));
+        })
+        .await
+        .unwrap_or_else(|e| Err(format!("voxlock task join error: {e}")));
+        Some(res)
+    };
 
-            match iso_res {
-                Ok((isolated_hp, iso_ms, retention, hi_retention))
-                    if !isolated_hp.is_empty() && retention >= min_retention && hi_retention >= min_hi_retention =>
-                {
-                    let leveled = normalize_speech(&isolated_hp, -18.0, 0.85, 24.0);
-                    final_cleaned = append_trailing_silence(&leveled, settings.trailing_silence_s);
-                    isolated_by_voxlock = true;
-                    isolation_ms = iso_ms;
-                }
-                Ok((_, iso_ms, retention, hi_retention)) => {
-                    warn!(
-                        "VoxLock degraded speech on {satellite_name} (retention={retention:.2} [min {min_retention:.2}], hi_retention={hi_retention:.2} [min {min_hi_retention:.2}], {iso_ms}ms) — falling back to trimmed audio"
-                    );
-                    rt.events.push_log(
-                        "warn",
-                        "voxlock",
-                        format!(
-                            "[{satellite_name}] VoxLock degraded speech (retention={retention:.2}, hi_retention={hi_retention:.2}) — fell back to trimmed audio"
-                        ),
-                    );
-                }
-                Err(e) => debug!("VoxLock skipped ({e}) — falling back to trimmed audio"),
+    let (nlu_boost, vox_outcome) = tokio::join!(boost_fut, vox_fut);
+    let prompt_str = rt.settings.resolve_stt_prompt(nlu_boost.as_deref());
+    let stt_prompt = (!prompt_str.is_empty()).then_some(prompt_str);
+
+    if let Some(iso_res) = vox_outcome {
+        let min_retention = if summary.other_voice_removed_s > 0.0 { 0.22 } else { 0.45 };
+        let min_hi_retention = if summary.other_voice_removed_s > 0.0 { 0.42 } else { 0.65 };
+        match iso_res {
+            Ok((isolated_hp, iso_ms, retention, hi_retention))
+                if !isolated_hp.is_empty() && retention >= min_retention && hi_retention >= min_hi_retention =>
+            {
+                let leveled = normalize_speech(&isolated_hp, -18.0, 0.85, 24.0);
+                final_cleaned = append_trailing_silence(&leveled, settings.trailing_silence_s);
+                isolated_by_voxlock = true;
+                isolation_ms = iso_ms;
             }
+            Ok((_, iso_ms, retention, hi_retention)) => {
+                warn!(
+                    "VoxLock degraded speech on {satellite_name} (retention={retention:.2} [min {min_retention:.2}], hi_retention={hi_retention:.2} [min {min_hi_retention:.2}], {iso_ms}ms) — falling back to trimmed audio"
+                );
+                rt.events.push_log(
+                    "warn",
+                    "voxlock",
+                    format!(
+                        "[{satellite_name}] VoxLock degraded speech (retention={retention:.2}, hi_retention={hi_retention:.2}) — fell back to trimmed audio"
+                    ),
+                );
+            }
+            Err(e) => debug!("VoxLock skipped ({e}) — falling back to trimmed audio"),
         }
     }
 
@@ -195,7 +207,8 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         final_cleaned = session.build_cleaned_audio_now();
     }
 
-    let (transcript, stt_ms) = if summary.rejected || final_cleaned.is_empty() {
+    let turn_t0 = std::time::Instant::now();
+    let (raw_transcript, stt_ms) = if summary.rejected || final_cleaned.is_empty() {
         (String::new(), 0)
     } else {
         match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
@@ -208,11 +221,38 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         }
     };
 
+    // Sub-millisecond automatic STT Trainer repair (learned confusion rules + unique household phonetic homophones).
+    let (transcript, trainer_us, repaired_rules) = if settings.auto_stt_repair && !raw_transcript.is_empty() {
+        let rep = rt.stt_trainer.repair_transcript(&raw_transcript, language);
+        (rep.text, rep.elapsed_us, rep.applied_rules)
+    } else {
+        (raw_transcript.clone(), 0, Vec::new())
+    };
+    if !repaired_rules.is_empty() {
+        rt.events.push_log(
+            "info",
+            "stt_trainer",
+            format!("[{satellite_name}] Auto-repaired \"{raw_transcript}\" -> \"{transcript}\" ({trainer_us}us)"),
+        );
+    }
+
     summary.isolated_by_voxlock = isolated_by_voxlock;
     summary.isolation_ms = isolation_ms;
     summary.trimmed_speech_s = ((final_cleaned.len() as f32 / SAMPLE_RATE as f32) * 100.0).round() / 100.0;
 
     send_transcript(writer, &transcript).await?;
+    let total_finalize_ms = turn_t0.elapsed().as_millis() as u64;
+    rt.events.emit(
+        "turn_latency",
+        json!({
+            "satellite_id": satellite_id,
+            "stt_ms": stt_ms,
+            "isolation_ms": isolation_ms,
+            "trainer_us": trainer_us,
+            "finalize_ms": total_finalize_ms,
+            "repaired": !repaired_rules.is_empty(),
+        }),
+    );
 
     if summary.rejected {
         let feedback_mode = sat_cfg.effective_reject_feedback(settings.reject_feedback);

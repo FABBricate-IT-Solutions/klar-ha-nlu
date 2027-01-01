@@ -44,7 +44,13 @@ impl Default for SttUpstream {
 
 impl SttUpstream {
     pub fn new() -> Self {
-        let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        let http = Client::builder()
+            .tcp_nodelay(true)
+            .pool_idle_timeout(Duration::from_secs(90))
+            .pool_max_idle_per_host(8)
+            .timeout(Duration::from_secs(45))
+            .build()
+            .unwrap_or_else(|_| Client::new());
         Self { http, local_stt: None, ha_creds: None, ha_stt_langs: RwLock::new(HashMap::new()) }
     }
 
@@ -53,7 +59,13 @@ impl SttUpstream {
     }
 
     pub fn with_backends(local_stt: Arc<LocalSttEngine>, ha_creds: Option<FallbackHaCreds>) -> Self {
-        let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        let http = Client::builder()
+            .tcp_nodelay(true)
+            .pool_idle_timeout(Duration::from_secs(90))
+            .pool_max_idle_per_host(8)
+            .timeout(Duration::from_secs(45))
+            .build()
+            .unwrap_or_else(|_| Client::new());
         Self { http, local_stt: Some(local_stt), ha_creds, ha_stt_langs: RwLock::new(HashMap::new()) }
     }
 
@@ -78,9 +90,12 @@ impl SttUpstream {
                 let accel = settings.stt_accelerator;
                 let samples = audio.to_vec();
                 let lang_owned = lang.to_string();
-                let t = tokio::task::spawn_blocking(move || engine_arc.transcribe(&model_key, accel, &samples, &lang_owned))
-                    .await
-                    .map_err(|e| format!("local_onnx join error: {e}"))??;
+                let prompt_owned = prompt.map(str::to_string);
+                let t = tokio::task::spawn_blocking(move || {
+                    engine_arc.transcribe_with_prompt(&model_key, accel, &samples, &lang_owned, prompt_owned.as_deref())
+                })
+                .await
+                .map_err(|e| format!("local_onnx join error: {e}"))??;
                 (t, format!("local_onnx:{}:{}", settings.local_stt_model, accel.as_str()))
             }
             UpstreamMode::AudiocppLive => match self.transcribe_audiocpp_live(settings, audio, lang, prompt).await {

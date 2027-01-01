@@ -411,6 +411,13 @@ impl PeopleStore {
         self.save_profiles_for_key(key, map)
     }
 
+    pub fn profiles_ready(&self, key: SpeakerModelKey) -> bool {
+        let people = self.people.read();
+        let prof = self.profiles.read();
+        let existing = prof.get(&key);
+        people.values().filter(|p| !p.samples.is_empty()).all(|p| existing.is_some_and(|m| m.contains_key(&p.id)))
+    }
+
     pub fn ensure_profiles(&self, embedder: &dyn SpeakerEmbedder) -> Result<usize, String> {
         let key = embedder.spec().key;
         let ids: Vec<String> = {

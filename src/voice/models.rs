@@ -178,6 +178,19 @@ const COHERE_TRANSCRIBE_FILES: &[BundleFile] = &[
     },
 ];
 
+const KOKORO_GERMAN_MARTIN_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "kokoro-martin.onnx",
+        url: "https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin/resolve/main/kokoro-martin.onnx",
+        approx_bytes: 325_512_630,
+    },
+    BundleFile {
+        local_name: "voices-martin.npz",
+        url: "https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin/resolve/main/voices-martin.npz",
+        approx_bytes: 522_506,
+    },
+];
+
 pub const MODEL_SPECS: &[ModelSpec] = &[
     ModelSpec {
         key: "silero_vad",
@@ -319,6 +332,21 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         sha256: "",
         approx_mb: 2029.0,
         bundle_files: COHERE_TRANSCRIBE_FILES,
+    },
+    // --- Local ONNX TTS Models (Zero External Server Required) ---
+    ModelSpec {
+        key: "kokoro-german-martin",
+        filename: "kokoro-german-martin/",
+        title: "Kokoro 82M ONNX (German Martin)",
+        role: "tts",
+        family: "kokoro",
+        languages: "DE / EN · Native ONNX",
+        recommended: true,
+        license: "Apache-2.0",
+        url: "",
+        sha256: "",
+        approx_mb: 311.0,
+        bundle_files: KOKORO_GERMAN_MARTIN_FILES,
     },
 ];
 

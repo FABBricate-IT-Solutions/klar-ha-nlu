@@ -152,6 +152,42 @@ kind = "logic"
 job = "Pluggable upstream STT transport adapters (local ONNX, Home Assistant STT entity, OpenAI HTTP, audio.cpp, Wyoming)."
 
 [[responsibility.module]]
+path = "src/speech/asr_boost.rs"
+owner = "engine"
+kind = "logic"
+job = "Build capped multi-tier ASR bias prompts from household entities, custom anchors, trainer terms, and command vocabulary."
+
+[[responsibility.module]]
+path = "src/voice/people.rs"
+owner = "engine"
+kind = "logic"
+job = "Manage household people, voice enrollment samples, personal HA links, and cached speaker voiceprints."
+
+[[responsibility.module]]
+path = "src/voice/stt_trainer.rs"
+owner = "engine"
+kind = "logic"
+job = "Online automatic STT confusion rule learner, post-STT transcript repair, and verified fine-tuning corpus persistence."
+
+[[responsibility.module]]
+path = "src/voice/tts.rs"
+owner = "engine"
+kind = "logic"
+job = "Unified low-latency streaming TTS inference router across Kokoro ONNX, NeuTTS-Mini, MingTTS, and QwenTTS with LRU reply cache."
+
+[[responsibility.module]]
+path = "src/voice/tts_kokoro.rs"
+owner = "engine"
+kind = "logic"
+job = "Native pure-Rust Kokoro-82M ONNX TTS session, NPZ voice bank loader, text normalizer, and IPA tokenizer."
+
+[[responsibility.module]]
+path = "src/voice/benchmark.rs"
+owner = "engine"
+kind = "logic"
+job = "Run live CPU, GPU, NPU, and Hybrid benchmarks for STT and TTS backends and persist auto-selected winners."
+
+[[responsibility.module]]
 path = "web/src/components/voice/VoiceEngine.tsx"
 owner = "operator-ui"
 kind = "logic"

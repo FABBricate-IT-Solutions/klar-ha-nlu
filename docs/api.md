@@ -90,6 +90,9 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/speech/asr_boost` | Read | Whisper-Bias-Liste für externes STT. |
 | `POST` | `/api/v2/speech/preview` | Read | Live-Vorschau für ein Antwort-Schema (format_reply) mit Platzhaltern. |
 | `POST` | `/api/v2/speech/render` | Read | Sprache nach Execute aus HA-Zustandsschnappschuss. |
+| `GET` | `/api/v2/voice/asr-boost/verify` | Read | STT-Boost-Abdeckung über alle Klar-Befehlsdomänen inkl. Rauschfilter-Prüfung verifizieren. |
+| `GET` | `/api/v2/voice/benchmark` | Read | Hardware-Auto-Benchmark (CPU/GPU/NPU/Hybrid) für STT & TTS abrufen oder live starten und Auto-Select anwenden. |
+| `POST` | `/api/v2/voice/benchmark` | Write | Hardware-Auto-Benchmark (CPU/GPU/NPU/Hybrid) für STT & TTS abrufen oder live starten und Auto-Select anwenden. |
 | `GET` | `/api/v2/voice/enroll/passage` | Read | Sprachabhängige Vorlesesätze für das geführte Stimm-Training. |
 | `GET` | `/api/v2/voice/ha` | Read | Zwischengespeicherte HA-Discovery für Satelliten, Personen, Kalender und Mediaplayer. |
 | `POST` | `/api/v2/voice/ha/refresh` | Write | Sofortige HA-Zustands-Discovery für Klar Voice anstoßen. |
@@ -127,6 +130,14 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `PATCH` | `/api/v2/voice/settings` | Write | Klar-Voice-Einstellungen (GET/PATCH). |
 | `GET` | `/api/v2/voice/sounds/{name}` | öffentlich | Öffentliche synthetisierte 16-kHz-PCM-WAV-Signaltöne (`reject.wav`, `authz_denied.wav`). |
 | `GET` | `/api/v2/voice/status` | Read | Klar-Voice-Status, redigierte Einstellungen, HA-Discovery, ONNX-Modelle und letzter Sprecher. |
+| `GET` | `/api/v2/voice/stt-trainer` | Read | Status des automatischen STT-Trainers (Regeln, Tier-1-Boost, Datensatz, WER-Reduktion) abrufen. |
+| `POST` | `/api/v2/voice/stt-trainer/auto-train` | Write | Automatisches STT-Self-Finetuning über WrongCases, Voice-Sessions und Home-Graph ausführen. |
+| `POST` | `/api/v2/voice/stt-trainer/correct` | Write | Korrigiertes Transkript einreichen, um Verwechslungsregeln und Trainingsdaten automatisch zu lernen. |
+| `POST` | `/api/v2/voice/stt-trainer/rules` | Write | Manuelle STT-Korrekturregel hinzufügen und Zielbegriff in Tier-1-ASR-Boost aufnehmen. |
+| `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Eine STT-Trainer-Korrekturregel entfernen. |
+| `POST` | `/api/v2/voice/tts/cache/clear` | Write | In-Memory-TTS-Antwortcache leeren und lokalen Kokoro-ONNX-Zustand neu laden. |
+| `GET` | `/api/v2/voice/tts/status` | Read | Status der Rust-TTS-Engine (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), Stimmen und Cache abrufen. |
+| `POST` | `/api/v2/voice/tts/synthesize` | Read | Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen. |
 | `GET` | `/api/v2/wrong-cases` | Read | Vom Operator markierte Regressionsfälle listen. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML laden. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Gespeicherte Haus-Regressionsfälle trocken gegen die laufende Engine laufen lassen. |

@@ -17,10 +17,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { dictionaries, matchLocale, type Messages } from "../../i18n";
+import { VoiceBenchmarkTtsCard } from "./VoiceBenchmarkTtsCard";
 import { VoiceModelsCard } from "./VoiceModelsCard";
+import { VoiceSttTrainerCard } from "./VoiceSttTrainerCard";
 import {
   formatVoiceTime,
   voiceApi,
+  type EosMode,
   type RejectFeedbackMode,
   type SttAccelerator,
   type VoiceLogEntry,
@@ -78,15 +82,18 @@ export function VoiceEngine({
   logs,
   locale = "en",
   copy,
+  msg,
   onRefresh,
 }: {
   status: VoiceStatus;
   logs: VoiceLogEntry[];
   locale?: string;
   copy: VoiceCopy;
+  msg?: Messages;
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const m = msg ?? dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const [form, setForm] = useState<VoiceSettings>(status.settings);
   const [saving, setSaving] = useState(false);
 
@@ -123,8 +130,10 @@ export function VoiceEngine({
     const payload: Partial<VoiceSettings> = { ...form };
     delete payload.ha_token_set;
     delete payload.stt_upstream_api_key_set;
+    delete payload.tts_api_key_set;
     if (!payload.ha_token?.trim()) delete payload.ha_token;
     if (!payload.stt_upstream_api_key?.trim()) delete payload.stt_upstream_api_key;
+    if (!payload.tts_api_key?.trim()) delete payload.tts_api_key;
     await savePatch(payload);
   };
 
@@ -209,6 +218,12 @@ export function VoiceEngine({
           ) : null}
         </CardContent>
       </Card>
+
+      {/* Auto-Benchmark (GPU/NPU/CPU) + Unified Rust TTS Engine */}
+      <VoiceBenchmarkTtsCard status={status} form={form} setField={set} msg={m} de={de} onRefresh={onRefresh} />
+
+      {/* Automatic STT Trainer & Full-Command Boost Verification */}
+      <VoiceSttTrainerCard status={status} form={form} setField={set} msg={m} de={de} onRefresh={onRefresh} />
 
       {/* Model Catalog (Local STT + Core Voice Pipeline) */}
       <VoiceModelsCard
@@ -477,8 +492,9 @@ export function VoiceEngine({
                 <select
                   className="voice-select rounded-md border border-input bg-background text-xs"
                   value={form.finished_speaking}
-                  onChange={(e) => set("finished_speaking", e.target.value as "fast" | "default" | "relaxed")}
+                  onChange={(e) => set("finished_speaking", e.target.value as EosMode)}
                 >
+                  <option value="ultrafast">{m.voiceEosUltraFast}</option>
                   <option value="fast">{copy.eosFast}</option>
                   <option value="default">{copy.eosDefault}</option>
                   <option value="relaxed">{copy.eosRelaxed}</option>
