@@ -125,7 +125,33 @@ pub fn fact_subject(text: &str, kind: &str) -> String {
     let kept: Vec<&str> = tokens
         .iter()
         .map(String::as_str)
-        .filter(|w| !is_glue(w) && !cues.contains(w) && !matches!(*w, "viele" | "viel" | "how" | "many"))
+        .filter(|w| {
+            !is_glue(w)
+                && !cues.contains(w)
+                && !matches!(
+                    *w,
+                    "viele"
+                        | "viel"
+                        | "how"
+                        | "many"
+                        | "name"
+                        | "namen"
+                        | "heißt"
+                        | "heisst"
+                        | "aktuell"
+                        | "aktuelle"
+                        | "aktueller"
+                        | "aktuellen"
+                        | "derzeit"
+                        | "derzeitige"
+                        | "derzeitiger"
+                        | "momentan"
+                        | "jetzt"
+                        | "current"
+                        | "currently"
+                        | "called"
+                )
+        })
         .collect();
     if !kept.is_empty() {
         return kept.join(" ");
@@ -134,6 +160,46 @@ pub fn fact_subject(text: &str, kind: &str) -> String {
         return "deutschland".to_string();
     }
     String::new()
+}
+
+/// Generate fallback Wikidata search candidates handling German/English genitive forms
+/// (e.g. `"deutschlands"` → `"deutschland"`, `"deutsch deutschland"` → `"deutschland"`).
+pub(crate) fn subject_search_candidates(subject: &str) -> Vec<String> {
+    let clean = subject.trim();
+    if clean.is_empty() {
+        return Vec::new();
+    }
+    let mut out = vec![clean.to_string()];
+    let mut push_unique = |cand: String| {
+        let t = cand.trim();
+        if !t.is_empty() && !out.iter().any(|x| x.eq_ignore_ascii_case(t)) {
+            out.push(t.to_string());
+        }
+    };
+    let strip_genitive = |word: &str| -> Option<String> {
+        if let Some(base) = word.strip_suffix("'s").or_else(|| word.strip_suffix("’s")) {
+            if base.chars().count() >= 3 {
+                return Some(base.to_string());
+            }
+        }
+        if word.chars().count() >= 5 && word.ends_with('s') && !word.ends_with("ss") && !word.ends_with("us") {
+            return Some(word[..word.len() - 1].to_string());
+        }
+        None
+    };
+    if let Some(stripped) = strip_genitive(clean) {
+        push_unique(stripped);
+    }
+    let parts: Vec<&str> = clean.split_whitespace().collect();
+    if parts.len() > 1 {
+        if let Some(&last) = parts.last() {
+            push_unique(last.to_string());
+            if let Some(stripped) = strip_genitive(last) {
+                push_unique(stripped);
+            }
+        }
+    }
+    out
 }
 
 pub fn pick_country(payload: &Value) -> String {
@@ -363,7 +429,14 @@ where
     if prop.is_empty() {
         return String::new();
     }
-    let eid = pick_country(&parse_json(&fetch(wikidata_search_url(lang, subject)).await));
+    let mut eid = String::new();
+    for cand in subject_search_candidates(subject) {
+        let found = pick_country(&parse_json(&fetch(wikidata_search_url(lang, &cand)).await));
+        if !found.is_empty() {
+            eid = found;
+            break;
+        }
+    }
     if eid.is_empty() {
         return String::new();
     }

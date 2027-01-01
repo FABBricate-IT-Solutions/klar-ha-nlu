@@ -255,8 +255,10 @@ fn score_stt_candidate(
         ((1.0 - wer) * 100.0).round() as u8
     };
     // Accuracy dominates recommendation: every 10% lost WER on the selected language penalizes by +80 ms.
+    // On non-English languages, models without language pinning (e.g. Parakeet TDT) frequently hallucinate
+    // English on short room turns, so language-pinned + prompt-boosted models receive a strong reliability bonus.
     let wer_penalty = (100u8.saturating_sub(quality_score) as f32) * 8.0;
-    let feature_bonus = if supports_language_pin { -15.0 } else { 25.0 } + if supports_prompt_boost { -15.0 } else { 20.0 };
+    let feature_bonus = if supports_language_pin { -25.0 } else { 95.0 } + if supports_prompt_boost { -20.0 } else { 30.0 };
     let composite = (warm_ms as f32 + wer_penalty + feature_bonus).max(1.0);
     (quality_score, (composite * 10.0).round() / 10.0)
 }

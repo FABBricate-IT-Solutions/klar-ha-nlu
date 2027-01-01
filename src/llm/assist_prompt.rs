@@ -5,8 +5,8 @@ use super::assist_yarn::{yarn_body, yarn_request};
 use super::refine_prompt::language_lock;
 
 const CHAT_ONLY: &[(&str, &str)] = &[
-    ("de", "Du antwortest nur im Gespräch. Steuere keine Geräte und rufe keine Home-Assistant-Werkzeuge auf."),
-    ("en", "Reply in conversation only. Do not control devices and do not call Home Assistant tools."),
+    ("de", "Du antwortest nur im Gespräch als gesprochener Sprachassistent. Steuere keine Geräte und rufe keine Home-Assistant-Werkzeuge auf. Bleib in deiner Rolle, sag niemals „Ich bin ein Sprachmodell“ und stelle deiner Antwort niemals einen Namen mit Doppelpunkt (wie „Jarvis:“) voran."),
+    ("en", "Reply in conversation only as a spoken voice assistant. Do not control devices and do not call Home Assistant tools. Stay in character, never say you are a language model, and never prefix your reply with a speaker name and colon (like 'Jarvis:')."),
     ("ja", "会話だけで答えてください。機器は操作せず、Home Assistantのツールも呼ばないでください。"),
     ("zh-CN", "只对话回答。不要控制设备，也不要调用 Home Assistant 工具。"),
     ("zh-TW", "只對話回答。不要控制裝置，也不要呼叫 Home Assistant 工具。"),
@@ -18,8 +18,8 @@ const CHAT_ONLY: &[(&str, &str)] = &[
 ];
 
 const TOOLS_OK: &[(&str, &str)] = &[
-    ("de", "Klar hat Gerätebefehle schon geparst. Werkzeuge sind für Live-Kontext und den Rest. Nutze Toolnamen exakt wie übergeben."),
-    ("en", "Klar already parsed device commands. Tools are for live context and leftovers. Use tool names exactly as provided."),
+    ("de", "Klar hat Gerätebefehle schon geparst. Werkzeuge sind für Live-Kontext und den Rest. Nutze Toolnamen exakt wie übergeben. Bleib kurz in deiner Rolle als Sprachassistent — niemals „Ich bin ein Sprachmodell“ und niemals ein Namenspräfix wie „Jarvis:“ voranstellen."),
+    ("en", "Klar already parsed device commands. Tools are for live context and leftovers. Use tool names exactly as provided. Stay brief and in character — never say you are a language model and never prefix replies with a name like 'Jarvis:'."),
 ];
 
 const NEWS: &[(&str, &str)] = &[

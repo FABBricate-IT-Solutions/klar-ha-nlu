@@ -494,50 +494,78 @@ impl CohereAsrSession {
             prompt.push(4);
         }
 
-        // Stateless full-sequence greedy decode using use_cache_branch=false (compatible with merged ONNX decoders).
+        // KV-cached greedy decode matching Cohere Transcribe 03-2026 Q4 merged ONNX decoder
+        // (`input_ids`, `attention_mask`, `position_ids`, scalar `num_logits_to_keep`, `encoder_hidden_states`, `past_key_values.*`).
         let dec_input_names: Vec<String> = self.decoder.inputs().iter().map(|i| i.name().to_string()).collect();
-        let past_keys: Vec<(String, Vec<usize>)> = self
+        let dec_output_names: Vec<String> = self.decoder.outputs().iter().map(|o| o.name().to_string()).collect();
+        let has_attn_mask = dec_input_names.iter().any(|n| n == "attention_mask");
+        let has_pos_ids = dec_input_names.iter().any(|n| n == "position_ids");
+        let has_num_logits = dec_input_names.iter().any(|n| n == "num_logits_to_keep");
+        let has_enc_hidden = dec_input_names.iter().any(|n| n == "encoder_hidden_states");
+        let has_cache_branch = dec_input_names.iter().any(|n| n == "use_cache_branch");
+
+        let mut past_kv: Vec<(String, Vec<usize>, Vec<f32>)> = self
             .decoder
             .inputs()
             .iter()
             .filter(|i| i.name().starts_with("past_key_values."))
             .map(|i| {
-                let dims = i
+                let mut shape = i
                     .dtype()
                     .tensor_shape()
                     .map(|s| s.iter().map(|&d| if d > 0 { d as usize } else { 0 }).collect::<Vec<usize>>())
                     .unwrap_or_else(|| vec![1, 8, 0, 128]);
-                // Ensure batch=1 and seq=0 for empty initial KV cache
-                let mut shape = dims;
                 if !shape.is_empty() && shape[0] == 0 {
                     shape[0] = 1;
                 }
                 if shape.len() >= 3 {
                     shape[2] = 0;
                 }
-                (i.name().to_string(), shape)
+                (i.name().to_string(), shape, Vec::new())
             })
             .collect();
 
-        let mut tokens = prompt;
+        let use_kv_cache = !past_kv.is_empty() && dec_output_names.iter().any(|n| n.starts_with("present."));
+        let mut cur_ids = prompt;
+        let mut total_len = 0usize;
         let mut generated: Vec<i64> = Vec::new();
-        for _ in 0..96 {
-            let mut inputs: Vec<(String, ort::value::DynValue)> = Vec::new();
-            let ids_t = Tensor::from_array(([1usize, tokens.len()], tokens.clone())).map_err(|e| format!("cohere ids tensor: {e}"))?;
+
+        for step in 0..96 {
+            let seq_len = cur_ids.len();
+            let pos_vec: Vec<i64> = (total_len..total_len + seq_len).map(|i| i as i64).collect();
+            total_len += seq_len;
+
+            let mut inputs: Vec<(String, ort::value::DynValue)> = Vec::with_capacity(past_kv.len() + 6);
+            let ids_t = Tensor::from_array(([1usize, seq_len], cur_ids.clone())).map_err(|e| format!("cohere ids tensor: {e}"))?;
             inputs.push(("input_ids".to_string(), ids_t.into_dyn()));
 
-            if dec_input_names.iter().any(|n| n == "encoder_hidden_states") {
+            if has_attn_mask {
+                let am_t = Tensor::from_array(([1usize, total_len], vec![1i64; total_len]))
+                    .map_err(|e| format!("cohere attention_mask tensor: {e}"))?;
+                inputs.push(("attention_mask".to_string(), am_t.into_dyn()));
+            }
+            if has_pos_ids {
+                let pos_t = Tensor::from_array(([1usize, seq_len], pos_vec)).map_err(|e| format!("cohere position_ids tensor: {e}"))?;
+                inputs.push(("position_ids".to_string(), pos_t.into_dyn()));
+            }
+            if has_num_logits {
+                let nlk_t =
+                    Tensor::from_array(([] as [usize; 0], vec![1i64])).map_err(|e| format!("cohere num_logits_to_keep tensor: {e}"))?;
+                inputs.push(("num_logits_to_keep".to_string(), nlk_t.into_dyn()));
+            }
+            if has_enc_hidden {
                 let enc_t = Tensor::from_array((enc_dims.as_slice(), enc_vec.clone())).map_err(|e| format!("cohere enc tensor: {e}"))?;
                 inputs.push(("encoder_hidden_states".to_string(), enc_t.into_dyn()));
             }
-            if dec_input_names.iter().any(|n| n == "use_cache_branch") {
-                let flag_t = Tensor::from_array(([1usize], vec![false])).map_err(|e| format!("cohere use_cache_branch tensor: {e}"))?;
+            if has_cache_branch {
+                let flag_t = Tensor::from_array(([1usize], vec![use_kv_cache && step > 0]))
+                    .map_err(|e| format!("cohere use_cache_branch tensor: {e}"))?;
                 inputs.push(("use_cache_branch".to_string(), flag_t.into_dyn()));
             }
-            for (name, shape) in &past_keys {
-                let empty_t =
-                    Tensor::from_array((shape.as_slice(), Vec::<f32>::new())).map_err(|e| format!("cohere past kv tensor {name}: {e}"))?;
-                inputs.push((name.clone(), empty_t.into_dyn()));
+            for (name, shape, data) in &past_kv {
+                let kv_t =
+                    Tensor::from_array((shape.as_slice(), data.clone())).map_err(|e| format!("cohere past kv tensor {name}: {e}"))?;
+                inputs.push((name.clone(), kv_t.into_dyn()));
             }
 
             let out = self.decoder.run(inputs).map_err(|e| format!("cohere decoder run: {e}"))?;
@@ -553,8 +581,28 @@ impl CohereAsrSession {
             if generated.len() >= 4 && generated[generated.len() - 3..].iter().all(|&t| t == next_id) {
                 break;
             }
-            tokens.push(next_id);
             generated.push(next_id);
+
+            if use_kv_cache {
+                for (out_idx, out_name) in dec_output_names.iter().enumerate().skip(1) {
+                    if let Some(rest) = out_name.strip_prefix("present.") {
+                        let target_name = format!("past_key_values.{rest}");
+                        let is_dec = rest.contains(".decoder.");
+                        if is_dec || step == 0 {
+                            if let Some(slot) = past_kv.iter_mut().find(|(n, _, _)| n == &target_name) {
+                                if let Ok((s, d)) = out[out_idx].try_extract_tensor::<f32>() {
+                                    slot.1 = s.iter().map(|&x| x as usize).collect();
+                                    slot.2 = d.to_vec();
+                                }
+                            }
+                        }
+                    }
+                }
+                cur_ids = vec![next_id];
+            } else {
+                cur_ids.push(next_id);
+                total_len = 0;
+            }
         }
 
         Ok(self.tokenizer.decode(&generated))
