@@ -3,6 +3,7 @@
 //! ASR boost prompts for external Whisper live here too (no STT engine in Klar).
 
 mod asr_boost;
+mod asr_boost_commands;
 mod calendar_when;
 mod dates;
 mod generated;
@@ -23,7 +24,11 @@ mod frames_tests;
 #[path = "response_speech_tests.rs"]
 mod response_speech_tests;
 
-pub use asr_boost::{build_asr_boost, AsrBoostOut, AsrBoostTerm, ASR_BOOST_SCHEMA, DEFAULT_MAX_TOKENS, MAX_MAX_TOKENS};
+pub use asr_boost::{
+    build_asr_boost, build_asr_boost_with_options, estimate_tokens, AsrBoostOptions, AsrBoostOut, AsrBoostTerm, ASR_BOOST_SCHEMA,
+    DEFAULT_MAX_TOKENS, MAX_MAX_TOKENS,
+};
+pub use asr_boost_commands::{command_vocabulary_for_catalog, is_technical_noise_token};
 pub use generated::ACTION_TEMPLATES;
 pub use render::render_snapshot;
 pub use render_template::{

@@ -1,5 +1,6 @@
 import { PlusIcon, ShieldCheckIcon } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { OriginChip } from "./OriginChip";
 import { SearchSelect, withCurrent } from "./SearchSelect";
 
@@ -228,8 +229,12 @@ export function HouseLane({
                 <input id="klar-house-label" value={current.label} onChange={(ev) => onUpdate({ label: ev.target.value })} />
               </div>
               <div className="flex items-end pb-1">
-                <label className="row">
-                  <input type="checkbox" checked={current.enabled} onChange={(ev) => onUpdate({ enabled: ev.target.checked })} />
+                <label className="row match-toggle" data-checked={current.enabled ? "true" : "false"}>
+                  <Checkbox
+                    checked={current.enabled}
+                    aria-label={current.enabled ? t.matchEnabled : t.matchDisabled}
+                    onCheckedChange={(next) => onUpdate({ enabled: next === true })}
+                  />
                   {current.enabled ? t.matchEnabled : t.matchDisabled}
                 </label>
               </div>

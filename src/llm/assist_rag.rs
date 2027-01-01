@@ -133,7 +133,286 @@ pub fn leaks_klar_tools(speech: &str) -> bool {
         return false;
     }
     let text = speech.to_lowercase().replace('`', "");
-    text.contains("klar.parse") || text.contains("klar.act") || text.contains("klar_parse") || text.contains("klar_act")
+    text.contains("klar.parse")
+        || text.contains("klar.act")
+        || text.contains("klar_parse")
+        || text.contains("klar_act")
+        || text.contains("klar.lookup{")
+        || text.contains("klar.news{")
+        || text.contains("<|call:")
+}
+
+/// Extract canonical OpenAI function tool names declared in `AssistRequest::tools`.
+pub fn declared_tool_names(tools: Option<&[serde_json::Value]>) -> Vec<String> {
+    let Some(items) = tools else {
+        return Vec::new();
+    };
+    items
+        .iter()
+        .filter_map(|item| {
+            item.get("function")
+                .and_then(|f| f.get("name"))
+                .and_then(|n| n.as_str())
+                .or_else(|| item.get("name").and_then(|n| n.as_str()))
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        })
+        .collect()
+}
+
+/// Hold streaming output while the buffer could still be the start of a Gemma-4 / textual tool call
+/// (e.g. `Klar.lookup{...}`, `<|call:klar.lookup{...}|>`, `call:klar.lookup{...}`), without delaying
+/// ordinary prose like `"Klar, gerne."` or `"Klar. Ich mache das."`.
+pub fn holds_textual_tool_prefix(acc: &str, tool_names: &[String]) -> bool {
+    if tool_names.is_empty() {
+        return false;
+    }
+    let s = acc.trim_start();
+    if s.is_empty() {
+        return true;
+    }
+    let lower = s.to_ascii_lowercase();
+    for marker in ["<|call:", "call:", "```tool"] {
+        if lower.starts_with(marker) || marker.starts_with(&lower) {
+            return true;
+        }
+    }
+    for name in tool_names {
+        let nl = name.to_ascii_lowercase();
+        let brace = format!("{nl}{{");
+        let paren = format!("{nl}(");
+        if lower.starts_with(&brace) || lower.starts_with(&paren) || brace.starts_with(&lower) || paren.starts_with(&lower) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Parse Gemma-4 / textual function calls emitted in `message.content` (such as
+/// `Klar.lookup{query:<|"|>Präsident Deutschlands<|"|>}` or `<|call:default_api:klar.lookup{...}|>`)
+/// into structured `ToolCall`s matching one of `tool_names`.
+pub fn extract_textual_tool_calls(text: &str, tool_names: &[String]) -> Vec<super::types::ToolCall> {
+    if tool_names.is_empty() {
+        return Vec::new();
+    }
+    let mut trimmed = text.trim();
+    if let Some(rest) = trimmed.strip_prefix("```") {
+        let body = rest.split_once('\n').map(|(_, b)| b).unwrap_or(rest);
+        trimmed = body.trim_end_matches("```").trim();
+    }
+    let mut out = Vec::new();
+    let mut rest = trimmed;
+    while !rest.is_empty() {
+        let Some((call, after)) = take_one_textual_call(rest, tool_names, out.len() + 1) else {
+            break;
+        };
+        out.push(call);
+        rest = after.trim_start();
+    }
+    out
+}
+
+fn take_one_textual_call<'a>(input: &'a str, tool_names: &[String], idx: usize) -> Option<(super::types::ToolCall, &'a str)> {
+    let mut s = input.trim_start();
+    let wrapped = if let Some(after) = s.strip_prefix("<|call:") {
+        s = after.trim_start();
+        true
+    } else if let Some(after) = s.strip_prefix("call:") {
+        s = after.trim_start();
+        false
+    } else {
+        false
+    };
+    if let Some(after) = s.strip_prefix("default_api:") {
+        s = after.trim_start();
+    }
+
+    let lower = s.to_ascii_lowercase();
+    let mut matched: Option<&str> = None;
+    for name in tool_names {
+        let nl = name.to_ascii_lowercase();
+        if lower.starts_with(&nl) {
+            let after_byte = s.as_bytes().get(nl.len()).copied();
+            if matches!(after_byte, Some(b'{' | b'(')) {
+                matched = Some(name.as_str());
+                break;
+            }
+        }
+    }
+    let canonical = matched?;
+    let after_name = &s[canonical.len()..];
+    let (open, close) = if after_name.starts_with('{') { ('{', '}') } else { ('(', ')') };
+    let (inner, mut tail) = take_balanced(after_name, open, close)?;
+    if wrapped {
+        tail = tail.trim_start();
+        if let Some(after) = tail.strip_prefix("|>") {
+            tail = after;
+        }
+    }
+    let args_json = parse_textual_args(inner)?;
+    let call = super::types::ToolCall::function(format!("text-call-{idx}"), canonical, args_json);
+    Some((call, tail))
+}
+
+fn take_balanced(s: &str, open: char, close: char) -> Option<(&str, &str)> {
+    let mut chars = s.char_indices();
+    let (_, first) = chars.next()?;
+    if first != open {
+        return None;
+    }
+    let mut depth = 1usize;
+    let mut in_quote: Option<char> = None;
+    let mut in_gemma_str = false;
+    let mut escaped = false;
+    let bytes = s.as_bytes();
+    let mut i = open.len_utf8();
+    while i < bytes.len() {
+        if in_gemma_str {
+            if s[i..].starts_with("<|\"|>") {
+                in_gemma_str = false;
+                i += 5;
+                continue;
+            }
+            let ch = s[i..].chars().next()?;
+            i += ch.len_utf8();
+            continue;
+        }
+        if let Some(q) = in_quote {
+            let ch = s[i..].chars().next()?;
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == q {
+                in_quote = None;
+            }
+            i += ch.len_utf8();
+            continue;
+        }
+        if s[i..].starts_with("<|\"|>") {
+            in_gemma_str = true;
+            i += 5;
+            continue;
+        }
+        let ch = s[i..].chars().next()?;
+        if ch == '"' || ch == '\'' {
+            in_quote = Some(ch);
+        } else if ch == open {
+            depth += 1;
+        } else if ch == close {
+            depth -= 1;
+            if depth == 0 {
+                return Some((&s[open.len_utf8()..i], &s[i + close.len_utf8()..]));
+            }
+        }
+        i += ch.len_utf8();
+    }
+    None
+}
+
+fn parse_textual_args(inner: &str) -> Option<String> {
+    let t = inner.trim();
+    if t.is_empty() {
+        return Some("{}".to_string());
+    }
+    // Try direct JSON first (after translating Gemma-4 `<|"|>` string delimiters to JSON quotes).
+    let gemma_normalized = normalize_gemma_quotes(t);
+    let candidate = format!("{{{gemma_normalized}}}");
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&candidate) {
+        if v.is_object() {
+            return serde_json::to_string(&v).ok();
+        }
+    }
+    // Parse unquoted key: value or key=value pairs (e.g. `query:"Präsident Deutschlands"` or `query='...'`).
+    let mut map = serde_json::Map::new();
+    let mut rest = gemma_normalized.as_str().trim();
+    while !rest.is_empty() {
+        let sep = rest.find([':', '='])?;
+        let key = rest[..sep].trim().trim_matches(|c| c == '"' || c == '\'');
+        if key.is_empty() || !key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+            return None;
+        }
+        rest = rest[sep + 1..].trim_start();
+        let (val, after) = parse_one_value(rest)?;
+        map.insert(key.to_string(), val);
+        rest = after.trim_start();
+        if let Some(next) = rest.strip_prefix(',') {
+            rest = next.trim_start();
+        }
+    }
+    serde_json::to_string(&serde_json::Value::Object(map)).ok()
+}
+
+fn normalize_gemma_quotes(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    let mut in_gemma = false;
+    while !rest.is_empty() {
+        if let Some(after) = rest.strip_prefix("<|\"|>") {
+            out.push('"');
+            in_gemma = !in_gemma;
+            rest = after;
+            continue;
+        }
+        let ch = rest.chars().next().unwrap();
+        if in_gemma && ch == '"' {
+            out.push_str("\\\"");
+        } else if in_gemma && ch == '\\' {
+            out.push_str("\\\\");
+        } else {
+            out.push(ch);
+        }
+        rest = &rest[ch.len_utf8()..];
+    }
+    out
+}
+
+fn parse_one_value(s: &str) -> Option<(serde_json::Value, &str)> {
+    let s = s.trim_start();
+    if let Some(first) = s.chars().next() {
+        if first == '"' || first == '\'' {
+            let mut val = String::new();
+            let mut escaped = false;
+            let mut i = 1usize;
+            while i < s.len() {
+                let ch = s[i..].chars().next()?;
+                i += ch.len_utf8();
+                if escaped {
+                    val.push(match ch {
+                        'n' => '\n',
+                        't' => '\t',
+                        other => other,
+                    });
+                    escaped = false;
+                } else if ch == '\\' {
+                    escaped = true;
+                } else if ch == first {
+                    return Some((serde_json::Value::String(val), &s[i..]));
+                } else {
+                    val.push(ch);
+                }
+            }
+            return None;
+        }
+    }
+    let end = s.find(',').unwrap_or(s.len());
+    let tok = s[..end].trim();
+    let v = match tok {
+        "true" => serde_json::Value::Bool(true),
+        "false" => serde_json::Value::Bool(false),
+        "null" => serde_json::Value::Null,
+        other => {
+            if let Ok(n) = other.parse::<i64>() {
+                serde_json::Value::Number(n.into())
+            } else if let Ok(f) = other.parse::<f64>() {
+                serde_json::Number::from_f64(f).map(serde_json::Value::Number).unwrap_or_else(|| serde_json::Value::String(other.into()))
+            } else {
+                serde_json::Value::String(other.to_string())
+            }
+        }
+    };
+    Some((v, &s[end..]))
 }
 
 #[cfg(test)]
@@ -160,6 +439,26 @@ mod tests {
         assert!(!holds_klar_tool_prefix("Klar, gerne."));
         assert!(leaks_klar_tools("Please use `klar.parse`"));
         assert!(!leaks_klar_tools("KLAR_PARSE: licht an"));
+        assert!(leaks_klar_tools("Klar.lookup{query:<|\"|>Präsident Deutschlands<|\"|>}"));
+
+        // Gemma-4 textual tool call recovery (issue: raw Klar.lookup{...} spoken on Turn 1).
+        let tools = vec!["klar.lookup".to_string(), "klar.news".to_string()];
+        assert!(holds_textual_tool_prefix("Klar.lookup{query:", &tools));
+        assert!(holds_textual_tool_prefix("<|call:klar", &tools));
+        assert!(!holds_textual_tool_prefix("Klar, gerne!", &tools));
+        assert!(!holds_textual_tool_prefix("Klar. Ich mache das Licht an.", &tools));
+
+        let calls = extract_textual_tool_calls("Klar.lookup{query:<|\"|>Präsident Deutschlands<|\"|>}", &tools);
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].function.name, "klar.lookup");
+        let parsed: serde_json::Value = serde_json::from_str(&calls[0].function.arguments).unwrap();
+        assert_eq!(parsed["query"], "Präsident Deutschlands");
+
+        let wrapped = extract_textual_tool_calls("<|call:default_api:klar.lookup{query:<|\"|>Kanzler Österreich<|\"|>}|>", &tools);
+        assert_eq!(wrapped.len(), 1);
+        assert_eq!(wrapped[0].function.name, "klar.lookup");
+        let parsed_w: serde_json::Value = serde_json::from_str(&wrapped[0].function.arguments).unwrap();
+        assert_eq!(parsed_w["query"], "Kanzler Österreich");
         let prompt = rag_prompt("de", Some(&json!({"entities":[{"name":"Kugel"}]})), None);
         assert!(prompt.contains("KLAR_PARSE:"));
         assert!(!prompt.contains("klar.parse"));

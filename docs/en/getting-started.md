@@ -54,17 +54,18 @@ If Assist says the device is missing, it is usually not exposed — not a langua
 
 Settings → Voice assistants → edit the pipeline:
 
-- **Conversation agent:** Klar NLU
-- Speech-to-text / text-to-speech: your choice. Klar does not embed Whisper or Piper. Home Assistant Cloud is the only row until you install a local speech App (Wyoming Whisper or Speech-to-Phrase, and Piper).
+- **Conversation agent:** `Klar` (`conversation.klar_nlu`)
+- **Speech-to-text (STT):** `klar-voice` (`stt.klar_voice` via Wyoming port `10541` — built-in local ONNX Whisper/Parakeet/Cohere, live-streaming GPU, or forwarding to any HA STT entity) or any STT engine you prefer.
+- **Text-to-speech (TTS):** `Klar Voice TTS` (`tts.klar_nlu_klar_voice_tts` — built-in Kokoro/Piper ONNX, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic & PocketTTS with zero-FFmpeg streaming) or any TTS engine you prefer.
 
-**Expose** lists assistants, not conversation agents. Klar does not add a column. You will see Assist, and Alexa if that integration is installed. Expose lights and other devices to **Assist**. Alexa is a different assistant. Then edit the Assist pipeline and set the conversation agent to Klar NLU.
+**Expose** lists assistants, not conversation agents. Klar does not add a column. You will see Assist, and Alexa if that integration is installed. Expose lights and other devices to **Assist**. Alexa is a different assistant. Then edit the Assist pipeline and set the conversation agent to Klar.
 
 ## Voice satellite
 
-A 3rd Reality Voice & Music Assistant (and any other Assist satellite) is the microphone and the speaker. Klar is only the language understanding.
+A Voice PE, Satellite1, or 3rd Reality Assist satellite is the microphone and speaker.
 
-- Wake word: Klar has none. On that speaker the default is **Okay Nabu**. Change it on the ESPHome device page under Configuration (Okay Nabu, Hey Jarvis, Hey Mycroft). Say the wake word, then the command.
-- The pipeline that satellite uses must have conversation agent **Klar NLU**, plus whatever speech-to-text and text-to-speech you chose above. “Local” means those speech Apps run in the house. Klar does not replace them.
+- Wake word: runs directly on the satellite (e.g. **Okay Nabu**, **Hey Jarvis**, **Hey Mycroft**). Say the wake word, then the command. Klar automatically strips satellite wakeword chimes.
+- The pipeline that satellite uses runs conversation agent **Klar**, optionally paired with **Klar Voice** (`stt.klar_voice`) for speaker recognition, VoxLock, person LED colors & Turbo Preset and **Klar Voice TTS** (`tts.klar_nlu_klar_voice_tts`) for streaming speech output.
 
 Do not set an LLM as the conversation engine. Assist would skip Klar and the model could control devices.
 

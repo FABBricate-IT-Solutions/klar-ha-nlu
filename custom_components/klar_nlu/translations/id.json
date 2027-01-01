@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Integrasi ini berbicara dengan Assist. Mesin terpisah menafsirkan ucapan: aplikasi Klar NLU, proses terbundel, atau Docker. Di Home Assistant OS pasang juga aplikasinya lalu pilih Gunakan aplikasi Klar NLU. Tanpa aplikasi, jalankan mesin terbundel. Jangan jalankan keduanya. {apps}",
+        "title": "Klar",
+        "description": "Integrasi ini berbicara dengan Assist. Mesin terpisah menafsirkan ucapan: aplikasi Klar, proses terbundel, atau Docker. Di Home Assistant OS pasang juga aplikasinya lalu pilih Gunakan aplikasi Klar. Tanpa aplikasi, jalankan mesin terbundel. Jangan jalankan keduanya. {apps}",
         "data": {
           "mode": "Mesin",
           "channel": "Saluran rilis",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar tidak menjawab di URL itu. Periksa App atau URL-nya."
     },
     "abort": {
-      "already_configured": "Klar NLU sudah diatur",
+      "already_configured": "Klar sudah diatur",
       "reauth_successful": "Koneksi Klar diperbarui"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Suara, bahasa Assist, dan LLM ada di UI operator Klar (Pengaturan). Formulir ini hanya menghubungkan mesin: URL, token, dan saluran. {apps}",
         "data": {
           "mode": "Mesin",
@@ -37,7 +37,7 @@
           "mode": "App atau mesin bawaan. Bisa diganti kapan saja. Di bilah samping, mesin bawaan bernama Klar engine dan tidak tercantum di Apps.",
           "token": "Token yang sama dengan aplikasi Klar.",
           "assist_filter": "Nyala: hanya yang Assist boleh lihat. Mati: termasuk yang tersembunyi.",
-          "channel": "Bisa kapan saja. Staging mengarah ke Klar NLU (Staging)."
+          "channel": "Bisa kapan saja. Staging mengarah ke Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Jalankan mesin terbundel (tanpa aplikasi)",
-        "remote": "Gunakan aplikasi Klar NLU atau Docker"
+        "remote": "Gunakan aplikasi Klar atau Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Mesin Klar berhenti",
-      "description": "Proses Klar terbundel tidak berjalan. Muat ulang Klar NLU di Pengaturan → Perangkat dan layanan."
+      "description": "Proses Klar terbundel tidak berjalan. Muat ulang Klar di Pengaturan → Perangkat dan layanan."
     },
     "version_mismatch": {
       "title": "Versi Klar tidak cocok",

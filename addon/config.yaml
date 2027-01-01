@@ -1,8 +1,8 @@
-name: Klar NLU
+name: Klar
 version: "2027.1.0"
 slug: klar_nlu
 stage: stable
-description: Lokale NLU statt Home Assistant Assist. 67 Sprachen. 100 % vs 31 % auf 9.922 DE/EN-Sätzen. Wyoming + UI.
+description: Lokale Sprachplattform für Home Assistant: 67-Sprachen-NLU, Klar Voice (STT, Sprechererkennung, VoxLock, 8 TTS-Engines & Turbo-Preset), RBAC & UI.
 url: https://github.com/FABBricate-IT-Solutions/klar-ha-nlu
 arch:
   - amd64
@@ -16,15 +16,17 @@ host_network: false
 ingress: true
 ingress_port: 10520
 panel_icon: mdi:brain
-panel_title: Klar NLU
+panel_title: Klar
 ports:
   10520/tcp: null
   10500/tcp: null
   10541/tcp: null
+  10542/tcp: null
 ports_description:
   10520/tcp: Web-UI und Parse-API
   10500/tcp: Wyoming Intent
   10541/tcp: Wyoming STT (Klar Voice)
+  10542/tcp: Wyoming TTS (Klar Voice)
 map:
   - type: homeassistant_config
     read_only: true

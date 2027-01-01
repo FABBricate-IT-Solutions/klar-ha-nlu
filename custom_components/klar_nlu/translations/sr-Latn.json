@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Ova integracija razgovara sa Assist-om. Poseban motor tumači govor: aplikacija Klar NLU, uključeni proces ili Docker. Na Home Assistant OS instalirajte i aplikaciju pa izaberite Koristi aplikaciju Klar NLU. Bez aplikacije pokrenite uključeni motor. Ne pokrećite oba. {apps}",
+        "title": "Klar",
+        "description": "Ova integracija razgovara sa Assist-om. Poseban motor tumači govor: aplikacija Klar, uključeni proces ili Docker. Na Home Assistant OS instalirajte i aplikaciju pa izaberite Koristi aplikaciju Klar. Bez aplikacije pokrenite uključeni motor. Ne pokrećite oba. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Kanal izdanja",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar nije odgovorio na tom URL-u. Proveri aplikaciju ili URL."
     },
     "abort": {
-      "already_configured": "Klar NLU je već podešen",
+      "already_configured": "Klar je već podešen",
       "reauth_successful": "Veza sa Klar-om je ažurirana"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Glas, jezici Assist-a i LLM su u Klar operatorskom UI-ju (Podešavanja). Ovaj obrazac samo povezuje motor: URL, token i kanal. {apps}",
         "data": {
           "mode": "Motor",
@@ -37,7 +37,7 @@
           "mode": "Aplikacija ili ugrađeni motor. Možeš promeniti u svakom trenutku. Ugrađeni motor je u bočnoj traci pod imenom Klar engine i nije naveden među aplikacijama.",
           "token": "Isti token kao u aplikaciji Klar.",
           "assist_filter": "Uključeno: samo što Assist vidi. Isključeno: i skriveni entiteti.",
-          "channel": "Bilo kada. Staging pokazuje na Klar NLU (Staging)."
+          "channel": "Bilo kada. Staging pokazuje na Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Pokreni uključeni motor (bez aplikacije)",
-        "remote": "Koristi aplikaciju Klar NLU ili Docker"
+        "remote": "Koristi aplikaciju Klar ili Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar motor je stao",
-      "description": "Uključeni Klar proces ne radi. Ponovo učitajte Klar NLU u Podešavanja → Uređaji i usluge."
+      "description": "Uključeni Klar proces ne radi. Ponovo učitajte Klar u Podešavanja → Uređaji i usluge."
     },
     "version_mismatch": {
       "title": "Klar verzije se ne podudaraju",

@@ -80,18 +80,23 @@ function VoiceEnrollSheetInner({
   onClose,
   onSaved,
 }: Omit<VoiceEnrollSheetProps, "person"> & { person: PersonSummary }) {
+  const sortedSats = [...satellites].sort((a, b) => {
+    const score = (s: string) =>
+      s === "listening" || s === "processing" || s === "responding" ? 0 : s === "idle" ? 1 : s === "unavailable" || s === "unknown" ? 3 : 2;
+    return score(a.state) - score(b.state) || a.name.localeCompare(b.name);
+  });
   const browserMicSupported = hasBrowserMicSupport();
   const defaultMode: "browser" | "satellite" | "upload" =
-    initialSatelliteId || (!browserMicSupported && satellites.length > 0) ? "satellite" : "browser";
+    initialSatelliteId || (!browserMicSupported && sortedSats.length > 0) ? "satellite" : "browser";
   const [mode, setMode] = useState<"browser" | "satellite" | "upload">(defaultMode);
-  const [satId, setSatId] = useState(initialSatelliteId || satellites[0]?.entity_id || "");
+  const [satId, setSatId] = useState(initialSatelliteId || sortedSats[0]?.entity_id || "");
   const [recording, setRecording] = useState(false);
   const [satActive, setSatActive] = useState(false);
   const [reopening, setReopening] = useState(false);
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState<EnrollProgress>(INITIAL_PROGRESS);
 
-  const activeSatId = satId || satellites[0]?.entity_id || "";
+  const activeSatId = satId || sortedSats[0]?.entity_id || "";
   const ctxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const procRef = useRef<ScriptProcessorNode | null>(null);
@@ -338,18 +343,18 @@ function VoiceEnrollSheetInner({
 
         <div className="mt-4 flex flex-col gap-4 px-1">
           <Tabs value={mode} onValueChange={(v) => setMode(v as "browser" | "satellite" | "upload")}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="browser" className="min-w-0 px-2 text-xs sm:text-sm">
+            <TabsList className="grid w-full grid-cols-3 gap-1">
+              <TabsTrigger value="browser" aria-label={copy.enrollBrowserTab} className="min-w-0 gap-1 px-2 py-1.5 text-xs">
                 <MicIcon className="size-3.5 shrink-0" />
-                <span className="truncate">{copy.enrollBrowserTab}</span>
+                <span className="whitespace-nowrap">{language.startsWith("de") ? "Browser" : "Browser"}</span>
               </TabsTrigger>
-              <TabsTrigger value="satellite" className="min-w-0 px-2 py-1.5 text-xs sm:text-sm">
+              <TabsTrigger value="satellite" aria-label={copy.enrollSatelliteTab} className="min-w-0 gap-1 px-2 py-1.5 text-xs">
                 <RadioIcon className="size-3.5 shrink-0" />
-                <span className="truncate">{copy.enrollSatelliteTab}</span>
+                <span className="whitespace-nowrap">{language.startsWith("de") ? "Satellit" : "Satellite"}</span>
               </TabsTrigger>
-              <TabsTrigger value="upload" className="min-w-0 px-2 py-1.5 text-xs sm:text-sm">
+              <TabsTrigger value="upload" aria-label={copy.enrollUploadTab} className="min-w-0 gap-1 px-2 py-1.5 text-xs">
                 <UploadIcon className="size-3.5 shrink-0" />
-                <span className="truncate">{copy.enrollUploadTab}</span>
+                <span className="whitespace-nowrap">{language.startsWith("de") ? "WAV-Datei" : "WAV File"}</span>
               </TabsTrigger>
             </TabsList>
 
@@ -427,8 +432,11 @@ function VoiceEnrollSheetInner({
                     onChange={(e) => setSatId(e.target.value)}
                     disabled={satActive}
                   >
-                    {satellites.map((s) => (
-                      <option key={s.entity_id} value={s.entity_id}>{s.name} ({s.state})</option>
+                    {sortedSats.map((s) => (
+                      <option key={s.entity_id} value={s.entity_id}>
+                        {s.state === "idle" || s.state === "listening" ? "● " : "○ "}
+                        {s.name} ({s.state})
+                      </option>
                     ))}
                   </select>
 
@@ -444,6 +452,11 @@ function VoiceEnrollSheetInner({
                       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-foreground/15">
                         <div className="h-full bg-primary transition-all duration-150" style={{ width: `${pct}%` }} />
                       </div>
+                      <p className="mt-2.5 text-[11px] text-muted-foreground m-0">
+                        {language.startsWith("de")
+                          ? "Universeller Modus: Sprich nach dem Ton ODER sag einfach dein Wake-Word auf einem beliebigen Satelliten und lies den Satz laut vor."
+                          : "Universal mode: speak after the prompt OR simply say your wake word on any satellite and read the sentence aloud."}
+                      </p>
                     </div>
                   ) : null}
 

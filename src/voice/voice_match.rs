@@ -1,6 +1,6 @@
 //! Real-time Voice Match engine: speaker recognition, surgical other-voice trimming & smart EOS.
 
-use crate::voice::audio::normalize_speech;
+use crate::voice::audio::{normalize_speech, suppress_stationary_whine};
 use crate::voice::config::{FRAME_SAMPLES, SAMPLE_RATE};
 use crate::voice::embedder::SpeakerEmbedder;
 use crate::voice::people::{PeopleStore, Person};
@@ -28,6 +28,7 @@ pub enum AccessPolicy {
     Anyone,
     Enrolled,
     People,
+    Groups,
 }
 
 #[derive(Debug, Clone)]
@@ -117,6 +118,9 @@ pub struct VoiceMatchSummary {
     pub lowest_check: Option<f32>,
     pub model: String,
     pub wall_ms: u64,
+    /// Exact post-speech silence + VAD settle time before EOS (unpolluted by leading wakeword chimes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub post_speech_eos_ms: Option<u64>,
     #[serde(default)]
     pub isolated_by_voxlock: bool,
     #[serde(default)]
@@ -530,7 +534,8 @@ impl VoiceMatchSession {
     }
 
     fn embed_normalized(&self, audio: &[f32]) -> Result<Vec<f32>, String> {
-        let leveled = normalize_speech(audio, -18.0, 0.85, 34.0);
+        let cleaned = if self.cfg.denoise_enabled { suppress_stationary_whine(audio, None) } else { audio.to_vec() };
+        let leveled = normalize_speech(&cleaned, -18.0, 0.85, 34.0);
         self.embedder.embed(&leveled)
     }
 
@@ -560,11 +565,14 @@ impl VoiceMatchSession {
             self.speaker_ref = self.centroids.get(&top.person_id).cloned();
             self.next_check_sample = end_sample;
             self.set_speaker(person.as_ref(), Some(top.score), Some(top.margin), Some("voice"), end_sample, events);
-            if self.cfg.policy == AccessPolicy::People && !self.cfg.allowed_people.contains(&top.person_id) {
+            if matches!(self.cfg.policy, AccessPolicy::People | AccessPolicy::Groups) && !self.cfg.allowed_people.contains(&top.person_id) {
                 let name = person.as_ref().map(|p| p.name.as_str()).unwrap_or("person");
                 self.reject_turn(end_sample, Some(top.score), format!("{name} is not allowed on this satellite"), events);
             }
-        } else if speech_s >= 2.2 && self.speaker.is_none() && matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People) {
+        } else if speech_s >= 2.2
+            && self.speaker.is_none()
+            && matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People | AccessPolicy::Groups)
+        {
             self.set_speaker(None, Some(top.score), Some(top.margin), None, end_sample, events);
             self.reject_turn(
                 end_sample,
@@ -578,7 +586,7 @@ impl VoiceMatchSession {
     fn run_final_rescore(&mut self, events: &mut Vec<LiveEvent>) {
         let speech_s = self.kept_speech_seconds();
         if speech_s < 0.20 {
-            if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People) {
+            if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People | AccessPolicy::Groups) {
                 self.reject_turn(self.buf.len(), None, "too little speech to verify speaker".to_string(), events);
             }
             return;
@@ -607,14 +615,15 @@ impl VoiceMatchSession {
         if top.score >= self.cfg.recognition_threshold {
             self.speaker_ref = self.centroids.get(&top.person_id).cloned();
             self.set_speaker(person.as_ref(), Some(top.score), Some(top.margin), Some("voice"), self.buf.len(), events);
-            if self.cfg.policy == AccessPolicy::People && !self.cfg.allowed_people.contains(&top.person_id) {
+            if matches!(self.cfg.policy, AccessPolicy::People | AccessPolicy::Groups) && !self.cfg.allowed_people.contains(&top.person_id) {
                 self.reject_turn(self.buf.len(), Some(top.score), "speaker not allowed on this satellite".to_string(), events);
             }
             return;
         }
 
         if self.cfg.take_short_answers {
-            let allowed = self.cfg.policy != AccessPolicy::People || self.cfg.allowed_people.contains(&top.person_id);
+            let allowed =
+                !matches!(self.cfg.policy, AccessPolicy::People | AccessPolicy::Groups) || self.cfg.allowed_people.contains(&top.person_id);
             let clear_margin = top.margin >= 0.15;
             if self.cfg.is_followup && speech_s < 2.0 {
                 let short_thr = short_answer_threshold(speech_s, self.cfg.recognition_threshold, self.cfg.other_voice_threshold);
@@ -637,7 +646,7 @@ impl VoiceMatchSession {
         }
 
         self.set_speaker(None, Some(top.score), Some(top.margin), None, self.buf.len(), events);
-        if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People) {
+        if matches!(self.cfg.policy, AccessPolicy::Enrolled | AccessPolicy::People | AccessPolicy::Groups) {
             self.reject_turn(
                 self.buf.len(),
                 Some(top.score),
@@ -858,6 +867,10 @@ impl VoiceMatchSession {
         let kept_segments = frames_to_segments(&kept_flags);
         let other_frames = self.speech_frames.iter().zip(self.other_voice_frames.iter()).filter(|(&sp, &ov)| sp && ov).count();
 
+        let last_end = self.last_target_speech_end.max(self.last_speech_end);
+        let post_speech_eos_ms =
+            if last_end > 0 && self.buf.len() >= last_end { Some((((self.buf.len() - last_end) as u64) * 1000) / SR as u64) } else { None };
+
         VoiceMatchSummary {
             audio_s: round2(self.buf.len() as f32 / SR as f32),
             speech_s: round2((self.speech_frame_indices.len() * FRAME_SAMPLES) as f32 / SR as f32),
@@ -871,6 +884,7 @@ impl VoiceMatchSession {
             lowest_check: self.lowest_check.map(round3),
             model: self.embedder.spec().key.as_str().to_string(),
             wall_ms: self.started.elapsed().as_millis() as u64,
+            post_speech_eos_ms,
             isolated_by_voxlock: false,
             isolation_ms: 0,
             applied_recognition_threshold: Some(round2(self.cfg.recognition_threshold)),

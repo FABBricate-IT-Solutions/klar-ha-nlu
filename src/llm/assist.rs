@@ -1,7 +1,9 @@
 //! Assist product LLM: engine owns prompts, RAG protocol, and yarn canned replies.
 
 use super::assist_prompt::{history_prompt, system_for, with_personality, AssistKind};
-use super::assist_rag::{holds_klar_tool_prefix, parse_tool_reply, KlarTool};
+use super::assist_rag::{
+    declared_tool_names, extract_textual_tool_calls, holds_klar_tool_prefix, holds_textual_tool_prefix, parse_tool_reply, KlarTool,
+};
 use super::assist_yarn::{yarn_asks_permission, yarn_canned, yarn_nudge};
 use super::client::chat;
 use super::endpoint::LlmEndpoint;
@@ -254,6 +256,20 @@ where
             turn.text = String::new();
         }
     }
+    if turn.tool_calls.is_empty() && body.uses_ha_tools() {
+        let names = declared_tool_names(body.tools.as_deref());
+        let recovered = extract_textual_tool_calls(&turn.text, &names);
+        if !recovered.is_empty() {
+            turn.tool_calls = recovered;
+            turn.text.clear();
+        }
+    }
+    if turn.tool_calls.is_empty() {
+        let stripped = strip_speaker_role_prefix(&turn.text);
+        if stripped.len() != turn.text.len() {
+            turn.text = stripped.to_string();
+        }
+    }
     Ok(emit_outcome(outcome_from_turn(turn, false), &mut on_event))
 }
 
@@ -322,6 +338,7 @@ where
     let kind = body.resolved_kind();
     let rag = kind == AssistKind::Rag || body.nlu_rag;
     let yarn = kind == AssistKind::Yarn;
+    let tool_names = if body.uses_ha_tools() { declared_tool_names(body.tools.as_deref()) } else { Vec::new() };
     let mut events = Vec::new();
     let mut acc = String::new();
     let mut released = 0usize;
@@ -330,7 +347,7 @@ where
             return true;
         }
         acc.push_str(delta);
-        if let Some(piece) = flush_assist_delta(rag, yarn, &acc, &mut released) {
+        if let Some(piece) = flush_assist_delta(rag, yarn, &tool_names, &acc, &mut released) {
             let event = ChatEvent::Delta { text: piece };
             on_event(&event);
             events.push(event);
@@ -359,6 +376,27 @@ where
             turn.text = String::new();
         }
     }
+    if turn.tool_calls.is_empty() && !tool_names.is_empty() {
+        let recovered = extract_textual_tool_calls(&turn.text, &tool_names);
+        if !recovered.is_empty() {
+            turn.tool_calls = recovered;
+            turn.text.clear();
+        }
+    }
+    if turn.tool_calls.is_empty() && !turn.text.is_empty() {
+        let cleaned = strip_speaker_role_prefix(&turn.text);
+        if cleaned.len() != turn.text.len() {
+            let trimmed_bytes = turn.text.len() - cleaned.len();
+            turn.text = cleaned.to_string();
+            released = released.saturating_sub(trimmed_bytes);
+        }
+    }
+    if released < turn.text.len() && !turn.text.is_empty() {
+        let piece = turn.text[released..].to_string();
+        let event = ChatEvent::Delta { text: piece };
+        on_event(&event);
+        events.push(event);
+    }
     for call in &turn.tool_calls {
         let event =
             ChatEvent::ToolCall { id: call.id.clone(), name: call.function.name.clone(), arguments: call.function.arguments.clone() };
@@ -371,12 +409,49 @@ where
     Ok(AssistOutcome { text: turn.text, tool: None, tool_calls: turn.tool_calls, events, usage: turn.usage })
 }
 
-fn flush_assist_delta(rag: bool, yarn: bool, acc: &str, released: &mut usize) -> Option<String> {
+const ROLE_PREFIXES: &[&str] = &["jarvis:", "butler:", "klar:", "assistent:", "assistant:", "gollum:", "pirat:"];
+
+/// Hold back the very first few bytes while they could be a leaked role prefix like `"Jarvis: "`.
+fn holds_speaker_role_prefix(acc: &str) -> bool {
+    let s = acc.trim_start();
+    if s.is_empty() {
+        return true;
+    }
+    let lower = s.to_ascii_lowercase();
+    ROLE_PREFIXES.iter().any(|p| p.starts_with(&lower))
+}
+
+/// Strip a leaked leading role prefix (`"Jarvis: Warum..."` -> `"Warum..."`) so TTS never reads it aloud.
+pub(crate) fn strip_speaker_role_prefix(text: &str) -> &str {
+    let s = text.trim_start();
+    let lower = s.to_ascii_lowercase();
+    for p in ROLE_PREFIXES {
+        if lower.starts_with(p) {
+            return s[p.len()..].trim_start();
+        }
+    }
+    text
+}
+
+fn flush_assist_delta(rag: bool, yarn: bool, tool_names: &[String], acc: &str, released: &mut usize) -> Option<String> {
     if rag && (parse_tool_reply(acc).is_some() || holds_klar_tool_prefix(acc)) {
+        return None;
+    }
+    if !tool_names.is_empty() && holds_textual_tool_prefix(acc, tool_names) {
+        return None;
+    }
+    if *released == 0 && holds_speaker_role_prefix(acc) {
         return None;
     }
     if yarn && yarn_asks_permission(acc) {
         return None;
+    }
+    if *released == 0 {
+        let cleaned = strip_speaker_role_prefix(acc);
+        if cleaned.len() != acc.len() {
+            let skip = acc.len() - cleaned.len();
+            *released = skip;
+        }
     }
     if *released >= acc.len() {
         return None;

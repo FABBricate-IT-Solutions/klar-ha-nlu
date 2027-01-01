@@ -29,6 +29,72 @@ pub struct SttResult {
     pub backend: String,
 }
 
+/// Speculative real-time HTTP chunked STT stream to `audio.cpp` `/v1/audio/transcriptions/live`.
+/// Streams PCM16 audio chunks DURING speech so post-EOS finalization finishes in ~20-40 ms!
+pub struct LiveSttStream {
+    tx: Option<tokio::sync::mpsc::Sender<Result<Vec<u8>, std::io::Error>>>,
+    task: Option<tokio::task::JoinHandle<Result<String, String>>>,
+    dropped_chunks: usize,
+}
+
+impl LiveSttStream {
+    /// Non-blocking push of 16 kHz mono f32 samples into the open chunked HTTP request.
+    pub fn push_audio(&mut self, samples: &[f32]) {
+        if samples.is_empty() {
+            return;
+        }
+        let Some(ref tx) = self.tx else {
+            return;
+        };
+        let pcm = f32_to_pcm16(samples);
+        for chunk in pcm.chunks(4096) {
+            if tx.try_send(Ok(chunk.to_vec())).is_err() {
+                self.dropped_chunks += 1;
+                break;
+            }
+        }
+    }
+
+    /// Close the HTTP stream cleanly at EOS and await the already-computed transcript (measuring post-EOS latency).
+    pub async fn finish(mut self) -> Result<SttResult, String> {
+        let t0 = Instant::now();
+        self.tx.take(); // Drops sender -> closes chunked HTTP body (`0\r\n\r\n`) immediately!
+        let Some(task) = self.task.take() else {
+            return Err("live STT stream already consumed".to_string());
+        };
+        if self.dropped_chunks > 0 {
+            task.abort();
+            return Err(format!("live STT stream backpressured ({} chunks dropped)", self.dropped_chunks));
+        }
+        let text = timeout(Duration::from_secs(12), task)
+            .await
+            .map_err(|_| "audiocpp_live finish timeout".to_string())?
+            .map_err(|e| format!("audiocpp_live task join error: {e}"))??;
+        Ok(SttResult {
+            text: text.trim().to_string(),
+            elapsed_ms: t0.elapsed().as_millis() as u64,
+            backend: "audiocpp_live_stream".to_string(),
+        })
+    }
+
+    /// Abort the speculative stream (used when speaker is rejected or foreign voice must be excised).
+    pub fn abort(mut self) {
+        self.tx.take();
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+    }
+}
+
+impl Drop for LiveSttStream {
+    fn drop(&mut self) {
+        self.tx.take();
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+    }
+}
+
 pub struct SttUpstream {
     http: Client,
     local_stt: Option<Arc<LocalSttEngine>>,
@@ -44,7 +110,13 @@ impl Default for SttUpstream {
 
 impl SttUpstream {
     pub fn new() -> Self {
-        let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        let http = Client::builder()
+            .tcp_nodelay(true)
+            .pool_idle_timeout(Duration::from_secs(90))
+            .pool_max_idle_per_host(8)
+            .timeout(Duration::from_secs(45))
+            .build()
+            .unwrap_or_else(|_| Client::new());
         Self { http, local_stt: None, ha_creds: None, ha_stt_langs: RwLock::new(HashMap::new()) }
     }
 
@@ -53,8 +125,54 @@ impl SttUpstream {
     }
 
     pub fn with_backends(local_stt: Arc<LocalSttEngine>, ha_creds: Option<FallbackHaCreds>) -> Self {
-        let http = Client::builder().tcp_nodelay(true).timeout(Duration::from_secs(45)).build().unwrap_or_else(|_| Client::new());
+        let http = Client::builder()
+            .tcp_nodelay(true)
+            .pool_idle_timeout(Duration::from_secs(90))
+            .pool_max_idle_per_host(8)
+            .timeout(Duration::from_secs(45))
+            .build()
+            .unwrap_or_else(|_| Client::new());
         Self { http, local_stt: Some(local_stt), ha_creds, ha_stt_langs: RwLock::new(HashMap::new()) }
+    }
+
+    /// Open a speculative real-time streaming transcription session for `UpstreamMode::AudiocppLive`.
+    pub fn start_live_stream(&self, settings: &VoiceSettings, language: &str, prompt: Option<&str>) -> Option<LiveSttStream> {
+        if settings.stt_upstream_mode != UpstreamMode::AudiocppLive {
+            return None;
+        }
+        let base = settings.stt_upstream_url.trim().trim_end_matches('/');
+        if base.is_empty() {
+            return None;
+        }
+        let lang = if language.is_empty() { settings.default_language.as_str() } else { language };
+        let mut url = format!(
+            "{base}/audio/transcriptions/live?model={}&language={}",
+            urlencoding_simple(&settings.stt_upstream_model),
+            urlencoding_simple(lang)
+        );
+        if let Some(p) = prompt.filter(|s| !s.trim().is_empty()) {
+            url.push_str("&prompt=");
+            url.push_str(&urlencoding_simple(p));
+        }
+        let (tx, rx) = tokio::sync::mpsc::channel::<Result<Vec<u8>, std::io::Error>>(256);
+        let stream = futures_util::stream::unfold(rx, |mut r| async move { r.recv().await.map(|item| (item, r)) });
+        let mut req = self
+            .http
+            .post(&url)
+            .header("Content-Type", "audio/pcm;rate=16000;channels=1;format=s16le")
+            .body(reqwest::Body::wrap_stream(stream));
+        if !settings.stt_upstream_api_key.trim().is_empty() {
+            req = req.bearer_auth(settings.stt_upstream_api_key.trim());
+        }
+        let task = tokio::spawn(async move {
+            let resp = req.send().await.map_err(|e| format!("audiocpp_live stream failed: {e}"))?;
+            if !resp.status().is_success() {
+                return Err(format!("audiocpp_live HTTP {}", resp.status()));
+            }
+            let body = resp.text().await.map_err(|e| format!("audiocpp_live body failed: {e}"))?;
+            Ok(parse_sse_or_json_transcript(&body))
+        });
+        Some(LiveSttStream { tx: Some(tx), task: Some(task), dropped_chunks: 0 })
     }
 
     pub async fn transcribe(
@@ -78,9 +196,12 @@ impl SttUpstream {
                 let accel = settings.stt_accelerator;
                 let samples = audio.to_vec();
                 let lang_owned = lang.to_string();
-                let t = tokio::task::spawn_blocking(move || engine_arc.transcribe(&model_key, accel, &samples, &lang_owned))
-                    .await
-                    .map_err(|e| format!("local_onnx join error: {e}"))??;
+                let prompt_owned = prompt.map(str::to_string);
+                let t = tokio::task::spawn_blocking(move || {
+                    engine_arc.transcribe_with_prompt(&model_key, accel, &samples, &lang_owned, prompt_owned.as_deref())
+                })
+                .await
+                .map_err(|e| format!("local_onnx join error: {e}"))??;
                 (t, format!("local_onnx:{}:{}", settings.local_stt_model, accel.as_str()))
             }
             UpstreamMode::AudiocppLive => match self.transcribe_audiocpp_live(settings, audio, lang, prompt).await {
@@ -126,7 +247,11 @@ impl SttUpstream {
             url.push_str(&urlencoding_simple(p));
         }
         let pcm = f32_to_pcm16(audio);
-        let mut req = self.http.post(&url).header("Content-Type", "audio/pcm;rate=16000;channels=1;format=s16le").body(pcm);
+        // audio.cpp `/v1/audio/transcriptions/live` strictly requires `Transfer-Encoding: chunked`
+        // (an incrementally delivered stream body without a fixed Content-Length).
+        let chunks: Vec<Result<Vec<u8>, std::io::Error>> = pcm.chunks(4096).map(|c| Ok(c.to_vec())).collect();
+        let body = reqwest::Body::wrap_stream(futures_util::stream::iter(chunks));
+        let mut req = self.http.post(&url).header("Content-Type", "audio/pcm;rate=16000;channels=1;format=s16le").body(body);
         if !settings.stt_upstream_api_key.trim().is_empty() {
             req = req.bearer_auth(settings.stt_upstream_api_key.trim());
         }

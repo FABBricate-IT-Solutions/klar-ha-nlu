@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Esta integração fala com o Assist. Um mecanismo separado analisa a fala: o app Klar NLU, este processo incluso ou Docker. No Home Assistant OS instale também o app e escolha Usar o app Klar NLU. Sem o app, inicie o mecanismo incluso. Não execute os dois. O canal de lançamento pode ser alterado depois. {apps}",
+        "title": "Klar",
+        "description": "Esta integração fala com o Assist. Um mecanismo separado analisa a fala: o app Klar, este processo incluso ou Docker. No Home Assistant OS instale também o app e escolha Usar o app Klar. Sem o app, inicie o mecanismo incluso. Não execute os dois. O canal de lançamento pode ser alterado depois. {apps}",
         "data": {
           "mode": "Mecanismo",
           "channel": "Canal de lançamento",
@@ -17,14 +17,14 @@
       "cannot_connect": "O Klar não respondeu nessa URL. Verifique o App ou a URL."
     },
     "abort": {
-      "already_configured": "O Klar NLU já está configurado",
+      "already_configured": "O Klar já está configurado",
       "reauth_successful": "Conexão com o Klar atualizada"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "A voz, os idiomas do Assist e o LLM ficam na UI do operador Klar (Configurações). Este formulário só conecta o mecanismo: URL, token e canal. {apps}",
         "data": {
           "mode": "Mecanismo",
@@ -37,7 +37,7 @@
           "mode": "App ou mecanismo incluído. Você pode trocar quando quiser. O mecanismo incluído aparece na barra lateral como Klar engine e não fica em Apps.",
           "token": "O mesmo token do app Klar.",
           "assist_filter": "Ligado: só o que o Assist pode ver. Desligado: também entidades ocultas.",
-          "channel": "A qualquer momento. Staging aponta para Klar NLU (Staging); Stable para o app ou o mecanismo incluso."
+          "channel": "A qualquer momento. Staging aponta para Klar (Staging); Stable para o app ou o mecanismo incluso."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Iniciar o mecanismo incluso (sem app)",
-        "remote": "Usar o app Klar NLU ou Docker"
+        "remote": "Usar o app Klar ou Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Mecanismo Klar parado",
-      "description": "O processo Klar incluso não está em execução. Recarregue o Klar NLU em Configurações → Dispositivos e serviços."
+      "description": "O processo Klar incluso não está em execução. Recarregue o Klar em Configurações → Dispositivos e serviços."
     },
     "version_mismatch": {
       "title": "As versões do Klar não coincidem",

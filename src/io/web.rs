@@ -67,6 +67,7 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::io::rbac::routes().layer(DefaultBodyLimit::max(512 * 1024)))
         .merge(crate::io::voice_api::routes())
         .merge(crate::io::voice_api::model_upload_routes())
+        .merge(crate::io::voice_api_engine::routes())
         .merge(crate::io::voice_api_media::routes())
         .layer(from_fn_with_state(state.clone(), authorize));
     Router::new()
@@ -151,7 +152,14 @@ async fn api_parse(
     if body.preferred_area.as_ref().is_some_and(|area| area.len() > 128 || !home.areas.iter().any(|record| record.area_id == *area)) {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let settings = settings_for_parse(state.settings.lock().await.clone(), body.language.as_deref(), body.personality, body.nlu_rag)?;
+    let effective_personality = body.personality.or_else(|| {
+        state
+            .voice
+            .active_speaker_prefs(30.0)
+            .and_then(|p| p.personality)
+            .and_then(|raw| serde_json::from_value::<crate::types::Personality>(serde_json::Value::String(raw)).ok())
+    });
+    let settings = settings_for_parse(state.settings.lock().await.clone(), body.language.as_deref(), effective_personality, body.nlu_rag)?;
     let custom = state.custom.lock().await.clone();
     let policies = state.policies.lock().await.clone();
     let speech_bank = state.speech_bank.lock().await.clone();

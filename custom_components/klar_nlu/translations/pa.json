@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "This integration talks to Assist. A separate engine parses speech: the Klar NLU App, this bundled process, or Docker. On Home Assistant OS install the App as well, then pick Use the Klar NLU App. Without the App, pick Start the bundled engine. Do not run both. {apps}",
+        "title": "Klar",
+        "description": "This integration talks to Assist. A separate engine parses speech: the Klar App, this bundled process, or Docker. On Home Assistant OS install the App as well, then pick Use the Klar App. Without the App, pick Start the bundled engine. Do not run both. {apps}",
         "data": {
           "mode": "ਇੰਜਣ",
           "channel": "ਰਿਲੀਜ਼ ਚੈਨਲ",
@@ -17,14 +17,14 @@
       "cannot_connect": "ਉਸ URL ’ਤੇ Klar ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਐਪ ਜਾਂ URL ਜਾਂਚੋ।"
     },
     "abort": {
-      "already_configured": "Klar NLU ਪਹਿਲਾਂ ਹੀ ਸੈੱਟ ਹੈ",
+      "already_configured": "Klar ਪਹਿਲਾਂ ਹੀ ਸੈੱਟ ਹੈ",
       "reauth_successful": "Klar ਕਨੈਕਸ਼ਨ ਅੱਪਡੇਟ ਹੋ ਗਿਆ"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "ਆਵਾਜ਼, ਭਾਸ਼ਾਵਾਂ ਅਤੇ LLM Klar operator UI (ਸੈਟਿੰਗਾਂ). This form only connects the engine: URL, token, and channel. {apps}",
         "data": {
           "mode": "ਇੰਜਣ",
@@ -37,7 +37,7 @@
           "mode": "ਐਪ ਜਾਂ ਨਾਲ ਆਇਆ ਇੰਜਣ। ਕਦੇ ਵੀ ਬਦਲੋ। ਨਾਲ ਆਇਆ ਇੰਜਣ ਸਾਈਡਬਾਰ ਵਿੱਚ Klar engine ਨਾਮ ਨਾਲ ਦਿਸਦਾ ਹੈ ਅਤੇ ਐਪਾਂ ਦੀ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦਾ।",
           "token": "Klar ਐਪ ਵਾਲਾ ਹੀ ਟੋਕਨ।",
           "assist_filter": "On: only what Assist may see. Off: hidden entities too.",
-          "channel": "ਕਿਸੇ ਵੀ ਵੇਲੇ। Staging Klar NLU (Staging) ਵੱਲ ਹੈ।"
+          "channel": "ਕਿਸੇ ਵੀ ਵੇਲੇ। Staging Klar (Staging) ਵੱਲ ਹੈ।"
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "ਬੰਡਲ ਇੰਜਣ ਚਾਲੂ ਕਰੋ (ਐਪ ਤੋਂ ਬਿਨਾਂ)",
-        "remote": "Klar NLU ਐਪ ਜਾਂ Docker ਵਰਤੋ"
+        "remote": "Klar ਐਪ ਜਾਂ Docker ਵਰਤੋ"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar ਇੰਜਣ ਰੁਕ ਗਿਆ",
-      "description": "ਬੰਡਲ Klar ਪ੍ਰਕਿਰਿਆ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਸੈਟਿੰਗਾਂ → ਡਿਵਾਈਸਾਂ ਅਤੇ ਸੇਵਾਵਾਂ ਤੋਂ Klar NLU ਮੁੜ ਲੋਡ ਕਰੋ।"
+      "description": "ਬੰਡਲ Klar ਪ੍ਰਕਿਰਿਆ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਸੈਟਿੰਗਾਂ → ਡਿਵਾਈਸਾਂ ਅਤੇ ਸੇਵਾਵਾਂ ਤੋਂ Klar ਮੁੜ ਲੋਡ ਕਰੋ।"
     },
     "version_mismatch": {
       "title": "Klar ਦੇ ਸੰਸਕਰਣ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ",

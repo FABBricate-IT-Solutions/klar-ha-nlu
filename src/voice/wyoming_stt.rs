@@ -3,7 +3,7 @@
 use crate::voice::audio::{pcm16_to_f32, resample_linear, StreamingAgc, StreamingHighpass};
 use crate::voice::config::{VoiceSettings, SAMPLE_RATE};
 use crate::voice::enroll::EnrollEvent;
-use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event};
+use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event, LiveSttStream};
 use crate::voice::voice_match::{AccessPolicy, LiveEvent, VoiceMatchConfig, VoiceMatchSession};
 use crate::voice::wyoming_turn::{finalize_satellite_enrollment, finish_turn, send_transcript};
 use crate::voice::VoiceRuntime;
@@ -119,6 +119,7 @@ async fn handle_connection(
     let mut speaker_pushed = false;
     let mut pushed_speaker_id: Option<String> = None;
     let mut boost_task: Option<tokio::task::JoinHandle<Option<String>>> = None;
+    let mut live_stt: Option<LiveSttStream> = None;
     let mut finalized = false;
 
     loop {
@@ -172,6 +173,9 @@ async fn handle_connection(
                 enrolling_sat_id = None;
                 vm_session = None;
                 passthrough_buf = None;
+                if let Some(stream) = live_stt.take() {
+                    stream.abort();
+                }
                 hp = StreamingHighpass::voice();
                 agc = StreamingAgc::new();
 
@@ -183,10 +187,9 @@ async fn handle_connection(
                 let effective_cut_ms = if is_followup { 0 } else { sat_cfg.effective_chime_cut_ms() };
                 chime_cut_remaining = (effective_cut_ms as usize * SAMPLE_RATE as usize) / 1000;
 
-                let enroll_match = rt
-                    .satellites
-                    .active_enrollment(&active_sat_id)
-                    .or_else(|| (active_sat_id == "assist_satellite.default").then(|| rt.satellites.any_active_enrollment()).flatten());
+                // Universal enrollment capture: if ANY satellite enrollment session is active, route incoming
+                // Wyoming STT audio into it even when HA state correlation lags or the user triggered via wake word.
+                let enroll_match = rt.satellites.active_enrollment(&active_sat_id).or_else(|| rt.satellites.any_active_enrollment());
 
                 if let Some(enr) = enroll_match {
                     enrolling_sat_id = Some(enr.satellite_id.clone());
@@ -201,24 +204,37 @@ async fn handle_connection(
                         None
                     };
                     let model_key = settings.resolved_model_key();
-                    let rt_prep = Arc::clone(&rt);
-                    let prep_res = tokio::task::spawn_blocking(move || {
-                        let embedder = rt_prep.embedders.get(model_key)?;
-                        let _ = rt_prep.people.ensure_profiles(embedder.as_ref());
-                        Ok::<_, String>(embedder)
-                    })
-                    .await
-                    .unwrap_or_else(|e| Err(format!("embedder load join error: {e}")));
+                    // Fast zero-hop path when speaker embedder & voiceprints are already warmed in memory (<50 us).
+                    let prep_res = match rt.embedders.get_cached(model_key) {
+                        Some(emb) if rt.people.profiles_ready(emb.spec().key) => Ok(emb),
+                        _ => {
+                            let rt_prep = Arc::clone(&rt);
+                            tokio::task::spawn_blocking(move || {
+                                let embedder = rt_prep.embedders.get(model_key)?;
+                                let _ = rt_prep.people.ensure_profiles(embedder.as_ref());
+                                Ok::<_, String>(embedder)
+                            })
+                            .await
+                            .unwrap_or_else(|e| Err(format!("embedder load join error: {e}")))
+                        }
+                    };
                     match prep_res {
                         Ok(embedder) => {
                             let vad = rt.current_vad();
                             let eos = sat_cfg.eos_override.unwrap_or(settings.finished_speaking);
+                            let effective_policy = if sat_cfg.voice_match_enabled { sat_cfg.policy } else { AccessPolicy::Anyone };
+                            let resolved_allowed = if effective_policy == AccessPolicy::Groups {
+                                rt.resolve_group_people(&sat_cfg.allowed_groups)
+                            } else {
+                                sat_cfg.allowed_people.clone()
+                            };
                             let vm_cfg = VoiceMatchConfig {
-                                policy: if sat_cfg.voice_match_enabled { sat_cfg.policy } else { AccessPolicy::Anyone },
-                                allowed_people: sat_cfg.allowed_people.clone(),
+                                policy: effective_policy,
+                                allowed_people: resolved_allowed,
                                 recognition_threshold: sat_cfg.effective_recognition_threshold(settings.recognition_threshold(model_key)),
                                 other_voice_threshold: sat_cfg.effective_other_voice_threshold(settings.other_voice_threshold(model_key)),
                                 eos_silence_s: eos.silence_seconds(),
+                                eos_min_speech_s: eos.min_speech_seconds(),
                                 max_s: settings.max_session_s,
                                 trimming_enabled: sat_cfg.voice_match_enabled && sat_cfg.trimming_enabled,
                                 denoise_enabled: sat_cfg.denoise_enabled && settings.spectral_denoise,
@@ -247,29 +263,32 @@ async fn handle_connection(
                     continue;
                 }
                 let samples = pcm16_to_f32(&payload);
-                let mono: Vec<f32> = if in_channels > 1 {
+                let mut audio: Vec<f32> = if in_channels > 1 {
                     let ch = in_channels as usize;
-                    samples.chunks_exact(ch).map(|f| f.iter().sum::<f32>() / ch as f32).collect()
-                } else {
+                    let mono: Vec<f32> = samples.chunks_exact(ch).map(|f| f.iter().sum::<f32>() / ch as f32).collect();
+                    if in_rate == SAMPLE_RATE {
+                        mono
+                    } else {
+                        resample_linear(&mono, in_rate, SAMPLE_RATE)
+                    }
+                } else if in_rate == SAMPLE_RATE {
+                    // Zero-copy fast path for standard 16 kHz mono Assist satellites.
                     samples
-                };
-                let resampled = resample_linear(&mono, in_rate, SAMPLE_RATE);
-                let filtered = hp.process(&resampled);
-                let cut = filtered.len().min(chime_cut_remaining);
-                chime_cut_remaining -= cut;
-                let (cut_part, live_part) = filtered.split_at(cut);
-                let live_audio = if live_part.is_empty() {
-                    Vec::new()
-                } else if agc_enabled {
-                    agc.process(live_part)
                 } else {
-                    live_part.to_vec()
+                    resample_linear(&samples, in_rate, SAMPLE_RATE)
                 };
+                hp.process_in_place(&mut audio);
+                let cut = audio.len().min(chime_cut_remaining);
+                chime_cut_remaining -= cut;
+                if agc_enabled && cut < audio.len() {
+                    agc.process_in_place(&mut audio[cut..]);
+                }
+                let live_audio = &audio[cut..];
 
                 if let Some(ref sat_id) = enrolling_sat_id {
                     if !live_audio.is_empty() {
                         if let Some(enr) = rt.satellites.active_enrollment(sat_id) {
-                            let evs = enr.enrollment.lock().feed(&live_audio);
+                            let evs = enr.enrollment.lock().feed(live_audio);
                             let is_done = evs.iter().any(|e| matches!(e, EnrollEvent::Done { .. }));
                             for ev in evs {
                                 if let Ok(val) = serde_json::to_value(&ev) {
@@ -298,33 +317,66 @@ async fn handle_connection(
                     continue;
                 }
 
-                let audio = if cut_part.is_empty() {
-                    live_audio
-                } else {
-                    let mut combined = Vec::with_capacity(cut_part.len() + live_audio.len());
-                    combined.extend_from_slice(cut_part);
-                    combined.extend_from_slice(&live_audio);
-                    combined
-                };
-
                 if let Some(ref mut session) = vm_session {
-                    for ev in session.feed(&audio) {
+                    let mut live_started_now = false;
+                    let evs = session.feed(&audio);
+                    for ev in evs {
                         match ev {
+                            LiveEvent::SpeechStart { .. } => {
+                                if live_stt.is_none() {
+                                    let settings = rt.settings.get();
+                                    let prompt_opt = {
+                                        let p = rt.settings.resolve_stt_prompt(None);
+                                        (!p.is_empty()).then_some(p)
+                                    };
+                                    if let Some(mut stream) = rt.stt.start_live_stream(&settings, &language, prompt_opt.as_deref()) {
+                                        // Seed live stream with up to 0.70 s post-chime pre-roll so opening syllables are never clipped.
+                                        let raw = session.raw_audio();
+                                        let floor = session.chime_floor_sample();
+                                        let preroll_start = raw.len().saturating_sub((SAMPLE_RATE as usize * 70) / 100).max(floor);
+                                        if raw.len() > preroll_start {
+                                            stream.push_audio(&raw[preroll_start..]);
+                                        }
+                                        live_stt = Some(stream);
+                                        live_started_now = true;
+                                    }
+                                }
+                            }
                             LiveEvent::SpeakerIdentified(ref spk) => {
                                 rt.record_recent_speaker(&active_sat_id, &active_sat_name, spk);
                                 let ha = Arc::clone(&rt.ha);
                                 let sat_id = active_sat_id.clone();
                                 let sat_name = active_sat_name.clone();
+                                let sat_led = rt.satellites.get_config(&active_sat_id);
                                 let spk_owned = spk.clone();
                                 let person = spk.id.as_deref().and_then(|id| rt.people.get(id));
                                 tokio::spawn(async move {
                                     ha.publish_speaker(&sat_id, &sat_name, Some(&spk_owned), person.as_ref()).await;
+                                    if sat_led.led_indicator_enabled {
+                                        if let Some(led_ent) = sat_led.led_entity.as_deref() {
+                                            let color = person
+                                                .as_ref()
+                                                .map(|p| p.color.as_str())
+                                                .or(spk_owned.color.as_deref())
+                                                .unwrap_or("#4F8A6E");
+                                            let eff = person
+                                                .as_ref()
+                                                .and_then(|p| p.prefs.led_effect.as_deref())
+                                                .unwrap_or(sat_led.led_effect.as_str());
+                                            let _ = ha.flash_person_led(led_ent, color, eff).await;
+                                        }
+                                    }
                                 });
                                 speaker_pushed = true;
                                 pushed_speaker_id = spk.id.clone();
                             }
                             LiveEvent::EndOfSpeech { reason, .. } => {
                                 debug!("VoiceMatch early EOS ({reason}) on {active_sat_id}");
+                                if !live_started_now {
+                                    if let Some(ref mut stream) = live_stt {
+                                        stream.push_audio(&audio);
+                                    }
+                                }
                                 let prefetched_boost = match boost_task.take() {
                                     Some(h) => h.await.ok().flatten(),
                                     None => None,
@@ -338,6 +390,7 @@ async fn handle_connection(
                                     prefetched_boost,
                                     speaker_pushed,
                                     pushed_speaker_id.as_deref(),
+                                    live_stt.take(),
                                     &mut write_half,
                                 )
                                 .await?;
@@ -345,6 +398,11 @@ async fn handle_connection(
                                 break;
                             }
                             _ => {}
+                        }
+                    }
+                    if !finalized && !live_started_now {
+                        if let Some(ref mut stream) = live_stt {
+                            stream.push_audio(&audio);
                         }
                     }
                 }
@@ -412,6 +470,7 @@ async fn handle_connection(
                         prefetched_boost,
                         speaker_pushed,
                         pushed_speaker_id.as_deref(),
+                        live_stt.take(),
                         &mut write_half,
                     )
                     .await?;
@@ -429,10 +488,7 @@ async fn handle_connection(
 }
 
 fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
-    let mut languages: Vec<String> = ["de", "en", "fr", "es", "it", "nl", "pl", "pt", "da", "sv", "nb", "fi", "cs", "ro", "hu", "tr", "uk"]
-        .into_iter()
-        .map(String::from)
-        .collect();
+    let mut languages: Vec<String> = crate::lang::LangId::compiled_codes();
     let def = settings.default_language.trim();
     if !def.is_empty() && !languages.iter().any(|l| l.eq_ignore_ascii_case(def)) {
         languages.insert(0, def.to_string());
@@ -447,7 +503,7 @@ fn describe_payload(settings: &VoiceSettings) -> serde_json::Value {
     json!({
         "asr": [{
             "name": "klar-voice",
-            "description": "Klar Voice — Native Speaker Recognition, VoxLock Isolation & Voice Trimming STT (Klar NLU)",
+            "description": "Klar Voice — Native Speaker Recognition, VoxLock Isolation & Voice Trimming STT (Klar)",
             "attribution": {
                 "name": "FABBricate IT Solutions",
                 "url": "https://github.com/FABBricate-IT-Solutions/klar-ha-nlu"

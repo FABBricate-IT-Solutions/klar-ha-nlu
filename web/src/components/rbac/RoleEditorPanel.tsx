@@ -395,7 +395,8 @@ export function RoleEditorPanel({
                       return (
                         <div
                           key={cap.id}
-                          className="flex items-start justify-between gap-3 rounded-lg border border-border/60 bg-background/50 p-2.5"
+                          data-checked={checked ? "true" : "false"}
+                          className="klar-toggle-card flex items-start justify-between gap-3 rounded-lg border border-border/60 bg-background/50 p-2.5"
                         >
                           <div className="min-w-0">
                             <div className="text-xs font-medium text-foreground">{copy.de ? cap.label_de : cap.label_en}</div>
@@ -699,7 +700,10 @@ export function RoleEditorPanel({
             </CardContent>
           </Card>
 
-          <Card className="klar-surface-card">
+          <Card
+            data-checked={schedule.enabled ? "true" : "false"}
+            className="klar-surface-card klar-toggle-card"
+          >
             <CardContent className="grid gap-3 py-4">
               <div className="flex items-start justify-between gap-3">
                 <div>

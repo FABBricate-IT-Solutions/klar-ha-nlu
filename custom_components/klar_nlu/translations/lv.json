@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Šī integrācija runā ar Assist. Atsevišķs dzinējs analizē runu: Klar NLU lietotne, iekļautais process vai Docker. Home Assistant OS instalējiet arī lietotni un izvēlieties Izmantot Klar NLU lietotni. Bez lietotnes palaidiet iekļauto dzinēju. Nedarbojiet abus. {apps}",
+        "title": "Klar",
+        "description": "Šī integrācija runā ar Assist. Atsevišķs dzinējs analizē runu: Klar lietotne, iekļautais process vai Docker. Home Assistant OS instalējiet arī lietotni un izvēlieties Izmantot Klar lietotni. Bez lietotnes palaidiet iekļauto dzinēju. Nedarbojiet abus. {apps}",
         "data": {
           "mode": "Dzinējs",
           "channel": "Izlaides kanāls",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar šajā URL neatbildēja. Pārbaudiet lietotni vai URL."
     },
     "abort": {
-      "already_configured": "Klar NLU jau ir iestatīts",
+      "already_configured": "Klar jau ir iestatīts",
       "reauth_successful": "Klar savienojums atjaunināts"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Balss, Assist valodas un LLM ir Klar operatora saskarnē (Iestatījumi). Šī veidlapa savieno tikai dzinēju: URL, marķieris un kanāls. {apps}",
         "data": {
           "mode": "Dzinējs",
@@ -37,7 +37,7 @@
           "mode": "Lietotne vai iebūvētais dzinējs. Pārslēgt var jebkurā laikā. Iebūvētā dzinēja sānjosla saucas Klar engine, un tā nav redzama sadaļā Lietotnes.",
           "token": "Tas pats marķieris kā Klar lietotnē.",
           "assist_filter": "Ieslēgts: tikai to, ko redz Assist. Izslēgts: arī slēptās entītijas.",
-          "channel": "Jebkurā laikā. Staging norāda uz Klar NLU (Staging)."
+          "channel": "Jebkurā laikā. Staging norāda uz Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Palaist iekļauto dzinēju (bez lietotnes)",
-        "remote": "Izmantot Klar NLU lietotni vai Docker"
+        "remote": "Izmantot Klar lietotni vai Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar dzinējs apstājās",
-      "description": "Iekļautais Klar process nedarbojas. Pārlādējiet Klar NLU sadaļā Iestatījumi → Ierīces un pakalpojumi."
+      "description": "Iekļautais Klar process nedarbojas. Pārlādējiet Klar sadaļā Iestatījumi → Ierīces un pakalpojumi."
     },
     "version_mismatch": {
       "title": "Klar versijas nesakrīt",

@@ -56,6 +56,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/llm/custom-voice` | Write | Custom-Voice-Block über das Endpoint-LLM erzeugen. |
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-kompatibler Upstream (Key nie im GET). |
+| `POST` | `/api/v2/llm/evaluate` | Write | Bewertet Home-Assistant-Entscheidungsfragen (`noul`, `choice`, `score`) mit normierten Wahrscheinlichkeiten. |
 | `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |
 | `POST` | `/api/v2/llm/probe` | Write | Live-Latenz-, Voice-Grade- und Think-Tag-Test für einen LLM-Endpunkt. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-eigenes Refine fertiger NLU-Sprache. |
@@ -90,6 +91,9 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/speech/asr_boost` | Read | Whisper-Bias-Liste für externes STT. |
 | `POST` | `/api/v2/speech/preview` | Read | Live-Vorschau für ein Antwort-Schema (format_reply) mit Platzhaltern. |
 | `POST` | `/api/v2/speech/render` | Read | Sprache nach Execute aus HA-Zustandsschnappschuss. |
+| `GET` | `/api/v2/voice/asr-boost/verify` | Read | STT-Boost-Abdeckung über alle Klar-Befehlsdomänen inkl. Rauschfilter-Prüfung verifizieren. |
+| `GET` | `/api/v2/voice/benchmark` | Read | Hardware-Auto-Benchmark (CPU/GPU/NPU/Hybrid) für STT & TTS abrufen oder live starten und Auto-Select anwenden. |
+| `POST` | `/api/v2/voice/benchmark` | Write | Hardware-Auto-Benchmark (CPU/GPU/NPU/Hybrid) für STT & TTS abrufen oder live starten und Auto-Select anwenden. |
 | `GET` | `/api/v2/voice/enroll/passage` | Read | Sprachabhängige Vorlesesätze für das geführte Stimm-Training. |
 | `GET` | `/api/v2/voice/ha` | Read | Zwischengespeicherte HA-Discovery für Satelliten, Personen, Kalender und Mediaplayer. |
 | `POST` | `/api/v2/voice/ha/refresh` | Write | Sofortige HA-Zustands-Discovery für Klar Voice anstoßen. |
@@ -110,12 +114,14 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/people/{id}/samples` | Write | WAV-Stimmprobe für eine Person hochladen. |
 | `DELETE` | `/api/v2/voice/people/{id}/samples/{sample_id}` | Write | Stimmprobe löschen und das Stimmprofil neu berechnen. |
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Gespeicherte Trainings-WAV-Stimmprobe streamen. |
+| `POST` | `/api/v2/voice/presets/turbo` | Write | 1-Klick-Turbo-Preset für minimale Latenz berechnen oder anwenden (0,14 s EOS, Live-Streaming-STT, Streaming-TTS & Cache-Vorwärmung). |
 | `GET` | `/api/v2/voice/satellites` | Read | Erkannte Assist-Satelliten mit gerätespezifischen Voice-Match-Policies listen. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/stop` | Write | Satelliten-Stimm-Training beenden und gesammelte Sprache optional speichern. |
 | `POST` | `/api/v2/voice/satellites/{id}/test-feedback` | öffentlich | Voice-Guard- oder Authz-Ablehnungs-Feedback (Ton/Sprache) auf einem Satelliten testen. |
+| `POST` | `/api/v2/voice/satellites/{id}/test-led` | Write | Konfigurierte LED eines Satelliten testweise in der Klar-Farbe und dem gewählten Effekt aufleuchten lassen. |
 | `DELETE` | `/api/v2/voice/sessions` | Write | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `GET` | `/api/v2/voice/sessions` | Read | Aufgezeichnete Wyoming-STT-Sessions mit Wellenformen und Timelines listen. |
 | `DELETE` | `/api/v2/voice/sessions/{id}` | Write | Details einer Sprachsession abrufen oder Session löschen. |
@@ -127,6 +133,20 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `PATCH` | `/api/v2/voice/settings` | Write | Klar-Voice-Einstellungen (GET/PATCH). |
 | `GET` | `/api/v2/voice/sounds/{name}` | öffentlich | Öffentliche synthetisierte 16-kHz-PCM-WAV-Signaltöne (`reject.wav`, `authz_denied.wav`). |
 | `GET` | `/api/v2/voice/status` | Read | Klar-Voice-Status, redigierte Einstellungen, HA-Discovery, ONNX-Modelle und letzter Sprecher. |
+| `GET` | `/api/v2/voice/stt-trainer` | Read | Status des automatischen STT-Trainers (Regeln, Tier-1-Boost, Datensatz, WER-Reduktion) abrufen. |
+| `POST` | `/api/v2/voice/stt-trainer/auto-train` | Write | Automatisches STT-Self-Finetuning über WrongCases, Voice-Sessions und Home-Graph ausführen. |
+| `POST` | `/api/v2/voice/stt-trainer/correct` | Write | Korrigiertes Transkript einreichen, um Verwechslungsregeln und Trainingsdaten automatisch zu lernen. |
+| `POST` | `/api/v2/voice/stt-trainer/rules` | Write | Manuelle STT-Korrekturregel hinzufügen und Zielbegriff in Tier-1-ASR-Boost aufnehmen. |
+| `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Eine STT-Trainer-Korrekturregel entfernen. |
+| `POST` | `/api/v2/voice/tts/cache/clear` | Write | In-Memory-TTS-Antwortcache leeren und lokale Kokoro/Piper-ONNX-Sessions neu laden. |
+| `GET` | `/api/v2/voice/tts/status` | Read | Status der Rust-TTS-Engine (Kokoro, Piper, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic, PocketTTS), Stimmen und Cache abrufen. |
+| `POST` | `/api/v2/voice/tts/stream` | Read | Sprachausgabe als Chunked-WAV- oder PCM-Stream mit minimaler TTFB und Rust-Resampling aus der TTS-Engine streamen. |
+| `POST` | `/api/v2/voice/tts/synthesize` | Read | Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen. |
+| `GET` | `/api/v2/voice/tts/voices` | Read | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |
+| `POST` | `/api/v2/voice/tts/voices` | Write | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |
+| `DELETE` | `/api/v2/voice/tts/voices/{id}` | Write | Gespeichertes TTS-Stimmprofil inklusive Referenz-Audio löschen. |
+| `POST` | `/api/v2/voice/tts/voices/{id}/activate` | Write | Gespeichertes TTS-Stimmprofil laden und als aktive Klar-Stimme festlegen. |
+| `GET` | `/api/v2/voice/tts/voices/{id}/export` | Read | Gespeichertes TTS-Stimmprofil (inklusive eingebetteter Base64-WAV) als portables JSON exportieren. |
 | `GET` | `/api/v2/wrong-cases` | Read | Vom Operator markierte Regressionsfälle listen. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML laden. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Gespeicherte Haus-Regressionsfälle trocken gegen die laufende Engine laufen lassen. |
@@ -291,7 +311,7 @@ Die Engine besitzt Yarn/Chat/RAG/Kalender/News-Prompts und `yarn_canned` / `yarn
 
 ### `GET /api/v2/speech/asr_boost`
 
-Gerankte Bias-Liste für externes Whisper (`wyoming-faster-whisper --initial-prompt`). Klar hostet **kein** STT/TTS und kein Whisper/Piper. Query: `language` (Pack-Code, Default aus Settings), `max_tokens` (Default 200, Cap 223). Auth wie andere Read-APIs (Supervisor/Loopback ohne Token, sonst Token).
+Gerankte Bias-Liste für Klars eingebautes ONNX-STT (`Whisper` / `Cohere`), `audio.cpp` und externes Whisper (`wyoming-faster-whisper --initial-prompt`). Query: `language` (Pack-Code, Default aus Settings), `max_tokens` (Default 200, Cap 223). Auth wie andere Read-APIs (Supervisor/Loopback ohne Token, sonst Token).
 
 Nur schwierige Namen: fuzzy-anfällige Entity-Namen/Aliasse (kurz, Umlaute, Rollo/Vorhang-Klasse, Bindestrich/Ziffern) und Custom-Phrase-Anker. Nicht enthalten: übliche Räume, Pack-Verben/Gerätewörter (`Licht`, `an`, …), volle Assist-Sätze, Live-Zustand, Secrets, Infra, nicht freigegebene Entities.
 

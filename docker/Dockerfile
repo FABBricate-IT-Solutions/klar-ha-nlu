@@ -6,7 +6,7 @@ FROM ubuntu:26.04
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ca-certificates libstdc++6 \
+        ca-certificates espeak-ng libstdc++6 \
     && rm -f /usr/bin/pebble \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data /config
@@ -22,10 +22,10 @@ ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
 # No USER: the Supervisor creates /data (and options.json, mode 0600) as root, and /config holds
 # files only root can read. A non-root image cannot start as an add-on (#595).
 
-EXPOSE 10500 10520 10541
+EXPOSE 10500 10520 10541 10542
 
-LABEL org.opencontainers.image.title="Klar NLU" \
-      org.opencontainers.image.description="Deterministic NLU & Klar Voice (Wyoming STT, Speaker Recognition, VoxLock) for Home Assistant" \
+LABEL org.opencontainers.image.title="Klar" \
+      org.opencontainers.image.description="Local-first 67-language deterministic NLU & Klar Voice (Wyoming STT/TTS, Speaker Recognition, VoxLock, 8-Engine Rust TTS) for Home Assistant" \
       org.opencontainers.image.source="https://github.com/FABBricate-IT-Solutions/klar-ha-nlu" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="FABBricate IT Solutions"
@@ -35,4 +35,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["/usr/local/bin/klar", "healthcheck", "--http", "127.0.0.1:10520"]
 
 ENTRYPOINT ["/usr/local/bin/klar"]
-CMD ["--http", "0.0.0.0:10520", "--wyoming", "0.0.0.0:10500", "--wyoming-stt", "0.0.0.0:10541", "--config-dir", "/config", "--data-dir", "/data"]
+CMD ["--http", "0.0.0.0:10520", "--wyoming", "0.0.0.0:10500", "--wyoming-stt", "0.0.0.0:10541", "--wyoming-tts", "0.0.0.0:10542", "--config-dir", "/config", "--data-dir", "/data"]

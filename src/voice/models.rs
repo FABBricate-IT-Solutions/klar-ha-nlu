@@ -27,11 +27,12 @@ pub struct ModelSpec {
     pub key: &'static str,
     pub filename: &'static str,
     pub title: &'static str,
-    pub role: &'static str,   // "vad" | "speaker" | "isolator" | "stt"
-    pub family: &'static str, // "vad" | "speaker" | "isolator" | "whisper" | "parakeet_tdt" | "cohere_asr"
+    pub role: &'static str,   // "vad" | "speaker" | "isolator" | "stt" | "tts"
+    pub family: &'static str, // "vad" | "speaker" | "isolator" | "whisper" | "parakeet_tdt" | "cohere_asr" | "kokoro"
     pub languages: &'static str,
     pub recommended: bool,
     pub license: &'static str,
+    pub project_url: &'static str,
     pub url: &'static str,
     pub sha256: &'static str,
     pub approx_mb: f32,
@@ -178,6 +179,58 @@ const COHERE_TRANSCRIBE_FILES: &[BundleFile] = &[
     },
 ];
 
+const KOKORO_GERMAN_MARTIN_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "kokoro-martin.onnx",
+        url: "https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin/resolve/main/kokoro-martin.onnx",
+        approx_bytes: 325_512_630,
+    },
+    BundleFile {
+        local_name: "voices-martin.npz",
+        url: "https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin/resolve/main/voices-martin.npz",
+        approx_bytes: 522_506,
+    },
+];
+
+const KOKORO_V1_INT8_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "kokoro-v1.0.int8.onnx",
+        url: "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx",
+        approx_bytes: 92_361_271,
+    },
+    BundleFile {
+        local_name: "voices-v1.0.bin",
+        url: "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+        approx_bytes: 28_214_398,
+    },
+];
+
+const PIPER_DE_THORSTEN_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "de_DE-thorsten-high.onnx",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx",
+        approx_bytes: 113_895_201,
+    },
+    BundleFile {
+        local_name: "de_DE-thorsten-high.onnx.json",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json",
+        approx_bytes: 5_000,
+    },
+];
+
+const PIPER_EN_LESSAC_FILES: &[BundleFile] = &[
+    BundleFile {
+        local_name: "en_US-lessac-medium.onnx",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+        approx_bytes: 63_201_294,
+    },
+    BundleFile {
+        local_name: "en_US-lessac-medium.onnx.json",
+        url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+        approx_bytes: 4_885,
+    },
+];
+
 pub const MODEL_SPECS: &[ModelSpec] = &[
     ModelSpec {
         key: "silero_vad",
@@ -188,7 +241,8 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "Universal",
         recommended: true,
         license: "MIT",
-        url: "https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx",
+        project_url: "https://github.com/snakers4/silero-vad",
+        url: "https://github.com/snakers4/silero-vad/raw/v5.1.2/src/silero_vad/data/silero_vad.onnx",
         sha256: "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
         approx_mb: 2.2,
         bundle_files: &[],
@@ -202,6 +256,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "Multilingual",
         recommended: true,
         license: "MIT",
+        project_url: "https://github.com/IDRnD/ReDimNet",
         url: "",
         sha256: "55525c06fc909f8949b6e34783ab8d69a27c840ff43ff7dc525f9a2c05c7cb72",
         approx_mb: 18.5,
@@ -216,6 +271,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "Multilingual",
         recommended: false,
         license: "MIT",
+        project_url: "https://github.com/IDRnD/ReDimNet",
         url: "",
         sha256: "6f437da49968616513e2432c0e6d86d8c50c524d2b51cfab8b42b2b6e6b41c44",
         approx_mb: 9.5,
@@ -230,6 +286,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "Universal",
         recommended: true,
         license: "Apache-2.0",
+        project_url: "https://huggingface.co/arbazsiddiqui/voxlock",
         url: "https://huggingface.co/arbazsiddiqui/voxlock/resolve/2413b292bc2c337bfc19a9802aaf3e011e68e9c4/onnx/v2/enroll.onnx",
         sha256: "81f305c9b7a32f13d1401f53bb4c6301826a607c9e807e60912f36ef1b9fae29",
         approx_mb: 20.0,
@@ -244,6 +301,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "Universal",
         recommended: true,
         license: "Apache-2.0",
+        project_url: "https://huggingface.co/arbazsiddiqui/voxlock",
         url: "https://huggingface.co/arbazsiddiqui/voxlock/resolve/2413b292bc2c337bfc19a9802aaf3e011e68e9c4/onnx/v2/chunk_int8.onnx",
         sha256: "c50ffdc8d723fd4f91cb08889f3d0143491f95967b705f35c444a0b4afe88172",
         approx_mb: 53.9,
@@ -259,6 +317,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "99 languages · Ultra-fast",
         recommended: false,
         license: "MIT",
+        project_url: "https://huggingface.co/onnx-community/whisper-base",
         url: "",
         sha256: "",
         approx_mb: 75.3,
@@ -273,6 +332,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "99 languages · Balanced",
         recommended: true,
         license: "MIT",
+        project_url: "https://huggingface.co/onnx-community/whisper-small",
         url: "",
         sha256: "",
         approx_mb: 239.2,
@@ -287,6 +347,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "25 EU languages (DE/EN/FR/ES/…)",
         recommended: true,
         license: "CC-BY-4.0",
+        project_url: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
         url: "",
         sha256: "",
         approx_mb: 629.5,
@@ -301,6 +362,7 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "99 languages · Studio",
         recommended: false,
         license: "MIT",
+        project_url: "https://huggingface.co/onnx-community/whisper-large-v3-turbo",
         url: "",
         sha256: "",
         approx_mb: 1036.7,
@@ -315,10 +377,72 @@ pub const MODEL_SPECS: &[ModelSpec] = &[
         languages: "14 languages (DE/EN/FR/ES/…)",
         recommended: false,
         license: "Apache-2.0",
+        project_url: "https://huggingface.co/CohereLabs/cohere-transcribe-03-2026",
         url: "",
         sha256: "",
         approx_mb: 2029.0,
         bundle_files: COHERE_TRANSCRIBE_FILES,
+    },
+    // --- Local ONNX TTS Models (Zero External Server Required) ---
+    ModelSpec {
+        key: "kokoro-german-martin",
+        filename: "kokoro-german-martin/",
+        title: "Kokoro 82M ONNX (German Martin)",
+        role: "tts",
+        family: "kokoro",
+        languages: "DE / EN · Native ONNX",
+        recommended: true,
+        license: "Apache-2.0",
+        project_url: "https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin",
+        url: "",
+        sha256: "",
+        approx_mb: 311.0,
+        bundle_files: KOKORO_GERMAN_MARTIN_FILES,
+    },
+    ModelSpec {
+        key: "kokoro-v1-int8",
+        filename: "kokoro-v1-int8/",
+        title: "Kokoro 82M v1.0 INT8 ONNX (54 Voices)",
+        role: "tts",
+        family: "kokoro",
+        languages: "EN / FR / ES / IT / PT / JA / ZH · INT8",
+        recommended: false,
+        license: "Apache-2.0",
+        project_url: "https://github.com/thewh1teagle/kokoro-onnx",
+        url: "",
+        sha256: "",
+        approx_mb: 115.0,
+        bundle_files: KOKORO_V1_INT8_FILES,
+    },
+    ModelSpec {
+        key: "piper-de-thorsten",
+        filename: "piper-de-thorsten/",
+        title: "Piper VITS ONNX (DE Thorsten High)",
+        role: "tts",
+        family: "piper",
+        languages: "DE · Ultra-fast CPU ONNX",
+        recommended: true,
+        license: "CC0-1.0",
+        project_url: "https://huggingface.co/rhasspy/piper-voices",
+        url: "",
+        sha256: "",
+        approx_mb: 108.6,
+        bundle_files: PIPER_DE_THORSTEN_FILES,
+    },
+    ModelSpec {
+        key: "piper-en-lessac",
+        filename: "piper-en-lessac/",
+        title: "Piper VITS ONNX (EN Lessac Medium)",
+        role: "tts",
+        family: "piper",
+        languages: "EN · Ultra-fast CPU ONNX",
+        recommended: false,
+        license: "MIT",
+        project_url: "https://huggingface.co/rhasspy/piper-voices",
+        url: "",
+        sha256: "",
+        approx_mb: 60.3,
+        bundle_files: PIPER_EN_LESSAC_FILES,
     },
 ];
 
@@ -346,6 +470,7 @@ pub struct ModelStatus {
     pub languages: String,
     pub recommended: bool,
     pub license: String,
+    pub project_url: String,
     pub approx_mb: f32,
     pub present: bool,
     pub size_bytes: u64,
@@ -481,6 +606,7 @@ impl ModelManager {
                     languages: spec.languages.to_string(),
                     recommended: spec.recommended,
                     license: spec.license.to_string(),
+                    project_url: spec.project_url.to_string(),
                     approx_mb: spec.approx_mb,
                     present,
                     size_bytes,

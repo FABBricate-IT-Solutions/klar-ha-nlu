@@ -29,16 +29,24 @@ Nur eine Instanz. Die URL bleibt im ersten Schritt. Stimme und Engine-LLM liegen
 
 Einstellungen → Sprachassistenten → Pipeline bearbeiten:
 
-- **Conversation-Engine:** Klar NLU
-- STT/TTS beliebig (lokal oder Cloud) — Klar hostet weder Whisper noch Piper
+- **Conversation-Engine:** `Klar` (`conversation.klar_nlu`)
+- **Sprache-zu-Text (STT):** **Klar Voice** (`stt.klar_voice` über Wyoming-Port `10541` — mit Sprechererkennung, VoxLock, eingebautem ONNX Whisper/Parakeet/Cohere, spekulativem Live-Streaming-STT oder HA-STT-Forwarding) — oder eine beliebige eigene STT-Engine
+- **Text-zu-Sprache (TTS):** **Klar Voice TTS** (`tts.klar_nlu_klar_voice_tts` — natives Zero-FFmpeg-Clause-Streaming über Rust-Engine mit Kokoro ONNX, Piper ONNX, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic 3 & PocketTTS) oder Wyoming TTS (`10542`) — oder eine beliebige eigene TTS-Engine
 
 Nicht den LLM-Agenten direkt als Engine wählen. Sonst umgeht Assist Klar und das LLM darf Geräte anfassen.
+
+### Klar Voice, Turbo-Preset, MCP & AI Task
+
+- **Turbo-Preset (1-Klick):** Unter Einstellungen → **Klar Voice** → **⚡ Turbo-Preset** (`POST /api/v2/voice/presets/turbo`) aktiviert `0,14 s` Turbo-EOS, spekulatives Live-Streaming-STT (`~21–38 ms`), Streaming-TTS (`~20–55 ms` TTFB) und vorgewärmten `<1 ms` LRU-Antwortcache.
+- **Mein Profil & Satelliten-LED:** Unter **Stimme → Mein Profil** wählt jede Person Farbe, persönlichen Satelliten-LED-Effekt, Persönlichkeit, Extra-Prompt, bevorzugte TTS-Stimme und HA-Verknüpfungen (Kalender, Aufgaben, Playlist).
+- **RBAC Zugriff & Rollen:** Unter Einstellungen → **Zugriff & Rollen** lassen sich Rollen, Gruppen (auch für Satelliten-Policies), Raum-Scopes und Zeitpläne verwalten.
+- **Native Home-Assistant-MCP- & AI-Task-Entitäten:** Die Integration registriert `ai_task.klar_nlu_ki_aufgabe` (inkl. `EVALUATE` via `/api/v2/llm/evaluate`) sowie den nativen HA-MCP-Server unter `/api/mcp/klar_nlu` (`klar_status`, `klar_parse`, `klar_tts_voices`, `klar_recent_conversations`, u. a.).
 
 Feature-Arbeit und RC-Tests laufen über den Git-Branch **`staging`** → Prerelease-Tag → HA-Release-Kanal **Staging** (siehe [Releases](releases.md#staging-release-candidates)). Stabil erst nach Eval: `staging` → `main`.
 
 ## ASR-Boost (Whisper)
 
-Klar liefert eine knappe Bias-Liste nur für schwierige Namen (kurz/Umlaute/Rollo-Vorhang-Klasse, Custom-Anker) — keine üblichen Räume oder Schalt-Verben (`GET /api/v2/speech/asr_boost`). Die Integration schreibt sie nach jedem Registry-Sync nach `config/klar_nlu_asr_boost.txt` und per Service:
+Klar liefert eine kompakte, mehrstufige Bias-Liste aus schwierigen Haushaltsnamen, gelernten STT-Trainer-Regeln, Personennamen und optional vollem Befehls-Boost (`GET /api/v2/speech/asr_boost`). **Klar Voice** injiziert den Boost automatisch in lokales ONNX-STT (`Whisper` / `Cohere`) und `audio.cpp`. Für externes [wyoming-faster-whisper](https://github.com/rhasspy/wyoming-faster-whisper) schreibt die Integration ihn zusätzlich nach `config/klar_nlu_asr_boost.txt` und per Service:
 
 ```yaml
 service: klar_nlu.export_asr_boost
@@ -58,13 +66,13 @@ oder den Dateiinhalt in die Add-on-Config kopieren. Wenn Klar die exposed Namen 
 
 **Distil-Warnung:** Distil-Whisper-Checkpoints mit `--initial-prompt` nicht betreiben (wyoming-faster-whisper warnt ausdrücklich). Standard: `large-v3-turbo` / non-distil.
 
-## Speech-Pipeline-Spikes (staging)
+## Speech-Pipeline (Status)
 
-| Spike | Ergebnis |
-|-------|----------|
-| Satzweises TTS / TTFA | **Go** für bestehendes `speech_chunks` + `async_add_delta_content_stream` in Assist. Extra Early-Ack vor Execute: **No-Go** (Doppel-TTS mit quiet_ack/Chime). |
-| TTS-Phrase-Cache | **No-Go** — kein sauberer Assist/Wyoming-Hook für vorgerenderte Audio-Injektion ohne Fork. Weiter `quiet_ack` + Sentence-Streaming. |
-| `POST /api/v2/speech/render` | **Go** — einzige Post-Execute-Sprachquelle; fehlende Route fällt geschlossen fehl. |
+| Baustein | Stand |
+|----------|-------|
+| Satzweises Streaming-TTS / TTFA | **Aktiv** — `async_add_delta_content_stream` → natives `KlarVoiceTTSEntity.async_stream_tts_audio` → `POST /api/v2/voice/tts/stream` (Zero-FFmpeg 16 kHz WAV) & Wyoming `synthesize-start/chunk/stop`. |
+| TTS-Antwortcache (LRU) | **Aktiv** — Pure-Rust In-Memory-LRU-Cache (`<1 ms` TTFB) inkl. Hintergrund-Vorwärmung im Turbo-Preset. |
+| `POST /api/v2/speech/render` | **Aktiv** — einzige Post-Execute-Sprachquelle; fehlende Route fällt geschlossen fehl. |
 
 ## LLM-Fallback
 
@@ -105,6 +113,7 @@ Die Auswahl liegt in den Engine-Settings (`GET`/`POST /api/settings`), nicht im 
 | Id | Stimme |
 |----|--------|
 | `default` | schlicht, freundlich |
+| `jarvis` | präzise, elegant |
 | `butler` | höflicher Butler, gewählt und diskret |
 | `locker` | kumpelhaft, locker |
 | `fuersorglich` | warm, beruhigend |

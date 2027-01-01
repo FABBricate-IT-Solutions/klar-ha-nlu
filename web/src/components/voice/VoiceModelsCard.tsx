@@ -5,6 +5,7 @@ import {
   ClockIcon,
   CpuIcon,
   DownloadIcon,
+  ExternalLinkIcon,
   HardDriveIcon,
   Loader2Icon,
   MicIcon,
@@ -13,12 +14,14 @@ import {
   SparklesIcon,
   Trash2Icon,
   UploadIcon,
+  Volume2Icon,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { dictionaries, type Messages } from "../../i18n";
 import {
   formatBytesMb,
   formatEtaSeconds,
@@ -34,24 +37,34 @@ export function VoiceModelsCard({
   models,
   activeSttModel,
   sttIsLocal = false,
+  activeTtsModel,
+  ttsIsLocal = false,
+  msg,
   de,
   copy,
   onSelectSttModel,
+  onSelectTtsModel,
   onRefresh,
 }: {
   models: VoiceModelStatus[];
   activeSttModel?: string;
   sttIsLocal?: boolean;
+  activeTtsModel?: string;
+  ttsIsLocal?: boolean;
+  msg?: Messages;
   de: boolean;
   copy: VoiceCopy;
   onSelectSttModel?: (key: string) => void;
+  onSelectTtsModel?: (key: string) => void;
   onRefresh: () => void;
 }) {
+  const m = msg ?? (de ? dictionaries.de : dictionaries.en);
   const [uploads, setUploads] = useState<Record<string, UploadState>>({});
   const [startingAll, setStartingAll] = useState(false);
 
   const sttModels = models.filter((m) => m.role === "stt");
-  const coreModels = models.filter((m) => m.role !== "stt");
+  const ttsModels = models.filter((m) => m.role === "tts");
+  const coreModels = models.filter((m) => m.role !== "stt" && m.role !== "tts");
 
   const download = async (key: string) => {
     try {
@@ -105,6 +118,7 @@ export function VoiceModelsCard({
 
   const coreReady = coreModels.filter((m) => m.present).length;
   const sttReady = sttModels.filter((m) => m.present).length;
+  const ttsReady = ttsModels.filter((m) => m.present).length;
   const totalDiskBytes = models.reduce((sum, m) => sum + (m.present ? m.size_bytes : 0), 0);
   const coreReadinessPct = coreModels.length > 0 ? Math.round((coreReady / coreModels.length) * 100) : 0;
   const activeDownloads = models.filter((m) => m.progress?.downloading);
@@ -134,25 +148,63 @@ export function VoiceModelsCard({
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {sttModels.map((m) => (
+            {sttModels.map((item) => (
               <ModelCard
-                key={m.key}
-                model={m}
-                isActiveStt={sttIsLocal && activeSttModel === m.key}
-                uploadState={uploads[m.key]}
+                key={item.key}
+                model={item}
+                isActive={sttIsLocal && activeSttModel === item.key}
+                uploadState={uploads[item.key]}
+                msg={m}
                 de={de}
                 copy={copy}
-                onSelectStt={onSelectSttModel ? () => onSelectSttModel(m.key) : undefined}
-                onDownload={() => void download(m.key)}
-                onUpload={(file) => void upload(m.key, file)}
-                onRemove={() => void remove(m.key)}
+                onSelect={onSelectSttModel ? () => onSelectSttModel(item.key) : undefined}
+                onDownload={() => void download(item.key)}
+                onUpload={(file) => void upload(item.key, file)}
+                onRemove={() => void remove(item.key)}
               />
             ))}
           </CardContent>
         </Card>
       ) : null}
 
-      {/* 2. Core Klar Voice Audio & Speaker Models */}
+      {/* 2. Local ONNX TTS Models (Kokoro & Piper ONNX — Zero External Server Required) */}
+      {ttsModels.length > 0 ? (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                  <Volume2Icon className="size-4 text-primary" />
+                  {m.voiceModelsLocalTts}
+                  <Badge variant="outline" className="mono text-[11px]">
+                    {ttsReady}/{ttsModels.length}
+                  </Badge>
+                </CardTitle>
+                <CardDescription>{m.voiceModelsLocalTtsDesc}</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {ttsModels.map((item) => (
+              <ModelCard
+                key={item.key}
+                model={item}
+                isActive={ttsIsLocal && (activeTtsModel === item.key || (!activeTtsModel && item.key === "kokoro-german-martin"))}
+                uploadState={uploads[item.key]}
+                msg={m}
+                de={de}
+                copy={copy}
+                onSelect={onSelectTtsModel ? () => onSelectTtsModel(item.key) : undefined}
+                onDownload={() => void download(item.key)}
+                onUpload={(file) => void upload(item.key, file)}
+                onRemove={() => void remove(item.key)}
+              />
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* 3. Core Klar Voice Audio & Speaker Models */}
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -215,17 +267,18 @@ export function VoiceModelsCard({
         </CardHeader>
 
         <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {coreModels.map((m) => (
+          {coreModels.map((item) => (
             <ModelCard
-              key={m.key}
-              model={m}
-              isActiveStt={false}
-              uploadState={uploads[m.key]}
+              key={item.key}
+              model={item}
+              isActive={false}
+              uploadState={uploads[item.key]}
+              msg={m}
               de={de}
               copy={copy}
-              onDownload={() => void download(m.key)}
-              onUpload={(file) => void upload(m.key, file)}
-              onRemove={() => void remove(m.key)}
+              onDownload={() => void download(item.key)}
+              onUpload={(file) => void upload(item.key, file)}
+              onRemove={() => void remove(item.key)}
             />
           ))}
         </CardContent>
@@ -236,21 +289,23 @@ export function VoiceModelsCard({
 
 function ModelCard({
   model,
-  isActiveStt,
+  isActive,
   uploadState,
+  msg,
   de,
   copy,
-  onSelectStt,
+  onSelect,
   onDownload,
   onUpload,
   onRemove,
 }: {
   model: VoiceModelStatus;
-  isActiveStt: boolean;
+  isActive: boolean;
   uploadState?: UploadState;
+  msg: Messages;
   de: boolean;
   copy: VoiceCopy;
-  onSelectStt?: () => void;
+  onSelect?: () => void;
   onDownload: () => void;
   onUpload: (file: File | undefined) => void;
   onRemove: () => void;
@@ -260,7 +315,7 @@ function ModelCard({
   const isUploading = Boolean(uploadState);
   const hasError = Boolean(prog?.error && !isDownloading);
   const stage = prog?.stage || (isDownloading ? "downloading" : "");
-  const isStt = model.role === "stt";
+  const isBundle = model.role === "stt" || model.role === "tts";
 
   const totalBytes = prog?.bytes_total || Math.round(model.approx_mb * 1_048_576);
   const doneBytes = prog?.bytes_done || 0;
@@ -274,7 +329,7 @@ function ModelCard({
   return (
     <div
       className={`flex min-w-0 max-w-full flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${
-        isActiveStt
+        isActive
           ? "border-primary/65 bg-primary/8"
           : isDownloading || isUploading
             ? "border-primary/55 bg-primary/5"
@@ -293,22 +348,35 @@ function ModelCard({
             <Badge variant="outline" className={`text-[10px] uppercase ${roleBadgeTone(model.role)}`}>
               {roleLabel(model.role, de)}
             </Badge>
-            {model.recommended && isStt ? (
+            {model.recommended && isBundle ? (
               <Badge variant="outline" className="gap-0.5 border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px]">
                 <SparklesIcon className="size-2.5" />
-                {de ? "Empfohlen" : "Recommended"}
+                {msg.voiceBenchRec}
               </Badge>
             ) : null}
           </div>
-          <div className="mono text-[11px] text-muted-foreground mt-0.5 break-words">
-            {model.languages ? `${model.languages} · ` : ""}~{Number(model.approx_mb.toFixed(1))} MB · {model.license}
+          <div className="mono text-[11px] text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words">
+            <span>
+              {model.languages ? `${model.languages} · ` : ""}~{Number(model.approx_mb.toFixed(1))} MB · {model.license}
+            </span>
+            {model.project_url ? (
+              <a
+                href={model.project_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 text-primary/90 hover:text-primary underline decoration-primary/40 underline-offset-2"
+              >
+                <span>{msg.voiceModelsProject}</span>
+                <ExternalLinkIcon className="size-2.5" />
+              </a>
+            ) : null}
           </div>
         </div>
 
-        {isActiveStt ? (
+        {isActive ? (
           <Badge variant="outline" className="shrink-0 gap-1 border-primary/50 bg-primary/15 text-primary text-[11px]">
             <CheckIcon className="size-3" />
-            {de ? "Aktiv" : "Active"}
+            {msg.voiceTtsActive}
           </Badge>
         ) : isDownloading ? (
           <Badge variant="outline" className="shrink-0 gap-1 border-primary/45 bg-primary/10 text-primary text-[11px]">
@@ -427,8 +495,8 @@ function ModelCard({
         )}
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {isStt && model.present && !isActiveStt && onSelectStt ? (
-            <Button type="button" size="sm" onClick={onSelectStt}>
+          {isBundle && model.present && !isActive && onSelect ? (
+            <Button type="button" size="sm" onClick={onSelect}>
               <CheckIcon className="size-3.5" />
               {de ? "Aktivieren" : "Use model"}
             </Button>
@@ -444,7 +512,7 @@ function ModelCard({
               {model.present ? (de ? "Neu laden" : "Re-download") : copy.download}
             </Button>
           ) : null}
-          {!isStt ? (
+          {!isBundle ? (
             <label
               className={`voice-upload-btn inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent ${
                 isDownloading || isUploading ? "pointer-events-none opacity-50" : ""
@@ -484,6 +552,7 @@ function stageLabel(stage: string, de: boolean): string {
 
 function roleLabel(role: string, de: boolean): string {
   if (role === "stt") return "STT";
+  if (role === "tts") return "TTS";
   if (role === "vad") return "VAD";
   if (role === "speaker") return de ? "Sprecher" : "Speaker";
   return "VoxLock";
@@ -491,6 +560,7 @@ function roleLabel(role: string, de: boolean): string {
 
 function roleBadgeTone(role: string): string {
   if (role === "stt") return "border-cyan-500/40 bg-cyan-500/10 text-cyan-300";
+  if (role === "tts") return "border-violet-500/40 bg-violet-500/10 text-violet-300";
   if (role === "vad") return "border-sky-500/35 bg-sky-500/10 text-sky-400";
   if (role === "speaker") return "border-emerald-500/35 bg-emerald-500/10 text-emerald-400";
   return "border-primary/40 bg-primary/10 text-primary";

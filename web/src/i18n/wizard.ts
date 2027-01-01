@@ -93,7 +93,7 @@ export const wizardDe: WizardMessages = {
   whatLead:
     "Lokale Assist-NLU. Home Assistant bleibt die Gerätedatenbank. Das hier ist keine Haushaltszentrale und keine LLM-Conversation-Engine.",
   whatLocal: "Klar zerlegt den Satz. Home Assistant besitzt Räume und Geräte.",
-  whatConsole: "Lovelace „Klar“ ist der letzte Assist-Zug. Diese Oberfläche (Klar NLU) ist die Operator-Konsole: Settings, Haus, Labor und Regeln.",
+  whatConsole: "Lovelace „Klar“ ist der letzte Assist-Zug. Diese Oberfläche (Klar) ist die Operator-Konsole: Settings, Haus, Labor und Regeln.",
   whatNoLlm: "Den LLM-Agenten nicht als Conversation-Engine in der Pipeline setzen. Stimme und LLM liegen unter Settings.",
 
   pathTitle: "Installationsweg",
@@ -104,7 +104,7 @@ export const wizardDe: WizardMessages = {
     "Du bist über Ingress in der App. Integration synchronisiert das Haus. URL in der Integration: http://klar-nlu:10520.",
   pathDockerTitle: "App oder Docker",
   pathDockerBody:
-    "Der Graph kommt von Home Assistant. In der Integration „Klar-NLU-App oder Docker verwenden“ wählen. Die Konsole läuft hier.",
+    "Der Graph kommt von Home Assistant. In der Integration „Klar-App oder Docker verwenden“ wählen. Die Konsole läuft hier.",
   pathBinaryTitle: "Mitgelieferte Engine",
   pathBinaryBody:
     "Mitgelieferte Engine (ohne App) oder Binary auf Loopback (127.0.0.1:10520). Assist funktioniert. Settings und Labor erreicht ein Telefon nicht.",
@@ -181,7 +181,7 @@ export const wizardEn: WizardMessages = {
   whatLead:
     "Local Assist NLU. Home Assistant stays the device database. This is not a household dashboard and not an LLM conversation engine.",
   whatLocal: "Klar parses the sentence. Home Assistant owns rooms and devices.",
-  whatConsole: "Lovelace “Klar” is the last Assist turn. This surface (Klar NLU) is the operator console: Settings, House, Lab, and Rules.",
+  whatConsole: "Lovelace “Klar” is the last Assist turn. This surface (Klar) is the operator console: Settings, House, Lab, and Rules.",
   whatNoLlm: "Do not set an LLM as the pipeline conversation engine. Voice and the LLM live in Settings.",
 
   pathTitle: "Install path",
@@ -192,7 +192,7 @@ export const wizardEn: WizardMessages = {
     "You reached the App through ingress. The integration syncs the house. Integration URL: http://klar-nlu:10520.",
   pathDockerTitle: "App or Docker",
   pathDockerBody:
-    "The graph was pushed from Home Assistant. In the integration pick “Use the Klar NLU App or Docker”. This console runs here.",
+    "The graph was pushed from Home Assistant. In the integration pick “Use the Klar App or Docker”. This console runs here.",
   pathBinaryTitle: "Bundled engine",
   pathBinaryBody:
     "Bundled engine (no App), or a binary on loopback (127.0.0.1:10520). Assist works. A phone cannot reach Settings or Lab.",

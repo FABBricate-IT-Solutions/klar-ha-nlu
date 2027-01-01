@@ -32,6 +32,7 @@ fn resolve_ort_dylib_path() -> Option<String> {
         }
     }
     let static_candidates = [
+        "/opt/ort/libonnxruntime.so",
         "/usr/lib/libonnxruntime.so",
         "/usr/local/lib/libonnxruntime.so",
         "/usr/lib/x86_64-linux-gnu/libonnxruntime.so",
@@ -42,6 +43,14 @@ fn resolve_ort_dylib_path() -> Option<String> {
     for c in static_candidates {
         if Path::new(c).is_file() {
             return Some(c.to_string());
+        }
+    }
+    if let Ok(entries) = std::fs::read_dir("/opt/ort") {
+        for f in entries.flatten() {
+            let name = f.file_name();
+            if name.to_string_lossy().starts_with("libonnxruntime.so") && f.path().is_file() {
+                return Some(f.path().display().to_string());
+            }
         }
     }
     // Check Python site-packages onnxruntime capi (covers both NVIDIA onnxruntime-gpu and AMD onnxruntime-rocm).
@@ -78,9 +87,13 @@ pub(crate) fn shared_ort_env() -> Result<&'static Environment, String> {
             {
                 if let Some(dylib) = resolve_ort_dylib_path() {
                     if std::env::var_os("ORT_MIGRAPHX_MODEL_CACHE_PATH").is_none() {
-                        let cache_dir = std::env::temp_dir().join("klar-migraphx-cache");
-                        if std::fs::create_dir_all(&cache_dir).is_ok() {
-                            std::env::set_var("ORT_MIGRAPHX_MODEL_CACHE_PATH", &cache_dir);
+                        let base = std::env::var_os("XDG_CACHE_HOME")
+                            .map(std::path::PathBuf::from)
+                            .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".cache")));
+                        if let Some(cache_dir) = base.map(|b| b.join("klar-migraphx")) {
+                            if std::fs::create_dir_all(&cache_dir).is_ok() {
+                                std::env::set_var("ORT_MIGRAPHX_MODEL_CACHE_PATH", &cache_dir);
+                            }
                         }
                     }
                     info!("Initializing ONNX Runtime dynamically from {dylib}");

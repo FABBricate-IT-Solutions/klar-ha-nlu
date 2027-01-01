@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "یہ انٹیگریشن Assist سے بات کرتی ہے۔ الگ انجن تقریر پڑھتا ہے: Klar NLU ایپ، شامل عمل، یا Docker۔ Home Assistant OS پر ایپ لگائیں اور Klar NLU ایپ استعمال کریں منتخب کریں۔ بغیر ایپ شامل انجن چلائیں۔ دونوں ایک ساتھ نہ چلائیں۔ {apps}",
+        "title": "Klar",
+        "description": "یہ انٹیگریشن Assist سے بات کرتی ہے۔ الگ انجن تقریر پڑھتا ہے: Klar ایپ، شامل عمل، یا Docker۔ Home Assistant OS پر ایپ لگائیں اور Klar ایپ استعمال کریں منتخب کریں۔ بغیر ایپ شامل انجن چلائیں۔ دونوں ایک ساتھ نہ چلائیں۔ {apps}",
         "data": {
           "mode": "انجن",
           "channel": "ریلیز چینل",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar نے اس URL پر جواب نہیں دیا۔ ایپ یا URL چیک کریں۔"
     },
     "abort": {
-      "already_configured": "Klar NLU پہلے سے سیٹ ہے",
+      "already_configured": "Klar پہلے سے سیٹ ہے",
       "reauth_successful": "Klar کنکشن اپ ڈیٹ ہو گیا"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "آواز، Assist زبانیں اور LLM کلار آپریٹر UI (ترتیبات) میں ہیں۔ یہ فارم صرف انجن جوڑتا ہے: URL، ٹوکن اور چینل۔ {apps}",
         "data": {
           "mode": "انجن",
@@ -37,7 +37,7 @@
           "mode": "ایپ یا شامل شدہ انجن۔ کبھی بھی بدلیں۔ شامل شدہ انجن سائیڈبار میں Klar engine کے نام سے ہے اور ایپس کی فہرست میں نہیں آتا۔",
           "token": "وہی ٹوکن جو Klar ایپ میں ہے۔",
           "assist_filter": "آن: صرف جو Assist دیکھے۔ آف: چھپی ہستیاں بھی۔",
-          "channel": "کسی بھی وقت۔ Staging Klar NLU (Staging) کی طرف ہے۔"
+          "channel": "کسی بھی وقت۔ Staging Klar (Staging) کی طرف ہے۔"
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "شامل انجن چلائیں (بغیر ایپ)",
-        "remote": "Klar NLU ایپ یا Docker استعمال کریں"
+        "remote": "Klar ایپ یا Docker استعمال کریں"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar انجن رک گیا",
-      "description": "شامل Klar عمل نہیں چل رہا۔ سیٹنگز ← آلات اور سروسز سے Klar NLU دوبارہ لوڈ کریں۔"
+      "description": "شامل Klar عمل نہیں چل رہا۔ سیٹنگز ← آلات اور سروسز سے Klar دوبارہ لوڈ کریں۔"
     },
     "version_mismatch": {
       "title": "Klar کے ورژن مختلف ہیں",

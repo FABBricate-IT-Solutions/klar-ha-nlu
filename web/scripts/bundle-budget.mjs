@@ -8,9 +8,9 @@ import { gzipSync } from "node:zlib";
 const KB = 1024;
 const BUDGET = {
   // First paint only (plan acceptance: under 500 kB gzip). Packs + wizard + Voice Studio load later.
-  // 1280 kB raw: Command Center Dashboard (TurnLatencyWaterfall, Home Topology Graph with Klar Voice satellites),
-  // redesigned Rules/No-Code Studio, Spatial House Graph Bento Map, and designer Timelines (gzip stays ~380 kB of 500 kB).
-  entry: { raw: 1280 * KB, gzip: 500 * KB },
+  // 1300 kB raw: Command Center Dashboard (parallel-lane Gantt TurnLatencyWaterfall, Home Topology Graph,
+  // topbar Profile shortcut, Rules/No-Code Studio, Spatial House Map, and designer Timelines; gzip stays ~385 kB of 500 kB).
+  entry: { raw: 1300 * KB, gzip: 500 * KB },
   // All JS including on-demand locale/wizard chunks. Raised vs the old single-chunk
   // 2947/790 budget because the split adds many small files; first load is gated above.
   // 6.7: live/history chunk + short English FALLBACK keys in every chrome pack (parity CI).
@@ -50,8 +50,19 @@ const BUDGET = {
   // Live Permission Simulator + Matrix) with 3-state Allow/Confirm/Deny controls (first-paint entry stays ~1272 kB / 382 kB gzip).
   // 4825/1645 JS + 208/35 CSS: native L10n for saveNow, Access & Roles, and Reply Format Studio keys
   // across all 65 lazy locale packs (browsers load 1 pack; first-paint entry stays 1273.5 kB / 382.5 kB gzip).
-  js: { raw: 4825 * KB, gzip: 1645 * KB },
-  css: { raw: 208 * KB, gzip: 35 * KB },
+  // 4990/1705 JS: lazy-loaded Klar Voice Auto-Benchmark (CPU/GPU/NPU/Hybrid), Unified Rust TTS Engine
+  // (Kokoro/NeuTTS-Mini/MingTTS/QwenTTS), Automatic STT Trainer cards, and 25 native voice UI keys
+  // translated across all 67 locales (browsers load 1 lazy pack; first-paint entry stays ~384 kB / 500 kB gzip).
+  // 5050/1720 JS + 218/36 CSS: lazy-loaded TTS Voice Studio (Standard Voices browser, Saved Voices library,
+  // browser WAV mic recorder, Voice Cloning & Voice Design panels; first-paint entry stays ~384 kB / 500 kB gzip).
+  // 5350/1830 JS: 48 new localized UI keys (TTS Voice Studio, Piper/PicoTTS/Supertonic/PocketTTS/QwenTTS,
+  // My Profile studio, 3-zone speaker threshold slider, RBAC group satellite policies, LED indicator,
+  // parallel-lane latency waterfall) synced across all 67 lazy locale packs (~250 kB raw / ~80 kB gzip
+  // across 65 on-demand locale chunks; browsers load 1 pack, first-paint entry stays 1286.6 kB / 386.4 kB gzip).
+  js: { raw: 5350 * KB, gzip: 1830 * KB },
+  // 222/36 CSS: universal active-orange toggle/checkbox highlight cards (`.klar-toggle-card`, `.voice-toggle`,
+  // `.match-toggle`) matching `.klar-setting-row[data-checked="true"]` across the entire UI (gzip stays ~34.6 kB).
+  css: { raw: 222 * KB, gzip: 36 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

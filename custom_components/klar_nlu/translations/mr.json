@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "हे एकत्रीकरण Assist शी बोलते. वेगळे इंजिन बोलणे वाचते: Klar NLU अॅप, बंडल प्रक्रिया, किंवा Docker. Home Assistant OS वर अॅपही बसवा आणि Klar NLU अॅप वापरा निवडा. अॅप नसल्यास बंडल इंजिन सुरू करा. दोन्ही एकत्र चालवू नका. {apps}",
+        "title": "Klar",
+        "description": "हे एकत्रीकरण Assist शी बोलते. वेगळे इंजिन बोलणे वाचते: Klar अॅप, बंडल प्रक्रिया, किंवा Docker. Home Assistant OS वर अॅपही बसवा आणि Klar अॅप वापरा निवडा. अॅप नसल्यास बंडल इंजिन सुरू करा. दोन्ही एकत्र चालवू नका. {apps}",
         "data": {
           "mode": "इंजिन",
           "channel": "रिलीझ चॅनेल",
@@ -17,14 +17,14 @@
       "cannot_connect": "त्या URL वर Klar ने उत्तर दिले नाही. ॲप किंवा URL तपासा."
     },
     "abort": {
-      "already_configured": "Klar NLU आधीच सेट आहे",
+      "already_configured": "Klar आधीच सेट आहे",
       "reauth_successful": "Klar कनेक्शन अपडेट झाले"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "आवाज, Assist भाषा आणि LLM Klar ऑपरेटर UI (सेटिंग्ज) मध्ये आहेत. हा फॉर्म फक्त इंजिन जोडतो: URL, टोकन आणि चॅनेल. {apps}",
         "data": {
           "mode": "इंजिन",
@@ -37,7 +37,7 @@
           "mode": "ॲप किंवा अंगभूत इंजिन. कधीही बदला. अंगभूत इंजिन साइडबारमध्ये Klar engine नावाने दिसते आणि ॲप्सच्या यादीत नसते.",
           "token": "Klar अॅपसारखेच टोकन.",
           "assist_filter": "चालू: फक्त Assist जे पाहतो. बंद: लपवलेले घटकही.",
-          "channel": "कधीही. Staging Klar NLU (Staging) कडे दर्शवते."
+          "channel": "कधीही. Staging Klar (Staging) कडे दर्शवते."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "बंडल इंजिन सुरू करा (अॅपशिवाय)",
-        "remote": "Klar NLU अॅप किंवा Docker वापरा"
+        "remote": "Klar अॅप किंवा Docker वापरा"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar इंजिन थांबले",
-      "description": "बंडल Klar प्रक्रिया चालत नाही. सेटिंग्ज → उपकरणे आणि सेवा येथे Klar NLU पुन्हा लोड करा."
+      "description": "बंडल Klar प्रक्रिया चालत नाही. सेटिंग्ज → उपकरणे आणि सेवा येथे Klar पुन्हा लोड करा."
     },
     "version_mismatch": {
       "title": "Klar च्या आवृत्त्या जुळत नाहीत",

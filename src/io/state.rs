@@ -12,7 +12,7 @@ use crate::io::wrong_case::WrongCaseStore;
 use crate::llm::LlmEndpoint;
 use crate::rbac::{load_rbac, RbacConfig};
 use crate::session::Sessions;
-use crate::speech::{build_asr_boost, DEFAULT_MAX_TOKENS};
+use crate::speech::{build_asr_boost_with_options, AsrBoostOptions, DEFAULT_MAX_TOKENS};
 use crate::types::{CustomSentence, HomeGraph, MatchControl, ParseOutcome, ParseResult, PolicyRule, Settings, SpeechBank};
 use crate::voice::VoiceRuntime;
 use axum::http::StatusCode;
@@ -61,19 +61,27 @@ pub struct AppState {
 impl AppState {
     pub fn new(loaded: LoadedHome, data_dir: PathBuf, token: Option<String>) -> Self {
         let llm = load_endpoint(&data_dir);
-        let home = HomeStore::new(loaded.graph);
+        let home = HomeStore::new(loaded.graph.clone());
         let custom = Arc::new(Mutex::new(loaded.custom));
         let voice = VoiceRuntime::init(&data_dir, None);
+        voice.stt_trainer.sync_home_vocab(&loaded.graph);
         let boost_home = home.clone();
         let boost_custom = Arc::clone(&custom);
+        let boost_voice = Arc::clone(&voice);
         voice.set_asr_boost_provider(Arc::new(move |language: String| {
             let home = boost_home.clone();
             let custom = Arc::clone(&boost_custom);
+            let v = Arc::clone(&boost_voice);
             Box::pin(async move {
                 let catalog = crate::lang::catalog_for(std::slice::from_ref(&language));
                 let snap = home.snapshot().await;
                 let cust = custom.lock().await.clone();
-                build_asr_boost(&snap, &catalog, &cust, &language, DEFAULT_MAX_TOKENS).prompt
+                let learned = v.stt_trainer.boost_terms(&language, 32);
+                let people: Vec<String> = v.people.list().into_iter().map(|p| p.name).collect();
+                let full_cmds = v.settings.get().asr_boost_full_commands;
+                let opts =
+                    AsrBoostOptions { learned_terms: &learned, people_names: &people, include_places: true, include_commands: full_cmds };
+                build_asr_boost_with_options(&snap, &catalog, &cust, &language, DEFAULT_MAX_TOKENS, &opts).prompt
             })
         }));
         let journal =
@@ -83,6 +91,17 @@ impl AppState {
             tts_journal.note_tts_ms(tts_ms);
         }));
         let rbac = Arc::new(parking_lot::RwLock::new(load_rbac(&data_dir)));
+        let rbac_for_voice = Arc::clone(&rbac);
+        voice.set_group_members_provider(Arc::new(move |group_ids: &[String]| {
+            let cfg = rbac_for_voice.read();
+            let mut members = Vec::new();
+            for g in &cfg.groups {
+                if group_ids.iter().any(|wanted| wanted == &g.id || wanted.eq_ignore_ascii_case(&g.name)) {
+                    members.extend(g.member_ids.iter().cloned());
+                }
+            }
+            members
+        }));
         Self {
             home,
             sessions: Arc::new(Mutex::new(Sessions::default())),

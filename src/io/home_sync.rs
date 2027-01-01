@@ -139,6 +139,8 @@ async fn api_home(
         floors: graph.floors.len(),
         assist: graph.assist.as_ref().map(std::collections::HashSet::len),
     };
+    state.voice.stt_trainer.sync_home_vocab(&graph);
+    state.voice.invalidate_asr_boost_cache();
     state.home.replace(graph).await;
     state.live_sync.store(true, Ordering::Relaxed);
     let synced_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64;

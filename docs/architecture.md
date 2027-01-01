@@ -2,7 +2,7 @@
 
 [Deutsch](architecture.md) · [English](en/architecture.md)
 
-Klar ist eine regelbasierte NLU. Ein Satz wird tokenisiert, gegen Wortlisten geprüft und in Home-Assistant-Intents übersetzt. `nlu::parse` enthält kein Modell und kein Netz. STT/TTS (Whisper/Piper) liegen außerhalb; Klar liefert optional einen ASR-Boost-Prompt und post-execute Speech über die Engine-HTTP-API.
+Klar vereint eine deterministische, regelbasierte **67-Sprachen-NLU** (`src/nlu/`, `src/parse/`) mit **Klar Voice** (`src/voice/` — Pure-Rust Wyoming STT & TTS, Sprechererkennung, VoxLock, eingebautes ONNX-STT/TTS & 8-Engine-Streaming-TTS) und **RBAC** (`src/rbac/`) in einer einzigen Binary. `nlu::parse` selbst enthält kein Modell und kein Netz; Sprach-Inferenz, optionales LLM und Faktensuche bleiben klar isolierte Schichten.
 
 Optional spricht die Engine eine **OpenAI-kompatible** Chat-API (`src/llm/`, SSE-Streaming) für Trainer und Sprach-Fallback. Python in der Integration ist nur Kleber: Endpoint aus dem HA-Agenten kopieren, Tokens ins Assist-Chat-Log schieben. Siehe [adr-0002-openai-llm-client.md](architecture/adr-0002-openai-llm-client.md).
 
@@ -44,8 +44,12 @@ In Home Assistant kann der gesprochene Satz eine Persönlichkeitsformel bekommen
 | `src/eval/` | Held-out-Metriken, Assist-Vergleich, Scorecard, Benches |
 | `src/migrate.rs` | Einmaliger V1-Overlay-Dry-Run / V2-Save |
 | `src/session.rs` | letztes Ziel, offenes Clarify/Confirm |
-| `src/llm/` | OpenAI-kompatibler Chat-Client, SSE, Trainer-Prompt |
-| `src/io/` | HTTP (`/api/v2/parse`, `/api/v2/llm/chat`), Wyoming, redigierte Bundles, Bootstrap |
+| `src/llm/` | OpenAI-kompatibler Chat-Client, SSE, Trainer-Prompt & AI-Task-Evaluate |
+| `src/voice/` | Klar Voice: Silero VAD, ReDimNet2, VoxLock, ONNX-STT, Live-Streaming-STT, 8-Engine-TTS, Turbo-Preset, STT-Trainer, Wyoming STT/TTS |
+| `src/rbac/` | Multi-Rollen-RBAC, Gruppen, Raum-Scopes, Zeitpläne & Rechtesimulator |
+| `src/lookup/` | Opt-in Wikidata/Wikipedia-Fakten-Grounding |
+| `src/news/` | Opt-in RSS-Nachrichtenbriefings |
+| `src/io/` | HTTP (`/api/v2/...`), Wyoming, redigierte Bundles, Bootstrap |
 
 ## Modulbaum
 

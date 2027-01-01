@@ -17,10 +17,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { dictionaries, matchLocale, type Messages } from "../../i18n";
+import { VoiceBenchmarkTtsCard } from "./VoiceBenchmarkTtsCard";
 import { VoiceModelsCard } from "./VoiceModelsCard";
+import { VoiceSttTrainerCard } from "./VoiceSttTrainerCard";
+import { VoiceThresholdSlider } from "./VoiceThresholdSlider";
 import {
   formatVoiceTime,
   voiceApi,
+  type EosMode,
   type RejectFeedbackMode,
   type SttAccelerator,
   type VoiceLogEntry,
@@ -78,15 +83,18 @@ export function VoiceEngine({
   logs,
   locale = "en",
   copy,
+  msg,
   onRefresh,
 }: {
   status: VoiceStatus;
   logs: VoiceLogEntry[];
   locale?: string;
   copy: VoiceCopy;
+  msg?: Messages;
   onRefresh: () => void;
 }) {
   const de = locale.toLowerCase().startsWith("de");
+  const m = msg ?? dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const [form, setForm] = useState<VoiceSettings>(status.settings);
   const [saving, setSaving] = useState(false);
 
@@ -123,8 +131,10 @@ export function VoiceEngine({
     const payload: Partial<VoiceSettings> = { ...form };
     delete payload.ha_token_set;
     delete payload.stt_upstream_api_key_set;
+    delete payload.tts_api_key_set;
     if (!payload.ha_token?.trim()) delete payload.ha_token;
     if (!payload.stt_upstream_api_key?.trim()) delete payload.stt_upstream_api_key;
+    if (!payload.tts_api_key?.trim()) delete payload.tts_api_key;
     await savePatch(payload);
   };
 
@@ -210,14 +220,45 @@ export function VoiceEngine({
         </CardContent>
       </Card>
 
-      {/* Model Catalog (Local STT + Core Voice Pipeline) */}
+      {/* Auto-Benchmark (GPU/NPU/CPU) + Unified Rust TTS Engine */}
+      <VoiceBenchmarkTtsCard status={status} form={form} setField={set} msg={m} de={de} onRefresh={onRefresh} />
+
+      {/* Automatic STT Trainer & Full-Command Boost Verification */}
+      <VoiceSttTrainerCard status={status} form={form} setField={set} msg={m} de={de} onRefresh={onRefresh} />
+
+      {/* Model Catalog (Local STT + Local TTS + Core Voice Pipeline) */}
       <VoiceModelsCard
         models={status.models}
         activeSttModel={form.local_stt_model || "whisper-small"}
         sttIsLocal={form.stt_upstream_mode === "local_onnx"}
+        activeTtsModel={
+          form.tts_engine === "piper"
+            ? form.tts_voice?.startsWith("piper-")
+              ? form.tts_voice
+              : form.tts_model || "piper-de-thorsten"
+            : form.tts_kokoro_dir || "kokoro-german-martin"
+        }
+        ttsIsLocal={form.tts_engine === "kokoro" || form.tts_engine === "piper"}
+        msg={m}
         de={de}
         copy={copy}
         onSelectSttModel={(key) => void activateLocalSttModel(key)}
+        onSelectTtsModel={(key) =>
+          void savePatch(
+            key.startsWith("piper-")
+              ? {
+                  tts_engine: "piper",
+                  tts_model: key,
+                  tts_voice: key,
+                }
+              : {
+                  tts_engine: "kokoro",
+                  tts_model: "kokoro-82m-onnx",
+                  tts_kokoro_dir: key,
+                  tts_voice: key === "kokoro-v1-int8" ? "af_heart" : "martin",
+                },
+          )
+        }
         onRefresh={onRefresh}
       />
 
@@ -393,7 +434,10 @@ export function VoiceEngine({
               </>
             )}
 
-            <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+            <label
+              data-checked={form.auto_asr_boost ? "true" : "false"}
+              className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+            >
               <span>{copy.autoAsrBoost}</span>
               <Switch checked={form.auto_asr_boost} onCheckedChange={(v) => set("auto_asr_boost", v)} />
             </label>
@@ -433,7 +477,10 @@ export function VoiceEngine({
                   />
                 </label>
               </div>
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.publish_ha_sensors ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.publishHaSensors}</span>
                 <Switch checked={form.publish_ha_sensors} onCheckedChange={(v) => set("publish_ha_sensors", v)} />
               </label>
@@ -477,8 +524,10 @@ export function VoiceEngine({
                 <select
                   className="voice-select rounded-md border border-input bg-background text-xs"
                   value={form.finished_speaking}
-                  onChange={(e) => set("finished_speaking", e.target.value as "fast" | "default" | "relaxed")}
+                  onChange={(e) => set("finished_speaking", e.target.value as EosMode)}
                 >
+                  <option value="turbo">{m.voiceEosTurbo}</option>
+                  <option value="ultrafast">{m.voiceEosUltraFast}</option>
                   <option value="fast">{copy.eosFast}</option>
                   <option value="default">{copy.eosDefault}</option>
                   <option value="relaxed">{copy.eosRelaxed}</option>
@@ -491,79 +540,24 @@ export function VoiceEngine({
                   step="0.05"
                   min="0"
                   max="1.5"
-                  value={form.trailing_silence_s}
-                  onChange={(e) => set("trailing_silence_s", Math.max(0, Math.min(1.5, Number(e.target.value) || 0)))}
+                  value={Number((form.trailing_silence_s ?? 0.15).toFixed(2))}
+                  onChange={(e) =>
+                    set("trailing_silence_s", Math.round(Math.max(0, Math.min(1.5, Number(e.target.value) || 0)) * 100) / 100)
+                  }
                 />
               </label>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="voice-field flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="voice-engine-rec-thr" className="text-muted-foreground font-medium">
-                    {copy.recThresholdLabel}
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <span className="mono text-[11px] text-primary font-semibold">≥ {Math.round(form[recKey] * 100)}%</span>
-                    <Input
-                      id="voice-engine-rec-thr"
-                      type="number"
-                      step="0.01"
-                      min="0.1"
-                      max="0.95"
-                      className="h-7 w-20 px-2 text-xs mono"
-                      value={form[recKey]}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        if (Number.isFinite(n)) set(recKey, Math.max(0.1, Math.min(0.95, Math.round(n * 100) / 100)));
-                      }}
-                    />
-                  </div>
-                </div>
-                <input
-                  type="range"
-                  aria-label={copy.recThresholdLabel}
-                  min={0.1}
-                  max={0.95}
-                  step={0.01}
-                  value={form[recKey]}
-                  onChange={(e) => set(recKey, Math.round(Number(e.target.value) * 100) / 100)}
-                />
-              </div>
-              <div className="voice-field flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="voice-engine-other-thr" className="text-muted-foreground font-medium">
-                    {copy.otherThresholdLabel}
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <span className="mono text-[11px] text-muted-foreground font-semibold">&lt; {Math.round(form[otherKey] * 100)}%</span>
-                    <Input
-                      id="voice-engine-other-thr"
-                      type="number"
-                      step="0.01"
-                      min="0.05"
-                      max="0.85"
-                      className="h-7 w-20 px-2 text-xs mono"
-                      value={form[otherKey]}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        if (Number.isFinite(n)) set(otherKey, Math.max(0.05, Math.min(0.85, Math.round(n * 100) / 100)));
-                      }}
-                    />
-                  </div>
-                </div>
-                <input
-                  type="range"
-                  aria-label={copy.otherThresholdLabel}
-                  min={0.05}
-                  max={0.85}
-                  step={0.01}
-                  value={form[otherKey]}
-                  onChange={(e) => set(otherKey, Math.round(Number(e.target.value) * 100) / 100)}
-                />
-              </div>
-            </div>
-            <p className="text-[11px] text-muted-foreground -mt-1.5 m-0">{copy.thresholdHint}</p>
+            <VoiceThresholdSlider
+              recValue={form[recKey]}
+              otherValue={form[otherKey]}
+              recLabel={copy.recThresholdLabel}
+              otherLabel={copy.otherThresholdLabel}
+              msg={m}
+              de={de}
+              onRecChange={(v) => set(recKey, v)}
+              onOtherChange={(v) => set(otherKey, v)}
+            />
 
             <label className="voice-field flex flex-col gap-1 sm:max-w-[220px]">
               <span className="text-muted-foreground font-medium">{copy.maxSessionLabel}</span>
@@ -578,15 +572,24 @@ export function VoiceEngine({
             </label>
 
             <div className="grid gap-2">
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.take_short_answers ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.takeShortAnswers}</span>
                 <Switch checked={form.take_short_answers} onCheckedChange={(v) => set("take_short_answers", v)} />
               </label>
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.spectral_denoise ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.denoise}</span>
                 <Switch checked={form.spectral_denoise} onCheckedChange={(v) => set("spectral_denoise", v)} />
               </label>
-              <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer">
+              <label
+                data-checked={form.voice_isolation ? "true" : "false"}
+                className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+              >
                 <span>{copy.voxlockIsolation}</span>
                 <Switch checked={form.voice_isolation} onCheckedChange={(v) => set("voice_isolation", v)} />
               </label>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { dictionaries, ensureLocale, matchLocale, type Messages } from "../../i18n";
 import { VoiceEngine } from "./VoiceEngine";
 import { voiceApi, type VoiceDownloadProgress, type VoiceLogEntry, type VoiceStatus } from "./voiceApi";
 import { voiceCopy } from "./voiceCopy";
@@ -10,9 +11,22 @@ import { voiceCopy } from "./voiceCopy";
  */
 export function VoiceSettingsTab({ locale }: { locale: string }) {
   const copy = voiceCopy(locale);
+  const [messages, setMessages] = useState<Messages>(
+    () => dictionaries[matchLocale(locale) || "en"] || dictionaries.en,
+  );
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [logs, setLogs] = useState<VoiceLogEntry[]>([]);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void ensureLocale(locale).then((m) => {
+      if (active) setMessages(m);
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
 
   const refresh = useCallback(async () => {
     try {
@@ -84,7 +98,7 @@ export function VoiceSettingsTab({ locale }: { locale: string }) {
 
   return (
     <div className="voice-studio">
-      <VoiceEngine status={status} logs={logs} locale={locale} copy={copy} onRefresh={() => void refresh()} />
+      <VoiceEngine status={status} logs={logs} locale={locale} copy={copy} msg={messages} onRefresh={() => void refresh()} />
     </div>
   );
 }

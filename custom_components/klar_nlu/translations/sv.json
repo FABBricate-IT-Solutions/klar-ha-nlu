@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Den här integrationen pratar med Assist. En separat motor tolkar tal: Klar NLU-appen, den här medföljande processen eller Docker. På Home Assistant OS, installera även appen och välj Använd Klar NLU-appen. Utan app, starta den medföljande motorn. Kör inte båda. {apps}",
+        "title": "Klar",
+        "description": "Den här integrationen pratar med Assist. En separat motor tolkar tal: Klar-appen, den här medföljande processen eller Docker. På Home Assistant OS, installera även appen och välj Använd Klar-appen. Utan app, starta den medföljande motorn. Kör inte båda. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Utgivningskanal",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar svarade inte på den URL:en. Kontrollera appen eller URL:en."
     },
     "abort": {
-      "already_configured": "Klar NLU är redan konfigurerad",
+      "already_configured": "Klar är redan konfigurerad",
       "reauth_successful": "Klar-anslutningen uppdaterad"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Röst, Assist-språk och LLM finns i Klars operatörsgränssnitt (Inställningar). Det här formuläret kopplar bara motorn: URL, token och kanal. {apps}",
         "data": {
           "mode": "Motor",
@@ -37,7 +37,7 @@
           "mode": "App eller medföljande motor. Byt när som helst. Den medföljande motorn heter Klar engine i sidofältet och visas inte under Appar.",
           "token": "Samma token som i Klar-appen.",
           "assist_filter": "På: bara det Assist får se. Av: även dolda enheter.",
-          "channel": "När som helst. Staging pekar på Klar NLU (Staging)."
+          "channel": "När som helst. Staging pekar på Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Starta den medföljande motorn (utan app)",
-        "remote": "Använd Klar NLU-appen eller Docker"
+        "remote": "Använd Klar-appen eller Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar-motorn stoppad",
-      "description": "Den medföljande Klar-processen körs inte. Ladda om Klar NLU under Inställningar → Enheter och tjänster."
+      "description": "Den medföljande Klar-processen körs inte. Ladda om Klar under Inställningar → Enheter och tjänster."
     },
     "version_mismatch": {
       "title": "Klar-versionerna stämmer inte överens",

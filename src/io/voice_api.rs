@@ -5,7 +5,7 @@ use crate::voice::accel::detect_hardware;
 use crate::voice::config::{RejectFeedbackMode, VoiceSettingsPatch};
 use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::feedback::{deliver_guard_feedback, sound_wav, GuardRejectKind, GuardRejectNotice};
-use crate::voice::people::PersonThings;
+use crate::voice::people::{PersonPreferences, PersonThings};
 use crate::voice::satellites::{ActiveSatelliteEnroll, SatellitePatch};
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
@@ -44,6 +44,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/voice/satellites", get(get_satellites))
         .route("/api/v2/voice/satellites/{id}", patch(patch_satellite))
         .route("/api/v2/voice/satellites/{id}/test-feedback", post(post_sat_test_feedback))
+        .route("/api/v2/voice/satellites/{id}/test-led", post(post_sat_test_led))
         .route("/api/v2/voice/satellites/{id}/enroll/start", post(post_sat_enroll_start))
         .route("/api/v2/voice/satellites/{id}/enroll/prompt", post(post_sat_enroll_prompt))
         .route("/api/v2/voice/satellites/{id}/enroll/stop", post(post_sat_enroll_stop))
@@ -83,6 +84,9 @@ async fn get_status(State(state): State<AppState>) -> ApiResult {
     let iso_model = rt.current_isolator().map(|i| i.chunk_filename().to_string());
     let hardware = detect_hardware(settings.stt_accelerator);
     let local_stt_ready = rt.local_stt.is_model_installed(&settings.local_stt_model);
+    let tts_status = rt.tts.status(&settings);
+    let stt_trainer = rt.stt_trainer.status();
+    let last_benchmark = crate::voice::benchmark::load_last_benchmark(&rt.voice_dir);
     Ok(Json(json!({
         "health": health,
         "settings": settings.redacted(),
@@ -90,6 +94,9 @@ async fn get_status(State(state): State<AppState>) -> ApiResult {
         "models": models,
         "hardware": hardware,
         "local_stt_ready": local_stt_ready,
+        "tts": tts_status,
+        "stt_trainer": stt_trainer,
+        "last_benchmark": last_benchmark,
         "people_count": people_count,
         "sessions_count": sessions_count,
         "recent_speaker": recent_speaker,
@@ -105,12 +112,24 @@ async fn get_settings(State(state): State<AppState>) -> ApiResult {
 async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSettingsPatch>) -> ApiResult {
     let ha_creds_changed = patch.ha_url.is_some() || patch.ha_token.as_deref().is_some_and(|t| !t.trim().is_empty());
     let stt_runtime_changed = patch.local_stt_model.is_some() || patch.stt_accelerator.is_some();
+    let tts_runtime_changed = patch.tts_engine.is_some()
+        || patch.tts_accelerator.is_some()
+        || patch.tts_kokoro_dir.is_some()
+        || patch.tts_model.is_some()
+        || patch.tts_voice.is_some();
+    let boost_changed = patch.asr_boost_full_commands.is_some() || patch.auto_asr_boost.is_some();
     let updated = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     if ha_creds_changed {
         state.voice.ha.notify_credentials_changed();
     }
     if stt_runtime_changed {
         state.voice.local_stt.clear_cache();
+    }
+    if tts_runtime_changed {
+        state.voice.tts.clear_cache();
+    }
+    if boost_changed {
+        state.voice.invalidate_asr_boost_cache();
     }
     let pruned = state.voice.sessions.prune(updated.session_retention_days, updated.max_stored_sessions);
     if pruned > 0 {
@@ -162,7 +181,7 @@ async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
         .models
         .list()
         .into_iter()
-        .filter(|m| m.role != "stt" && !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
+        .filter(|m| m.role != "stt" && m.role != "tts" && !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
         .map(|m| m.key)
         .collect();
     if ids.is_empty() {
@@ -210,6 +229,7 @@ struct PersonCreateIn {
     name: String,
     color: Option<String>,
     things: Option<PersonThings>,
+    prefs: Option<PersonPreferences>,
 }
 
 #[derive(Deserialize)]
@@ -217,6 +237,7 @@ struct PersonPatchIn {
     name: Option<String>,
     color: Option<String>,
     things: Option<PersonThings>,
+    prefs: Option<PersonPreferences>,
 }
 
 async fn get_people(State(state): State<AppState>) -> ApiResult {
@@ -224,12 +245,20 @@ async fn get_people(State(state): State<AppState>) -> ApiResult {
 }
 
 async fn post_person(State(state): State<AppState>, Json(body): Json<PersonCreateIn>) -> ApiResult {
-    let created = state.voice.people.add(&body.name, body.color, body.things).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    let created = state
+        .voice
+        .people
+        .add_with_prefs(&body.name, body.color, body.things, body.prefs)
+        .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     Ok(Json(json!(created)))
 }
 
 async fn patch_person(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<PersonPatchIn>) -> ApiResult {
-    let updated = state.voice.people.update(&id, body.name, body.color, body.things).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+    let updated = state
+        .voice
+        .people
+        .update_with_prefs(&id, body.name, body.color, body.things, body.prefs)
+        .map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     Ok(Json(json!(updated)))
 }
 
@@ -293,6 +322,42 @@ async fn post_sat_test_feedback(State(state): State<AppState>, Path(id): Path<St
         deliver_guard_feedback(rt, notice).await;
     });
     Ok(Json(json!({ "ok": true, "satellite_id": id, "kind": kind.as_str(), "mode": mode })))
+}
+
+#[derive(Deserialize)]
+struct TestLedIn {
+    led_entity: Option<String>,
+    color: Option<String>,
+    effect: Option<String>,
+}
+
+async fn post_sat_test_led(State(state): State<AppState>, Path(id): Path<String>, Json(body): Json<TestLedIn>) -> ApiResult {
+    let sat_cfg = state.voice.satellites.get_config(&id);
+    let led_entity = body
+        .led_entity
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .or(sat_cfg.led_entity)
+        .ok_or_else(|| err_json(StatusCode::BAD_REQUEST, "no LED light entity configured on this satellite"))?;
+    let color = body
+        .color
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| s.starts_with('#'))
+        .map(String::from)
+        .or_else(|| state.voice.people.list().into_iter().next().map(|p| p.color))
+        .unwrap_or_else(|| "#4F8A6E".to_string());
+    let effect = body.effect.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or(sat_cfg.led_effect.as_str()).to_string();
+    let ha = Arc::clone(&state.voice.ha);
+    let ent_bg = led_entity.clone();
+    let col_bg = color.clone();
+    let eff_bg = effect.clone();
+    tokio::spawn(async move {
+        let _ = ha.flash_person_led(&ent_bg, &col_bg, &eff_bg).await;
+    });
+    Ok(Json(json!({ "ok": true, "satellite_id": id, "led_entity": led_entity, "color": color, "effect": effect })))
 }
 
 #[derive(Deserialize)]

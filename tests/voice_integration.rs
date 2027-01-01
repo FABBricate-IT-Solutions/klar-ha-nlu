@@ -290,7 +290,7 @@ async fn voice_http_api_status_settings_people_and_models() {
     let res = app.clone().oneshot(req).await.unwrap();
     assert_eq!(res.status(), StatusCode::OK);
     let st: Value = serde_json::from_slice(&to_bytes(res.into_body(), 128 * 1024).await.unwrap()).unwrap();
-    assert!(st["models"].as_array().is_some_and(|a| a.len() == 10));
+    assert!(st["models"].as_array().is_some_and(|a| a.len() == 14));
     assert!(st["hardware"]["supported_modes"].as_array().is_some_and(|a| a.len() == 5));
 
     // 3. Patch voice settings (including local ONNX STT model + accelerator)
@@ -1697,4 +1697,68 @@ fn auto_wake_chime_detector_catches_late_preroll_chime_and_strips_raw_timeline()
             summary.timeline
         );
     }
+}
+
+#[test]
+fn stationary_whine_suppressor_notches_electrical_comb_and_preserves_speech() {
+    use klar_nlu::voice::audio::suppress_stationary_whine;
+
+    // 2.4 s turn: 0.7 s silence -> 1.0 s speech (varying pitch 135..210 Hz + sibilant burst) -> 0.7 s silence,
+    // contaminated continuously with a 535.5 Hz switching/PWM harmonic comb (1x..5x) + 150 Hz mains hum.
+    let n = (2.4 * SAMPLE_RATE as f32) as usize;
+    let sp_lo = (0.7 * SAMPLE_RATE as f32) as usize;
+    let sp_hi = (1.7 * SAMPLE_RATE as f32) as usize;
+    let mut speech_only = vec![0.0_f32; n];
+    let mut whine_only = vec![0.0_f32; n];
+    let mut mask = vec![false; n];
+    let mut phase = 0.0_f32;
+    let mut rng: u64 = 0x9e37_79b9_7f4a_7c15;
+    for i in 0..n {
+        let t = i as f32 / SAMPLE_RATE as f32;
+        // Mild broadband room floor (~-45 dBFS) so local spectral median is realistic.
+        rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let white = (((rng >> 33) as f32) / (u32::MAX as f32) - 0.5) * 0.012;
+        let whine = 0.025 * (2.0 * PI * 150.0 * t).sin()
+            + 0.028 * (2.0 * PI * 535.5 * t).sin()
+            + 0.022 * (2.0 * PI * 1071.0 * t).sin()
+            + 0.016 * (2.0 * PI * 1606.5 * t).sin()
+            + 0.012 * (2.0 * PI * 2142.0 * t).sin();
+        whine_only[i] = whine + white;
+
+        if i >= sp_lo && i < sp_hi {
+            mask[i] = true;
+            let f0 = 135.0 + 75.0 * ((i - sp_lo) as f32 / (sp_hi - sp_lo) as f32);
+            phase += 2.0 * PI * f0 / SAMPLE_RATE as f32;
+            speech_only[i] = 0.16 * phase.sin() + 0.09 * (2.0 * phase).sin() + 0.05 * (3.0 * phase).sin();
+        }
+    }
+    let mixed: Vec<f32> = speech_only.iter().zip(&whine_only).map(|(s, w)| (s + w).clamp(-1.0, 1.0)).collect();
+
+    let cleaned = suppress_stationary_whine(&mixed, Some(&mask));
+    assert_eq!(cleaned.len(), mixed.len());
+
+    // Silence segment RMS must drop significantly (>10 dB) as the 150/535/1071/1606/2142 Hz comb is notched.
+    let before_sil_db = rms_dbfs(&mixed[1600..sp_lo - 1600]);
+    let after_sil_db = rms_dbfs(&cleaned[1600..sp_lo - 1600]);
+    assert!(
+        before_sil_db - after_sil_db > 10.0,
+        "expected >10 dB whine attenuation in silence: {before_sil_db:.1} dB -> {after_sil_db:.1} dB"
+    );
+
+    // Active speech RMS retention must stay >92% (no speech muffling).
+    let ret = speech_retention_ratio(&speech_only[sp_lo..sp_hi], &cleaned[sp_lo..sp_hi]);
+    assert!(ret > 0.92 && ret < 1.08, "speech retention degraded by whine notch: {ret:.3}");
+
+    // Clean broadband noise + speech without any tonal whine must pass through cleanly.
+    let clean_no_whine: Vec<f32> = speech_only
+        .iter()
+        .enumerate()
+        .map(|(i, &s)| {
+            let r = ((i as u64).wrapping_mul(2862933555777941757).wrapping_add(3037000493) >> 33) as f32 / (u32::MAX as f32) - 0.5;
+            (s + r * 0.01).clamp(-1.0, 1.0)
+        })
+        .collect();
+    let passed = suppress_stationary_whine(&clean_no_whine, Some(&mask));
+    let ret_clean = speech_retention_ratio(&clean_no_whine[sp_lo..sp_hi], &passed[sp_lo..sp_hi]);
+    assert!(ret_clean > 0.98, "clean audio without whine should remain untouched, got {ret_clean:.3}");
 }

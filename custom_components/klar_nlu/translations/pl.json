@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Ta integracja rozmawia z Assist. Osobny silnik analizuje mowę: aplikacja Klar NLU, ten dołączony proces albo Docker. W Home Assistant OS zainstaluj też aplikację i wybierz Użyj aplikacji Klar NLU. Bez aplikacji uruchom dołączony silnik. Nie uruchamiaj obu. {apps}",
+        "title": "Klar",
+        "description": "Ta integracja rozmawia z Assist. Osobny silnik analizuje mowę: aplikacja Klar, ten dołączony proces albo Docker. W Home Assistant OS zainstaluj też aplikację i wybierz Użyj aplikacji Klar. Bez aplikacji uruchom dołączony silnik. Nie uruchamiaj obu. {apps}",
         "data": {
           "mode": "Silnik",
           "channel": "Kanał wydań",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar nie odpowiedział pod tym adresem URL. Sprawdź aplikację lub URL."
     },
     "abort": {
-      "already_configured": "Klar NLU jest już skonfigurowane",
+      "already_configured": "Klar jest już skonfigurowane",
       "reauth_successful": "Zaktualizowano połączenie z Klar"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Głos, języki Assist i LLM są w interfejsie operatora Klar (Ustawienia). Ten formularz tylko łączy silnik: URL, token i kanał. {apps}",
         "data": {
           "mode": "Silnik",
@@ -37,7 +37,7 @@
           "mode": "Aplikacja lub wbudowany silnik. Możesz przełączyć w każdej chwili. Wbudowany silnik ma na pasku bocznym nazwę Klar engine i nie widnieje na liście aplikacji.",
           "token": "Ten sam token co w aplikacji Klar.",
           "assist_filter": "Wł.: tylko to, co Assist może widzieć. Wył.: także ukryte encje.",
-          "channel": "W każdej chwili. Staging wskazuje na Klar NLU (Staging)."
+          "channel": "W każdej chwili. Staging wskazuje na Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Uruchom dołączony silnik (bez aplikacji)",
-        "remote": "Użyj aplikacji Klar NLU lub Dockera"
+        "remote": "Użyj aplikacji Klar lub Dockera"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Silnik Klar zatrzymany",
-      "description": "Dołączony proces Klar nie działa. Przeładuj Klar NLU w Ustawienia → Urządzenia i usługi."
+      "description": "Dołączony proces Klar nie działa. Przeładuj Klar w Ustawienia → Urządzenia i usługi."
     },
     "version_mismatch": {
       "title": "Niezgodność wersji Klar",

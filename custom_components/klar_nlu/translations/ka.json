@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "ეს ინტეგრაცია Assist-თან საუბრობს. ცალკე ძრავა აანალიზებს მეტყველებას: Klar NLU აპი, ჩართული პროცესი ან Docker. Home Assistant OS-ზე დააყენეთ აპიც და აირჩიეთ Klar NLU აპის გამოყენება. აპის გარეშე გაუშვით ჩართული ძრავა. ორივე ერთად ნუ გაუშვებთ. {apps}",
+        "title": "Klar",
+        "description": "ეს ინტეგრაცია Assist-თან საუბრობს. ცალკე ძრავა აანალიზებს მეტყველებას: Klar აპი, ჩართული პროცესი ან Docker. Home Assistant OS-ზე დააყენეთ აპიც და აირჩიეთ Klar აპის გამოყენება. აპის გარეშე გაუშვით ჩართული ძრავა. ორივე ერთად ნუ გაუშვებთ. {apps}",
         "data": {
           "mode": "ძრავა",
           "channel": "გამოშვების არხი",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar-მა ამ URL-ზე არ უპასუხა. შეამოწმე აპი ან URL."
     },
     "abort": {
-      "already_configured": "Klar NLU უკვეა კონფიგურირებული",
+      "already_configured": "Klar უკვეა კონფიგურირებული",
       "reauth_successful": "Klar-თან კავშირი განახლდა"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "ხმა, Assist-ის ენები და LLM Klar-ის ოპერატორის UI-შია (პარამეტრები). ეს ფორმა მხოლოდ ძრავს აკავშირებს: URL, ტოკენი და არხი. {apps}",
         "data": {
           "mode": "ძრავა",
@@ -37,7 +37,7 @@
           "mode": "აპი ან ჩაშენებული ძრავა. გადართვა ნებისმიერ დროს შეგიძლია. ჩაშენებული ძრავა გვერდით ზოლში Klar engine-ის სახელით ჩანს და აპების სიაში არ არის.",
           "token": "იგივე ტოკენი, რაც Klar აპში.",
           "assist_filter": "ჩართული: მხოლოდ ის, რასაც Assist ხედავს. გამორთული: დამალული ერთეულებიც.",
-          "channel": "ნებისმიერ დროს. Staging მიუთითებს Klar NLU (Staging)."
+          "channel": "ნებისმიერ დროს. Staging მიუთითებს Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "ჩართული ძრავის გაშვება (აპის გარეშე)",
-        "remote": "Klar NLU აპის ან Docker-ის გამოყენება"
+        "remote": "Klar აპის ან Docker-ის გამოყენება"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar ძრავა გაჩერდა",
-      "description": "ჩართული Klar პროცესი არ მუშაობს. გადატვირთეთ Klar NLU პარამეტრები → მოწყობილობები და სერვისები."
+      "description": "ჩართული Klar პროცესი არ მუშაობს. გადატვირთეთ Klar პარამეტრები → მოწყობილობები და სერვისები."
     },
     "version_mismatch": {
       "title": "Klar-ის ვერსიები არ ემთხვევა",

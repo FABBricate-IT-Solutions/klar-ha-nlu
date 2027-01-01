@@ -7,7 +7,7 @@
 root = "custom_components/klar_nlu"
 # Lines of Python in the integration, all files together (blank lines and comments included). Raising it
 # needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
-line_budget = 11700
+line_budget = 12350
 line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
@@ -152,10 +152,118 @@ kind = "logic"
 job = "Pluggable upstream STT transport adapters (local ONNX, Home Assistant STT entity, OpenAI HTTP, audio.cpp, Wyoming)."
 
 [[responsibility.module]]
+path = "src/voice/wyoming_stt.rs"
+owner = "engine"
+kind = "logic"
+job = "Pure-Rust Wyoming STT TCP server coordinating live audio framing, speaker match, speculative streaming STT, and enrollment capture."
+
+[[responsibility.module]]
+path = "src/io/voice_api_engine.rs"
+owner = "engine"
+kind = "logic"
+job = "HTTP API handlers for Klar Voice benchmark, Turbo preset, STT trainer, ASR boost verification, and unified streaming TTS endpoints."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceBenchmarkTtsCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Voice inference benchmark, one-click Turbo preset trigger, and unified multi-engine TTS configuration panel."
+
+[[responsibility.module]]
+path = "src/speech/asr_boost.rs"
+owner = "engine"
+kind = "logic"
+job = "Build capped multi-tier ASR bias prompts from household entities, custom anchors, trainer terms, and command vocabulary."
+
+[[responsibility.module]]
+path = "src/speech/asr_boost_commands.rs"
+owner = "engine"
+kind = "logic"
+job = "Extract language-specific Klar command lexicon, clean room/compound terms, and HA technical noise filters for ASR boosting."
+
+[[responsibility.module]]
+path = "src/voice/people.rs"
+owner = "engine"
+kind = "logic"
+job = "Manage household people, voice enrollment samples, personal HA links, per-person Klar preferences, and cached speaker voiceprints."
+
+[[responsibility.module]]
+path = "src/voice/ha_bridge.rs"
+owner = "engine"
+kind = "logic"
+job = "Home Assistant WebSocket/REST bridge for satellite discovery, speaker publication, enrollment prompting, and LED color indicators."
+
+[[responsibility.module]]
+path = "src/voice/mod.rs"
+owner = "engine"
+kind = "logic"
+job = "Assemble and coordinate the embedded Klar Voice runtime stores, ONNX models, background warmers, and speaker context."
+
+[[responsibility.module]]
+path = "src/io/voice_api.rs"
+owner = "engine"
+kind = "logic"
+job = "HTTP routes and SSE event stream for Klar Voice status, settings, models, people, satellites, and enrollment control."
+
+[[responsibility.module]]
+path = "src/voice/stt_trainer.rs"
+owner = "engine"
+kind = "logic"
+job = "Online automatic STT confusion rule learner, post-STT transcript repair, and verified fine-tuning corpus persistence."
+
+[[responsibility.module]]
+path = "src/voice/tts.rs"
+owner = "engine"
+kind = "logic"
+job = "Unified low-latency streaming TTS inference router across Kokoro ONNX, NeuTTS-Mini, MingTTS, and QwenTTS with LRU reply cache."
+
+[[responsibility.module]]
+path = "src/voice/tts_kokoro.rs"
+owner = "engine"
+kind = "logic"
+job = "Native pure-Rust Kokoro-82M ONNX TTS session, NPZ voice bank loader, text normalizer, and IPA tokenizer."
+
+[[responsibility.module]]
+path = "src/voice/tts_voices.rs"
+owner = "engine"
+kind = "logic"
+job = "Persist saved TTS voice profiles, standard voice presets, per-model capabilities, WAV normalization, and base64 codec."
+
+[[responsibility.module]]
+path = "src/voice/benchmark.rs"
+owner = "engine"
+kind = "logic"
+job = "Run live CPU, GPU, NPU, and Hybrid benchmarks for STT and TTS backends and persist auto-selected winners."
+
+[[responsibility.module]]
 path = "web/src/components/voice/VoiceEngine.tsx"
 owner = "operator-ui"
 kind = "logic"
 job = "Klar Voice engine settings panel for STT backend, hardware acceleration, DSP tuning, and diagnostic logs."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceTtsStudioCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "TTS Voice Studio for browsing standard voices, managing saved voice profiles, and launching cloning and voice design."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceModelsCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "ONNX model catalog for downloading, verifying, uploading, and activating local STT, TTS, and core voice pipeline models."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceSatellites.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Per-satellite Voice Match controls, DSP toggles, person/group access policies, thresholds, audio feedback, and LED indicators."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceEnrollSheet.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Guided voice enrollment drawer supporting browser microphone, universal Home Assistant satellite capture, and WAV upload."
 
 [[responsibility.module]]
 path = "web/src/components/voice/voiceApi.ts"

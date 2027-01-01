@@ -247,6 +247,42 @@ impl HfTokenizer {
         self.token_to_id.get(token).copied()
     }
 
+    /// Encode text (e.g. ASR boost prompt) into token IDs via greedy longest-match over the vocab.
+    pub fn encode(&self, text: &str, max_tokens: usize) -> Vec<i64> {
+        let trimmed = text.trim();
+        if trimmed.is_empty() || max_tokens == 0 {
+            return Vec::new();
+        }
+        let encoded_str = if self.byte_level {
+            encode_gpt2_byte_level(&format!(" {trimmed}"))
+        } else {
+            format!("\u{2581}{}", trimmed.replace(' ', "\u{2581}"))
+        };
+        let chars: Vec<char> = encoded_str.chars().collect();
+        let mut ids = Vec::with_capacity(max_tokens.min(64));
+        let mut i = 0usize;
+        while i < chars.len() && ids.len() < max_tokens {
+            let max_end = (i + 24).min(chars.len());
+            let mut matched: Option<(usize, i64)> = None;
+            for end in (i + 1..=max_end).rev() {
+                let piece: String = chars[i..end].iter().collect();
+                if let Some(&id) = self.token_to_id.get(&piece) {
+                    if !self.special_ids.contains_key(&id) {
+                        matched = Some((end, id));
+                        break;
+                    }
+                }
+            }
+            if let Some((next_i, id)) = matched {
+                ids.push(id);
+                i = next_i;
+            } else {
+                i += 1;
+            }
+        }
+        ids
+    }
+
     pub fn decode(&self, ids: &[i64]) -> String {
         let mut raw = String::new();
         for &id in ids {
@@ -303,6 +339,34 @@ pub fn decode_sentencepiece_ids(vocab: &[String], ids: &[usize]) -> String {
         }
     }
     out.replace('\u{2581}', " ").trim().to_string()
+}
+
+/// Forward GPT-2 / Whisper byte-level BPE unicode mapping (`bytes_to_unicode`).
+fn encode_gpt2_byte_level(input: &str) -> String {
+    let mut table = ['\0'; 256];
+    let mut bs: Vec<u8> = Vec::with_capacity(256);
+    for b in b'!'..=b'~' {
+        bs.push(b);
+    }
+    for b in 0xA1u8..=0xACu8 {
+        bs.push(b);
+    }
+    for b in 0xAEu8..=0xFFu8 {
+        bs.push(b);
+    }
+    let mut cs: Vec<u32> = bs.iter().map(|&b| b as u32).collect();
+    let mut n = 0u32;
+    for b in 0u8..=255u8 {
+        if !bs.contains(&b) {
+            bs.push(b);
+            cs.push(256 + n);
+            n += 1;
+        }
+    }
+    for (&b, &c) in bs.iter().zip(cs.iter()) {
+        table[b as usize] = char::from_u32(c).unwrap_or(' ');
+    }
+    input.as_bytes().iter().map(|&b| table[b as usize]).collect()
 }
 
 /// Inverse GPT-2 / Whisper byte-level BPE unicode mapping (`bytes_to_unicode`).

@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "This integration talks to Assist. If Klar NLU is already in the sidebar, keep Use the Klar NLU App. Install that App only — Klar NLU (Staging) is a second App. Do not also start the bundled engine. {apps}",
+        "title": "Klar",
+        "description": "This integration talks to Assist. If Klar is already in the sidebar, keep Use the Klar App. Install that App only — Klar (Staging) is a second App. Do not also start the bundled engine. {apps}",
         "data": {
           "mode": "Engine",
           "channel": "Release channel",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar did not answer at that URL. Check the App or the URL."
     },
     "abort": {
-      "already_configured": "Klar NLU is already set up",
+      "already_configured": "Klar is already set up",
       "reauth_successful": "Klar connection updated"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Voice, Assist languages, and the LLM live in the Klar operator UI (Settings). This form only connects the engine: URL, token, and channel. {apps}",
         "data": {
           "mode": "Engine",
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Start the bundled engine (no App)",
-        "remote": "Use the Klar NLU App or Docker"
+        "remote": "Use the Klar App or Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar engine stopped",
-      "description": "The bundled Klar process is not running. Reload Klar NLU from Settings → Devices & Services."
+      "description": "The bundled Klar process is not running. Reload Klar from Settings → Devices & Services."
     },
     "version_mismatch": {
       "title": "Klar version mismatch",

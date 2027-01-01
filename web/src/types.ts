@@ -35,7 +35,7 @@ export const REFINE_BANDS: RefineBand[] = [...GENERATED_REFINE_BANDS];
 
 export type Locale = string;
 export type Tab = "home" | "voice" | "conversations" | "rules" | "house" | "settings";
-export type VoiceView = "people" | "satellites";
+export type VoiceView = "profile" | "people" | "satellites";
 export type HouseView = "graph" | "entities" | "calibrate";
 export type RulesView = "routines" | "sentences" | "policies";
 export type Theme = "dark" | "light";
@@ -376,6 +376,8 @@ export type ConversationTurn = {
   llm_ms?: number | null;
   llm_ttft_ms?: number | null;
   tts_ms?: number | null;
+  tts_ttfb_ms?: number | null;
+  tts_synth_ms?: number | null;
 };
 
 export type SpeechPreviewIn = {

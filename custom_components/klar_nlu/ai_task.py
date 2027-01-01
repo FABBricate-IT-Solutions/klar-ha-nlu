@@ -16,6 +16,16 @@ try:
         GenDataTask,
         GenDataTaskResult,
     )
+    try:
+        from homeassistant.components.ai_task import (
+            ChoiceAnswer,
+            EvaluationTask,
+            EvaluationTaskResult,
+            NoulAnswer,
+            ScoreAnswer,
+        )
+    except ImportError:
+        ChoiceAnswer = EvaluationTask = EvaluationTaskResult = NoulAnswer = ScoreAnswer = Any  # type: ignore[misc,assignment]
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
     from homeassistant.exceptions import HomeAssistantError
@@ -32,6 +42,7 @@ except ImportError:  # stdlib tests load helpers without Home Assistant
     AITaskEntityFeature = None  # type: ignore[assignment]
     GenDataTask = Any
     GenDataTaskResult = Any
+    ChoiceAnswer = EvaluationTask = EvaluationTaskResult = NoulAnswer = ScoreAnswer = Any
     ConfigEntry = Any
     HomeAssistant = Any
     HomeAssistantError = RuntimeError  # type: ignore[misc,assignment]
@@ -207,7 +218,9 @@ class KlarAITaskEntity(AITaskEntity):
     _attr_has_entity_name = True
     _attr_translation_key = "ai_task"
     _attr_supported_features = (
-        AITaskEntityFeature.GENERATE_DATA if AITaskEntityFeature is not None else 0
+        (AITaskEntityFeature.GENERATE_DATA | getattr(AITaskEntityFeature, "EVALUATE", 0))
+        if AITaskEntityFeature is not None
+        else 0
     )
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -217,7 +230,7 @@ class KlarAITaskEntity(AITaskEntity):
         self._attr_unique_id = f"{entry.entry_id}_ai_task"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="Klar NLU",
+            name="Klar",
             manufacturer="FABBricate IT Solutions",
         )
 
@@ -265,6 +278,55 @@ class KlarAITaskEntity(AITaskEntity):
         if data is None:
             raise HomeAssistantError("Klar LLM chat did not return a JSON object.")
         return GenDataTaskResult(conversation_id=conversation_id, data=data)
+
+    async def _async_evaluate(self, task: EvaluationTask) -> EvaluationTaskResult:
+        await self._refresh_available()
+        if not self._configured:
+            raise HomeAssistantError("Klar has no LLM endpoint configured.")
+        target = engine_target(self.hass, self._url, self._token())
+        if target is None or async_get_clientsession is None:
+            raise HomeAssistantError("Klar engine URL not available.")
+        base, tok = target
+        session = async_get_clientsession(self.hass)
+        headers = engine_headers(tok, extra={"Content-Type": "application/json", "Accept": "application/json"})
+        body = {
+            "name": str(getattr(task, "name", "") or ""),
+            "state": getattr(task, "state", None),
+            "questions": dict(getattr(task, "questions", {}) or {}),
+        }
+        payload: dict[str, Any] | None = None
+        last_err: Exception | None = None
+        for host in engine_url_candidates(base):
+            try:
+                async with session.post(
+                    f"{host}/api/v2/llm/evaluate",
+                    json=body,
+                    headers=headers,
+                    timeout=ClientTimeout(total=45),
+                ) as resp:
+                    if resp.status >= 400:
+                        last_err = HomeAssistantError(f"Klar evaluate HTTP {resp.status}")
+                        continue
+                    payload = await resp.json()
+                    break
+            except Exception as err:  # noqa: BLE001 — engine HTTP is a system boundary
+                last_err = err
+        if not isinstance(payload, Mapping) or not isinstance(payload.get("answers"), Mapping):
+            raise HomeAssistantError(f"Klar evaluation failed: {last_err or 'invalid response'}")
+        answers: dict[str, Any] = {}
+        for qid, raw in payload["answers"].items():
+            if not isinstance(raw, Mapping):
+                continue
+            kind = str(raw.get("type") or "").lower()
+            if kind == "noul":
+                answers[qid] = NoulAnswer(noul=float(raw.get("noul", 0.5)))
+            elif kind == "choice":
+                probs = {str(k): float(v) for k, v in (raw.get("probabilities") or {}).items()}
+                answers[qid] = ChoiceAnswer(choice=str(raw.get("choice", "")), probabilities=probs)
+            elif kind == "score":
+                probs_list = [float(v) for v in (raw.get("probabilities") or [])]
+                answers[qid] = ScoreAnswer(score=float(raw.get("score", 0.0)), probabilities=probs_list)
+        return EvaluationTaskResult(answers=answers)
 
     @property
     def _url(self) -> str:

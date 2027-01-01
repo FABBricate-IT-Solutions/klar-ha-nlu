@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Labhraíonn an comhtháthú seo le Assist. Déanann inneall ar leith anailís ar chaint: aip Klar NLU, an próiseas cuachta, nó Docker. Ar Home Assistant OS suiteáil an aip freisin agus roghnaigh Úsáid aip Klar NLU. Gan an aip, tosaigh an t-inneall cuachta. Ná rith an dá cheann. {apps}",
+        "title": "Klar",
+        "description": "Labhraíonn an comhtháthú seo le Assist. Déanann inneall ar leith anailís ar chaint: aip Klar, an próiseas cuachta, nó Docker. Ar Home Assistant OS suiteáil an aip freisin agus roghnaigh Úsáid aip Klar. Gan an aip, tosaigh an t-inneall cuachta. Ná rith an dá cheann. {apps}",
         "data": {
           "mode": "Inneall",
           "channel": "Cainéal eisiúna",
@@ -17,14 +17,14 @@
       "cannot_connect": "Níor fhreagair Klar ag an URL sin. Seiceáil an Aip nó an URL."
     },
     "abort": {
-      "already_configured": "Tá Klar NLU socraithe cheana",
+      "already_configured": "Tá Klar socraithe cheana",
       "reauth_successful": "Nasc Klar nuashonraithe"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Tá an guth, teangacha Assist, agus an LLM i gcomhéadan oibreora Klar (Socruithe). Ní dhéanann an fhoirm seo ach an t-inneall a cheangal: URL, comhartha agus cainéal. {apps}",
         "data": {
           "mode": "Inneall",
@@ -37,7 +37,7 @@
           "mode": "Aip nó inneall ionsuite. Athraigh am ar bith. Klar engine an teideal atá ar bharra taoibh an innill ionsuite agus níl sé liostaithe faoi Aipeanna.",
           "token": "An comhartha céanna is atá in aip Klar.",
           "assist_filter": "Ar: an méid a fheiceann Assist amháin. As: eintitis fholaithe freisin.",
-          "channel": "Am ar bith. Díríonn Staging ar Klar NLU (Staging)."
+          "channel": "Am ar bith. Díríonn Staging ar Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Tosaigh an t-inneall cuachta (gan aip)",
-        "remote": "Úsáid aip Klar NLU nó Docker"
+        "remote": "Úsáid aip Klar nó Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Stop inneall Klar",
-      "description": "Níl an próiseas Klar cuachta ag rith. Athlódáil Klar NLU i Socruithe → Gléasanna agus seirbhísí."
+      "description": "Níl an próiseas Klar cuachta ag rith. Athlódáil Klar i Socruithe → Gléasanna agus seirbhísí."
     },
     "version_mismatch": {
       "title": "Neamhréir idir leaganacha Klar",

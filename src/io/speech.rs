@@ -1,7 +1,8 @@
 use crate::io::auth::reads_allowed;
 use crate::io::state::AppState;
 use crate::speech::{
-    build_asr_boost, render_snapshot_with_policies, render_snapshot_with_template, AsrBoostOut, DEFAULT_MAX_TOKENS, MAX_MAX_TOKENS,
+    build_asr_boost_with_options, render_snapshot_with_policies, render_snapshot_with_template, AsrBoostOptions, AsrBoostOut,
+    DEFAULT_MAX_TOKENS, MAX_MAX_TOKENS,
 };
 use crate::types::{
     HomeGraph, SnapshotError, SpeechEntity, SpeechIntent, SpeechRenderOut, SpeechSlot, SpeechSnapshot, UnitSystem, SNAPSHOT_SCHEMA,
@@ -25,6 +26,8 @@ pub fn routes() -> Router<AppState> {
 pub struct AsrBoostQuery {
     pub language: Option<String>,
     pub max_tokens: Option<usize>,
+    /// `"full"` includes household places, people & all Klar command vocabulary; default omits generic places/commands.
+    pub mode: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -81,11 +84,20 @@ async fn asr_boost(
         .or_else(|| settings.languages.first().cloned())
         .unwrap_or_else(|| settings.default_pack().to_string());
     let max_tokens = query.max_tokens.unwrap_or(DEFAULT_MAX_TOKENS).clamp(1, MAX_MAX_TOKENS);
+    let full_mode = query.mode.as_deref().is_some_and(|m| m.eq_ignore_ascii_case("full"));
     let catalog = crate::lang::catalog_for(std::slice::from_ref(&language));
     let home = state.home.snapshot().await;
     let custom = state.custom.lock().await.clone();
     drop(settings);
-    Ok(Json(build_asr_boost(&home, &catalog, &custom, &language, max_tokens)))
+    let learned_terms = state.voice.stt_trainer.boost_terms(&language, 32);
+    let people_names: Vec<String> = state.voice.people.list().into_iter().map(|p| p.name).collect();
+    let opts = AsrBoostOptions {
+        learned_terms: &learned_terms,
+        people_names: &people_names,
+        include_places: full_mode,
+        include_commands: full_mode,
+    };
+    Ok(Json(build_asr_boost_with_options(&home, &catalog, &custom, &language, max_tokens, &opts)))
 }
 
 async fn speech_render(
@@ -399,11 +411,15 @@ mod tests {
     async fn supervisor_reads_asr_boost() {
         let peer = ConnectInfo("172.30.32.1:9".parse().unwrap());
         let (_scratch, state) = state();
-        let out =
-            asr_boost(State(state), peer, HeaderMap::new(), Query(AsrBoostQuery { language: Some("de".into()), max_tokens: Some(80) }))
-                .await
-                .expect("asr boost")
-                .0;
+        let out = asr_boost(
+            State(state),
+            peer,
+            HeaderMap::new(),
+            Query(AsrBoostQuery { language: Some("de".into()), max_tokens: Some(80), mode: None }),
+        )
+        .await
+        .expect("asr boost")
+        .0;
         assert_eq!(out.schema_version, "1");
         assert_eq!(out.language, "de");
         assert_eq!(out.max_tokens, 80);
@@ -423,8 +439,9 @@ mod tests {
     async fn lan_asr_boost_without_token_is_unauthorized() {
         let peer = ConnectInfo("10.0.0.8:9".parse().unwrap());
         let (_scratch, state) = state();
-        let err =
-            asr_boost(State(state), peer, HeaderMap::new(), Query(AsrBoostQuery { language: None, max_tokens: None })).await.unwrap_err();
+        let err = asr_boost(State(state), peer, HeaderMap::new(), Query(AsrBoostQuery { language: None, max_tokens: None, mode: None }))
+            .await
+            .unwrap_err();
         assert_eq!(err, StatusCode::UNAUTHORIZED);
     }
 
