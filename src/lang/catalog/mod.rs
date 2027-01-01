@@ -74,6 +74,11 @@ impl Catalog {
         self.verbs.iter().map(|(word, kind)| (*word, *kind))
     }
 
+    /// Lexicon color tokens for ASR boost (read-only).
+    pub fn color_words(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.colors.keys().copied()
+    }
+
     pub fn is_filler(&self, t: &str) -> bool {
         self.fillers().contains(t)
     }

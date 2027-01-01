@@ -280,6 +280,79 @@ pub(crate) fn split_punct(token: &str) -> (&str, &str, &str) {
     }
 }
 
+/// Inverse Text Normalization (ITN) for spoken percentages so display text shows crisp `100%` / `50%`
+/// (e.g. `"auf einhundert Prozent"` → `"auf 100%"`, `"auf 50 Prozent"` → `"auf 50%"`).
+pub fn normalize_spoken_percents(input: &str, language: &str) -> String {
+    let words: Vec<&str> = input.split_whitespace().collect();
+    if words.len() < 2 {
+        return input.to_string();
+    }
+    let is_de = language.to_ascii_lowercase().starts_with("de");
+    let mut out: Vec<String> = Vec::with_capacity(words.len());
+    let mut i = 0usize;
+    while i < words.len() {
+        if i + 1 < words.len() {
+            let (lead, num_core, _) = split_punct(words[i]);
+            let (_, unit_core, trail) = split_punct(words[i + 1]);
+            let is_pct = if is_de { unit_core.eq_ignore_ascii_case("prozent") } else { unit_core.eq_ignore_ascii_case("percent") };
+            if is_pct {
+                if let Some(n) = parse_spoken_percent_number(num_core, is_de) {
+                    out.push(format!("{lead}{n}%{trail}"));
+                    i += 2;
+                    continue;
+                }
+            }
+        }
+        out.push(words[i].to_string());
+        i += 1;
+    }
+    out.join(" ")
+}
+
+fn parse_spoken_percent_number(raw: &str, is_de: bool) -> Option<u32> {
+    if let Ok(n) = raw.parse::<u32>() {
+        return (n <= 100).then_some(n);
+    }
+    let low = raw.to_lowercase();
+    if is_de {
+        match low.as_str() {
+            "null" => Some(0),
+            "fünf" | "fuenf" => Some(5),
+            "zehn" => Some(10),
+            "fünfzehn" | "fuenfzehn" => Some(15),
+            "zwanzig" => Some(20),
+            "fünfundzwanzig" | "fuenfundzwanzig" => Some(25),
+            "dreißig" | "dreissig" => Some(30),
+            "vierzig" => Some(40),
+            "fünfzig" | "fuenfzig" => Some(50),
+            "sechzig" => Some(60),
+            "siebzig" => Some(70),
+            "fünfundsiebzig" | "fuenfundsiebzig" => Some(75),
+            "achtzig" => Some(80),
+            "neunzig" => Some(90),
+            "hundert" | "einhundert" => Some(100),
+            _ => None,
+        }
+    } else {
+        match low.as_str() {
+            "zero" => Some(0),
+            "five" => Some(5),
+            "ten" => Some(10),
+            "fifteen" => Some(15),
+            "twenty" => Some(20),
+            "thirty" => Some(30),
+            "forty" => Some(40),
+            "fifty" => Some(50),
+            "sixty" => Some(60),
+            "seventy" => Some(70),
+            "eighty" => Some(80),
+            "ninety" => Some(90),
+            "hundred" => Some(100),
+            _ => None,
+        }
+    }
+}
+
 pub(crate) fn is_common_command_word(folded: &str) -> bool {
     matches!(
         folded,

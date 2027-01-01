@@ -22,7 +22,7 @@ def _platform_domains(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
 
 async def test_setup_loads_every_platform(hass: HomeAssistant, klar: MockConfigEntry, engine: FakeEngine) -> None:
     assert klar.state is ConfigEntryState.LOADED
-    assert _platform_domains(hass, klar) == {"ai_task", "conversation", "select", "sensor", "switch"}
+    assert _platform_domains(hass, klar) == {"ai_task", "conversation", "select", "sensor", "switch", "tts"}
     assert hass.states.get(AGENT) is not None
     for service in SERVICES:
         assert hass.services.has_service(DOMAIN, service)
@@ -77,7 +77,7 @@ async def test_reload_comes_back_loaded(hass: HomeAssistant, klar: MockConfigEnt
     assert klar.state is ConfigEntryState.LOADED
     assert hass.states.get(AGENT) is not None
     assert len(engine.home_snapshots) > pushed, "reload must push the home graph again"
-    assert _platform_domains(hass, klar) == {"ai_task", "conversation", "select", "sensor", "switch"}
+    assert _platform_domains(hass, klar) == {"ai_task", "conversation", "select", "sensor", "switch", "tts"}
 
 
 async def test_setup_twice_keeps_one_agent(hass: HomeAssistant, klar: MockConfigEntry, engine: FakeEngine) -> None:

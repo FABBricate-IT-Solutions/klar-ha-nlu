@@ -17,7 +17,8 @@ use crate::speech::is_technical_noise_token;
 use crate::types::HomeGraph;
 pub use crate::voice::stt_phonetics::{ascii_soundex, cologne_phonetic, phonetic_similarity, word_error_rate};
 use crate::voice::stt_phonetics::{
-    best_unique_phonetic_match, extract_word_confusions, is_common_command_word, replace_word_boundary, split_punct, VocabTarget,
+    best_unique_phonetic_match, extract_word_confusions, is_common_command_word, normalize_spoken_percents, replace_word_boundary,
+    split_punct, VocabTarget,
 };
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
@@ -212,6 +213,16 @@ impl SttTrainer {
 
         for area in &home.areas {
             push_term(&area.name);
+            let name = area.name.trim();
+            if !name.contains(char::is_whitespace) && (4..=18).contains(&name.chars().count()) {
+                let stem = if name.ends_with("Küche") || name.ends_with("küche") {
+                    format!("{}n", &name[..name.len() - 1])
+                } else {
+                    name.to_string()
+                };
+                push_term(&format!("{stem}licht"));
+                push_term(&format!("{stem}heizung"));
+            }
             for a in &area.aliases {
                 push_term(a);
             }
@@ -327,6 +338,13 @@ impl SttTrainer {
                 out_tokens.push(tok);
             }
             text = out_tokens.join(" ");
+        }
+
+        // Phase 3: Clean Inverse Text Normalization (ITN) for spoken percentages ("einhundert Prozent" -> "100%").
+        let itn = normalize_spoken_percents(&text, &lang_prefix);
+        if itn != text {
+            applied.push("ITN percent".to_string());
+            text = itn;
         }
 
         let changed = text != trimmed;
@@ -493,6 +511,30 @@ impl SttTrainer {
             let drain = st.samples.len() - MAX_SAMPLES;
             st.samples.drain(0..drain);
         }
+        // 3. Promote recurring household vocabulary found in successful conversation turns into Tier-1 boost.
+        let vocab_snapshot = self.vocab.read().clone();
+        let mut freq: std::collections::HashMap<String, (String, usize)> = std::collections::HashMap::new();
+        for (_, text, _, _, _, _) in session_rows {
+            for raw_word in text.split_whitespace() {
+                let (_, core, _) = split_punct(raw_word);
+                if core.chars().count() < 4 || is_technical_noise_token(core) {
+                    continue;
+                }
+                let folded = fold_umlaut(core);
+                if let Some(hit) = vocab_snapshot.iter().find(|v| v.folded == folded) {
+                    let entry = freq.entry(folded).or_insert_with(|| (hit.canonical.clone(), 0));
+                    entry.1 += 1;
+                }
+            }
+        }
+        let mut top_used: Vec<(String, usize)> = freq.into_values().filter(|(_, n)| *n >= 2).collect();
+        top_used.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+        for (term, _) in top_used.into_iter().take(16) {
+            if !st.boost_terms.iter().any(|t| fold_umlaut(t) == fold_umlaut(&term)) {
+                st.boost_terms.push(term);
+            }
+        }
+
         st.last_auto_train_at = Some(now);
         self.bump_gen();
         self.persist_locked(&st);

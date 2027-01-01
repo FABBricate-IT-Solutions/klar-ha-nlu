@@ -88,6 +88,10 @@ export type SttBenchCandidate = {
   warm_ms: number;
   audio_ms: number;
   rtf: number;
+  quality_score?: number;
+  supports_language_pin?: boolean;
+  supports_prompt_boost?: boolean;
+  composite_score?: number;
   ok: boolean;
   sample_text: string;
   error?: string | null;
@@ -120,11 +124,14 @@ export type BenchmarkReport = {
   stt_candidates: SttBenchCandidate[];
   tts_candidates: TtsBenchCandidate[];
   recommendation: {
+    benchmark_language?: string;
+    reference_phrase?: string;
     stt_id?: string | null;
     stt_mode?: string | null;
     stt_model?: string | null;
     stt_accelerator?: SttAccelerator | null;
     stt_warm_ms?: number | null;
+    stt_quality_score?: number | null;
     stt_reason: string;
     tts_id?: string | null;
     tts_engine?: TtsEngineKind | null;
@@ -169,6 +176,74 @@ export type SttTrainerStatus = {
   rules: SttConfusionRule[];
 };
 
+export type TtsVoiceKind = "standard" | "cloned" | "designed";
+
+export type SavedTtsVoice = {
+  id: string;
+  name: string;
+  kind: TtsVoiceKind;
+  engine: TtsEngineKind;
+  model: string;
+  language: string;
+  speed: number;
+  base_voice?: string | null;
+  instruct?: string | null;
+  reference_text?: string | null;
+  reference_wav_file?: string | null;
+  reference_duration_ms?: number | null;
+  created_at_unix: number;
+};
+
+export type StandardVoicePreset = {
+  id: string;
+  label: string;
+  engine: string;
+  model: string;
+  language: string;
+  gender: string;
+  style: string;
+  streaming: boolean;
+  available: boolean;
+  from_server: boolean;
+};
+
+export type TtsEngineCapabilities = {
+  engine: string;
+  model: string;
+  supports_standard_voices: boolean;
+  supports_voice_cloning: boolean;
+  supports_voice_design: boolean;
+  supports_streaming: boolean;
+  supports_speed: boolean;
+};
+
+export type TtsVoicesResponse = {
+  active_engine: TtsEngineKind;
+  resolved_engine: string;
+  active_model: string;
+  active_voice: string;
+  standard_voices: StandardVoicePreset[];
+  saved_voices: SavedTtsVoice[];
+  capabilities: TtsEngineCapabilities[];
+  upstream_models: string[];
+};
+
+export type SaveTtsVoicePayload = {
+  id?: string;
+  name: string;
+  kind: TtsVoiceKind;
+  engine: string;
+  model?: string;
+  language?: string;
+  speed?: number;
+  base_voice?: string;
+  instruct?: string;
+  reference_text?: string;
+  reference_audio_base64?: string;
+  session_id?: string;
+  activate?: boolean;
+};
+
 export type TtsStatusSummary = {
   active_engine: string;
   kokoro_local_available: boolean;
@@ -179,6 +254,9 @@ export type TtsStatusSummary = {
   last_ttfb_ms: number;
   last_total_ms: number;
   voices: Array<{ id: string; engine: string; model: string; language: string; streaming: boolean; available: boolean }>;
+  standard_voices?: StandardVoicePreset[];
+  saved_voices?: SavedTtsVoice[];
+  capabilities?: TtsEngineCapabilities[];
 };
 
 export type AsrBoostVerifyReport = {
@@ -648,14 +726,40 @@ export const voiceApi = {
       `/api/v2/voice/asr-boost/verify${language ? `?language=${encodeURIComponent(language)}` : ""}`,
     ),
   clearTtsCache: () => jsonReq<{ cleared: boolean }>("/api/v2/voice/tts/cache/clear", { method: "POST", body: "{}" }),
+  ttsVoices: () => jsonReq<TtsVoicesResponse>("/api/v2/voice/tts/voices"),
+  saveTtsVoice: (payload: SaveTtsVoicePayload) =>
+    jsonReq<{ voice: SavedTtsVoice; activated: boolean; saved_voices: SavedTtsVoice[] }>("/api/v2/voice/tts/voices", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  activateTtsVoice: (id: string) =>
+    jsonReq<{
+      activated: boolean;
+      voice: SavedTtsVoice;
+      settings: { tts_engine: TtsEngineKind; tts_model: string; tts_voice: string; tts_speed: number };
+    }>(`/api/v2/voice/tts/voices/${encodeURIComponent(id)}/activate`, { method: "POST", body: "{}" }),
+  exportTtsVoice: (id: string) =>
+    jsonReq<Record<string, unknown>>(`/api/v2/voice/tts/voices/${encodeURIComponent(id)}/export`),
+  deleteTtsVoice: (id: string) =>
+    jsonReq<{ deleted: boolean; id: string; saved_voices: SavedTtsVoice[] }>(
+      `/api/v2/voice/tts/voices/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    ),
   synthesizeTts: async (body: {
     text: string;
     engine?: TtsEngineKind;
+    model?: string;
     voice?: string;
+    saved_voice_id?: string;
     language?: string;
     speed?: number;
     accelerator?: SttAccelerator;
-  }): Promise<{ blob: Blob; engine: string; ttfbMs: number; totalMs: number; cache: string }> => {
+    bypass_cache?: boolean;
+    instruct?: string;
+    reference_audio_base64?: string;
+    reference_text?: string;
+    session_id?: string;
+  }): Promise<{ blob: Blob; engine: string; model: string; voice: string; ttfbMs: number; totalMs: number; cache: string }> => {
     const res = await fetch(appPath("/api/v2/voice/tts/synthesize"), {
       method: "POST",
       headers: { "content-type": "application/json", ...authHeaders() },
@@ -663,12 +767,21 @@ export const voiceApi = {
     });
     if (!res.ok) {
       const txt = await res.text();
-      throw new Error(txt || `TTS HTTP ${res.status}`);
+      let msg = txt || `TTS HTTP ${res.status}`;
+      try {
+        const parsed = JSON.parse(txt) as { error?: string };
+        if (parsed.error) msg = parsed.error;
+      } catch {
+        // raw text
+      }
+      throw new Error(msg);
     }
     const blob = await res.blob();
     return {
       blob,
       engine: res.headers.get("x-klar-tts-engine") || "tts",
+      model: res.headers.get("x-klar-tts-model") || "",
+      voice: res.headers.get("x-klar-tts-voice") || "",
       ttfbMs: Number(res.headers.get("x-klar-tts-ttfb-ms") || 0),
       totalMs: Number(res.headers.get("x-klar-tts-total-ms") || 0),
       cache: res.headers.get("x-klar-tts-cache") || "miss",

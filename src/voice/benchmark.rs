@@ -2,8 +2,10 @@
 //! across CPU, GPU (Vulkan / ROCm / CUDA / Metal), NPU (XDNA / OpenVINO / CoreML / QNN), and Hybrid.
 
 use crate::voice::accel::{detect_hardware, has_dynamic_gpu_ep, has_gpu_ep, has_npu_ep, SttAccelerator};
+use crate::voice::audio::{pcm16_to_f32, resample_linear};
 use crate::voice::config::{EosMode, UpstreamMode, VoiceSettings, VoiceSettingsPatch, SAMPLE_RATE};
 use crate::voice::models::MODEL_SPECS;
+use crate::voice::stt_phonetics::word_error_rate;
 use crate::voice::tts::TtsEngineKind;
 use crate::voice::VoiceRuntime;
 use serde::{Deserialize, Serialize};
@@ -29,6 +31,14 @@ pub struct SttBenchCandidate {
     pub warm_ms: u64,
     pub audio_ms: u64,
     pub rtf: f32,
+    #[serde(default)]
+    pub quality_score: u8,
+    #[serde(default)]
+    pub supports_language_pin: bool,
+    #[serde(default)]
+    pub supports_prompt_boost: bool,
+    #[serde(default)]
+    pub composite_score: f32,
     pub ok: bool,
     pub sample_text: String,
     pub error: Option<String>,
@@ -55,11 +65,17 @@ pub struct TtsBenchCandidate {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BenchmarkRecommendation {
+    #[serde(default)]
+    pub benchmark_language: String,
+    #[serde(default)]
+    pub reference_phrase: String,
     pub stt_id: Option<String>,
     pub stt_mode: Option<UpstreamMode>,
     pub stt_model: Option<String>,
     pub stt_accelerator: Option<SttAccelerator>,
     pub stt_warm_ms: Option<u64>,
+    #[serde(default)]
+    pub stt_quality_score: Option<u8>,
     pub stt_reason: String,
     pub tts_id: Option<String>,
     pub tts_engine: Option<TtsEngineKind>,
@@ -127,10 +143,10 @@ pub async fn run_auto_benchmark(
     let lang = language.map(str::trim).filter(|s| !s.is_empty()).unwrap_or(settings.default_language.as_str()).to_string();
     let hw_auto = detect_hardware(SttAccelerator::Auto);
 
-    let stt_candidates = if run_stt { bench_all_stt(rt, &settings, &lang).await } else { Vec::new() };
+    let (stt_candidates, reference_phrase) = if run_stt { bench_all_stt(rt, &settings, &lang).await } else { (Vec::new(), String::new()) };
     let tts_candidates = if run_tts { bench_all_tts(rt, &settings, &lang).await } else { Vec::new() };
 
-    let mut rec = build_recommendation(&stt_candidates, &tts_candidates, &settings);
+    let mut rec = build_recommendation(&stt_candidates, &tts_candidates, &settings, &lang, &reference_phrase);
 
     if apply {
         let mut patch = VoiceSettingsPatch::default();
@@ -173,9 +189,84 @@ pub async fn run_auto_benchmark(
     Ok(report)
 }
 
-async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) -> Vec<SttBenchCandidate> {
-    let audio = synthetic_benchmark_audio();
+/// Build a real 16 kHz spoken speech clip + exact ground-truth reference phrase in the selected `language`.
+/// Uses Klar's TTS engine (preferring native Kokoro or streaming NeuTTS/MingTTS) so every STT backend is
+/// scored on REAL language accuracy (WER) AND speed — never a synthetic beep that rewards hallucinating models!
+async fn build_stt_bench_clip(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) -> (Vec<f32>, String) {
+    let phrase = if lang.to_ascii_lowercase().starts_with("de") {
+        "Schalte das Licht im Wohnzimmer ein.".to_string()
+    } else if lang.to_ascii_lowercase().starts_with("en") {
+        "Turn on the living room light.".to_string()
+    } else {
+        benchmark_phrase_for_language(lang)
+    };
+
+    // Prefer streaming/local TTS to synthesize clean 16 kHz speech in the selected language.
+    let engines = [TtsEngineKind::NeuttsMini, TtsEngineKind::MingTts, TtsEngineKind::Kokoro];
+    for eng in engines {
+        if eng == TtsEngineKind::Kokoro && !rt.tts.kokoro.is_available(&settings.tts_kokoro_dir) {
+            continue;
+        }
+        if let Ok((pcm16, meta)) = rt.tts.synthesize_pcm(settings, &phrase, Some(eng), None, None, Some(lang), Some(1.0), None, false).await
+        {
+            if pcm16.len() >= 3200 {
+                let f32_audio = pcm16_to_f32(&pcm16);
+                let resampled =
+                    if meta.sample_rate == SAMPLE_RATE { f32_audio } else { resample_linear(&f32_audio, meta.sample_rate, SAMPLE_RATE) };
+                return (resampled, phrase);
+            }
+        }
+    }
+
+    // Fallback to latest clean recorded household Voice Session in this language.
+    let lang_prefix = lang.split(['-', '_']).next().unwrap_or("de").to_ascii_lowercase();
+    for rec in rt.sessions.list(30) {
+        if !rec.summary.rejected
+            && rec.language.to_ascii_lowercase().starts_with(&lang_prefix)
+            && rec.transcript.split_whitespace().count() >= 3
+        {
+            if let Ok(samples) = rt.sessions.read_audio(&rec.id, true) {
+                if samples.len() >= SAMPLE_RATE as usize / 2 {
+                    return (samples, rec.transcript);
+                }
+            }
+        }
+    }
+    (synthetic_benchmark_audio(), String::new())
+}
+
+fn score_stt_candidate(
+    sample_text: &str,
+    reference_phrase: &str,
+    warm_ms: u64,
+    supports_language_pin: bool,
+    supports_prompt_boost: bool,
+) -> (u8, f32) {
+    let quality_score: u8 = if reference_phrase.is_empty() {
+        if sample_text.trim().is_empty() {
+            40
+        } else {
+            75
+        }
+    } else if sample_text.trim().is_empty() {
+        0
+    } else {
+        let wer = word_error_rate(sample_text, reference_phrase).clamp(0.0, 1.0);
+        ((1.0 - wer) * 100.0).round() as u8
+    };
+    // Accuracy dominates recommendation: every 10% lost WER on the selected language penalizes by +80 ms.
+    let wer_penalty = (100u8.saturating_sub(quality_score) as f32) * 8.0;
+    let feature_bonus = if supports_language_pin { -15.0 } else { 25.0 } + if supports_prompt_boost { -15.0 } else { 20.0 };
+    let composite = (warm_ms as f32 + wer_penalty + feature_bonus).max(1.0);
+    (quality_score, (composite * 10.0).round() / 10.0)
+}
+
+async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) -> (Vec<SttBenchCandidate>, String) {
+    let (audio, reference_phrase) = build_stt_bench_clip(rt, settings, lang).await;
     let audio_ms = ((audio.len() as u64) * 1000) / SAMPLE_RATE as u64;
+    let boost_prompt = if settings.auto_asr_boost { rt.resolve_asr_boost(lang).await } else { None };
+    let prompt_str = rt.settings.resolve_stt_prompt(boost_prompt.as_deref());
+    let prompt_opt = (!prompt_str.is_empty()).then_some(prompt_str);
 
     // Run remote GPU/HTTP STT benchmarks concurrently with local ONNX CPU STT benchmarks (separate hardware!).
     let remote_fut = async {
@@ -211,22 +302,29 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             asr_models
         };
         for model_id in models_to_test {
+            let supports_boost = !model_id.to_ascii_lowercase().contains("parakeet");
+            let supports_lang = true;
             for mode in [UpstreamMode::AudiocppLive, UpstreamMode::OpenaiHttp] {
                 let mut tmp_cfg = settings.clone();
                 tmp_cfg.stt_upstream_mode = mode;
                 tmp_cfg.stt_upstream_model = model_id.clone();
                 let mode_tag = if mode == UpstreamMode::AudiocppLive { "audiocpp_live" } else { "openai_http" };
                 let t0 = Instant::now();
-                let first = rt.stt.transcribe(&tmp_cfg, &audio, lang, None).await;
+                let first = rt.stt.transcribe(&tmp_cfg, &audio, lang, prompt_opt.as_deref()).await;
                 let cold_ms = t0.elapsed().as_millis() as u64;
                 match first {
                     Ok(_) => {
                         let t1 = Instant::now();
-                        let second = rt.stt.transcribe(&tmp_cfg, &audio, lang, None).await;
+                        let second = rt.stt.transcribe(&tmp_cfg, &audio, lang, prompt_opt.as_deref()).await;
                         let warm_ms = t1.elapsed().as_millis() as u64;
                         let (ok, text, err) = match second {
                             Ok(r) => (true, r.text, None),
                             Err(e) => (false, String::new(), Some(e)),
+                        };
+                        let (quality_score, composite_score) = if ok {
+                            score_stt_candidate(&text, &reference_phrase, warm_ms, supports_lang, supports_boost)
+                        } else {
+                            (0, 99_999.0)
                         };
                         out.push(SttBenchCandidate {
                             id: format!("{mode_tag}:{model_id}"),
@@ -239,6 +337,10 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                             warm_ms,
                             audio_ms,
                             rtf: round3(warm_ms as f32 / audio_ms.max(1) as f32),
+                            quality_score,
+                            supports_language_pin: supports_lang,
+                            supports_prompt_boost: supports_boost,
+                            composite_score,
                             ok,
                             sample_text: text,
                             error: err,
@@ -256,6 +358,10 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                             warm_ms: 0,
                             audio_ms,
                             rtf: 0.0,
+                            quality_score: 0,
+                            supports_language_pin: supports_lang,
+                            supports_prompt_boost: supports_boost,
+                            composite_score: 99_999.0,
                             ok: false,
                             sample_text: String::new(),
                             error: Some(e),
@@ -273,6 +379,8 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             MODEL_SPECS.iter().filter(|s| s.role == "stt" && rt.local_stt.is_model_installed(s.key)).map(|s| (s.key, s.family)).collect();
         for (model_key, family) in installed_stt {
             let static_shape = family == "whisper";
+            let supports_lang = family != "parakeet_tdt";
+            let supports_boost = family != "parakeet_tdt";
             let accel_plan = benchmark_accel_plan(static_shape);
             for (accel, provider, dev_class, unavailable_reason) in &accel_plan {
                 if let Some(reason) = unavailable_reason {
@@ -287,6 +395,10 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                         warm_ms: 0,
                         audio_ms,
                         rtf: 0.0,
+                        quality_score: 0,
+                        supports_language_pin: supports_lang,
+                        supports_prompt_boost: supports_boost,
+                        composite_score: 99_999.0,
                         ok: false,
                         sample_text: String::new(),
                         error: Some(reason.clone()),
@@ -321,6 +433,11 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                 .unwrap_or_else(|_| Ok((25_000, 0, false, String::new(), Some("benchmark timed out (>25s)".to_string()))))
                 .unwrap_or_else(|e| (0, 0, false, String::new(), Some(e.to_string())));
 
+                let (quality_score, composite_score) = if bench.2 {
+                    score_stt_candidate(&bench.3, &reference_phrase, bench.1, supports_lang, supports_boost)
+                } else {
+                    (0, 99_999.0)
+                };
                 out.push(SttBenchCandidate {
                     id: format!("local_onnx:{model_key}:{}", accel.as_str()),
                     mode: UpstreamMode::LocalOnnx,
@@ -332,6 +449,10 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                     warm_ms: bench.1,
                     audio_ms,
                     rtf: round3(bench.1 as f32 / audio_ms.max(1) as f32),
+                    quality_score,
+                    supports_language_pin: supports_lang,
+                    supports_prompt_boost: supports_boost,
+                    composite_score,
                     ok: bench.2,
                     sample_text: bench.3,
                     error: bench.4,
@@ -343,8 +464,8 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
 
     let (mut remote_res, local_res) = tokio::join!(remote_fut, local_fut);
     remote_res.extend(local_res);
-    remote_res.sort_by(|a, b| b.ok.cmp(&a.ok).then_with(|| a.warm_ms.cmp(&b.warm_ms)));
-    remote_res
+    remote_res.sort_by(|a, b| b.ok.cmp(&a.ok).then_with(|| a.composite_score.total_cmp(&b.composite_score)));
+    (remote_res, reference_phrase)
 }
 
 /// Build a native TTS benchmark sentence for any of Klar's 67 compiled languages.
@@ -571,20 +692,36 @@ fn benchmark_accel_plan(static_shape_model: bool) -> Vec<(SttAccelerator, String
     plan
 }
 
-fn build_recommendation(stt: &[SttBenchCandidate], tts: &[TtsBenchCandidate], settings: &VoiceSettings) -> BenchmarkRecommendation {
+fn build_recommendation(
+    stt: &[SttBenchCandidate],
+    tts: &[TtsBenchCandidate],
+    settings: &VoiceSettings,
+    language: &str,
+    reference_phrase: &str,
+) -> BenchmarkRecommendation {
     let best_stt = stt.iter().find(|c| c.ok);
     let best_tts = tts.iter().find(|c| c.ok);
+    let lang_upper = language.to_ascii_uppercase();
 
-    let (stt_id, stt_mode, stt_model, stt_accelerator, stt_warm_ms, stt_reason) = match best_stt {
+    let (stt_id, stt_mode, stt_model, stt_accelerator, stt_warm_ms, stt_quality_score, stt_reason) = match best_stt {
         Some(c) => (
             Some(c.id.clone()),
             Some(c.mode),
             Some(c.model.clone()),
             Some(c.accelerator),
             Some(c.warm_ms),
-            format!("Fastest verified STT: {} on {} ({} ms warm, RTF {:.3})", c.model, c.provider, c.warm_ms, c.rtf),
+            Some(c.quality_score),
+            format!(
+                "Best {lang_upper} accuracy & speed: {} on {} ({} ms warm, {}% accuracy{}{})",
+                c.model,
+                c.provider,
+                c.warm_ms,
+                c.quality_score,
+                if c.supports_language_pin { ", lang-pinned" } else { ", auto-lang" },
+                if c.supports_prompt_boost { " + STT Boost" } else { "" },
+            ),
         ),
-        None => (None, None, None, None, None, "No STT candidate succeeded during benchmark".to_string()),
+        None => (None, None, None, None, None, None, "No STT candidate succeeded during benchmark".to_string()),
     };
 
     let (tts_id, tts_engine, tts_model, tts_voice, tts_accelerator, tts_ttfb_ms, tts_total_ms, tts_reason) = match best_tts {
@@ -597,7 +734,7 @@ fn build_recommendation(stt: &[SttBenchCandidate], tts: &[TtsBenchCandidate], se
             Some(c.ttfb_ms),
             Some(c.total_ms),
             format!(
-                "Lowest-latency TTS: {} ({}) on {} (TTFB {} ms, total {} ms, RTF {:.3})",
+                "Lowest-latency {lang_upper} TTS: {} ({}) on {} (TTFB {} ms, total {} ms, RTF {:.3})",
                 c.model, c.voice, c.provider, c.ttfb_ms, c.total_ms, c.rtf
             ),
         ),
@@ -615,11 +752,14 @@ fn build_recommendation(stt: &[SttBenchCandidate], tts: &[TtsBenchCandidate], se
     let estimated_voice_pipeline_ms = eos_ms + stt_warm_ms.unwrap_or(180) + 8 + tts_ttfb_ms.unwrap_or(50);
 
     BenchmarkRecommendation {
+        benchmark_language: language.to_string(),
+        reference_phrase: reference_phrase.to_string(),
         stt_id,
         stt_mode,
         stt_model,
         stt_accelerator,
         stt_warm_ms,
+        stt_quality_score,
         stt_reason,
         tts_id,
         tts_engine,

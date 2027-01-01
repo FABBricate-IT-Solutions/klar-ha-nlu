@@ -7,7 +7,7 @@
 root = "custom_components/klar_nlu"
 # Lines of Python in the integration, all files together (blank lines and comments included). Raising it
 # needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
-line_budget = 11700
+line_budget = 11900
 line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
@@ -158,6 +158,12 @@ kind = "logic"
 job = "Build capped multi-tier ASR bias prompts from household entities, custom anchors, trainer terms, and command vocabulary."
 
 [[responsibility.module]]
+path = "src/speech/asr_boost_commands.rs"
+owner = "engine"
+kind = "logic"
+job = "Extract language-specific Klar command lexicon, clean room/compound terms, and HA technical noise filters for ASR boosting."
+
+[[responsibility.module]]
 path = "src/voice/people.rs"
 owner = "engine"
 kind = "logic"
@@ -182,6 +188,12 @@ kind = "logic"
 job = "Native pure-Rust Kokoro-82M ONNX TTS session, NPZ voice bank loader, text normalizer, and IPA tokenizer."
 
 [[responsibility.module]]
+path = "src/voice/tts_voices.rs"
+owner = "engine"
+kind = "logic"
+job = "Persist saved TTS voice profiles, standard voice presets, per-model capabilities, WAV normalization, and base64 codec."
+
+[[responsibility.module]]
 path = "src/voice/benchmark.rs"
 owner = "engine"
 kind = "logic"
@@ -192,6 +204,12 @@ path = "web/src/components/voice/VoiceEngine.tsx"
 owner = "operator-ui"
 kind = "logic"
 job = "Klar Voice engine settings panel for STT backend, hardware acceleration, DSP tuning, and diagnostic logs."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceTtsStudioCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "TTS Voice Studio for browsing standard voices, managing saved voice profiles, and launching cloning and voice design."
 
 [[responsibility.module]]
 path = "web/src/components/voice/voiceApi.ts"

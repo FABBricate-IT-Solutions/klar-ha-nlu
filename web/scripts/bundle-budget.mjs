@@ -53,8 +53,10 @@ const BUDGET = {
   // 4990/1705 JS: lazy-loaded Klar Voice Auto-Benchmark (CPU/GPU/NPU/Hybrid), Unified Rust TTS Engine
   // (Kokoro/NeuTTS-Mini/MingTTS/QwenTTS), Automatic STT Trainer cards, and 25 native voice UI keys
   // translated across all 67 locales (browsers load 1 lazy pack; first-paint entry stays ~384 kB / 500 kB gzip).
-  js: { raw: 4990 * KB, gzip: 1705 * KB },
-  css: { raw: 208 * KB, gzip: 35 * KB },
+  // 5050/1720 JS + 218/36 CSS: lazy-loaded TTS Voice Studio (Standard Voices browser, Saved Voices library,
+  // browser WAV mic recorder, Voice Cloning & Voice Design panels; first-paint entry stays ~384 kB / 500 kB gzip).
+  js: { raw: 5050 * KB, gzip: 1720 * KB },
+  css: { raw: 218 * KB, gzip: 36 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

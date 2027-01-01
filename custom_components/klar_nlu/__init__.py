@@ -56,6 +56,7 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.TTS,
 ]
 _LOGGER = logging.getLogger(__name__)
 

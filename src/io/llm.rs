@@ -24,6 +24,8 @@ use tokio_stream::wrappers::UnboundedReceiverStream;
 
 pub(crate) const LLM_FILE: &str = "llm_endpoint.json";
 
+#[path = "llm_eval.rs"]
+mod llm_eval;
 #[path = "llm_probe.rs"]
 mod llm_probe;
 
@@ -132,6 +134,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/llm/models", post(list_endpoint_models))
         .route("/api/v2/llm/probe", post(llm_probe::llm_probe))
         .route("/api/v2/llm/chat", post(llm_chat))
+        .route("/api/v2/llm/evaluate", post(llm_eval::llm_evaluate))
         .route("/api/v2/llm/refine", post(llm_refine))
         .route("/api/v2/llm/assist", post(llm_assist))
         .route("/api/v2/policies/trainer/chat", post(crate::io::trainer::trainer_chat))

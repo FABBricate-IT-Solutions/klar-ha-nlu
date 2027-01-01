@@ -318,6 +318,12 @@ fn all_67_compiled_languages_generate_valid_command_boost_and_tts_phrase() {
         let tok_count = estimate_tokens(&out.prompt);
         assert!(tok_count <= DEFAULT_MAX_TOKENS, "{code}: exceeded token budget ({tok_count})");
         assert!(!out.terms.is_empty(), "{code}: empty STT boost");
+        let tier5_count = out.terms.iter().filter(|t| t.tier == 5).count();
+        assert!(tier5_count >= 10, "{code}: expected >=10 native Klar language lexicon words in boost, got {tier5_count}");
+        if code.starts_with("de") {
+            assert!(!out.prompt.contains("Garagentuer"), "{code}: folded Garagentuer leaked: {}", out.prompt);
+            assert!(!out.prompt.contains("Tuerschloss"), "{code}: folded Tuerschloss leaked: {}", out.prompt);
+        }
         let phrase = klar_nlu::voice::benchmark::benchmark_phrase_for_language(code);
         assert!(!phrase.trim().is_empty(), "{code}: empty native TTS benchmark phrase");
         let espeak = klar_nlu::voice::tts_kokoro::espeak_voice_for_lang(code);
