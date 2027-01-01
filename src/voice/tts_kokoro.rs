@@ -18,7 +18,7 @@ use ort::session::Session;
 #[cfg(feature = "voice-onnx")]
 use ort::value::Tensor;
 #[cfg(feature = "voice-onnx")]
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
 #[cfg(feature = "voice-onnx")]
 use tracing::info;
 
@@ -577,6 +577,8 @@ pub struct KokoroOnnxEngine {
     threads: usize,
     #[cfg(feature = "voice-onnx")]
     cache: Mutex<Option<LoadedKokoro>>,
+    #[cfg(feature = "voice-onnx")]
+    token_cache: RwLock<HashMap<String, Vec<i64>>>,
 }
 
 impl KokoroOnnxEngine {
@@ -586,6 +588,8 @@ impl KokoroOnnxEngine {
             threads: threads.max(1),
             #[cfg(feature = "voice-onnx")]
             cache: Mutex::new(None),
+            #[cfg(feature = "voice-onnx")]
+            token_cache: RwLock::new(HashMap::new()),
         }
     }
 
@@ -593,7 +597,30 @@ impl KokoroOnnxEngine {
         #[cfg(feature = "voice-onnx")]
         {
             *self.cache.lock() = None;
+            self.token_cache.write().clear();
         }
+    }
+
+    /// Pre-phonemize a sentence into cached Kokoro IPA token IDs (lock-free & parallel-safe across sentences).
+    pub fn phonemize_cached(&self, text: &str, language: &str) -> Vec<i64> {
+        #[cfg(feature = "voice-onnx")]
+        let key = format!("{language}|{text}");
+        #[cfg(feature = "voice-onnx")]
+        if let Some(hit) = self.token_cache.read().get(&key).cloned() {
+            return hit;
+        }
+        let normalized = normalize_tts_text(text, language);
+        let ipa = text_to_ipa(&normalized, language);
+        let tokens = ipa_to_kokoro_tokens(&ipa);
+        #[cfg(feature = "voice-onnx")]
+        {
+            let mut map = self.token_cache.write();
+            if map.len() >= 256 {
+                map.clear();
+            }
+            map.insert(key, tokens.clone());
+        }
+        tokens
     }
 
     pub fn is_available(&self, custom_dir: &str) -> bool {
@@ -626,9 +653,7 @@ impl KokoroOnnxEngine {
         {
             let (model_path, voices_path) = resolve_kokoro_paths(&self.models_dir, custom_dir)
                 .ok_or_else(|| "Kokoro ONNX model (kokoro-martin.onnx + voices-martin.npz) not found".to_string())?;
-            let normalized = normalize_tts_text(text, language);
-            let ipa = text_to_ipa(&normalized, language);
-            let tokens = ipa_to_kokoro_tokens(&ipa);
+            let tokens = self.phonemize_cached(text, language);
             if tokens.len() <= 2 {
                 return Ok(Vec::new());
             }

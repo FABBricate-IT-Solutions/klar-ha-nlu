@@ -253,29 +253,32 @@ async fn handle_connection(
                     continue;
                 }
                 let samples = pcm16_to_f32(&payload);
-                let mono: Vec<f32> = if in_channels > 1 {
+                let mut audio: Vec<f32> = if in_channels > 1 {
                     let ch = in_channels as usize;
-                    samples.chunks_exact(ch).map(|f| f.iter().sum::<f32>() / ch as f32).collect()
-                } else {
+                    let mono: Vec<f32> = samples.chunks_exact(ch).map(|f| f.iter().sum::<f32>() / ch as f32).collect();
+                    if in_rate == SAMPLE_RATE {
+                        mono
+                    } else {
+                        resample_linear(&mono, in_rate, SAMPLE_RATE)
+                    }
+                } else if in_rate == SAMPLE_RATE {
+                    // Zero-copy fast path for standard 16 kHz mono Assist satellites.
                     samples
-                };
-                let resampled = resample_linear(&mono, in_rate, SAMPLE_RATE);
-                let filtered = hp.process(&resampled);
-                let cut = filtered.len().min(chime_cut_remaining);
-                chime_cut_remaining -= cut;
-                let (cut_part, live_part) = filtered.split_at(cut);
-                let live_audio = if live_part.is_empty() {
-                    Vec::new()
-                } else if agc_enabled {
-                    agc.process(live_part)
                 } else {
-                    live_part.to_vec()
+                    resample_linear(&samples, in_rate, SAMPLE_RATE)
                 };
+                hp.process_in_place(&mut audio);
+                let cut = audio.len().min(chime_cut_remaining);
+                chime_cut_remaining -= cut;
+                if agc_enabled && cut < audio.len() {
+                    agc.process_in_place(&mut audio[cut..]);
+                }
+                let live_audio = &audio[cut..];
 
                 if let Some(ref sat_id) = enrolling_sat_id {
                     if !live_audio.is_empty() {
                         if let Some(enr) = rt.satellites.active_enrollment(sat_id) {
-                            let evs = enr.enrollment.lock().feed(&live_audio);
+                            let evs = enr.enrollment.lock().feed(live_audio);
                             let is_done = evs.iter().any(|e| matches!(e, EnrollEvent::Done { .. }));
                             for ev in evs {
                                 if let Ok(val) = serde_json::to_value(&ev) {
@@ -303,15 +306,6 @@ async fn handle_connection(
                     }
                     continue;
                 }
-
-                let audio = if cut_part.is_empty() {
-                    live_audio
-                } else {
-                    let mut combined = Vec::with_capacity(cut_part.len() + live_audio.len());
-                    combined.extend_from_slice(cut_part);
-                    combined.extend_from_slice(&live_audio);
-                    combined
-                };
 
                 if let Some(ref mut session) = vm_session {
                     for ev in session.feed(&audio) {

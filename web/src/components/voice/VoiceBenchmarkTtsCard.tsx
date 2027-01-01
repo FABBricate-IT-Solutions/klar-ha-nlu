@@ -92,6 +92,26 @@ export function VoiceBenchmarkTtsCard({
   };
 
   const ttsStatus = status.tts;
+  const maxSttMs = Math.max(1, ...(bench?.stt_candidates.filter((c) => c.ok).map((c) => c.warm_ms) ?? [1]));
+  const maxTtsMs = Math.max(1, ...(bench?.tts_candidates.filter((c) => c.ok).map((c) => c.total_ms) ?? [1]));
+  const eosMs =
+    bench?.recommendation.recommended_eos === "ultrafast"
+      ? 220
+      : bench?.recommendation.recommended_eos === "fast"
+        ? 350
+        : 550;
+  const sttMs = bench?.recommendation.stt_warm_ms ?? 45;
+  const ttsTtfbMs = bench?.recommendation.tts_ttfb_ms ?? 16;
+  const nluMs = 8;
+  const pipeTotal = Math.max(1, eosMs + sttMs + nluMs + ttsTtfbMs);
+  const devColor = (dev: string) =>
+    dev === "gpu"
+      ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300"
+      : dev === "npu"
+        ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+        : dev === "hybrid"
+          ? "border-violet-500/40 bg-violet-500/10 text-violet-300"
+          : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -108,7 +128,7 @@ export function VoiceBenchmarkTtsCard({
             </div>
             {bench ? (
               <Badge variant="outline" className="mono text-[11px] border-emerald-500/40 bg-emerald-500/10 text-emerald-300">
-                ~{bench.recommendation.estimated_voice_pipeline_ms} ms
+                <ZapIcon className="size-3 mr-1" />~{bench.recommendation.estimated_voice_pipeline_ms} ms
               </Badge>
             ) : null}
           </div>
@@ -126,52 +146,106 @@ export function VoiceBenchmarkTtsCard({
           </div>
 
           {bench ? (
-            <div className="flex flex-col gap-2.5">
-              <div className="rounded-lg border border-primary/30 bg-primary/5 p-2.5 flex flex-col gap-1">
-                <span className="font-semibold text-foreground">{msg.voiceBenchRec}</span>
-                <span className="text-[11px] text-muted-foreground">
+            <div className="flex flex-col gap-3">
+              {/* End-to-End Voice Latency Waterfall */}
+              <div className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-background/80 to-emerald-500/5 p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-foreground">{msg.voiceBenchRec}</span>
+                  <span className="mono text-[11px] text-emerald-300 font-semibold">
+                    EOS {eosMs}ms · STT {sttMs}ms · NLU {nluMs}ms · TTS {ttsTtfbMs}ms
+                  </span>
+                </div>
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/40">
+                  <div className="bg-amber-400/85" style={{ width: `${(eosMs / pipeTotal) * 100}%` }} />
+                  <div className="bg-emerald-400" style={{ width: `${(sttMs / pipeTotal) * 100}%` }} />
+                  <div className="bg-primary" style={{ width: `${Math.max(3, (nluMs / pipeTotal) * 100)}%` }} />
+                  <div className="bg-cyan-400" style={{ width: `${Math.max(4, (ttsTtfbMs / pipeTotal) * 100)}%` }} />
+                </div>
+                <span className="text-[11px] text-muted-foreground leading-snug">
                   <strong className="text-foreground">STT:</strong> {bench.recommendation.stt_reason}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground leading-snug">
                   <strong className="text-foreground">TTS:</strong> {bench.recommendation.tts_reason}
                 </span>
               </div>
 
               {bench.stt_candidates.length > 0 ? (
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <span className="font-medium text-muted-foreground">STT ({bench.stt_candidates.length})</span>
-                  {bench.stt_candidates.slice(0, 6).map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-border/60 bg-background/60 px-2.5 py-1.5"
-                    >
-                      <span className="truncate font-medium">
-                        {c.model} <span className="text-muted-foreground">({c.device_class.toUpperCase()})</span>
-                      </span>
-                      <span className="mono text-[11px] shrink-0">
-                        {c.ok ? `${c.warm_ms} ms · RTF ${c.rtf}` : de ? "Fehler" : "Error"}
-                      </span>
-                    </div>
-                  ))}
+                  {bench.stt_candidates.slice(0, 5).map((c, idx) => {
+                    const winner = idx === 0 && c.ok;
+                    const pct = c.ok ? Math.max(8, Math.min(100, Math.round((c.warm_ms / maxSttMs) * 100))) : 0;
+                    return (
+                      <div
+                        key={c.id}
+                        className={`flex flex-col gap-1 rounded-lg border px-2.5 py-2 transition ${
+                          winner ? "border-emerald-500/45 bg-emerald-500/10" : "border-border/60 bg-background/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {winner ? <SparklesIcon className="size-3.5 text-emerald-400 shrink-0" /> : null}
+                            <span className="truncate font-medium text-foreground">{c.model}</span>
+                            <Badge variant="outline" className={`mono h-4 px-1.5 text-[10px] ${devColor(c.device_class)}`}>
+                              {c.device_class.toUpperCase()}
+                            </Badge>
+                          </div>
+                          <span className="mono text-[11px] shrink-0 font-medium">
+                            {c.ok ? `${c.warm_ms} ms · RTF ${c.rtf}` : "Error"}
+                          </span>
+                        </div>
+                        {c.ok ? (
+                          <div className="h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                            <div
+                              className={winner ? "h-full bg-emerald-400" : "h-full bg-muted-foreground/50"}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : null}
 
               {bench.tts_candidates.length > 0 ? (
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <span className="font-medium text-muted-foreground">TTS ({bench.tts_candidates.length})</span>
-                  {bench.tts_candidates.slice(0, 6).map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center justify-between gap-2 rounded-md border border-border/60 bg-background/60 px-2.5 py-1.5"
-                    >
-                      <span className="truncate font-medium">
-                        {c.model} <span className="text-muted-foreground">({c.voice} · {c.device_class.toUpperCase()})</span>
-                      </span>
-                      <span className="mono text-[11px] shrink-0">
-                        {c.ok ? `TTFB ${c.ttfb_ms} ms · ${c.total_ms} ms` : de ? "Fehler" : "Error"}
-                      </span>
-                    </div>
-                  ))}
+                  {bench.tts_candidates.slice(0, 5).map((c, idx) => {
+                    const winner = idx === 0 && c.ok;
+                    const pct = c.ok ? Math.max(6, Math.min(100, Math.round((c.total_ms / maxTtsMs) * 100))) : 0;
+                    return (
+                      <div
+                        key={c.id}
+                        className={`flex flex-col gap-1 rounded-lg border px-2.5 py-2 transition ${
+                          winner ? "border-cyan-500/45 bg-cyan-500/10" : "border-border/60 bg-background/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {winner ? <ZapIcon className="size-3.5 text-cyan-400 shrink-0" /> : null}
+                            <span className="truncate font-medium text-foreground">
+                              {c.model} <span className="text-muted-foreground">({c.voice})</span>
+                            </span>
+                            <Badge variant="outline" className={`mono h-4 px-1.5 text-[10px] ${devColor(c.device_class)}`}>
+                              {c.device_class.toUpperCase()}
+                            </Badge>
+                          </div>
+                          <span className="mono text-[11px] shrink-0 font-medium">
+                            {c.ok ? `TTFB ${c.ttfb_ms} ms · ${c.total_ms} ms` : "Error"}
+                          </span>
+                        </div>
+                        {c.ok ? (
+                          <div className="h-1 w-full overflow-hidden rounded-full bg-muted/40">
+                            <div
+                              className={winner ? "h-full bg-cyan-400" : "h-full bg-muted-foreground/50"}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : null}
             </div>

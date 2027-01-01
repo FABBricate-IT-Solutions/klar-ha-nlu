@@ -176,11 +176,14 @@ pub async fn run_auto_benchmark(
 async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) -> Vec<SttBenchCandidate> {
     let audio = synthetic_benchmark_audio();
     let audio_ms = ((audio.len() as u64) * 1000) / SAMPLE_RATE as u64;
-    let mut results = Vec::new();
 
-    // 1. Benchmark reachable audio.cpp / OpenAI GPU ASR endpoints (e.g., cohere-transcribe-nano on Vulkan GPU).
-    let upstream_url = settings.stt_upstream_url.trim();
-    if !upstream_url.is_empty() {
+    // Run remote GPU/HTTP STT benchmarks concurrently with local ONNX CPU STT benchmarks (separate hardware!).
+    let remote_fut = async {
+        let mut out = Vec::new();
+        let upstream_url = settings.stt_upstream_url.trim();
+        if upstream_url.is_empty() {
+            return out;
+        }
         let remote_models = rt.tts.probe_upstream_models(upstream_url).await;
         let mut asr_models: Vec<String> = remote_models
             .into_iter()
@@ -189,7 +192,6 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                 l.contains("transcribe") || l.contains("whisper") || l.contains("asr")
             })
             .collect();
-        // Prioritize streaming Cohere/Whisper models ahead of offline models.
         asr_models.sort_by_key(|id| {
             let l = id.to_ascii_lowercase();
             if l.contains("cohere") {
@@ -226,7 +228,7 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                             Ok(r) => (true, r.text, None),
                             Err(e) => (false, String::new(), Some(e)),
                         };
-                        results.push(SttBenchCandidate {
+                        out.push(SttBenchCandidate {
                             id: format!("{mode_tag}:{model_id}"),
                             mode,
                             model: model_id.clone(),
@@ -243,7 +245,7 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                         });
                     }
                     Err(e) => {
-                        results.push(SttBenchCandidate {
+                        out.push(SttBenchCandidate {
                             id: format!("{mode_tag}:{model_id}"),
                             mode,
                             model: model_id.clone(),
@@ -262,59 +264,64 @@ async fn bench_all_stt(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                 }
             }
         }
-    }
+        out
+    };
 
-    // 2. Benchmark installed Local ONNX STT models across CPU / GPU / NPU / Hybrid.
-    let installed_stt: Vec<&'static str> =
-        MODEL_SPECS.iter().filter(|s| s.role == "stt" && rt.local_stt.is_model_installed(s.key)).map(|s| s.key).collect();
+    let local_fut = async {
+        let mut out = Vec::new();
+        let installed_stt: Vec<&'static str> =
+            MODEL_SPECS.iter().filter(|s| s.role == "stt" && rt.local_stt.is_model_installed(s.key)).map(|s| s.key).collect();
+        let accel_modes = distinct_accel_modes();
+        for model_key in installed_stt {
+            for (accel, provider, dev_class) in &accel_modes {
+                let local_stt = rt.local_stt.clone();
+                let mk = model_key.to_string();
+                let acc = *accel;
+                let samples = audio.clone();
+                let lang_owned = lang.to_string();
+                let bench = tokio::task::spawn_blocking(move || {
+                    local_stt.clear_cache();
+                    let t0 = Instant::now();
+                    let r1 = local_stt.transcribe(&mk, acc, &samples, &lang_owned);
+                    let cold_ms = t0.elapsed().as_millis() as u64;
+                    if let Err(e) = r1 {
+                        return (cold_ms, 0u64, false, String::new(), Some(e));
+                    }
+                    let t1 = Instant::now();
+                    let r2 = local_stt.transcribe(&mk, acc, &samples, &lang_owned);
+                    let warm_ms = t1.elapsed().as_millis() as u64;
+                    match r2 {
+                        Ok(txt) => (cold_ms, warm_ms, true, txt, None),
+                        Err(e) => (cold_ms, warm_ms, false, String::new(), Some(e)),
+                    }
+                })
+                .await
+                .unwrap_or_else(|e| (0, 0, false, String::new(), Some(e.to_string())));
 
-    let accel_modes = distinct_accel_modes();
-    for model_key in installed_stt {
-        for (accel, provider, dev_class) in &accel_modes {
-            let local_stt = rt.local_stt.clone();
-            let mk = model_key.to_string();
-            let acc = *accel;
-            let samples = audio.clone();
-            let lang_owned = lang.to_string();
-            let bench = tokio::task::spawn_blocking(move || {
-                local_stt.clear_cache();
-                let t0 = Instant::now();
-                let r1 = local_stt.transcribe(&mk, acc, &samples, &lang_owned);
-                let cold_ms = t0.elapsed().as_millis() as u64;
-                if let Err(e) = r1 {
-                    return (cold_ms, 0u64, false, String::new(), Some(e));
-                }
-                let t1 = Instant::now();
-                let r2 = local_stt.transcribe(&mk, acc, &samples, &lang_owned);
-                let warm_ms = t1.elapsed().as_millis() as u64;
-                match r2 {
-                    Ok(txt) => (cold_ms, warm_ms, true, txt, None),
-                    Err(e) => (cold_ms, warm_ms, false, String::new(), Some(e)),
-                }
-            })
-            .await
-            .unwrap_or_else(|e| (0, 0, false, String::new(), Some(e.to_string())));
-
-            results.push(SttBenchCandidate {
-                id: format!("local_onnx:{model_key}:{}", accel.as_str()),
-                mode: UpstreamMode::LocalOnnx,
-                model: model_key.to_string(),
-                accelerator: *accel,
-                provider: provider.clone(),
-                device_class: dev_class.clone(),
-                cold_ms: bench.0,
-                warm_ms: bench.1,
-                audio_ms,
-                rtf: round3(bench.1 as f32 / audio_ms.max(1) as f32),
-                ok: bench.2,
-                sample_text: bench.3,
-                error: bench.4,
-            });
+                out.push(SttBenchCandidate {
+                    id: format!("local_onnx:{model_key}:{}", accel.as_str()),
+                    mode: UpstreamMode::LocalOnnx,
+                    model: model_key.to_string(),
+                    accelerator: *accel,
+                    provider: provider.clone(),
+                    device_class: dev_class.clone(),
+                    cold_ms: bench.0,
+                    warm_ms: bench.1,
+                    audio_ms,
+                    rtf: round3(bench.1 as f32 / audio_ms.max(1) as f32),
+                    ok: bench.2,
+                    sample_text: bench.3,
+                    error: bench.4,
+                });
+            }
         }
-    }
+        out
+    };
 
-    results.sort_by(|a, b| b.ok.cmp(&a.ok).then_with(|| a.warm_ms.cmp(&b.warm_ms)));
-    results
+    let (mut remote_res, local_res) = tokio::join!(remote_fut, local_fut);
+    remote_res.extend(local_res);
+    remote_res.sort_by(|a, b| b.ok.cmp(&a.ok).then_with(|| a.warm_ms.cmp(&b.warm_ms)));
+    remote_res
 }
 
 /// Build a native TTS benchmark sentence for any of Klar's 67 compiled languages.
@@ -338,13 +345,15 @@ pub fn benchmark_phrase_for_language(lang: &str) -> String {
 async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) -> Vec<TtsBenchCandidate> {
     let phrase_owned = benchmark_phrase_for_language(lang);
     let phrase = phrase_owned.as_str();
-    let mut results = Vec::new();
 
-    // 1. Local ONNX Kokoro across CPU / GPU / NPU / Hybrid when installed.
-    if rt.tts.kokoro.is_available(&settings.tts_kokoro_dir) {
+    // Run local Kokoro ONNX (CPU) concurrently with remote Vulkan GPU audio.cpp TTS (separate hardware!).
+    let kokoro_fut = async {
+        let mut out = Vec::new();
+        if !rt.tts.kokoro.is_available(&settings.tts_kokoro_dir) {
+            return out;
+        }
         for (accel, provider, dev_class) in distinct_accel_modes() {
             rt.tts.kokoro.clear_cache();
-            // Warmup call
             let _ = rt
                 .tts
                 .synthesize_pcm(settings, "Hallo.", Some(TtsEngineKind::Kokoro), None, Some("martin"), Some(lang), None, Some(accel), true)
@@ -356,7 +365,7 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             match res {
                 Ok((_, meta)) => {
                     let score = 0.65 * meta.ttfb_ms as f32 + 0.35 * meta.total_ms as f32;
-                    results.push(TtsBenchCandidate {
+                    out.push(TtsBenchCandidate {
                         id: format!("kokoro:martin:{}", accel.as_str()),
                         engine: TtsEngineKind::Kokoro,
                         model: "kokoro-82m-onnx".to_string(),
@@ -375,7 +384,7 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                     });
                 }
                 Err(e) => {
-                    results.push(TtsBenchCandidate {
+                    out.push(TtsBenchCandidate {
                         id: format!("kokoro:martin:{}", accel.as_str()),
                         engine: TtsEngineKind::Kokoro,
                         model: "kokoro-82m-onnx".to_string(),
@@ -395,74 +404,79 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
                 }
             }
         }
-    }
+        out
+    };
 
-    // 2. Streaming NeuTTS-Mini, MingTTS & QwenTTS via configured local GPU/CPU servers.
-    let remote_models = rt.tts.probe_upstream_models(&settings.tts_upstream_url).await;
-    let mut remote_specs: Vec<(TtsEngineKind, String, String, bool)> = Vec::new();
-    if remote_models.iter().any(|m| m == "neutts-mini") {
-        remote_specs.push((TtsEngineKind::NeuttsMini, "neutts-mini".into(), "felix".into(), true));
-    }
-    if remote_models.iter().any(|m| m == "ming-tts") {
-        remote_specs.push((TtsEngineKind::MingTts, "ming-tts".into(), "lena".into(), true));
-    }
-    if remote_models.iter().any(|m| m == "ming3-audio-tts") {
-        remote_specs.push((TtsEngineKind::MingTts, "ming3-audio-tts".into(), "US_James".into(), false));
-    }
-    if !settings.tts_qwen_url.trim().is_empty() || remote_models.iter().any(|m| m.to_ascii_lowercase().contains("qwen")) {
-        remote_specs.push((TtsEngineKind::QwenTts, settings.tts_qwen_model.clone(), "qwen_default".into(), true));
-    }
+    let remote_fut = async {
+        let mut out = Vec::new();
+        let remote_models = rt.tts.probe_upstream_models(&settings.tts_upstream_url).await;
+        let mut remote_specs: Vec<(TtsEngineKind, String, String, bool)> = Vec::new();
+        if remote_models.iter().any(|m| m == "neutts-mini") {
+            remote_specs.push((TtsEngineKind::NeuttsMini, "neutts-mini".into(), "felix".into(), true));
+        }
+        if remote_models.iter().any(|m| m == "ming-tts") {
+            remote_specs.push((TtsEngineKind::MingTts, "ming-tts".into(), "lena".into(), true));
+        }
+        if remote_models.iter().any(|m| m == "ming3-audio-tts") {
+            remote_specs.push((TtsEngineKind::MingTts, "ming3-audio-tts".into(), "US_James".into(), false));
+        }
+        if !settings.tts_qwen_url.trim().is_empty() || remote_models.iter().any(|m| m.to_ascii_lowercase().contains("qwen")) {
+            remote_specs.push((TtsEngineKind::QwenTts, settings.tts_qwen_model.clone(), "qwen_default".into(), true));
+        }
 
-    for (engine, model, voice, stream_flag) in remote_specs {
-        let mut cfg = settings.clone();
-        cfg.tts_streaming = stream_flag;
-        // Warmup once
-        let _ = rt.tts.synthesize_pcm(&cfg, "Hallo.", Some(engine), Some(&model), Some(&voice), Some(lang), None, None, true).await;
-        match rt.tts.synthesize_pcm(&cfg, phrase, Some(engine), Some(&model), Some(&voice), Some(lang), None, None, true).await {
-            Ok((_, meta)) => {
-                let score = 0.65 * meta.ttfb_ms as f32 + 0.35 * meta.total_ms as f32;
-                results.push(TtsBenchCandidate {
-                    id: format!("{}:{model}:{voice}", engine.as_str()),
-                    engine,
-                    model,
-                    voice,
-                    accelerator: SttAccelerator::Gpu,
-                    provider: "Vulkan / Local Audio.cpp GPU".to_string(),
-                    device_class: "gpu".to_string(),
-                    streaming: meta.streaming,
-                    ttfb_ms: meta.ttfb_ms,
-                    total_ms: meta.total_ms,
-                    audio_ms: meta.audio_ms,
-                    rtf: meta.rtf,
-                    perceived_score_ms: (score * 10.0).round() / 10.0,
-                    ok: true,
-                    error: None,
-                });
-            }
-            Err(e) => {
-                results.push(TtsBenchCandidate {
-                    id: format!("{}:{model}:{voice}", engine.as_str()),
-                    engine,
-                    model,
-                    voice,
-                    accelerator: SttAccelerator::Gpu,
-                    provider: "Vulkan / Local Audio.cpp GPU".to_string(),
-                    device_class: "gpu".to_string(),
-                    streaming: stream_flag,
-                    ttfb_ms: 0,
-                    total_ms: 0,
-                    audio_ms: 0,
-                    rtf: 0.0,
-                    perceived_score_ms: 99_999.0,
-                    ok: false,
-                    error: Some(e),
-                });
+        for (engine, model, voice, stream_flag) in remote_specs {
+            let mut cfg = settings.clone();
+            cfg.tts_streaming = stream_flag;
+            let _ = rt.tts.synthesize_pcm(&cfg, "Hallo.", Some(engine), Some(&model), Some(&voice), Some(lang), None, None, true).await;
+            match rt.tts.synthesize_pcm(&cfg, phrase, Some(engine), Some(&model), Some(&voice), Some(lang), None, None, true).await {
+                Ok((_, meta)) => {
+                    let score = 0.65 * meta.ttfb_ms as f32 + 0.35 * meta.total_ms as f32;
+                    out.push(TtsBenchCandidate {
+                        id: format!("{}:{model}:{voice}", engine.as_str()),
+                        engine,
+                        model,
+                        voice,
+                        accelerator: SttAccelerator::Gpu,
+                        provider: "Vulkan / Local Audio.cpp GPU".to_string(),
+                        device_class: "gpu".to_string(),
+                        streaming: meta.streaming,
+                        ttfb_ms: meta.ttfb_ms,
+                        total_ms: meta.total_ms,
+                        audio_ms: meta.audio_ms,
+                        rtf: meta.rtf,
+                        perceived_score_ms: (score * 10.0).round() / 10.0,
+                        ok: true,
+                        error: None,
+                    });
+                }
+                Err(e) => {
+                    out.push(TtsBenchCandidate {
+                        id: format!("{}:{model}:{voice}", engine.as_str()),
+                        engine,
+                        model,
+                        voice,
+                        accelerator: SttAccelerator::Gpu,
+                        provider: "Vulkan / Local Audio.cpp GPU".to_string(),
+                        device_class: "gpu".to_string(),
+                        streaming: stream_flag,
+                        ttfb_ms: 0,
+                        total_ms: 0,
+                        audio_ms: 0,
+                        rtf: 0.0,
+                        perceived_score_ms: 99_999.0,
+                        ok: false,
+                        error: Some(e),
+                    });
+                }
             }
         }
-    }
+        out
+    };
 
-    results.sort_by(|a, b| b.ok.cmp(&a.ok).then_with(|| a.perceived_score_ms.total_cmp(&b.perceived_score_ms)));
-    results
+    let (mut kokoro_res, remote_res) = tokio::join!(kokoro_fut, remote_fut);
+    kokoro_res.extend(remote_res);
+    kokoro_res.sort_by(|a, b| b.ok.cmp(&a.ok).then_with(|| a.perceived_score_ms.total_cmp(&b.perceived_score_ms)));
+    kokoro_res
 }
 
 fn distinct_accel_modes() -> Vec<(SttAccelerator, String, String)> {

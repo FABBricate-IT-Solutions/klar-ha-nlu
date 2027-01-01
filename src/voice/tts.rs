@@ -382,15 +382,44 @@ impl TtsEngine {
                 let kokoro = Arc::clone(&self.kokoro);
                 let custom_dir = settings.tts_kokoro_dir.clone();
                 let pause_bytes = vec![0u8; ((KOKORO_SAMPLE_RATE as f32 * 0.14) as usize) * 2];
-                for (idx, sentence) in sentences.iter().enumerate() {
+
+                // Concurrently pre-phonemize all sentences in parallel so espeak-ng never serializes across multi-sentence replies.
+                if sentences.len() > 1 {
+                    let mut g2p_handles = Vec::with_capacity(sentences.len());
+                    for s in &sentences {
+                        let k = Arc::clone(&kokoro);
+                        let s_owned = s.clone();
+                        let l_owned = language.to_string();
+                        g2p_handles.push(tokio::task::spawn_blocking(move || k.phonemize_cached(&s_owned, &l_owned)));
+                    }
+                    for h in g2p_handles {
+                        let _ = h.await;
+                    }
+                }
+
+                // Pipeline sentence synthesis concurrently with PCM chunk streaming: start sentence i+1 while sentence i flushes!
+                let mut next_synth = sentences.first().map(|s| {
                     let k = Arc::clone(&kokoro);
-                    let s = sentence.clone();
+                    let s_owned = s.clone();
                     let v = voice.clone();
                     let l = language.to_string();
                     let cd = custom_dir.clone();
-                    let samples = tokio::task::spawn_blocking(move || k.synthesize_sentence(&s, &v, speed, &l, accel, &cd))
-                        .await
-                        .map_err(|e| format!("kokoro join error: {e}"))??;
+                    tokio::task::spawn_blocking(move || k.synthesize_sentence(&s_owned, &v, speed, &l, accel, &cd))
+                });
+                for idx in 0..sentences.len() {
+                    let current = next_synth.take();
+                    if let Some(next_s) = sentences.get(idx + 1) {
+                        let k = Arc::clone(&kokoro);
+                        let s_owned = next_s.clone();
+                        let v = voice.clone();
+                        let l = language.to_string();
+                        let cd = custom_dir.clone();
+                        next_synth = Some(tokio::task::spawn_blocking(move || k.synthesize_sentence(&s_owned, &v, speed, &l, accel, &cd)));
+                    }
+                    let Some(handle) = current else {
+                        break;
+                    };
+                    let samples = handle.await.map_err(|e| format!("kokoro join error: {e}"))??;
                     if !samples.is_empty() {
                         let pcm = f32_to_pcm16(&samples);
                         if ttfb_ms.is_none() {

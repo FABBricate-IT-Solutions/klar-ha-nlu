@@ -327,38 +327,54 @@ impl VoiceRuntime {
 
     pub fn spawn_background(self: &Arc<Self>, shutdown: watch::Receiver<bool>) {
         self.ha.spawn(shutdown.clone());
-        // Background startup pre-warm of active local ONNX STT & Kokoro TTS so the first voice turn has 0 ms cold-load.
+        // Parallel startup pre-warming of Local ONNX STT, Kokoro ONNX TTS & frequent reply cache entries
+        // so the very first voice turn incurs zero cold-load penalty.
         let rt_warm = Arc::clone(self);
         tokio::spawn(async move {
             let cfg = rt_warm.settings.get();
-            if cfg.stt_upstream_mode == UpstreamMode::LocalOnnx && rt_warm.local_stt.is_model_installed(&cfg.local_stt_model) {
-                let stt = Arc::clone(&rt_warm.local_stt);
-                let model = cfg.local_stt_model.clone();
-                let acc = cfg.stt_accelerator;
-                let _ = tokio::task::spawn_blocking(move || {
-                    if let Err(e) = stt.prewarm(&model, acc) {
-                        debug!("Local ONNX STT prewarm skipped ({model}): {e}");
+            let warm_stt = async {
+                if cfg.stt_upstream_mode == UpstreamMode::LocalOnnx && rt_warm.local_stt.is_model_installed(&cfg.local_stt_model) {
+                    let stt = Arc::clone(&rt_warm.local_stt);
+                    let model = cfg.local_stt_model.clone();
+                    let acc = cfg.stt_accelerator;
+                    let _ = tokio::task::spawn_blocking(move || {
+                        if let Err(e) = stt.prewarm(&model, acc) {
+                            debug!("Local ONNX STT prewarm skipped ({model}): {e}");
+                        } else {
+                            info!("Pre-warmed Local ONNX STT model '{model}' (accel={})", acc.as_str());
+                        }
+                    })
+                    .await;
+                }
+            };
+            let warm_tts = async {
+                if cfg.tts_engine == TtsEngineKind::Kokoro && rt_warm.tts.kokoro.is_available(&cfg.tts_kokoro_dir) {
+                    let kokoro = Arc::clone(&rt_warm.tts.kokoro);
+                    let dir = cfg.tts_kokoro_dir.clone();
+                    let acc = cfg.tts_accelerator;
+                    let voice = cfg.tts_voice.clone();
+                    let lang = cfg.default_language.clone();
+                    let _ = tokio::task::spawn_blocking(move || {
+                        if let Err(e) = kokoro.synthesize_sentence("Hallo.", &voice, 1.0, &lang, acc, &dir) {
+                            debug!("Kokoro ONNX TTS prewarm skipped: {e}");
+                        } else {
+                            info!("Pre-warmed Kokoro ONNX TTS (voice={voice}, accel={})", acc.as_str());
+                        }
+                    })
+                    .await;
+                }
+                if cfg.tts_cache_enabled {
+                    let acks: &[&str] = if cfg.default_language.to_ascii_lowercase().starts_with("de") {
+                        &["Alles klar.", "Erledigt."]
                     } else {
-                        info!("Pre-warmed Local ONNX STT model '{model}' (accel={})", acc.as_str());
+                        &["Done.", "Okay."]
+                    };
+                    for phrase in acks {
+                        let _ = rt_warm.tts.synthesize_pcm(&cfg, phrase, None, None, None, None, None, None, false).await;
                     }
-                })
-                .await;
-            }
-            if cfg.tts_engine == TtsEngineKind::Kokoro && rt_warm.tts.kokoro.is_available(&cfg.tts_kokoro_dir) {
-                let kokoro = Arc::clone(&rt_warm.tts.kokoro);
-                let dir = cfg.tts_kokoro_dir.clone();
-                let acc = cfg.tts_accelerator;
-                let voice = cfg.tts_voice.clone();
-                let lang = cfg.default_language.clone();
-                let _ = tokio::task::spawn_blocking(move || {
-                    if let Err(e) = kokoro.synthesize_sentence("Hallo.", &voice, 1.0, &lang, acc, &dir) {
-                        debug!("Kokoro ONNX TTS prewarm skipped: {e}");
-                    } else {
-                        info!("Pre-warmed Kokoro ONNX TTS (voice={voice}, accel={})", acc.as_str());
-                    }
-                })
-                .await;
-            }
+                }
+            };
+            tokio::join!(warm_stt, warm_tts);
         });
 
         let rt = Arc::clone(self);

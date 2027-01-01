@@ -5,7 +5,11 @@ use crate::voice::models::find_spec;
 use std::path::PathBuf;
 
 #[cfg(feature = "voice-onnx")]
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
+#[cfg(feature = "voice-onnx")]
+use std::collections::HashMap;
+#[cfg(feature = "voice-onnx")]
+use std::sync::Arc;
 
 #[cfg(feature = "voice-onnx")]
 use crate::voice::accel::{available_runtime_providers, build_ort_session_builder, SessionRole};
@@ -29,19 +33,14 @@ enum LoadedSttModel {
     CohereAsr(Box<CohereAsrSession>),
 }
 
-#[cfg(feature = "voice-onnx")]
-struct CachedModel {
-    key: String,
-    accel: SttAccelerator,
-    model: LoadedSttModel,
-}
-
 pub struct LocalSttEngine {
     models_dir: PathBuf,
     #[allow(dead_code)]
     threads: usize,
+    /// Per-(model, accelerator) concurrent ONNX session cache: different models execute in parallel
+    /// without evicting each other, and Mel extraction runs lock-free before acquiring the session mutex.
     #[cfg(feature = "voice-onnx")]
-    cache: Mutex<Option<CachedModel>>,
+    cache: RwLock<HashMap<(String, SttAccelerator), Arc<Mutex<LoadedSttModel>>>>,
 }
 
 impl LocalSttEngine {
@@ -50,14 +49,14 @@ impl LocalSttEngine {
             models_dir,
             threads: threads.max(1),
             #[cfg(feature = "voice-onnx")]
-            cache: Mutex::new(None),
+            cache: RwLock::new(HashMap::new()),
         }
     }
 
     pub fn clear_cache(&self) {
         #[cfg(feature = "voice-onnx")]
         {
-            *self.cache.lock() = None;
+            self.cache.write().clear();
         }
     }
 
@@ -112,52 +111,57 @@ impl LocalSttEngine {
                 ));
             }
 
-            let mut guard = self.cache.lock();
-            let needs_load = match guard.as_ref() {
-                Some(c) => c.key != spec.key || c.accel != accel,
-                None => true,
-            };
-            if needs_load {
-                let loaded = match spec.family {
-                    "whisper" => {
-                        let n_mels = if spec.key.contains("large-v3") { 128 } else { 80 };
-                        LoadedSttModel::Whisper(Box::new(WhisperSession::load(&dir, n_mels, accel, self.threads)?))
+            let cache_key = (spec.key.to_string(), accel);
+            let slot: Arc<Mutex<LoadedSttModel>> = match self.cache.read().get(&cache_key).cloned() {
+                Some(existing) => existing,
+                None => {
+                    let loaded = match spec.family {
+                        "whisper" => {
+                            let n_mels = if spec.key.contains("large-v3") { 128 } else { 80 };
+                            LoadedSttModel::Whisper(Box::new(WhisperSession::load(&dir, n_mels, accel, self.threads)?))
+                        }
+                        "parakeet_tdt" => LoadedSttModel::ParakeetTdt(Box::new(ParakeetTdtSession::load(&dir, accel, self.threads)?)),
+                        "cohere_asr" => LoadedSttModel::CohereAsr(Box::new(CohereAsrSession::load(&dir, accel, self.threads)?)),
+                        other => return Err(format!("unsupported local STT family '{other}'")),
+                    };
+                    info!("Loaded local ONNX STT model '{}' (accel={})", spec.title, accel.as_str());
+                    let arc = Arc::new(Mutex::new(loaded));
+                    let mut map = self.cache.write();
+                    if map.len() >= 3 {
+                        map.clear();
                     }
-                    "parakeet_tdt" => LoadedSttModel::ParakeetTdt(Box::new(ParakeetTdtSession::load(&dir, accel, self.threads)?)),
-                    "cohere_asr" => LoadedSttModel::CohereAsr(Box::new(CohereAsrSession::load(&dir, accel, self.threads)?)),
-                    other => return Err(format!("unsupported local STT family '{other}'")),
-                };
-                info!("Loaded local ONNX STT model '{}' (accel={})", spec.title, accel.as_str());
-                *guard = Some(CachedModel { key: spec.key.to_string(), accel, model: loaded });
-            }
-
-            let cached = guard.as_mut().ok_or_else(|| "STT cache unexpectedly empty".to_string())?;
-            let res = match &mut cached.model {
-                LoadedSttModel::Whisper(w) => w.transcribe(audio, language, prompt),
-                LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
-                LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language, prompt),
+                    map.insert(cache_key.clone(), Arc::clone(&arc));
+                    arc
+                }
             };
+
+            // Pre-compute stateless Mel spectrograms lock-free on the calling thread before locking the ONNX session.
+            let pre_whisper_mel = (spec.family == "whisper").then(|| {
+                let n_mels = if spec.key.contains("large-v3") { 128 } else { 80 };
+                whisper_log_mel(audio, n_mels)
+            });
+            let pre_cohere_mel = (spec.family == "cohere_asr").then(|| nemo_log_mel_128(audio));
+
+            let res = {
+                let mut model_guard = slot.lock();
+                match &mut *model_guard {
+                    LoadedSttModel::Whisper(w) => {
+                        let mel = pre_whisper_mel.unwrap_or_else(|| whisper_log_mel(audio, w.n_mels));
+                        w.transcribe_mel(mel, audio.len(), language, prompt)
+                    }
+                    LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
+                    LoadedSttModel::CohereAsr(c) => {
+                        let (mel, frames) = pre_cohere_mel.unwrap_or_else(|| nemo_log_mel_128(audio));
+                        c.transcribe_mel(mel, frames, language, prompt)
+                    }
+                }
+            };
+
             // Automatic zero-crash fallback to CPU if a hardware GPU/NPU EP rejects an op at runtime.
             if res.is_err() && accel != SttAccelerator::Cpu {
                 warn!("Local STT '{}' failed on {:?} ({:?}) — falling back to CPU", spec.title, accel, res.as_ref().err());
-                let loaded_cpu = match spec.family {
-                    "whisper" => {
-                        let n_mels = if spec.key.contains("large-v3") { 128 } else { 80 };
-                        LoadedSttModel::Whisper(Box::new(WhisperSession::load(&dir, n_mels, SttAccelerator::Cpu, self.threads)?))
-                    }
-                    "parakeet_tdt" => {
-                        LoadedSttModel::ParakeetTdt(Box::new(ParakeetTdtSession::load(&dir, SttAccelerator::Cpu, self.threads)?))
-                    }
-                    "cohere_asr" => LoadedSttModel::CohereAsr(Box::new(CohereAsrSession::load(&dir, SttAccelerator::Cpu, self.threads)?)),
-                    other => return Err(format!("unsupported local STT family '{other}'")),
-                };
-                *guard = Some(CachedModel { key: spec.key.to_string(), accel: SttAccelerator::Cpu, model: loaded_cpu });
-                let fallback = guard.as_mut().ok_or_else(|| "STT cache unexpectedly empty".to_string())?;
-                return match &mut fallback.model {
-                    LoadedSttModel::Whisper(w) => w.transcribe(audio, language, prompt),
-                    LoadedSttModel::ParakeetTdt(p) => p.transcribe(audio),
-                    LoadedSttModel::CohereAsr(c) => c.transcribe(audio, language, prompt),
-                };
+                self.cache.write().remove(&cache_key);
+                return self.transcribe_with_prompt(model_key, SttAccelerator::Cpu, audio, language, prompt);
             }
             res
         }
@@ -191,8 +195,7 @@ impl WhisperSession {
         Ok(Self { encoder, decoder, tokenizer, n_mels })
     }
 
-    fn transcribe(&mut self, audio: &[f32], language: &str, prompt: Option<&str>) -> Result<String, String> {
-        let mel = whisper_log_mel(audio, self.n_mels);
+    fn transcribe_mel(&mut self, mel: Vec<f32>, audio_len: usize, language: &str, prompt: Option<&str>) -> Result<String, String> {
         let mel_tensor = Tensor::from_array(([1usize, self.n_mels, 3000], mel)).map_err(|e| format!("whisper mel tensor error: {e}"))?;
 
         let enc_out =
@@ -227,7 +230,7 @@ impl WhisperSession {
         tokens.push(transcribe_tok);
         tokens.push(no_ts_tok);
 
-        let audio_secs = audio.len().div_ceil(16_000);
+        let audio_secs = audio_len.div_ceil(16_000);
         let max_new = (audio_secs * 10 + 18).clamp(24, 96);
         let mut generated: Vec<i64> = Vec::with_capacity(32);
 
@@ -416,8 +419,7 @@ impl CohereAsrSession {
         Ok(Self { encoder, decoder, tokenizer })
     }
 
-    fn transcribe(&mut self, audio: &[f32], language: &str, bias_prompt: Option<&str>) -> Result<String, String> {
-        let (mel, frames) = nemo_log_mel_128(audio);
+    fn transcribe_mel(&mut self, mel: Vec<f32>, frames: usize, language: &str, bias_prompt: Option<&str>) -> Result<String, String> {
         // Transpose [128, frames] -> [1, frames, 128] if encoder expects [B, T, 128].
         let mut features = vec![0.0_f32; frames * 128];
         for t in 0..frames {
