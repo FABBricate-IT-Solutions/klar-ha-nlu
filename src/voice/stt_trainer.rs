@@ -684,11 +684,13 @@ fn average_wer(samples: &[SttTrainingSample]) -> (f32, f32) {
 }
 
 /// Surgical German far-field ASR phrase homophone repair (catches consonant-dropped room speech
-/// like `"Wie ist das besser?"` -> `"Wie ist das Wetter?"` and `"Wie geht das dir?"` -> `"Wie geht es dir?"`).
+/// like `"Wie ist das besser?"` -> `"Wie ist das Wetter?"`, `"Die ist das Wetter."` -> `"Wie ist das Wetter."`,
+/// and `"Wohnzimmer liegt auf 100%."` -> `"Wohnzimmer Licht auf 100%."`).
 fn repair_contextual_de_homophones(input: &str) -> String {
     const DE_PHRASE_FIXES: &[(&str, &str)] = &[
         ("wie ist das besser", "Wie ist das Wetter"),
         ("wie ist es besser", "Wie ist das Wetter"),
+        ("die ist das wetter", "Wie ist das Wetter"),
         ("wie ist das götter", "Wie ist das Wetter"),
         ("wie ist es götter", "Wie ist das Wetter"),
         ("wie ist das wörter", "Wie ist das Wetter"),
@@ -696,12 +698,20 @@ fn repair_contextual_de_homophones(input: &str) -> String {
         ("wie ist es dort her", "Wie ist das Wetter"),
         ("wie geht das dir", "Wie geht es dir"),
         ("wie geht es zu", "Wie geht es dir"),
+        ("die geht es dir", "Wie geht es dir"),
+        ("die spät ist es", "Wie spät ist es"),
         ("spielermusik", "Spiele Musik"),
         ("spieler musik", "Spiele Musik"),
     ];
     let mut out = input.to_string();
     for &(heard, target) in DE_PHRASE_FIXES {
         if let Some(rep) = replace_word_boundary(&out, heard, target) {
+            out = rep;
+        }
+    }
+    let lowered = out.to_ascii_lowercase();
+    if lowered.contains('%') || lowered.contains("prozent") {
+        if let Some(rep) = replace_word_boundary(&out, "liegt auf", "Licht auf") {
             out = rep;
         }
     }
@@ -760,7 +770,10 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let trainer = SttTrainer::load(tmp.path());
         assert_eq!(trainer.repair_transcript("Wie ist das besser?", "de").text, "Wie ist das Wetter?");
+        assert_eq!(trainer.repair_transcript("Die ist das Wetter.", "de").text, "Wie ist das Wetter.");
         assert_eq!(trainer.repair_transcript("Wie geht das dir?", "de").text, "Wie geht es dir?");
         assert_eq!(trainer.repair_transcript("Spielermusik.", "de").text, "Spiele Musik.");
+        assert_eq!(trainer.repair_transcript("Wohnzimmer liegt auf 100%.", "de").text, "Wohnzimmer Licht auf 100%.");
+        assert_eq!(trainer.repair_transcript("Das Buch liegt auf dem Tisch.", "de").text, "Das Buch liegt auf dem Tisch.");
     }
 }

@@ -77,7 +77,8 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     let (mut cleaned, mut summary) = session.finish_with_options(false);
     let raw = session.raw_audio().to_vec();
     let post_chime_raw = &raw[session.chime_floor_sample()..];
-    let speech_span = session.speech_span_samples(0.25);
+    // Use generous 0.70 s pre-pad so VoxLock never clips soft far-field opening syllables ("Wie...", "Wohnzimmer...").
+    let speech_span = session.speech_span_samples(0.70);
 
     if !summary.rejected {
         if let Some(ref spk) = summary.speaker {
@@ -91,7 +92,9 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
 
     let speaker_id = summary.speaker.as_ref().and_then(|s| s.id.clone());
     let raw_snr_db = speech_snr_db(post_chime_raw);
-    let skip_clean_single_speaker = summary.other_voice_removed_s <= 0.0 && raw_snr_db >= 16.0;
+    // VoxLock separates competing speakers; on single-speaker quiet/far-field rooms (no foreign voice detected
+    // and SNR >= 8 dB), running neural target-speaker separation wastes ~160 ms and muffles fricatives ("W"/"F").
+    let skip_clean_single_speaker = summary.other_voice_removed_s <= 0.0 && raw_snr_db >= 8.0;
     let needs_fallback_ready =
         will_try_voxlock && !summary.rejected && speaker_id.is_none() && post_chime_raw.len() < VOXLOCK_SAMPLE_SAMPLES;
     let run_voxlock =
