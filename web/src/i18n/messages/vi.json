@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Song song",
   "voiceLatencyPostSpeech": "Độ trễ phản hồi (sau khi nói)",
   "voiceLatencySpoken": "đã nói",
-  "voiceLatencyResponse": "Phản hồi"
+  "voiceLatencyResponse": "Phản hồi",
+  "voiceEosTurbo": "Turbo (0,14 giây)",
+  "voiceTurboPreset": "Cấu hình Turbo",
+  "voiceTurboApplying": "Đang bật Turbo…",
+  "voiceLatencyPlayback": "phát lại"
 }

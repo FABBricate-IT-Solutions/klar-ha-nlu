@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "병렬",
   "voiceLatencyPostSpeech": "응답 지연 (발화 후)",
   "voiceLatencySpoken": "발화",
-  "voiceLatencyResponse": "응답"
+  "voiceLatencyResponse": "응답",
+  "voiceEosTurbo": "터보 (0.14초)",
+  "voiceTurboPreset": "터보 프리셋",
+  "voiceTurboApplying": "터보 활성화 중…",
+  "voiceLatencyPlayback": "재생"
 }

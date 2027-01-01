@@ -75,7 +75,7 @@ export function formatEtaSeconds(remainingBytes: number, speedBps?: number): str
 }
 
 export type RejectFeedbackMode = "off" | "sound" | "speech";
-export type EosMode = "ultrafast" | "fast" | "default" | "relaxed";
+export type EosMode = "turbo" | "ultrafast" | "fast" | "default" | "relaxed";
 export type TtsEngineKind =
   | "auto"
   | "kokoro"
@@ -469,6 +469,7 @@ export type VoiceMatchSummary = {
   lowest_check?: number | null;
   model: string;
   wall_ms: number;
+  post_speech_eos_ms?: number | null;
   isolated_by_voxlock: boolean;
   isolation_ms: number;
   applied_recognition_threshold?: number | null;
@@ -737,6 +738,15 @@ export const voiceApi = {
 
   runBenchmark: (opts: { run_stt?: boolean; run_tts?: boolean; apply?: boolean; language?: string } = {}) =>
     jsonReq<BenchmarkReport>("/api/v2/voice/benchmark", { method: "POST", body: JSON.stringify(opts) }),
+  applyTurboPreset: (apply = true) =>
+    jsonReq<{
+      applied: boolean;
+      estimated_pipeline_ms: number;
+      breakdown: { eos_ms: number; stt_ms: number; nlu_ms: number; tts_ttfb_ms: number };
+      stt_reason: string;
+      tts_reason: string;
+      settings: VoiceSettings;
+    }>("/api/v2/voice/presets/turbo", { method: "POST", body: JSON.stringify({ apply }) }),
   sttTrainerStatus: () => jsonReq<SttTrainerStatus>("/api/v2/voice/stt-trainer"),
   runSttAutoTrain: () =>
     jsonReq<{ report: Record<string, number>; status: SttTrainerStatus }>("/api/v2/voice/stt-trainer/auto-train", {

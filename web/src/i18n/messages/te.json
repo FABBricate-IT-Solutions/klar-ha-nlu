@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "समानांतर",
   "voiceLatencyPostSpeech": "प्रतिक्रिया विलंबता (बोलने के बाद)",
   "voiceLatencySpoken": "बोला गया",
-  "voiceLatencyResponse": "प्रतिक्रिया"
+  "voiceLatencyResponse": "प्रतिक्रिया",
+  "voiceEosTurbo": "టర్బో (0.14 సె)",
+  "voiceTurboPreset": "టర్బో ప్రీసెట్",
+  "voiceTurboApplying": "టర్బో ప్రారంభమవుతోంది…",
+  "voiceLatencyPlayback": "ప్లేబ్యాక్"
 }

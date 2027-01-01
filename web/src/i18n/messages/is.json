@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallell",
   "voiceLatencyPostSpeech": "Responstid (etter tale)",
   "voiceLatencySpoken": "talt",
-  "voiceLatencyResponse": "Svar"
+  "voiceLatencyResponse": "Svar",
+  "voiceEosTurbo": "Túrbó (0,14 s)",
+  "voiceTurboPreset": "Túrbó forstilling",
+  "voiceTurboApplying": "Virkjar Túrbó…",
+  "voiceLatencyPlayback": "afspilun"
 }

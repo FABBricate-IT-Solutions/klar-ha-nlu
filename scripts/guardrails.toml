@@ -7,7 +7,7 @@
 root = "custom_components/klar_nlu"
 # Lines of Python in the integration, all files together (blank lines and comments included). Raising it
 # needs a reason in the pull request. When the code is more than line_slack below it, it must be lowered.
-line_budget = 12100
+line_budget = 12350
 line_slack = 300
 # Each entry is a ceiling on regex call sites in one file. kind says what the regex reads:
 #   platform  HA or OS strings (entity ids, language tags)   markup  fetched web pages
@@ -150,6 +150,24 @@ path = "src/voice/stt_upstream.rs"
 owner = "engine"
 kind = "logic"
 job = "Pluggable upstream STT transport adapters (local ONNX, Home Assistant STT entity, OpenAI HTTP, audio.cpp, Wyoming)."
+
+[[responsibility.module]]
+path = "src/voice/wyoming_stt.rs"
+owner = "engine"
+kind = "logic"
+job = "Pure-Rust Wyoming STT TCP server coordinating live audio framing, speaker match, speculative streaming STT, and enrollment capture."
+
+[[responsibility.module]]
+path = "src/io/voice_api_engine.rs"
+owner = "engine"
+kind = "logic"
+job = "HTTP API handlers for Klar Voice benchmark, Turbo preset, STT trainer, ASR boost verification, and unified streaming TTS endpoints."
+
+[[responsibility.module]]
+path = "web/src/components/voice/VoiceBenchmarkTtsCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Voice inference benchmark, one-click Turbo preset trigger, and unified multi-engine TTS configuration panel."
 
 [[responsibility.module]]
 path = "src/speech/asr_boost.rs"

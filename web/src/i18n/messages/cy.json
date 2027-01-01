@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallel",
   "voiceLatencyPostSpeech": "Response latency (post-speech)",
   "voiceLatencySpoken": "spoken",
-  "voiceLatencyResponse": "Response"
+  "voiceLatencyResponse": "Response",
+  "voiceEosTurbo": "Twrbo (0.14 e)",
+  "voiceTurboPreset": "Rhagosodiad Twrbo",
+  "voiceTurboApplying": "Yn gweithredu Twrbo…",
+  "voiceLatencyPlayback": "chwarae"
 }

@@ -376,6 +376,8 @@ export type ConversationTurn = {
   llm_ms?: number | null;
   llm_ttft_ms?: number | null;
   tts_ms?: number | null;
+  tts_ttfb_ms?: number | null;
+  tts_synth_ms?: number | null;
 };
 
 export type SpeechPreviewIn = {

@@ -1,4 +1,4 @@
-import { GitForkIcon, MicIcon, TimerIcon } from "lucide-react";
+import { GitForkIcon, MicIcon, TimerIcon, Volume2Icon } from "lucide-react";
 import { dictionaries, matchLocale } from "../../i18n";
 import type { SessionRecord } from "../voice/voiceApi";
 import type { ConversationTurn } from "../../types";
@@ -55,9 +55,11 @@ export function buildLatencyTimeline(
       parallelDuringSpeech = true;
     }
     const postSpeechVoiceMs =
-      lastSpeechEndMs > 0 && rawWallMs > lastSpeechEndMs
-        ? Math.max(0, rawWallMs - lastSpeechEndMs - isoMs)
-        : Math.max(0, rawWallMs - isoMs);
+      session.summary.post_speech_eos_ms != null && session.summary.post_speech_eos_ms >= 0
+        ? session.summary.post_speech_eos_ms
+        : lastSpeechEndMs > 0 && rawWallMs > lastSpeechEndMs
+          ? Math.max(0, rawWallMs - lastSpeechEndMs - isoMs)
+          : Math.max(0, rawWallMs - isoMs);
 
     if (postSpeechVoiceMs > 0) {
       steps.push({
@@ -115,6 +117,16 @@ export function buildLatencyTimeline(
     cursor += ms;
   }
 
+  const realTtsLatencyMs =
+    turn?.tts_ttfb_ms != null && turn.tts_ttfb_ms > 0
+      ? turn.tts_ttfb_ms
+      : turn?.tts_synth_ms != null && turn.tts_synth_ms > 0
+        ? turn.tts_synth_ms
+        : turn?.tts_ms != null && turn.tts_ms > 0
+          ? turn.tts_ms
+          : null;
+  const hasRealTtsSynth = Boolean((turn?.tts_ttfb_ms && turn.tts_ttfb_ms > 0) || (turn?.tts_synth_ms && turn.tts_synth_ms > 0));
+
   let llmStart = cursor;
   let llmTtft: number | null = null;
   if (turn?.llm_ms != null && turn.llm_ms > 0) {
@@ -129,26 +141,32 @@ export function buildLatencyTimeline(
       ms: turn.llm_ms,
       startMs: llmStart,
       lane: 0,
-      parallel: Boolean(llmTtft && turn.tts_ms && turn.tts_ms > 0),
+      parallel: Boolean(llmTtft && realTtsLatencyMs && realTtsLatencyMs > 0),
       display: llmTtft ? `${fmtMs(turn.llm_ms)} (TTFT ${fmtMs(llmTtft)})` : fmtMs(turn.llm_ms),
       color: "var(--medium)",
     });
     cursor += turn.llm_ms;
   }
 
-  if (turn?.tts_ms != null && turn.tts_ms > 0) {
+  if (realTtsLatencyMs != null && realTtsLatencyMs > 0) {
     // When LLM streams (valid TTFT < total LLM duration), sentence-pipelined TTS overlaps concurrently
     // on Lane 1 starting after the first token/clause instead of blocking sequentially after full LLM completion.
-    const canPipeline = llmTtft !== null && turn.llm_ms != null && turn.llm_ms - llmTtft >= 30;
+    const canPipeline = llmTtft !== null && turn?.llm_ms != null && turn.llm_ms - llmTtft >= 30;
     const ttsStart = canPipeline ? llmStart + (llmTtft ?? 0) : cursor;
+    const ttsDisplay =
+      turn?.tts_ttfb_ms && turn.tts_ttfb_ms > 0
+        ? turn.tts_synth_ms && turn.tts_synth_ms > turn.tts_ttfb_ms + 5
+          ? `${fmtMs(turn.tts_ttfb_ms)} TTFB (${fmtMs(turn.tts_synth_ms)})`
+          : `${fmtMs(turn.tts_ttfb_ms)} TTFB`
+        : fmtMs(realTtsLatencyMs);
     steps.push({
       id: "tts",
-      label: canPipeline ? (de ? "TTS (parallel)" : "TTS (pipelined)") : "TTS",
-      ms: turn.tts_ms,
+      label: canPipeline ? (de ? "TTS (parallel)" : "TTS (pipelined)") : hasRealTtsSynth ? "TTS" : "TTS / Audio",
+      ms: realTtsLatencyMs,
       startMs: ttsStart,
       lane: canPipeline ? 1 : 0,
       parallel: canPipeline,
-      display: fmtMs(turn.tts_ms),
+      display: ttsDisplay,
       color: "#38bdf8",
     });
   }
@@ -189,6 +207,10 @@ export function TurnLatencyWaterfall({
 
   const { steps, wallMs, parallelSavedMs, hasParallel, parallelDuringSpeech } = timeline;
   const speechS = session?.summary.speech_s && session.summary.speech_s > 0 ? session.summary.speech_s : null;
+  const playbackMs =
+    turn?.tts_ms != null && turn.tts_ms > 0 && ((turn.tts_ttfb_ms ?? 0) > 0 || (turn.tts_synth_ms ?? 0) > 0)
+      ? turn.tts_ms
+      : null;
   const laneCount = hasParallel ? 2 : 1;
 
   return (
@@ -201,6 +223,12 @@ export function TurnLatencyWaterfall({
             <span className="mono inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-1.5 py-px text-[10px] text-muted-foreground">
               <MicIcon className="size-2.5" aria-hidden="true" />
               {speechS.toFixed(2)} s {msg.voiceLatencySpoken}
+            </span>
+          ) : null}
+          {playbackMs ? (
+            <span className="mono inline-flex items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-1.5 py-px text-[10px] text-sky-300">
+              <Volume2Icon className="size-2.5" aria-hidden="true" />
+              {fmtMs(playbackMs)} {msg.voiceLatencyPlayback}
             </span>
           ) : null}
           {hasParallel && parallelSavedMs >= 10 ? (

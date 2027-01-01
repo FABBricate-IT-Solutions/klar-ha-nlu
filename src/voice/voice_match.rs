@@ -118,6 +118,9 @@ pub struct VoiceMatchSummary {
     pub lowest_check: Option<f32>,
     pub model: String,
     pub wall_ms: u64,
+    /// Exact post-speech silence + VAD settle time before EOS (unpolluted by leading wakeword chimes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub post_speech_eos_ms: Option<u64>,
     #[serde(default)]
     pub isolated_by_voxlock: bool,
     #[serde(default)]
@@ -864,6 +867,10 @@ impl VoiceMatchSession {
         let kept_segments = frames_to_segments(&kept_flags);
         let other_frames = self.speech_frames.iter().zip(self.other_voice_frames.iter()).filter(|(&sp, &ov)| sp && ov).count();
 
+        let last_end = self.last_target_speech_end.max(self.last_speech_end);
+        let post_speech_eos_ms =
+            if last_end > 0 && self.buf.len() >= last_end { Some((((self.buf.len() - last_end) as u64) * 1000) / SR as u64) } else { None };
+
         VoiceMatchSummary {
             audio_s: round2(self.buf.len() as f32 / SR as f32),
             speech_s: round2((self.speech_frame_indices.len() * FRAME_SAMPLES) as f32 / SR as f32),
@@ -877,6 +884,7 @@ impl VoiceMatchSession {
             lowest_check: self.lowest_check.map(round3),
             model: self.embedder.spec().key.as_str().to_string(),
             wall_ms: self.started.elapsed().as_millis() as u64,
+            post_speech_eos_ms,
             isolated_by_voxlock: false,
             isolation_ms: 0,
             applied_recognition_threshold: Some(round2(self.cfg.recognition_threshold)),

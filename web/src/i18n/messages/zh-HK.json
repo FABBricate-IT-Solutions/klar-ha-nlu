@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "並行",
   "voiceLatencyPostSpeech": "回應延遲（講完後）",
   "voiceLatencySpoken": "講咗",
-  "voiceLatencyResponse": "回應"
+  "voiceLatencyResponse": "回應",
+  "voiceEosTurbo": "極速 (0.14秒)",
+  "voiceTurboPreset": "極速預設",
+  "voiceTurboApplying": "正在啟用極速…",
+  "voiceLatencyPlayback": "播放"
 }

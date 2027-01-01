@@ -7,7 +7,7 @@ use crate::voice::audio::{
 use crate::voice::config::SAMPLE_RATE;
 use crate::voice::feedback::{deliver_guard_feedback, GuardRejectKind, GuardRejectNotice};
 use crate::voice::isolator::VOXLOCK_SAMPLE_SAMPLES;
-use crate::voice::stt_upstream::write_wyoming_event;
+use crate::voice::stt_upstream::{write_wyoming_event, LiveSttStream};
 use crate::voice::voice_match::VoiceMatchSession;
 use crate::voice::VoiceRuntime;
 use serde_json::json;
@@ -67,6 +67,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     prefetched_boost: Option<String>,
     already_pushed: bool,
     pushed_speaker_id: Option<&str>,
+    live_stt: Option<LiveSttStream>,
     writer: &mut W,
 ) -> Result<(), String> {
     let settings = rt.settings.get();
@@ -211,8 +212,50 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     }
 
     let turn_t0 = std::time::Instant::now();
+    let can_use_live = !summary.rejected && summary.other_voice_removed_s <= 0.0 && !isolated_by_voxlock;
     let (raw_transcript, stt_ms) = if summary.rejected || final_cleaned.is_empty() {
+        if let Some(stream) = live_stt {
+            stream.abort();
+        }
         (String::new(), 0)
+    } else if let Some(stream) = live_stt {
+        if can_use_live {
+            match stream.finish().await {
+                Ok(res) if !res.text.is_empty() => (res.text, res.elapsed_ms),
+                Ok(_) => {
+                    debug!("Speculative live STT returned empty — falling back to cleaned batch STT");
+                    match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
+                        Ok(res) => (res.text, res.elapsed_ms),
+                        Err(e) => {
+                            error!("Upstream STT failed: {e}");
+                            rt.events.push_log("error", "stt", format!("Upstream STT failed: {e}"));
+                            (String::new(), 0)
+                        }
+                    }
+                }
+                Err(e) => {
+                    debug!("Speculative live STT failed ({e}) — falling back to cleaned batch STT");
+                    match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
+                        Ok(res) => (res.text, res.elapsed_ms),
+                        Err(e2) => {
+                            error!("Upstream STT failed: {e2}");
+                            rt.events.push_log("error", "stt", format!("Upstream STT failed: {e2}"));
+                            (String::new(), 0)
+                        }
+                    }
+                }
+            }
+        } else {
+            stream.abort();
+            match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
+                Ok(res) => (res.text, res.elapsed_ms),
+                Err(e) => {
+                    error!("Upstream STT failed: {e}");
+                    rt.events.push_log("error", "stt", format!("Upstream STT failed: {e}"));
+                    (String::new(), 0)
+                }
+            }
+        }
     } else {
         match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
             Ok(res) => (res.text, res.elapsed_ms),

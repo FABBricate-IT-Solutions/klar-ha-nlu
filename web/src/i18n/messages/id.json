@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Paralel",
   "voiceLatencyPostSpeech": "Latensi respons (setelah bicara)",
   "voiceLatencySpoken": "diucapkan",
-  "voiceLatencyResponse": "Respons"
+  "voiceLatencyResponse": "Respons",
+  "voiceEosTurbo": "Turbo (0,14 dtk)",
+  "voiceTurboPreset": "Preset Turbo",
+  "voiceTurboApplying": "Mengaktifkan Turbo…",
+  "voiceLatencyPlayback": "pemutaran"
 }

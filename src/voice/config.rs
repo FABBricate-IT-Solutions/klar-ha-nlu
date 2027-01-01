@@ -69,6 +69,7 @@ pub struct SpeakerModelSpec {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum EosMode {
+    Turbo,
     UltraFast,
     Fast,
     #[default]
@@ -79,10 +80,21 @@ pub enum EosMode {
 impl EosMode {
     pub fn silence_seconds(self) -> f32 {
         match self {
+            Self::Turbo => 0.14,
             Self::UltraFast => 0.22,
             Self::Fast => 0.35,
             Self::Default => 0.55,
             Self::Relaxed => 1.15,
+        }
+    }
+
+    pub fn min_speech_seconds(self) -> f32 {
+        match self {
+            Self::Turbo => 0.32,
+            Self::UltraFast => 0.40,
+            Self::Fast => 0.48,
+            Self::Default => 0.55,
+            Self::Relaxed => 0.60,
         }
     }
 }
@@ -741,6 +753,10 @@ mod tests {
 
     #[test]
     fn eos_mode_fast_serializes_and_uses_350ms_silence() {
+        assert!((EosMode::Turbo.silence_seconds() - 0.14).abs() < 1e-6);
+        assert!((EosMode::Turbo.min_speech_seconds() - 0.32).abs() < 1e-6);
+        assert_eq!(serde_json::to_string(&EosMode::Turbo).unwrap(), "\"turbo\"");
+        assert_eq!(serde_json::from_str::<EosMode>("\"turbo\"").unwrap(), EosMode::Turbo);
         assert!((EosMode::Fast.silence_seconds() - 0.35).abs() < 1e-6);
         assert_eq!(serde_json::to_string(&EosMode::Fast).unwrap(), "\"fast\"");
         assert_eq!(serde_json::from_str::<EosMode>("\"fast\"").unwrap(), EosMode::Fast);

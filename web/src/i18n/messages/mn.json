@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallel",
   "voiceLatencyPostSpeech": "Response latency (post-speech)",
   "voiceLatencySpoken": "spoken",
-  "voiceLatencyResponse": "Response"
+  "voiceLatencyResponse": "Response",
+  "voiceEosTurbo": "Турбо (0.14 с)",
+  "voiceTurboPreset": "Турбо горим",
+  "voiceTurboApplying": "Турбо идэвхжүүлж байна…",
+  "voiceLatencyPlayback": "тоглуулалт"
 }

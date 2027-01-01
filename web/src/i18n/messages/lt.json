@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Równolegle",
   "voiceLatencyPostSpeech": "Opóźnienie odpowiedzi (po mowie)",
   "voiceLatencySpoken": "mówiono",
-  "voiceLatencyResponse": "Odpowiedź"
+  "voiceLatencyResponse": "Odpowiedź",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Turbo profilis",
+  "voiceTurboApplying": "Įjungiamas Turbo…",
+  "voiceLatencyPlayback": "atkūrimas"
 }

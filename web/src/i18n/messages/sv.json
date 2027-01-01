@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallell",
   "voiceLatencyPostSpeech": "Svarslatens (efter tal)",
   "voiceLatencySpoken": "talat",
-  "voiceLatencyResponse": "Svar"
+  "voiceLatencyResponse": "Svar",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Turbo-läge",
+  "voiceTurboApplying": "Aktiverar Turbo…",
+  "voiceLatencyPlayback": "uppspelning"
 }

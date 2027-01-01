@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Párhuzamos",
   "voiceLatencyPostSpeech": "Válaszkésleltetés (beszéd után)",
   "voiceLatencySpoken": "beszélt",
-  "voiceLatencyResponse": "Válasz"
+  "voiceLatencyResponse": "Válasz",
+  "voiceEosTurbo": "Turbó (0,14 mp)",
+  "voiceTurboPreset": "Turbó profil",
+  "voiceTurboApplying": "Turbó aktiválása…",
+  "voiceLatencyPlayback": "lejátszás"
 }

@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Rinnakkainen",
   "voiceLatencyPostSpeech": "Vasteviive (puheen jälkeen)",
   "voiceLatencySpoken": "puhuttu",
-  "voiceLatencyResponse": "Vaste"
+  "voiceLatencyResponse": "Vaste",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Turbo eelseade",
+  "voiceTurboApplying": "Turbo aktiveerimine…",
+  "voiceLatencyPlayback": "taasesitus"
 }

@@ -3,7 +3,7 @@
 use crate::voice::audio::{pcm16_to_f32, resample_linear, StreamingAgc, StreamingHighpass};
 use crate::voice::config::{VoiceSettings, SAMPLE_RATE};
 use crate::voice::enroll::EnrollEvent;
-use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event};
+use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event, LiveSttStream};
 use crate::voice::voice_match::{AccessPolicy, LiveEvent, VoiceMatchConfig, VoiceMatchSession};
 use crate::voice::wyoming_turn::{finalize_satellite_enrollment, finish_turn, send_transcript};
 use crate::voice::VoiceRuntime;
@@ -119,6 +119,7 @@ async fn handle_connection(
     let mut speaker_pushed = false;
     let mut pushed_speaker_id: Option<String> = None;
     let mut boost_task: Option<tokio::task::JoinHandle<Option<String>>> = None;
+    let mut live_stt: Option<LiveSttStream> = None;
     let mut finalized = false;
 
     loop {
@@ -172,6 +173,9 @@ async fn handle_connection(
                 enrolling_sat_id = None;
                 vm_session = None;
                 passthrough_buf = None;
+                if let Some(stream) = live_stt.take() {
+                    stream.abort();
+                }
                 hp = StreamingHighpass::voice();
                 agc = StreamingAgc::new();
 
@@ -230,6 +234,7 @@ async fn handle_connection(
                                 recognition_threshold: sat_cfg.effective_recognition_threshold(settings.recognition_threshold(model_key)),
                                 other_voice_threshold: sat_cfg.effective_other_voice_threshold(settings.other_voice_threshold(model_key)),
                                 eos_silence_s: eos.silence_seconds(),
+                                eos_min_speech_s: eos.min_speech_seconds(),
                                 max_s: settings.max_session_s,
                                 trimming_enabled: sat_cfg.voice_match_enabled && sat_cfg.trimming_enabled,
                                 denoise_enabled: sat_cfg.denoise_enabled && settings.spectral_denoise,
@@ -313,8 +318,30 @@ async fn handle_connection(
                 }
 
                 if let Some(ref mut session) = vm_session {
-                    for ev in session.feed(&audio) {
+                    let mut live_started_now = false;
+                    let evs = session.feed(&audio);
+                    for ev in evs {
                         match ev {
+                            LiveEvent::SpeechStart { .. } => {
+                                if live_stt.is_none() {
+                                    let settings = rt.settings.get();
+                                    let prompt_opt = {
+                                        let p = rt.settings.resolve_stt_prompt(None);
+                                        (!p.is_empty()).then_some(p)
+                                    };
+                                    if let Some(mut stream) = rt.stt.start_live_stream(&settings, &language, prompt_opt.as_deref()) {
+                                        // Seed live stream with up to 0.70 s post-chime pre-roll so opening syllables are never clipped.
+                                        let raw = session.raw_audio();
+                                        let floor = session.chime_floor_sample();
+                                        let preroll_start = raw.len().saturating_sub((SAMPLE_RATE as usize * 70) / 100).max(floor);
+                                        if raw.len() > preroll_start {
+                                            stream.push_audio(&raw[preroll_start..]);
+                                        }
+                                        live_stt = Some(stream);
+                                        live_started_now = true;
+                                    }
+                                }
+                            }
                             LiveEvent::SpeakerIdentified(ref spk) => {
                                 rt.record_recent_speaker(&active_sat_id, &active_sat_name, spk);
                                 let ha = Arc::clone(&rt.ha);
@@ -345,6 +372,11 @@ async fn handle_connection(
                             }
                             LiveEvent::EndOfSpeech { reason, .. } => {
                                 debug!("VoiceMatch early EOS ({reason}) on {active_sat_id}");
+                                if !live_started_now {
+                                    if let Some(ref mut stream) = live_stt {
+                                        stream.push_audio(&audio);
+                                    }
+                                }
                                 let prefetched_boost = match boost_task.take() {
                                     Some(h) => h.await.ok().flatten(),
                                     None => None,
@@ -358,6 +390,7 @@ async fn handle_connection(
                                     prefetched_boost,
                                     speaker_pushed,
                                     pushed_speaker_id.as_deref(),
+                                    live_stt.take(),
                                     &mut write_half,
                                 )
                                 .await?;
@@ -365,6 +398,11 @@ async fn handle_connection(
                                 break;
                             }
                             _ => {}
+                        }
+                    }
+                    if !finalized && !live_started_now {
+                        if let Some(ref mut stream) = live_stt {
+                            stream.push_audio(&audio);
                         }
                     }
                 }
@@ -432,6 +470,7 @@ async fn handle_connection(
                         prefetched_boost,
                         speaker_pushed,
                         pushed_speaker_id.as_deref(),
+                        live_stt.take(),
                         &mut write_half,
                     )
                     .await?;

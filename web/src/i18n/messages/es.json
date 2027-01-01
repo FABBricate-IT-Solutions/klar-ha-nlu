@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Paralelo",
   "voiceLatencyPostSpeech": "Latencia de respuesta (tras hablar)",
   "voiceLatencySpoken": "hablado",
-  "voiceLatencyResponse": "Respuesta"
+  "voiceLatencyResponse": "Respuesta",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Ajuste Turbo",
+  "voiceTurboApplying": "Activando Turbo…",
+  "voiceLatencyPlayback": "reproducción"
 }
