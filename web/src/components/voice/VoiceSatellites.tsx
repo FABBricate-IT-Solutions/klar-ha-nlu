@@ -192,7 +192,10 @@ export function VoiceSatellites({
               ) : null}
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border">
+                <label
+                  data-checked={sat.voice_match_enabled ? "true" : "false"}
+                  className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+                >
                   <span>{copy.voiceMatch}</span>
                   <Switch
                     checked={sat.voice_match_enabled}
@@ -200,7 +203,10 @@ export function VoiceSatellites({
                   />
                 </label>
 
-                <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border">
+                <label
+                  data-checked={sat.trimming_enabled ? "true" : "false"}
+                  className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+                >
                   <span>{copy.trimming}</span>
                   <Switch
                     checked={sat.trimming_enabled}
@@ -208,7 +214,10 @@ export function VoiceSatellites({
                   />
                 </label>
 
-                <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border">
+                <label
+                  data-checked={sat.denoise_enabled ? "true" : "false"}
+                  className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+                >
                   <span>{copy.denoise}</span>
                   <Switch
                     checked={sat.denoise_enabled}
@@ -216,7 +225,10 @@ export function VoiceSatellites({
                   />
                 </label>
 
-                <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border">
+                <label
+                  data-checked={sat.isolation_enabled ? "true" : "false"}
+                  className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer"
+                >
                   <span className="flex items-center gap-1.5">
                     <SparklesIcon className="size-3.5 text-primary shrink-0" />
                     {copy.voxlockIsolation}
@@ -227,7 +239,10 @@ export function VoiceSatellites({
                   />
                 </label>
 
-                <label className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer hover:border-border sm:col-span-2">
+                <label
+                  data-checked={(sat.agc_enabled ?? true) ? "true" : "false"}
+                  className="voice-toggle flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/15 px-3 py-2.5 cursor-pointer sm:col-span-2"
+                >
                   <span>{copy.softwareAgc}</span>
                   <Switch
                     checked={sat.agc_enabled ?? true}
@@ -511,7 +526,10 @@ export function VoiceSatellites({
               ) : null}
 
               {/* Person LED Color Indicator & Visual Effects */}
-              <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/10 p-3">
+              <div
+                data-checked={sat.led_indicator_enabled ? "true" : "false"}
+                className="klar-toggle-card flex flex-col gap-2 rounded-lg border border-border/60 bg-muted/10 p-3"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground font-medium flex items-center gap-1.5">
                     <LightbulbIcon className="size-3.5 text-amber-400" />

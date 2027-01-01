@@ -440,7 +440,10 @@ export function VoiceBenchmarkTtsCard({
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2">
+            <div
+              data-checked={(form.tts_streaming ?? true) ? "true" : "false"}
+              className="klar-toggle-card flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2"
+            >
               <label htmlFor="voice-tts-streaming" className="cursor-pointer">
                 {msg.voiceTtsStreaming}
               </label>
@@ -450,7 +453,10 @@ export function VoiceBenchmarkTtsCard({
                 onCheckedChange={(v) => setField("tts_streaming", v)}
               />
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2">
+            <div
+              data-checked={(form.tts_cache_enabled ?? true) ? "true" : "false"}
+              className="klar-toggle-card flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/15 px-3 py-2"
+            >
               <label htmlFor="voice-tts-cache" className="cursor-pointer">
                 {msg.voiceTtsCache}
               </label>
