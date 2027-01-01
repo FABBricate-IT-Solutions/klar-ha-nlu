@@ -1,5 +1,5 @@
 name: Klar
-version: "2027.1.0"
+version: "2027.1.1"
 slug: klar_nlu
 stage: stable
 description: Lokale Sprachplattform für Home Assistant: 67-Sprachen-NLU, Klar Voice (STT, Sprechererkennung, VoxLock, 8 TTS-Engines & Turbo-Preset), RBAC & UI.
