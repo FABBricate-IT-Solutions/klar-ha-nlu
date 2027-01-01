@@ -423,7 +423,7 @@ fn describe_tts_payload(rt: &VoiceRuntime) -> serde_json::Value {
     json!({
         "tts": [{
             "name": "klar-tts",
-            "description": "Klar Voice — Unified Low-Latency Rust TTS (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS)",
+            "description": "Klar Voice — Unified Low-Latency Rust TTS (Kokoro, Piper, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic & PocketTTS)",
             "attribution": {
                 "name": "FABBricate IT Solutions",
                 "url": "https://github.com/FABBricate-IT-Solutions/klar-ha-nlu"

@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "এই ইন্টিগ্রেশন Assist-এর সঙ্গে কথা বলে। আলাদা ইঞ্জিন কথা বিশ্লেষণ করে: Klar NLU অ্যাপ, বান্ডিল প্রক্রিয়া, বা Docker। Home Assistant OS-এ অ্যাপও ইনস্টল করে Klar NLU অ্যাপ ব্যবহার করুন বেছে নিন। অ্যাপ ছাড়া বান্ডিল ইঞ্জিন চালান। দুটো একসঙ্গে চালাবেন না। {apps}",
+        "title": "Klar",
+        "description": "এই ইন্টিগ্রেশন Assist-এর সঙ্গে কথা বলে। আলাদা ইঞ্জিন কথা বিশ্লেষণ করে: Klar অ্যাপ, বান্ডিল প্রক্রিয়া, বা Docker। Home Assistant OS-এ অ্যাপও ইনস্টল করে Klar অ্যাপ ব্যবহার করুন বেছে নিন। অ্যাপ ছাড়া বান্ডিল ইঞ্জিন চালান। দুটো একসঙ্গে চালাবেন না। {apps}",
         "data": {
           "mode": "ইঞ্জিন",
           "channel": "রিলিজ চ্যানেল",
@@ -17,14 +17,14 @@
       "cannot_connect": "ওই URL-এ Klar সাড়া দেয়নি। অ্যাপ বা URL দেখে নিন।"
     },
     "abort": {
-      "already_configured": "Klar NLU ইতিমধ্যে সেটআপ আছে",
+      "already_configured": "Klar ইতিমধ্যে সেটআপ আছে",
       "reauth_successful": "Klar সংযোগ আপডেট হয়েছে"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "ভয়েস, Assist ভাষা এবং LLM Klar অপারেটর UI (সেটিংস)-এ আছে। এই ফর্ম শুধু ইঞ্জিন সংযোগ করে: URL, টোকেন এবং চ্যানেল। {apps}",
         "data": {
           "mode": "ইঞ্জিন",
@@ -37,7 +37,7 @@
           "mode": "অ্যাপ বা অন্তর্নির্মিত ইঞ্জিন। যেকোনো সময় বদলান। অন্তর্নির্মিত ইঞ্জিন সাইডবারে Klar engine নামে থাকে এবং অ্যাপের তালিকায় দেখা যায় না।",
           "token": "Klar অ্যাপের মতোই টোকেন।",
           "assist_filter": "চালু: শুধু Assist যা দেখে। বন্ধ: লুকোনো সত্তাও।",
-          "channel": "যখন খুশি। Staging Klar NLU (Staging) দেখায়।"
+          "channel": "যখন খুশি। Staging Klar (Staging) দেখায়।"
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "বান্ডিল ইঞ্জিন চালু করুন (অ্যাপ ছাড়া)",
-        "remote": "Klar NLU অ্যাপ বা Docker ব্যবহার করুন"
+        "remote": "Klar অ্যাপ বা Docker ব্যবহার করুন"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar ইঞ্জিন থেমেছে",
-      "description": "বান্ডিল Klar প্রক্রিয়া চলছে না। সেটিংস → ডিভাইস ও পরিষেবা থেকে Klar NLU আবার লোড করুন।"
+      "description": "বান্ডিল Klar প্রক্রিয়া চলছে না। সেটিংস → ডিভাইস ও পরিষেবা থেকে Klar আবার লোড করুন।"
     },
     "version_mismatch": {
       "title": "Klar-এর সংস্করণ মিলছে না",

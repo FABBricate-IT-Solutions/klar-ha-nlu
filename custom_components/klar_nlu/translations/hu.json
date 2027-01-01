@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Ez az integráció az Assisttel beszél. A beszédet külön motor elemzi: a Klar NLU alkalmazás, a csomagolt folyamat vagy Docker. Home Assistant OS-en telepítse az alkalmazást, és válassza a Klar NLU alkalmazás használata. Alkalmazás nélkül indítsa a csomagolt motort. Ne futtassa mindkettőt. {apps}",
+        "title": "Klar",
+        "description": "Ez az integráció az Assisttel beszél. A beszédet külön motor elemzi: a Klar alkalmazás, a csomagolt folyamat vagy Docker. Home Assistant OS-en telepítse az alkalmazást, és válassza a Klar alkalmazás használata. Alkalmazás nélkül indítsa a csomagolt motort. Ne futtassa mindkettőt. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Kiadási csatorna",
@@ -17,14 +17,14 @@
       "cannot_connect": "A Klar nem válaszolt ezen az URL-en. Ellenőrizd az alkalmazást vagy az URL-t."
     },
     "abort": {
-      "already_configured": "A Klar NLU már be van állítva",
+      "already_configured": "A Klar már be van állítva",
       "reauth_successful": "Klar-kapcsolat frissítve"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "A hang, az Assist nyelvei és az LLM a Klar operátori felületén vannak (Beállítások). Ez az űrlap csak a motort köti: URL, token és csatorna. {apps}",
         "data": {
           "mode": "Motor",
@@ -37,7 +37,7 @@
           "mode": "Alkalmazás vagy beépített motor. Bármikor válthatsz. A beépített motor Klar engine néven szerepel az oldalsávon, és nem található meg az alkalmazások között.",
           "token": "Ugyanaz a token, mint a Klar alkalmazásban.",
           "assist_filter": "Be: csak amit az Assist lát. Ki: rejtett entitások is.",
-          "channel": "Bármikor. A Staging a Klar NLU (Staging) felé mutat."
+          "channel": "Bármikor. A Staging a Klar (Staging) felé mutat."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Csomagolt motor indítása (app nélkül)",
-        "remote": "Klar NLU alkalmazás vagy Docker használata"
+        "remote": "Klar alkalmazás vagy Docker használata"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "A Klar motor leállt",
-      "description": "A csomagolt Klar folyamat nem fut. Töltse újra a Klar NLU-t: Beállítások → Eszközök és szolgáltatások."
+      "description": "A csomagolt Klar folyamat nem fut. Töltse újra a Klar-t: Beállítások → Eszközök és szolgáltatások."
     },
     "version_mismatch": {
       "title": "Eltérő Klar-verziók",

@@ -138,8 +138,8 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/voice/stt-trainer/correct` | Write | Submit a corrected session transcript to learn confusion rules and append a verified training sample. |
 | `POST` | `/api/v2/voice/stt-trainer/rules` | Write | Add a manual STT confusion repair rule and promote its target to Tier-1 ASR boost. |
 | `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Delete an STT Trainer confusion repair rule. |
-| `POST` | `/api/v2/voice/tts/cache/clear` | Write | Clear the in-memory TTS reply audio cache and reload local Kokoro ONNX state. |
-| `GET` | `/api/v2/voice/tts/status` | Read | Inspect unified Rust TTS engines (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), voices, and reply cache. |
+| `POST` | `/api/v2/voice/tts/cache/clear` | Write | Clear the in-memory TTS reply audio cache and reload local Kokoro/Piper ONNX sessions. |
+| `GET` | `/api/v2/voice/tts/status` | Read | Inspect unified Rust TTS engines (Kokoro, Piper, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic, PocketTTS), voices, and reply cache. |
 | `POST` | `/api/v2/voice/tts/stream` | Read | Stream low-TTFB chunked WAV or raw PCM audio from the unified Rust TTS engine with server-side resampling. |
 | `POST` | `/api/v2/voice/tts/synthesize` | Read | Synthesize speech via the unified Rust TTS engine returning WAV or raw PCM with latency headers. |
 | `GET` | `/api/v2/voice/tts/voices` | Read | List standard voices, saved voice profiles, and per-model capabilities, or save a Standard, Cloned, or Designed TTS voice. |
@@ -311,7 +311,7 @@ Engine owns Yarn/chat/RAG/calendar/news prompts and `yarn_canned` / `yarn_nudge`
 
 ### `GET /api/v2/speech/asr_boost`
 
-Ranked bias list for external Whisper (`wyoming-faster-whisper --initial-prompt`). Klar does **not** host STT/TTS or Whisper/Piper. Query: `language` (pack code, default from settings), `max_tokens` (default 200, cap 223). Auth like other read APIs (Supervisor/loopback without a token, otherwise a token).
+Ranked bias list for Klar's built-in ONNX STT (`Whisper` / `Cohere`), `audio.cpp`, and external Whisper (`wyoming-faster-whisper --initial-prompt`). Query: `language` (pack code, default from settings), `max_tokens` (default 200, cap 223). Auth like other read APIs (Supervisor/loopback without a token, otherwise a token).
 
 Hard names only: fuzzy-prone entity names/aliases (short, umlauts, cover/curtain class, hyphen/digits) and custom-phrase anchors. Not included: common rooms, pack verbs/device words (`light`, `on`, …), full Assist sentences, live state, secrets, infra, unexposed entities.
 

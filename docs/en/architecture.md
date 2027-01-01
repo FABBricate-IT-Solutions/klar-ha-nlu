@@ -2,7 +2,7 @@
 
 [Deutsch](../architecture.md) · [English](architecture.md)
 
-Klar is a rule-based NLU. A sentence is tokenized, checked against word lists, and turned into Home Assistant intents. `nlu::parse` has no model and no network. STT/TTS (Whisper/Piper) stay outside; Klar optionally serves an ASR boost prompt and post-execute speech over the engine HTTP API.
+Klar combines a deterministic, rule-based **67-language NLU** (`src/nlu/`, `src/parse/`) with **Klar Voice** (`src/voice/` — pure-Rust Wyoming STT & TTS, speaker recognition, VoxLock isolation, built-in ONNX STT/TTS & 8-engine streaming TTS) and **RBAC** (`src/rbac/`) in a single binary. `nlu::parse` itself uses no model and no network; speech inference, optional LLM, and factual lookup live in strictly isolated layers.
 
 Optionally the engine speaks an **OpenAI-compatible** chat API (`src/llm/`, SSE streaming) for the trainer and speech fallback. Python in the integration is glue: copy the HA agent's endpoint, stream tokens into the Assist chat log. See [adr-0002-openai-llm-client.md](../architecture/adr-0002-openai-llm-client.md).
 
@@ -44,8 +44,12 @@ In Home Assistant the spoken line can get a personality cue and, if enabled, an 
 | `src/eval/` | Held-out metrics, Assist comparison, scorecard, benches |
 | `src/migrate.rs` | One-shot V1 overlay dry-run / V2 save |
 | `src/session.rs` | Last target, pending clarify/confirm |
-| `src/llm/` | OpenAI-compatible chat client, SSE, trainer prompt |
-| `src/io/` | HTTP (`/api/v2/parse`, `/api/v2/llm/chat`), Wyoming, privacy-safe bundles, bootstrap |
+| `src/llm/` | OpenAI-compatible chat client, SSE, trainer prompt & AI Task evaluate |
+| `src/voice/` | Klar Voice: Silero VAD, ReDimNet2, VoxLock, ONNX STT, live-streaming STT, 8-engine TTS, Turbo Preset, STT Trainer, Wyoming STT/TTS |
+| `src/rbac/` | Multi-role RBAC, groups, spatial scopes, schedules & permission simulator |
+| `src/lookup/` | Opt-in Wikidata/Wikipedia factual grounding |
+| `src/news/` | Opt-in RSS news briefings |
+| `src/io/` | HTTP (`/api/v2/...`), Wyoming, privacy-safe bundles, bootstrap |
 
 ## Module Tree
 

@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "此整合同 Assist 對話。語音由 Klar NLU 應用、內建程序或 Docker 解析。喺 Home Assistant OS 請安裝應用並選擇使用 Klar NLU 應用；否則啟動內建引擎。唔好兩個一齊開。 {apps}",
+        "title": "Klar",
+        "description": "此整合同 Assist 對話。語音由 Klar 應用、內建程序或 Docker 解析。喺 Home Assistant OS 請安裝應用並選擇使用 Klar 應用；否則啟動內建引擎。唔好兩個一齊開。 {apps}",
         "data": {
           "mode": "引擎",
           "channel": "發行通道",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar 喺呢個 URL 冇回應。請檢查應用或 URL。"
     },
     "abort": {
-      "already_configured": "Klar NLU 已經設定",
+      "already_configured": "Klar 已經設定",
       "reauth_successful": "Klar 連線已更新"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "語音、Assist 語言和 LLM 在 Klar 操作介面（設定）中。此表格只連接引擎：URL、權杖和頻道。 {apps}",
         "data": {
           "mode": "引擎",
@@ -37,7 +37,7 @@
           "mode": "應用或內建引擎，隨時可以轉。內建引擎喺側邊欄叫 Klar engine，唔會喺應用清單出現。",
           "token": "同 Klar 應用一樣嘅權杖。",
           "assist_filter": "開：只限 Assist 見到嘅實體。關：包括隱藏實體。",
-          "channel": "隨時可改。預發佈指向 Klar NLU（Staging）。"
+          "channel": "隨時可改。預發佈指向 Klar（Staging）。"
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "啟動內建引擎（無 App）",
-        "remote": "使用 Klar NLU 應用或 Docker"
+        "remote": "使用 Klar 應用或 Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar 引擎已停止",
-      "description": "內建 Klar 程序未運行。請喺設定 → 裝置與服務重新載入 Klar NLU。"
+      "description": "內建 Klar 程序未運行。請喺設定 → 裝置與服務重新載入 Klar。"
     },
     "version_mismatch": {
       "title": "Klar 版本不一致",

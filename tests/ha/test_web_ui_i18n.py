@@ -83,7 +83,7 @@ class OperatorUiParity(unittest.TestCase):
         on_disk = {path.stem for path in wizard.glob("*.json")}
         self.assertEqual(expected, on_disk)
         english_console = (
-            "Lovelace “Klar” is the last Assist turn. This surface (Klar NLU) is the operator console: Settings, House, Lab, and Rules."
+            "Lovelace “Klar” is the last Assist turn. This surface (Klar) is the operator console: Settings, House, Lab, and Rules."
         )
         english_llm = (
             "Assist chat, refine, and the trainer live in Settings, not in a Home Assistant conversation integration."

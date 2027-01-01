@@ -67,8 +67,8 @@ def _on_supervisor(hass: Any) -> bool:
 
 
 _ADDON_SIDEBAR = {
-    "klar_nlu": "Klar NLU",
-    "klar_nlu_staging": "Klar NLU (Staging)",
+    "klar_nlu": "Klar",
+    "klar_nlu_staging": "Klar (Staging)",
 }
 
 
@@ -190,13 +190,13 @@ def suggested_setup(
 ) -> dict[str, str]:
     """Prefer the running App over a second bundled engine."""
     found = hosts or {}
-    if "Klar NLU" in apps:
+    if "Klar" in apps or "Klar NLU" in apps:
         return {
             CONF_MODE: MODE_REMOTE,
             CONF_URL: apply_discovered_host(DEFAULT_ADDON_URL, found),
             CONF_CHANNEL: CHANNEL_STABLE,
         }
-    if "Klar NLU (Staging)" in apps:
+    if "Klar (Staging)" in apps or "Klar NLU (Staging)" in apps:
         return {
             CONF_MODE: MODE_REMOTE,
             CONF_URL: apply_discovered_host(DEFAULT_STAGING_ADDON_URL, found),
@@ -249,7 +249,7 @@ class KlarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.hass.config_entries.async_reload(self._reauth_entry.entry_id)
                 return self.async_abort(reason="reauth_successful")
             return self.async_create_entry(
-                title="Klar NLU",
+                title="Klar",
                 data=data,
             )
         return self._user_form(hosts=hosts)

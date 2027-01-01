@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "यह इंटीग्रेशन Assist से बात करता है। अलग इंजन वाणी पढ़ता है: Klar NLU ऐप, बंडल प्रक्रिया, या Docker। Home Assistant OS पर ऐप भी लगाएँ और Klar NLU ऐप इस्तेमाल करें चुनें। बिना ऐप बंडल इंजन चलाएँ। दोनों एक साथ न चलाएँ। {apps}",
+        "title": "Klar",
+        "description": "यह इंटीग्रेशन Assist से बात करता है। अलग इंजन वाणी पढ़ता है: Klar ऐप, बंडल प्रक्रिया, या Docker। Home Assistant OS पर ऐप भी लगाएँ और Klar ऐप इस्तेमाल करें चुनें। बिना ऐप बंडल इंजन चलाएँ। दोनों एक साथ न चलाएँ। {apps}",
         "data": {
           "mode": "इंजन",
           "channel": "रिलीज़ चैनल",
@@ -17,14 +17,14 @@
       "cannot_connect": "उस URL पर Klar से जवाब नहीं मिला। ऐप या URL जाँचें।"
     },
     "abort": {
-      "already_configured": "Klar NLU पहले से सेट है",
+      "already_configured": "Klar पहले से सेट है",
       "reauth_successful": "Klar कनेक्शन अपडेट हो गया"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "आवाज़, Assist भाषाएँ और LLM Klar ऑपरेटर UI (सेटिंग्स) में हैं। यह फ़ॉर्म केवल इंजन जोड़ता है: URL, टोकन और चैनल। {apps}",
         "data": {
           "mode": "इंजन",
@@ -37,7 +37,7 @@
           "mode": "ऐप या अंतर्निहित इंजन। कभी भी बदलें। अंतर्निहित इंजन साइडबार में Klar engine नाम से दिखता है और ऐप्स की सूची में नहीं होता।",
           "token": "Klar ऐप जैसा ही टोकन।",
           "assist_filter": "चालू: केवल जो Assist देखे। बंद: छिपी इकाइयाँ भी।",
-          "channel": "कभी भी। Staging Klar NLU (Staging) की ओर है।"
+          "channel": "कभी भी। Staging Klar (Staging) की ओर है।"
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "बंडल इंजन शुरू करें (ऐप के बिना)",
-        "remote": "Klar NLU ऐप या Docker इस्तेमाल करें"
+        "remote": "Klar ऐप या Docker इस्तेमाल करें"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar इंजन रुक गया",
-      "description": "बंडल Klar प्रक्रिया नहीं चल रही। सेटिंग्स → डिवाइस और सेवाएँ से Klar NLU फिर लोड करें।"
+      "description": "बंडल Klar प्रक्रिया नहीं चल रही। सेटिंग्स → डिवाइस और सेवाएँ से Klar फिर लोड करें।"
     },
     "version_mismatch": {
       "title": "Klar के संस्करण मेल नहीं खाते",

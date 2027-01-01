@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Bu entegrasyon Assist ile konuşur. Ayrı bir motor konuşmayı çözer: Klar NLU uygulaması, paket süreç veya Docker. Home Assistant OS’te uygulamayı kurun ve Klar NLU uygulamasını kullan seçin. Uygulama yoksa paket motoru başlatın. İkisini birden çalıştırmayın. {apps}",
+        "title": "Klar",
+        "description": "Bu entegrasyon Assist ile konuşur. Ayrı bir motor konuşmayı çözer: Klar uygulaması, paket süreç veya Docker. Home Assistant OS’te uygulamayı kurun ve Klar uygulamasını kullan seçin. Uygulama yoksa paket motoru başlatın. İkisini birden çalıştırmayın. {apps}",
         "data": {
           "mode": "Motor",
           "channel": "Yayın kanalı",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar bu URL'de yanıt vermedi. Uygulamayı veya URL'yi kontrol et."
     },
     "abort": {
-      "already_configured": "Klar NLU zaten kurulu",
+      "already_configured": "Klar zaten kurulu",
       "reauth_successful": "Klar bağlantısı güncellendi"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Ses, Assist dilleri ve LLM, Klar operatör arayüzünde (Ayarlar). Bu form yalnızca motoru bağlar: URL, jeton ve kanal. {apps}",
         "data": {
           "mode": "Motor",
@@ -37,7 +37,7 @@
           "mode": "Uygulama veya yerleşik motor. İstediğin zaman değiştirebilirsin. Yerleşik motor kenar çubuğunda Klar engine adıyla görünür ve Uygulamalar altında listelenmez.",
           "token": "Klar uygulamasındakiyle aynı jeton.",
           "assist_filter": "Açık: yalnızca Assist’in gördüğü. Kapalı: gizli varlıklar da.",
-          "channel": "İstediğiniz zaman. Staging, Klar NLU (Staging)’i gösterir."
+          "channel": "İstediğiniz zaman. Staging, Klar (Staging)’i gösterir."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Paket motoru başlat (uygulamasız)",
-        "remote": "Klar NLU uygulaması veya Docker kullan"
+        "remote": "Klar uygulaması veya Docker kullan"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar motoru durdu",
-      "description": "Paket Klar süreci çalışmıyor. Ayarlar → Cihazlar ve hizmetler’den Klar NLU’yu yeniden yükleyin."
+      "description": "Paket Klar süreci çalışmıyor. Ayarlar → Cihazlar ve hizmetler’den Klar’yu yeniden yükleyin."
     },
     "version_mismatch": {
       "title": "Klar sürümleri uyuşmuyor",

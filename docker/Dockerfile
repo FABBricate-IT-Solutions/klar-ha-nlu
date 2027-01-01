@@ -24,8 +24,8 @@ ENV MIMALLOC_PURGE_DELAY=0 MIMALLOC_ARENA_EAGER_COMMIT=0
 
 EXPOSE 10500 10520 10541 10542
 
-LABEL org.opencontainers.image.title="Klar NLU" \
-      org.opencontainers.image.description="Deterministic NLU & Klar Voice (Wyoming STT, Speaker Recognition, VoxLock) for Home Assistant" \
+LABEL org.opencontainers.image.title="Klar" \
+      org.opencontainers.image.description="Local-first 67-language deterministic NLU & Klar Voice (Wyoming STT/TTS, Speaker Recognition, VoxLock, 8-Engine Rust TTS) for Home Assistant" \
       org.opencontainers.image.source="https://github.com/FABBricate-IT-Solutions/klar-ha-nlu" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="FABBricate IT Solutions"

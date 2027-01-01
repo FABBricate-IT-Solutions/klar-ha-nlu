@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Muunganisho huu unazungumza na Assist. Injini tofauti huchambua usemi: programu ya Klar NLU, mchakato uliojumuishwa au Docker. Kwenye Home Assistant OS sakinisha pia programu kisha chagua Tumia programu ya Klar NLU. Bila programu anzisha injini iliyojumuishwa. Usiendeshe zote mbili. {apps}",
+        "title": "Klar",
+        "description": "Muunganisho huu unazungumza na Assist. Injini tofauti huchambua usemi: programu ya Klar, mchakato uliojumuishwa au Docker. Kwenye Home Assistant OS sakinisha pia programu kisha chagua Tumia programu ya Klar. Bila programu anzisha injini iliyojumuishwa. Usiendeshe zote mbili. {apps}",
         "data": {
           "mode": "Injini",
           "channel": "Kituo cha toleo",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar haikujibu kwenye URL hiyo. Angalia Programu au URL."
     },
     "abort": {
-      "already_configured": "Klar NLU tayari imewekwa",
+      "already_configured": "Klar tayari imewekwa",
       "reauth_successful": "Muunganisho wa Klar umesasishwa"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Sauti, lugha za Assist na LLM ziko kwenye UI ya opereta ya Klar (Mipangilio). Fomu hii inaunganisha injini tu: URL, tokeni na kituo. {apps}",
         "data": {
           "mode": "Injini",
@@ -37,7 +37,7 @@
           "mode": "Programu au injini iliyojumuishwa. Badilisha wakati wowote. Upau wa kando wa injini iliyojumuishwa unaitwa Klar engine na hauorodheshwi chini ya Programu.",
           "token": "Tokeni ileile kama katika programu ya Klar.",
           "assist_filter": "Washa: tu kile Assist inaona. Zima: hata huluki zilizofichwa.",
-          "channel": "Wakati wowote. Staging inaelekeza Klar NLU (Staging)."
+          "channel": "Wakati wowote. Staging inaelekeza Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Anzisha injini iliyojumuishwa (bila programu)",
-        "remote": "Tumia programu ya Klar NLU au Docker"
+        "remote": "Tumia programu ya Klar au Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Injini ya Klar imesimama",
-      "description": "Mchakato wa Klar uliojumuishwa hauendi. Pakia tena Klar NLU katika Mipangilio → Vifaa na huduma."
+      "description": "Mchakato wa Klar uliojumuishwa hauendi. Pakia tena Klar katika Mipangilio → Vifaa na huduma."
     },
     "version_mismatch": {
       "title": "Matoleo ya Klar hayalingani",

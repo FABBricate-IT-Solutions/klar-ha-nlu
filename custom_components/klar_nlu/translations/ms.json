@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Integrasi ini bercakap dengan Assist. Enjin berasingan mentafsir pertuturan: aplikasi Klar NLU, proses terbungkus atau Docker. Pada Home Assistant OS pasang juga aplikasi lalu pilih Guna aplikasi Klar NLU. Tanpa aplikasi, mulakan enjin terbungkus. Jangan jalankan kedua-duanya. {apps}",
+        "title": "Klar",
+        "description": "Integrasi ini bercakap dengan Assist. Enjin berasingan mentafsir pertuturan: aplikasi Klar, proses terbungkus atau Docker. Pada Home Assistant OS pasang juga aplikasi lalu pilih Guna aplikasi Klar. Tanpa aplikasi, mulakan enjin terbungkus. Jangan jalankan kedua-duanya. {apps}",
         "data": {
           "mode": "Enjin",
           "channel": "Saluran keluaran",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar tidak menjawab di URL itu. Semak App atau URL."
     },
     "abort": {
-      "already_configured": "Klar NLU sudah disediakan",
+      "already_configured": "Klar sudah disediakan",
       "reauth_successful": "Sambungan Klar dikemas kini"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Suara, bahasa Assist dan LLM ada dalam UI pengendali Klar (Tetapan). Borang ini hanya menyambungkan enjin: URL, token dan saluran. {apps}",
         "data": {
           "mode": "Enjin",
@@ -37,7 +37,7 @@
           "mode": "App atau enjin terbina dalam. Boleh ditukar pada bila-bila masa. Di bar sisi, enjin terbina dalam bernama Klar engine dan tidak disenaraikan di bawah Apps.",
           "token": "Token yang sama dengan aplikasi Klar.",
           "assist_filter": "Hidup: hanya yang Assist boleh lihat. Mati: termasuk entiti tersembunyi.",
-          "channel": "Boleh bila-bila masa. Staging menunjuk ke Klar NLU (Staging)."
+          "channel": "Boleh bila-bila masa. Staging menunjuk ke Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Mulakan enjin terbungkus (tanpa apl)",
-        "remote": "Guna aplikasi Klar NLU atau Docker"
+        "remote": "Guna aplikasi Klar atau Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Enjin Klar berhenti",
-      "description": "Proses Klar terbungkus tidak berjalan. Muat semula Klar NLU dalam Tetapan → Peranti dan perkhidmatan."
+      "description": "Proses Klar terbungkus tidak berjalan. Muat semula Klar dalam Tetapan → Peranti dan perkhidmatan."
     },
     "version_mismatch": {
       "title": "Versi Klar tidak sepadan",

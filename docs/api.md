@@ -138,8 +138,8 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/stt-trainer/correct` | Write | Korrigiertes Transkript einreichen, um Verwechslungsregeln und Trainingsdaten automatisch zu lernen. |
 | `POST` | `/api/v2/voice/stt-trainer/rules` | Write | Manuelle STT-Korrekturregel hinzufügen und Zielbegriff in Tier-1-ASR-Boost aufnehmen. |
 | `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Eine STT-Trainer-Korrekturregel entfernen. |
-| `POST` | `/api/v2/voice/tts/cache/clear` | Write | In-Memory-TTS-Antwortcache leeren und lokalen Kokoro-ONNX-Zustand neu laden. |
-| `GET` | `/api/v2/voice/tts/status` | Read | Status der Rust-TTS-Engine (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), Stimmen und Cache abrufen. |
+| `POST` | `/api/v2/voice/tts/cache/clear` | Write | In-Memory-TTS-Antwortcache leeren und lokale Kokoro/Piper-ONNX-Sessions neu laden. |
+| `GET` | `/api/v2/voice/tts/status` | Read | Status der Rust-TTS-Engine (Kokoro, Piper, PicoTTS, NeuTTS-Mini, MingTTS, QwenTTS, Supertonic, PocketTTS), Stimmen und Cache abrufen. |
 | `POST` | `/api/v2/voice/tts/stream` | Read | Sprachausgabe als Chunked-WAV- oder PCM-Stream mit minimaler TTFB und Rust-Resampling aus der TTS-Engine streamen. |
 | `POST` | `/api/v2/voice/tts/synthesize` | Read | Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen. |
 | `GET` | `/api/v2/voice/tts/voices` | Read | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |
@@ -311,7 +311,7 @@ Die Engine besitzt Yarn/Chat/RAG/Kalender/News-Prompts und `yarn_canned` / `yarn
 
 ### `GET /api/v2/speech/asr_boost`
 
-Gerankte Bias-Liste für externes Whisper (`wyoming-faster-whisper --initial-prompt`). Klar hostet **kein** STT/TTS und kein Whisper/Piper. Query: `language` (Pack-Code, Default aus Settings), `max_tokens` (Default 200, Cap 223). Auth wie andere Read-APIs (Supervisor/Loopback ohne Token, sonst Token).
+Gerankte Bias-Liste für Klars eingebautes ONNX-STT (`Whisper` / `Cohere`), `audio.cpp` und externes Whisper (`wyoming-faster-whisper --initial-prompt`). Query: `language` (Pack-Code, Default aus Settings), `max_tokens` (Default 200, Cap 223). Auth wie andere Read-APIs (Supervisor/Loopback ohne Token, sonst Token).
 
 Nur schwierige Namen: fuzzy-anfällige Entity-Namen/Aliasse (kurz, Umlaute, Rollo/Vorhang-Klasse, Bindestrich/Ziffern) und Custom-Phrase-Anker. Nicht enthalten: übliche Räume, Pack-Verben/Gerätewörter (`Licht`, `an`, …), volle Assist-Sätze, Live-Zustand, Secrets, Infra, nicht freigegebene Entities.
 

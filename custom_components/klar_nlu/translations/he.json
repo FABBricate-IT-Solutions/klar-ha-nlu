@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "האינטגרציה הזו מדברת עם Assist. מנוע נפרד מפענח דיבור: אפליקציית Klar NLU, התהליך המצורף או Docker. ב-Home Assistant OS התקינו גם את האפליקציה ובחרו להשתמש באפליקציית Klar NLU. בלי אפליקציה הפעילו את המנוע המצורף. אל תריצו את שניהם. {apps}",
+        "title": "Klar",
+        "description": "האינטגרציה הזו מדברת עם Assist. מנוע נפרד מפענח דיבור: אפליקציית Klar, התהליך המצורף או Docker. ב-Home Assistant OS התקינו גם את האפליקציה ובחרו להשתמש באפליקציית Klar. בלי אפליקציה הפעילו את המנוע המצורף. אל תריצו את שניהם. {apps}",
         "data": {
           "mode": "מנוע",
           "channel": "ערוץ הפצה",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar לא הגיב בכתובת הזו. בדקו את האפליקציה או את ה-URL."
     },
     "abort": {
-      "already_configured": "Klar NLU כבר מוגדר",
+      "already_configured": "Klar כבר מוגדר",
       "reauth_successful": "החיבור ל-Klar עודכן"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "הקול, שפות Assist והמודל נמצאים בממשק המפעיל של Klar (הגדרות). טופס זה מחבר רק את המנוע: כתובת, אסימון וערוץ. {apps}",
         "data": {
           "mode": "מנוע",
@@ -37,7 +37,7 @@
           "mode": "אפליקציה או מנוע מובנה. אפשר להחליף בכל עת. המנוע המובנה מופיע בסרגל הצד בשם Klar engine ולא ברשימת האפליקציות.",
           "token": "אותו אסימון כמו באפליקציית Klar.",
           "assist_filter": "דלוק: רק מה ש-Assist רואה. כבוי: גם ישויות מוסתרות.",
-          "channel": "בכל עת. Staging מצביע על Klar NLU (Staging)."
+          "channel": "בכל עת. Staging מצביע על Klar (Staging)."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "הפעלת המנוע המצורף (בלי אפליקציה)",
-        "remote": "שימוש באפליקציית Klar NLU או Docker"
+        "remote": "שימוש באפליקציית Klar או Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "מנוע Klar נעצר",
-      "description": "תהליך Klar המצורף אינו רץ. טענו מחדש את Klar NLU בהגדרות ← מכשירים ושירותים."
+      "description": "תהליך Klar המצורף אינו רץ. טענו מחדש את Klar בהגדרות ← מכשירים ושירותים."
     },
     "version_mismatch": {
       "title": "אי-התאמה בין גרסאות Klar",

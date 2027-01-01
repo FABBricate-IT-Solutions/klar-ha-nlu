@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Questa integrazione parla con Assist. Un motore separato analizza la voce: l’app Klar NLU, questo processo incluso o Docker. Su Home Assistant OS installa anche l’app e scegli Usa l’app Klar NLU. Senza app avvia il motore incluso. Non eseguire entrambi. Il canale di rilascio si cambia in seguito. {apps}",
+        "title": "Klar",
+        "description": "Questa integrazione parla con Assist. Un motore separato analizza la voce: l’app Klar, questo processo incluso o Docker. Su Home Assistant OS installa anche l’app e scegli Usa l’app Klar. Senza app avvia il motore incluso. Non eseguire entrambi. Il canale di rilascio si cambia in seguito. {apps}",
         "data": {
           "mode": "Motore",
           "channel": "Canale di rilascio",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar non ha risposto a questo URL. Controlla l’App o l’URL."
     },
     "abort": {
-      "already_configured": "Klar NLU è già configurato",
+      "already_configured": "Klar è già configurato",
       "reauth_successful": "Connessione a Klar aggiornata"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Voce, lingue di Assist e LLM sono nell’UI operatore di Klar (Impostazioni). Questo modulo collega solo il motore: URL, token e canale. {apps}",
         "data": {
           "mode": "Motore",
@@ -37,7 +37,7 @@
           "mode": "App o motore incluso. Puoi cambiare in qualsiasi momento. Il motore incluso compare nella barra laterale come Klar engine e non è elencato in Apps.",
           "token": "Lo stesso token dell’app Klar.",
           "assist_filter": "On: solo ciò che Assist può vedere. Off: anche entità nascoste.",
-          "channel": "Sempre. Staging punta a Klar NLU (Staging), Stable all’app o al motore incluso."
+          "channel": "Sempre. Staging punta a Klar (Staging), Stable all’app o al motore incluso."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Avvia il motore incluso (senza app)",
-        "remote": "Usa l’app Klar NLU o Docker"
+        "remote": "Usa l’app Klar o Docker"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Motore Klar fermo",
-      "description": "Il processo Klar incluso non è in esecuzione. Ricarica Klar NLU in Impostazioni → Dispositivi e servizi."
+      "description": "Il processo Klar incluso non è in esecuzione. Ricarica Klar in Impostazioni → Dispositivi e servizi."
     },
     "version_mismatch": {
       "title": "Le versioni di Klar non corrispondono",

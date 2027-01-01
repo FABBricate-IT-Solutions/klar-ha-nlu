@@ -1,10 +1,10 @@
-# Klar NLU (Staging)
+# Klar (Staging)
 
-Release-candidate **App**. Supervisor pulls `ghcr.io/fabbricate-it-solutions/klar-nlu-{arch}:staging`. Assist still uses the integration; this App only hosts the engine. Not production — use **Klar NLU** for the last CalVer cut.
+Release-candidate **App**. Supervisor pulls `ghcr.io/fabbricate-it-solutions/klar-nlu-{arch}:staging`. Assist still uses the integration; this App only hosts the engine. Not production — use **Klar** for the last CalVer cut.
 
 ## Switch
 
-Settings → Devices & services → Klar NLU → Configure → **Release channel**.
+Settings → Devices & services → Klar → Configure → **Release channel**.
 
 - **Staging** points the integration at `http://klar-nlu-staging:10520` (or downloads the latest GitHub prerelease if the engine is bundled).
 - **Stable** points back at `http://klar-nlu:10520` (or the CalVer release).

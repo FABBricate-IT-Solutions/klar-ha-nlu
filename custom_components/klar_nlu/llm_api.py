@@ -22,7 +22,7 @@ from .const import CONF_TOKEN, CONF_URL, DEFAULT_URL, DOMAIN, engine_headers, en
 _LOGGER = logging.getLogger(__name__)
 _MCP_TIMEOUT = ClientTimeout(total=15)
 LLM_API_ID = "klar_nlu"
-LLM_API_NAME = "Klar NLU"
+LLM_API_NAME = "Klar"
 
 
 def _resolve_engine_target(hass: HomeAssistant) -> tuple[str, str | None]:

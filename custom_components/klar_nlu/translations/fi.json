@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Klar NLU",
-        "description": "Tämä integraatio puhuu Assistille. Erillinen moottori tulkitsee puheen: Klar NLU -sovellus, tämä mukana tuleva prosessi tai Docker. Home Assistant OS:ssä asenna myös sovellus ja valitse Käytä Klar NLU -sovellusta. Ilman sovellusta käynnistä mukana tuleva moottori. Älä käytä molempia. {apps}",
+        "title": "Klar",
+        "description": "Tämä integraatio puhuu Assistille. Erillinen moottori tulkitsee puheen: Klar -sovellus, tämä mukana tuleva prosessi tai Docker. Home Assistant OS:ssä asenna myös sovellus ja valitse Käytä Klar -sovellusta. Ilman sovellusta käynnistä mukana tuleva moottori. Älä käytä molempia. {apps}",
         "data": {
           "mode": "Moottori",
           "channel": "Julkaisukanava",
@@ -17,14 +17,14 @@
       "cannot_connect": "Klar ei vastannut tässä URL-osoitteessa. Tarkista sovellus tai URL."
     },
     "abort": {
-      "already_configured": "Klar NLU on jo määritetty",
+      "already_configured": "Klar on jo määritetty",
       "reauth_successful": "Klar-yhteys päivitetty"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Klar NLU",
+        "title": "Klar",
         "description": "Ääni, Assist-kielet ja LLM ovat Klarin operaattori-UI:ssa (Asetukset). Tämä lomake yhdistää vain moottorin: URL, tunnus ja kanava. {apps}",
         "data": {
           "mode": "Moottori",
@@ -37,7 +37,7 @@
           "mode": "Sovellus tai mukana tuleva moottori. Voit vaihtaa milloin tahansa. Mukana tulevan moottorin nimi sivupalkissa on Klar engine, eikä sitä näy sovellusten luettelossa.",
           "token": "Sama poletti kuin Klar-sovelluksessa.",
           "assist_filter": "Päällä: vain se mitä Assist saa nähdä. Pois: myös piilotetut.",
-          "channel": "Milloin tahansa. Staging osoittaa Klar NLU (Staging) -palveluun."
+          "channel": "Milloin tahansa. Staging osoittaa Klar (Staging) -palveluun."
         }
       }
     },
@@ -49,7 +49,7 @@
     "engine_mode": {
       "options": {
         "local": "Käynnistä mukana tuleva moottori (ilman sovellusta)",
-        "remote": "Käytä Klar NLU -sovellusta tai Dockeria"
+        "remote": "Käytä Klar -sovellusta tai Dockeria"
       }
     },
     "release_channel": {
@@ -127,7 +127,7 @@
   "issues": {
     "engine_down": {
       "title": "Klar-moottori pysähtyi",
-      "description": "Mukana tuleva Klar-prosessi ei ole käynnissä. Lataa Klar NLU uudelleen kohdasta Asetukset → Laitteet ja palvelut."
+      "description": "Mukana tuleva Klar-prosessi ei ole käynnissä. Lataa Klar uudelleen kohdasta Asetukset → Laitteet ja palvelut."
     },
     "version_mismatch": {
       "title": "Klarin versiot eivät täsmää",
