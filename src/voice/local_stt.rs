@@ -112,8 +112,9 @@ impl LocalSttEngine {
             }
 
             let cache_key = (spec.key.to_string(), accel);
-            let slot: Arc<Mutex<LoadedSttModel>> = match self.cache.read().get(&cache_key).cloned() {
-                Some(existing) => existing,
+            let existing = self.cache.read().get(&cache_key).cloned();
+            let slot: Arc<Mutex<LoadedSttModel>> = match existing {
+                Some(found) => found,
                 None => {
                     let loaded = match spec.family {
                         "whisper" => {
