@@ -218,11 +218,14 @@ async fn handle_connection(stream: TcpStream, rt: Arc<VoiceRuntime>, mut stop: w
     Ok(())
 }
 
-/// Allow selecting specific Klar TTS engine via Wyoming voice name (`kokoro:martin`, `neutts:felix`, `ming:lena`, `qwen:default`).
+/// Allow selecting specific Klar TTS engine via Wyoming voice name (`kokoro:martin`, `neutts:felix`, `ming:lena`, `saved:<id>`).
 fn parse_wyoming_voice(name: &str) -> (Option<TtsEngineKind>, Option<String>) {
     let trimmed = name.trim();
     if trimmed.is_empty() || trimmed == "klar-auto" {
         return (None, None);
+    }
+    if trimmed.starts_with("saved:") {
+        return (None, Some(trimmed.to_string()));
     }
     if let Some((prefix, voice)) = trimmed.split_once(':') {
         let eng = TtsEngineKind::from_str_loose(prefix);
@@ -244,6 +247,16 @@ fn describe_tts_payload(rt: &VoiceRuntime) -> serde_json::Value {
         "version": env!("CARGO_PKG_VERSION"),
         "languages": all_langs
     })];
+    for sv in status.saved_voices {
+        voices.push(json!({
+            "name": format!("saved:{}", sv.id),
+            "description": format!("{} ({:?} · {})", sv.name, sv.kind, sv.model),
+            "attribution": { "name": "Klar NLU", "url": "https://github.com/FABBricate-IT-Solutions/klar-ha-nlu" },
+            "installed": true,
+            "version": env!("CARGO_PKG_VERSION"),
+            "languages": all_langs
+        }));
+    }
     for v in status.voices.into_iter().filter(|v| v.available) {
         voices.push(json!({
             "name": format!("{}:{}", v.engine, v.id),

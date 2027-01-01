@@ -59,8 +59,10 @@ struct Candidate {
     text: String,
     tier: u8,
     entity_id: Option<String>,
-    /// Lower fills the prompt first (fuzzy entities → custom anchors).
+    /// Lower fills the prompt first (trainer → hard entities → custom → places → language lexicon).
     sort_group: u8,
+    /// Original insertion index (preserves balanced round-robin order for Tier-5 language lexicon).
+    order: usize,
 }
 
 /// Build a capped ASR boost prompt. Pure: no I/O, no network.
@@ -94,7 +96,7 @@ pub fn build_asr_boost_with_options(
     push_hard_entities(home, &mut candidates, &mut seen_fold, catalog);
     push_custom_anchors(custom, catalog, &mut candidates, &mut seen_fold);
     if opts.include_places {
-        for place in household_place_terms(home) {
+        for place in household_place_terms(home, language) {
             accept(&mut candidates, &mut seen_fold, &place, 3, None, 3);
         }
         for person in opts.people_names {
@@ -113,7 +115,15 @@ pub fn build_asr_boost_with_options(
         a.sort_group
             .cmp(&b.sort_group)
             .then_with(|| a.tier.cmp(&b.tier))
-            .then_with(|| if a.sort_group == 1 { a.text.len().cmp(&b.text.len()) } else { b.text.len().cmp(&a.text.len()) })
+            .then_with(|| {
+                if a.sort_group == 1 {
+                    a.text.len().cmp(&b.text.len())
+                } else if a.sort_group == 3 || a.sort_group == 4 {
+                    a.order.cmp(&b.order)
+                } else {
+                    b.text.len().cmp(&a.text.len())
+                }
+            })
             .then_with(|| a.text.to_lowercase().cmp(&b.text.to_lowercase()))
     });
 
@@ -206,14 +216,16 @@ fn accept(out: &mut Vec<Candidate>, seen: &mut HashSet<String>, raw: &str, tier:
         return;
     }
     let chars = text.chars().count();
-    if !(MIN_TERM_CHARS..=MAX_TERM_CHARS).contains(&chars) {
+    let min_chars = if text.is_ascii() { MIN_TERM_CHARS } else { 2 };
+    if !(min_chars..=MAX_TERM_CHARS).contains(&chars) {
         return;
     }
     let key = fold_umlaut(&text);
     if !seen.insert(key) {
         return;
     }
-    out.push(Candidate { text, tier, entity_id, sort_group });
+    let order = out.len();
+    out.push(Candidate { text, tier, entity_id, sort_group, order });
 }
 
 fn normalize_term(raw: &str) -> String {

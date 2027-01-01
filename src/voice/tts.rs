@@ -4,13 +4,18 @@
 use crate::voice::accel::SttAccelerator;
 use crate::voice::audio::f32_to_pcm16;
 use crate::voice::config::VoiceSettings;
+use crate::voice::tts_http::{
+    probe_upstream_models, probe_upstream_voices, stream_openai_speech, style_cache_fingerprint, OpenAiTtsRequest,
+};
 use crate::voice::tts_kokoro::{split_sentences, KokoroOnnxEngine, KOKORO_SAMPLE_RATE};
-use futures_util::StreamExt;
+use crate::voice::tts_voices::{
+    all_engine_capabilities, base64_decode, base64_encode, build_standard_voices, normalize_clone_wav, SavedTtsVoice, StandardVoicePreset,
+    TtsEngineCapabilities, TtsVoiceKind, TtsVoiceStore,
+};
 use parking_lot::Mutex;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -84,6 +89,14 @@ pub struct TtsVoiceInfo {
     pub available: bool,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct TtsSynthOptions {
+    pub saved_voice_id: Option<String>,
+    pub instruct: Option<String>,
+    pub reference_audio_base64: Option<String>,
+    pub reference_text: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct TtsStatusSummary {
     pub active_engine: String,
@@ -95,6 +108,9 @@ pub struct TtsStatusSummary {
     pub last_ttfb_ms: u64,
     pub last_total_ms: u64,
     pub voices: Vec<TtsVoiceInfo>,
+    pub standard_voices: Vec<StandardVoicePreset>,
+    pub saved_voices: Vec<SavedTtsVoice>,
+    pub capabilities: Vec<TtsEngineCapabilities>,
 }
 
 struct CachedPcm {
@@ -151,6 +167,8 @@ impl TtsLruCache {
 pub struct TtsEngine {
     http: Client,
     pub kokoro: Arc<KokoroOnnxEngine>,
+    pub voices: Arc<TtsVoiceStore>,
+    qwen_registered_voices: Mutex<HashSet<String>>,
     cache: Mutex<TtsLruCache>,
     cache_hits: AtomicU64,
     cache_misses: AtomicU64,
@@ -159,7 +177,7 @@ pub struct TtsEngine {
 }
 
 impl TtsEngine {
-    pub fn new(models_dir: PathBuf, threads: usize) -> Self {
+    pub fn new(voice_dir: PathBuf, models_dir: PathBuf, threads: usize) -> Self {
         let http = Client::builder()
             .tcp_nodelay(true)
             .pool_idle_timeout(Duration::from_secs(90))
@@ -171,6 +189,8 @@ impl TtsEngine {
         Self {
             http,
             kokoro: Arc::new(KokoroOnnxEngine::new(models_dir, threads)),
+            voices: Arc::new(TtsVoiceStore::load(&voice_dir)),
+            qwen_registered_voices: Mutex::new(HashSet::new()),
             cache: Mutex::new(TtsLruCache::new()),
             cache_hits: AtomicU64::new(0),
             cache_misses: AtomicU64::new(0),
@@ -182,6 +202,7 @@ impl TtsEngine {
     pub fn clear_cache(&self) {
         self.cache.lock().clear();
         self.kokoro.clear_cache();
+        self.qwen_registered_voices.lock().clear();
     }
 
     /// Resolve `Auto` to the fastest concrete backend (preferring streaming NeuTTS-Mini/MingTTS when configured, or local Kokoro ONNX).
@@ -200,65 +221,26 @@ impl TtsEngine {
     }
 
     pub fn status(&self, settings: &VoiceSettings) -> TtsStatusSummary {
+        self.status_with_server_voices(settings, &[])
+    }
+
+    pub fn status_with_server_voices(&self, settings: &VoiceSettings, server_voices: &[(String, String, Vec<String>)]) -> TtsStatusSummary {
         let kokoro_ok = self.kokoro.is_available(&settings.tts_kokoro_dir);
         let kokoro_voices = if kokoro_ok { self.kokoro.available_voices(&settings.tts_kokoro_dir) } else { Vec::new() };
-        let has_upstream = !settings.tts_upstream_url.trim().is_empty();
-        let has_qwen = !settings.tts_qwen_url.trim().is_empty() || has_upstream;
-
-        let mut voices = vec![
-            TtsVoiceInfo {
-                id: "felix".into(),
-                engine: "neutts_mini".into(),
-                model: "neutts-mini".into(),
-                language: "de".into(),
-                streaming: true,
-                available: has_upstream,
-            },
-            TtsVoiceInfo {
-                id: "amelia".into(),
-                engine: "neutts_mini".into(),
-                model: "neutts-mini".into(),
-                language: "de".into(),
-                streaming: true,
-                available: has_upstream,
-            },
-            TtsVoiceInfo {
-                id: "lena".into(),
-                engine: "ming_tts".into(),
-                model: "ming-tts".into(),
-                language: "de".into(),
-                streaming: true,
-                available: has_upstream,
-            },
-            TtsVoiceInfo {
-                id: "US_James".into(),
-                engine: "ming_tts".into(),
-                model: "ming3-audio-tts".into(),
-                language: "en".into(),
-                streaming: false,
-                available: has_upstream,
-            },
-            TtsVoiceInfo {
-                id: "qwen_default".into(),
-                engine: "qwentts".into(),
-                model: settings.tts_qwen_model.clone(),
-                language: "de".into(),
-                streaming: true,
-                available: has_qwen,
-            },
-        ];
-        if kokoro_ok {
-            for kv in &kokoro_voices {
-                voices.push(TtsVoiceInfo {
-                    id: kv.clone(),
-                    engine: "kokoro".into(),
-                    model: "kokoro-82m-onnx".into(),
-                    language: "de".into(),
-                    streaming: true,
-                    available: true,
-                });
-            }
-        }
+        let standard_voices = build_standard_voices(settings, kokoro_ok, &kokoro_voices, server_voices);
+        let saved_voices = self.voices.list();
+        let capabilities = all_engine_capabilities(settings);
+        let voices: Vec<TtsVoiceInfo> = standard_voices
+            .iter()
+            .map(|p| TtsVoiceInfo {
+                id: p.id.clone(),
+                engine: p.engine.clone(),
+                model: p.model.clone(),
+                language: p.language.clone(),
+                streaming: p.streaming,
+                available: p.available,
+            })
+            .collect();
         TtsStatusSummary {
             active_engine: self.resolve_engine(settings, None).as_str().to_string(),
             kokoro_local_available: kokoro_ok,
@@ -269,6 +251,9 @@ impl TtsEngine {
             last_ttfb_ms: self.last_ttfb_ms.load(Ordering::Relaxed),
             last_total_ms: self.last_total_ms.load(Ordering::Relaxed),
             voices,
+            standard_voices,
+            saved_voices,
+            capabilities,
         }
     }
 
@@ -286,8 +271,7 @@ impl TtsEngine {
         accel_override: Option<SttAccelerator>,
         bypass_cache: bool,
     ) -> Result<(Vec<u8>, TtsSynthesisMeta), String> {
-        let (tx, mut rx) = mpsc::channel::<TtsAudioChunk>(64);
-        let fut = self.synthesize_stream(
+        self.synthesize_pcm_with_options(
             settings,
             text,
             engine_override,
@@ -297,6 +281,37 @@ impl TtsEngine {
             speed_override,
             accel_override,
             bypass_cache,
+            TtsSynthOptions::default(),
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn synthesize_pcm_with_options(
+        &self,
+        settings: &VoiceSettings,
+        text: &str,
+        engine_override: Option<TtsEngineKind>,
+        model_override: Option<&str>,
+        voice_override: Option<&str>,
+        language_override: Option<&str>,
+        speed_override: Option<f32>,
+        accel_override: Option<SttAccelerator>,
+        bypass_cache: bool,
+        opts: TtsSynthOptions,
+    ) -> Result<(Vec<u8>, TtsSynthesisMeta), String> {
+        let (tx, mut rx) = mpsc::channel::<TtsAudioChunk>(64);
+        let fut = self.synthesize_stream_with_options(
+            settings,
+            text,
+            engine_override,
+            model_override,
+            voice_override,
+            language_override,
+            speed_override,
+            accel_override,
+            bypass_cache,
+            opts,
             tx,
         );
         let collect = async {
@@ -326,18 +341,107 @@ impl TtsEngine {
         bypass_cache: bool,
         tx: mpsc::Sender<TtsAudioChunk>,
     ) -> Result<TtsSynthesisMeta, String> {
+        self.synthesize_stream_with_options(
+            settings,
+            text,
+            engine_override,
+            model_override,
+            voice_override,
+            language_override,
+            speed_override,
+            accel_override,
+            bypass_cache,
+            TtsSynthOptions::default(),
+            tx,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn synthesize_stream_with_options(
+        &self,
+        settings: &VoiceSettings,
+        text: &str,
+        engine_override: Option<TtsEngineKind>,
+        model_override: Option<&str>,
+        voice_override: Option<&str>,
+        language_override: Option<&str>,
+        speed_override: Option<f32>,
+        accel_override: Option<SttAccelerator>,
+        bypass_cache: bool,
+        opts: TtsSynthOptions,
+        tx: mpsc::Sender<TtsAudioChunk>,
+    ) -> Result<TtsSynthesisMeta, String> {
         let cleaned = text.trim();
         if cleaned.is_empty() {
             return Err("TTS input text is empty".to_string());
         }
         let t0 = Instant::now();
-        let engine = self.resolve_engine(settings, engine_override);
+
+        // Resolve saved voice profile if referenced via `opts.saved_voice_id`, `voice_override`, or `settings.tts_voice`.
+        let saved_ref =
+            opts.saved_voice_id.as_deref().or(voice_override).or(Some(settings.tts_voice.as_str())).and_then(|v| self.voices.get(v));
+
+        let mut resolved_engine = self.resolve_engine(settings, engine_override);
+        let mut resolved_speed = speed_override.unwrap_or(settings.tts_speed).clamp(0.5, 2.0);
+        let mut resolved_model_override = model_override.map(str::trim).filter(|s| !s.is_empty()).map(String::from);
+        let mut resolved_voice_override = voice_override.map(str::trim).filter(|s| !s.is_empty()).map(String::from);
+        let mut instruct = opts.instruct.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        let mut ref_audio_b64 = opts.reference_audio_base64.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        let mut ref_text = opts.reference_text.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        let mut voice_label_override: Option<String> = None;
+
+        if let Some(sv) = saved_ref {
+            if engine_override.is_none() {
+                resolved_engine = sv.engine;
+            }
+            if resolved_model_override.is_none() && !sv.model.is_empty() {
+                resolved_model_override = Some(sv.model.clone());
+            }
+            if speed_override.is_none() {
+                resolved_speed = sv.speed.clamp(0.5, 2.0);
+            }
+            voice_label_override = Some(format!("saved:{}", sv.id));
+            match sv.kind {
+                TtsVoiceKind::Standard => {
+                    if let Some(bv) = sv.base_voice.clone() {
+                        resolved_voice_override = Some(bv);
+                    }
+                }
+                TtsVoiceKind::Cloned => {
+                    if ref_audio_b64.is_none() {
+                        ref_audio_b64 = self.voices.load_reference_wav_b64(&sv.id);
+                    }
+                    if ref_text.is_none() {
+                        ref_text = sv.reference_text.clone();
+                    }
+                }
+                TtsVoiceKind::Designed => {
+                    if instruct.is_none() {
+                        instruct = sv.instruct.clone();
+                    }
+                    if let Some(bv) = sv.base_voice.clone() {
+                        resolved_voice_override = Some(bv);
+                    }
+                }
+            }
+        } else if let Some(raw_b64) = ref_audio_b64.take() {
+            // Inline preview of a WAV before saving: decode + normalize to 24 kHz mono PCM16 WAV.
+            let raw_bytes = base64_decode(&raw_b64)?;
+            let (norm_wav, _) = normalize_clone_wav(&raw_bytes)?;
+            ref_audio_b64 = Some(base64_encode(&norm_wav));
+        }
+
+        let engine = resolved_engine;
+        let speed = resolved_speed;
         let language = language_override.map(str::trim).filter(|s| !s.is_empty()).unwrap_or(settings.default_language.as_str());
-        let speed = speed_override.unwrap_or(settings.tts_speed).clamp(0.5, 2.0);
         let accel = accel_override.unwrap_or(settings.tts_accelerator);
 
-        let (model, voice) = resolve_model_and_voice(settings, engine, model_override, voice_override);
-        let cache_key = format!("{}|{}|{}|{}|{:.2}|{}", engine.as_str(), model, voice, language, speed, cleaned);
+        let (model, voice) =
+            resolve_model_and_voice(settings, engine, resolved_model_override.as_deref(), resolved_voice_override.as_deref());
+        let display_voice = voice_label_override.clone().unwrap_or_else(|| voice.clone());
+        let style_sig = style_cache_fingerprint(instruct.as_deref(), ref_audio_b64.as_deref(), ref_text.as_deref());
+        let cache_key = format!("{}|{}|{}|{}|{:.2}|{}|{}", engine.as_str(), model, display_voice, language, speed, style_sig, cleaned);
 
         if settings.tts_cache_enabled && !bypass_cache {
             let hit = self.cache.lock().get(&cache_key);
@@ -356,7 +460,7 @@ impl TtsEngine {
                 return Ok(TtsSynthesisMeta {
                     engine: eng,
                     model: mdl,
-                    voice,
+                    voice: display_voice,
                     sample_rate: sr,
                     ttfb_ms,
                     total_ms,
@@ -437,7 +541,8 @@ impl TtsEngine {
                 }
             }
             TtsEngineKind::NeuttsMini | TtsEngineKind::MingTts | TtsEngineKind::QwenTts | TtsEngineKind::Auto => {
-                let base_url = if engine == TtsEngineKind::QwenTts && !settings.tts_qwen_url.trim().is_empty() {
+                let is_dedicated_qwen = engine == TtsEngineKind::QwenTts && !settings.tts_qwen_url.trim().is_empty();
+                let base_url = if is_dedicated_qwen {
                     settings.tts_qwen_url.trim().trim_end_matches('/')
                 } else {
                     settings.tts_upstream_url.trim().trim_end_matches('/')
@@ -447,21 +552,30 @@ impl TtsEngine {
                 }
                 let use_stream = settings.tts_streaming && !model.contains("ming3-audio");
                 streaming = use_stream;
-                let (sr, first_ms) = self
-                    .stream_openai_speech(
+                let (sr, first_ms) = stream_openai_speech(
+                    &self.http,
+                    &self.qwen_registered_voices,
+                    OpenAiTtsRequest {
                         base_url,
-                        &settings.tts_api_key,
-                        &model,
-                        &voice,
-                        cleaned,
+                        api_key: &settings.tts_api_key,
+                        engine,
+                        is_dedicated_qwen,
+                        model: &model,
+                        voice: &voice,
+                        input: cleaned,
                         language,
                         speed,
-                        use_stream,
-                        &tx,
-                        &mut acc_pcm,
-                        t0,
-                    )
-                    .await?;
+                        stream: use_stream,
+                        instruct: instruct.as_deref(),
+                        ref_audio_b64: ref_audio_b64.as_deref(),
+                        ref_text: ref_text.as_deref(),
+                        saved_label: voice_label_override.as_deref(),
+                    },
+                    &tx,
+                    &mut acc_pcm,
+                    t0,
+                )
+                .await?;
                 sample_rate = sr;
                 ttfb_ms = first_ms;
             }
@@ -484,7 +598,7 @@ impl TtsEngine {
         Ok(TtsSynthesisMeta {
             engine: engine.as_str().to_string(),
             model,
-            voice,
+            voice: display_voice,
             sample_rate,
             ttfb_ms: first_ms,
             total_ms,
@@ -495,134 +609,14 @@ impl TtsEngine {
         })
     }
 
-    #[allow(clippy::too_many_arguments)]
-    async fn stream_openai_speech(
-        &self,
-        base_url: &str,
-        api_key: &str,
-        model: &str,
-        voice: &str,
-        input: &str,
-        language: &str,
-        speed: f32,
-        stream: bool,
-        tx: &mpsc::Sender<TtsAudioChunk>,
-        acc_pcm: &mut Vec<u8>,
-        t0: Instant,
-    ) -> Result<(u32, Option<u64>), String> {
-        let url = if base_url.ends_with("/audio/speech") { base_url.to_string() } else { format!("{base_url}/audio/speech") };
-        let fmt = if stream { "pcm" } else { "wav" };
-        let mut body = json!({
-            "model": model,
-            "input": input,
-            "voice": voice,
-            "language": language,
-            "response_format": fmt,
-            "stream": stream,
-        });
-        // Some local servers (e.g. audio.cpp NeuTTS-Mini / MingTTS) reject the optional `speed` field with HTTP 400.
-        if (speed - 1.0).abs() > 0.01 && !model.contains("neutts") && !model.contains("ming") {
-            body["speed"] = json!(speed);
-        }
-        let mut req = self.http.post(&url).json(&body);
-        if !api_key.trim().is_empty() {
-            req = req.bearer_auth(api_key.trim());
-        }
-        let mut resp = req.send().await.map_err(|e| format!("TTS HTTP request to {url} failed: {e}"))?;
-        if resp.status().as_u16() == 400 && body.get("speed").is_some() {
-            body.as_object_mut().map(|m| m.remove("speed"));
-            let mut retry = self.http.post(&url).json(&body);
-            if !api_key.trim().is_empty() {
-                retry = retry.bearer_auth(api_key.trim());
-            }
-            resp = retry.send().await.map_err(|e| format!("TTS HTTP retry to {url} failed: {e}"))?;
-        }
-        if !resp.status().is_success() {
-            let status = resp.status();
-            let err = resp.text().await.unwrap_or_default();
-            return Err(format!("TTS HTTP {status} from {url}: {err}"));
-        }
-
-        let mut sr = DEFAULT_TTS_SAMPLE_RATE;
-        if let Some(h) = resp.headers().get("x-sample-rate").and_then(|v| v.to_str().ok()).and_then(|s| s.parse::<u32>().ok()) {
-            sr = h;
-        }
-        let mut ttfb_ms: Option<u64> = None;
-
-        if stream {
-            let mut body_stream = resp.bytes_stream();
-            let mut pending_byte: Option<u8> = None;
-            let mut first_chunk = true;
-            while let Some(item) = body_stream.next().await {
-                let bytes = item.map_err(|e| format!("TTS stream error: {e}"))?;
-                if bytes.is_empty() {
-                    continue;
-                }
-                let mut slice = bytes.as_ref();
-                // Strip RIFF/WAV header if server returned WAV despite response_format=pcm.
-                if first_chunk {
-                    first_chunk = false;
-                    if let Some((wav_sr, offset)) = detect_wav_header(slice) {
-                        sr = wav_sr;
-                        slice = &slice[offset..];
-                    }
-                }
-                if slice.is_empty() {
-                    continue;
-                }
-                let mut aligned = Vec::with_capacity(slice.len() + 1);
-                if let Some(b) = pending_byte.take() {
-                    aligned.push(b);
-                }
-                aligned.extend_from_slice(slice);
-                if aligned.len() % 2 == 1 {
-                    pending_byte = aligned.pop();
-                }
-                if !aligned.is_empty() {
-                    if ttfb_ms.is_none() {
-                        ttfb_ms = Some(t0.elapsed().as_millis() as u64);
-                    }
-                    acc_pcm.extend_from_slice(&aligned);
-                    let _ = tx.send(TtsAudioChunk { pcm16: aligned, sample_rate: sr }).await;
-                }
-            }
-            return Ok((sr, ttfb_ms));
-        }
-
-        let raw = resp.bytes().await.map_err(|e| format!("TTS response body read failed: {e}"))?;
-        let pcm_slice = if let Some((wav_sr, offset)) = detect_wav_header(&raw) {
-            sr = wav_sr;
-            &raw[offset..]
-        } else {
-            &raw[..]
-        };
-        let even_len = pcm_slice.len() - (pcm_slice.len() % 2);
-        if even_len > 0 {
-            ttfb_ms = Some(t0.elapsed().as_millis() as u64);
-            acc_pcm.extend_from_slice(&pcm_slice[..even_len]);
-            for chunk in pcm_slice[..even_len].chunks(8192) {
-                let _ = tx.send(TtsAudioChunk { pcm16: chunk.to_vec(), sample_rate: sr }).await;
-            }
-        }
-        Ok((sr, ttfb_ms))
-    }
-
     /// Probe available models from the configured OpenAI/audio.cpp server (`GET /v1/models`).
     pub async fn probe_upstream_models(&self, base_url: &str) -> Vec<String> {
-        let base = base_url.trim().trim_end_matches('/');
-        if base.is_empty() {
-            return Vec::new();
-        }
-        let Ok(resp) = self.http.get(format!("{base}/models")).timeout(Duration::from_secs(3)).send().await else {
-            return Vec::new();
-        };
-        let Ok(v) = resp.json::<Value>().await else {
-            return Vec::new();
-        };
-        v.get("data")
-            .and_then(|d| d.as_array())
-            .map(|arr| arr.iter().filter_map(|m| m.get("id").and_then(|x| x.as_str()).map(String::from)).collect())
-            .unwrap_or_default()
+        probe_upstream_models(&self.http, base_url).await
+    }
+
+    /// Probe built-in and server-configured voices (`GET /v1/audio/voices?model=<id>`).
+    pub async fn probe_upstream_voices(&self, base_url: &str, model: Option<&str>) -> Vec<String> {
+        probe_upstream_voices(&self.http, base_url, model).await
     }
 }
 
@@ -692,24 +686,6 @@ pub fn pcm16_to_wav(pcm16: &[u8], sample_rate: u32) -> Vec<u8> {
     out.extend_from_slice(&data_len.to_le_bytes());
     out.extend_from_slice(pcm16);
     out
-}
-
-fn detect_wav_header(buf: &[u8]) -> Option<(u32, usize)> {
-    if buf.len() < 44 || &buf[0..4] != b"RIFF" || &buf[8..12] != b"WAVE" {
-        return None;
-    }
-    let sr = u32::from_le_bytes([buf[24], buf[25], buf[26], buf[27]]).clamp(8_000, 48_000);
-    // Locate "data" chunk cleanly (some writers append LIST/INFO chunks before data).
-    let mut pos = 12usize;
-    while pos + 8 <= buf.len() {
-        let id = &buf[pos..pos + 4];
-        let size = u32::from_le_bytes([buf[pos + 4], buf[pos + 5], buf[pos + 6], buf[pos + 7]]) as usize;
-        if id == b"data" {
-            return Some((sr, pos + 8));
-        }
-        pos = pos.saturating_add(8).saturating_add(size);
-    }
-    Some((sr, 44))
 }
 
 fn pcm16_duration_ms(pcm_bytes: usize, sample_rate: u32) -> u64 {

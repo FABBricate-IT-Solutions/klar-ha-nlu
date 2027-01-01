@@ -56,6 +56,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/llm/custom-voice` | Write | Custom-Voice-Block über das Endpoint-LLM erzeugen. |
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-kompatibler Upstream (Key nie im GET). |
+| `POST` | `/api/v2/llm/evaluate` | Write | Bewertet Home-Assistant-Entscheidungsfragen (`noul`, `choice`, `score`) mit normierten Wahrscheinlichkeiten. |
 | `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |
 | `POST` | `/api/v2/llm/probe` | Write | Live-Latenz-, Voice-Grade- und Think-Tag-Test für einen LLM-Endpunkt. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-eigenes Refine fertiger NLU-Sprache. |
@@ -138,6 +139,11 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/tts/cache/clear` | Write | In-Memory-TTS-Antwortcache leeren und lokalen Kokoro-ONNX-Zustand neu laden. |
 | `GET` | `/api/v2/voice/tts/status` | Read | Status der Rust-TTS-Engine (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), Stimmen und Cache abrufen. |
 | `POST` | `/api/v2/voice/tts/synthesize` | Read | Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen. |
+| `GET` | `/api/v2/voice/tts/voices` | Read | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |
+| `POST` | `/api/v2/voice/tts/voices` | Write | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |
+| `DELETE` | `/api/v2/voice/tts/voices/{id}` | Write | Gespeichertes TTS-Stimmprofil inklusive Referenz-Audio löschen. |
+| `POST` | `/api/v2/voice/tts/voices/{id}/activate` | Write | Gespeichertes TTS-Stimmprofil laden und als aktive Klar-Stimme festlegen. |
+| `GET` | `/api/v2/voice/tts/voices/{id}/export` | Read | Gespeichertes TTS-Stimmprofil (inklusive eingebetteter Base64-WAV) als portables JSON exportieren. |
 | `GET` | `/api/v2/wrong-cases` | Read | Vom Operator markierte Regressionsfälle listen. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Als falsch markierte Fälle als nlu_expect-YAML laden. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Gespeicherte Haus-Regressionsfälle trocken gegen die laufende Engine laufen lassen. |

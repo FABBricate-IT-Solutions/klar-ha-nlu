@@ -23,7 +23,9 @@ pub mod stt_phonetics;
 pub mod stt_trainer;
 pub mod stt_upstream;
 pub mod tts;
+pub mod tts_http;
 pub mod tts_kokoro;
+pub mod tts_voices;
 pub mod vad;
 pub mod voice_match;
 pub mod voice_match_audio;
@@ -159,7 +161,7 @@ impl VoiceRuntime {
         let vad = load_vad_model(&models_dir, threads);
         let isolator = VoxLockIsolator::try_load(&models_dir, threads);
         let local_stt = Arc::new(LocalSttEngine::new(models_dir.clone(), threads));
-        let tts = Arc::new(TtsEngine::new(models_dir.clone(), threads));
+        let tts = Arc::new(TtsEngine::new(voice_dir.clone(), models_dir.clone(), threads));
         let ha = Arc::new(HaBridge::new(
             Arc::clone(&settings),
             Arc::clone(&satellites),

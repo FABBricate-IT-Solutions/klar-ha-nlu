@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import type { Messages } from "../../i18n";
+import { VoiceTtsStudioCard } from "./VoiceTtsStudioCard";
 import {
   voiceApi,
   type BenchmarkReport,
@@ -73,12 +74,13 @@ export function VoiceBenchmarkTtsCard({
       const res = await voiceApi.synthesizeTts({
         text: testText.trim(),
         engine: form.tts_engine || "auto",
+        model: form.tts_model || undefined,
         voice: form.tts_voice || undefined,
         language: form.default_language || "de",
         speed: form.tts_speed ?? 1.05,
         accelerator: form.tts_accelerator || "auto",
       });
-      setLastPlayInfo(`${res.engine} · TTFB ${res.ttfbMs}ms · Total ${res.totalMs}ms · cache=${res.cache}`);
+      setLastPlayInfo(`${res.engine} (${res.voice || form.tts_voice || "auto"}) · TTFB ${res.ttfbMs}ms · Total ${res.totalMs}ms · cache=${res.cache}`);
       const url = URL.createObjectURL(res.blob);
       const audio = new Audio(url);
       audio.onended = () => URL.revokeObjectURL(url);
@@ -113,8 +115,18 @@ export function VoiceBenchmarkTtsCard({
           ? "border-violet-500/40 bg-violet-500/10 text-violet-300"
           : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
 
+  const resolvedTtsEngine =
+    form.tts_engine && form.tts_engine !== "auto"
+      ? form.tts_engine
+      : ((ttsStatus?.active_engine as TtsEngineKind) || "neutts_mini");
+  const engineStandardVoices = (ttsStatus?.standard_voices ?? []).filter((v) => v.engine === resolvedTtsEngine);
+  const savedVoices = ttsStatus?.saved_voices ?? [];
+  const fmtRtf = (v: number) => (Number.isFinite(v) ? v.toFixed(3) : "0.000");
+  const modePill = (m: string) => (m === "audiocpp_live" ? "live" : m === "local_onnx" ? "onnx" : "http");
+
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* Auto-Benchmark & Auto-Select (CPU / GPU / NPU / Hybrid) */}
       <Card>
         <CardHeader className="pb-3">
@@ -189,9 +201,12 @@ export function VoiceBenchmarkTtsCard({
                             <Badge variant="outline" className={`mono h-4 px-1.5 text-[10px] ${devColor(c.device_class)}`}>
                               {c.device_class.toUpperCase()}
                             </Badge>
+                            <span className="mono text-[10px] text-muted-foreground">{modePill(c.mode)}</span>
                           </div>
                           <span className="mono text-[11px] shrink-0 font-medium">
-                            {c.ok ? `${c.warm_ms} ms · RTF ${c.rtf}` : "Error"}
+                            {c.ok
+                              ? `${c.warm_ms} ms · ${c.quality_score ?? 100}% · RTF ${fmtRtf(c.rtf)}`
+                              : "—"}
                           </span>
                         </div>
                         {c.ok ? (
@@ -310,12 +325,34 @@ export function VoiceBenchmarkTtsCard({
               <label htmlFor="voice-tts-voice" className="text-muted-foreground font-medium">
                 {msg.voiceTtsVoice}
               </label>
-              <Input
+              <select
                 id="voice-tts-voice"
-                value={form.tts_voice ?? "felix"}
+                className="voice-select rounded-md border border-input bg-background text-xs"
+                value={form.tts_voice ?? "lena"}
                 onChange={(e) => setField("tts_voice", e.target.value)}
-                placeholder="felix / lena / martin"
-              />
+              >
+                {savedVoices.length > 0 ? (
+                  <optgroup label={de ? "Gespeicherte Stimmen" : "Saved Voices"}>
+                    {savedVoices.map((sv) => (
+                      <option key={`saved:${sv.id}`} value={`saved:${sv.id}`}>
+                        ★ {sv.name} ({sv.kind})
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+                <optgroup label={de ? "Standard-Stimmen" : "Standard Voices"}>
+                  {engineStandardVoices.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                  {form.tts_voice &&
+                  !form.tts_voice.startsWith("saved:") &&
+                  !engineStandardVoices.some((v) => v.id === form.tts_voice) ? (
+                    <option value={form.tts_voice}>{form.tts_voice}</option>
+                  ) : null}
+                </optgroup>
+              </select>
             </div>
             <div className="voice-field flex flex-col gap-1">
               <label htmlFor="voice-tts-model" className="text-muted-foreground font-medium">
@@ -419,6 +456,17 @@ export function VoiceBenchmarkTtsCard({
           ) : null}
         </CardContent>
       </Card>
+      </div>
+
+      <VoiceTtsStudioCard
+        status={status}
+        form={form}
+        setField={setField}
+        de={de}
+        testText={testText}
+        onRefresh={onRefresh}
+        onPlayResult={setLastPlayInfo}
+      />
     </div>
   );
 }

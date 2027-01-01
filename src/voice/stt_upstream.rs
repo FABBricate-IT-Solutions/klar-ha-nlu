@@ -141,7 +141,11 @@ impl SttUpstream {
             url.push_str(&urlencoding_simple(p));
         }
         let pcm = f32_to_pcm16(audio);
-        let mut req = self.http.post(&url).header("Content-Type", "audio/pcm;rate=16000;channels=1;format=s16le").body(pcm);
+        // audio.cpp `/v1/audio/transcriptions/live` strictly requires `Transfer-Encoding: chunked`
+        // (an incrementally delivered stream body without a fixed Content-Length).
+        let chunks: Vec<Result<Vec<u8>, std::io::Error>> = pcm.chunks(4096).map(|c| Ok(c.to_vec())).collect();
+        let body = reqwest::Body::wrap_stream(futures_util::stream::iter(chunks));
+        let mut req = self.http.post(&url).header("Content-Type", "audio/pcm;rate=16000;channels=1;format=s16le").body(body);
         if !settings.stt_upstream_api_key.trim().is_empty() {
             req = req.bearer_auth(settings.stt_upstream_api_key.trim());
         }

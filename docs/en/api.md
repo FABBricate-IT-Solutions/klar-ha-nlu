@@ -56,6 +56,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/llm/custom-voice` | Write | Generate a custom voice block via the endpoint LLM. |
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
+| `POST` | `/api/v2/llm/evaluate` | Write | Evaluate Home Assistant AI Task decision questions (`noul`, `choice`, `score`) with normalized probabilities. |
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
 | `POST` | `/api/v2/llm/probe` | Write | Live latency, voice-grade and think-tag trap probe for an LLM endpoint. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
@@ -138,6 +139,11 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/voice/tts/cache/clear` | Write | Clear the in-memory TTS reply audio cache and reload local Kokoro ONNX state. |
 | `GET` | `/api/v2/voice/tts/status` | Read | Inspect unified Rust TTS engines (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), voices, and reply cache. |
 | `POST` | `/api/v2/voice/tts/synthesize` | Read | Synthesize speech via the unified Rust TTS engine returning WAV or raw PCM with latency headers. |
+| `GET` | `/api/v2/voice/tts/voices` | Read | List standard voices, saved voice profiles, and per-model capabilities, or save a Standard, Cloned, or Designed TTS voice. |
+| `POST` | `/api/v2/voice/tts/voices` | Write | List standard voices, saved voice profiles, and per-model capabilities, or save a Standard, Cloned, or Designed TTS voice. |
+| `DELETE` | `/api/v2/voice/tts/voices/{id}` | Write | Delete a saved TTS voice profile and its stored reference audio. |
+| `POST` | `/api/v2/voice/tts/voices/{id}/activate` | Write | Load and activate a saved TTS voice profile as Klar's active voice. |
+| `GET` | `/api/v2/voice/tts/voices/{id}/export` | Read | Export a saved TTS voice profile (including embedded base64 reference WAV) as portable JSON. |
 | `GET` | `/api/v2/wrong-cases` | Read | List operator-marked regression cases. |
 | `GET` | `/api/v2/wrong-cases/dataset` | Read | Download marked-wrong cases as nlu_expect YAML. |
 | `GET` | `/api/v2/wrong-cases/dry-run` | Read | Dry-run saved per-home regression cases against the live engine. |
