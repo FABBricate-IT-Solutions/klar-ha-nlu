@@ -86,7 +86,7 @@ export function VoiceSttTrainerCard({
           </div>
           {trainer ? (
             <Badge variant="outline" className="mono text-[11px]">
-              {trainer.rules_count} · {trainer.samples_count} samples · {trainer.verified_audio_s}s
+              {trainer.rules_count} · {trainer.samples_count} samples · {Number(trainer.verified_audio_s || 0).toFixed(1)} s
             </Badge>
           ) : null}
         </div>

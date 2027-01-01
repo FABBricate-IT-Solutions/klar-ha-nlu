@@ -91,6 +91,17 @@ impl AppState {
             tts_journal.note_tts_ms(tts_ms);
         }));
         let rbac = Arc::new(parking_lot::RwLock::new(load_rbac(&data_dir)));
+        let rbac_for_voice = Arc::clone(&rbac);
+        voice.set_group_members_provider(Arc::new(move |group_ids: &[String]| {
+            let cfg = rbac_for_voice.read();
+            let mut members = Vec::new();
+            for g in &cfg.groups {
+                if group_ids.iter().any(|wanted| wanted == &g.id || wanted.eq_ignore_ascii_case(&g.name)) {
+                    members.extend(g.member_ids.iter().cloned());
+                }
+            }
+            members
+        }));
         Self {
             home,
             sessions: Arc::new(Mutex::new(Sessions::default())),

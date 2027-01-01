@@ -431,6 +431,15 @@ pub async fn llm_assist(
     if let Some(note) = state.voice.speaker_llm_context(30.0, &body.language) {
         inject_assist_speaker(&mut body, &note);
     }
+    // Honor per-person Klar personality & extra prompt when a household speaker was recently identified.
+    if let Some(prefs) = state.voice.active_speaker_prefs(30.0) {
+        if let Some(pers) = prefs.personality.filter(|p| !p.trim().is_empty()) {
+            body.personality = pers;
+        }
+        if let Some(extra) = prefs.extra_prompt.filter(|e| !e.trim().is_empty()) {
+            inject_assist_speaker(&mut body, &extra);
+        }
+    }
     let stream = body.stream.unwrap_or(true);
     let conversation_id = body.conversation_id.clone();
     let decision_override = uses_external_data(&body).then_some("chat_data_external");

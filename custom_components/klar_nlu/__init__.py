@@ -42,6 +42,7 @@ from .engine import (
     async_sync_time_zone,
     async_sync_unit_system,
 )
+from .llm_api import async_register_klar_mcp_api
 from .setup_token import async_claim_setup_token
 from .lang_select import engine_language_state
 from .panel import async_setup_panel, async_unload_panel
@@ -109,6 +110,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await sync.async_start()
     await async_setup_services(hass)
     await async_setup_chime(hass)
+    async_register_klar_mcp_api(hass, entry)
     try:
         await async_setup_ui_proxy(hass)
         await async_setup_panel(hass)

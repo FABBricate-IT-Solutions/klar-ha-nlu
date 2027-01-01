@@ -32,6 +32,7 @@ pub struct HaDiscoveryCache {
     pub calendars: Vec<HaEntityRef>,
     pub todos: Vec<HaEntityRef>,
     pub media_players: Vec<HaEntityRef>,
+    pub lights: Vec<HaEntityRef>,
     pub stt_entities: Vec<HaEntityRef>,
     pub last_error: Option<String>,
 }
@@ -181,8 +182,8 @@ impl HaBridge {
         }
         let states: Vec<Value> = resp.json().await.map_err(|e| format!("HA states parse error: {e}"))?;
 
-        let (mut persons, mut calendars, mut todos, mut media_players, mut stt_entities) =
-            (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        let (mut persons, mut calendars, mut todos, mut media_players, mut lights, mut stt_entities) =
+            (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
         let mut ha_person_pairs = Vec::new();
         let mut sat_count = 0usize;
 
@@ -206,10 +207,20 @@ impl HaBridge {
                 todos.push(item);
             } else if entity_id.starts_with("media_player.") {
                 media_players.push(item);
+            } else if entity_id.starts_with("light.") {
+                lights.push(item);
             } else if entity_id.starts_with("stt.") && !is_klar_voice_stt_entity(entity_id, Some(name)) {
                 stt_entities.push(item);
             }
         }
+        // Sort LED rings & satellite lights first for effortless selection in Satellite cards.
+        lights.sort_by(|a, b| {
+            let is_led = |x: &HaEntityRef| {
+                let l = x.entity_id.to_ascii_lowercase();
+                l.contains("led") || l.contains("ring") || l.contains("voice") || l.contains("sat")
+            };
+            is_led(b).cmp(&is_led(a)).then_with(|| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()))
+        });
         stt_entities.sort_by(|a, b| {
             let a_cloud = a.entity_id == "stt.home_assistant_cloud";
             let b_cloud = b.entity_id == "stt.home_assistant_cloud";
@@ -229,6 +240,7 @@ impl HaBridge {
             c.calendars = calendars;
             c.todos = todos;
             c.media_players = media_players;
+            c.lights = lights;
             c.stt_entities = stt_entities;
             c.last_error = None;
         }
@@ -467,6 +479,150 @@ impl HaBridge {
             return Err(format!("HA start_conversation failed ({status}): {body}"));
         }
         Ok(())
+    }
+
+    /// Briefly flash a satellite LED ring or RGB light entity in the recognized person's Klar color
+    /// using the selected visual effect (`blink`, `double_blink`, `pulse`, `breathe`, `solid`, `rainbow`),
+    /// then cleanly restore the light's previous state. Runs off the hot path in a background task.
+    pub async fn flash_person_led(&self, entity_id: &str, hex_color: &str, effect: &str) -> Result<(), String> {
+        let entity = entity_id.trim();
+        if !entity.starts_with("light.") || effect.eq_ignore_ascii_case("off") {
+            return Ok(());
+        }
+        let (base_url, token) = self.credentials().ok_or_else(|| "HA URL / Token not configured".to_string())?;
+        let rgb = hex_to_rgb(hex_color).unwrap_or([79, 138, 110]);
+
+        // Snapshot prior state so we can restore it cleanly after the indicator effect finishes.
+        let prior = self
+            .http
+            .get(format!("{base_url}/api/states/{entity}"))
+            .timeout(Duration::from_secs(3))
+            .bearer_auth(&token)
+            .send()
+            .await
+            .ok()
+            .filter(|r| r.status().is_success());
+        let prior_json: Option<Value> = match prior {
+            Some(r) => r.json().await.ok(),
+            None => None,
+        };
+        let was_on = prior_json.as_ref().and_then(|v| v.get("state")).and_then(Value::as_str) == Some("on");
+        let prior_attrs = prior_json.as_ref().and_then(|v| v.get("attributes"));
+
+        let turn_on = |rgb_c: [u8; 3], bri_pct: u8, transition: f32| {
+            let http = self.http.clone();
+            let url = format!("{base_url}/api/services/light/turn_on");
+            let tok = token.clone();
+            let ent = entity.to_string();
+            async move {
+                let mut body = json!({
+                    "entity_id": ent,
+                    "rgb_color": [rgb_c[0], rgb_c[1], rgb_c[2]],
+                    "brightness_pct": bri_pct,
+                });
+                if transition > 0.0 {
+                    body["transition"] = json!(transition);
+                }
+                let _ = http.post(url).timeout(Duration::from_secs(3)).bearer_auth(&tok).json(&body).send().await;
+            }
+        };
+        let turn_off = |transition: f32| {
+            let http = self.http.clone();
+            let url = format!("{base_url}/api/services/light/turn_off");
+            let tok = token.clone();
+            let ent = entity.to_string();
+            async move {
+                let mut body = json!({ "entity_id": ent });
+                if transition > 0.0 {
+                    body["transition"] = json!(transition);
+                }
+                let _ = http.post(url).timeout(Duration::from_secs(3)).bearer_auth(&tok).json(&body).send().await;
+            }
+        };
+
+        match effect.trim().to_ascii_lowercase().as_str() {
+            "blink" => {
+                turn_on(rgb, 95, 0.0).await;
+                sleep(Duration::from_millis(450)).await;
+            }
+            "double_blink" => {
+                for _ in 0..2 {
+                    turn_on(rgb, 100, 0.0).await;
+                    sleep(Duration::from_millis(210)).await;
+                    turn_off(0.0).await;
+                    sleep(Duration::from_millis(160)).await;
+                }
+            }
+            "breathe" => {
+                turn_on(rgb, 25, 0.2).await;
+                sleep(Duration::from_millis(220)).await;
+                turn_on(rgb, 95, 0.45).await;
+                sleep(Duration::from_millis(500)).await;
+                turn_on(rgb, 20, 0.45).await;
+                sleep(Duration::from_millis(450)).await;
+            }
+            "solid" => {
+                turn_on(rgb, 85, 0.15).await;
+                sleep(Duration::from_millis(1000)).await;
+            }
+            "rainbow" => {
+                let palette = [rgb, [232, 108, 44], [56, 189, 248], rgb];
+                for c in palette {
+                    turn_on(c, 90, 0.12).await;
+                    sleep(Duration::from_millis(220)).await;
+                }
+            }
+            _ => {
+                // Default "pulse"
+                turn_on(rgb, 95, 0.18).await;
+                sleep(Duration::from_millis(360)).await;
+                turn_on(rgb, 35, 0.25).await;
+                sleep(Duration::from_millis(260)).await;
+            }
+        }
+
+        // Restore previous state cleanly.
+        if was_on {
+            let mut restore = json!({ "entity_id": entity, "transition": 0.25 });
+            if let Some(a) = prior_attrs {
+                if let Some(b) = a.get("brightness").and_then(Value::as_u64) {
+                    restore["brightness"] = json!(b);
+                }
+                if let Some(c) = a.get("rgb_color").and_then(Value::as_array) {
+                    restore["rgb_color"] = Value::Array(c.clone());
+                } else if let Some(k) = a.get("color_temp_kelvin").and_then(Value::as_u64) {
+                    restore["color_temp_kelvin"] = json!(k);
+                }
+            }
+            let _ = self
+                .http
+                .post(format!("{base_url}/api/services/light/turn_on"))
+                .timeout(Duration::from_secs(3))
+                .bearer_auth(&token)
+                .json(&restore)
+                .send()
+                .await;
+        } else {
+            turn_off(0.2).await;
+        }
+        Ok(())
+    }
+}
+
+fn hex_to_rgb(hex: &str) -> Option<[u8; 3]> {
+    let s = hex.trim().strip_prefix('#')?;
+    if s.len() == 6 {
+        let r = u8::from_str_radix(&s[0..2], 16).ok()?;
+        let g = u8::from_str_radix(&s[2..4], 16).ok()?;
+        let b = u8::from_str_radix(&s[4..6], 16).ok()?;
+        Some([r, g, b])
+    } else if s.len() == 3 {
+        let r = u8::from_str_radix(&s[0..1], 16).ok()? * 17;
+        let g = u8::from_str_radix(&s[1..2], 16).ok()? * 17;
+        let b = u8::from_str_radix(&s[2..3], 16).ok()? * 17;
+        Some([r, g, b])
+    } else {
+        None
     }
 }
 

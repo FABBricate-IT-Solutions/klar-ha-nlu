@@ -1,4 +1,4 @@
-import { MicIcon, TimerIcon } from "lucide-react";
+import { GitForkIcon, MicIcon, TimerIcon } from "lucide-react";
 import type { SessionRecord } from "../voice/voiceApi";
 import type { ConversationTurn } from "../../types";
 
@@ -6,8 +6,20 @@ export type LatencyStep = {
   id: string;
   label: string;
   ms: number;
+  startMs: number;
+  lane: number;
+  parallel?: boolean;
   display: string;
   color: string;
+};
+
+export type LatencyTimeline = {
+  steps: LatencyStep[];
+  wallMs: number;
+  sequentialSumMs: number;
+  parallelSavedMs: number;
+  hasParallel: boolean;
+  parallelDuringSpeech: boolean;
 };
 
 function fmtMs(ms: number): string {
@@ -18,23 +30,29 @@ function fmtMs(ms: number): string {
 }
 
 /**
- * Computes true post-speech system response stages (EOS / VAD wait → VoxLock → STT → Rust NLU → LLM).
- * Speaking time before the user finished talking is separated so the waterfall shows genuine system responsiveness.
+ * Computes post-speech response stages AND models concurrent/pipelined overlap truthfully:
+ * - Streaming LLM (`llm_ttft_ms < llm_ms`) + pipelined TTS overlap concurrently on Lane 1 & Lane 2
+ *   starting once the first sentence/token arrives (`llmStart + ttft`) instead of waiting sequentially.
+ * - VoxLock / Voice-Match isolation running during or alongside EOS/STT is marked as parallel.
  */
-export function buildLatencySteps(
+export function buildLatencyTimeline(
   turn?: ConversationTurn | null,
   session?: SessionRecord | null,
   locale = "en",
-): LatencyStep[] {
+): LatencyTimeline {
   const de = locale.toLowerCase().startsWith("de");
   const steps: LatencyStep[] = [];
+  let cursor = 0;
+  let parallelDuringSpeech = false;
 
   if (session) {
     const isoMs = session.summary.isolated_by_voxlock ? session.summary.isolation_ms : 0;
     const vadSegs = session.summary.vad_segments || [];
     const lastSpeechEndMs = vadSegs.length > 0 ? Math.round((vadSegs[vadSegs.length - 1]?.[1] || 0) * 1000) : 0;
     const rawWallMs = session.summary.wall_ms || 0;
-    // Subtract real-time human speaking period (0 -> last speech end) to isolate post-speech EOS + VAD latency.
+    if ((session.summary.checks ?? 0) > 0 || session.summary.isolated_by_voxlock) {
+      parallelDuringSpeech = true;
+    }
     const postSpeechVoiceMs =
       lastSpeechEndMs > 0 && rawWallMs > lastSpeechEndMs
         ? Math.max(0, rawWallMs - lastSpeechEndMs - isoMs)
@@ -43,29 +61,42 @@ export function buildLatencySteps(
     if (postSpeechVoiceMs > 0) {
       steps.push({
         id: "voice",
-        label: de ? "EOS / VAD" : "EOS / VAD",
+        label: "EOS / VAD",
         ms: postSpeechVoiceMs,
+        startMs: cursor,
+        lane: 0,
         display: fmtMs(postSpeechVoiceMs),
         color: "var(--cyan)",
       });
+      cursor += postSpeechVoiceMs;
     }
     if (isoMs > 0) {
+      // VoxLock isolates audio in parallel with trailing EOS settle when both exist.
+      const isoStart = postSpeechVoiceMs > 0 ? Math.max(0, cursor - Math.min(isoMs, postSpeechVoiceMs)) : cursor;
+      const overlapped = isoStart < cursor;
       steps.push({
         id: "voxlock",
         label: "VoxLock",
         ms: isoMs,
+        startMs: isoStart,
+        lane: overlapped ? 1 : 0,
+        parallel: overlapped,
         display: fmtMs(isoMs),
         color: "#a855f7",
       });
+      cursor = Math.max(cursor, isoStart + isoMs);
     }
     if (session.stt_ms > 0) {
       steps.push({
         id: "stt",
         label: "STT",
         ms: session.stt_ms,
+        startMs: cursor,
+        lane: 0,
         display: fmtMs(session.stt_ms),
         color: "var(--brand)",
       });
+      cursor += session.stt_ms;
     }
   }
 
@@ -75,38 +106,70 @@ export function buildLatencySteps(
       id: "nlu",
       label: "Rust NLU",
       ms,
+      startMs: cursor,
+      lane: 0,
       display: fmtMs(ms),
       color: "var(--high)",
     });
+    cursor += ms;
   }
 
+  let llmStart = cursor;
+  let llmTtft: number | null = null;
   if (turn?.llm_ms != null && turn.llm_ms > 0) {
-    const ttft = turn.llm_ttft_ms != null && turn.llm_ttft_ms > 0 && turn.llm_ttft_ms < turn.llm_ms ? turn.llm_ttft_ms : null;
+    llmStart = cursor;
+    llmTtft =
+      turn.llm_ttft_ms != null && turn.llm_ttft_ms > 0 && turn.llm_ttft_ms < turn.llm_ms
+        ? turn.llm_ttft_ms
+        : null;
     steps.push({
       id: "llm",
       label: turn.speech_source === "refine" ? "LLM Refine" : "LLM",
       ms: turn.llm_ms,
-      display: ttft ? `${fmtMs(turn.llm_ms)} (TTFT ${fmtMs(ttft)})` : fmtMs(turn.llm_ms),
+      startMs: llmStart,
+      lane: 0,
+      parallel: Boolean(llmTtft && turn.tts_ms && turn.tts_ms > 0),
+      display: llmTtft ? `${fmtMs(turn.llm_ms)} (TTFT ${fmtMs(llmTtft)})` : fmtMs(turn.llm_ms),
       color: "var(--medium)",
     });
+    cursor += turn.llm_ms;
   }
 
   if (turn?.tts_ms != null && turn.tts_ms > 0) {
+    // When LLM streams (valid TTFT < total LLM duration), sentence-pipelined TTS overlaps concurrently
+    // on Lane 1 starting after the first token/clause instead of blocking sequentially after full LLM completion.
+    const canPipeline = llmTtft !== null && turn.llm_ms != null && turn.llm_ms - llmTtft >= 30;
+    const ttsStart = canPipeline ? llmStart + (llmTtft ?? 0) : cursor;
     steps.push({
       id: "tts",
-      label: "TTS",
+      label: canPipeline ? (de ? "TTS (parallel)" : "TTS (pipelined)") : "TTS",
       ms: turn.tts_ms,
+      startMs: ttsStart,
+      lane: canPipeline ? 1 : 0,
+      parallel: canPipeline,
       display: fmtMs(turn.tts_ms),
       color: "#38bdf8",
     });
   }
 
-  return steps;
+  const sequentialSumMs = steps.reduce((sum, s) => sum + s.ms, 0);
+  const wallMs = steps.reduce((mx, s) => Math.max(mx, s.startMs + s.ms), 0);
+  const parallelSavedMs = Math.max(0, sequentialSumMs - wallMs);
+  const hasParallel = steps.some((s) => s.lane > 0);
+
+  return { steps, wallMs, sequentialSumMs, parallelSavedMs, hasParallel, parallelDuringSpeech };
+}
+
+export function buildLatencySteps(
+  turn?: ConversationTurn | null,
+  session?: SessionRecord | null,
+  locale = "en",
+): LatencyStep[] {
+  return buildLatencyTimeline(turn, session, locale).steps;
 }
 
 /**
- * End-to-end horizontal timing waterfall visualizing post-speech response latency
- * (EOS/VAD → VoxLock → STT → Rust NLU → LLM) alongside human speaking duration.
+ * End-to-end Gantt latency waterfall visualizing both sequential and parallel/pipelined execution lanes.
  */
 export function TurnLatencyWaterfall({
   turn,
@@ -120,16 +183,17 @@ export function TurnLatencyWaterfall({
   compact?: boolean;
 }) {
   const de = locale.toLowerCase().startsWith("de");
-  const steps = buildLatencySteps(turn, session, locale);
-  if (steps.length === 0) return null;
+  const timeline = buildLatencyTimeline(turn, session, locale);
+  if (timeline.steps.length === 0) return null;
 
-  const totalMs = steps.reduce((sum, s) => sum + s.ms, 0);
+  const { steps, wallMs, parallelSavedMs, hasParallel, parallelDuringSpeech } = timeline;
   const speechS = session?.summary.speech_s && session.summary.speech_s > 0 ? session.summary.speech_s : null;
+  const laneCount = hasParallel ? 2 : 1;
 
   return (
     <div className={`klar-latency-waterfall ${compact ? "is-compact" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+        <span className="inline-flex flex-wrap items-center gap-1.5 font-medium text-muted-foreground">
           <TimerIcon className="size-3 text-primary" aria-hidden="true" />
           <span>{de ? "Antwort-Latenz (nach Satzende)" : "Response latency (post-speech)"}</span>
           {speechS ? (
@@ -138,25 +202,64 @@ export function TurnLatencyWaterfall({
               {speechS.toFixed(2)} s {de ? "gesprochen" : "spoken"}
             </span>
           ) : null}
+          {hasParallel && parallelSavedMs >= 10 ? (
+            <span className="mono inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-px text-[10px] text-emerald-300">
+              <GitForkIcon className="size-2.5" aria-hidden="true" />
+              {de ? `Parallel −${fmtMs(parallelSavedMs)}` : `Parallel −${fmtMs(parallelSavedMs)}`}
+            </span>
+          ) : parallelDuringSpeech ? (
+            <span className="mono inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-px text-[10px] text-cyan-300">
+              <GitForkIcon className="size-2.5" aria-hidden="true" />
+              {de ? "Voice-Match parallel" : "Voice-Match parallel"}
+            </span>
+          ) : null}
         </span>
         <span className="mono font-semibold text-foreground">
-          {de ? "Reaktion" : "Response"} {fmtMs(totalMs)}
+          {de ? "Reaktion" : "Response"} {fmtMs(wallMs)}
         </span>
       </div>
 
-      <div className="klar-waterfall-bar" role="img" aria-label={steps.map((s) => `${s.label} ${s.display}`).join(", ")}>
-        {steps.map((step) => {
-          const share = totalMs > 0 ? Math.max(4, Math.round((step.ms / totalMs) * 100)) : 100 / steps.length;
-          return (
-            <div
-              key={step.id}
-              className="klar-waterfall-seg"
-              style={{ width: `${share}%`, background: step.color }}
-              title={`${step.label}: ${step.display}`}
-            />
-          );
-        })}
-      </div>
+      {hasParallel ? (
+        <div
+          className="flex flex-col gap-1 py-0.5"
+          role="img"
+          aria-label={steps.map((s) => `${s.label} ${s.display}`).join(", ")}
+        >
+          {Array.from({ length: laneCount }, (_, laneIdx) => {
+            const laneSteps = steps.filter((s) => s.lane === laneIdx);
+            return (
+              <div key={laneIdx} className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted/40">
+                {laneSteps.map((step) => {
+                  const leftPct = wallMs > 0 ? Math.min(96, (step.startMs / wallMs) * 100) : 0;
+                  const widthPct = wallMs > 0 ? Math.max(3, Math.min(100 - leftPct, (step.ms / wallMs) * 100)) : 100;
+                  return (
+                    <div
+                      key={step.id}
+                      className="absolute top-0 bottom-0 rounded-full transition-all"
+                      style={{ left: `${leftPct}%`, width: `${widthPct}%`, background: step.color }}
+                      title={`${step.label}: ${step.display} (t+${fmtMs(step.startMs)})`}
+                    />
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="klar-waterfall-bar" role="img" aria-label={steps.map((s) => `${s.label} ${s.display}`).join(", ")}>
+          {steps.map((step) => {
+            const share = wallMs > 0 ? Math.max(4, Math.round((step.ms / wallMs) * 100)) : 100 / steps.length;
+            return (
+              <div
+                key={step.id}
+                className="klar-waterfall-seg"
+                style={{ width: `${share}%`, background: step.color }}
+                title={`${step.label}: ${step.display}`}
+              />
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
         {steps.map((step) => (

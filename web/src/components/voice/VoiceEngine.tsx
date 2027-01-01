@@ -21,6 +21,7 @@ import { dictionaries, matchLocale, type Messages } from "../../i18n";
 import { VoiceBenchmarkTtsCard } from "./VoiceBenchmarkTtsCard";
 import { VoiceModelsCard } from "./VoiceModelsCard";
 import { VoiceSttTrainerCard } from "./VoiceSttTrainerCard";
+import { VoiceThresholdSlider } from "./VoiceThresholdSlider";
 import {
   formatVoiceTime,
   voiceApi,
@@ -225,14 +226,24 @@ export function VoiceEngine({
       {/* Automatic STT Trainer & Full-Command Boost Verification */}
       <VoiceSttTrainerCard status={status} form={form} setField={set} msg={m} de={de} onRefresh={onRefresh} />
 
-      {/* Model Catalog (Local STT + Core Voice Pipeline) */}
+      {/* Model Catalog (Local STT + Local TTS + Core Voice Pipeline) */}
       <VoiceModelsCard
         models={status.models}
         activeSttModel={form.local_stt_model || "whisper-small"}
         sttIsLocal={form.stt_upstream_mode === "local_onnx"}
+        activeTtsModel={form.tts_kokoro_dir || "kokoro-german-martin"}
+        ttsIsLocal={form.tts_engine === "kokoro"}
         de={de}
         copy={copy}
         onSelectSttModel={(key) => void activateLocalSttModel(key)}
+        onSelectTtsModel={(key) =>
+          void savePatch({
+            tts_engine: "kokoro",
+            tts_model: "kokoro-82m-onnx",
+            tts_kokoro_dir: key,
+            tts_voice: key === "kokoro-v1-int8" ? "af_heart" : "martin",
+          })
+        }
         onRefresh={onRefresh}
       />
 
@@ -507,79 +518,23 @@ export function VoiceEngine({
                   step="0.05"
                   min="0"
                   max="1.5"
-                  value={form.trailing_silence_s}
-                  onChange={(e) => set("trailing_silence_s", Math.max(0, Math.min(1.5, Number(e.target.value) || 0)))}
+                  value={Number((form.trailing_silence_s ?? 0.15).toFixed(2))}
+                  onChange={(e) =>
+                    set("trailing_silence_s", Math.round(Math.max(0, Math.min(1.5, Number(e.target.value) || 0)) * 100) / 100)
+                  }
                 />
               </label>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="voice-field flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="voice-engine-rec-thr" className="text-muted-foreground font-medium">
-                    {copy.recThresholdLabel}
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <span className="mono text-[11px] text-primary font-semibold">≥ {Math.round(form[recKey] * 100)}%</span>
-                    <Input
-                      id="voice-engine-rec-thr"
-                      type="number"
-                      step="0.01"
-                      min="0.1"
-                      max="0.95"
-                      className="h-7 w-20 px-2 text-xs mono"
-                      value={form[recKey]}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        if (Number.isFinite(n)) set(recKey, Math.max(0.1, Math.min(0.95, Math.round(n * 100) / 100)));
-                      }}
-                    />
-                  </div>
-                </div>
-                <input
-                  type="range"
-                  aria-label={copy.recThresholdLabel}
-                  min={0.1}
-                  max={0.95}
-                  step={0.01}
-                  value={form[recKey]}
-                  onChange={(e) => set(recKey, Math.round(Number(e.target.value) * 100) / 100)}
-                />
-              </div>
-              <div className="voice-field flex flex-col gap-1.5 rounded-lg border border-border/60 bg-muted/10 p-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="voice-engine-other-thr" className="text-muted-foreground font-medium">
-                    {copy.otherThresholdLabel}
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <span className="mono text-[11px] text-muted-foreground font-semibold">&lt; {Math.round(form[otherKey] * 100)}%</span>
-                    <Input
-                      id="voice-engine-other-thr"
-                      type="number"
-                      step="0.01"
-                      min="0.05"
-                      max="0.85"
-                      className="h-7 w-20 px-2 text-xs mono"
-                      value={form[otherKey]}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        if (Number.isFinite(n)) set(otherKey, Math.max(0.05, Math.min(0.85, Math.round(n * 100) / 100)));
-                      }}
-                    />
-                  </div>
-                </div>
-                <input
-                  type="range"
-                  aria-label={copy.otherThresholdLabel}
-                  min={0.05}
-                  max={0.85}
-                  step={0.01}
-                  value={form[otherKey]}
-                  onChange={(e) => set(otherKey, Math.round(Number(e.target.value) * 100) / 100)}
-                />
-              </div>
-            </div>
-            <p className="text-[11px] text-muted-foreground -mt-1.5 m-0">{copy.thresholdHint}</p>
+            <VoiceThresholdSlider
+              recValue={form[recKey]}
+              otherValue={form[otherKey]}
+              recLabel={copy.recThresholdLabel}
+              otherLabel={copy.otherThresholdLabel}
+              de={de}
+              onRecChange={(v) => set(recKey, v)}
+              onOtherChange={(v) => set(otherKey, v)}
+            />
 
             <label className="voice-field flex flex-col gap-1 sm:max-w-[220px]">
               <span className="text-muted-foreground font-medium">{copy.maxSessionLabel}</span>

@@ -132,7 +132,13 @@ async fn handle_connection(stream: TcpStream, rt: Arc<VoiceRuntime>, mut stop: w
                 let voice_obj = data.get("voice");
                 let voice_name = voice_obj.and_then(|v| v.get("name")).and_then(|v| v.as_str()).unwrap_or("");
                 let voice_lang = voice_obj.and_then(|v| v.get("language")).and_then(|v| v.as_str());
-                let (engine_override, actual_voice) = parse_wyoming_voice(voice_name);
+                let (engine_override, mut actual_voice) = parse_wyoming_voice(voice_name);
+                // If Wyoming uses Auto voice and a recognized person has a personal preferred TTS voice, honor it.
+                if actual_voice.is_none() && engine_override.is_none() {
+                    if let Some(pv) = rt.active_speaker_prefs(30.0).and_then(|p| p.tts_voice) {
+                        actual_voice = Some(pv);
+                    }
+                }
 
                 let settings = rt.settings.get();
                 let (tx, mut rx) = mpsc::channel::<TtsAudioChunk>(64);

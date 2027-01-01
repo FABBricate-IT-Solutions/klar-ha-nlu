@@ -62,6 +62,7 @@ use tokio::sync::watch;
 use tracing::{debug, info};
 
 pub type AsrBoostProvider = Arc<dyn Fn(String) -> Pin<Box<dyn Future<Output = String> + Send>> + Send + Sync>;
+pub type GroupMembersProvider = Arc<dyn Fn(&[String]) -> Vec<String> + Send + Sync>;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct RecentSpeaker {
@@ -119,6 +120,7 @@ pub struct VoiceRuntime {
     pub wyoming_tts_addr: RwLock<Option<String>>,
     pub http_port: AtomicU16,
     asr_boost_provider: RwLock<Option<AsrBoostProvider>>,
+    group_members_provider: RwLock<Option<GroupMembersProvider>>,
     asr_boost_cache: RwLock<HashMap<String, (u64, Instant, String)>>,
     recent_speaker: RwLock<Option<(Instant, RecentSpeaker)>>,
 }
@@ -198,6 +200,7 @@ impl VoiceRuntime {
             wyoming_tts_addr: RwLock::new(None),
             http_port: AtomicU16::new(10520),
             asr_boost_provider: RwLock::new(None),
+            group_members_provider: RwLock::new(None),
             asr_boost_cache: RwLock::new(HashMap::new()),
             recent_speaker: RwLock::new(None),
         });
@@ -325,6 +328,46 @@ impl VoiceRuntime {
     pub fn speaker_llm_context(&self, max_age_s: f64, language: &str) -> Option<String> {
         let spk = self.active_speaker(max_age_s)?;
         Some(format_speaker_llm_context(&spk, language))
+    }
+
+    pub fn set_group_members_provider(&self, provider: GroupMembersProvider) {
+        *self.group_members_provider.write() = Some(provider);
+    }
+
+    /// Resolve RBAC group IDs into matching Klar Voice `person.id`s (matching by id, person_entity, or name).
+    pub fn resolve_group_people(&self, group_ids: &[String]) -> Vec<String> {
+        if group_ids.is_empty() {
+            return Vec::new();
+        }
+        let raw_members: Vec<String> = {
+            let guard = self.group_members_provider.read();
+            match guard.as_ref() {
+                Some(f) => f(group_ids),
+                None => return Vec::new(),
+            }
+        };
+        if raw_members.is_empty() {
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        for p in self.people.list() {
+            let matches = raw_members.iter().any(|m| {
+                m == &p.id
+                    || m.eq_ignore_ascii_case(&p.name)
+                    || p.things.person_entity.as_deref().is_some_and(|pe| pe.eq_ignore_ascii_case(m))
+            });
+            if matches {
+                out.push(p.id);
+            }
+        }
+        out
+    }
+
+    /// Return the recognized speaker's personal Klar preferences (personality, extra prompt, TTS voice, LED effect).
+    pub fn active_speaker_prefs(&self, max_age_s: f64) -> Option<crate::voice::people::PersonPreferences> {
+        let rec = self.recent_speaker(max_age_s)?;
+        let person = rec.speaker.id.as_deref().and_then(|id| self.people.get(id))?;
+        Some(person.prefs)
     }
 
     pub fn spawn_background(self: &Arc<Self>, shutdown: watch::Receiver<bool>) {
