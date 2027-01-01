@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Παράλληλα",
   "voiceLatencyPostSpeech": "Καθυστέρηση απόκρισης (μετά την ομιλία)",
   "voiceLatencySpoken": "ομιλία",
-  "voiceLatencyResponse": "Απόκριση"
+  "voiceLatencyResponse": "Απόκριση",
+  "voiceEosTurbo": "Turbo (0,14 δ)",
+  "voiceTurboPreset": "Προεπιλογή Turbo",
+  "voiceTurboApplying": "Ενεργοποίηση Turbo…",
+  "voiceLatencyPlayback": "αναπαραγωγή"
 }

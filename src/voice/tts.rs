@@ -696,6 +696,26 @@ impl TtsEngine {
     pub async fn probe_upstream_voices(&self, base_url: &str, model: Option<&str>) -> Vec<String> {
         probe_upstream_voices(&self.http, base_url, model).await
     }
+
+    /// Background warm-up of frequent short confirmation replies into the LRU cache (<1 ms hit).
+    pub async fn prewarm_common_phrases(&self, settings: &VoiceSettings, language: &str) -> usize {
+        if !settings.tts_cache_enabled {
+            return 0;
+        }
+        let lang = if language.trim().is_empty() { settings.default_language.as_str() } else { language };
+        let phrases: &[&str] = if lang.to_ascii_lowercase().starts_with("de") {
+            &["Erledigt.", "Das habe ich nicht verstanden.", "Wohnzimmer Licht ist an.", "Wohnzimmer Licht ist aus."]
+        } else {
+            &["Done.", "I didn't catch that.", "Living room light is on.", "Living room light is off."]
+        };
+        let mut warmed = 0usize;
+        for &phrase in phrases {
+            if self.synthesize_pcm(settings, phrase, None, None, None, Some(lang), None, None, false).await.is_ok() {
+                warmed += 1;
+            }
+        }
+        warmed
+    }
 }
 
 fn resolve_model_and_voice(
@@ -755,7 +775,15 @@ fn resolve_model_and_voice(
 
 /// Encode 16-bit mono PCM bytes into a standard RIFF/WAV file.
 pub fn pcm16_to_wav(pcm16: &[u8], sample_rate: u32) -> Vec<u8> {
+    pcm16_to_wav_channels(pcm16, sample_rate, 1)
+}
+
+/// Encode 16-bit PCM bytes (mono or stereo) into a standard RIFF/WAV file.
+pub fn pcm16_to_wav_channels(pcm16: &[u8], sample_rate: u32, channels: u16) -> Vec<u8> {
+    let ch = channels.clamp(1, 2);
     let data_len = pcm16.len() as u32;
+    let byte_rate = sample_rate.saturating_mul(ch as u32).saturating_mul(2);
+    let block_align = ch * 2;
     let mut out = Vec::with_capacity(44 + pcm16.len());
     out.extend_from_slice(b"RIFF");
     out.extend_from_slice(&(36u32.saturating_add(data_len)).to_le_bytes());
@@ -763,14 +791,80 @@ pub fn pcm16_to_wav(pcm16: &[u8], sample_rate: u32) -> Vec<u8> {
     out.extend_from_slice(b"fmt ");
     out.extend_from_slice(&16u32.to_le_bytes());
     out.extend_from_slice(&1u16.to_le_bytes()); // PCM
-    out.extend_from_slice(&1u16.to_le_bytes()); // mono
+    out.extend_from_slice(&ch.to_le_bytes());
     out.extend_from_slice(&sample_rate.to_le_bytes());
-    out.extend_from_slice(&(sample_rate * 2).to_le_bytes());
-    out.extend_from_slice(&2u16.to_le_bytes());
+    out.extend_from_slice(&byte_rate.to_le_bytes());
+    out.extend_from_slice(&block_align.to_le_bytes());
     out.extend_from_slice(&16u16.to_le_bytes());
     out.extend_from_slice(b"data");
     out.extend_from_slice(&data_len.to_le_bytes());
     out.extend_from_slice(pcm16);
+    out
+}
+
+/// Build a 44-byte streaming RIFF/WAV header with unknown length (`0xFFFFFFFF`),
+/// accepted natively by Home Assistant Assist satellites, ESPHome/Tater Sat1, and FFmpeg.
+pub fn streaming_wav_header(sample_rate: u32, channels: u16) -> [u8; 44] {
+    let ch = channels.clamp(1, 2);
+    let byte_rate = sample_rate.saturating_mul(ch as u32).saturating_mul(2);
+    let block_align = ch * 2;
+    let mut hdr = [0u8; 44];
+    hdr[0..4].copy_from_slice(b"RIFF");
+    hdr[4..8].copy_from_slice(&u32::MAX.to_le_bytes());
+    hdr[8..12].copy_from_slice(b"WAVE");
+    hdr[12..16].copy_from_slice(b"fmt ");
+    hdr[16..20].copy_from_slice(&16u32.to_le_bytes());
+    hdr[20..22].copy_from_slice(&1u16.to_le_bytes()); // PCM
+    hdr[22..24].copy_from_slice(&ch.to_le_bytes());
+    hdr[24..28].copy_from_slice(&sample_rate.to_le_bytes());
+    hdr[28..32].copy_from_slice(&byte_rate.to_le_bytes());
+    hdr[32..34].copy_from_slice(&block_align.to_le_bytes());
+    hdr[34..36].copy_from_slice(&16u16.to_le_bytes());
+    hdr[36..40].copy_from_slice(b"data");
+    hdr[40..44].copy_from_slice(&u32::MAX.to_le_bytes());
+    hdr
+}
+
+/// Fast pure-Rust linear resampling + mono/stereo expansion for streaming 16-bit PCM (<0.05 ms/chunk),
+/// eliminating FFmpeg transcoding overhead on Home Assistant hosts (e.g. Raspberry Pi 4).
+pub fn pcm16_resample_channels(pcm16: &[u8], in_sr: u32, out_sr: u32, out_channels: u16) -> Vec<u8> {
+    let ch = out_channels.clamp(1, 2);
+    if pcm16.len() < 2 || in_sr == 0 || out_sr == 0 {
+        return Vec::new();
+    }
+    if in_sr == out_sr && ch == 1 {
+        return pcm16.to_vec();
+    }
+    let in_samples: Vec<i16> = pcm16.as_chunks::<2>().0.iter().map(|&b| i16::from_le_bytes(b)).collect();
+    if in_samples.is_empty() {
+        return Vec::new();
+    }
+    let mono_out: Vec<i16> = if in_sr == out_sr {
+        in_samples
+    } else {
+        let out_len = (((in_samples.len() as u64) * (out_sr as u64)) / (in_sr as u64)).max(1) as usize;
+        let ratio = in_sr as f64 / out_sr as f64;
+        let last = in_samples.len() - 1;
+        let mut res = Vec::with_capacity(out_len);
+        for i in 0..out_len {
+            let pos = i as f64 * ratio;
+            let idx = (pos as usize).min(last);
+            let frac = pos - idx as f64;
+            let s0 = in_samples[idx] as f64;
+            let s1 = in_samples[(idx + 1).min(last)] as f64;
+            let interp = (s0 + (s1 - s0) * frac).round().clamp(i16::MIN as f64, i16::MAX as f64) as i16;
+            res.push(interp);
+        }
+        res
+    };
+    let mut out = Vec::with_capacity(mono_out.len() * 2 * ch as usize);
+    for s in mono_out {
+        let le = s.to_le_bytes();
+        out.extend_from_slice(&le);
+        if ch == 2 {
+            out.extend_from_slice(&le);
+        }
+    }
     out
 }
 
@@ -786,4 +880,28 @@ fn compute_rtf(total_ms: u64, audio_ms: u64) -> f32 {
         return 0.0;
     }
     ((total_ms as f32 / audio_ms as f32) * 1000.0).round() / 1000.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn streaming_wav_header_and_resampler_produce_exact_16khz_pcm() {
+        let hdr = streaming_wav_header(16_000, 1);
+        assert_eq!(&hdr[0..4], b"RIFF");
+        assert_eq!(&hdr[8..12], b"WAVE");
+        assert_eq!(u32::from_le_bytes([hdr[4], hdr[5], hdr[6], hdr[7]]), u32::MAX);
+        assert_eq!(u32::from_le_bytes([hdr[24], hdr[25], hdr[26], hdr[27]]), 16_000);
+
+        // 240 samples @ 24 kHz (10 ms) -> 160 samples @ 16 kHz (320 bytes mono, 640 bytes stereo)
+        let mut src = Vec::with_capacity(480);
+        for i in 0..240i16 {
+            src.extend_from_slice(&(i.saturating_mul(100)).to_le_bytes());
+        }
+        let mono = pcm16_resample_channels(&src, 24_000, 16_000, 1);
+        assert_eq!(mono.len(), 320);
+        let stereo = pcm16_resample_channels(&src, 24_000, 16_000, 2);
+        assert_eq!(stereo.len(), 640);
+    }
 }

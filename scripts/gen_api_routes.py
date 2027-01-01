@@ -123,6 +123,7 @@ BLURB: dict[str, str] = {
     "/api/v2/voice/sessions/{id}/assign": "Assign a captured session recording to a person as a calibration voice sample.",
     "/api/v2/voice/sessions/{id}/replay": "Dry-run Voice Match replay of a captured session with custom thresholds.",
     "/api/v2/voice/benchmark": "Inspect or run live hardware auto-benchmarks (CPU/GPU/NPU/Hybrid) and auto-select fastest STT and TTS engines.",
+    "/api/v2/voice/presets/turbo": "Compute or apply the one-click Turbo low-latency preset (0.14s EOS, live-streamed STT, streaming TTS, warm cache).",
     "/api/v2/voice/stt-trainer": "Inspect automatic STT Trainer confusion rules, Tier-1 boost terms, verified dataset, and WER metrics.",
     "/api/v2/voice/stt-trainer/auto-train": "Trigger automatic STT self-finetuning harvest across WrongCases, Voice Sessions, and HomeGraph.",
     "/api/v2/voice/stt-trainer/rules": "Add a manual STT confusion repair rule and promote its target to Tier-1 ASR boost.",
@@ -134,6 +135,7 @@ BLURB: dict[str, str] = {
     "/api/v2/voice/tts/voices/{id}/activate": "Load and activate a saved TTS voice profile as Klar's active voice.",
     "/api/v2/voice/tts/voices/{id}/export": "Export a saved TTS voice profile (including embedded base64 reference WAV) as portable JSON.",
     "/api/v2/voice/tts/synthesize": "Synthesize speech via the unified Rust TTS engine returning WAV or raw PCM with latency headers.",
+    "/api/v2/voice/tts/stream": "Stream low-TTFB chunked WAV or raw PCM audio from the unified Rust TTS engine with server-side resampling.",
     "/api/v2/voice/tts/cache/clear": "Clear the in-memory TTS reply audio cache and reload local Kokoro ONNX state.",
     "/api/v2/voice/asr-boost/verify": "Verify multi-tier STT Boost coverage across all Klar command domains with noise-leak checks.",
 }
@@ -242,6 +244,7 @@ DE_BLURB: dict[str, str] = {
     "/api/v2/voice/sessions/{id}/assign": "Aufgezeichnete Session-Aufnahme als Kalibrierungs-Stimmprobe einer Person zuordnen.",
     "/api/v2/voice/sessions/{id}/replay": "Voice-Match-Replay einer Session mit eigenen Schwellwerten ohne Speicherung.",
     "/api/v2/voice/benchmark": "Hardware-Auto-Benchmark (CPU/GPU/NPU/Hybrid) für STT & TTS abrufen oder live starten und Auto-Select anwenden.",
+    "/api/v2/voice/presets/turbo": "1-Klick-Turbo-Preset für minimale Latenz berechnen oder anwenden (0,14 s EOS, Live-Streaming-STT, Streaming-TTS & Cache-Vorwärmung).",
     "/api/v2/voice/stt-trainer": "Status des automatischen STT-Trainers (Regeln, Tier-1-Boost, Datensatz, WER-Reduktion) abrufen.",
     "/api/v2/voice/stt-trainer/auto-train": "Automatisches STT-Self-Finetuning über WrongCases, Voice-Sessions und Home-Graph ausführen.",
     "/api/v2/voice/stt-trainer/rules": "Manuelle STT-Korrekturregel hinzufügen und Zielbegriff in Tier-1-ASR-Boost aufnehmen.",
@@ -253,6 +256,7 @@ DE_BLURB: dict[str, str] = {
     "/api/v2/voice/tts/voices/{id}/activate": "Gespeichertes TTS-Stimmprofil laden und als aktive Klar-Stimme festlegen.",
     "/api/v2/voice/tts/voices/{id}/export": "Gespeichertes TTS-Stimmprofil (inklusive eingebetteter Base64-WAV) als portables JSON exportieren.",
     "/api/v2/voice/tts/synthesize": "Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen.",
+    "/api/v2/voice/tts/stream": "Sprachausgabe als Chunked-WAV- oder PCM-Stream mit minimaler TTFB und Rust-Resampling aus der TTS-Engine streamen.",
     "/api/v2/voice/tts/cache/clear": "In-Memory-TTS-Antwortcache leeren und lokalen Kokoro-ONNX-Zustand neu laden.",
     "/api/v2/voice/asr-boost/verify": "STT-Boost-Abdeckung über alle Klar-Befehlsdomänen inkl. Rauschfilter-Prüfung verifizieren.",
 }

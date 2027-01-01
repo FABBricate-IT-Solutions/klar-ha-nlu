@@ -520,6 +520,7 @@ export function VoiceEngine({
                   value={form.finished_speaking}
                   onChange={(e) => set("finished_speaking", e.target.value as EosMode)}
                 >
+                  <option value="turbo">{m.voiceEosTurbo}</option>
                   <option value="ultrafast">{m.voiceEosUltraFast}</option>
                   <option value="fast">{copy.eosFast}</option>
                   <option value="default">{copy.eosDefault}</option>

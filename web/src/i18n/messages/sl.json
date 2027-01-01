@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Paralelně",
   "voiceLatencyPostSpeech": "Latence odpovědi (po řeči)",
   "voiceLatencySpoken": "mluveno",
-  "voiceLatencyResponse": "Odezva"
+  "voiceLatencyResponse": "Odezva",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Turbo profil",
+  "voiceTurboApplying": "Aktiviranje Turbo…",
+  "voiceLatencyPlayback": "predvajanje"
 }

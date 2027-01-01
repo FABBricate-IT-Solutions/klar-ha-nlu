@@ -317,7 +317,9 @@ static ROUTES: &[RouteRow] = &[
     (&Method::POST, "/api/v2/voice/tts/voices/{id}/activate", Capability::Write),
     (&Method::GET, "/api/v2/voice/tts/voices/{id}/export", Capability::Read),
     (&Method::POST, "/api/v2/voice/tts/synthesize", Capability::Read),
+    (&Method::POST, "/api/v2/voice/tts/stream", Capability::Read),
     (&Method::POST, "/api/v2/voice/tts/cache/clear", Capability::Write),
+    (&Method::POST, "/api/v2/voice/presets/turbo", Capability::Write),
     (&Method::GET, "/api/v2/voice/asr-boost/verify", Capability::Read),
 ];
 

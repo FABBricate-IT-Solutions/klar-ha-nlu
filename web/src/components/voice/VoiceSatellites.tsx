@@ -258,11 +258,12 @@ export function VoiceSatellites({
                     value={sat.eos_override || ""}
                     onChange={(e) =>
                       void patch(sat.entity_id, {
-                        eos_override: (e.target.value || null) as "ultrafast" | "fast" | "default" | "relaxed" | null,
+                        eos_override: (e.target.value || null) as "turbo" | "ultrafast" | "fast" | "default" | "relaxed" | null,
                       })
                     }
                   >
                     <option value="">{copy.eosInherit}</option>
+                    <option value="turbo">{msg.voiceEosTurbo}</option>
                     <option value="ultrafast">{msg.voiceEosUltraFast}</option>
                     <option value="fast">{copy.eosFast}</option>
                     <option value="default">{copy.eosDefault}</option>

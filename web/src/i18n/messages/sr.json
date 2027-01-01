@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Паралелно",
   "voiceLatencyPostSpeech": "Закъснение на отговора (след реч)",
   "voiceLatencySpoken": "изговорено",
-  "voiceLatencyResponse": "Отговор"
+  "voiceLatencyResponse": "Отговор",
+  "voiceEosTurbo": "Турбо (0,14 с)",
+  "voiceTurboPreset": "Турбо профил",
+  "voiceTurboApplying": "Активирање Турбо…",
+  "voiceLatencyPlayback": "репродукција"
 }

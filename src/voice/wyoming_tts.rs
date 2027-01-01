@@ -94,6 +94,12 @@ async fn handle_connection(stream: TcpStream, rt: Arc<VoiceRuntime>, mut stop: w
     let (read_half, mut write_half) = stream.into_split();
     let mut reader = BufReader::new(read_half);
 
+    let mut stream_text_buf = String::new();
+    let mut stream_voice_name = String::new();
+    let mut stream_voice_lang: Option<String> = None;
+    let mut stream_audio_started = false;
+    let mut stream_rate = DEFAULT_TTS_SAMPLE_RATE;
+
     loop {
         if *stop.borrow() {
             break;
@@ -126,6 +132,58 @@ async fn handle_connection(stream: TcpStream, rt: Arc<VoiceRuntime>, mut stop: w
                 })
                 .await
                 .map_err(|_| "wyoming TTS write timeout".to_string())??;
+            }
+            "synthesize-start" => {
+                stream_text_buf.clear();
+                let voice_obj = data.get("voice");
+                stream_voice_name = voice_obj.and_then(|v| v.get("name")).and_then(|v| v.as_str()).unwrap_or("").to_string();
+                stream_voice_lang = voice_obj.and_then(|v| v.get("language")).and_then(|v| v.as_str()).map(String::from);
+                stream_audio_started = false;
+                stream_rate = DEFAULT_TTS_SAMPLE_RATE;
+            }
+            "synthesize-chunk" => {
+                if let Some(chunk_txt) = data.get("text").and_then(|v| v.as_str()) {
+                    stream_text_buf.push_str(chunk_txt);
+                    for clause in pop_ready_clauses(&mut stream_text_buf, false) {
+                        stream_clause_over_wyoming(
+                            &rt,
+                            &clause,
+                            &stream_voice_name,
+                            stream_voice_lang.as_deref(),
+                            &mut stream_audio_started,
+                            &mut stream_rate,
+                            &mut write_half,
+                        )
+                        .await?;
+                    }
+                }
+            }
+            "synthesize-stop" => {
+                for clause in pop_ready_clauses(&mut stream_text_buf, true) {
+                    stream_clause_over_wyoming(
+                        &rt,
+                        &clause,
+                        &stream_voice_name,
+                        stream_voice_lang.as_deref(),
+                        &mut stream_audio_started,
+                        &mut stream_rate,
+                        &mut write_half,
+                    )
+                    .await?;
+                }
+                if !stream_audio_started {
+                    write_wyoming_event(
+                        &mut write_half,
+                        "audio-start",
+                        Some(&json!({"rate": stream_rate, "width": 2, "channels": 1})),
+                        None,
+                    )
+                    .await?;
+                }
+                write_wyoming_event(&mut write_half, "audio-stop", None, None).await?;
+                write_wyoming_event(&mut write_half, "synthesize-stopped", None, None).await?;
+                write_half.flush().await.map_err(|e| e.to_string())?;
+                stream_audio_started = false;
             }
             "synthesize" => {
                 let text = data.get("text").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
@@ -224,6 +282,95 @@ async fn handle_connection(stream: TcpStream, rt: Arc<VoiceRuntime>, mut stop: w
     Ok(())
 }
 
+/// Split accumulated streaming LLM tokens into ready-to-speak clauses on punctuation boundaries.
+fn pop_ready_clauses(buf: &mut String, flush: bool) -> Vec<String> {
+    let mut out = Vec::new();
+    loop {
+        let mut split_at: Option<usize> = None;
+        let bytes = buf.as_bytes();
+        for (idx, ch) in buf.char_indices() {
+            let next_byte = idx + ch.len_utf8();
+            let next_is_digit = bytes.get(next_byte).is_some_and(|b| b.is_ascii_digit());
+            let strong = matches!(ch, '!' | '?' | ';' | '\n') || (matches!(ch, '.' | ':') && !next_is_digit);
+            let soft_comma = ch == ',' && !next_is_digit && idx >= 22;
+            if strong || soft_comma {
+                split_at = Some(next_byte);
+                break;
+            }
+        }
+        if let Some(pos) = split_at {
+            let piece = buf[..pos].trim().to_string();
+            buf.drain(..pos);
+            if !piece.is_empty() {
+                out.push(piece);
+            }
+        } else {
+            break;
+        }
+    }
+    if flush {
+        let tail = buf.trim().to_string();
+        buf.clear();
+        if !tail.is_empty() {
+            out.push(tail);
+        }
+    }
+    out
+}
+
+async fn stream_clause_over_wyoming<W: AsyncWriteExt + Unpin>(
+    rt: &Arc<VoiceRuntime>,
+    text: &str,
+    voice_name: &str,
+    voice_lang: Option<&str>,
+    started: &mut bool,
+    stream_rate: &mut u32,
+    write_half: &mut W,
+) -> Result<(), String> {
+    let (engine_override, mut actual_voice) = parse_wyoming_voice(voice_name);
+    if actual_voice.is_none() && engine_override.is_none() {
+        if let Some(pv) = rt.active_speaker_prefs(30.0).and_then(|p| p.tts_voice) {
+            actual_voice = Some(pv);
+        }
+    }
+    let settings = rt.settings.get();
+    let (tx, mut rx) = mpsc::channel::<TtsAudioChunk>(64);
+    let tts = Arc::clone(&rt.tts);
+    let settings_bg = settings.clone();
+    let text_bg = text.to_string();
+    let lang_bg = voice_lang.map(String::from);
+    let voice_bg = actual_voice.clone();
+    let synth_task = tokio::spawn(async move {
+        tts.synthesize_stream(&settings_bg, &text_bg, engine_override, None, voice_bg.as_deref(), lang_bg.as_deref(), None, None, false, tx)
+            .await
+    });
+
+    while let Some(chunk) = rx.recv().await {
+        if !*started {
+            *stream_rate = chunk.sample_rate;
+            write_wyoming_event(write_half, "audio-start", Some(&json!({"rate": *stream_rate, "width": 2, "channels": 1})), None).await?;
+            *started = true;
+        }
+        let pcm = crate::voice::tts::pcm16_resample_channels(&chunk.pcm16, chunk.sample_rate, *stream_rate, 1);
+        for sub in pcm.chunks(4096) {
+            write_wyoming_event(write_half, "audio-chunk", Some(&json!({"rate": *stream_rate, "width": 2, "channels": 1})), Some(sub))
+                .await?;
+        }
+        write_half.flush().await.map_err(|e| e.to_string())?;
+    }
+    if let Ok(Ok(meta)) = synth_task.await {
+        rt.events.push_log(
+            "info",
+            "tts",
+            format!(
+                "Wyoming TTS stream clause engine={} voice={} ttfb={}ms total={}ms cache={}",
+                meta.engine, meta.voice, meta.ttfb_ms, meta.total_ms, meta.cache_hit
+            ),
+        );
+    }
+    Ok(())
+}
+
 /// Allow selecting specific Klar TTS engine via Wyoming voice name (`kokoro:martin`, `neutts:felix`, `ming:lena`, `saved:<id>`).
 fn parse_wyoming_voice(name: &str) -> (Option<TtsEngineKind>, Option<String>) {
     let trimmed = name.trim();
@@ -283,6 +430,7 @@ fn describe_tts_payload(rt: &VoiceRuntime) -> serde_json::Value {
             },
             "installed": true,
             "version": env!("CARGO_PKG_VERSION"),
+            "supports_synthesize_streaming": true,
             "voices": voices
         }]
     })

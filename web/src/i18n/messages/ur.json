@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "متوازٍ",
   "voiceLatencyPostSpeech": "زمن الاستجابة (بعد الكلام)",
   "voiceLatencySpoken": "تحدث",
-  "voiceLatencyResponse": "الاستجابة"
+  "voiceLatencyResponse": "الاستجابة",
+  "voiceEosTurbo": "ٹربو (0.14 سیکنڈ)",
+  "voiceTurboPreset": "ٹربو پری سیٹ",
+  "voiceTurboApplying": "ٹربو فعال ہو رہا ہے…",
+  "voiceLatencyPlayback": "پلے بیک"
 }

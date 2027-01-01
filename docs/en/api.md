@@ -114,6 +114,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/voice/people/{id}/samples` | Write | Upload a WAV voice sample for a person. |
 | `DELETE` | `/api/v2/voice/people/{id}/samples/{sample_id}` | Write | Delete an enrollment WAV sample and rebuild the person's voiceprint. |
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Stream a stored enrollment WAV sample for playback. |
+| `POST` | `/api/v2/voice/presets/turbo` | Write | Compute or apply the one-click Turbo low-latency preset (0.14s EOS, live-streamed STT, streaming TTS, warm cache). |
 | `GET` | `/api/v2/voice/satellites` | Read | List discovered Assist satellites with per-device Voice Match policies. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Update per-satellite Voice Match, isolation, trimming, and EOS settings. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Re-open a satellite microphone with a spoken enrollment prompt. |
@@ -139,6 +140,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Delete an STT Trainer confusion repair rule. |
 | `POST` | `/api/v2/voice/tts/cache/clear` | Write | Clear the in-memory TTS reply audio cache and reload local Kokoro ONNX state. |
 | `GET` | `/api/v2/voice/tts/status` | Read | Inspect unified Rust TTS engines (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), voices, and reply cache. |
+| `POST` | `/api/v2/voice/tts/stream` | Read | Stream low-TTFB chunked WAV or raw PCM audio from the unified Rust TTS engine with server-side resampling. |
 | `POST` | `/api/v2/voice/tts/synthesize` | Read | Synthesize speech via the unified Rust TTS engine returning WAV or raw PCM with latency headers. |
 | `GET` | `/api/v2/voice/tts/voices` | Read | List standard voices, saved voice profiles, and per-model capabilities, or save a Standard, Cloned, or Designed TTS voice. |
 | `POST` | `/api/v2/voice/tts/voices` | Write | List standard voices, saved voice profiles, and per-model capabilities, or save a Standard, Cloned, or Designed TTS voice. |

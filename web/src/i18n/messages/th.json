@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "ขนาน",
   "voiceLatencyPostSpeech": "ความหน่วงการตอบสนอง (หลังพูด)",
   "voiceLatencySpoken": "พูดแล้ว",
-  "voiceLatencyResponse": "ตอบสนอง"
+  "voiceLatencyResponse": "ตอบสนอง",
+  "voiceEosTurbo": "เทอร์โบ (0.14 วิ)",
+  "voiceTurboPreset": "ค่าเทอร์โบ",
+  "voiceTurboApplying": "กำลังเปิดเทอร์โบ…",
+  "voiceLatencyPlayback": "การเล่น"
 }

@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallel",
   "voiceLatencyPostSpeech": "Response latency (post-speech)",
   "voiceLatencySpoken": "spoken",
-  "voiceLatencyResponse": "Response"
+  "voiceLatencyResponse": "Response",
+  "voiceEosTurbo": "Turbo (0.14 s)",
+  "voiceTurboPreset": "Réamhshocrú Turbo",
+  "voiceTurboApplying": "Ag gníomhachtú Turbo…",
+  "voiceLatencyPlayback": "athsheinm"
 }

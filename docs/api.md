@@ -114,6 +114,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/voice/people/{id}/samples` | Write | WAV-Stimmprobe für eine Person hochladen. |
 | `DELETE` | `/api/v2/voice/people/{id}/samples/{sample_id}` | Write | Stimmprobe löschen und das Stimmprofil neu berechnen. |
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Gespeicherte Trainings-WAV-Stimmprobe streamen. |
+| `POST` | `/api/v2/voice/presets/turbo` | Write | 1-Klick-Turbo-Preset für minimale Latenz berechnen oder anwenden (0,14 s EOS, Live-Streaming-STT, Streaming-TTS & Cache-Vorwärmung). |
 | `GET` | `/api/v2/voice/satellites` | Read | Erkannte Assist-Satelliten mit gerätespezifischen Voice-Match-Policies listen. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
@@ -139,6 +140,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `DELETE` | `/api/v2/voice/stt-trainer/rules/{heard}` | Write | Eine STT-Trainer-Korrekturregel entfernen. |
 | `POST` | `/api/v2/voice/tts/cache/clear` | Write | In-Memory-TTS-Antwortcache leeren und lokalen Kokoro-ONNX-Zustand neu laden. |
 | `GET` | `/api/v2/voice/tts/status` | Read | Status der Rust-TTS-Engine (Kokoro ONNX, NeuTTS-Mini, MingTTS, QwenTTS), Stimmen und Cache abrufen. |
+| `POST` | `/api/v2/voice/tts/stream` | Read | Sprachausgabe als Chunked-WAV- oder PCM-Stream mit minimaler TTFB und Rust-Resampling aus der TTS-Engine streamen. |
 | `POST` | `/api/v2/voice/tts/synthesize` | Read | Sprachausgabe über die vereinheitlichte Rust-TTS-Engine als WAV oder PCM mit Latenz-Headern erzeugen. |
 | `GET` | `/api/v2/voice/tts/voices` | Read | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |
 | `POST` | `/api/v2/voice/tts/voices` | Write | Standardstimmen, gespeicherte Stimmprofile und Modell-Fähigkeiten abrufen oder ein Standard-, Klon- oder Design-Profil speichern. |

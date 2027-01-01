@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallel",
   "voiceLatencyPostSpeech": "Reactietijd (na spreken)",
   "voiceLatencySpoken": "gesproken",
-  "voiceLatencyResponse": "Reactie"
+  "voiceLatencyResponse": "Reactie",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Turbo-voorinstelling",
+  "voiceTurboApplying": "Turbo activeren…",
+  "voiceLatencyPlayback": "afspelen"
 }

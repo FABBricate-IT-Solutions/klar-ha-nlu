@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "מקבילי",
   "voiceLatencyPostSpeech": "זמן תגובה (אחרי דיבור)",
   "voiceLatencySpoken": "דובר",
-  "voiceLatencyResponse": "תגובה"
+  "voiceLatencyResponse": "תגובה",
+  "voiceEosTurbo": "טורבו (0.14 שנ')",
+  "voiceTurboPreset": "מצב טורבו",
+  "voiceTurboApplying": "מפעיל טורבו…",
+  "voiceLatencyPlayback": "השמעה"
 }

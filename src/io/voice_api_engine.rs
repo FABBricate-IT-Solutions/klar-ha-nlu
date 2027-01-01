@@ -6,8 +6,10 @@ use crate::io::voice_api::err_json;
 use crate::speech::{build_asr_boost_with_options, command_vocabulary_for_catalog, estimate_tokens, AsrBoostOptions, DEFAULT_MAX_TOKENS};
 use crate::voice::accel::SttAccelerator;
 use crate::voice::benchmark::{load_last_benchmark, run_auto_benchmark};
-use crate::voice::config::VoiceSettingsPatch;
-use crate::voice::tts::{pcm16_to_wav, TtsEngineKind, TtsSynthOptions};
+use crate::voice::config::{EosMode, UpstreamMode, VoiceSettingsPatch};
+use crate::voice::tts::{
+    pcm16_resample_channels, pcm16_to_wav_channels, streaming_wav_header, TtsAudioChunk, TtsEngineKind, TtsSynthOptions,
+};
 use crate::voice::tts_voices::{base64_decode, base64_encode, SaveVoiceInput, TtsVoiceKind};
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::{header, HeaderValue, StatusCode};
@@ -16,17 +18,20 @@ use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Value};
+use std::sync::Arc;
 
 type ApiResult = Result<Json<Value>, (StatusCode, Json<Value>)>;
 
 pub fn routes() -> Router<AppState> {
     let audio_upload_routes = Router::new()
         .route("/api/v2/voice/tts/synthesize", post(post_tts_synthesize))
+        .route("/api/v2/voice/tts/stream", post(post_tts_stream))
         .route("/api/v2/voice/tts/voices", get(get_tts_voices).post(post_tts_voice))
         .layer(DefaultBodyLimit::max(8 * 1024 * 1024));
 
     Router::new()
         .route("/api/v2/voice/benchmark", get(get_benchmark).post(post_benchmark))
+        .route("/api/v2/voice/presets/turbo", post(post_turbo_preset))
         .route("/api/v2/voice/stt-trainer", get(get_stt_trainer))
         .route("/api/v2/voice/stt-trainer/auto-train", post(post_stt_auto_train))
         .route("/api/v2/voice/stt-trainer/rules", post(post_stt_rule))
@@ -357,6 +362,8 @@ struct TtsSynthesizeIn {
     speed: Option<f32>,
     accelerator: Option<String>,
     format: Option<String>, // "wav" (default) | "pcm"
+    sample_rate: Option<u32>,
+    channels: Option<u16>,
     bypass_cache: Option<bool>,
     instruct: Option<String>,
     reference_audio_base64: Option<String>,
@@ -364,15 +371,7 @@ struct TtsSynthesizeIn {
     session_id: Option<String>,
 }
 
-async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<TtsSynthesizeIn>) -> Response {
-    if body.text.trim().is_empty() || body.text.chars().count() > 2000 {
-        return err_json(StatusCode::BAD_REQUEST, "text must be 1..=2000 characters").into_response();
-    }
-    let settings = state.voice.settings.get();
-    let eng = body.engine.as_deref().and_then(TtsEngineKind::from_str_loose);
-    let acc = body.accelerator.as_deref().and_then(SttAccelerator::from_str_loose);
-    let want_pcm = body.format.as_deref().is_some_and(|f| f.eq_ignore_ascii_case("pcm"));
-
+fn resolve_tts_request_options(state: &AppState, body: &TtsSynthesizeIn) -> (Option<String>, TtsSynthOptions) {
     let mut ref_b64 = body.reference_audio_base64.clone();
     let mut ref_text = body.reference_text.clone();
     if ref_b64.as_deref().map(str::trim).unwrap_or("").is_empty() {
@@ -391,13 +390,32 @@ async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<Tts
             }
         }
     }
-
+    let mut voice_override = body.voice.clone().filter(|v| !v.trim().is_empty());
+    if voice_override.is_none() && body.saved_voice_id.is_none() && body.engine.is_none() {
+        if let Some(pv) = state.voice.active_speaker_prefs(30.0).and_then(|p| p.tts_voice) {
+            voice_override = Some(pv);
+        }
+    }
     let opts = TtsSynthOptions {
         saved_voice_id: body.saved_voice_id.clone(),
         instruct: body.instruct.clone(),
         reference_audio_base64: ref_b64,
         reference_text: ref_text,
     };
+    (voice_override, opts)
+}
+
+async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<TtsSynthesizeIn>) -> Response {
+    if body.text.trim().is_empty() || body.text.chars().count() > 2000 {
+        return err_json(StatusCode::BAD_REQUEST, "text must be 1..=2000 characters").into_response();
+    }
+    let settings = state.voice.settings.get();
+    let eng = body.engine.as_deref().and_then(TtsEngineKind::from_str_loose);
+    let acc = body.accelerator.as_deref().and_then(SttAccelerator::from_str_loose);
+    let want_pcm = body.format.as_deref().is_some_and(|f| f.eq_ignore_ascii_case("pcm"));
+    let target_sr = body.sample_rate.filter(|&sr| (8_000..=48_000).contains(&sr));
+    let target_ch = body.channels.unwrap_or(1).clamp(1, 2);
+    let (voice_override, opts) = resolve_tts_request_options(&state, &body);
 
     match state
         .voice
@@ -407,7 +425,7 @@ async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<Tts
             &body.text,
             eng,
             body.model.as_deref(),
-            body.voice.as_deref(),
+            voice_override.as_deref(),
             body.language.as_deref(),
             body.speed,
             acc,
@@ -417,7 +435,11 @@ async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<Tts
         .await
     {
         Ok((pcm, meta)) => {
-            let (content_type, payload) = if want_pcm { ("audio/pcm", pcm) } else { ("audio/wav", pcm16_to_wav(&pcm, meta.sample_rate)) };
+            state.journal.note_tts_synth(meta.ttfb_ms, meta.total_ms);
+            let out_sr = target_sr.unwrap_or(meta.sample_rate);
+            let final_pcm = pcm16_resample_channels(&pcm, meta.sample_rate, out_sr, target_ch);
+            let (content_type, payload) =
+                if want_pcm { ("audio/pcm", final_pcm) } else { ("audio/wav", pcm16_to_wav_channels(&final_pcm, out_sr, target_ch)) };
             let mut resp = Response::new(axum::body::Body::from(payload));
             let h = resp.headers_mut();
             h.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
@@ -436,7 +458,7 @@ async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<Tts
             if let Ok(v) = HeaderValue::from_str(&meta.total_ms.to_string()) {
                 h.insert("x-klar-tts-total-ms", v);
             }
-            if let Ok(v) = HeaderValue::from_str(&meta.sample_rate.to_string()) {
+            if let Ok(v) = HeaderValue::from_str(&out_sr.to_string()) {
                 h.insert("x-sample-rate", v);
             }
             h.insert("x-klar-tts-cache", HeaderValue::from_static(if meta.cache_hit { "hit" } else { "miss" }));
@@ -444,6 +466,240 @@ async fn post_tts_synthesize(State(state): State<AppState>, Json(body): Json<Tts
         }
         Err(e) => err_json(StatusCode::BAD_GATEWAY, e).into_response(),
     }
+}
+
+/// True zero-buffer HTTP chunked streaming TTS endpoint (`/api/v2/voice/tts/stream`).
+/// Emits the first audio bytes as soon as the engine yields its first PCM chunk (~20–60 ms TTFB)
+/// and resamples in pure Rust (<0.05 ms/chunk) so Home Assistant satellites never spawn FFmpeg.
+async fn post_tts_stream(State(state): State<AppState>, Json(body): Json<TtsSynthesizeIn>) -> Response {
+    if body.text.trim().is_empty() || body.text.chars().count() > 2000 {
+        return err_json(StatusCode::BAD_REQUEST, "text must be 1..=2000 characters").into_response();
+    }
+    let settings = state.voice.settings.get();
+    let eng = body.engine.as_deref().and_then(TtsEngineKind::from_str_loose);
+    let acc = body.accelerator.as_deref().and_then(SttAccelerator::from_str_loose);
+    let want_pcm = body.format.as_deref().is_some_and(|f| f.eq_ignore_ascii_case("pcm"));
+    let target_sr = body.sample_rate.filter(|&sr| (8_000..=48_000).contains(&sr));
+    let target_ch = body.channels.unwrap_or(1).clamp(1, 2);
+    let (voice_override, opts) = resolve_tts_request_options(&state, &body);
+
+    let (tx, mut rx) = tokio::sync::mpsc::channel::<TtsAudioChunk>(64);
+    let tts = Arc::clone(&state.voice.tts);
+    let journal = state.journal.clone();
+    let settings_bg = settings.clone();
+    let text_bg = body.text.clone();
+    let model_bg = body.model.clone();
+    let lang_bg = body.language.clone();
+    let speed_bg = body.speed;
+    let bypass_bg = body.bypass_cache.unwrap_or(false);
+
+    let synth_task = tokio::spawn(async move {
+        let res = tts
+            .synthesize_stream_with_options(
+                &settings_bg,
+                &text_bg,
+                eng,
+                model_bg.as_deref(),
+                voice_override.as_deref(),
+                lang_bg.as_deref(),
+                speed_bg,
+                acc,
+                bypass_bg,
+                opts,
+                tx,
+            )
+            .await;
+        if let Ok(ref meta) = res {
+            journal.note_tts_synth(meta.ttfb_ms, meta.total_ms);
+        }
+        res
+    });
+
+    // Wait only for the FIRST audio chunk (~20–60 ms) so errors still return HTTP 502 and sample_rate is exact.
+    let Some(first) = rx.recv().await else {
+        let err_msg = match synth_task.await {
+            Ok(Err(e)) => e,
+            Ok(Ok(_)) => "TTS produced empty stream".to_string(),
+            Err(e) => format!("TTS task failed: {e}"),
+        };
+        return err_json(StatusCode::BAD_GATEWAY, err_msg).into_response();
+    };
+
+    let out_sr = target_sr.unwrap_or(first.sample_rate);
+    let mut initial_bytes = Vec::with_capacity(44 + first.pcm16.len());
+    if !want_pcm {
+        initial_bytes.extend_from_slice(&streaming_wav_header(out_sr, target_ch));
+    }
+    initial_bytes.extend_from_slice(&pcm16_resample_channels(&first.pcm16, first.sample_rate, out_sr, target_ch));
+
+    let body_stream =
+        futures_util::stream::unfold((Some(initial_bytes), rx, out_sr, target_ch), |(mut init, mut rx, out_sr, out_ch)| async move {
+            if let Some(buf) = init.take() {
+                return Some((Ok::<Vec<u8>, std::io::Error>(buf), (None, rx, out_sr, out_ch)));
+            }
+            rx.recv().await.map(|chunk| {
+                let resampled = pcm16_resample_channels(&chunk.pcm16, chunk.sample_rate, out_sr, out_ch);
+                (Ok::<Vec<u8>, std::io::Error>(resampled), (None, rx, out_sr, out_ch))
+            })
+        });
+
+    let mut resp = Response::new(axum::body::Body::from_stream(body_stream));
+    let h = resp.headers_mut();
+    h.insert(header::CONTENT_TYPE, HeaderValue::from_static(if want_pcm { "audio/pcm" } else { "audio/wav" }));
+    if let Ok(v) = HeaderValue::from_str(&out_sr.to_string()) {
+        h.insert("x-sample-rate", v);
+    }
+    h.insert("x-klar-tts-streaming", HeaderValue::from_static("true"));
+    resp
+}
+
+#[derive(Deserialize, Default)]
+struct TurboPresetIn {
+    apply: Option<bool>,
+}
+
+/// One-click Turbo Low-Latency Preset: selects the fastest verified live-streaming STT + Turbo EOS (0.14 s)
+/// + ultra-low-TTFB streaming TTS + pre-warms frequent confirmations into the <1 ms LRU cache.
+async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<TurboPresetIn>>) -> ApiResult {
+    let apply = body.and_then(|b| b.0.apply).unwrap_or(true);
+    let current = state.voice.settings.get();
+    let probe_url = if !current.tts_upstream_url.trim().is_empty() {
+        current.tts_upstream_url.trim().to_string()
+    } else if !current.stt_upstream_url.trim().is_empty() {
+        current.stt_upstream_url.trim().to_string()
+    } else {
+        "http://127.0.0.1:8092/v1".to_string()
+    };
+
+    let remote_models = if !probe_url.is_empty() { state.voice.tts.probe_upstream_models(&probe_url).await } else { Vec::new() };
+    let has_remote = |needle: &str| remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
+    let local_models = state.voice.models.list();
+    let has_local = |key: &str| local_models.iter().any(|m| m.key == key && m.present);
+
+    // 1. Pick fastest verified STT (preferring speculative live-streamed GPU Cohere Nano: ~25–35 ms post-EOS + 100% DE accuracy!)
+    let (stt_mode, stt_model, stt_local_model, stt_est_ms, stt_reason) = if has_remote("cohere-transcribe-nano") {
+        (
+            UpstreamMode::AudiocppLive,
+            Some("cohere-transcribe-nano".to_string()),
+            None,
+            30u64,
+            "Speculative live-streamed Cohere Transcribe Nano on Vulkan GPU (~25–35 ms post-EOS, 100% DE accuracy)".to_string(),
+        )
+    } else if has_remote("lfm3-asr") {
+        (UpstreamMode::OpenaiHttp, Some("lfm3-asr".to_string()), None, 115u64, "Vulkan GPU lfm3-asr (~115 ms)".to_string())
+    } else if has_local("parakeet-tdt-0.6b-v3") {
+        (
+            UpstreamMode::LocalOnnx,
+            None,
+            Some("parakeet-tdt-0.6b-v3".to_string()),
+            45u64,
+            "In-process ONNX NVIDIA Parakeet TDT v3 (~45 ms CPU)".to_string(),
+        )
+    } else if has_local("cohere-transcribe-03-2026") {
+        (
+            UpstreamMode::LocalOnnx,
+            None,
+            Some("cohere-transcribe-03-2026".to_string()),
+            160u64,
+            "In-process ONNX Cohere Transcribe Q4 (~160 ms CPU)".to_string(),
+        )
+    } else if has_local("whisper-base") {
+        (UpstreamMode::LocalOnnx, None, Some("whisper-base".to_string()), 290u64, "In-process ONNX Whisper Base (~290 ms CPU)".to_string())
+    } else {
+        (current.stt_upstream_mode, None, None, 220u64, "Kept active STT backend (no faster local/GPU model detected)".to_string())
+    };
+
+    // 2. Pick lowest-TTFB streaming TTS
+    let (tts_engine, tts_model, tts_voice, tts_ttfb_est_ms, tts_reason) = if has_remote("neutts-mini") {
+        let keep_voice = if current.tts_engine == TtsEngineKind::NeuttsMini && !current.tts_voice.trim().is_empty() {
+            current.tts_voice.clone()
+        } else {
+            "felix".to_string()
+        };
+        (
+            TtsEngineKind::NeuttsMini,
+            "neutts-mini".to_string(),
+            keep_voice,
+            45u64,
+            "Streaming NeuTTS-Mini on Vulkan GPU (~20–55 ms TTFB)".to_string(),
+        )
+    } else if state.voice.tts.piper.is_available() {
+        let pv = if current.default_language.to_ascii_lowercase().starts_with("en") { "piper-en-lessac" } else { "piper-de-thorsten" };
+        (TtsEngineKind::Piper, pv.to_string(), pv.to_string(), 98u64, "In-process Pure-Rust Piper VITS ONNX (~98 ms TTFB CPU)".to_string())
+    } else if state.voice.tts.kokoro.is_available(&current.tts_kokoro_dir) {
+        (
+            TtsEngineKind::Kokoro,
+            "kokoro-82m-onnx".to_string(),
+            "martin".to_string(),
+            220u64,
+            "In-process Pure-Rust Kokoro 82M ONNX (~220 ms TTFB CPU)".to_string(),
+        )
+    } else {
+        (current.tts_engine, current.tts_model.clone(), current.tts_voice.clone(), 120u64, "Kept active TTS engine".to_string())
+    };
+
+    let patch = VoiceSettingsPatch {
+        finished_speaking: Some(EosMode::Turbo),
+        trailing_silence_s: Some(0.02),
+        stt_upstream_mode: Some(stt_mode),
+        stt_upstream_url: if matches!(stt_mode, UpstreamMode::AudiocppLive | UpstreamMode::OpenaiHttp) {
+            Some(probe_url.clone())
+        } else {
+            None
+        },
+        stt_upstream_model: stt_model.clone(),
+        local_stt_model: stt_local_model.clone(),
+        auto_asr_boost: Some(true),
+        auto_stt_repair: Some(true),
+        asr_boost_full_commands: Some(true),
+        tts_engine: Some(tts_engine),
+        tts_model: Some(tts_model.clone()),
+        tts_voice: Some(tts_voice.clone()),
+        tts_streaming: Some(true),
+        tts_cache_enabled: Some(true),
+        tts_speed: Some(1.08),
+        ..Default::default()
+    };
+
+    let updated = if apply {
+        let s = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+        let tts_arc = Arc::clone(&state.voice.tts);
+        let s_bg = s.clone();
+        let lang_bg = s.default_language.clone();
+        tokio::spawn(async move {
+            let _ = tts_arc.prewarm_common_phrases(&s_bg, &lang_bg).await;
+        });
+        state.voice.events.push_log(
+            "info",
+            "turbo",
+            format!(
+                "Activated Turbo Preset: EOS=0.14s, STT={} ({stt_est_ms}ms), TTS={} ({tts_ttfb_est_ms}ms TTFB)",
+                stt_model.as_deref().or(stt_local_model.as_deref()).unwrap_or("current"),
+                tts_engine.as_str()
+            ),
+        );
+        s.redacted()
+    } else {
+        current.redacted()
+    };
+
+    let eos_ms = (EosMode::Turbo.silence_seconds() * 1000.0).round() as u64;
+    let nlu_ms = 1u64;
+    let estimated_pipeline_ms = eos_ms + stt_est_ms + nlu_ms + tts_ttfb_est_ms;
+
+    Ok(Json(json!({
+        "applied": apply,
+        "estimated_pipeline_ms": estimated_pipeline_ms,
+        "breakdown": {
+            "eos_ms": eos_ms,
+            "stt_ms": stt_est_ms,
+            "nlu_ms": nlu_ms,
+            "tts_ttfb_ms": tts_ttfb_est_ms,
+        },
+        "stt_reason": stt_reason,
+        "tts_reason": tts_reason,
+        "settings": updated,
+    })))
 }
 
 async fn post_tts_cache_clear(State(state): State<AppState>) -> ApiResult {

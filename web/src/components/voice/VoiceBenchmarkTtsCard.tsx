@@ -34,6 +34,7 @@ export function VoiceBenchmarkTtsCard({
 }) {
   const [bench, setBench] = useState<BenchmarkReport | null>(status.last_benchmark ?? null);
   const [running, setRunning] = useState(false);
+  const [applyingTurbo, setApplyingTurbo] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [testText, setTestText] = useState(
     de ? "Das Licht im Wohnzimmer ist eingeschaltet." : "The living room light is now turned on.",
@@ -67,6 +68,23 @@ export function VoiceBenchmarkTtsCard({
     }
   };
 
+  const activateTurbo = async () => {
+    setApplyingTurbo(true);
+    try {
+      const res = await voiceApi.applyTurboPreset(true);
+      toast.success(
+        de
+          ? `Turbo-Preset aktiv (~${res.estimated_pipeline_ms} ms): EOS ${res.breakdown.eos_ms}ms · STT ~${res.breakdown.stt_ms}ms · TTS ~${res.breakdown.tts_ttfb_ms}ms`
+          : `Turbo Preset active (~${res.estimated_pipeline_ms} ms): EOS ${res.breakdown.eos_ms}ms · STT ~${res.breakdown.stt_ms}ms · TTS ~${res.breakdown.tts_ttfb_ms}ms`,
+      );
+      onRefresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setApplyingTurbo(false);
+    }
+  };
+
   const testSpeak = async () => {
     if (!testText.trim()) return;
     setSpeaking(true);
@@ -97,11 +115,13 @@ export function VoiceBenchmarkTtsCard({
   const maxSttMs = Math.max(1, ...(bench?.stt_candidates.filter((c) => c.ok).map((c) => c.warm_ms) ?? [1]));
   const maxTtsMs = Math.max(1, ...(bench?.tts_candidates.filter((c) => c.ok).map((c) => c.total_ms) ?? [1]));
   const eosMs =
-    bench?.recommendation.recommended_eos === "ultrafast"
-      ? 220
-      : bench?.recommendation.recommended_eos === "fast"
-        ? 350
-        : 550;
+    bench?.recommendation.recommended_eos === "turbo"
+      ? 140
+      : bench?.recommendation.recommended_eos === "ultrafast"
+        ? 220
+        : bench?.recommendation.recommended_eos === "fast"
+          ? 350
+          : 550;
   const sttMs = bench?.recommendation.stt_warm_ms ?? 45;
   const ttsTtfbMs = bench?.recommendation.tts_ttfb_ms ?? 16;
   const nluMs = 8;
@@ -147,13 +167,23 @@ export function VoiceBenchmarkTtsCard({
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-xs">
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" disabled={running} onClick={() => void runBench(false)}>
+            <Button type="button" size="sm" variant="outline" disabled={running || applyingTurbo} onClick={() => void runBench(false)}>
               <GaugeIcon className="size-3.5" />
               {running ? msg.voiceBenchRunning : msg.voiceBenchRun}
             </Button>
-            <Button type="button" size="sm" disabled={running} onClick={() => void runBench(true)}>
+            <Button type="button" size="sm" variant="outline" disabled={running || applyingTurbo} onClick={() => void runBench(true)}>
               <SparklesIcon className="size-3.5" />
               {msg.voiceBenchAutoSelect}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={running || applyingTurbo}
+              onClick={() => void activateTurbo()}
+              className="bg-amber-500 text-zinc-950 hover:bg-amber-400"
+            >
+              <ZapIcon className="size-3.5" />
+              {applyingTurbo ? msg.voiceTurboApplying : msg.voiceTurboPreset}
             </Button>
           </div>
 

@@ -331,6 +331,8 @@ fn synthetic_turn(id: &str, ts_ms: u64) -> ConversationTurn {
         llm_ms: None,
         llm_ttft_ms: None,
         tts_ms: None,
+        tts_ttfb_ms: None,
+        tts_synth_ms: None,
     }
 }
 

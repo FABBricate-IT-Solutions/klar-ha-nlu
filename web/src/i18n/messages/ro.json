@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Paralel",
   "voiceLatencyPostSpeech": "Latență răspuns (după vorbire)",
   "voiceLatencySpoken": "vorbit",
-  "voiceLatencyResponse": "Răspuns"
+  "voiceLatencyResponse": "Răspuns",
+  "voiceEosTurbo": "Turbo (0,14 s)",
+  "voiceTurboPreset": "Presetare Turbo",
+  "voiceTurboApplying": "Se activează Turbo…",
+  "voiceLatencyPlayback": "redare"
 }

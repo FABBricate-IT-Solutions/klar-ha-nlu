@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "並列",
   "voiceLatencyPostSpeech": "応答レイテンシ（発話後）",
   "voiceLatencySpoken": "発話",
-  "voiceLatencyResponse": "応答"
+  "voiceLatencyResponse": "応答",
+  "voiceEosTurbo": "ターボ (0.14秒)",
+  "voiceTurboPreset": "ターボプリセット",
+  "voiceTurboApplying": "ターボ有効化中…",
+  "voiceLatencyPlayback": "再生"
 }

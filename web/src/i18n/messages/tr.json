@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Paralel",
   "voiceLatencyPostSpeech": "Yanıt gecikmesi (konuşma sonrası)",
   "voiceLatencySpoken": "konuşuldu",
-  "voiceLatencyResponse": "Yanıt"
+  "voiceLatencyResponse": "Yanıt",
+  "voiceEosTurbo": "Turbo (0,14 sn)",
+  "voiceTurboPreset": "Turbo Ön Ayarı",
+  "voiceTurboApplying": "Turbo etkinleştiriliyor…",
+  "voiceLatencyPlayback": "oynatma"
 }

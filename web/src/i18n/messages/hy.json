@@ -620,5 +620,9 @@
   "voiceLatencyParallel": "Parallel",
   "voiceLatencyPostSpeech": "Response latency (post-speech)",
   "voiceLatencySpoken": "spoken",
-  "voiceLatencyResponse": "Response"
+  "voiceLatencyResponse": "Response",
+  "voiceEosTurbo": "Տուրբո (0.14 վ)",
+  "voiceTurboPreset": "Տուրբո ռեժիմ",
+  "voiceTurboApplying": "Ակտիվացվում է Տուրբոն…",
+  "voiceLatencyPlayback": "նվագարկում"
 }

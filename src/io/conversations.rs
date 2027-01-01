@@ -93,6 +93,10 @@ pub struct ConversationTurn {
     pub llm_ttft_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tts_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tts_ttfb_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tts_synth_ms: Option<u64>,
 }
 
 #[derive(Clone)]
@@ -251,6 +255,28 @@ impl ConversationJournal {
         let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
         if let Some(turn) = turns.iter_mut().rev().find(|t| t.tts_ms.is_none() && now.saturating_sub(t.ts_ms) <= 60_000) {
             turn.tts_ms = Some(tts_ms);
+            let published = turn.clone();
+            if let Err(err) = rewrite_turns(&self.dir, &turns) {
+                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+            }
+            drop(turns);
+            self.publish(&published);
+        }
+    }
+
+    /// Record real TTS synthesis TTFB and total synthesis compute time (separate from speaker audio playback).
+    pub fn note_tts_synth(&self, ttfb_ms: u64, synth_ms: u64) {
+        let policy = *self.policy.read();
+        if policy.max_turns == 0 {
+            return;
+        }
+        let now = now_ms();
+        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+        if let Some(turn) = turns.iter_mut().rev().find(|t| now.saturating_sub(t.ts_ms) <= 60_000) {
+            if turn.tts_ttfb_ms.is_none() {
+                turn.tts_ttfb_ms = Some(ttfb_ms.max(1));
+            }
+            turn.tts_synth_ms = Some(turn.tts_synth_ms.unwrap_or(0).saturating_add(synth_ms.max(1)));
             let published = turn.clone();
             if let Err(err) = rewrite_turns(&self.dir, &turns) {
                 tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
@@ -427,6 +453,8 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         llm_ms: None,
         llm_ttft_ms: None,
         tts_ms: None,
+        tts_ttfb_ms: None,
+        tts_synth_ms: None,
     }
 }
 
@@ -520,6 +548,8 @@ fn llm_turn(
         llm_ms,
         llm_ttft_ms,
         tts_ms: None,
+        tts_ttfb_ms: None,
+        tts_synth_ms: None,
     }
 }
 
