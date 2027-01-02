@@ -164,6 +164,10 @@ export function VoicePage({
       onVoiceView("people");
       return;
     }
+    if (satelliteId === "assist_satellite.default") {
+      setEnrollTarget({ person: first });
+      return;
+    }
     setEnrollTarget({ person: first, satelliteId });
   };
 

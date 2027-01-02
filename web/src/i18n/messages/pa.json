@@ -624,5 +624,7 @@
   "voiceEosTurbo": "ਟਰਬੋ (0.14 ਸੈ)",
   "voiceTurboPreset": "ਟਰਬੋ ਪ੍ਰੀਸੈਟ",
   "voiceTurboApplying": "ਟਰਬੋ ਚਾਲੂ ਹੋ ਰਿਹਾ ਹੈ…",
-  "voiceLatencyPlayback": "ਪਲੇਬੈਕ"
+  "voiceLatencyPlayback": "ਪਲੇਬੈਕ",
+  "voiceLatencyFirstWord": "ਪਹਿਲਾ ਸ਼ਬਦ",
+  "voiceLatencyTotal": "ਕੁੱਲ"
 }

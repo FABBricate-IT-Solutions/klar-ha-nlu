@@ -347,6 +347,41 @@ export type TrainerChatEvent =
     }
   | { type: "choices"; choices: string[] };
 
+export type ToolGuardVerdict = "allow" | "confirm" | "deny";
+
+export type TurnToolTrace = {
+  name: string;
+  target?: string | null;
+  verdict: ToolGuardVerdict;
+  reason?: string | null;
+  latency_ms?: number | null;
+};
+
+export type PersonContextSlotView = {
+  slot_key: string;
+  speaker_id?: string | null;
+  label: string;
+  color: string;
+  turn_count: number;
+  recent_actions: string[];
+  kv_cached_tokens: number;
+  kv_prompt_tokens: number;
+  kv_hits: number;
+  total_turns: number;
+  last_updated_ms: number;
+  last_topic?: string | null;
+};
+
+export type LocalKvSlotInfo = {
+  slot_key: string;
+  cached_tokens: number;
+  last_prompt_tokens: number;
+  last_prefix_hit_tokens: number;
+  turns: number;
+  cache_hits: number;
+  last_used_ms: number;
+};
+
 export type ConversationTurn = {
   conversation_id: string;
   ts_ms: number;
@@ -378,6 +413,10 @@ export type ConversationTurn = {
   tts_ms?: number | null;
   tts_ttfb_ms?: number | null;
   tts_synth_ms?: number | null;
+  kv_slot?: string | null;
+  kv_cached_tokens?: number | null;
+  kv_prompt_tokens?: number | null;
+  tool_calls?: TurnToolTrace[];
 };
 
 export type SpeechPreviewIn = {
@@ -549,6 +588,51 @@ export type OnboardingChoice = {
   message: string;
 };
 
+export type LocalLlmModelInfo = {
+  key: string;
+  title: string;
+  filename: string;
+  backend: "gguf" | "onnx" | string;
+  supports_gpu_npu: boolean;
+  languages: string;
+  approx_mb: number;
+  recommended: boolean;
+  present: boolean;
+  loaded: boolean;
+  license: string;
+  project_url: string;
+};
+
+export type LocalLlmStatus = {
+  engine: string;
+  threads: number;
+  simd: string;
+  accelerator: "auto" | "cpu" | "gpu" | "npu" | "hybrid";
+  active_provider: string;
+  detected_gpu?: string | null;
+  detected_npu?: string | null;
+  hybrid_plan?: string | null;
+  loaded_model?: string | null;
+  load_ms?: number | null;
+  kv_prefix_tokens: number;
+  kv_slots?: LocalKvSlotInfo[];
+  models: LocalLlmModelInfo[];
+};
+
+export type AutoConfigureResult = {
+  saved: boolean;
+  profile: string;
+  applied: string[];
+  llm_activated?: string | null;
+  queued_downloads: string[];
+  benchmark?: {
+    estimated_voice_pipeline_ms?: number;
+    stt_reason?: string;
+    tts_reason?: string;
+    llm_reason?: string;
+  } | null;
+};
+
 export type OnboardingPatch = {
   locale?: string;
   theme?: Theme;
@@ -558,10 +642,13 @@ export type OnboardingPatch = {
   quiet_ack?: boolean;
   refine_speech?: boolean;
   mode?: Mode;
-  llm_preset?: "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
+  llm_preset?: "local" | "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
   stt_mode?: "local_onnx" | "openai_http";
   local_stt_model?: string;
   stt_accelerator?: "auto" | "cpu" | "gpu" | "npu" | "hybrid";
+  local_llm_model?: string;
+  auto_profile?: string;
+  apply_turbo?: boolean;
 };
 
 export type OnboardingInterviewOut = {

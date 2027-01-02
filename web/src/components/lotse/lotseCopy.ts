@@ -125,6 +125,8 @@ const EN: LotseCopy = {
     apply_speech: "Update speech bank",
     apply_engine: "Update engine settings",
     apply_ui: "Update appearance",
+    inspect_voice_and_llm: "Inspect hardware, voice & LLM",
+    auto_configure_klar: "Auto-configure Klar",
   },
 };
 
@@ -203,6 +205,8 @@ const DE: LotseCopy = {
     apply_speech: "Sprachbank speichern",
     apply_engine: "Engine-Einstellungen speichern",
     apply_ui: "Darstellung ändern",
+    inspect_voice_and_llm: "Hardware, Voice & LLM prüfen",
+    auto_configure_klar: "Klar automatisch einrichten",
   },
 };
 
@@ -262,6 +266,13 @@ export function starterPrompts(
   }
   if (leftoverCount > 0 || pageContext?.tab === "house") {
     list.push(t.trainerPromptGaps);
+  }
+  if (pageContext?.tab === "settings" || pageContext?.tab === "voice" || pageContext?.tab === "home") {
+    list.push(
+      (locale || "").toLowerCase().startsWith("de")
+        ? "Prüfe meine Hardware und richte Klar (Voice, LRU-Cache & lokales Rust-LLM) automatisch optimal ein."
+        : "Inspect my hardware and automatically configure Klar (Voice, LRU cache & built-in Rust LLM) optimally.",
+    );
   }
   if (pageContext?.tab === "conversations") {
     list.push(copy.promptRecentMisses);

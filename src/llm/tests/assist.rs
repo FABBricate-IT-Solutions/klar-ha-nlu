@@ -12,19 +12,9 @@ async fn assist_emits_structured_parse_tool() {
             language: "de".into(),
             personality: "default".into(),
             kind: "rag".into(),
-            allow_tools: false,
             nlu_rag: true,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
             stream: Some(false),
-            tools: None,
-            tool_messages: vec![],
+            ..AssistRequest::default()
         },
     )
     .await
@@ -48,19 +38,8 @@ async fn assist_returns_canned_yarn_when_model_asks() {
             language: "de".into(),
             personality: "default".into(),
             kind: "yarn".into(),
-            allow_tools: false,
-            nlu_rag: false,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
             stream: Some(false),
-            tools: None,
-            tool_messages: vec![],
+            ..AssistRequest::default()
         },
     )
     .await

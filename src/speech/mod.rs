@@ -9,6 +9,7 @@ mod dates;
 mod generated;
 mod render;
 mod render_climate;
+mod render_light;
 mod render_media;
 mod render_place;
 mod render_status;

@@ -59,10 +59,14 @@ const BUDGET = {
   // My Profile studio, 3-zone speaker threshold slider, RBAC group satellite policies, LED indicator,
   // parallel-lane latency waterfall) synced across all 67 lazy locale packs (~250 kB raw / ~80 kB gzip
   // across 65 on-demand locale chunks; browsers load 1 pack, first-paint entry stays 1286.6 kB / 386.4 kB gzip).
-  js: { raw: 5350 * KB, gzip: 1830 * KB },
-  // 222/36 CSS: universal active-orange toggle/checkbox highlight cards (`.klar-toggle-card`, `.voice-toggle`,
-  // `.match-toggle`) matching `.klar-setting-row[data-checked="true"]` across the entire UI (gzip stays ~34.6 kB).
-  css: { raw: 222 * KB, gzip: 36 * KB },
+  // 5460/1865 JS + 236/40 CSS: lazy-loaded Built-in Klar Rust LLM Studio (GGUF + ONNX GPU/NPU/Hybrid +
+  // Gemma 4 E2B/E4B), 1-Click Lotse Auto-Config, RBAC Group Simulator & Access Matrix, Smartphone & Browser
+  // Assist satellite card, and lazy-loaded Conversations Studio CSS (sticky condensed left timeline rail,
+  // per-person KV-slot strip, guarded tool call badges, infinite scroll & mobile quick-jump sheet).
+  // Code-splitting SettingsPage, RulesPage, HousePage, ConversationsPage & ParsePage slashed first-paint
+  // entry by ~315 kB raw / ~96 kB gzip (now ~981 kB raw / ~293 kB gzip vs 500 kB gzip gate!).
+  js: { raw: 5460 * KB, gzip: 1865 * KB },
+  css: { raw: 236 * KB, gzip: 40 * KB },
 };
 
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");

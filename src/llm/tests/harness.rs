@@ -43,19 +43,8 @@ pub(super) fn chat_assist_req() -> AssistRequest {
         language: "en".into(),
         personality: "default".into(),
         kind: "chat".into(),
-        allow_tools: false,
-        nlu_rag: false,
-        retrieval: None,
-        facts: None,
-        history: vec![],
-        extra_system: None,
-        extra_prompt: None,
-        custom_voice: None,
-        system_prompt: None,
-        conversation_id: String::new(),
         stream: Some(true),
-        tools: None,
-        tool_messages: vec![],
+        ..AssistRequest::default()
     }
 }
 
@@ -67,6 +56,7 @@ pub(super) fn request(text: &str) -> ChatRequest {
         max_tokens: Some(32),
         tools: None,
         tool_choice: None,
+        kv_slot: None,
     }
 }
 
@@ -92,19 +82,8 @@ pub(super) fn yarn_assist_req(text: &str) -> AssistRequest {
         language: "de".into(),
         personality: "default".into(),
         kind: "auto".into(),
-        allow_tools: false,
-        nlu_rag: false,
-        retrieval: None,
-        facts: None,
-        history: vec![],
-        extra_system: None,
-        extra_prompt: None,
-        custom_voice: None,
-        system_prompt: None,
-        conversation_id: String::new(),
         stream: Some(true),
-        tools: None,
-        tool_messages: vec![],
+        ..AssistRequest::default()
     }
 }
 
@@ -114,19 +93,9 @@ pub(super) fn rag_assist_req(text: &str, stream: bool) -> AssistRequest {
         language: "de".into(),
         personality: "default".into(),
         kind: "auto".into(),
-        allow_tools: false,
         nlu_rag: true,
-        retrieval: None,
-        facts: None,
-        history: vec![],
-        extra_system: None,
-        extra_prompt: None,
-        custom_voice: None,
-        system_prompt: None,
-        conversation_id: String::new(),
         stream: Some(stream),
-        tools: None,
-        tool_messages: vec![],
+        ..AssistRequest::default()
     }
 }
 

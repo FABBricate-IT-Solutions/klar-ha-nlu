@@ -7,7 +7,14 @@ pub fn wants_llm(tokens: &[String], home: &HomeGraph) -> bool {
     if only_thanks(tokens) {
         return true;
     }
-    if tokens.is_empty() || (!is_casual(tokens) && !is_special(tokens)) {
+    if tokens.is_empty() {
+        return false;
+    }
+    // Explicit story/joke asks ("Erzähle eine lange/lounge Geschichte") are always chat unless a home device domain is named.
+    if is_special(tokens) && !has_home_domain_cue(tokens) {
+        return true;
+    }
+    if !is_casual(tokens) {
         return false;
     }
     !has_home_domain_cue(tokens) && !looks_like_home(tokens, home)

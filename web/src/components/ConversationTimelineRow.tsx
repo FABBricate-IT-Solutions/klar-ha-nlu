@@ -1,4 +1,13 @@
-import { AudioLinesIcon, PenLineIcon, SparklesIcon } from "lucide-react";
+import {
+  AudioLinesIcon,
+  CornerDownRightIcon,
+  PenLineIcon,
+  ShieldAlertIcon,
+  ShieldBanIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  ZapIcon,
+} from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +23,7 @@ import type { PersonSummary, VoiceSettings } from "./voice/voiceApi";
 import type { Messages } from "../i18n";
 import { sampleMiniPeaks, type UnifiedTimelineItem } from "../lib/correlateTimeline";
 import type { ConversationTurn, RefineBand } from "../types";
-import { refineBandLabel } from "../pages/ParsePage";
+import { refineBandLabel } from "../lib/refineBand";
 
 const VoiceSessionInspector = lazy(async () => {
   const mod = await import("./voice/VoiceSessionInspector");
@@ -50,6 +59,8 @@ export function ConversationTimelineRow({
   t,
   locale,
   expanded,
+  highlighted = false,
+  isFollowUp = false,
   voicePeople,
   voiceSettings,
   onToggleAudio,
@@ -63,6 +74,8 @@ export function ConversationTimelineRow({
   t: Messages;
   locale: string;
   expanded: boolean;
+  highlighted?: boolean;
+  isFollowUp?: boolean;
   voicePeople: PersonSummary[];
   voiceSettings?: VoiceSettings;
   onToggleAudio: (sessionId: string) => void;
@@ -81,23 +94,30 @@ export function ConversationTimelineRow({
   const dec = turn?.decision ?? (session?.summary.rejected ? "reject" : "chat");
   const accent = decisionNodeColor(dec);
   const spkName = turn?.speaker_name || session?.summary.speaker?.name || "";
-  const spkColor = turn?.speaker_color || session?.summary.speaker?.color || "var(--primary)";
+  const spkColor = turn?.speaker_color || session?.summary.speaker?.color || "";
   const spkScore = turn?.speaker_score ?? session?.summary.speaker?.score ?? null;
   const miniBars = session
     ? sampleMiniPeaks(session.clean_peaks.length ? session.clean_peaks : session.raw_peaks, 34)
     : [];
+  const kvCached = turn?.kv_cached_tokens ?? 0;
+  const kvPrompt = turn?.kv_prompt_tokens ?? 0;
+  const kvHitPct = kvCached > 0 && kvPrompt > 0 ? Math.min(99, Math.round((kvCached / kvPrompt) * 100)) : null;
+  const toolCalls = turn?.tool_calls ?? [];
 
   return (
-    <div className="klar-timeline-item">
+    <div className={`klar-timeline-item${isFollowUp ? " is-followup" : ""}`} data-turn-key={item.key}>
       <span
         className="klar-timeline-node"
         style={{ background: accent, boxShadow: `0 0 0 4px color-mix(in srgb, ${accent} 18%, transparent)` }}
         aria-hidden="true"
       />
-      <Card className={`klar-surface-card klar-timeline-card flex-1 min-w-0 ${expanded ? "border-primary/50" : ""}`}>
+      <Card
+        className={`klar-surface-card klar-timeline-card flex-1 min-w-0 py-0${expanded ? " border-primary/50" : ""}${highlighted ? " is-jump-target" : ""}`}
+        style={spkColor ? { borderInlineStartColor: spkColor, borderInlineStartWidth: "3px" } : undefined}
+      >
         <CardContent className="grid min-w-0 gap-2.5 py-3.5">
           <div className="conv-head">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <h2 className="mono text-xs font-medium text-muted-foreground tabular m-0">{when || dec}</h2>
               {turn ? (
                 <DecisionBadge decision={turn.decision} />
@@ -108,9 +128,29 @@ export function ConversationTimelineRow({
               )}
               {spkName ? (
                 <span className="chip inline-flex items-center gap-1.5">
-                  <span className="size-2 rounded-full" style={{ background: spkColor }} />
+                  <span className="size-2 rounded-full" style={{ background: spkColor || "var(--primary)" }} />
                   {spkName}
                   {spkScore != null ? ` ${Math.round(spkScore * 100)}%` : ""}
+                </span>
+              ) : null}
+              {isFollowUp ? (
+                <span className="klar-followup-pill" title={de ? "Direkte Anschlussfrage im Personen-Kontext" : "Follow-up in this person's isolated context"}>
+                  <CornerDownRightIcon className="size-2.5" aria-hidden="true" />
+                  {de ? "Folgefrage" : "Follow-up"}
+                </span>
+              ) : null}
+              {kvCached > 0 ? (
+                <span
+                  className="klar-kv-hit-chip mono"
+                  title={
+                    de
+                      ? `Per-Person KV-Slot (${turn?.kv_slot || "slot"}): ${kvCached} von ${kvPrompt || kvCached} Prefix-Tokens direkt wiederverwendet`
+                      : `Per-person KV slot (${turn?.kv_slot || "slot"}): reused ${kvCached} of ${kvPrompt || kvCached} prefix tokens`
+                  }
+                >
+                  <ZapIcon className="size-2.5" aria-hidden="true" />
+                  KV {kvCached}
+                  {kvHitPct !== null ? ` (${kvHitPct}%)` : ""}
                 </span>
               ) : null}
               {turn?.preferred_area ? (
@@ -181,9 +221,53 @@ export function ConversationTimelineRow({
               aria-label={de ? "Audio-Wellenform öffnen" : "Open audio waveform"}
             >
               {miniBars.map((v, i) => (
-                <span key={i} style={{ height: `${Math.max(18, Math.round(v * 100))}%`, background: spkColor }} />
+                <span key={i} style={{ height: `${Math.max(18, Math.round(v * 100))}%`, background: spkColor || "var(--primary)" }} />
               ))}
             </button>
+          ) : null}
+
+          {toolCalls.length > 0 ? (
+            <div className="klar-tool-guard-strip" aria-label={de ? "Klar-geschützte Tool-Aufrufe" : "Klar-guarded tool calls"}>
+              {toolCalls.map((tc, idx) => {
+                const verdictClass =
+                  tc.verdict === "allow"
+                    ? "is-allow"
+                    : tc.verdict === "confirm"
+                      ? "is-confirm"
+                      : "is-deny";
+                const VerdictIcon =
+                  tc.verdict === "allow"
+                    ? ShieldCheckIcon
+                    : tc.verdict === "confirm"
+                      ? ShieldAlertIcon
+                      : ShieldBanIcon;
+                const verdictLabel =
+                  tc.verdict === "allow"
+                    ? de
+                      ? "Klar erlaubt"
+                      : "Klar allowed"
+                    : tc.verdict === "confirm"
+                      ? de
+                        ? "Bestätigung"
+                        : "Confirm"
+                      : de
+                        ? "Blockiert"
+                        : "Blocked";
+                return (
+                  <span
+                    key={`${tc.name}-${idx}`}
+                    className={`klar-tool-guard-pill ${verdictClass}`}
+                    title={tc.reason || verdictLabel}
+                  >
+                    <VerdictIcon className="size-3 shrink-0" aria-hidden="true" />
+                    <span className="font-medium">{tc.name}</span>
+                    {tc.target ? <span className="opacity-75 truncate max-w-[140px]">· {tc.target}</span> : null}
+                    <span className="klar-tool-guard-verdict">{verdictLabel}</span>
+                    {tc.latency_ms != null ? <span className="mono opacity-70">{tc.latency_ms}ms</span> : null}
+                  </span>
+                );
+              })}
+            </div>
           ) : null}
 
           {turn?.speech ? (

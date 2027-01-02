@@ -106,8 +106,10 @@ export function DoctorCard({ t, locale }: { t: Messages; locale: string }) {
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4">
-          {error || !health ? (
+          {error ? (
             <p className="caption text-destructive">{copy.unavailable}</p>
+          ) : !health ? (
+            <p className="caption text-muted-foreground">{t.loading}</p>
           ) : (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

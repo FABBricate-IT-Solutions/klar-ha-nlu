@@ -23,6 +23,11 @@ ALLOWED_ATTRS = (
     "media_title",
     "media_artist",
     "media_album_name",
+    "brightness",
+    "rgb_color",
+    "hs_color",
+    "color_temp_kelvin",
+    "color_mode",
 )
 
 
@@ -115,6 +120,10 @@ def _entity(row: dict[str, Any], unit_system: str = "metric") -> dict[str, Any]:
             attrs[key] = value[:MAX_ATTR]
         elif isinstance(value, (int, float, bool)) or value is None:
             attrs[key] = value
+        elif isinstance(value, (list, tuple)) and key in {"rgb_color", "hs_color"}:
+            nums = [float(x) for x in value[:4] if isinstance(x, (int, float)) and not isinstance(x, bool)]
+            if nums:
+                attrs[key] = nums
         elif key in {"temperature_unit", "unit_of_measurement"}:
             attrs[key] = str(value)[:MAX_ATTR]
     # H-05: HA climate states often omit temperature_unit once values are in home units.

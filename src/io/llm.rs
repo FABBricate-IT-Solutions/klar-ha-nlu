@@ -3,15 +3,15 @@ use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::llm_calls::record_llm;
 use crate::io::state::AppState;
 use crate::llm::{
-    assist, assist_on, chat_stream_turn, chat_turn, generate_custom_voice, list_models, personality_preview_for, refine, refine_on,
-    AssistRequest, ChatEvent, ChatRequest, CustomVoiceRequest, LlmEndpoint, LlmError, LlmProviderKind, LlmPublic, PersonalityPreview,
-    RefineRequest,
+    assist, assist_on, chat_stream_turn, chat_turn, evaluate_tool_call, generate_custom_voice, list_models, personality_preview_for,
+    refine, refine_on, AssistRequest, ChatEvent, ChatRequest, CustomVoiceRequest, LlmEndpoint, LlmError, LlmProviderKind, LlmPublic,
+    PersonContextSlotView, PersonContextStore, PersonalityPreview, RefineRequest, ToolGuardOutcome, ToolGuardRequest, TurnToolTrace,
 };
-use axum::extract::{ConnectInfo, DefaultBodyLimit, Query, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Path as AxumPath, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::IntoResponse;
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use std::convert::Infallible;
@@ -103,7 +103,7 @@ fn from_file(dir: &Path) -> Option<LlmEndpoint> {
     })
 }
 
-fn save_endpoint(dir: &Path, endpoint: &LlmEndpoint) -> std::io::Result<()> {
+pub(crate) fn save_endpoint(dir: &Path, endpoint: &LlmEndpoint) -> std::io::Result<()> {
     save_stored_endpoint(
         dir,
         &StoredEndpoint {
@@ -129,6 +129,11 @@ const LLM_BODY_LIMIT: usize = 256 * 1024;
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/v2/llm/endpoint", get(get_endpoint).post(set_endpoint))
+        .route("/api/v2/llm/local/status", get(get_local_llm_status))
+        .route("/api/v2/llm/local/unload", post(post_local_llm_unload))
+        .route("/api/v2/llm/kv-slots", get(get_kv_slots).delete(clear_all_kv_slots))
+        .route("/api/v2/llm/kv-slots/{slot}", delete(clear_one_kv_slot))
+        .route("/api/v2/llm/guard-tool", post(post_guard_tool))
         .route("/api/v2/llm/voice", get(get_voice))
         .route("/api/v2/llm/custom-voice", post(make_custom_voice))
         .route("/api/v2/llm/models", post(list_endpoint_models))
@@ -161,6 +166,103 @@ async fn get_endpoint(
         return Err(StatusCode::UNAUTHORIZED);
     }
     Ok(Json(state.llm.lock().await.as_ref().map(LlmEndpoint::public).unwrap_or_else(LlmPublic::empty)))
+}
+
+async fn get_local_llm_status(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<Json<crate::llm::LocalLlmStatus>, StatusCode> {
+    if !reads_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    Ok(Json(crate::llm::global_local_llm().status()))
+}
+
+async fn post_local_llm_unload(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<Json<crate::llm::LocalLlmStatus>, StatusCode> {
+    if !writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    crate::llm::global_local_llm().unload();
+    Ok(Json(crate::llm::global_local_llm().status()))
+}
+
+async fn get_kv_slots(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<Json<Vec<PersonContextSlotView>>, StatusCode> {
+    if !reads_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    let live_kv = crate::llm::global_local_llm().kv_slots();
+    Ok(Json(state.person_contexts.snapshot(&live_kv)))
+}
+
+async fn clear_all_kv_slots(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<Json<Vec<PersonContextSlotView>>, StatusCode> {
+    if !writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    state.person_contexts.clear_slot(None);
+    crate::llm::global_local_llm().clear_kv_slot(None);
+    Ok(Json(Vec::new()))
+}
+
+async fn clear_one_kv_slot(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    AxumPath(slot): AxumPath<String>,
+) -> Result<Json<Vec<PersonContextSlotView>>, StatusCode> {
+    if !writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    let clean = slot.trim();
+    if clean.is_empty() || clean.len() > 128 || clean.chars().any(char::is_control) {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    state.person_contexts.clear_slot(Some(clean));
+    crate::llm::global_local_llm().clear_kv_slot(Some(clean));
+    let live_kv = crate::llm::global_local_llm().kv_slots();
+    Ok(Json(state.person_contexts.snapshot(&live_kv)))
+}
+
+async fn post_guard_tool(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(mut body): Json<ToolGuardRequest>,
+) -> Result<Json<ToolGuardOutcome>, StatusCode> {
+    if !reads_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    if body.speaker_id.as_deref().map(str::trim).unwrap_or("").is_empty() {
+        body.speaker_id = state.voice.recent_speaker(60.0).and_then(|r| r.speaker.id);
+    }
+    let rbac = state.rbac.read().clone();
+    let policies = state.policies.lock().await.clone();
+    let settings = state.settings.lock().await.clone();
+    let home = state.home.snapshot().await;
+    let outcome = evaluate_tool_call(&body, &rbac, &policies, &home, &settings);
+    state.journal.note_tool_trace(
+        body.conversation_id.as_deref(),
+        TurnToolTrace {
+            name: outcome.tool_name.clone(),
+            target: outcome.target.clone(),
+            verdict: outcome.verdict,
+            reason: Some(outcome.reason.clone()),
+            latency_ms: Some(outcome.latency_ms),
+        },
+    );
+    Ok(Json(outcome))
 }
 
 #[derive(Debug, Deserialize)]
@@ -221,12 +323,23 @@ async fn set_endpoint(
         return Ok(Json(LlmPublic::empty()));
     }
     let mut current = state.llm.lock().await;
-    let base_url = body.base_url.as_deref().unwrap_or("");
+    let requested_provider = body.provider.as_deref().map(LlmProviderKind::parse);
+    let base_url = match body.base_url.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(url) => url,
+        None if requested_provider == Some(LlmProviderKind::Local) => crate::llm::LOCAL_LLM_BASE_URL,
+        None => "",
+    };
     let api_key = match body.api_key.as_deref() {
         Some(key) if !key.is_empty() => key.to_string(),
         _ => stored_key_for(current.as_ref(), base_url),
     };
-    let model = body.model.as_deref().unwrap_or("");
+    let fallback_local_model =
+        crate::llm::global_local_llm().first_installed_key().unwrap_or_else(|| crate::llm::DEFAULT_LOCAL_LLM_MODEL.to_string());
+    let model = match body.model.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(m) => m,
+        None if requested_provider == Some(LlmProviderKind::Local) || base_url.starts_with("local://") => fallback_local_model.as_str(),
+        None => "",
+    };
     let thinking = body.enable_thinking.unwrap_or_else(|| current.as_ref().map(|ep| ep.enable_thinking).unwrap_or(false));
     let provider = body
         .provider
@@ -306,6 +419,10 @@ pub async fn llm_chat(
     };
     if let Some(note) = state.voice.speaker_llm_context(30.0, &lang) {
         inject_chat_speaker(&mut body, &note);
+    }
+    if body.kv_slot.as_deref().map(str::trim).unwrap_or("").is_empty() {
+        let spk_id = state.voice.recent_speaker(60.0).and_then(|r| r.speaker.id);
+        body.kv_slot = Some(PersonContextStore::slot_key_for(spk_id.as_deref(), None));
     }
     let stream = body.stream.unwrap_or(true);
     let model = endpoint.model.clone();
@@ -440,11 +557,49 @@ pub async fn llm_assist(
             inject_assist_speaker(&mut body, &extra);
         }
     }
+    // Resolve detected person -> dedicated KV-cache slot & isolated multi-turn follow-up context!
+    let recent_spk = state.voice.recent_speaker(60.0);
+    let speaker_id = body
+        .speaker_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .or_else(|| recent_spk.as_ref().and_then(|r| r.speaker.id.clone()));
+    let speaker_person = speaker_id.as_deref().and_then(|id| state.voice.people.get(id));
+    let speaker_name = speaker_person.as_ref().map(|p| p.name.clone()).or_else(|| recent_spk.as_ref().and_then(|r| r.speaker.name.clone()));
+    let speaker_color =
+        speaker_person.as_ref().map(|p| p.color.clone()).or_else(|| recent_spk.as_ref().and_then(|r| r.speaker.color.clone()));
+    let slot_key = body
+        .kv_slot
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| PersonContextStore::slot_key_for(speaker_id.as_deref(), Some(&body.conversation_id)));
+    body.kv_slot = Some(slot_key.clone());
+
+    // When a person is detected, isolate their follow-up history from any other person who spoke on
+    // the same satellite by preferring their dedicated PersonContextStore slot history.
+    let stored_history = state.person_contexts.history_for(&slot_key);
+    if speaker_id.is_some() {
+        if !stored_history.is_empty() {
+            body.history = stored_history;
+        }
+    } else if body.history.is_empty() && !stored_history.is_empty() {
+        body.history = stored_history;
+    }
+    if let Some(actions_note) = state.person_contexts.recent_actions_note(&slot_key, &body.language) {
+        inject_assist_speaker(&mut body, &actions_note);
+    }
+
     let stream = body.stream.unwrap_or(true);
     let conversation_id = body.conversation_id.clone();
+    let user_utterance = body.text.clone();
     let decision_override = uses_external_data(&body).then_some("chat_data_external");
     let endpoint = state.llm.lock().await.clone().ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
     let journal = state.journal.clone();
+    let person_contexts = state.person_contexts.clone();
     let model = endpoint.model.clone();
     let calls = state.llm_calls.clone();
     if stream {
@@ -466,9 +621,29 @@ pub async fn llm_assist(
             match result {
                 Ok(out) => {
                     record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
-                    if out.tool.is_none() {
+                    if out.tool.is_none() && out.tool_calls.is_empty() && !out.text.trim().is_empty() {
                         let ms = started.elapsed().as_millis() as u64;
-                        journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms), ttft_ms);
+                        person_contexts.record_chat_turn(
+                            &slot_key,
+                            speaker_id.as_deref(),
+                            speaker_name.as_deref(),
+                            speaker_color.as_deref(),
+                            &user_utterance,
+                            &out.text,
+                            out.kv_cached_tokens,
+                            out.kv_prompt_tokens,
+                        );
+                        journal.note_spoken_full(
+                            Some(&conversation_id),
+                            &out.text,
+                            "chat",
+                            decision_override,
+                            Some(ms),
+                            ttft_ms,
+                            Some(&slot_key),
+                            out.kv_cached_tokens,
+                            out.kv_prompt_tokens,
+                        );
                     }
                 }
                 Err(err) => {
@@ -483,9 +658,29 @@ pub async fn llm_assist(
         match assist(&endpoint, body).await {
             Ok(out) => {
                 record_llm(&calls, "assist", started, &model, true, None, out.usage.as_ref());
-                if out.tool.is_none() {
+                if out.tool.is_none() && out.tool_calls.is_empty() && !out.text.trim().is_empty() {
                     let ms = started.elapsed().as_millis() as u64;
-                    journal.note_spoken_with_decision(Some(&conversation_id), &out.text, "chat", decision_override, Some(ms), None);
+                    person_contexts.record_chat_turn(
+                        &slot_key,
+                        speaker_id.as_deref(),
+                        speaker_name.as_deref(),
+                        speaker_color.as_deref(),
+                        &user_utterance,
+                        &out.text,
+                        out.kv_cached_tokens,
+                        out.kv_prompt_tokens,
+                    );
+                    journal.note_spoken_full(
+                        Some(&conversation_id),
+                        &out.text,
+                        "chat",
+                        decision_override,
+                        Some(ms),
+                        None,
+                        Some(&slot_key),
+                        out.kv_cached_tokens,
+                        out.kv_prompt_tokens,
+                    );
                 }
                 if let Some(tool) = out.tool {
                     Ok(Json(tool.event()).into_response())

@@ -7,7 +7,7 @@ use crate::voice::audio::{
 use crate::voice::config::SAMPLE_RATE;
 use crate::voice::feedback::{deliver_guard_feedback, GuardRejectKind, GuardRejectNotice};
 use crate::voice::isolator::VOXLOCK_SAMPLE_SAMPLES;
-use crate::voice::stt_upstream::{write_wyoming_event, LiveSttStream};
+use crate::voice::stt_upstream::{write_wyoming_event, LiveSttStream, SpeculativeSttJob};
 use crate::voice::voice_match::VoiceMatchSession;
 use crate::voice::VoiceRuntime;
 use serde_json::json;
@@ -68,6 +68,7 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     already_pushed: bool,
     pushed_speaker_id: Option<&str>,
     live_stt: Option<LiveSttStream>,
+    spec_stt: Option<SpeculativeSttJob>,
     writer: &mut W,
 ) -> Result<(), String> {
     let settings = rt.settings.get();
@@ -109,14 +110,28 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     }
 
     let speaker_changed = summary.speaker.as_ref().and_then(|s| s.id.as_deref()) != pushed_speaker_id;
-    if !already_pushed || speaker_changed {
+    if !summary.rejected && (!already_pushed || speaker_changed) {
         let ha = Arc::clone(&rt.ha);
         let sat_id_bg = satellite_id.to_string();
         let sat_name_bg = satellite_name.to_string();
         let spk_bg = summary.speaker.clone();
         let person_bg = summary.speaker.as_ref().and_then(|s| s.id.as_deref()).and_then(|id| rt.people.get(id));
+        let led_cfg = sat_cfg.clone();
+        let should_flash_led =
+            led_cfg.led_indicator_enabled && led_cfg.led_entity.is_some() && spk_bg.as_ref().and_then(|s| s.id.as_ref()).is_some();
         tokio::spawn(async move {
             ha.publish_speaker(&sat_id_bg, &sat_name_bg, spk_bg.as_ref(), person_bg.as_ref()).await;
+            if should_flash_led {
+                if let Some(led_ent) = led_cfg.led_entity.as_deref() {
+                    let color = person_bg
+                        .as_ref()
+                        .map(|p| p.color.as_str())
+                        .or_else(|| spk_bg.as_ref().and_then(|s| s.color.as_deref()))
+                        .unwrap_or("#4F8A6E");
+                    let eff = person_bg.as_ref().and_then(|p| p.prefs.led_effect.as_deref()).unwrap_or(led_cfg.led_effect.as_str());
+                    let _ = ha.flash_person_led(led_ent, color, eff).await;
+                }
+            }
         });
     }
 
@@ -213,15 +228,28 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
 
     let turn_t0 = std::time::Instant::now();
     let can_use_live = !summary.rejected && summary.other_voice_removed_s <= 0.0 && !isolated_by_voxlock;
+    let current_speech_end = session.last_speech_end_sample();
+    let mut stt_overlap_ms: Option<u64> = None;
+    let mut stt_speculative: Option<bool> = None;
+
     let (raw_transcript, stt_ms) = if summary.rejected || final_cleaned.is_empty() {
         if let Some(stream) = live_stt {
             stream.abort();
         }
+        if let Some(job) = spec_stt {
+            job.abort();
+        }
         (String::new(), 0)
     } else if let Some(stream) = live_stt {
+        if let Some(job) = spec_stt {
+            job.abort();
+        }
         if can_use_live {
             match stream.finish().await {
-                Ok(res) if !res.text.is_empty() => (res.text, res.elapsed_ms),
+                Ok(res) if !res.text.is_empty() => {
+                    stt_speculative = Some(true);
+                    (res.text, res.elapsed_ms)
+                }
                 Ok(_) => {
                     debug!("Speculative live STT returned empty — falling back to cleaned batch STT");
                     match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
@@ -247,6 +275,51 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
             }
         } else {
             stream.abort();
+            match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
+                Ok(res) => (res.text, res.elapsed_ms),
+                Err(e) => {
+                    error!("Upstream STT failed: {e}");
+                    rt.events.push_log("error", "stt", format!("Upstream STT failed: {e}"));
+                    (String::new(), 0)
+                }
+            }
+        }
+    } else if let Some(job) = spec_stt {
+        if can_use_live && job.speech_end_sample == current_speech_end {
+            match job.finish().await {
+                Ok((res, overlap_ms)) if !res.text.is_empty() => {
+                    stt_speculative = Some(true);
+                    if overlap_ms > 0 {
+                        stt_overlap_ms = Some(overlap_ms);
+                    }
+                    debug!("Speculative EOS pre-STT hit on {satellite_name} (post_eos={}ms, overlap={}ms)", res.elapsed_ms, overlap_ms);
+                    (res.text, res.elapsed_ms)
+                }
+                Ok(_) => {
+                    debug!("Speculative EOS pre-STT returned empty — falling back to cleaned batch STT");
+                    match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
+                        Ok(res) => (res.text, res.elapsed_ms),
+                        Err(e) => {
+                            error!("Upstream STT failed: {e}");
+                            rt.events.push_log("error", "stt", format!("Upstream STT failed: {e}"));
+                            (String::new(), 0)
+                        }
+                    }
+                }
+                Err(e) => {
+                    debug!("Speculative EOS pre-STT failed ({e}) — falling back to cleaned batch STT");
+                    match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
+                        Ok(res) => (res.text, res.elapsed_ms),
+                        Err(e2) => {
+                            error!("Upstream STT failed: {e2}");
+                            rt.events.push_log("error", "stt", format!("Upstream STT failed: {e2}"));
+                            (String::new(), 0)
+                        }
+                    }
+                }
+            }
+        } else {
+            job.abort();
             match rt.stt.transcribe(&settings, &final_cleaned, language, stt_prompt.as_deref()).await {
                 Ok(res) => (res.text, res.elapsed_ms),
                 Err(e) => {
@@ -284,6 +357,8 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
 
     summary.isolated_by_voxlock = isolated_by_voxlock;
     summary.isolation_ms = isolation_ms;
+    summary.stt_overlap_ms = stt_overlap_ms;
+    summary.stt_speculative = stt_speculative;
     summary.trimmed_speech_s = ((final_cleaned.len() as f32 / SAMPLE_RATE as f32) * 100.0).round() / 100.0;
 
     send_transcript(writer, &transcript).await?;
@@ -293,6 +368,8 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
         json!({
             "satellite_id": satellite_id,
             "stt_ms": stt_ms,
+            "stt_overlap_ms": stt_overlap_ms,
+            "stt_speculative": stt_speculative,
             "isolation_ms": isolation_ms,
             "trainer_us": trainer_us,
             "finalize_ms": total_finalize_ms,

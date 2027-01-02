@@ -624,5 +624,7 @@
   "voiceEosTurbo": "טורבו (0.14 שנ')",
   "voiceTurboPreset": "מצב טורבו",
   "voiceTurboApplying": "מפעיל טורבו…",
-  "voiceLatencyPlayback": "השמעה"
+  "voiceLatencyPlayback": "השמעה",
+  "voiceLatencyFirstWord": "מילה ראשונה",
+  "voiceLatencyTotal": "סה״כ"
 }

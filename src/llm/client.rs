@@ -87,6 +87,9 @@ where
 }
 
 pub async fn list_models(endpoint: &LlmEndpoint) -> Result<Vec<String>, LlmError> {
+    if endpoint.is_native_local() {
+        return Ok(super::local::global_local_llm().status().models.into_iter().map(|m| m.key).collect());
+    }
     list_models_with_http(endpoint, shared_http()?).await
 }
 
@@ -197,6 +200,9 @@ impl LlmClient {
     }
 
     pub async fn complete_turn(&self, request: ChatRequest) -> Result<CompletionTurn, LlmError> {
+        if self.endpoint.is_native_local() {
+            return super::local::complete_local_turn(&self.endpoint.model, self.endpoint.enable_thinking, request).await;
+        }
         let body = request.sanitize()?;
         let response = self.send(&body, false).await?;
         let status = response.status();
@@ -216,7 +222,13 @@ impl LlmClient {
                 Err(LlmError::Response)
             }
         } else {
-            Ok(CompletionTurn { text, tool_calls, usage: parsed.usage.as_ref().and_then(TokenUsage::from_upstream), leaked_think_tag })
+            Ok(CompletionTurn {
+                text,
+                tool_calls,
+                usage: parsed.usage.as_ref().and_then(TokenUsage::from_upstream),
+                leaked_think_tag,
+                ..CompletionTurn::default()
+            })
         }
     }
 
@@ -236,6 +248,9 @@ impl LlmClient {
     where
         F: FnMut(&str) -> bool,
     {
+        if self.endpoint.is_native_local() {
+            return super::local::stream_local_turn(&self.endpoint.model, self.endpoint.enable_thinking, request, on_delta).await;
+        }
         let body = request.sanitize()?;
         let response = self.send(&body, true).await?;
         let status = response.status();
@@ -308,7 +323,7 @@ fn finish_stream(
             Err(LlmError::Response)
         }
     } else {
-        Ok(CompletionTurn { text: out, tool_calls, usage, leaked_think_tag })
+        Ok(CompletionTurn { text: out, tool_calls, usage, leaked_think_tag, ..CompletionTurn::default() })
     }
 }
 

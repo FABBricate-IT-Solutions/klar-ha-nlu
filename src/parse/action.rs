@@ -161,7 +161,9 @@ pub(crate) fn detect_actions_bounded(tokens: &[String], maximum: usize) -> Vec<(
                 Some(if crate::parse::numbers::first_number(tokens).is_some() { Action::FanSpeed } else { Action::GetState })
             }
             Some(VerbKind::Climate) | Some(VerbKind::Temperature) => {
-                Some(if crate::parse::numbers::first_number(tokens).is_some() || crate::parse::quantity::is_relative_temp(tokens) {
+                Some(if has_light_noun(tokens) && !has_climate_noun(tokens) && crate::parse::infer::color_word(tokens).is_some() {
+                    Action::SetLight
+                } else if crate::parse::numbers::first_number(tokens).is_some() || crate::parse::quantity::is_relative_temp(tokens) {
                     Action::SetTemp
                 } else {
                     Action::GetState
@@ -220,13 +222,17 @@ pub(crate) fn detect_actions_bounded(tokens: &[String], maximum: usize) -> Vec<(
                     has_list_noun(tokens).then_some(Action::ListRemove)
                 }
             }
-            Some(VerbKind::Make) => Some(if crate::parse::quantity::is_relative_temp(tokens) {
-                Action::SetTemp
-            } else if crate::parse::numbers::first_number(tokens).is_some() {
-                set_by_number(tokens)
-            } else {
-                Action::On
-            }),
+            Some(VerbKind::Make) => {
+                Some(if has_light_noun(tokens) && !has_climate_noun(tokens) && crate::parse::infer::color_word(tokens).is_some() {
+                    Action::SetLight
+                } else if crate::parse::quantity::is_relative_temp(tokens) {
+                    Action::SetTemp
+                } else if crate::parse::numbers::first_number(tokens).is_some() {
+                    set_by_number(tokens)
+                } else {
+                    Action::On
+                })
+            }
             Some(VerbKind::Color) => Some(Action::SetLight),
             Some(VerbKind::Percent) => {
                 Some(if crate::parse::numbers::first_number(tokens).is_some() { set_by_number(tokens) } else { Action::GetState })

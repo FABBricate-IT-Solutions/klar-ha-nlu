@@ -624,5 +624,7 @@
   "voiceEosTurbo": "ტურბო (0.14 წმ)",
   "voiceTurboPreset": "ტურბო რეჟიმი",
   "voiceTurboApplying": "ტურბო ირთვება…",
-  "voiceLatencyPlayback": "დაკვრა"
+  "voiceLatencyPlayback": "დაკვრა",
+  "voiceLatencyFirstWord": "პირველი სიტყვა",
+  "voiceLatencyTotal": "სულ"
 }

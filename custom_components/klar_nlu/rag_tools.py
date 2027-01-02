@@ -31,11 +31,11 @@ def holds_klar_tool_prefix(speech: str) -> bool:
 
 
 def leaks_klar_tools(speech: str) -> bool:
-    """True when the model named Klar tools instead of using the protocol line."""
+    """True when the model named Klar tools or echoed tool prompts instead of calling them."""
     if parse_tool_reply(speech) is not None:
         return False
     text = (speech or "").lower().replace("`", "")
-    return "klar.parse" in text or "klar.act" in text or "klar_parse" in text or "klar_act" in text
+    return any(m in text for m in ("klar.parse", "klar.act", "klar_parse", "klar_act", "klar.lookup", "klar.news", "rufe klar.", "call klar."))
 
 
 def act_payload(intent_name: str, slots: dict[str, str]) -> dict[str, Any]:

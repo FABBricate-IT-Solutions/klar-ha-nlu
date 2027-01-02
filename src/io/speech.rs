@@ -111,6 +111,11 @@ async fn speech_render(
     }
     let mut snap = body.sanitize().map_err(status_for)?;
     snap.unit_system = state.settings.lock().await.unit_system;
+    if snap.personality.trim().is_empty() || snap.personality.eq_ignore_ascii_case("default") {
+        if let Some(pers) = state.voice.active_speaker_prefs(30.0).and_then(|p| p.personality).filter(|p| !p.trim().is_empty()) {
+            snap.personality = pers;
+        }
+    }
     let policies = state.policies.lock().await.clone();
     Ok(Json(render_snapshot_with_policies(&snap, &policies)))
 }

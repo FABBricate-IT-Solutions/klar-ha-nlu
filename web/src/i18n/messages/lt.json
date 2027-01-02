@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo profilis",
   "voiceTurboApplying": "Įjungiamas Turbo…",
-  "voiceLatencyPlayback": "atkūrimas"
+  "voiceLatencyPlayback": "atkūrimas",
+  "voiceLatencyFirstWord": "Pirmas žodis",
+  "voiceLatencyTotal": "Iš viso"
 }

@@ -152,7 +152,7 @@ export function VoiceWaveform({ session, copy }: { session: SessionRecord; copy:
         className="relative h-24 w-full cursor-pointer overflow-hidden rounded-lg border border-border/60 bg-background/85 px-1.5 py-2.5 select-none"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
-          scrub((e.clientX - rect.left) / rect.width);
+          if (rect.width > 0) scrub((e.clientX - rect.left) / rect.width);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") scrub(progress + 0.05);

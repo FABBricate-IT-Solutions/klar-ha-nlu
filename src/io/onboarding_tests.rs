@@ -72,6 +72,24 @@ fn klar_voice_step_extracts_local_stt_model_and_hardware_accelerator() {
     assert_eq!(out.next_step, 4);
 }
 
+#[test]
+fn onboarding_extracts_local_rust_llm_and_lotse_auto_setup() {
+    let local = evaluate_interview(
+        &InterviewIn { step: 2, locale: "de".into(), message: "Klar Rust LLM mit Qwen3 0.6B".into() },
+        sample_home(),
+        false,
+    );
+    assert_eq!(local.patch.llm_preset.as_deref(), Some("local"));
+    assert_eq!(local.patch.local_llm_model.as_deref(), Some("qwen3-0.6b-q4"));
+
+    let auto = evaluate_interview(
+        &InterviewIn { step: 0, locale: "de".into(), message: "Lotse Auto-Setup Turbo starten".into() },
+        sample_home(),
+        false,
+    );
+    assert_eq!(auto.patch.auto_profile.as_deref(), Some("turbo"));
+}
+
 #[tokio::test]
 async fn http_route_serves_deterministic_interview_on_loopback() {
     let scratch = TestDir::new("onboarding-http");

@@ -333,6 +333,7 @@ fn synthetic_turn(id: &str, ts_ms: u64) -> ConversationTurn {
         tts_ms: None,
         tts_ttfb_ms: None,
         tts_synth_ms: None,
+        ..ConversationTurn::default()
     }
 }
 

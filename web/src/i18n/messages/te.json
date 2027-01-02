@@ -624,5 +624,7 @@
   "voiceEosTurbo": "టర్బో (0.14 సె)",
   "voiceTurboPreset": "టర్బో ప్రీసెట్",
   "voiceTurboApplying": "టర్బో ప్రారంభమవుతోంది…",
-  "voiceLatencyPlayback": "ప్లేబ్యాక్"
+  "voiceLatencyPlayback": "ప్లేబ్యాక్",
+  "voiceLatencyFirstWord": "మొదటి పదం",
+  "voiceLatencyTotal": "మొత్తం"
 }

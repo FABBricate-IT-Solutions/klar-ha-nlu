@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo profil",
   "voiceTurboApplying": "Aktiviranje Turbo…",
-  "voiceLatencyPlayback": "reprodukcija"
+  "voiceLatencyPlayback": "reprodukcija",
+  "voiceLatencyFirstWord": "Prva reč",
+  "voiceLatencyTotal": "Ukupno"
 }

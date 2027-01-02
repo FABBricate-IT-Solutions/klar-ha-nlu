@@ -8,6 +8,7 @@ use parking_lot::RwLock;
 use reqwest::{multipart, Client};
 use serde_json::{json, Value};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -95,11 +96,63 @@ impl Drop for LiveSttStream {
     }
 }
 
+struct InFlightGuard(Arc<AtomicBool>);
+
+impl Drop for InFlightGuard {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
+}
+
+/// Speculative local batch STT job launched during trailing EOS silence so `LocalOnnx`
+/// (Parakeet / Whisper / Cohere) runs concurrently with the remaining EOS/VAD silence window.
+pub struct SpeculativeSttJob {
+    pub speech_end_sample: usize,
+    started_at: Instant,
+    task: Option<tokio::task::JoinHandle<Result<SttResult, String>>>,
+}
+
+impl SpeculativeSttJob {
+    /// Await the speculative STT result at EOS, returning `(post_eos_result, overlapped_ms)`.
+    /// `post_eos_result.elapsed_ms` is the real remaining wait *after* EOS, while `overlapped_ms`
+    /// is the exact amount of STT compute that executed concurrently *before* EOS fired.
+    pub async fn finish(mut self) -> Result<(SttResult, u64), String> {
+        let eos_t0 = Instant::now();
+        let Some(task) = self.task.take() else {
+            return Err("speculative STT job already consumed".to_string());
+        };
+        let res = timeout(Duration::from_secs(12), task)
+            .await
+            .map_err(|_| "speculative EOS STT timeout".to_string())?
+            .map_err(|e| format!("speculative EOS STT join error: {e}"))??;
+        let post_eos_ms = eos_t0.elapsed().as_millis() as u64;
+        let pre_eos_ms = eos_t0.saturating_duration_since(self.started_at).as_millis() as u64;
+        let overlap_ms = res.elapsed_ms.min(pre_eos_ms);
+        Ok((SttResult { text: res.text, elapsed_ms: post_eos_ms, backend: format!("{}_eos_pre", res.backend) }, overlap_ms))
+    }
+
+    /// Abort the speculative job when the user resumes speaking or VoxLock/rejection invalidates the audio.
+    pub fn abort(mut self) {
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+    }
+}
+
+impl Drop for SpeculativeSttJob {
+    fn drop(&mut self) {
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+    }
+}
+
 pub struct SttUpstream {
     http: Client,
     local_stt: Option<Arc<LocalSttEngine>>,
     ha_creds: Option<FallbackHaCreds>,
     ha_stt_langs: RwLock<HashMap<String, Vec<String>>>,
+    speculative_in_flight: Arc<AtomicBool>,
 }
 
 impl Default for SttUpstream {
@@ -117,7 +170,13 @@ impl SttUpstream {
             .timeout(Duration::from_secs(45))
             .build()
             .unwrap_or_else(|_| Client::new());
-        Self { http, local_stt: None, ha_creds: None, ha_stt_langs: RwLock::new(HashMap::new()) }
+        Self {
+            http,
+            local_stt: None,
+            ha_creds: None,
+            ha_stt_langs: RwLock::new(HashMap::new()),
+            speculative_in_flight: Arc::new(AtomicBool::new(false)),
+        }
     }
 
     pub fn with_local_stt(local_stt: Arc<LocalSttEngine>) -> Self {
@@ -132,7 +191,40 @@ impl SttUpstream {
             .timeout(Duration::from_secs(45))
             .build()
             .unwrap_or_else(|_| Client::new());
-        Self { http, local_stt: Some(local_stt), ha_creds, ha_stt_langs: RwLock::new(HashMap::new()) }
+        Self {
+            http,
+            local_stt: Some(local_stt),
+            ha_creds,
+            ha_stt_langs: RwLock::new(HashMap::new()),
+            speculative_in_flight: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
+    /// Launch a zero-cost speculative `LocalOnnx` decode during trailing EOS silence so local STT
+    /// overlaps with the remaining EOS/VAD silence window instead of waiting sequentially after EOS.
+    pub fn start_speculative_eos(
+        self: &Arc<Self>,
+        settings: VoiceSettings,
+        audio: Vec<f32>,
+        language: String,
+        prompt: Option<String>,
+        speech_end_sample: usize,
+    ) -> Option<SpeculativeSttJob> {
+        if settings.stt_upstream_mode != UpstreamMode::LocalOnnx || audio.is_empty() || self.local_stt.is_none() {
+            return None;
+        }
+        // Only one speculative ONNX job in flight at a time so an aborted mid-pause decode never queues behind itself.
+        if self.speculative_in_flight.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
+            return None;
+        }
+        let guard = InFlightGuard(Arc::clone(&self.speculative_in_flight));
+        let stt = Arc::clone(self);
+        let started_at = Instant::now();
+        let task = tokio::spawn(async move {
+            let _guard = guard;
+            stt.transcribe(&settings, &audio, &language, prompt.as_deref()).await
+        });
+        Some(SpeculativeSttJob { speech_end_sample, started_at, task: Some(task) })
     }
 
     /// Open a speculative real-time streaming transcription session for `UpstreamMode::AudiocppLive`.
@@ -524,21 +616,23 @@ fn parse_sse_or_json_transcript(body: &str) -> String {
     let trimmed = body.trim();
     if let Ok(v) = serde_json::from_str::<Value>(trimmed) {
         if let Some(t) = v.get("text").and_then(|x| x.as_str()) {
-            return t.to_string();
+            return t.trim().to_string();
         }
     }
+    let mut saw_sse = false;
     let mut final_text = String::new();
     let mut delta_acc = String::new();
     for line in body.lines() {
         let Some(rest) = line.trim().strip_prefix("data:") else {
             continue;
         };
+        saw_sse = true;
         let payload = rest.trim();
         if payload == "[DONE]" || payload.is_empty() {
             continue;
         }
         if let Ok(v) = serde_json::from_str::<Value>(payload) {
-            if let Some(t) = v.get("text").and_then(|x| x.as_str()) {
+            if let Some(t) = v.get("text").and_then(|x| x.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
                 final_text = t.to_string();
             } else if let Some(d) = v.get("delta").and_then(|x| x.as_str()) {
                 delta_acc.push_str(d);
@@ -547,8 +641,10 @@ fn parse_sse_or_json_transcript(body: &str) -> String {
     }
     if !final_text.is_empty() {
         final_text
-    } else if !delta_acc.is_empty() {
-        delta_acc
+    } else if !delta_acc.trim().is_empty() {
+        delta_acc.trim().to_string()
+    } else if saw_sse || trimmed.starts_with("data:") {
+        String::new()
     } else {
         trimmed.to_string()
     }
@@ -630,5 +726,16 @@ mod tests {
         assert_eq!(match_ha_stt_language("de-AT", &cloud), "de-AT");
         assert_eq!(match_ha_stt_language("en", &cloud), "en-US");
         assert_eq!(match_ha_stt_language("de", &[]), "de-DE");
+    }
+
+    #[test]
+    fn sse_transcript_keeps_partial_when_done_text_is_empty_and_never_leaks_raw_sse() {
+        let sse = "data: {\"type\":\"transcript.text.partial\",\"text\":\"Ja.\"}\n\
+                   data: {\"type\":\"transcript.text.done\",\"text\":\"\",\"timing\":{\"ttft_ms\":420.795}}\n\
+                   data: [DONE]\n";
+        assert_eq!(parse_sse_or_json_transcript(sse), "Ja.");
+
+        let empty_sse = "data: {\"type\":\"transcript.text.done\",\"text\":\"\"}\ndata: [DONE]\n";
+        assert_eq!(parse_sse_or_json_transcript(empty_sse), "");
     }
 }

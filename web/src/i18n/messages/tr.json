@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 sn)",
   "voiceTurboPreset": "Turbo Ön Ayarı",
   "voiceTurboApplying": "Turbo etkinleştiriliyor…",
-  "voiceLatencyPlayback": "oynatma"
+  "voiceLatencyPlayback": "oynatma",
+  "voiceLatencyFirstWord": "İlk kelime",
+  "voiceLatencyTotal": "Toplam"
 }

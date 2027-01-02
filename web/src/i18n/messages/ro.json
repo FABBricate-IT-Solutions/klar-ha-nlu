@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Presetare Turbo",
   "voiceTurboApplying": "Se activează Turbo…",
-  "voiceLatencyPlayback": "redare"
+  "voiceLatencyPlayback": "redare",
+  "voiceLatencyFirstWord": "Primul cuvânt",
+  "voiceLatencyTotal": "Total"
 }

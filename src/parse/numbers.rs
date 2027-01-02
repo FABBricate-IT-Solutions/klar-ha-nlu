@@ -358,7 +358,8 @@ pub fn guess_numbered_action(tokens: &[String], last_climate: bool, last_cover: 
     if crate::parse::action::has_light_noun(tokens) {
         return Action::SetLight;
     }
-    if last_climate {
+    let has_percent = tokens.iter().any(|t| matches!(t.as_str(), "prozent" | "percent" | "percentage"));
+    if last_climate && !has_percent {
         Action::SetTemp
     } else if last_cover {
         Action::CoverSet

@@ -116,6 +116,57 @@ class ChatToolsPromptTests(unittest.TestCase):
         self.assertEqual(res, ("KLAR_PARSE: Heizung Wohnzimmer auf 25 Grad.", False, False))
         self.assertEqual(deltas, [])
 
+    def test_prompt_echo_never_speaks_and_automatically_runs_lookup_on_first_turn(self) -> None:
+        tools = chat_tools.chat_tool_schemas(web_lookup=True, news_briefing=True)
+        deltas: list[dict[str, str]] = []
+        round_idx = 0
+        tool_calls_run: list[tuple[str, str]] = []
+
+        class _FakeChatLog:
+            content: list[object] = []
+
+            async def async_add_delta_content_stream(self, _agent_id, stream):
+                async for item in stream:
+                    deltas.append(item)
+                return True
+
+        async def _fake_events(*_a, **kw):
+            nonlocal round_idx
+            round_idx += 1
+            if round_idx == 1:
+                # Model erroneously parrots the system tool prompt instead of issuing a tool call.
+                yield {"type": "delta", "text": "Rufe "}
+                yield {"type": "delta", "text": "klar.lookup auf bei Wissensfragen zu Personen, Ämtern, Orten, Zahlen oder Weltfakten — erfinde keine Fakten ohne Abruf."}
+                return
+            # Round 2 receives the real fetched lookup facts and speaks the real answer.
+            self.assertTrue(kw.get("tool_messages"))
+            yield {"type": "delta", "text": "Staatsoberhaupt der Vereinigten Staaten ist Donald Trump."}
+
+        async def _fake_run_tool(_hass, _pack, name, arguments, **_kw):
+            tool_calls_run.append((name, arguments))
+            return "Staatsoberhaupt von Vereinigte Staaten ist Donald Trump."
+
+        with (
+            patch.object(chat_tools, "iter_engine_assist_events", side_effect=_fake_events),
+            patch.object(chat_tools, "run_chat_tool", side_effect=_fake_run_tool),
+        ):
+            res = asyncio.run(
+                chat_tools.stream_assist_with_chat_tools(
+                    None, "Wer ist der Präsident der USA?", "de", "default",
+                    tools=tools, chat_log=_FakeChatLog(), agent_id="conversation.klar_nlu", publish=True,
+                )
+            )
+        self.assertEqual(res, ("Staatsoberhaupt der Vereinigten Staaten ist Donald Trump.", True, True))
+        self.assertEqual(len(tool_calls_run), 1)
+        self.assertEqual(tool_calls_run[0][0], "klar.lookup")
+        # Prompt echo must NEVER reach the streamed TTS deltas.
+        spoken_stream = "".join(d.get("content", "") for d in deltas)
+        self.assertNotIn("klar.lookup", spoken_stream.lower())
+        self.assertEqual(spoken_stream, "Staatsoberhaupt der Vereinigten Staaten ist Donald Trump.")
+
+        # Normal German replies starting with "Du musst" are NOT blocked.
+        self.assertIs(chat_tools._tool_prefix_hold("Du musst Wasser kochen."), True)
+
 
 if __name__ == "__main__":
     unittest.main()

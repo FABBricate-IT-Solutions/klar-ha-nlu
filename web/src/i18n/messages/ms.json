@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0.14 s)",
   "voiceTurboPreset": "Pratetap Turbo",
   "voiceTurboApplying": "Mengaktifkan Turbo…",
-  "voiceLatencyPlayback": "main balik"
+  "voiceLatencyPlayback": "main balik",
+  "voiceLatencyFirstWord": "Perkataan pertama",
+  "voiceLatencyTotal": "Jumlah"
 }

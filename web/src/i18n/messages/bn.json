@@ -624,5 +624,7 @@
   "voiceEosTurbo": "টার্বো (0.14 সে.)",
   "voiceTurboPreset": "টার্বো প্রিসেট",
   "voiceTurboApplying": "টার্বো চালু হচ্ছে…",
-  "voiceLatencyPlayback": "প্লেব্যাক"
+  "voiceLatencyPlayback": "প্লেব্যাক",
+  "voiceLatencyFirstWord": "প্রথম শব্দ",
+  "voiceLatencyTotal": "মোট"
 }

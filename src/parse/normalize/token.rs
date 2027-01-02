@@ -40,7 +40,32 @@ pub(super) fn tokenize_surfaces<S: AsRef<[String]>>(text: &str, extra_surfaces: 
         if folded.chars().any(is_script_unit) { tokenize_script(&folded, extra_surfaces().as_ref()) } else { tokenize_latin(&folded) };
     repair_asr_off(&mut tokens);
     repair_asr_german_licht(&folded, &mut tokens);
+    split_glued_light_colors(&mut tokens);
     tokens
+}
+
+/// Split German ASR glued light+color compounds ("Lichtorange" -> ["licht", "orange"]).
+fn split_glued_light_colors(tokens: &mut Vec<String>) {
+    let cat = &catalog();
+    let mut out = Vec::with_capacity(tokens.len());
+    for token in tokens.drain(..) {
+        let mut split = None;
+        for prefix in ["licht", "lampe"] {
+            if let Some(rest) = token.strip_prefix(prefix) {
+                if rest.len() >= 3 && (cat.color(rest).is_some() || matches!(rest, "warmweiss" | "kaltweiss" | "warmwhite" | "coolwhite")) {
+                    split = Some((prefix.to_string(), rest.to_string()));
+                    break;
+                }
+            }
+        }
+        if let Some((head, tail)) = split {
+            out.push(head);
+            out.push(tail);
+        } else {
+            out.push(token);
+        }
+    }
+    *tokens = out;
 }
 
 /// German STT often mishears leading "Licht" as "Nicht" ("Nicht auf 50%" / "Nicht heller").

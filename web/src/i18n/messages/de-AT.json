@@ -515,7 +515,7 @@
   "sentencesEmpty": "Ein Satz auf einen bekannten Intent. Nicht für jedes Licht.",
   "policiesEmpty": "Erste zutreffende Regel gewinnt. Gerät/Raum/Etage wählen, nicht tippen.",
   "setupAgainWhere": "Setup erneut liegt unter Einstellungen.",
-  "whyThisBand": "Warum diese Band?",
+  "whyThisBand": "Warum diese Stufe?",
   "rememberAsPhrase": "Als Phrase merken",
   "markWrong": "Das war falsch",
   "markWrongSave": "Als Regressionsfall speichern",
@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo-Preset",
   "voiceTurboApplying": "Aktiviere Turbo…",
-  "voiceLatencyPlayback": "Wiedergabe"
+  "voiceLatencyPlayback": "Wiedergabe",
+  "voiceLatencyFirstWord": "Erstes Wort",
+  "voiceLatencyTotal": "Gesamt"
 }

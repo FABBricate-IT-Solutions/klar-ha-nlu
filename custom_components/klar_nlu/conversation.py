@@ -85,7 +85,7 @@ from .rag_tools import (
     parse_tool_reply,
 )
 from .assist_tools import stream_assist_with_ha_tools
-from .chat_tools import chat_tool_prompt, chat_tool_schemas, stream_assist_with_chat_tools
+from .chat_tools import chat_tool_prompt, chat_tool_schemas, run_chat_tool, stream_assist_with_chat_tools
 from .engine_llm import EngineAssistMissing, stream_engine_assist
 from .news import compose_news_briefing, prepare_news_briefing
 from .policy_actions import (
@@ -333,6 +333,7 @@ class KlarConversationEntity(ConversationEntity):
         clarify = decision_type in {"clarify", "confirm"}
         chat = decision_type in {"chat", "chat_data_external"}
         conversation_id = payload.get("conversation_id") or user_input.conversation_id
+        speaker_id = str(payload.get("_speaker_id") or "").strip() or None
         self._remember_session(LAST_SESSION, conversation_id)
 
         if payload.get("briefing") and not (chat and self._news_briefing()):
@@ -349,10 +350,10 @@ class KlarConversationEntity(ConversationEntity):
         if hit == "llm" and action and not clarify and decision_type != "execute" and not payload.get("unreachable"):
             fallback, fetched = await self._fallback(
                 user_input, chat_log, pack, True, retrieval=retrieval, extra_system=action,
-                conversation_id=conversation_id,
+                conversation_id=conversation_id, speaker_id=speaker_id,
             )
             replied = await self._after_fallback(
-                user_input, chat_log, pack, fallback, speech, conversation_id, fetched
+                user_input, chat_log, pack, fallback, speech, conversation_id, fetched, speaker_id=speaker_id
             )
             if replied is not None:
                 return replied
@@ -377,10 +378,10 @@ class KlarConversationEntity(ConversationEntity):
             and not payload.get("unreachable")
         ):
             fallback, fetched = await self._fallback(
-                user_input, chat_log, pack, chat, retrieval=retrieval, conversation_id=conversation_id,
+                user_input, chat_log, pack, chat, retrieval=retrieval, conversation_id=conversation_id, speaker_id=speaker_id,
             )
             replied = await self._after_fallback(
-                user_input, chat_log, pack, fallback, speech, conversation_id, fetched
+                user_input, chat_log, pack, fallback, speech, conversation_id, fetched, speaker_id=speaker_id
             )
             if replied is not None:
                 return replied
@@ -467,6 +468,7 @@ class KlarConversationEntity(ConversationEntity):
         speech: str,
         conversation_id: str | None,
         fetched: bool = False,
+        speaker_id: str | None = None,
     ) -> ConversationResult | None:
         if fallback is None:
             return None
@@ -477,7 +479,7 @@ class KlarConversationEntity(ConversationEntity):
         if leaks_klar_tools(llm):
             llm = speech.strip() or _cue(_UNKNOWN, pack, "I did not understand that.")
             return await self._spoken(user_input, chat_log, pack, llm, conversation_id, False)
-        self._note_llm_turn(user_input, llm)
+        self._note_llm_turn(user_input, llm, speaker_id=speaker_id)
         decision = "chat_data_external" if fetched else "chat"
         return await self._spoken(
             user_input, chat_log, pack, llm, conversation_id,
@@ -762,25 +764,16 @@ class KlarConversationEntity(ConversationEntity):
         return None
 
     async def _fallback(
-        self,
-        user_input: ConversationInput,
-        chat_log: ChatLog,
-        pack: str,
-        chat: bool = False,
-        retrieval: dict[str, Any] | None = None,
-        publish: bool = True,
-        user_text: str | None = None,
-        kind: str | None = None,
-        facts: str | list[str] | None = None,
-        extra_system: str | None = None,
-        conversation_id: str | None = None,
-        offer_data_tools: bool = True,
+        self, user_input: ConversationInput, chat_log: ChatLog, pack: str, chat: bool = False,
+        retrieval: dict[str, Any] | None = None, publish: bool = True, user_text: str | None = None,
+        kind: str | None = None, facts: str | list[str] | None = None, extra_system: str | None = None,
+        conversation_id: str | None = None, offer_data_tools: bool = True, speaker_id: str | None = None,
     ) -> tuple[ConversationResult | None, bool]:
         del chat
         asked = (user_text or user_input.text).strip() or user_input.text
         extra_s = extra_system if extra_system is not None else getattr(user_input, "extra_system_prompt", None)
         extra_s = extra_s if isinstance(extra_s, str) else None
-        session_id = self._llm_session_id(user_input)
+        session_id = self._llm_session_id(user_input, speaker_id=speaker_id)
         assist_kind = kind or "auto"
         assist_text = user_input.text if assist_kind == "calendar" else asked
         data_tools = (
@@ -791,90 +784,40 @@ class KlarConversationEntity(ConversationEntity):
         if data_tools:
             prompt = chat_tool_prompt(pack, data_tools)
             extra_s = f"{prompt}\n{extra_s}" if extra_s else prompt
+        preferred_area = self._input_area(user_input)
+        common: dict[str, Any] = {
+            "kind": assist_kind, "retrieval": retrieval, "history": self._llm_turns(session_id),
+            "extra_system": extra_s, "extra_prompt": self._extra_prompt(), "conversation_id": conversation_id,
+            "speaker_id": speaker_id, "url": self._url, "token": self._token(), "publish": publish,
+        }
+        agent_id = getattr(user_input, "agent_id", None)
         try:
-            if data_tools:
-                chat_assist = await stream_assist_with_chat_tools(
-                    self.hass,
-                    assist_text,
-                    pack,
-                    self._personality(),
-                    tools=data_tools,
-                    kind=assist_kind,
-                    nlu_rag=self._nlu_rag(),
-                    retrieval=retrieval,
-                    history=self._llm_turns(session_id),
-                    extra_system=extra_s,
-                    extra_prompt=self._extra_prompt(),
-                    conversation_id=conversation_id,
-                    url=self._url,
-                    token=self._token(),
-                    chat_log=chat_log if publish else None,
-                    agent_id=getattr(user_input, "agent_id", None),
-                    publish=publish,
-                )
-                if chat_assist is not None:
-                    speech, fetched, published = chat_assist
-                    if speech:
-                        return (
-                            _speech_result(
-                                pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat_data_external" if fetched else "chat")
-                            ),
-                            fetched,
-                        )
             allow_tools = self._allow_llm_tools() and not self._nlu_rag() and assist_kind not in {"news", "news_follow"}
             if allow_tools and publish and chat_log is not None:
-                engine_assist = await stream_assist_with_ha_tools(
-                    self.hass,
-                    user_input,
-                    chat_log,
-                    assist_text,
-                    pack,
-                    self._personality(),
-                    kind=assist_kind,
-                    nlu_rag=False,
-                    retrieval=retrieval,
-                    facts=facts,
-                    history=self._llm_turns(session_id),
-                    extra_system=extra_s,
-                    extra_prompt=self._extra_prompt(),
-                    conversation_id=conversation_id,
-                    url=self._url,
-                    token=self._token(),
-                    publish=publish,
-                    agent_id=getattr(user_input, "agent_id", None),
+                ha_assist = await stream_assist_with_ha_tools(
+                    self.hass, user_input, chat_log, assist_text, pack, self._personality(),
+                    nlu_rag=False, facts=facts, preferred_area=preferred_area, extra_tools=data_tools,
+                    run_extra_tool=(lambda n, a: run_chat_tool(self.hass, pack, n, a, url=self._url, token=self._token())) if data_tools else None,
+                    agent_id=agent_id, **common,
                 )
-            else:
-                engine_assist = None
-            if engine_assist is None:
-                engine_assist = await stream_engine_assist(
-                    self.hass,
-                    assist_text,
-                    pack,
-                    self._personality(),
-                    chat_log if publish else None,
-                    getattr(user_input, "agent_id", None),
-                    kind=assist_kind,
-                    allow_tools=allow_tools,
-                    nlu_rag=self._nlu_rag(),
-                    retrieval=retrieval,
-                    facts=facts,
-                    history=self._llm_turns(session_id),
-                    extra_system=extra_s,
-                    extra_prompt=self._extra_prompt(),
-                    conversation_id=conversation_id,
-                    url=self._url,
-                    token=self._token(),
-                    publish=publish,
+                if ha_assist and ha_assist[0]:
+                    speech, published, fetched = ha_assist
+                    return _speech_result(pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat_data_external" if fetched else "chat")), fetched
+            if data_tools:
+                chat_assist = await stream_assist_with_chat_tools(
+                    self.hass, assist_text, pack, self._personality(), tools=data_tools, nlu_rag=self._nlu_rag(),
+                    chat_log=chat_log if publish else None, agent_id=agent_id, **common,
                 )
-            if engine_assist is not None:
+                if chat_assist and chat_assist[0]:
+                    speech, fetched, published = chat_assist
+                    return _speech_result(pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat_data_external" if fetched else "chat")), fetched
+            engine_assist = await stream_engine_assist(
+                self.hass, assist_text, pack, self._personality(), chat_log if publish else None, agent_id,
+                allow_tools=allow_tools, nlu_rag=self._nlu_rag(), facts=facts, **common,
+            )
+            if engine_assist and engine_assist[0]:
                 speech, published = engine_assist
-                if speech:
-                    return (
-                        _speech_result(
-                            pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat")
-                        ),
-                        False,
-                    )
+                return _speech_result(pack, speech, published and chat_log is not None, self._open_mic(user_input, True, "chat")), False
         except EngineAssistMissing:
             _LOGGER.debug("Klar LLM assist route missing")
         return None, False
@@ -889,6 +832,9 @@ class KlarConversationEntity(ConversationEntity):
             if area:
                 return area
         return None
+
+    def _input_area(self, user_input: ConversationInput) -> str | None:
+        return self._preferred_area(user_input.device_id, getattr(user_input, "satellite_id", None))
 
     async def _confirm_teach(self, teach: Any) -> None:
         """Persist a teach proposal via POST /api/entities (needs the write token)."""
@@ -970,7 +916,9 @@ class KlarConversationEntity(ConversationEntity):
         context = getattr(user_input, "context", None)
         return (self._entry_store().get(SERVICE_TURNS) or {}).get(getattr(context, "id", None))
 
-    def _llm_session_id(self, user_input: ConversationInput) -> str:
+    def _llm_session_id(self, user_input: ConversationInput, speaker_id: str | None = None) -> str:
+        if speaker_id:
+            return llm_conversation_id(f"person:{speaker_id}")
         return llm_conversation_id(
             parse_session_id(
                 user_input.conversation_id,
@@ -983,8 +931,8 @@ class KlarConversationEntity(ConversationEntity):
         store = self.hass.data.setdefault(DOMAIN, {}).setdefault("llm_turns", {})
         return list(store.get(session_id) or [])
 
-    def _note_llm_turn(self, user_input: ConversationInput, speech: str) -> None:
-        session_id = self._llm_session_id(user_input)
+    def _note_llm_turn(self, user_input: ConversationInput, speech: str, speaker_id: str | None = None) -> None:
+        session_id = self._llm_session_id(user_input, speaker_id=speaker_id)
         store = self.hass.data.setdefault(DOMAIN, {}).setdefault("llm_turns", {})
         store[session_id] = append_llm_turn(store.pop(session_id, None), user_input.text, speech)
         forget_old_llm_sessions(store)

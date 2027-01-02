@@ -30,12 +30,18 @@ export function VoiceSessionInspector({
   const copy = voiceCopy(locale);
   const isLight = settings?.speaker_model === "light";
   const [assignPerson, setAssignPerson] = useState("");
-  const [recThr, setRecThr] = useState(() =>
-    isLight ? (settings?.recognition_threshold_light ?? 0.4) : (settings?.recognition_threshold_accurate ?? 0.5),
-  );
-  const [otherThr, setOtherThr] = useState(() =>
-    isLight ? (settings?.other_voice_threshold_light ?? 0.26) : (settings?.other_voice_threshold_accurate ?? 0.29),
-  );
+  const defaultRecThr = isLight
+    ? (settings?.recognition_threshold_light ?? 0.4)
+    : (settings?.recognition_threshold_accurate ?? 0.5);
+  const defaultOtherThr = isLight
+    ? (settings?.other_voice_threshold_light ?? 0.26)
+    : (settings?.other_voice_threshold_accurate ?? 0.29);
+  const [recThrOverride, setRecThrOverride] = useState<number | null>(null);
+  const [otherThrOverride, setOtherThrOverride] = useState<number | null>(null);
+  const recThr = recThrOverride ?? defaultRecThr;
+  const otherThr = otherThrOverride ?? defaultOtherThr;
+  const setRecThr = (v: number) => setRecThrOverride(v);
+  const setOtherThr = (v: number) => setOtherThrOverride(v);
   const [chimeCutMs, setChimeCutMs] = useState<number | null>(null);
   const [replay, setReplay] = useState<VoiceMatchSummary | null>(null);
   const [replaying, setReplaying] = useState(false);
@@ -136,7 +142,7 @@ export function VoiceSessionInspector({
         </Button>
       </div>
 
-      <VoiceWaveform session={replay ? { ...session, summary: replay } : session} copy={copy} />
+      <VoiceWaveform key={session.id} session={replay ? { ...session, summary: replay } : session} copy={copy} />
 
       {summary.rejected && summary.reject_reason ? (
         <div className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300">

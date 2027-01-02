@@ -4,8 +4,8 @@
 //! `enable_thinking: false` flags and emit raw `<think>...</think>` blocks inside `content`.
 //! For voice assistants, speaking internal chain-of-thought out loud ruins latency and UX.
 
-const OPEN_TAGS: &[(&str, &str)] = &[("<think>", "</think>"), ("<thought>", "</thought>")];
-const MAX_OPEN_LEN: usize = 9; // "<thought>".len()
+const OPEN_TAGS: &[(&str, &str)] = &[("<think>", "</think>"), ("<thought>", "</thought>"), ("<|channel>thought", "<channel|>")];
+const MAX_OPEN_LEN: usize = 17; // "<|channel>thought".len()
 
 /// Strip all `<think>...</think>` and `<thought>...</thought>` sections from a completed reply.
 /// Returns `(cleaned_text, leaked_think_tag)`.
@@ -198,5 +198,22 @@ mod tests {
         let (clean, leaked) = strip_think_tags("<THOUGHT>internal</THOUGHT> Ready.<think>never closed");
         assert!(leaked);
         assert_eq!(clean, "Ready.");
+    }
+
+    #[test]
+    fn strips_gemma4_channel_thought_blocks_streaming_and_batch() {
+        let (clean, leaked) = strip_think_tags("<|channel>thought\nUser asked about weather.\n<channel|>Es sind 18 Grad.");
+        assert!(leaked);
+        assert_eq!(clean, "Es sind 18 Grad.");
+
+        let mut filter = ThinkStreamFilter::new();
+        let chunks = ["<|chan", "nel>thought\ncheck", "ing<chan", "nel|>\n", "Alles klar."];
+        let mut streamed = String::new();
+        for chunk in chunks {
+            streamed.push_str(&filter.push(chunk));
+        }
+        streamed.push_str(&filter.finish());
+        assert!(filter.saw_think());
+        assert_eq!(streamed, "Alles klar.");
     }
 }

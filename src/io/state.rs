@@ -9,7 +9,7 @@ use crate::io::parse_run::ParseLimiter;
 use crate::io::result_metrics::ResultMetricsStore;
 use crate::io::trainer::TrainerConsentHub;
 use crate::io::wrong_case::WrongCaseStore;
-use crate::llm::LlmEndpoint;
+use crate::llm::{LlmEndpoint, PersonContextStore};
 use crate::rbac::{load_rbac, RbacConfig};
 use crate::session::Sessions;
 use crate::speech::{build_asr_boost_with_options, AsrBoostOptions, DEFAULT_MAX_TOKENS};
@@ -51,6 +51,8 @@ pub struct AppState {
     pub wyoming_up: Arc<AtomicBool>,
     pub token: Option<String>,
     pub llm: Arc<Mutex<Option<LlmEndpoint>>>,
+    /// Isolated per-detected-person conversation history & KV-slot telemetry.
+    pub person_contexts: Arc<PersonContextStore>,
     pub trainer_consent: Arc<TrainerConsentHub>,
     /// CPU slots + deadline for parse (package 3.4).
     pub parse_limiter: ParseLimiter,
@@ -64,6 +66,8 @@ impl AppState {
         let home = HomeStore::new(loaded.graph.clone());
         let custom = Arc::new(Mutex::new(loaded.custom));
         let voice = VoiceRuntime::init(&data_dir, None);
+        crate::llm::register_models_dir(voice.models.models_dir().to_path_buf());
+        crate::llm::set_local_llm_accelerator(voice.settings.get().llm_accelerator);
         voice.stt_trainer.sync_home_vocab(&loaded.graph);
         let boost_home = home.clone();
         let boost_custom = Arc::clone(&custom);
@@ -126,6 +130,7 @@ impl AppState {
             wyoming_up: Arc::new(AtomicBool::new(false)),
             token,
             llm: Arc::new(Mutex::new(llm)),
+            person_contexts: Arc::new(PersonContextStore::new()),
             trainer_consent: TrainerConsentHub::new(),
             parse_limiter: ParseLimiter::new(),
             voice,
@@ -147,10 +152,24 @@ impl AppState {
         // The journal is local; raw-text consent gates the bundle and the metrics, not it.
         let mut turn = turn_from_outcome(outcome, last_names, area);
         if let Some(recent) = self.voice.recent_speaker(20.0) {
-            turn.speaker_id = recent.speaker.id;
-            turn.speaker_name = recent.speaker.name;
-            turn.speaker_color = recent.speaker.color;
+            turn.speaker_id = recent.speaker.id.clone();
+            turn.speaker_name = recent.speaker.name.clone();
+            turn.speaker_color = recent.speaker.color.clone();
             turn.speaker_score = recent.speaker.score;
+        }
+        if matches!(outcome.decision, crate::types::ParseDecision::Execute) {
+            let summary = if !outcome.speech.trim().is_empty() {
+                format!("{} → {}", outcome.text.trim(), outcome.speech.trim())
+            } else {
+                outcome.text.trim().to_string()
+            };
+            self.person_contexts.record_nlu_action(
+                turn.speaker_id.as_deref(),
+                turn.speaker_name.as_deref(),
+                turn.speaker_color.as_deref(),
+                Some(&turn.conversation_id),
+                &summary,
+            );
         }
         self.journal.append(turn);
     }

@@ -2,6 +2,7 @@ use crate::home::paths::{append_confined, read_to_string_confined, write_atomic_
 use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::privacy::replay_tokens;
 use crate::io::state::AppState;
+use crate::llm::TurnToolTrace;
 use crate::types::{
     ParseDecision, ParseOutcome, RefineBand, RejectReason, DEFAULT_JOURNAL_MAX_TURNS, DEFAULT_JOURNAL_RETENTION_HOURS,
     MAX_JOURNAL_MAX_TURNS, MAX_JOURNAL_RETENTION_HOURS,
@@ -41,7 +42,7 @@ impl JournalRetention {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct ConversationTurn {
     pub conversation_id: String,
     pub ts_ms: u64,
@@ -97,12 +98,23 @@ pub struct ConversationTurn {
     pub tts_ttfb_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tts_synth_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kv_slot: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kv_cached_tokens: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kv_prompt_tokens: Option<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tool_calls: Vec<TurnToolTrace>,
 }
 
 #[derive(Clone)]
 pub struct ConversationJournal {
     dir: PathBuf,
     lock: std::sync::Arc<Mutex<Vec<ConversationTurn>>>,
+    /// Serializes disk persistence independently from `lock` so readers never stall on I/O
+    /// and concurrent writers can never overwrite newer state with a stale snapshot.
+    io_lock: std::sync::Arc<Mutex<()>>,
     policy: std::sync::Arc<RwLock<JournalRetention>>,
     live: broadcast::Sender<ConversationTurn>,
 }
@@ -124,8 +136,24 @@ impl ConversationJournal {
         Self {
             dir: data_dir.to_path_buf(),
             lock: std::sync::Arc::new(Mutex::new(turns)),
+            io_lock: std::sync::Arc::new(Mutex::new(())),
             policy: std::sync::Arc::new(RwLock::new(policy)),
             live,
+        }
+    }
+
+    fn persist_latest_rewrite(&self) {
+        let _io = self.io_lock.lock().unwrap_or_else(|err| err.into_inner());
+        let latest = self.lock.lock().unwrap_or_else(|err| err.into_inner()).clone();
+        if let Err(err) = rewrite_turns(&self.dir, &latest) {
+            tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+        }
+    }
+
+    fn persist_append(&self, turn: &ConversationTurn) {
+        let _io = self.io_lock.lock().unwrap_or_else(|err| err.into_inner());
+        if let Err(err) = append_turn(&self.dir, turn) {
+            tracing::warn!("conversations.jsonl nicht angehängt: {err}");
         }
     }
 
@@ -140,12 +168,12 @@ impl ConversationJournal {
 
     pub fn prune_at(&self, now: u64) -> usize {
         let policy = *self.policy.read();
-        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        let removed = enforce_retention(&mut turns, now, policy);
+        let removed = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            enforce_retention(&mut turns, now, policy)
+        };
         if removed > 0 {
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
-            }
+            self.persist_latest_rewrite();
         }
         removed
     }
@@ -182,26 +210,26 @@ impl ConversationJournal {
             }
         }
         let cutoff = older_than_hours.map(|h| now.saturating_sub((h * 3_600_000.0).round() as u64));
-        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        let before = turns.len();
-        turns.retain(|item| {
-            let matches = if all {
-                true
-            } else {
-                let age_ok = cutoff.is_none_or(|c| item.ts_ms < c);
-                let from_ok = from_ms.is_none_or(|f| item.ts_ms >= f);
-                let to_ok = to_ms.is_none_or(|t| item.ts_ms <= t);
-                age_ok && from_ok && to_ok
-            };
-            !matches
-        });
-        let deleted = before - turns.len();
+        let (deleted, remaining) = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            let before = turns.len();
+            turns.retain(|item| {
+                let matches = if all {
+                    true
+                } else {
+                    let age_ok = cutoff.is_none_or(|c| item.ts_ms < c);
+                    let from_ok = from_ms.is_none_or(|f| item.ts_ms >= f);
+                    let to_ok = to_ms.is_none_or(|t| item.ts_ms <= t);
+                    age_ok && from_ok && to_ok
+                };
+                !matches
+            });
+            (before - turns.len(), turns.len())
+        };
         if deleted > 0 {
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
-            }
+            self.persist_latest_rewrite();
         }
-        Ok((deleted, turns.len()))
+        Ok((deleted, remaining))
     }
 
     pub fn subscribe(&self) -> broadcast::Receiver<ConversationTurn> {
@@ -217,23 +245,24 @@ impl ConversationJournal {
         if policy.max_turns == 0 {
             return;
         }
-        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        let now = turn.ts_ms;
-        let dropped_age = enforce_age(&mut turns, now, policy);
-        turns.push(turn.clone());
-        let overflow = turns.len() > policy.max_turns;
-        if overflow {
-            let drop = turns.len() - policy.max_turns;
-            turns.drain(0..drop);
-        }
+        let needs_rewrite = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            let now = turn.ts_ms;
+            let dropped_age = enforce_age(&mut turns, now, policy);
+            turns.push(turn.clone());
+            let overflow = turns.len() > policy.max_turns;
+            if overflow {
+                let drop = turns.len() - policy.max_turns;
+                turns.drain(0..drop);
+            }
+            dropped_age > 0 || overflow
+        };
         // D-11: append one line when the file still matches memory; rewrite atomically when
         // TTL or the turn cap drops older rows (kill mid-rename leaves the previous file).
-        if dropped_age > 0 || overflow {
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
-            }
-        } else if let Err(err) = append_turn(&self.dir, &turn) {
-            tracing::warn!("conversations.jsonl nicht angehängt: {err}");
+        if needs_rewrite {
+            self.persist_latest_rewrite();
+        } else {
+            self.persist_append(&turn);
         }
         self.publish(&turn);
     }
@@ -252,14 +281,17 @@ impl ConversationJournal {
             return;
         }
         let now = now_ms();
-        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        if let Some(turn) = turns.iter_mut().rev().find(|t| t.tts_ms.is_none() && now.saturating_sub(t.ts_ms) <= 60_000) {
-            turn.tts_ms = Some(tts_ms);
-            let published = turn.clone();
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+        let published = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            if let Some(turn) = turns.iter_mut().rev().find(|t| t.tts_ms.is_none() && now.saturating_sub(t.ts_ms) <= 60_000) {
+                turn.tts_ms = Some(tts_ms);
+                Some(turn.clone())
+            } else {
+                None
             }
-            drop(turns);
+        };
+        if let Some(published) = published {
+            self.persist_latest_rewrite();
             self.publish(&published);
         }
     }
@@ -271,17 +303,50 @@ impl ConversationJournal {
             return;
         }
         let now = now_ms();
-        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        if let Some(turn) = turns.iter_mut().rev().find(|t| now.saturating_sub(t.ts_ms) <= 60_000) {
-            if turn.tts_ttfb_ms.is_none() {
-                turn.tts_ttfb_ms = Some(ttfb_ms.max(1));
+        let published = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            if let Some(turn) = turns.iter_mut().rev().find(|t| now.saturating_sub(t.ts_ms) <= 60_000) {
+                if turn.tts_ttfb_ms.is_none() {
+                    turn.tts_ttfb_ms = Some(ttfb_ms.max(1));
+                }
+                turn.tts_synth_ms = Some(turn.tts_synth_ms.unwrap_or(0).saturating_add(synth_ms.max(1)));
+                Some(turn.clone())
+            } else {
+                None
             }
-            turn.tts_synth_ms = Some(turn.tts_synth_ms.unwrap_or(0).saturating_add(synth_ms.max(1)));
-            let published = turn.clone();
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+        };
+        if let Some(published) = published {
+            self.persist_latest_rewrite();
+            self.publish(&published);
+        }
+    }
+
+    /// Attach a Klar-guarded tool call trace badge to the active conversation turn and broadcast live via SSE.
+    pub fn note_tool_trace(&self, conversation_id: Option<&str>, trace: TurnToolTrace) {
+        let policy = *self.policy.read();
+        if policy.max_turns == 0 {
+            return;
+        }
+        let clean_id = sanitize_conversation_id(conversation_id);
+        let now = now_ms();
+        let published = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            let target = if let Some(ref id) = clean_id {
+                turns.iter_mut().rev().find(|t| t.conversation_id == *id)
+            } else {
+                turns.iter_mut().rev().find(|t| now.saturating_sub(t.ts_ms) <= 60_000)
+            };
+            if let Some(turn) = target {
+                if turn.tool_calls.len() < 12 {
+                    turn.tool_calls.push(trace);
+                }
+                Some(turn.clone())
+            } else {
+                None
             }
-            drop(turns);
+        };
+        if let Some(published) = published {
+            self.persist_latest_rewrite();
             self.publish(&published);
         }
     }
@@ -303,6 +368,22 @@ impl ConversationJournal {
         llm_ms: Option<u64>,
         llm_ttft_ms: Option<u64>,
     ) {
+        self.note_spoken_full(conversation_id, speech, source, decision_override, llm_ms, llm_ttft_ms, None, None, None);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn note_spoken_full(
+        &self,
+        conversation_id: Option<&str>,
+        speech: &str,
+        source: &str,
+        decision_override: Option<&str>,
+        llm_ms: Option<u64>,
+        llm_ttft_ms: Option<u64>,
+        kv_slot: Option<&str>,
+        kv_cached_tokens: Option<usize>,
+        kv_prompt_tokens: Option<usize>,
+    ) {
         let policy = *self.policy.read();
         if policy.max_turns == 0 {
             return;
@@ -313,47 +394,63 @@ impl ConversationJournal {
         let Some(speech) = sanitize_journal_speech(speech) else {
             return;
         };
-        let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
-        if let Some(turn) = turns.iter_mut().rev().find(|turn| turn.conversation_id == id) {
-            turn.speech = speech;
-            turn.speech_source = Some(source.to_string());
-            if let Some(dec) = decision_override {
-                turn.decision = dec.to_string();
-            }
-            if llm_ms.is_some() {
-                turn.llm_ms = llm_ms;
-            }
-            if llm_ttft_ms.is_some() {
-                turn.llm_ttft_ms = llm_ttft_ms;
-            }
-            // Keep the original ts_ms: the card shows when the user spoke, not when the engine
-            // LLM answered, and the live view keys on conversation_id:ts_ms. A fresh ts would jump
-            // the card to the reply time and show it twice.
-            let published = turn.clone();
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
-            }
-            drop(turns);
-            self.publish(&published);
-            return;
+        enum DiskOp {
+            Rewrite(ConversationTurn),
+            Append(ConversationTurn),
         }
-        let turn = llm_turn(id, speech, source, decision_override, llm_ms, llm_ttft_ms);
-        let dropped_age = enforce_age(&mut turns, turn.ts_ms, policy);
-        turns.push(turn.clone());
-        let overflow = turns.len() > policy.max_turns;
-        if overflow {
-            let drop = turns.len() - policy.max_turns;
-            turns.drain(0..drop);
-        }
-        if dropped_age > 0 || overflow {
-            if let Err(err) = rewrite_turns(&self.dir, &turns) {
-                tracing::warn!("conversations.jsonl nicht gespeichert: {err}");
+        let op = {
+            let mut turns = self.lock.lock().unwrap_or_else(|err| err.into_inner());
+            if let Some(turn) = turns.iter_mut().rev().find(|turn| turn.conversation_id == id) {
+                turn.speech = speech;
+                turn.speech_source = Some(source.to_string());
+                if let Some(dec) = decision_override {
+                    turn.decision = dec.to_string();
+                }
+                if llm_ms.is_some() {
+                    turn.llm_ms = llm_ms;
+                }
+                if llm_ttft_ms.is_some() {
+                    turn.llm_ttft_ms = llm_ttft_ms;
+                }
+                if let Some(slot) = kv_slot {
+                    turn.kv_slot = Some(slot.to_string());
+                }
+                if kv_cached_tokens.is_some() {
+                    turn.kv_cached_tokens = kv_cached_tokens;
+                }
+                if kv_prompt_tokens.is_some() {
+                    turn.kv_prompt_tokens = kv_prompt_tokens;
+                }
+                DiskOp::Rewrite(turn.clone())
+            } else {
+                let mut turn = llm_turn(id, speech, source, decision_override, llm_ms, llm_ttft_ms);
+                turn.kv_slot = kv_slot.map(str::to_string);
+                turn.kv_cached_tokens = kv_cached_tokens;
+                turn.kv_prompt_tokens = kv_prompt_tokens;
+                let dropped_age = enforce_age(&mut turns, turn.ts_ms, policy);
+                turns.push(turn.clone());
+                let overflow = turns.len() > policy.max_turns;
+                if overflow {
+                    let drop = turns.len() - policy.max_turns;
+                    turns.drain(0..drop);
+                }
+                if dropped_age > 0 || overflow {
+                    DiskOp::Rewrite(turn)
+                } else {
+                    DiskOp::Append(turn)
+                }
             }
-        } else if let Err(err) = append_turn(&self.dir, &turn) {
-            tracing::warn!("conversations.jsonl nicht angehängt: {err}");
+        };
+        match op {
+            DiskOp::Rewrite(published) => {
+                self.persist_latest_rewrite();
+                self.publish(&published);
+            }
+            DiskOp::Append(published) => {
+                self.persist_append(&published);
+                self.publish(&published);
+            }
         }
-        drop(turns);
-        self.publish(&turn);
     }
 }
 
@@ -455,6 +552,10 @@ pub fn turn_from_outcome(outcome: &ParseOutcome, last_names: Vec<String>, prefer
         tts_ms: None,
         tts_ttfb_ms: None,
         tts_synth_ms: None,
+        kv_slot: None,
+        kv_cached_tokens: None,
+        kv_prompt_tokens: None,
+        tool_calls: Vec::new(),
     }
 }
 
@@ -550,6 +651,10 @@ fn llm_turn(
         tts_ms: None,
         tts_ttfb_ms: None,
         tts_synth_ms: None,
+        kv_slot: None,
+        kv_cached_tokens: None,
+        kv_prompt_tokens: None,
+        tool_calls: Vec::new(),
     }
 }
 
@@ -579,9 +684,79 @@ fn rewrite_turns(dir: &FsPath, turns: &[ConversationTurn]) -> std::io::Result<()
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/v2/conversations", get(list_conversations).delete(delete_conversations))
+        .route("/api/v2/conversations/page", get(page_conversations))
         .route("/api/v2/conversations/live", get(crate::io::journal_live::conversations_live))
         .route("/api/v2/conversations/{id}", get(get_conversation))
         .route("/api/v2/last-turn", get(last_turn))
+}
+
+#[derive(Deserialize)]
+struct PageConversationsQuery {
+    limit: Option<usize>,
+    before_ms: Option<u64>,
+    speaker_id: Option<String>,
+    decision: Option<String>,
+    q: Option<String>,
+}
+
+#[derive(Serialize)]
+struct ConversationsPageOut {
+    items: Vec<ConversationTurn>,
+    total: usize,
+    has_more: bool,
+    next_before_ms: Option<u64>,
+}
+
+async fn page_conversations(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Query(q): Query<PageConversationsQuery>,
+) -> Result<Json<ConversationsPageOut>, StatusCode> {
+    if !reads_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    let limit = q.limit.unwrap_or(50).clamp(1, 200);
+    let spk_filter = q.speaker_id.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    let dec_filter = q.decision.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    let text_filter = q.q.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(str::to_ascii_lowercase);
+
+    let all = state.journal.list();
+    let mut matching: Vec<ConversationTurn> = all
+        .into_iter()
+        .rev()
+        .filter(|turn| {
+            if let Some(spk) = spk_filter {
+                let hit = turn.speaker_id.as_deref().is_some_and(|id| id.eq_ignore_ascii_case(spk))
+                    || turn.speaker_name.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(spk));
+                if !hit {
+                    return false;
+                }
+            }
+            if let Some(dec) = dec_filter {
+                if turn.decision != dec {
+                    return false;
+                }
+            }
+            if let Some(ref needle) = text_filter {
+                let in_text = turn.text.as_deref().unwrap_or("").to_ascii_lowercase().contains(needle);
+                let in_speech = turn.speech.to_ascii_lowercase().contains(needle);
+                let in_spk = turn.speaker_name.as_deref().unwrap_or("").to_ascii_lowercase().contains(needle);
+                if !in_text && !in_speech && !in_spk {
+                    return false;
+                }
+            }
+            true
+        })
+        .collect();
+    let total = matching.len();
+    if let Some(before) = q.before_ms {
+        matching.retain(|t| t.ts_ms < before);
+    }
+    let has_more = matching.len() > limit;
+    matching.truncate(limit);
+    let next_before_ms = if has_more { matching.last().map(|t| t.ts_ms) } else { None };
+    Ok(Json(ConversationsPageOut { items: matching, total, has_more, next_before_ms }))
 }
 
 #[derive(Deserialize)]

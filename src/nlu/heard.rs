@@ -289,6 +289,11 @@ impl<'a> Plan<'a> {
         if light_level(std::slice::from_ref(token)).is_some() {
             return true;
         }
+        if (matches!(token.as_str(), "waermer" | "warmer") && self.values.iter().any(|value| value == "warmwhite"))
+            || (matches!(token.as_str(), "kaelter" | "kuehler" | "cooler") && self.values.iter().any(|value| value == "coolwhite"))
+        {
+            return true;
+        }
         let pair = |left: usize| tokens.get(left + 1).is_some_and(|next| self.values.contains(&format!("{}{next}", tokens[left])));
         pair(at) || (at > 0 && pair(at - 1))
     }

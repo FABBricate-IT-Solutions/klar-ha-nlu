@@ -149,6 +149,7 @@ pub fn calendar_readback(pack: &str, facts: &str) -> String {
     }
 }
 
+#[cfg(test)]
 pub fn history_prompt(pack: &str, turns: &[(String, String)]) -> String {
     if turns.is_empty() {
         return String::new();

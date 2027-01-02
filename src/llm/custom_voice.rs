@@ -164,6 +164,7 @@ pub async fn generate_custom_voice(endpoint: &LlmEndpoint, request: CustomVoiceR
         max_tokens: Some(512),
         tools: None,
         tool_choice: None,
+        kv_slot: Some("util:custom_voice".into()),
     };
     let prompt = clip_voice(&chat(endpoint, chat_req).await?)?;
     Ok(CustomVoiceOut { prompt })

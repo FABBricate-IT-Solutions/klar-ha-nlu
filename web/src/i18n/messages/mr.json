@@ -624,5 +624,7 @@
   "voiceEosTurbo": "टर्बो (0.14 से)",
   "voiceTurboPreset": "टर्बो प्रीसेट",
   "voiceTurboApplying": "टर्बो सक्रिय होत आहे…",
-  "voiceLatencyPlayback": "प्लेबॅक"
+  "voiceLatencyPlayback": "प्लेबॅक",
+  "voiceLatencyFirstWord": "पहिले शब्द",
+  "voiceLatencyTotal": "एकूण"
 }

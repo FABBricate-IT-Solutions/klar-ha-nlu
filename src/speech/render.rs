@@ -2,10 +2,9 @@
 
 use crate::lang::{LangId, Speech};
 use crate::types::{SpeechEntity, SpeechRenderOut, SpeechSnapshot};
-use crate::units::{speak_temp, TempScale};
 
 use super::calendar_when::spoken_start;
-use super::render_climate::{climate_query, floor_temps};
+use super::render_climate::{climate_query, climate_set, floor_temps};
 use super::render_media::{media_action, media_status};
 use super::render_place::{color_word, empty_place, slot};
 use super::render_weather::weather_query;
@@ -128,35 +127,6 @@ fn light_set(snap: &SpeechSnapshot, speech: Speech, where_: &str) -> String {
     }
 }
 
-fn climate_set(snap: &SpeechSnapshot, speech: Speech, where_: &str) -> String {
-    let Some(raw) = slot(snap, "temperature") else {
-        return speech.unknown.to_string();
-    };
-    // bind_set_temp stores the target in HA Celsius. Entity unit labels describe readings, not this slot.
-    let temp = super::weather_i18n::locale_temp(speak_temp(raw, TempScale::Celsius, snap.unit_system), &snap.language);
-    let unit = speech.unit_word(snap.unit_system);
-    let noun = climate_noun(snap, speech);
-    if noun.is_empty() || climate_named(where_, noun) {
-        return speech.climate_at.replace("{target}", where_).replace("{n}", &temp).replace("{unit}", unit);
-    }
-    speech.climate_set.replace("{noun}", noun).replace("{target}", where_).replace("{n}", &temp).replace("{unit}", unit)
-}
-
-fn climate_noun(snap: &SpeechSnapshot, speech: Speech) -> &'static str {
-    let id = slot(snap, "entity_id").unwrap_or("");
-    if id.contains("cool") || id.contains("ac") || id.contains("klima") {
-        speech.cool_noun
-    } else {
-        speech.heat_noun
-    }
-}
-
-fn climate_named(target: &str, noun: &str) -> bool {
-    let folded = fold(target);
-    let noun = fold(noun);
-    !noun.is_empty() && (folded == noun || folded.contains(&noun) || noun.contains(&folded))
-}
-
 fn timer_action(name: &str, speech: Speech) -> Option<String> {
     Some(match name {
         "HassStartTimer" | "HassIncreaseTimer" | "HassDecreaseTimer" => speech.timer_start.to_string(),
@@ -175,6 +145,9 @@ fn query_speech(snap: &SpeechSnapshot, speech: Speech) -> String {
         return media_status(snap, status, speech);
     }
     let entities: Vec<&SpeechEntity> = snap.entities.iter().filter(|entity| !is_infra(entity)).collect();
+    if let Some(line) = super::render_light::light_detail_query(snap, &entities, speech) {
+        return line;
+    }
     if snap.intent.name == "HassClimateGetTemperature" {
         if slot(snap, "floor").is_some() {
             let line = floor_temps(snap, speech, &entities);

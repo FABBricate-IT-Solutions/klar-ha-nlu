@@ -44,6 +44,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/conversations` | Read | Conversation journal (last 200 turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE stream of journal turns (snapshot, then each new turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Mark a journal turn with the intended intent/target; export an nlu_expect case. |
+| `GET` | `/api/v2/conversations/page` | Read | Cursor-paginated conversation journal with optional speaker, decision, and search filters. |
 | `GET` | `/api/v2/conversations/{id}` | Read | Turns for one conversation id. |
 | `GET` | `/api/v2/health` | public | Public build identity, home age, overlay, LLM, Wyoming, ops counters (no token). |
 | `POST` | `/api/v2/home` | Write | Live home-graph push from the Home Assistant integration. |
@@ -57,6 +58,12 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/evaluate` | Write | Evaluate Home Assistant AI Task decision questions (`noul`, `choice`, `score`) with normalized probabilities. |
+| `POST` | `/api/v2/llm/guard-tool` | Read | Evaluate a proposed chat-hit LLM tool call against Klar RBAC, house policies, and risky-action guards. |
+| `DELETE` | `/api/v2/llm/kv-slots` | Write | Inspect or reset all per-person LLM conversation contexts and KV prefix cache slots. |
+| `GET` | `/api/v2/llm/kv-slots` | Read | Inspect or reset all per-person LLM conversation contexts and KV prefix cache slots. |
+| `DELETE` | `/api/v2/llm/kv-slots/{slot}` | Write | Reset one person's LLM conversation context and KV prefix cache slot. |
+| `GET` | `/api/v2/llm/local/status` | Read | Native pure-Rust local GGUF LLM status, SIMD/threads, KV prefix cache, and downloadable models. |
+| `POST` | `/api/v2/llm/local/unload` | Write | Unload the active native pure-Rust local GGUF LLM from memory. |
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
 | `POST` | `/api/v2/llm/probe` | Write | Live latency, voice-grade and think-tag trap probe for an LLM endpoint. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
@@ -65,6 +72,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/lookup/ground` | Read | Check whether an LLM reply stays grounded in lookup facts. |
 | `POST` | `/api/v2/news/compose` | Read | Compose spoken news briefing reply with fallback and language nudge. |
 | `POST` | `/api/v2/news/prepare` | Read | Opt-in news briefing feed fetch or story read-aloud (`news_briefing`). |
+| `POST` | `/api/v2/onboarding/auto-configure` | Write | Lotse one-click hardware-aware auto-configuration for NLU, Klar Voice, LRU cache, and built-in Rust LLM. |
 | `POST` | `/api/v2/onboarding/interview` | Read | Deterministic offline onboarding interview state machine and preference extractor. |
 | `POST` | `/api/v2/parse` | Read | V2 parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Rules tab policy bundle. |
@@ -116,6 +124,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Stream a stored enrollment WAV sample for playback. |
 | `POST` | `/api/v2/voice/presets/turbo` | Write | Compute or apply the one-click Turbo low-latency preset (0.14s EOS, live-streamed STT, streaming TTS, warm cache). |
 | `GET` | `/api/v2/voice/satellites` | Read | List discovered Assist satellites with per-device Voice Match policies. |
+| `DELETE` | `/api/v2/voice/satellites/{id}` | public | Update per-satellite Voice Match, isolation, trimming, and EOS settings. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Update per-satellite Voice Match, isolation, trimming, and EOS settings. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Re-open a satellite microphone with a spoken enrollment prompt. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Start guided voice enrollment via a Home Assistant Assist satellite. |

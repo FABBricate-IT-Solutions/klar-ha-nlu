@@ -67,22 +67,32 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
 
   useEffect(() => {
     const ctrl = new AbortController();
-    voiceApi
-      .subscribeLive((ev) => {
-        if (ev.event === "model_progress") {
-          const key = typeof ev.data?.key === "string" ? ev.data.key : null;
-          const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
-          if (key && prog) {
-            setStatus((prev) =>
-              prev ? { ...prev, models: prev.models.map((m) => (m.key === key ? { ...m, progress: prog } : m)) } : prev,
-            );
+    let timer: number | null = null;
+    const connect = () => {
+      if (ctrl.signal.aborted) return;
+      voiceApi
+        .subscribeLive((ev) => {
+          if (ev.event === "model_progress") {
+            const key = typeof ev.data?.key === "string" ? ev.data.key : null;
+            const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
+            if (key && prog) {
+              setStatus((prev) =>
+                prev ? { ...prev, models: prev.models.map((m) => (m.key === key ? { ...m, progress: prog } : m)) } : prev,
+              );
+            }
+          } else if (ev.event === "model_ready" || ev.event === "model_deleted") {
+            void refresh();
           }
-        } else if (ev.event === "model_ready" || ev.event === "model_deleted") {
-          void refresh();
-        }
-      }, ctrl.signal)
-      .catch(() => undefined);
-    return () => ctrl.abort();
+        }, ctrl.signal)
+        .catch(() => {
+          if (!ctrl.signal.aborted) timer = window.setTimeout(connect, 4000);
+        });
+    };
+    connect();
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [refresh]);
 
   if (!status) return null;
@@ -91,7 +101,7 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
   const selectedModel = status.settings.local_stt_model || "whisper-small";
   const selectedAccel: SttAccelerator = status.settings.stt_accelerator || "auto";
   const sttModels = status.models.filter((m) => m.role === "stt");
-  const coreModels = status.models.filter((m) => m.role !== "stt");
+  const coreModels = status.models.filter((m) => m.role !== "stt" && m.role !== "tts" && m.role !== "llm");
   const coreMissing = coreModels.filter((m) => !m.present && m.downloadable);
   const coreReady = coreModels.filter((m) => m.present).length;
   const activeSttSpec = sttModels.find((m) => m.key === selectedModel);
@@ -133,6 +143,46 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
     const val = `${wyomingHost}:${wyomingPort}`;
     void navigator.clipboard?.writeText(val);
     toast.success(de ? `Kopiert: ${val}` : `Copied: ${val}`);
+  };
+
+  const runTurbo = async () => {
+    setBusy(true);
+    try {
+      const res = await voiceApi.applyTurboPreset(true);
+      toast.success(
+        de
+          ? `Turbo-Preset aktiv (~${res.estimated_pipeline_ms} ms)`
+          : `Turbo Preset active (~${res.estimated_pipeline_ms} ms)`,
+      );
+      await refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runAutoBench = async () => {
+    setBusy(true);
+    try {
+      const report = await voiceApi.runBenchmark({
+        run_stt: true,
+        run_tts: true,
+        run_llm: true,
+        apply: true,
+        language: language.slice(0, 2) || "de",
+      });
+      toast.success(
+        de
+          ? `Auto-Benchmark angewendet (~${report.recommendation.estimated_voice_pipeline_ms} ms)`
+          : `Auto-benchmark applied (~${report.recommendation.estimated_voice_pipeline_ms} ms)`,
+      );
+      await refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -347,7 +397,9 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
                   key={opt.id}
                   type="button"
                   disabled={busy}
-                  onClick={() => void patch({ stt_accelerator: opt.id })}
+                  onClick={() =>
+                    void patch({ stt_accelerator: opt.id, tts_accelerator: opt.id, llm_accelerator: opt.id })
+                  }
                   className={`rounded-md border py-1 text-[11px] font-medium transition ${
                     selectedAccel === opt.id
                       ? "border-primary bg-primary/15 text-primary"
@@ -357,6 +409,29 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
                   {opt.label}
                 </button>
               ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              <Button
+                type="button"
+                size="sm"
+                disabled={busy}
+                onClick={() => void runTurbo()}
+                className="h-7 px-2.5 text-[11px] bg-amber-500 text-zinc-950 hover:bg-amber-400"
+              >
+                <ZapIcon className="size-3" />
+                {de ? "1-Klick Turbo-Preset" : "1-Click Turbo Preset"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void runAutoBench()}
+                className="h-7 px-2.5 text-[11px]"
+              >
+                <SparklesIcon className="size-3" />
+                {de ? "Auto-Benchmark (STT · TTS · LLM)" : "Auto-Benchmark (STT · TTS · LLM)"}
+              </Button>
             </div>
           </div>
         </div>

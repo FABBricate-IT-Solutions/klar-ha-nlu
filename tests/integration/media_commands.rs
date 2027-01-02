@@ -81,3 +81,55 @@ fn music_never_means_an_unlabelled_speaker_or_a_tv() {
     check("en", false, None, "pause the music in the kitchen", &[]);
     check("en", true, None, "pause the music in the living room", &[]);
 }
+
+#[test]
+fn volume_in_satellite_room_picks_active_soundbar_over_unavailable_mass_and_idle_satellite() {
+    use klar_nlu::types::EntityState;
+    let mut h = home(
+        vec![area("wohnzimmer", "Wohnzimmer")],
+        vec![
+            EntityRec { platform: Some("music_assistant".into()), ..ent("media_player.wohnzimmer_2", "Wohnzimmer Soundbar", "wohnzimmer") },
+            EntityRec {
+                platform: Some("music_assistant".into()),
+                ..ent("media_player.satellite1_db12c8", "Wohnzimmer Satellit", "wohnzimmer")
+            },
+            ent("media_player.wohnzimmer_soundbar", "Soundbar Wohnzimmer", "wohnzimmer"),
+            ent("media_player.wohnzimmer_satellite1_db12c8_media_player", "Wohnzimmer Satellite Media Player", "wohnzimmer"),
+            ent("media_player.lg_dsn9yg_8909", "Soundbar", "wohnzimmer"),
+        ],
+        &[],
+    );
+    h.states.insert("media_player.wohnzimmer_2".into(), EntityState { state: "unavailable".into(), ..Default::default() });
+    h.states.insert("media_player.satellite1_db12c8".into(), EntityState { state: "unavailable".into(), ..Default::default() });
+    h.states.insert("media_player.wohnzimmer_soundbar".into(), EntityState { state: "on".into(), ..Default::default() });
+    h.states.insert(
+        "media_player.wohnzimmer_satellite1_db12c8_media_player".into(),
+        EntityState { state: "idle".into(), ..Default::default() },
+    );
+    h.states.insert("media_player.lg_dsn9yg_8909".into(), EntityState { state: "off".into(), ..Default::default() });
+
+    let mut talk = Talk::new("de", &h).without_confirm();
+    talk.session.preferred_area = Some("wohnzimmer".into());
+    let out = talk.say("Lautstärke auf 50%.");
+    assert_eq!(out.decision, ParseDecision::Execute, "{}", describe(&out));
+    assert_eq!(
+        effects(&out, &h),
+        BTreeSet::from(["HassSetVolume media_player.wohnzimmer_soundbar volume_level=50".to_string()]),
+        "{}",
+        describe(&out)
+    );
+
+    for (phrase, expected) in [
+        ("Stumm schalten", "HassMediaPlayerMute media_player.wohnzimmer_soundbar"),
+        ("Ton aus", "HassMediaPlayerMute media_player.wohnzimmer_soundbar"),
+        ("Ton wieder an", "HassMediaPlayerUnmute media_player.wohnzimmer_soundbar"),
+        ("Lauter", "HassSetVolumeRelative media_player.wohnzimmer_soundbar volume_step=up"),
+        ("Leiser", "HassSetVolumeRelative media_player.wohnzimmer_soundbar volume_step=down"),
+    ] {
+        let mut t = Talk::new("de", &h).without_confirm();
+        t.session.preferred_area = Some("wohnzimmer".into());
+        let o = t.say(phrase);
+        assert_eq!(o.decision, ParseDecision::Execute, "{phrase}: {}", describe(&o));
+        assert_eq!(effects(&o, &h), BTreeSet::from([expected.to_string()]), "{phrase}: {}", describe(&o));
+    }
+}

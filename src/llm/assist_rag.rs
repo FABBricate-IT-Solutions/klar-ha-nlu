@@ -140,6 +140,7 @@ pub fn leaks_klar_tools(speech: &str) -> bool {
         || text.contains("klar.lookup{")
         || text.contains("klar.news{")
         || text.contains("<|call:")
+        || text.contains("<tool_call>")
 }
 
 /// Extract canonical OpenAI function tool names declared in `AssistRequest::tools`.
@@ -161,9 +162,9 @@ pub fn declared_tool_names(tools: Option<&[serde_json::Value]>) -> Vec<String> {
         .collect()
 }
 
-/// Hold streaming output while the buffer could still be the start of a Gemma-4 / textual tool call
-/// (e.g. `Klar.lookup{...}`, `<|call:klar.lookup{...}|>`, `call:klar.lookup{...}`), without delaying
-/// ordinary prose like `"Klar, gerne."` or `"Klar. Ich mache das."`.
+/// Hold streaming output while the buffer could still be the start of a Gemma-4 / Qwen / textual tool call
+/// (e.g. `<tool_call>...</tool_call>`, `Klar.lookup{...}`, `<|call:klar.lookup{...}|>`, `call:klar.lookup{...}`),
+/// without delaying ordinary prose like `"Klar, gerne."` or `"Klar. Ich mache das."`.
 pub fn holds_textual_tool_prefix(acc: &str, tool_names: &[String]) -> bool {
     if tool_names.is_empty() {
         return false;
@@ -173,8 +174,19 @@ pub fn holds_textual_tool_prefix(acc: &str, tool_names: &[String]) -> bool {
         return true;
     }
     let lower = s.to_ascii_lowercase();
-    for marker in ["<|call:", "call:", "```tool"] {
+    for marker in ["<tool_call>", "<tool_call\n", "<|call:", "call:", "```tool", "```json"] {
         if lower.starts_with(marker) || marker.starts_with(&lower) {
+            return true;
+        }
+    }
+    // Also hold if a `<tool_call` or `<|call:` block starts anywhere later in the buffer
+    // (or trails with a partial `<tool_call` / `<|call:` prefix) so raw tool tags never reach TTS.
+    if lower.contains("<tool_call") || lower.contains("<|call:") {
+        return true;
+    }
+    if let Some(lt) = lower.rfind('<') {
+        let tail = &lower[lt..];
+        if "<tool_call>".starts_with(tail) || "<|call:".starts_with(tail) {
             return true;
         }
     }
@@ -189,12 +201,15 @@ pub fn holds_textual_tool_prefix(acc: &str, tool_names: &[String]) -> bool {
     false
 }
 
-/// Parse Gemma-4 / textual function calls emitted in `message.content` (such as
-/// `Klar.lookup{query:<|"|>Präsident Deutschlands<|"|>}` or `<|call:default_api:klar.lookup{...}|>`)
+/// Parse Gemma-4 / Qwen `<tool_call>` / textual function calls emitted in `message.content`
 /// into structured `ToolCall`s matching one of `tool_names`.
 pub fn extract_textual_tool_calls(text: &str, tool_names: &[String]) -> Vec<super::types::ToolCall> {
     if tool_names.is_empty() {
         return Vec::new();
+    }
+    let tagged = extract_xml_tool_calls(text, tool_names);
+    if !tagged.is_empty() {
+        return tagged;
     }
     let mut trimmed = text.trim();
     if let Some(rest) = trimmed.strip_prefix("```") {
@@ -209,6 +224,31 @@ pub fn extract_textual_tool_calls(text: &str, tool_names: &[String]) -> Vec<supe
         };
         out.push(call);
         rest = after.trim_start();
+    }
+    out
+}
+
+fn extract_xml_tool_calls(text: &str, tool_names: &[String]) -> Vec<super::types::ToolCall> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("<tool_call>") {
+        let after_open = &rest[start + "<tool_call>".len()..];
+        let (body, next) = match after_open.find("</tool_call>") {
+            Some(end) => (&after_open[..end], &after_open[end + "</tool_call>".len()..]),
+            None => (after_open, ""),
+        };
+        if let Ok(val) = serde_json::from_str::<serde_json::Value>(body.trim()) {
+            let raw_name = val.get("name").and_then(|v| v.as_str()).map(str::trim).unwrap_or("");
+            if let Some(canonical) = tool_names.iter().find(|n| n.eq_ignore_ascii_case(raw_name)) {
+                let args_val = val.get("arguments").cloned().unwrap_or_else(|| serde_json::json!({}));
+                let args = match args_val {
+                    serde_json::Value::String(s) => s,
+                    other => serde_json::to_string(&other).unwrap_or_else(|_| "{}".into()),
+                };
+                out.push(super::types::ToolCall::function(format!("local-call-{}", out.len() + 1), canonical, args));
+            }
+        }
+        rest = next;
     }
     out
 }

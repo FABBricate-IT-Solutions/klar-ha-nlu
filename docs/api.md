@@ -44,6 +44,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/conversations` | Read | Gesprächsjournal (letzte 200 Turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE-Stream der Journal-Turns (Snapshot, dann jeder neue Turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Journal-Turn mit gemeintem Intent/Ziel markieren; nlu_expect-Fall exportieren. |
+| `GET` | `/api/v2/conversations/page` | Read | Cursor-paginiertes Gesprächsjournal mit optionalen Sprecher-, Entscheidungs- und Suchfiltern. |
 | `GET` | `/api/v2/conversations/{id}` | Read | Turns einer Conversation-ID. |
 | `GET` | `/api/v2/health` | öffentlich | Öffentliche Build-Identität, Home-Alter, Overlay, LLM, Wyoming, Ops-Zähler (ohne Token). |
 | `POST` | `/api/v2/home` | Write | Live-Home-Graph von der Home-Assistant-Integration. |
@@ -57,6 +58,12 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/evaluate` | Write | Bewertet Home-Assistant-Entscheidungsfragen (`noul`, `choice`, `score`) mit normierten Wahrscheinlichkeiten. |
+| `POST` | `/api/v2/llm/guard-tool` | Read | Einen vorgeschlagenen LLM-Tool-Aufruf bei Chat-Treffern über Klar-RBAC, Hausregeln und Risiko-Guard prüfen. |
+| `DELETE` | `/api/v2/llm/kv-slots` | Write | Alle personenbezogenen LLM-Gesprächskontexte und KV-Prefix-Cache-Slots abfragen oder leeren. |
+| `GET` | `/api/v2/llm/kv-slots` | Read | Alle personenbezogenen LLM-Gesprächskontexte und KV-Prefix-Cache-Slots abfragen oder leeren. |
+| `DELETE` | `/api/v2/llm/kv-slots/{slot}` | Write | Einen einzelnen Personen-Kontext- und KV-Prefix-Cache-Slot zurücksetzen. |
+| `GET` | `/api/v2/llm/local/status` | Read | Status der eingebauten Rust-GGUF-LLM-Engine, SIMD/Threads, KV-Prefix-Cache und ladbare Modelle. |
+| `POST` | `/api/v2/llm/local/unload` | Write | Aktives lokales Rust-GGUF-LLM aus dem Arbeitsspeicher entladen. |
 | `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |
 | `POST` | `/api/v2/llm/probe` | Write | Live-Latenz-, Voice-Grade- und Think-Tag-Test für einen LLM-Endpunkt. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-eigenes Refine fertiger NLU-Sprache. |
@@ -65,6 +72,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `POST` | `/api/v2/lookup/ground` | Read | Prüft, ob eine LLM-Antwort in den Lookup-Fakten belegt ist. |
 | `POST` | `/api/v2/news/compose` | Read | Baut die gesprochene Nachrichten-Antwort mit Fallback und Rückfrage. |
 | `POST` | `/api/v2/news/prepare` | Read | Opt-in Nachrichten-Abruf oder Artikel-Vorlesen (`news_briefing`). |
+| `POST` | `/api/v2/onboarding/auto-configure` | Write | Automatische Lotse-Einrichtung für NLU, Klar Voice, LRU-Cache und eingebautes Rust-LLM. |
 | `POST` | `/api/v2/onboarding/interview` | Read | Deterministische Offline-Onboarding-Interview-Engine und Präferenz-Extraktion. |
 | `POST` | `/api/v2/parse` | Read | V2-Parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Policy-Bundle der Rules-Registerkarte. |
@@ -116,6 +124,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Gespeicherte Trainings-WAV-Stimmprobe streamen. |
 | `POST` | `/api/v2/voice/presets/turbo` | Write | 1-Klick-Turbo-Preset für minimale Latenz berechnen oder anwenden (0,14 s EOS, Live-Streaming-STT, Streaming-TTS & Cache-Vorwärmung). |
 | `GET` | `/api/v2/voice/satellites` | Read | Erkannte Assist-Satelliten mit gerätespezifischen Voice-Match-Policies listen. |
+| `DELETE` | `/api/v2/voice/satellites/{id}` | öffentlich | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |

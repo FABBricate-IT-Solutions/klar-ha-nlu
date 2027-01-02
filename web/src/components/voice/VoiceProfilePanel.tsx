@@ -180,8 +180,15 @@ function ProfileEditorInner({
       });
       const url = URL.createObjectURL(res.blob);
       const audio = new Audio(url);
-      audio.onended = () => URL.revokeObjectURL(url);
-      await audio.play();
+      const cleanup = () => URL.revokeObjectURL(url);
+      audio.onended = cleanup;
+      audio.onerror = cleanup;
+      try {
+        await audio.play();
+      } catch (playErr) {
+        cleanup();
+        throw playErr;
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
     } finally {

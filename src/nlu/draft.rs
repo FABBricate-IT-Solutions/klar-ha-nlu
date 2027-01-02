@@ -131,18 +131,22 @@ pub(super) fn replay_or_decide(
                     );
                 }
             } else if let Some(number) = first_number(tokens) {
-                let (name, slot) = if previous.starts_with("climate.") {
-                    ("HassClimateSetTemperature", "temperature")
-                } else if previous.starts_with("fan.") {
-                    ("HassFanSetSpeed", "percentage")
-                } else {
-                    ("HassLightSet", "brightness")
-                };
-                let mut intent = Intent::new(name).with("entity_id", previous).with(slot, number.to_string());
-                if name == "HassClimateSetTemperature" {
-                    crate::units::bind_set_temp(&mut intent, tokens, context.settings.unit_system);
+                let has_percent =
+                    context.text.contains('%') || tokens.iter().any(|t| matches!(t.as_str(), "prozent" | "percent" | "percentage"));
+                if !(previous.starts_with("climate.") && has_percent) {
+                    let (name, slot) = if previous.starts_with("climate.") {
+                        ("HassClimateSetTemperature", "temperature")
+                    } else if previous.starts_with("fan.") {
+                        ("HassFanSetSpeed", "percentage")
+                    } else {
+                        ("HassLightSet", "brightness")
+                    };
+                    let mut intent = Intent::new(name).with("entity_id", previous).with(slot, number.to_string());
+                    if name == "HassClimateSetTemperature" {
+                        crate::units::bind_set_temp(&mut intent, tokens, context.settings.unit_system);
+                    }
+                    intents.push(intent);
                 }
-                intents.push(intent);
             } else if context.catalog.any(tokens, context.catalog.replay_on_off()) {
                 let name = if context.catalog.any(tokens, context.catalog.replay_off()) { "HassTurnOff" } else { "HassTurnOn" };
                 intents.push(Intent::new(name).with("entity_id", previous));

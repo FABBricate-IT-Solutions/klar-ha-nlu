@@ -360,6 +360,25 @@ class EngineChannelTests(unittest.TestCase):
                 text,
             )
             self.assertIn("token: password?", text)
+            # Issue #730: every add-on config.yaml must be valid YAML (unquoted ': ' breaks HA Supervisor).
+            for line in text.splitlines():
+                if line.startswith("description:"):
+                    val = line.split(":", 1)[1].strip()
+                    if ": " in val:
+                        self.assertTrue(
+                            (val.startswith('"') and val.endswith('"'))
+                            or (val.startswith("'") and val.endswith("'")),
+                            f"{rel} description contains ': ' and must be quoted: {line}",
+                        )
+            try:
+                import yaml  # type: ignore[import-not-found]
+            except ImportError:
+                yaml = None
+            if yaml is not None:
+                parsed_cfg = yaml.safe_load(text)
+                self.assertIsInstance(parsed_cfg, dict, rel)
+                self.assertTrue(parsed_cfg.get("slug"), rel)
+                self.assertTrue(parsed_cfg.get("description"), rel)
 
     def test_merge_engine_settings_copies_pipeline_flags(self) -> None:
         source = (ROOT / "custom_components" / "klar_nlu" / "engine.py").read_text()

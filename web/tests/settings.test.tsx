@@ -31,6 +31,8 @@ describe("the Settings page", () => {
   it("exposes opt-in switches for Wikipedia/Wikidata lookup and news briefing", async () => {
     const engine = fakeEngine();
     const { user } = openSettings("engine");
+    const toolsTab = await screen.findByRole("tab", { name: /Web, News & Tools/i });
+    await user.click(toolsTab);
     const lookup = await screen.findByRole("switch", { name: en.webLookup });
     const news = screen.getByRole("switch", { name: en.newsBriefing });
     expect(lookup).toHaveAttribute("aria-checked", "false");

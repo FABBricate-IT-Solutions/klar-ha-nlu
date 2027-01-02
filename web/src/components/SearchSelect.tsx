@@ -68,15 +68,25 @@ export function useHouseCatalog() {
   const [floors, setFloors] = useState<SearchOption[]>([]);
 
   useEffect(() => {
-    api.entities().then((rows) => setEntities(Array.isArray(rows) ? rows : [])).catch(() => undefined);
+    let alive = true;
+    api
+      .entities()
+      .then((rows) => {
+        if (alive) setEntities(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => undefined);
     api
       .dashboard()
       .then((dash) => {
+        if (!alive) return;
         setRooms(dash.rooms.map((room) => ({ value: room.area_id, label: room.name || room.area_id })));
         setDomains(dash.domains.map((row) => ({ value: row.domain, label: row.domain })));
         setFloors(floorsFromDashboard(dash));
       })
       .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const entityOptions = useMemo(

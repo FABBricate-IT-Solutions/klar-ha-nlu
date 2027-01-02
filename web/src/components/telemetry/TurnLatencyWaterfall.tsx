@@ -17,6 +17,7 @@ export type LatencyStep = {
 export type LatencyTimeline = {
   steps: LatencyStep[];
   wallMs: number;
+  firstAudioMs: number | null;
   sequentialSumMs: number;
   parallelSavedMs: number;
   hasParallel: boolean;
@@ -24,6 +25,7 @@ export type LatencyTimeline = {
 };
 
 function fmtMs(ms: number): string {
+  if (ms <= 0) return "0 ms";
   if (ms < 1) return `${Math.max(1, Math.round(ms * 1000))} µs`;
   if (ms < 10) return `${ms.toFixed(1)} ms`;
   if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
@@ -89,10 +91,40 @@ export function buildLatencyTimeline(
       });
       cursor = Math.max(cursor, isoStart + isoMs);
     }
-    if (session.stt_ms > 0) {
+    const sttOverlapMs =
+      session.summary.stt_overlap_ms != null && session.summary.stt_overlap_ms > 0
+        ? session.summary.stt_overlap_ms
+        : 0;
+    const isSpeculativeStt = Boolean(session.summary.stt_speculative || sttOverlapMs > 0);
+    if (isSpeculativeStt) {
+      parallelDuringSpeech = true;
+    }
+
+    if (sttOverlapMs > 0) {
+      const effectiveOverlap = postSpeechVoiceMs > 0 ? Math.min(sttOverlapMs, postSpeechVoiceMs) : 0;
+      const sttStart = Math.max(0, cursor - effectiveOverlap);
+      const sttPostEosMs = Math.max(0, session.stt_ms);
+      const sttTotalMs = effectiveOverlap + sttPostEosMs;
+      const overlapped = effectiveOverlap > 0;
       steps.push({
         id: "stt",
-        label: "STT",
+        label: overlapped ? "STT (parallel)" : "STT (live)",
+        ms: sttTotalMs,
+        startMs: sttStart,
+        lane: overlapped ? 1 : 0,
+        parallel: overlapped,
+        display: overlapped
+          ? de
+            ? `${fmtMs(sttPostEosMs)} (${fmtMs(effectiveOverlap)} im EOS)`
+            : `${fmtMs(sttPostEosMs)} (${fmtMs(effectiveOverlap)} in EOS)`
+          : fmtMs(sttPostEosMs),
+        color: "var(--brand)",
+      });
+      cursor = Math.max(cursor, sttStart + sttTotalMs);
+    } else if (session.stt_ms > 0) {
+      steps.push({
+        id: "stt",
+        label: isSpeculativeStt ? "STT (live)" : "STT",
         ms: session.stt_ms,
         startMs: cursor,
         lane: 0,
@@ -173,10 +205,12 @@ export function buildLatencyTimeline(
 
   const sequentialSumMs = steps.reduce((sum, s) => sum + s.ms, 0);
   const wallMs = steps.reduce((mx, s) => Math.max(mx, s.startMs + s.ms), 0);
+  const ttsStep = steps.find((s) => s.id === "tts");
+  const firstAudioMs = ttsStep ? ttsStep.startMs + ttsStep.ms : null;
   const parallelSavedMs = Math.max(0, sequentialSumMs - wallMs);
   const hasParallel = steps.some((s) => s.lane > 0);
 
-  return { steps, wallMs, sequentialSumMs, parallelSavedMs, hasParallel, parallelDuringSpeech };
+  return { steps, wallMs, firstAudioMs, sequentialSumMs, parallelSavedMs, hasParallel, parallelDuringSpeech };
 }
 
 export function buildLatencySteps(
@@ -205,7 +239,8 @@ export function TurnLatencyWaterfall({
   const timeline = buildLatencyTimeline(turn, session, locale);
   if (timeline.steps.length === 0) return null;
 
-  const { steps, wallMs, parallelSavedMs, hasParallel, parallelDuringSpeech } = timeline;
+  const { steps, wallMs, firstAudioMs, parallelSavedMs, hasParallel, parallelDuringSpeech } = timeline;
+  const hasEarlierFirstWord = firstAudioMs != null && firstAudioMs > 0 && wallMs - firstAudioMs >= 40;
   const speechS = session?.summary.speech_s && session.summary.speech_s > 0 ? session.summary.speech_s : null;
   const playbackMs =
     turn?.tts_ms != null && turn.tts_ms > 0 && ((turn.tts_ttfb_ms ?? 0) > 0 || (turn.tts_synth_ms ?? 0) > 0)
@@ -222,13 +257,13 @@ export function TurnLatencyWaterfall({
           {speechS ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-1.5 py-px text-[10px] text-muted-foreground">
               <MicIcon className="size-2.5" aria-hidden="true" />
-              {speechS.toFixed(2)} s {msg.voiceLatencySpoken}
+              <span>{`${speechS.toFixed(2)} s ${msg.voiceLatencySpoken}`}</span>
             </span>
           ) : null}
           {playbackMs ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-1.5 py-px text-[10px] text-sky-300">
               <Volume2Icon className="size-2.5" aria-hidden="true" />
-              {fmtMs(playbackMs)} {msg.voiceLatencyPlayback}
+              <span>{`${fmtMs(playbackMs)} ${msg.voiceLatencyPlayback}`}</span>
             </span>
           ) : null}
           {hasParallel && parallelSavedMs >= 10 ? (
@@ -243,9 +278,20 @@ export function TurnLatencyWaterfall({
             </span>
           ) : null}
         </span>
-        <span className="mono font-semibold text-foreground">
-          {msg.voiceLatencyResponse} {fmtMs(wallMs)}
-        </span>
+        {hasEarlierFirstWord ? (
+          <span className="mono inline-flex items-center gap-1.5 font-semibold text-foreground">
+            <span className="text-sky-300">
+              {msg.voiceLatencyFirstWord} {fmtMs(firstAudioMs)}
+            </span>
+            <span className="font-normal text-muted-foreground">
+              · {msg.voiceLatencyTotal} {fmtMs(wallMs)}
+            </span>
+          </span>
+        ) : (
+          <span className="mono font-semibold text-foreground">
+            {msg.voiceLatencyResponse} {fmtMs(wallMs)}
+          </span>
+        )}
       </div>
 
       {hasParallel ? (

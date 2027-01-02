@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 
 function providerLabel(t: Messages, id: LlmProviderId): string {
   switch (id) {
+    case "local":
+      return "Klar Rust LLM (Built-in · CPU / GPU / NPU / Hybrid)";
     case "openai":
       return t.llmPresetOpenAi;
     case "anthropic":
@@ -34,15 +36,18 @@ function providerLabel(t: Messages, id: LlmProviderId): string {
 export function LlmProviderFields({
   t,
   form,
+  locale,
   modelInputId,
   idPrefix = "",
 }: {
   t: Messages;
   form: LlmForm;
+  locale?: string;
   modelInputId?: string;
   idPrefix?: string;
 }) {
   const { baseUrl, model, apiKey, thinking, provider } = form;
+  const vCopy = voiceLlmCopy(locale);
   const urlId = `${idPrefix}llm-base-url`;
   const keyId = `${idPrefix}llm-key`;
   const modelId = modelInputId || `${idPrefix}llm-model`;
@@ -103,9 +108,9 @@ export function LlmProviderFields({
         ) : null}
       </Field>
       <SettingsToggle
-        id="klar-llm-thinking"
-        label={`${t.llmThinking} (${voiceLlmCopy().voiceDefaultBadge})`}
-        description={thinking ? `${voiceLlmCopy().thinkingCaution} ${t.llmThinkingHint}` : t.llmThinkingHint}
+        id={`${idPrefix}klar-llm-thinking`}
+        label={`${t.llmThinking} (${vCopy.voiceDefaultBadge})`}
+        description={thinking ? `${vCopy.thinkingCaution} ${t.llmThinkingHint}` : t.llmThinkingHint}
         checked={thinking}
         onCheckedChange={(checked) => form.setThinking(checked)}
       />

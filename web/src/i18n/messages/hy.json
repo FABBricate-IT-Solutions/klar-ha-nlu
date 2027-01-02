@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Տուրբո (0.14 վ)",
   "voiceTurboPreset": "Տուրբո ռեժիմ",
   "voiceTurboApplying": "Ակտիվացվում է Տուրբոն…",
-  "voiceLatencyPlayback": "նվագարկում"
+  "voiceLatencyPlayback": "նվագարկում",
+  "voiceLatencyFirstWord": "Առաջին բառ",
+  "voiceLatencyTotal": "Ընդամենը"
 }

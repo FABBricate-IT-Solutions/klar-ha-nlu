@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Турбо (0,14 с)",
   "voiceTurboPreset": "Режим Турбо",
   "voiceTurboApplying": "Активація Турбо…",
-  "voiceLatencyPlayback": "відтворення"
+  "voiceLatencyPlayback": "відтворення",
+  "voiceLatencyFirstWord": "Перше слово",
+  "voiceLatencyTotal": "Разом"
 }

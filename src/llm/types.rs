@@ -78,6 +78,9 @@ pub struct CompletionTurn {
     pub tool_calls: Vec<ToolCall>,
     pub usage: Option<TokenUsage>,
     pub leaked_think_tag: bool,
+    pub kv_slot: Option<String>,
+    pub kv_cached_tokens: Option<usize>,
+    pub kv_prompt_tokens: Option<usize>,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -94,6 +97,10 @@ pub struct ChatRequest {
     pub tools: Option<Vec<serde_json::Value>>,
     #[serde(default)]
     pub tool_choice: Option<serde_json::Value>,
+    /// Optional KV-cache slot key (e.g. `person:<id>` or `refine:default`) so each detected person
+    /// keeps an isolated prefix KV cache across follow-up turns.
+    #[serde(default)]
+    pub kv_slot: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

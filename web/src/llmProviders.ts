@@ -1,4 +1,4 @@
-export const LLM_PROVIDER_IDS = ["openai", "anthropic", "google", "ollama", "lemonade", "llamacpp", "custom"] as const;
+export const LLM_PROVIDER_IDS = ["local", "openai", "anthropic", "google", "ollama", "lemonade", "llamacpp", "custom"] as const;
 
 export type LlmProviderId = (typeof LLM_PROVIDER_IDS)[number];
 
@@ -20,6 +20,7 @@ export type VoiceFastPreset = {
 };
 
 export const LLM_PROVIDERS: LlmProvider[] = [
+  { id: "local", url: "local://klar-rust", model: "qwen3-0.6b-q4" },
   { id: "openai", url: "https://api.openai.com/v1", model: "gpt-4o-mini" },
   { id: "anthropic", url: "https://api.anthropic.com/v1", model: "claude-haiku-4-5" },
   { id: "google", url: "https://generativelanguage.googleapis.com/v1beta/openai/", model: "gemini-2.5-flash" },
@@ -29,8 +30,88 @@ export const LLM_PROVIDERS: LlmProvider[] = [
   { id: "custom", url: "", model: "" },
 ];
 
-/** Curated fast, no-thinking voice models per provider (local zero-cloud + ultra-fast cloud). */
+/** Curated fast, no-thinking voice models per provider (built-in Rust GGUF/ONNX + local + cloud). */
 export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
+  {
+    id: "local-qwen3-06b-gguf",
+    provider: "local",
+    model: "qwen3-0.6b-q4",
+    url: "local://klar-rust",
+    label: "Qwen3 0.6B (Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · CPU 45+ tok/s · KV-Prefix-Cache · 378 MB",
+    noteEn: "Built-in · CPU 45+ tok/s · KV prefix cache · 378 MB",
+  },
+  {
+    id: "local-qwen25-05b-gguf",
+    provider: "local",
+    model: "qwen2.5-0.5b-q4",
+    url: "local://klar-rust",
+    label: "Qwen2.5 0.5B (Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · Ultraschnell für DE/EN Refinement · 469 MB",
+    noteEn: "Built-in · Ultra-fast DE/EN refinement · 469 MB",
+  },
+  {
+    id: "local-smollm2-360m-gguf",
+    provider: "local",
+    model: "smollm2-360m-q4",
+    url: "local://klar-rust",
+    label: "SmolLM2 360M (Pi / Light)",
+    local: true,
+    noteDe: "Eingebaut · Minimaler RAM (Pi 4) · 258 MB",
+    noteEn: "Built-in · Low RAM (Pi 4) · 258 MB",
+  },
+  {
+    id: "local-gemma4-e2b-gguf",
+    provider: "local",
+    model: "gemma4-e2b-q4",
+    url: "local://klar-rust",
+    label: "Gemma 4 E2B (Google · Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · 2.3B aktiv · 140+ Sprachen · KV-Prefix-Cache · 2,96 GB",
+    noteEn: "Built-in · 2.3B active · 140+ languages · KV prefix cache · 2.96 GB",
+  },
+  {
+    id: "local-gemma4-e4b-gguf",
+    provider: "local",
+    model: "gemma4-e4b-q4",
+    url: "local://klar-rust",
+    label: "Gemma 4 E4B (Google · Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · Flaggschiff-Edge · 4.5B aktiv · KV-Prefix-Cache · 4,75 GB",
+    noteEn: "Built-in · Flagship edge · 4.5B active · KV prefix cache · 4.75 GB",
+  },
+  {
+    id: "local-qwen3-06b-onnx",
+    provider: "local",
+    model: "qwen3-0.6b-onnx",
+    url: "local://klar-rust",
+    label: "Qwen3 0.6B ONNX (GPU/NPU/Hybrid)",
+    local: true,
+    noteDe: "Eingebaut · ROCm / CUDA / XDNA / OpenVINO / Hybrid",
+    noteEn: "Built-in · ROCm / CUDA / XDNA / OpenVINO / Hybrid",
+  },
+  {
+    id: "ollama-gemma4-e2b",
+    provider: "ollama",
+    model: "gemma4:e2b",
+    url: "http://localhost:11434/v1",
+    label: "Gemma 4 E2B",
+    local: true,
+    noteDe: "Lokal · Google Edge-Allrounder (2.3B aktiv, No-Think)",
+    noteEn: "Local · Google edge all-rounder (2.3B active, no-think)",
+  },
+  {
+    id: "ollama-gemma4-e4b",
+    provider: "ollama",
+    model: "gemma4:e4b",
+    url: "http://localhost:11434/v1",
+    label: "Gemma 4 E4B",
+    local: true,
+    noteDe: "Lokal · höchste Sprach- & Chat-Qualität (4.5B aktiv)",
+    noteEn: "Local · top voice & chat quality (4.5B active)",
+  },
   {
     id: "ollama-gemma3",
     provider: "ollama",
@@ -52,6 +133,24 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
     noteEn: "Local · strong multilingual with think: false",
   },
   {
+    id: "lemonade-gemma4-e2b",
+    provider: "lemonade",
+    model: "gemma-4-E2B-it",
+    label: "Gemma 4 E2B",
+    local: true,
+    noteDe: "Lokal (NPU/GPU) · Google Edge 2.3B aktiv",
+    noteEn: "Local (NPU/GPU) · Google edge 2.3B active",
+  },
+  {
+    id: "lemonade-gemma4-e4b",
+    provider: "lemonade",
+    model: "gemma-4-E4B-it",
+    label: "Gemma 4 E4B",
+    local: true,
+    noteDe: "Lokal (NPU/GPU) · Google Flaggschiff-Edge 4.5B",
+    noteEn: "Local (NPU/GPU) · Google flagship edge 4.5B",
+  },
+  {
     id: "lemonade-qwen3",
     provider: "lemonade",
     model: "Qwen3-4B-Instruct",
@@ -59,6 +158,24 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
     local: true,
     noteDe: "Lokal (NPU/GPU) · No-Thinking aktiv",
     noteEn: "Local (NPU/GPU) · no-thinking active",
+  },
+  {
+    id: "llamacpp-gemma4-e2b",
+    provider: "llamacpp",
+    model: "gemma-4-E2B-it",
+    label: "Gemma 4 E2B",
+    local: true,
+    noteDe: "Lokal · Google Edge 2.3B aktiv (GGUF)",
+    noteEn: "Local · Google edge 2.3B active (GGUF)",
+  },
+  {
+    id: "llamacpp-gemma4-e4b",
+    provider: "llamacpp",
+    model: "gemma-4-E4B-it",
+    label: "Gemma 4 E4B",
+    local: true,
+    noteDe: "Lokal · Google Flaggschiff-Edge 4.5B (GGUF)",
+    noteEn: "Local · Google flagship edge 4.5B (GGUF)",
   },
   {
     id: "llamacpp-gemma3",
@@ -119,11 +236,23 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
 export function voicePresetsFor(provider: LlmProviderId): VoiceFastPreset[] {
   const exact = VOICE_FAST_PRESETS.filter((p) => p.provider === provider);
   if (exact.length > 0) return exact;
-  return VOICE_FAST_PRESETS.filter((p) => p.local).slice(0, 3);
+  const featured = [
+    "local-qwen3-06b-gguf",
+    "local-gemma4-e2b-gguf",
+    "local-gemma4-e4b-gguf",
+    "ollama-gemma4-e2b",
+    "ollama-gemma3",
+    "openai-4o-mini",
+  ];
+  return featured
+    .map((id) => VOICE_FAST_PRESETS.find((p) => p.id === id))
+    .filter((p): p is VoiceFastPreset => Boolean(p));
 }
 
 export function noThinkingGuardLabel(provider: LlmProviderId): string {
   switch (provider) {
+    case "local":
+      return "Native Rust GGUF/ONNX · KV-Prefix-Cache + Qwen3 / Gemma 4 No-Think guard";
     case "openai":
       return "reasoning_effort: none + <think> stream guard";
     case "anthropic":
@@ -166,6 +295,7 @@ export function guessProvider(url: string): LlmProviderId {
   if (exact !== "custom") return exact;
   const raw = norm(url);
   if (!raw) return "custom";
+  if (raw.startsWith("local://")) return "local";
   if (raw.includes("anthropic.com")) return "anthropic";
   if (raw.includes("api.openai.com")) return "openai";
   if (raw.includes("googleapis.com") || raw.includes("generativelanguage")) return "google";
@@ -176,8 +306,10 @@ export function guessProvider(url: string): LlmProviderId {
 }
 
 function baseParts(raw: string): string | undefined {
+  const trimmed = raw.trim().replace(/\/+$/, "").toLowerCase();
+  if (trimmed.startsWith("local://")) return trimmed;
   try {
-    const url = new URL(raw.trim().replace(/\/+$/, ""));
+    const url = new URL(trimmed);
     if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
     const port = url.port || (url.protocol === "https:" ? "443" : "80");
     // Like the engine: a base URL without a path means `/v1`.
@@ -214,6 +346,7 @@ export function needsKey(provider: LlmProviderId): boolean {
     case "anthropic":
     case "google":
       return true;
+    case "local":
     case "ollama":
     case "lemonade":
     case "llamacpp":

@@ -92,7 +92,9 @@ pub(super) fn build_analyses(
         score_us += scored_at.elapsed().as_micros();
         let mut bound_at = Instant::now();
         let baseline_raw_len = baseline.len();
-        baseline.retain(|policy| !invalid_named_list_fallback(&clause, context.home, policy));
+        baseline.retain(|policy| {
+            !invalid_named_list_fallback(&clause, context.home, policy) && !is_percent_climate_mismatch(context.text, &clause, policy)
+        });
         if baseline.len() > MAX_POLICIES_PER_ACTION {
             return Err(ComplexityLimit);
         }
@@ -203,7 +205,9 @@ pub(super) fn build_analyses(
                 if policy_too_complex(&policy) {
                     return Err(ComplexityLimit);
                 }
-                if invalid_named_list_fallback(&clause, context.home, &policy) {
+                if invalid_named_list_fallback(&clause, context.home, &policy)
+                    || is_percent_climate_mismatch(context.text, &clause, &policy)
+                {
                     continue;
                 }
                 if policy.policy == PolicyId::List && !baseline_has_list {
@@ -352,6 +356,18 @@ fn lexical_disambiguation(tokens: &[String], home: &HomeGraph, policy: &ClauseCa
         return None;
     };
     Some(intent_from_action(policy.action, tokens).with("entity_id", (*selected).clone()))
+}
+
+fn is_percent_climate_mismatch(text: &str, clause: &[String], policy: &ClauseCandidate) -> bool {
+    let has_percent = text.contains('%') || clause.iter().any(|t| matches!(t.as_str(), "prozent" | "percent" | "percentage"));
+    if !has_percent || crate::parse::action::has_climate_noun(clause) {
+        return false;
+    }
+    let has_degree = clause.iter().any(|t| matches!(t.as_str(), "grad" | "degree" | "degrees" | "celsius" | "fahrenheit"));
+    if has_degree {
+        return false;
+    }
+    matches!(&policy.outcome, ClauseOut::Intents(intents) if intents.iter().any(|intent| intent.name == "HassClimateSetTemperature"))
 }
 
 fn invalid_named_list_fallback(tokens: &[String], home: &HomeGraph, policy: &ClauseCandidate) -> bool {

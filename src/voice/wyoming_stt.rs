@@ -1,9 +1,9 @@
 //! Universal Pure-Rust Wyoming STT Server for Home Assistant Assist Pipelines.
 
 use crate::voice::audio::{pcm16_to_f32, resample_linear, StreamingAgc, StreamingHighpass};
-use crate::voice::config::{VoiceSettings, SAMPLE_RATE};
+use crate::voice::config::{UpstreamMode, VoiceSettings, SAMPLE_RATE};
 use crate::voice::enroll::EnrollEvent;
-use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event, LiveSttStream};
+use crate::voice::stt_upstream::{read_wyoming_event, write_wyoming_event, LiveSttStream, SpeculativeSttJob};
 use crate::voice::voice_match::{AccessPolicy, LiveEvent, VoiceMatchConfig, VoiceMatchSession};
 use crate::voice::wyoming_turn::{finalize_satellite_enrollment, finish_turn, send_transcript};
 use crate::voice::VoiceRuntime;
@@ -119,7 +119,9 @@ async fn handle_connection(
     let mut speaker_pushed = false;
     let mut pushed_speaker_id: Option<String> = None;
     let mut boost_task: Option<tokio::task::JoinHandle<Option<String>>> = None;
+    let mut cached_boost: Option<Option<String>> = None;
     let mut live_stt: Option<LiveSttStream> = None;
+    let mut spec_stt: Option<SpeculativeSttJob> = None;
     let mut finalized = false;
 
     loop {
@@ -176,10 +178,17 @@ async fn handle_connection(
                 if let Some(stream) = live_stt.take() {
                     stream.abort();
                 }
+                if let Some(job) = spec_stt.take() {
+                    job.abort();
+                }
+                cached_boost = None;
                 hp = StreamingHighpass::voice();
                 agc = StreamingAgc::new();
 
-                let sat_cfg = rt.satellites.correlate_active_satellite().unwrap_or_default();
+                let sat_cfg = rt
+                    .satellites
+                    .correlate_active_satellite()
+                    .unwrap_or_else(|| rt.satellites.get_config(crate::voice::satellites::DEFAULT_SATELLITE_ID));
                 active_sat_id = sat_cfg.entity_id.clone();
                 active_sat_name = sat_cfg.name.clone();
                 agc_enabled = sat_cfg.agc_enabled;
@@ -343,6 +352,9 @@ async fn handle_connection(
                                 }
                             }
                             LiveEvent::SpeakerIdentified(ref spk) => {
+                                if session.rejected || spk.id.is_none() {
+                                    continue;
+                                }
                                 rt.record_recent_speaker(&active_sat_id, &active_sat_name, spk);
                                 let ha = Arc::clone(&rt.ha);
                                 let sat_id = active_sat_id.clone();
@@ -377,9 +389,13 @@ async fn handle_connection(
                                         stream.push_audio(&audio);
                                     }
                                 }
-                                let prefetched_boost = match boost_task.take() {
-                                    Some(h) => h.await.ok().flatten(),
-                                    None => None,
+                                let prefetched_boost = if let Some(b) = cached_boost.take() {
+                                    b
+                                } else {
+                                    match boost_task.take() {
+                                        Some(h) => h.await.ok().flatten(),
+                                        None => None,
+                                    }
                                 };
                                 finish_turn(
                                     &rt,
@@ -391,6 +407,7 @@ async fn handle_connection(
                                     speaker_pushed,
                                     pushed_speaker_id.as_deref(),
                                     live_stt.take(),
+                                    spec_stt.take(),
                                     &mut write_half,
                                 )
                                 .await?;
@@ -400,9 +417,37 @@ async fn handle_connection(
                             _ => {}
                         }
                     }
-                    if !finalized && !live_started_now {
-                        if let Some(ref mut stream) = live_stt {
-                            stream.push_audio(&audio);
+                    if !finalized {
+                        if !live_started_now {
+                            if let Some(ref mut stream) = live_stt {
+                                stream.push_audio(&audio);
+                            }
+                        }
+                        // If the user resumed speaking after a brief pause, cancel any stale speculative EOS decode.
+                        let speech_end = session.last_speech_end_sample();
+                        if spec_stt.as_ref().is_some_and(|j| j.speech_end_sample != speech_end) {
+                            if let Some(job) = spec_stt.take() {
+                                job.abort();
+                            }
+                        }
+                        // Launch speculative LocalOnnx STT once trailing silence enters the EOS window so
+                        // local Whisper/Parakeet/Cohere overlaps with the remaining EOS silence frames!
+                        if live_stt.is_none() && spec_stt.is_none() && session.ready_for_speculative_stt() {
+                            let settings = rt.settings.get();
+                            if settings.stt_upstream_mode == UpstreamMode::LocalOnnx {
+                                if cached_boost.is_none() && boost_task.as_ref().is_some_and(|h| h.is_finished()) {
+                                    if let Some(h) = boost_task.take() {
+                                        cached_boost = Some(h.await.ok().flatten());
+                                    }
+                                }
+                                let boost_ref = cached_boost.as_ref().and_then(|o| o.as_deref());
+                                let prompt_str = rt.settings.resolve_stt_prompt(boost_ref);
+                                let prompt_opt = (!prompt_str.is_empty()).then_some(prompt_str);
+                                let snap = session.build_cleaned_audio_now();
+                                if !snap.is_empty() {
+                                    spec_stt = rt.stt.start_speculative_eos(settings, snap, language.clone(), prompt_opt, speech_end);
+                                }
+                            }
                         }
                     }
                 }
@@ -457,9 +502,13 @@ async fn handle_connection(
                 }
 
                 if let Some(ref mut session) = vm_session {
-                    let prefetched_boost = match boost_task.take() {
-                        Some(h) => h.await.ok().flatten(),
-                        None => None,
+                    let prefetched_boost = if let Some(b) = cached_boost.take() {
+                        b
+                    } else {
+                        match boost_task.take() {
+                            Some(h) => h.await.ok().flatten(),
+                            None => None,
+                        }
                     };
                     finish_turn(
                         &rt,
@@ -471,6 +520,7 @@ async fn handle_connection(
                         speaker_pushed,
                         pushed_speaker_id.as_deref(),
                         live_stt.take(),
+                        spec_stt.take(),
                         &mut write_half,
                     )
                     .await?;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "cn";
 
@@ -34,6 +34,11 @@ export function Drawer({
 }) {
   const panel = useRef<HTMLElement>(null);
   const prior = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     prior.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = panel.current;
@@ -41,7 +46,7 @@ export function Drawer({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !root) return;
@@ -62,14 +67,14 @@ export function Drawer({
       document.removeEventListener("keydown", onKey);
       prior.current?.focus();
     };
-  }, [onClose]);
+  }, []);
   return (
     <>
-      <button className="drawer-backdrop" aria-label={closeLabel} onClick={onClose} />
-      <aside ref={panel} className={cn("drawer", wide && "drawer-wide")} role="dialog" aria-modal="true" aria-labelledby="klar-drawer-title">
+      <button type="button" className="drawer-backdrop" aria-label={closeLabel} onClick={onClose} />
+      <aside ref={panel} className={cn("drawer", wide && "drawer-wide")} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="mb-[18px] flex items-center justify-between gap-3">
-          <h2 id="klar-drawer-title">{title}</h2>
-          <button className="ghost" onClick={onClose}>{closeLabel}</button>
+          <h2 id={titleId}>{title}</h2>
+          <button type="button" className="ghost" onClick={onClose}>{closeLabel}</button>
         </div>
         {children}
       </aside>
