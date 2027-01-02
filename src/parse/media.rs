@@ -136,9 +136,10 @@ fn volume_intent(tokens: &[String], session: &Session, number: Option<i32>) -> O
             ) || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Down)))))
     {
         Intent::new("HassSetVolumeRelative").with("volume_step", "down")
-    } else if (any(tokens, &["stumm", "lautlos", "mute", "silence", "quiet"])
-        || tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Mute))))
-        && media_context(tokens)
+    } else if any(tokens, &["stumm", "lautlos", "mute"])
+        || (any(tokens, &["silence", "quiet"]) && media_context(tokens))
+        || (any(tokens, &["ton"]) && any(tokens, &["aus", "off"]))
+        || (tokens.iter().any(|token| matches!(catalog().verb(token), Some(VerbKind::Mute))) && media_context(tokens))
     {
         Intent::new("HassMediaPlayerMute")
     } else if any(tokens, &["ton", "unmute"]) && any(tokens, &["an", "on"]) {
@@ -371,7 +372,8 @@ fn player_pool<'a>(home: &'a HomeGraph, tokens: &[String], mass_only: bool) -> V
         return home.entities.iter().filter(|entity| eligible_media_player(entity, home) && looks_like_tv(entity)).collect();
     }
     if any(tokens, &["soundbar"])
-        || ((has_volume_word(tokens) || any(tokens, &["lauter", "leiser", "louder", "quieter", "stumm", "mute", "unmute"]))
+        || ((has_volume_word(tokens)
+            || any(tokens, &["lauter", "leiser", "louder", "quieter", "stumm", "lautlos", "mute", "unmute", "ton"]))
             && !music_context(tokens))
     {
         return home.entities.iter().filter(|entity| eligible_media_player(entity, home)).collect();

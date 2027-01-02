@@ -2,10 +2,54 @@
 
 use crate::lang::Speech;
 use crate::types::{SpeechEntity, SpeechSnapshot, UnitSystem};
-use crate::units::{entity_setpoint, entity_temperature, speak_converted};
+use crate::units::{entity_setpoint, entity_temperature, speak_converted, speak_temp, TempScale};
 
 use super::render_place::slot;
 use super::weather_i18n::locale_temp;
+
+pub(super) fn climate_set(snap: &SpeechSnapshot, speech: Speech, where_: &str) -> String {
+    let entity_temp = snap
+        .entities
+        .iter()
+        .find(|e| e.domain == "climate")
+        .and_then(|e| e.attributes.get("temperature"))
+        .and_then(|v| v.as_f64())
+        .map(|v| format!("{v}"));
+    let raw_owned: String;
+    let raw = match slot(snap, "temperature") {
+        Some(s) => s,
+        None => match entity_temp {
+            Some(v) => {
+                raw_owned = v;
+                raw_owned.as_str()
+            }
+            None if slot(snap, "temperature_step").is_some() => return speech.done.replace("{target}", where_),
+            None => return speech.unknown.to_string(),
+        },
+    };
+    let temp = locale_temp(speak_temp(raw, TempScale::Celsius, snap.unit_system), &snap.language);
+    let unit = speech.unit_word(snap.unit_system);
+    let noun = climate_noun(snap, speech);
+    if noun.is_empty() || climate_named(where_, noun) {
+        return speech.climate_at.replace("{target}", where_).replace("{n}", &temp).replace("{unit}", unit);
+    }
+    speech.climate_set.replace("{noun}", noun).replace("{target}", where_).replace("{n}", &temp).replace("{unit}", unit)
+}
+
+fn climate_noun(snap: &SpeechSnapshot, speech: Speech) -> &'static str {
+    let id = slot(snap, "entity_id").unwrap_or("");
+    if id.contains("cool") || id.contains("ac") || id.contains("klima") {
+        speech.cool_noun
+    } else {
+        speech.heat_noun
+    }
+}
+
+fn climate_named(target: &str, noun: &str) -> bool {
+    let folded = crate::parse::normalize::fold_umlaut(target);
+    let noun = crate::parse::normalize::fold_umlaut(noun);
+    !noun.is_empty() && (folded == noun || folded.contains(&noun) || noun.contains(&folded))
+}
 
 pub(super) fn floor_temps(snap: &SpeechSnapshot, speech: Speech, entities: &[&SpeechEntity]) -> String {
     let mut groups: Vec<(String, Vec<&SpeechEntity>)> = Vec::new();

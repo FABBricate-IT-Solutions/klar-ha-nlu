@@ -102,6 +102,10 @@ pub(crate) fn replay_session_intents(
 }
 
 fn allows_session_replay(ctx: &Clause) -> bool {
+    let cat = &catalog();
+    if ctx.tokens.iter().all(|token| cat.is_conj(token) || cat.is_filler(token)) {
+        return false;
+    }
     !matches!(ctx.action, Action::GetState) || wants_status_query(ctx.tokens)
 }
 
