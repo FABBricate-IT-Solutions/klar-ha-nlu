@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo eelseade",
   "voiceTurboApplying": "Turbo aktiveerimine…",
-  "voiceLatencyPlayback": "taasesitus"
+  "voiceLatencyPlayback": "taasesitus",
+  "voiceLatencyFirstWord": "Esimene sõna",
+  "voiceLatencyTotal": "Kokku"
 }

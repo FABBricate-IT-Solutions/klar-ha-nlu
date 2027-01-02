@@ -624,5 +624,7 @@
   "voiceEosTurbo": "ターボ (0.14秒)",
   "voiceTurboPreset": "ターボプリセット",
   "voiceTurboApplying": "ターボ有効化中…",
-  "voiceLatencyPlayback": "再生"
+  "voiceLatencyPlayback": "再生",
+  "voiceLatencyFirstWord": "最初の音声",
+  "voiceLatencyTotal": "合計"
 }

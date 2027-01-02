@@ -625,4 +625,6 @@ export const de = {
   voiceLatencyPostSpeech: "Antwort-Latenz (nach Satzende)",
   voiceLatencySpoken: "gesprochen",
   voiceLatencyResponse: "Reaktion",
+  voiceLatencyFirstWord: "Erstes Wort",
+  voiceLatencyTotal: "Gesamt",
 };

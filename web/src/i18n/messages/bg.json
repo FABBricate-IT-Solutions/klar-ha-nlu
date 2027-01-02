@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Турбо (0,14 с)",
   "voiceTurboPreset": "Турбо профил",
   "voiceTurboApplying": "Активиране на Турбо…",
-  "voiceLatencyPlayback": "възпроизвеждане"
+  "voiceLatencyPlayback": "възпроизвеждане",
+  "voiceLatencyFirstWord": "Първа дума",
+  "voiceLatencyTotal": "Общо"
 }

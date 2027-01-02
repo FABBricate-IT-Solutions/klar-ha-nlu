@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0.14 s)",
   "voiceTurboPreset": "Réamhshocrú Turbo",
   "voiceTurboApplying": "Ag gníomhachtú Turbo…",
-  "voiceLatencyPlayback": "athsheinm"
+  "voiceLatencyPlayback": "athsheinm",
+  "voiceLatencyFirstWord": "An chéad fhocal",
+  "voiceLatencyTotal": "Iomlán"
 }

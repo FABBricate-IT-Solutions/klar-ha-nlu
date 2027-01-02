@@ -625,4 +625,6 @@ export const en = {
   voiceLatencyPostSpeech: "Response latency (post-speech)",
   voiceLatencySpoken: "spoken",
   voiceLatencyResponse: "Response",
+  voiceLatencyFirstWord: "First word",
+  voiceLatencyTotal: "Total",
 };

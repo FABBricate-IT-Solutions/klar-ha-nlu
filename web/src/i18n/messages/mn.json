@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Турбо (0.14 с)",
   "voiceTurboPreset": "Турбо горим",
   "voiceTurboApplying": "Турбо идэвхжүүлж байна…",
-  "voiceLatencyPlayback": "тоглуулалт"
+  "voiceLatencyPlayback": "тоглуулалт",
+  "voiceLatencyFirstWord": "Эхний үг",
+  "voiceLatencyTotal": "Нийт"
 }

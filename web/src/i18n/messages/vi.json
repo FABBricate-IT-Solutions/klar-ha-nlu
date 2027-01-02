@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 giây)",
   "voiceTurboPreset": "Cấu hình Turbo",
   "voiceTurboApplying": "Đang bật Turbo…",
-  "voiceLatencyPlayback": "phát lại"
+  "voiceLatencyPlayback": "phát lại",
+  "voiceLatencyFirstWord": "Từ đầu tiên",
+  "voiceLatencyTotal": "Tổng"
 }

@@ -624,5 +624,7 @@
   "voiceEosTurbo": "توربو (0.14 ثانیه)",
   "voiceTurboPreset": "تنظیم توربو",
   "voiceTurboApplying": "در حال فعال‌سازی توربو…",
-  "voiceLatencyPlayback": "پخش"
+  "voiceLatencyPlayback": "پخش",
+  "voiceLatencyFirstWord": "اولین کلمه",
+  "voiceLatencyTotal": "مجموع"
 }

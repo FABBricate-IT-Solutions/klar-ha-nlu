@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0.14 e)",
   "voiceTurboPreset": "Ragsettyans Turbo",
   "voiceTurboApplying": "Ow treylya Turbo…",
-  "voiceLatencyPlayback": "daskwari"
+  "voiceLatencyPlayback": "daskwari",
+  "voiceLatencyFirstWord": "Kynsa ger",
+  "voiceLatencyTotal": "Somm"
 }

@@ -1762,3 +1762,101 @@ fn stationary_whine_suppressor_notches_electrical_comb_and_preserves_speech() {
     let ret_clean = speech_retention_ratio(&clean_no_whine[sp_lo..sp_hi], &passed[sp_lo..sp_hi]);
     assert!(ret_clean > 0.98, "clean audio without whine should remain untouched, got {ret_clean:.3}");
 }
+
+#[test]
+fn speculative_eos_pre_stt_window_triggers_mid_silence_and_invalidates_on_resumed_speech() {
+    use klar_nlu::voice::voice_match::LiveEvent;
+
+    let dir = tempdir().expect("tempdir");
+    let people = Arc::new(PeopleStore::load(dir.path()));
+    let vad = EnergyVadModel::new(0.015);
+    let emb: Arc<dyn SpeakerEmbedder> = Arc::new(SpectralMockEmbedder);
+
+    // Scenario 1 (Turbo 140 ms EOS): 0.2s pre-silence + 0.6s speech + 0.3s trailing silence.
+    let cfg = VoiceMatchConfig {
+        policy: AccessPolicy::Anyone,
+        eos_silence_s: 0.14,
+        eos_min_speech_s: 0.25,
+        trimming_enabled: true,
+        ..VoiceMatchConfig::default()
+    };
+    let mut session = VoiceMatchSession::new(cfg, Arc::clone(&emb), &vad, Arc::clone(&people));
+
+    // Pre-speech silence must never trigger speculative STT.
+    for chunk in vec![0.0_f32; 3_200].chunks(512) {
+        let _ = session.feed(chunk);
+        assert!(!session.ready_for_speculative_stt());
+    }
+    // Active speech must never trigger speculative STT.
+    for chunk in harmonic_voice(180.0, 0.60, 0.35).chunks(512) {
+        let _ = session.feed(chunk);
+        assert!(!session.ready_for_speculative_stt());
+    }
+
+    // Trailing silence: speculative window MUST open BEFORE EOS fires, and speech_end_sample stays stable until EOS.
+    let mut spec_speech_end: Option<usize> = None;
+    let mut eos_fired = false;
+    for chunk in vec![0.0_f32; 8_000].chunks(512) {
+        let evs = session.feed(chunk);
+        if evs.iter().any(|e| matches!(e, LiveEvent::EndOfSpeech { .. })) {
+            eos_fired = true;
+            break;
+        }
+        if spec_speech_end.is_none() && session.ready_for_speculative_stt() {
+            spec_speech_end = Some(session.last_speech_end_sample());
+        }
+    }
+    let captured_end = spec_speech_end.expect("speculative STT window must open before Turbo EOS fires");
+    assert!(eos_fired, "EOS must fire after trailing silence");
+    assert_eq!(captured_end, session.last_speech_end_sample(), "speech_end_sample must stay identical from pre-decode to EOS");
+
+    // Scenario 2 (Pause & resume mid-sentence on 350 ms EOS): resumed speech advances speech_end_sample and clears ready flag.
+    let cfg2 = VoiceMatchConfig {
+        policy: AccessPolicy::Anyone,
+        eos_silence_s: 0.35,
+        eos_min_speech_s: 0.25,
+        trimming_enabled: true,
+        ..VoiceMatchConfig::default()
+    };
+    let mut s2 = VoiceMatchSession::new(cfg2, emb, &vad, people);
+    for chunk in harmonic_voice(180.0, 0.45, 0.35).chunks(512) {
+        let _ = s2.feed(chunk);
+    }
+    let mut pause_spec_end: Option<usize> = None;
+    // 224 ms mid-sentence pause (< 350 ms EOS, >= 160 ms trigger) -> speculative window opens.
+    for chunk in vec![0.0_f32; 7 * 512].chunks(512) {
+        let _ = s2.feed(chunk);
+        if pause_spec_end.is_none() && s2.ready_for_speculative_stt() {
+            pause_spec_end = Some(s2.last_speech_end_sample());
+        }
+    }
+    let first_end = pause_spec_end.expect("mid-sentence pause >=160ms should open speculative window");
+    assert!(!s2.is_ended());
+
+    // User resumes speaking -> speech_end_sample advances (invalidating stale speculative job) and ready flag drops.
+    for chunk in harmonic_voice(180.0, 0.40, 0.35).chunks(512) {
+        let _ = s2.feed(chunk);
+    }
+    assert!(s2.last_speech_end_sample() > first_end, "resumed speech must advance speech_end_sample");
+    assert!(!s2.ready_for_speculative_stt(), "active resumed speech must clear speculative ready flag");
+}
+
+#[tokio::test]
+async fn speculative_eos_upstream_never_double_fires_cloud_or_live_backends() {
+    use klar_nlu::voice::config::{UpstreamMode, VoiceSettings};
+    use klar_nlu::voice::stt_upstream::SttUpstream;
+
+    let upstream = Arc::new(SttUpstream::new());
+    let samples = vec![0.1_f32; 3200];
+
+    for mode in [UpstreamMode::OpenaiHttp, UpstreamMode::AudiocppLive, UpstreamMode::Wyoming, UpstreamMode::HaStt] {
+        let settings = VoiceSettings { stt_upstream_mode: mode, ..VoiceSettings::default() };
+        assert!(
+            upstream.start_speculative_eos(settings, samples.clone(), "de".into(), None, 3200).is_none(),
+            "non-LocalOnnx mode {mode:?} must not spawn speculative LocalOnnx EOS pre-decode"
+        );
+    }
+    // Empty audio or missing LocalSttEngine must also cleanly return None.
+    let local_settings = VoiceSettings { stt_upstream_mode: UpstreamMode::LocalOnnx, ..VoiceSettings::default() };
+    assert!(upstream.start_speculative_eos(local_settings, Vec::new(), "de".into(), None, 0).is_none());
+}
