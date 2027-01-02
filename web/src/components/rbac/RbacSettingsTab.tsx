@@ -138,7 +138,7 @@ export function RbacSettingsTab({
     );
   }
 
-  const activeRole = draft.roles.find((r) => r.id === selectedRoleId) ?? draft.roles[0]!;
+  const activeRole = draft.roles.find((r) => r.id === selectedRoleId) ?? draft.roles[0] ?? null;
 
   const updateRole = (next: RbacRole) => {
     setDraft({
@@ -274,14 +274,14 @@ export function RbacSettingsTab({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-1.5 text-xs">
-              <label htmlFor="klar-rbac-default-role" className="text-muted-foreground whitespace-nowrap">
+              <label htmlFor="klar-rbac-default-role" className="m-0 text-muted-foreground whitespace-nowrap">
                 {copy.defaultRole}:
               </label>
               <select
                 id="klar-rbac-default-role"
                 value={draft.default_role_id}
                 onChange={(ev) => setDraft({ ...draft, default_role_id: ev.target.value })}
-                className="text-xs py-1 px-2"
+                className="w-auto text-xs py-1 px-2"
               >
                 {draft.roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -306,7 +306,7 @@ export function RbacSettingsTab({
 
       {/* 4-Tab Workspace Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={copy.navLabel}>
+        <div className="klar-segmented" role="tablist" aria-label={copy.navLabel}>
           {tabs.map(({ key, label, Icon, count }) => (
             <button
               key={key}
@@ -314,11 +314,11 @@ export function RbacSettingsTab({
               role="tab"
               aria-selected={tab === key}
               onClick={() => setTab(key)}
-              className={`chip inline-flex items-center gap-1.5 cursor-pointer${tab === key ? " on" : ""}`}
+              className={tab === key ? "is-active" : ""}
             >
               <Icon className="size-3.5" aria-hidden="true" />
               <span>{label}</span>
-              {typeof count === "number" ? <span className="mono text-[10px] opacity-75">{count}</span> : null}
+              {typeof count === "number" ? <span className="voice-tab-count">{count}</span> : null}
             </button>
           ))}
         </div>
@@ -437,15 +437,17 @@ export function RbacSettingsTab({
           </div>
 
           {/* Right Detail Canvas */}
-          <RoleEditorPanel
-            role={activeRole}
-            catalog={bundle.catalog}
-            locale={locale}
-            memberCount={countRoleMembers(draft, peopleIds, activeRole.id)}
-            onChange={updateRole}
-            onDuplicate={() => duplicateRole(activeRole)}
-            onDelete={() => deleteRole(activeRole.id)}
-          />
+          {activeRole ? (
+            <RoleEditorPanel
+              role={activeRole}
+              catalog={bundle.catalog}
+              locale={locale}
+              memberCount={countRoleMembers(draft, peopleIds, activeRole.id)}
+              onChange={updateRole}
+              onDuplicate={() => duplicateRole(activeRole)}
+              onDelete={() => deleteRole(activeRole.id)}
+            />
+          ) : null}
         </div>
       ) : null}
 

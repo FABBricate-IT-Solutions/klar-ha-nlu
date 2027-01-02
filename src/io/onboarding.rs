@@ -8,7 +8,7 @@
 
 use crate::home::gaps::open_leftover;
 use crate::home::overlay::load_overlay;
-use crate::io::auth::reads_allowed;
+use crate::io::auth::{reads_allowed, writes_allowed};
 use crate::io::state::AppState;
 use crate::lang::catalog_for;
 use axum::extract::{ConnectInfo, State};
@@ -16,10 +16,13 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::post;
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::net::SocketAddr;
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/api/v2/onboarding/interview", post(interview))
+    Router::new()
+        .route("/api/v2/onboarding/interview", post(interview))
+        .route("/api/v2/onboarding/auto-configure", post(auto_configure_endpoint))
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -72,6 +75,12 @@ pub struct InterviewPatch {
     pub local_stt_model: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stt_accelerator: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub local_llm_model: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auto_profile: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub apply_turbo: Option<bool>,
 }
 
 impl InterviewPatch {
@@ -88,6 +97,9 @@ impl InterviewPatch {
             && self.stt_mode.is_none()
             && self.local_stt_model.is_none()
             && self.stt_accelerator.is_none()
+            && self.local_llm_model.is_none()
+            && self.auto_profile.is_none()
+            && self.apply_turbo.is_none()
     }
 }
 
@@ -125,6 +137,19 @@ async fn interview(
     };
     let llm_configured = state.llm.lock().await.is_some();
     Ok(Json(evaluate_interview(&body, home_summary, llm_configured)))
+}
+
+async fn auto_configure_endpoint(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Result<Json<Value>, StatusCode> {
+    if !writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    let out = crate::io::trainer::auto_config::apply_auto_configure(&state, &body).await.map_err(|_| StatusCode::BAD_REQUEST)?;
+    Ok(Json(out))
 }
 
 pub(crate) fn evaluate_interview(input: &InterviewIn, home: HomeSummary, llm_configured: bool) -> InterviewOut {
@@ -217,11 +242,29 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
         patch.locale = Some("en".into());
     }
 
-    // Theme
-    if contains_any(&low, &["light", "hell", "tagmodus", "sand"]) {
-        patch.theme = Some("light".into());
-    } else if contains_any(&low, &["dark", "dunkel", "nachtmodus"]) {
+    // Automatic Lotse setup & Turbo profile triggers (parsed before theme so "auto-setup light" doesn't flip theme!)
+    let is_auto_setup =
+        contains_any(&low, &["auto-setup", "auto setup", "automatisch einrichten", "automatische einstellungen", "lotse auto"]);
+    if is_auto_setup {
+        patch.auto_profile = Some(if contains_any(&low, &["turbo", "schnell"]) {
+            "turbo".into()
+        } else if contains_any(&low, &["offline", "privat", "privacy", "lokal"]) {
+            "privacy_local".into()
+        } else if contains_word_any(&low, &["pi", "light", "sparsam"]) || contains_any(&low, &["low ram", "raspberry"]) {
+            "low_ram".into()
+        } else {
+            "balanced".into()
+        });
+    }
+    if contains_any(&low, &["turbo preset", "turbo-preset", "turbo aktivieren"]) {
+        patch.apply_turbo = Some(true);
+    }
+
+    // Theme (whole-word matching for "hell"/"light" so "hello" or "auto-setup light" never flip theme!)
+    if contains_word_any(&low, &["dark", "dunkel", "nachtmodus"]) {
         patch.theme = Some("dark".into());
+    } else if !is_auto_setup && contains_word_any(&low, &["light", "hell", "tagmodus", "sand"]) {
+        patch.theme = Some("light".into());
     }
 
     // Units
@@ -234,13 +277,56 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
     // Risky confirmation
     if contains_any(&low, &["bestätigen aus", "ohne bestätigung", "no confirm", "confirm off", "skip confirm"]) {
         patch.confirm_risky_actions = Some(false);
-    } else if contains_any(&low, &["bestätigen ein", "sicher", "confirm on", "confirm risky"]) {
+    } else if contains_any(&low, &["bestätigen ein", "confirm on", "confirm risky"]) || contains_word_any(&low, &["sicher"]) {
         patch.confirm_risky_actions = Some(true);
     }
 
-    // LLM preset / NLU-only
+    // LLM preset / Built-in Rust LLM / NLU-only
     if contains_any(&low, &["nlu only", "nur nlu", "ohne llm", "no llm", "kein llm", "offline only", "nlu-only"]) {
         patch.llm_preset = Some("nlu_only".into());
+    } else if contains_any(
+        &low,
+        &[
+            "klar rust llm",
+            "rust llm",
+            "eingebautes llm",
+            "built-in llm",
+            "builtin llm",
+            "smollm",
+            "qwen3 0.6",
+            "qwen3-0.6b",
+            "qwen3 1.7",
+            "qwen3-1.7b",
+            "qwen2.5 0.5",
+            "qwen2.5-0.5b",
+            "qwen2.5 1.5",
+            "qwen2.5-1.5b",
+            "gemma4 e2b",
+            "gemma 4 e2b",
+            "gemma4-e2b",
+            "gemma4 e4b",
+            "gemma 4 e4b",
+            "gemma4-e4b",
+            "gemma e2b",
+            "gemma e4b",
+        ],
+    ) {
+        patch.llm_preset = Some("local".into());
+        patch.local_llm_model = Some(if contains_any(&low, &["smollm", "360m"]) {
+            "smollm2-360m-q4".into()
+        } else if contains_any(&low, &["e4b"]) {
+            "gemma4-e4b-q4".into()
+        } else if contains_any(&low, &["e2b"]) {
+            "gemma4-e2b-q4".into()
+        } else if contains_any(&low, &["qwen2.5 0.5", "qwen2.5-0.5b", "0.5b"]) {
+            "qwen2.5-0.5b-q4".into()
+        } else if contains_any(&low, &["1.7b"]) {
+            "qwen3-1.7b-q4".into()
+        } else if contains_any(&low, &["1.5b"]) {
+            "qwen2.5-1.5b-q4".into()
+        } else {
+            "qwen3-0.6b-q4".into()
+        });
     } else if contains_any(&low, &["ollama", "gemma", "qwen"]) {
         patch.llm_preset = Some("ollama".into());
     } else if contains_any(&low, &["openai", "gpt-4o", "gpt-5"]) {
@@ -313,8 +399,8 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
         patch.stt_accelerator = Some("auto".into());
     }
 
-    // Quiet ack & Refine & Mode
-    if contains_any(&low, &["ton", "chime", "quiet ack", "leise", "kurzer ton"]) {
+    // Quiet ack & Refine & Mode (whole-word match for "ton" so "button"/"monitor" never trigger quiet_ack!)
+    if contains_word_any(&low, &["ton", "chime", "leise"]) || contains_any(&low, &["quiet ack", "kurzer ton"]) {
         patch.quiet_ack = Some(true);
     } else if contains_any(&low, &["immer sprechen", "always speak", "voice reply"]) {
         patch.quiet_ack = Some(false);
@@ -331,6 +417,10 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
     }
 
     patch
+}
+
+fn contains_word_any(haystack: &str, words: &[&str]) -> bool {
+    haystack.split(|c: char| !c.is_alphanumeric()).any(|tok| !tok.is_empty() && words.contains(&tok))
 }
 
 fn contains_any(haystack: &str, needles: &[&str]) -> bool {
@@ -367,6 +457,8 @@ fn build_reply(
     if let Some(preset) = &patch.llm_preset {
         notes.push(
             match (preset.as_str(), is_de) {
+                ("local", true) => "Klar Rust LLM (Eingebaut · 0 Cloud · No-Think)",
+                ("local", false) => "Klar Rust LLM (Built-in · 0 Cloud · No-Think)",
                 ("nlu_only", true) => "NLU-Only (0 ms, komplett offline)",
                 ("nlu_only", false) => "NLU-Only (0 ms, fully offline)",
                 ("ollama", _) => "Ollama Fast Voice Preset (No-Thinking)",
@@ -377,6 +469,12 @@ fn build_reply(
             }
             .to_string(),
         );
+    }
+    if let Some(ref prof) = patch.auto_profile {
+        notes.push(format!("Lotse Auto-Setup: {prof}"));
+    }
+    if patch.apply_turbo == Some(true) {
+        notes.push("Turbo-Preset".into());
     }
     if let Some(p) = &patch.personality {
         notes.push(format!("{}: {p}", if is_de { "Persönlichkeit" } else { "Personality" }));
@@ -527,17 +625,17 @@ fn step_choices(step: u8, is_de: bool) -> Vec<InterviewChoice> {
         0 => {
             if is_de {
                 vec![
+                    choice("auto-setup", "✨ Lotse Auto-Setup (Empfohlen)", "Lotse Auto-Setup starten"),
                     choice("de-dark", "🇩🇪 Deutsch · Dunkel", "Deutsch und dunkel"),
                     choice("de-light", "🇩🇪 Deutsch · Hell", "Deutsch und hell"),
                     choice("en-dark", "🇺🇸 English · Dark", "English and dark"),
-                    choice("en-light", "🇺🇸 English · Light", "English and light"),
                 ]
             } else {
                 vec![
+                    choice("auto-setup", "✨ Lotse Auto-Setup (Recommended)", "Start Lotse auto setup"),
                     choice("en-dark", "🇺🇸 English · Dark", "English and dark"),
                     choice("en-light", "🇺🇸 English · Light", "English and light"),
                     choice("de-dark", "🇩🇪 Deutsch · Dark", "Deutsch and dark"),
-                    choice("de-light", "🇩🇪 Deutsch · Light", "Deutsch and light"),
                 ]
             }
         }
@@ -559,33 +657,33 @@ fn step_choices(step: u8, is_de: bool) -> Vec<InterviewChoice> {
         2 => {
             if is_de {
                 vec![
+                    choice("klar-rust-llm", "🦀 Klar Rust LLM (Qwen3 0.6B · Lokal)", "Klar Rust LLM mit Qwen3 0.6B"),
                     choice("nlu-only", "⚡ NLU-Only (0 ms, offline)", "Nur NLU, kein LLM"),
                     choice("ollama", "🦙 Ollama lokal (Gemma 3 4B)", "Ollama einrichten"),
                     choice("google", "✨ Gemini 2.5 Flash (No-Think)", "Google Gemini"),
-                    choice("openai", "☁️ OpenAI GPT-4o mini", "OpenAI"),
                 ]
             } else {
                 vec![
+                    choice("klar-rust-llm", "🦀 Klar Rust LLM (Qwen3 0.6B · Built-in)", "Klar Rust LLM with Qwen3 0.6B"),
                     choice("nlu-only", "⚡ NLU-Only (0 ms, offline)", "NLU only, no LLM"),
                     choice("ollama", "🦙 Local Ollama (Gemma 3 4B)", "Setup Ollama"),
                     choice("google", "✨ Gemini 2.5 Flash (No-Think)", "Google Gemini"),
-                    choice("openai", "☁️ OpenAI GPT-4o mini", "OpenAI"),
                 ]
             }
         }
         3 => {
             if is_de {
                 vec![
+                    choice("voice-turbo", "⚡ Turbo-Preset aktivieren", "Turbo-Preset aktivieren"),
                     choice("stt-whisper-auto", "🎙️ Whisper Small (Auto)", "Whisper Small lokal auf Auto"),
-                    choice("stt-parakeet-gpu", "⚡ Parakeet TDT v3 (GPU)", "Parakeet auf GPU"),
-                    choice("stt-hybrid", "🔀 Whisper Small (Hybrid)", "Whisper Small auf Hybrid"),
+                    choice("stt-parakeet-gpu", "🚀 Parakeet TDT v3 (GPU)", "Parakeet auf GPU"),
                     choice("stt-external", "🌐 Externer STT-Server", "Externer STT Server"),
                 ]
             } else {
                 vec![
+                    choice("voice-turbo", "⚡ Activate Turbo Preset", "Activate Turbo Preset"),
                     choice("stt-whisper-auto", "🎙️ Whisper Small (Auto)", "Whisper Small local on Auto"),
-                    choice("stt-parakeet-gpu", "⚡ Parakeet TDT v3 (GPU)", "Parakeet on GPU"),
-                    choice("stt-hybrid", "🔀 Whisper Small (Hybrid)", "Whisper Small on Hybrid"),
+                    choice("stt-parakeet-gpu", "🚀 Parakeet TDT v3 (GPU)", "Parakeet on GPU"),
                     choice("stt-external", "🌐 External STT Server", "External STT server"),
                 ]
             }

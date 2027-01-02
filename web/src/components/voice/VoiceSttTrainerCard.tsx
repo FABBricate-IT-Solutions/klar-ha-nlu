@@ -132,7 +132,8 @@ export function VoiceSttTrainerCard({
           </Button>
           {trainer ? (
             <span className="mono text-[11px] text-muted-foreground">
-              WER: {(trainer.avg_wer_before * 100).toFixed(1)}% → {(trainer.avg_wer_after * 100).toFixed(1)}% ·{" "}
+              WER: {((Number.isFinite(trainer.avg_wer_before) ? trainer.avg_wer_before : 0) * 100).toFixed(1)}% →{" "}
+              {((Number.isFinite(trainer.avg_wer_after) ? trainer.avg_wer_after : 0) * 100).toFixed(1)}% ·{" "}
               {trainer.total_repairs_applied} {de ? "Reparaturen" : "repairs"}
             </span>
           ) : null}
@@ -186,7 +187,12 @@ export function VoiceSttTrainerCard({
                   type="button"
                   aria-label="Delete rule"
                   className="text-muted-foreground hover:text-destructive"
-                  onClick={() => void voiceApi.deleteSttRule(r.heard).then(onRefresh)}
+                  onClick={() =>
+                    void voiceApi
+                      .deleteSttRule(r.heard)
+                      .then(onRefresh)
+                      .catch((err) => toast.error(err instanceof Error ? err.message : String(err)))
+                  }
                 >
                   <Trash2Icon className="size-3" />
                 </button>

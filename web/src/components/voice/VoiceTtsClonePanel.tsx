@@ -11,7 +11,7 @@ import {
   type TtsEngineKind,
   type VoiceSettings,
 } from "./voiceApi";
-import { blobToBase64, startMicWavRecorder, type MicRecorderHandle } from "./wavRecorder";
+import { blobToBase64, isBrowserMicSupported, startMicWavRecorder, type MicRecorderHandle } from "./wavRecorder";
 
 export function VoiceTtsClonePanel({
   activeCaps,
@@ -34,7 +34,8 @@ export function VoiceTtsClonePanel({
   onPlayBlob: (res: { blob: Blob; engine: string; voice: string; ttfbMs: number; totalMs: number; cache: string }) => Promise<void>;
   onSaved: (engine: TtsEngineKind, model: string, voiceId: string) => void;
 }) {
-  const [source, setSource] = useState<"mic" | "upload" | "session">("mic");
+  const micSupported = isBrowserMicSupported();
+  const [source, setSource] = useState<"mic" | "upload" | "session">(micSupported ? "mic" : "upload");
   const [name, setName] = useState("");
   const [refText, setRefText] = useState("");
   const [wavB64, setWavB64] = useState<string | null>(null);
@@ -50,15 +51,71 @@ export function VoiceTtsClonePanel({
   const recorderRef = useRef<MicRecorderHandle | null>(null);
   const recTimerRef = useRef<number | null>(null);
   const wavInputRef = useRef<HTMLInputElement | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const stoppingRef = useRef(false);
+
+  useEffect(() => {
+    previewUrlRef.current = previewUrl;
+  }, [previewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (recTimerRef.current !== null) {
+        window.clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
+      if (recorderRef.current) {
+        const h = recorderRef.current;
+        recorderRef.current = null;
+        void h.stop().catch(() => {});
+      }
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (source === "session" && sessions.length === 0) {
+      let alive = true;
       void voiceApi
         .sessions(30)
-        .then((list) => setSessions(list.filter((s) => s.has_clean_audio && !s.summary.rejected)))
+        .then((list) => {
+          if (alive) setSessions(list.filter((s) => s.has_clean_audio && !s.summary.rejected));
+        })
         .catch(() => {});
+      return () => {
+        alive = false;
+      };
     }
   }, [source, sessions.length]);
+
+  const stopMic = async () => {
+    if (stoppingRef.current || !recorderRef.current) return;
+    stoppingRef.current = true;
+    try {
+      if (recTimerRef.current !== null) {
+        window.clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
+      setRecording(false);
+      setRecLevel(0);
+      const handle = recorderRef.current;
+      recorderRef.current = null;
+      const res = await handle.stop();
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      const nextUrl = URL.createObjectURL(res.blob);
+      setWavB64(res.base64);
+      setPreviewUrl(nextUrl);
+      setDurationMs(res.durationMs);
+      setFileName(de ? `Mikrofon (${(res.durationMs / 1000).toFixed(1)} s)` : `Mic (${(res.durationMs / 1000).toFixed(1)} s)`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      stoppingRef.current = false;
+    }
+  };
 
   if (!activeCaps.supports_voice_cloning) {
     return (
@@ -82,17 +139,8 @@ export function VoiceTtsClonePanel({
   }
 
   const toggleMic = async () => {
-    if (recording && recorderRef.current) {
-      if (recTimerRef.current) window.clearInterval(recTimerRef.current);
-      setRecording(false);
-      setRecLevel(0);
-      const res = await recorderRef.current.stop();
-      recorderRef.current = null;
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setWavB64(res.base64);
-      setPreviewUrl(URL.createObjectURL(res.blob));
-      setDurationMs(res.durationMs);
-      setFileName(de ? `Mikrofon (${(res.durationMs / 1000).toFixed(1)} s)` : `Mic (${(res.durationMs / 1000).toFixed(1)} s)`);
+    if (recorderRef.current) {
+      await stopMic();
       return;
     }
     try {
@@ -105,7 +153,7 @@ export function VoiceTtsClonePanel({
         ticks += 1;
         const elapsed = ticks * 0.1;
         setRecSec(elapsed);
-        if (elapsed >= 15) void toggleMic();
+        if (elapsed >= 15) void stopMic();
       }, 100);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
@@ -206,29 +254,54 @@ export function VoiceTtsClonePanel({
         </div>
 
         {source === "mic" ? (
-          <div className="flex flex-col gap-2.5 rounded-lg border border-border/50 bg-muted/15 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <Button type="button" size="sm" variant={recording ? "destructive" : "default"} onClick={() => void toggleMic()}>
-                {recording ? <SquareIcon className="size-3.5" /> : <MicIcon className="size-3.5" />}
-                {recording
-                  ? `${de ? "Stoppen" : "Stop"} (${recSec.toFixed(1)}s)`
-                  : de
-                    ? "3–10 s aufnehmen"
-                    : "Record 3–10s sample"}
-              </Button>
-              <span className="mono text-[11px] text-muted-foreground">
-                {durationMs > 0 ? `${(durationMs / 1000).toFixed(1)} s WAV` : "24 kHz Mono"}
-              </span>
+          micSupported ? (
+            <div className="flex flex-col gap-2.5 rounded-lg border border-border/50 bg-muted/15 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Button type="button" size="sm" variant={recording ? "destructive" : "default"} onClick={() => void toggleMic()}>
+                  {recording ? <SquareIcon className="size-3.5" /> : <MicIcon className="size-3.5" />}
+                  {recording
+                    ? `${de ? "Stoppen" : "Stop"} (${recSec.toFixed(1)}s)`
+                    : de
+                      ? "3–10 s aufnehmen"
+                      : "Record 3–10s sample"}
+                </Button>
+                <span className="mono text-[11px] text-muted-foreground">
+                  {durationMs > 0 ? `${(durationMs / 1000).toFixed(1)} s WAV` : "24 kHz Mono"}
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/50">
+                <div className="h-full bg-emerald-400 transition-all duration-75" style={{ width: `${Math.round(recLevel * 100)}%` }} />
+              </div>
+              {previewUrl ? (
+                <audio controls src={previewUrl} className="h-8 w-full">
+                  <track kind="captions" />
+                </audio>
+              ) : null}
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/50">
-              <div className="h-full bg-emerald-400 transition-all duration-75" style={{ width: `${Math.round(recLevel * 100)}%` }} />
+          ) : (
+            <div className="flex flex-col gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs">
+              <p className="font-medium text-foreground m-0">
+                {de
+                  ? "Browser-Mikrofon erfordert HTTPS oder localhost"
+                  : "Browser microphone requires HTTPS or localhost"}
+              </p>
+              <p className="text-[11px] text-muted-foreground m-0 leading-relaxed">
+                {de
+                  ? "Über unverschlüsseltes HTTP im LAN oder Home-Assistant-Ingress blockieren Browser den direkten Mikrofonzugriff. Nutze stattdessen einfach eine vorhandene Klar-Satelliten-Aufnahme oder lade eine WAV-Datei hoch."
+                  : "Browsers block direct microphone access over plain HTTP on LAN or Home Assistant Ingress. Use an existing Klar satellite recording or upload a WAV file instead."}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                <Button type="button" size="sm" variant="outline" onClick={() => setSource("upload")}>
+                  <UploadIcon className="size-3.5" />
+                  {msg.voiceTtsCloneUpload}
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => setSource("session")}>
+                  <AudioLinesIcon className="size-3.5" />
+                  {msg.voiceTtsCloneRecording}
+                </Button>
+              </div>
             </div>
-            {previewUrl ? (
-              <audio controls src={previewUrl} className="h-8 w-full">
-                <track kind="captions" />
-              </audio>
-            ) : null}
-          </div>
+          )
         ) : null}
 
         {source === "upload" ? (

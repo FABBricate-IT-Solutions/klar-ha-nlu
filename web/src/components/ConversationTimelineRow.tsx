@@ -14,7 +14,7 @@ import type { PersonSummary, VoiceSettings } from "./voice/voiceApi";
 import type { Messages } from "../i18n";
 import { sampleMiniPeaks, type UnifiedTimelineItem } from "../lib/correlateTimeline";
 import type { ConversationTurn, RefineBand } from "../types";
-import { refineBandLabel } from "../pages/ParsePage";
+import { refineBandLabel } from "../lib/refineBand";
 
 const VoiceSessionInspector = lazy(async () => {
   const mod = await import("./voice/VoiceSessionInspector");
@@ -94,7 +94,7 @@ export function ConversationTimelineRow({
         style={{ background: accent, boxShadow: `0 0 0 4px color-mix(in srgb, ${accent} 18%, transparent)` }}
         aria-hidden="true"
       />
-      <Card className={`klar-surface-card klar-timeline-card flex-1 min-w-0 ${expanded ? "border-primary/50" : ""}`}>
+      <Card className={`klar-surface-card klar-timeline-card flex-1 min-w-0 py-0 ${expanded ? "border-primary/50" : ""}`}>
         <CardContent className="grid min-w-0 gap-2.5 py-3.5">
           <div className="conv-head">
             <div className="flex flex-wrap items-center gap-2">

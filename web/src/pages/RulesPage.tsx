@@ -235,7 +235,8 @@ export function RulesPage({
   };
 
   const move = (from: number, to: number) => {
-    if (to < 0 || to >= rules.length) return;
+    if (!Number.isInteger(from) || from < 0 || from >= rules.length) return;
+    if (!Number.isInteger(to) || to < 0 || to >= rules.length || from === to) return;
     const next = [...rules];
     const [row] = next.splice(from, 1);
     next.splice(to, 0, row);

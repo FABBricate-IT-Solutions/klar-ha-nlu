@@ -25,12 +25,13 @@ regexes = [
     '''(?i)\bsecret\b''',
 ]
 
-# Public ONNX STT model catalog identifiers (e.g. `key: "cohere-transcribe-03-2026"`) are not API keys.
+# Public ONNX / GGUF model catalog identifiers (e.g. `key: "cohere-transcribe-03-2026"`) are not API keys.
 [[allowlists]]
-description = "Public ONNX model catalog keys in src/voice/models.rs"
+description = "Public ONNX and GGUF model catalog keys in src/voice/models.rs and src/voice/model_manifest.rs"
 paths = [
     '''src/voice/models\.rs$''',
+    '''src/voice/model_manifest\.rs$''',
 ]
 regexes = [
-    '''key:\s*"(?:cohere-transcribe-03-2026|parakeet-tdt-0\.6b-v3|whisper-[a-z0-9-]+)"''',
+    '''key:\s*"(?:cohere-transcribe-03-2026|parakeet-tdt-0\.6b-v3|whisper-[a-z0-9-]+|kokoro-[a-z0-9-]+|piper-[a-z0-9-]+|qwen[a-z0-9.-]+|smollm[a-z0-9.-]+|gemma[a-z0-9.-]+)"''',
 ]

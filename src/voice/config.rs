@@ -170,6 +170,7 @@ pub struct VoiceSettings {
     pub asr_boost_full_commands: bool,
     pub tts_engine: TtsEngineKind,
     pub tts_accelerator: SttAccelerator,
+    pub llm_accelerator: SttAccelerator,
     pub tts_upstream_url: String,
     pub tts_qwen_url: String,
     pub tts_qwen_model: String,
@@ -180,6 +181,10 @@ pub struct VoiceSettings {
     pub tts_speed: f32,
     pub tts_streaming: bool,
     pub tts_cache_enabled: bool,
+    pub tts_cache_max_entries: usize,
+    pub tts_cache_max_mb: usize,
+    /// Seconds before cached TTS replies expire (`0` = keep until LRU eviction).
+    pub tts_cache_ttl_s: u64,
 }
 
 impl Default for VoiceSettings {
@@ -221,6 +226,7 @@ impl Default for VoiceSettings {
             asr_boost_full_commands: true,
             tts_engine: TtsEngineKind::Auto,
             tts_accelerator: SttAccelerator::Auto,
+            llm_accelerator: SttAccelerator::Auto,
             tts_upstream_url: "http://127.0.0.1:8092/v1".to_string(),
             tts_qwen_url: String::new(),
             tts_qwen_model: "qwentts".to_string(),
@@ -231,6 +237,9 @@ impl Default for VoiceSettings {
             tts_speed: 1.05,
             tts_streaming: true,
             tts_cache_enabled: true,
+            tts_cache_max_entries: 128,
+            tts_cache_max_mb: 32,
+            tts_cache_ttl_s: 0,
         }
     }
 }
@@ -290,6 +299,9 @@ impl VoiceSettings {
         }
         if let Some(v) = env("KLAR_TTS_ACCELERATOR").and_then(|raw| SttAccelerator::from_str_loose(&raw)) {
             s.tts_accelerator = v;
+        }
+        if let Some(v) = env("KLAR_LLM_ACCELERATOR").and_then(|raw| SttAccelerator::from_str_loose(&raw)) {
+            s.llm_accelerator = v;
         }
         if let Some(v) = env("TTS_UPSTREAM_URL") {
             s.tts_upstream_url = v;
@@ -391,6 +403,7 @@ pub struct VoiceSettingsPatch {
     pub asr_boost_full_commands: Option<bool>,
     pub tts_engine: Option<TtsEngineKind>,
     pub tts_accelerator: Option<SttAccelerator>,
+    pub llm_accelerator: Option<SttAccelerator>,
     pub tts_upstream_url: Option<String>,
     pub tts_qwen_url: Option<String>,
     pub tts_qwen_model: Option<String>,
@@ -401,6 +414,9 @@ pub struct VoiceSettingsPatch {
     pub tts_speed: Option<f32>,
     pub tts_streaming: Option<bool>,
     pub tts_cache_enabled: Option<bool>,
+    pub tts_cache_max_entries: Option<usize>,
+    pub tts_cache_max_mb: Option<usize>,
+    pub tts_cache_ttl_s: Option<u64>,
 }
 
 const MAX_PROMPT_FILE_BYTES: usize = 16 * 1024;
@@ -665,6 +681,9 @@ impl VoiceSettingsStore {
         if let Some(v) = patch.tts_accelerator {
             guard.tts_accelerator = v;
         }
+        if let Some(v) = patch.llm_accelerator {
+            guard.llm_accelerator = v;
+        }
         if let Some(v) = patch.tts_upstream_url {
             let trimmed = v.trim();
             if !valid_http_url(trimmed) {
@@ -709,6 +728,15 @@ impl VoiceSettingsStore {
         }
         if let Some(v) = patch.tts_cache_enabled {
             guard.tts_cache_enabled = v;
+        }
+        if let Some(v) = patch.tts_cache_max_entries {
+            guard.tts_cache_max_entries = v.clamp(16, 2048);
+        }
+        if let Some(v) = patch.tts_cache_max_mb {
+            guard.tts_cache_max_mb = v.clamp(4, 512);
+        }
+        if let Some(v) = patch.tts_cache_ttl_s {
+            guard.tts_cache_ttl_s = v.min(604_800);
         }
 
         let json = serde_json::to_string_pretty(&*guard).map_err(|e| e.to_string())?;

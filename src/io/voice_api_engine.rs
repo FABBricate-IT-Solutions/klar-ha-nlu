@@ -5,7 +5,8 @@ use crate::io::state::AppState;
 use crate::io::voice_api::err_json;
 use crate::speech::{build_asr_boost_with_options, command_vocabulary_for_catalog, estimate_tokens, AsrBoostOptions, DEFAULT_MAX_TOKENS};
 use crate::voice::accel::SttAccelerator;
-use crate::voice::benchmark::{load_last_benchmark, run_auto_benchmark};
+use crate::voice::benchmark::{load_last_benchmark, run_auto_benchmark_full};
+use crate::voice::benchmark_llm::build_local_endpoint;
 use crate::voice::config::{EosMode, UpstreamMode, VoiceSettingsPatch};
 use crate::voice::tts::{
     pcm16_resample_channels, pcm16_to_wav_channels, streaming_wav_header, TtsAudioChunk, TtsEngineKind, TtsSynthOptions,
@@ -58,6 +59,7 @@ async fn get_benchmark(State(state): State<AppState>) -> ApiResult {
 struct BenchmarkRunIn {
     run_stt: Option<bool>,
     run_tts: Option<bool>,
+    run_llm: Option<bool>,
     apply: Option<bool>,
     language: Option<String>,
 }
@@ -65,10 +67,23 @@ struct BenchmarkRunIn {
 async fn post_benchmark(State(state): State<AppState>, Json(body): Json<BenchmarkRunIn>) -> ApiResult {
     let run_stt = body.run_stt.unwrap_or(true);
     let run_tts = body.run_tts.unwrap_or(true);
+    let run_llm = body.run_llm.unwrap_or(true);
     let apply = body.apply.unwrap_or(false);
-    let report = run_auto_benchmark(&state.voice, run_stt, run_tts, apply, body.language.as_deref())
+    let active_llm = state.llm.lock().await.clone();
+    let report = run_auto_benchmark_full(&state.voice, run_stt, run_tts, run_llm, active_llm.as_ref(), apply, body.language.as_deref())
         .await
         .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+    if apply && report.recommendation.llm_provider.as_deref() == Some("local") {
+        if let Some(model_key) = report.recommendation.llm_model.as_deref() {
+            if let Ok(ep) = build_local_endpoint(model_key) {
+                let mut llm_guard = state.llm.lock().await;
+                let can_replace = llm_guard.as_ref().is_none_or(|cur| cur.is_native_local());
+                if can_replace && crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok() {
+                    *llm_guard = Some(ep);
+                }
+            }
+        }
+    }
     Ok(Json(json!(report)))
 }
 
@@ -563,21 +578,30 @@ struct TurboPresetIn {
 async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<TurboPresetIn>>) -> ApiResult {
     let apply = body.and_then(|b| b.0.apply).unwrap_or(true);
     let current = state.voice.settings.get();
-    let probe_url = if !current.tts_upstream_url.trim().is_empty() {
-        current.tts_upstream_url.trim().to_string()
-    } else if !current.stt_upstream_url.trim().is_empty() {
+    let stt_probe_url = if !current.stt_upstream_url.trim().is_empty() {
         current.stt_upstream_url.trim().to_string()
+    } else if !current.tts_upstream_url.trim().is_empty() {
+        current.tts_upstream_url.trim().to_string()
     } else {
         "http://127.0.0.1:8092/v1".to_string()
     };
+    let tts_probe_url =
+        if !current.tts_upstream_url.trim().is_empty() { current.tts_upstream_url.trim().to_string() } else { stt_probe_url.clone() };
 
-    let remote_models = if !probe_url.is_empty() { state.voice.tts.probe_upstream_models(&probe_url).await } else { Vec::new() };
-    let has_remote = |needle: &str| remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
-    let local_models = state.voice.models.list();
+    let (stt_remote_models, tts_remote_models) = if stt_probe_url == tts_probe_url {
+        let list = if !stt_probe_url.is_empty() { state.voice.tts.probe_upstream_models(&stt_probe_url).await } else { Vec::new() };
+        (list.clone(), list)
+    } else {
+        tokio::join!(state.voice.tts.probe_upstream_models(&stt_probe_url), state.voice.tts.probe_upstream_models(&tts_probe_url),)
+    };
+    let has_stt_remote = |needle: &str| stt_remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
+    let has_remote = |needle: &str| tts_remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
+    let models_mgr = Arc::clone(&state.voice.models);
+    let local_models = tokio::task::spawn_blocking(move || models_mgr.list()).await.unwrap_or_default();
     let has_local = |key: &str| local_models.iter().any(|m| m.key == key && m.present);
 
     // 1. Pick fastest verified STT (preferring speculative live-streamed GPU Cohere Nano: ~25–35 ms post-EOS + 100% DE accuracy!)
-    let (stt_mode, stt_model, stt_local_model, stt_est_ms, stt_reason) = if has_remote("cohere-transcribe-nano") {
+    let (stt_mode, stt_model, stt_local_model, stt_est_ms, stt_reason) = if has_stt_remote("cohere-transcribe-nano") {
         (
             UpstreamMode::AudiocppLive,
             Some("cohere-transcribe-nano".to_string()),
@@ -585,7 +609,7 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
             30u64,
             "Speculative live-streamed Cohere Transcribe Nano on Vulkan GPU (~25–35 ms post-EOS, 100% DE accuracy)".to_string(),
         )
-    } else if has_remote("lfm3-asr") {
+    } else if has_stt_remote("lfm3-asr") {
         (UpstreamMode::OpenaiHttp, Some("lfm3-asr".to_string()), None, 115u64, "Vulkan GPU lfm3-asr (~115 ms)".to_string())
     } else if has_local("parakeet-tdt-0.6b-v3") {
         (
@@ -638,12 +662,59 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
         (current.tts_engine, current.tts_model.clone(), current.tts_voice.clone(), 120u64, "Kept active TTS engine".to_string())
     };
 
+    // 3. Pick fastest local Rust LLM (preferring GPU/NPU ONNX when GPU/NPU EP + ONNX model are available, else Pure-Rust GGUF CPU)
+    let active_llm = state.llm.lock().await.clone();
+    let gpu_or_npu_ready = crate::voice::accel::has_dynamic_gpu_ep() || crate::voice::accel::has_npu_ep();
+    let best_onnx_llm = ["qwen3-0.6b-onnx", "qwen2.5-0.5b-onnx", "smollm2-360m-onnx"].into_iter().find(|k| has_local(k));
+    let best_gguf_llm =
+        ["qwen3-0.6b-q4", "qwen2.5-0.5b-q4", "smollm2-360m-q4", "qwen3-1.7b-q4", "qwen2.5-1.5b-q4"].into_iter().find(|k| has_local(k));
+    let best_local_llm = if gpu_or_npu_ready { best_onnx_llm.or(best_gguf_llm) } else { best_gguf_llm.or(best_onnx_llm) };
+    let target_llm_accel = if gpu_or_npu_ready && best_onnx_llm.is_some() {
+        if crate::voice::accel::has_dynamic_gpu_ep() && crate::voice::accel::has_npu_ep() {
+            SttAccelerator::Hybrid
+        } else if crate::voice::accel::has_dynamic_gpu_ep() {
+            SttAccelerator::Gpu
+        } else {
+            SttAccelerator::Npu
+        }
+    } else {
+        SttAccelerator::Auto
+    };
+    let (llm_model_label, llm_est_ms, llm_reason, activate_local_llm): (Option<String>, Option<u64>, String, Option<String>) =
+        if let Some(ep) = active_llm.as_ref().filter(|e| !e.is_native_local()) {
+            (
+                Some(ep.model.clone()),
+                Some(180),
+                format!("Kept active external LLM {} ({}, no-thinking guard active)", ep.model, ep.provider.as_str()),
+                None,
+            )
+        } else if let Some(key) = best_local_llm {
+            let is_onnx = key.ends_with("-onnx");
+            (
+                Some(key.to_string()),
+                Some(if is_onnx && gpu_or_npu_ready { 90 } else { 180 }),
+                if is_onnx && gpu_or_npu_ready {
+                    format!("Built-in ONNX LLM {key} on {} (no-thinking prefill)", target_llm_accel.as_str().to_uppercase())
+                } else {
+                    format!("Built-in Pure-Rust GGUF {key} (KV-prefix cache + no-thinking prefill)")
+                },
+                Some(key.to_string()),
+            )
+        } else {
+            (
+                None,
+                None,
+                "Pure deterministic NLU (<1 ms) — download Qwen3 0.6B (GGUF CPU or ONNX GPU/NPU) for built-in refinement".to_string(),
+                None,
+            )
+        };
+
     let patch = VoiceSettingsPatch {
         finished_speaking: Some(EosMode::Turbo),
         trailing_silence_s: Some(0.02),
         stt_upstream_mode: Some(stt_mode),
         stt_upstream_url: if matches!(stt_mode, UpstreamMode::AudiocppLive | UpstreamMode::OpenaiHttp) {
-            Some(probe_url.clone())
+            Some(stt_probe_url.clone())
         } else {
             None
         },
@@ -657,12 +728,33 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
         tts_voice: Some(tts_voice.clone()),
         tts_streaming: Some(true),
         tts_cache_enabled: Some(true),
+        tts_cache_max_entries: Some(current.tts_cache_max_entries.max(256)),
+        tts_cache_max_mb: Some(current.tts_cache_max_mb.max(64)),
+        tts_cache_ttl_s: Some(0),
         tts_speed: Some(1.08),
+        llm_accelerator: Some(target_llm_accel),
         ..Default::default()
     };
 
     let updated = if apply {
         let s = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+        state.voice.local_stt.clear_cache();
+        state.voice.tts.clear_cache();
+        state.voice.tts.reconfigure_cache(&s);
+        state.voice.invalidate_asr_boost_cache();
+        crate::llm::set_local_llm_accelerator(s.llm_accelerator);
+        if let Some(ref key) = activate_local_llm {
+            if let Ok(ep) = build_local_endpoint(key) {
+                if crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok() {
+                    *state.llm.lock().await = Some(ep);
+                }
+            }
+            let key_bg = key.clone();
+            let lang_bg = s.default_language.clone();
+            tokio::task::spawn_blocking(move || {
+                let _ = crate::llm::global_local_llm().benchmark_model(&key_bg, &lang_bg);
+            });
+        }
         let tts_arc = Arc::clone(&state.voice.tts);
         let s_bg = s.clone();
         let lang_bg = s.default_language.clone();
@@ -673,9 +765,12 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
             "info",
             "turbo",
             format!(
-                "Activated Turbo Preset: EOS=0.14s, STT={} ({stt_est_ms}ms), TTS={} ({tts_ttfb_est_ms}ms TTFB)",
+                "Activated Turbo Preset: EOS=0.14s, STT={} ({stt_est_ms}ms), TTS={} ({tts_ttfb_est_ms}ms TTFB), LRU={}/{}, LLM={}",
                 stt_model.as_deref().or(stt_local_model.as_deref()).unwrap_or("current"),
-                tts_engine.as_str()
+                tts_engine.as_str(),
+                s.tts_cache_max_entries,
+                s.tts_cache_max_mb,
+                llm_model_label.as_deref().unwrap_or("nlu-only"),
             ),
         );
         s.redacted()
@@ -695,9 +790,12 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
             "stt_ms": stt_est_ms,
             "nlu_ms": nlu_ms,
             "tts_ttfb_ms": tts_ttfb_est_ms,
+            "llm_refine_ms": llm_est_ms,
         },
         "stt_reason": stt_reason,
         "tts_reason": tts_reason,
+        "llm_model": llm_model_label,
+        "llm_reason": llm_reason,
         "settings": updated,
     })))
 }

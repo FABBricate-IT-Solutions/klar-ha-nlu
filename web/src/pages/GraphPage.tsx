@@ -383,20 +383,20 @@ export function GraphPage({
       {/* Unified Filter & Search Strip */}
       <div className="klar-graph-toolbar mb-4">
         <div className="relative flex-1 min-w-[200px]">
-          <SearchIcon className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <SearchIcon className="size-3.5 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             ref={searchRef}
             value={query}
             autoComplete="off"
             placeholder={t.searchDevice}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-border bg-background"
+            className="input-with-icon w-full pe-3 py-2 text-xs rounded-lg border border-border bg-background"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            className={`chip ${filterMode === "all" && !selectedArea ? "active" : ""}`}
+            className={`chip ${filterMode === "all" && !selectedArea ? "on" : ""}`}
             onClick={() => {
               setFilterMode("all");
               setSelectedArea(null);
@@ -407,7 +407,7 @@ export function GraphPage({
           {satellites.length > 0 ? (
             <button
               type="button"
-              className={`chip ${filterMode === "satellite" ? "active" : ""}`}
+              className={`chip ${filterMode === "satellite" ? "on" : ""}`}
               onClick={() => setFilterMode((m) => (m === "satellite" ? "all" : "satellite"))}
             >
               <RadioIcon className="size-3 inline mr-1" />
@@ -417,7 +417,7 @@ export function GraphPage({
           {openTotal > 0 ? (
             <button
               type="button"
-              className={`chip ${filterMode === "open" ? "active" : ""}`}
+              className={`chip ${filterMode === "open" ? "on" : ""}`}
               onClick={() => setFilterMode((m) => (m === "open" ? "all" : "open"))}
             >
               {openTotal} {t.open}

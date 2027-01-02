@@ -90,7 +90,10 @@ export function LotseDock({
     };
   }, [width]);
 
-  const [everOpened, setEverOpened] = useState(false);
+  const [everOpened, setEverOpened] = useState(open);
+  if (open && !everOpened) {
+    setEverOpened(true);
+  }
   const mounted = open || everOpened;
 
   // Global Alt+L toggle + Escape to close + open automatically on contextual "Ask Lotse".
@@ -127,7 +130,8 @@ export function LotseDock({
   }, [open, onOpenChange]);
 
   const move = (clientX: number) => {
-    setWidth(clampWidth(window.innerWidth - clientX));
+    const rtl = document.documentElement.dir === "rtl";
+    setWidth(clampWidth(rtl ? clientX : window.innerWidth - clientX));
   };
 
   const wide = width >= 560;

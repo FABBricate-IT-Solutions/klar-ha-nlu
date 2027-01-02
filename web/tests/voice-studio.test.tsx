@@ -6,7 +6,9 @@ import { VoiceEnrollSheet } from "../src/components/voice/VoiceEnrollSheet";
 import { VoicePeople } from "../src/components/voice/VoicePeople";
 import { VoiceSatellites } from "../src/components/voice/VoiceSatellites";
 import { VoiceSessions } from "../src/components/voice/VoiceSessions";
+import { VoiceTtsClonePanel } from "../src/components/voice/VoiceTtsClonePanel";
 import { VoiceWaveform } from "../src/components/voice/VoiceWaveform";
+import { de as deMessages } from "../src/i18n/de";
 import {
   formatVoiceTime,
   voiceApi,
@@ -191,12 +193,12 @@ describe("Klar Voice routing & Studio UI", () => {
     expect(formatVoiceTime(Number.NaN)).toBe("—");
   });
 
-  it("renders rounded model sizes and Rust log entries with ts + target", () => {
+  it("renders rounded model sizes and Rust log entries with ts + target", async () => {
     const statusWithFloat: VoiceStatus = {
       ...sampleStatus,
       models: [{ ...sampleStatus.models[0], approx_mb: 2.299999952316284 }],
     };
-    renderUi(
+    const { user } = renderUi(
       <VoiceEngine
         status={statusWithFloat}
         logs={[{ ts: 1_767_000_000, level: "info", target: "wyoming", message: "Wyoming STT listening" }]}
@@ -204,12 +206,15 @@ describe("Klar Voice routing & Studio UI", () => {
         onRefresh={() => {}}
       />,
     );
+    await user.click(screen.getByRole("tab", { name: /Models/i }));
     expect(screen.getByText(/~2\.3 MB/)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: /System & Logs/i }));
+    await user.click(screen.getByRole("tab", { name: /Live Logs/i }));
     expect(screen.getByText("[wyoming]")).toBeInTheDocument();
     expect(screen.queryByText(/Invalid Date/)).not.toBeInTheDocument();
   });
 
-  it("visualizes live model download progress, speed, ETA, verifying state, and error retry", () => {
+  it("visualizes live model download progress, speed, ETA, verifying state, and error retry", async () => {
     const downloadingStatus: VoiceStatus = {
       ...sampleStatus,
       models: [
@@ -244,7 +249,10 @@ describe("Klar Voice routing & Studio UI", () => {
         },
       ],
     };
-    renderUi(<VoiceEngine status={downloadingStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={() => {}} />);
+    const { user } = renderUi(
+      <VoiceEngine status={downloadingStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={() => {}} />,
+    );
+    await user.click(screen.getByRole("tab", { name: /Modelle/i }));
 
     expect(screen.getByText("10.0 MB / 20.0 MB")).toBeInTheDocument();
     expect(screen.getByText("5.0 MB/s")).toBeInTheDocument();
@@ -385,7 +393,10 @@ describe("Klar Voice routing & Studio UI", () => {
       <VoiceEngine status={statusWithSecrets} logs={[]} locale="en" copy={voiceCopy("en")} onRefresh={() => {}} />,
     );
 
-    expect(screen.getAllByPlaceholderText("•••••••• (saved)").length).toBe(2);
+    await user.click(screen.getByRole("tab", { name: /Speech Input \(STT\)/i }));
+    expect(screen.getAllByPlaceholderText("•••••••• (saved)").length).toBe(1);
+    await user.click(screen.getByRole("tab", { name: /System & Logs/i }));
+    expect(screen.getAllByPlaceholderText("•••••••• (saved)").length).toBe(1);
     await user.click(screen.getByRole("button", { name: /Save/i }));
     expect(patchSpy).toHaveBeenCalledTimes(1);
     const sent = patchSpy.mock.calls[0][0];
@@ -531,6 +542,7 @@ describe("Klar Voice routing & Studio UI", () => {
       <VoiceEngine status={sampleStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={onRefresh} />,
     );
 
+    await user.click(screen.getByRole("tab", { name: /Spracheingabe \(STT\)/i }));
     const protocolSelect = screen.getByLabelText("Protokoll");
     await user.selectOptions(protocolSelect, "ha_stt");
 
@@ -663,5 +675,133 @@ describe("Klar Voice routing & Studio UI", () => {
       recognition_threshold_override: 0.5,
       other_voice_threshold_override: 0.29,
     });
+  });
+
+  it("handles missing navigator.mediaDevices in VoiceTtsClonePanel without throwing getUserMedia error", async () => {
+    const originalMediaDevices = navigator.mediaDevices;
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: undefined,
+      configurable: true,
+    });
+    try {
+      const { user } = renderUi(
+        <VoiceTtsClonePanel
+          activeCaps={{
+            engine: "neutts_mini",
+            model: "neutts-mini",
+            supports_standard_voices: true,
+            supports_voice_cloning: true,
+            supports_voice_design: false,
+            supports_streaming: true,
+            supports_speed: true,
+          }}
+          resolvedEngine="neutts_mini"
+          form={sampleStatus.settings}
+          msg={deMessages}
+          de={true}
+          testText="Hallo Klar"
+          onQuickSwitch={() => {}}
+          onPlayBlob={async () => {}}
+          onSaved={() => {}}
+        />,
+      );
+      // Defaults away from mic when mediaDevices is absent, and clicking Mikrofon shows helpful HTTPS notice.
+      expect(screen.getByRole("button", { name: /WAV-Datei wählen/i })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /Mikrofon/i }));
+      expect(screen.getByText(/Browser-Mikrofon erfordert HTTPS oder localhost/i)).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: originalMediaDevices,
+        configurable: true,
+      });
+    }
+  });
+
+  it("exposes configurable TTS Answer LRU Cache settings (max entries, RAM MB, TTL) and saves them", async () => {
+    const patchSpy = vi.spyOn(voiceApi, "patchSettings").mockImplementation(async (patch) => ({
+      ...sampleStatus.settings,
+      ...patch,
+    }));
+    const { user } = renderUi(
+      <VoiceEngine status={sampleStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={() => {}} />,
+    );
+    await user.click(screen.getByRole("tab", { name: /Sprachausgabe \(TTS\)/i }));
+    await user.click(screen.getByRole("button", { name: "512" }));
+    await user.click(screen.getByRole("button", { name: "64M" }));
+    await user.selectOptions(screen.getByLabelText("Lebensdauer (TTL)"), "3600");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(patchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tts_cache_max_entries: 512,
+        tts_cache_max_mb: 64,
+        tts_cache_ttl_s: 3600,
+      }),
+    );
+    patchSpy.mockRestore();
+  });
+
+  it("renders Smartphone & Browser Assist card and auto-matches LED ring entity in VoiceSatellites", async () => {
+    const hwSat: SatelliteView = {
+      entity_id: "assist_satellite.satellite1_db12c8_assist_satellit",
+      name: "Wohnzimmer Satellite",
+      state: "idle",
+      area: "Wohnzimmer",
+      voice_match_enabled: true,
+      trimming_enabled: true,
+      denoise_enabled: true,
+      isolation_enabled: true,
+      chime_cut_ms: 0,
+      policy: "groups",
+      allowed_people: [],
+      allowed_groups: [],
+      eos_override: "turbo",
+      recognition_threshold_override: null,
+      other_voice_threshold_override: null,
+      led_indicator_enabled: false,
+      led_entity: null,
+      led_effect: "breathe",
+      last_speaker: null,
+      last_transcript: null,
+      last_seen_at: null,
+    };
+    const appSat: SatelliteView = {
+      ...hwSat,
+      entity_id: "assist_satellite.default",
+      name: "Smartphone & Browser Assist",
+      area: null,
+      policy: "anyone",
+      eos_override: null,
+    };
+    const lights = [
+      { entity_id: "light.kuche", name: "Küche Licht", state: "off" },
+      { entity_id: "light.satellite1_db12c8_led_ring", name: "Wohnzimmer Satellite LED Ring", state: "off" },
+    ];
+    const patchSpy = vi.spyOn(voiceApi, "patchSatellite").mockResolvedValue(hwSat);
+    const { user } = renderUi(
+      <VoiceSatellites
+        satellites={[hwSat, appSat]}
+        people={[]}
+        haLights={lights}
+        settings={sampleStatus.settings}
+        locale="de"
+        copy={voiceCopy("de")}
+        onEnrollSatellite={() => {}}
+        onRefresh={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("Smartphone & Browser Assist")).toBeInTheDocument();
+    expect(screen.getByText("App / Browser")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Stimme im Browser trainieren/i })).toBeInTheDocument();
+
+    const ledTabs = screen.getAllByRole("tab", { name: /LED-Farbe/i });
+    await user.click(ledTabs[0]);
+    const ledSwitch = screen.getByRole("switch", { name: /Wohnzimmer Satellite.*LED/i });
+    await user.click(ledSwitch);
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.satellite1_db12c8_assist_satellit", {
+      led_indicator_enabled: true,
+      led_entity: "light.satellite1_db12c8_led_ring",
+    });
+    patchSpy.mockRestore();
   });
 });

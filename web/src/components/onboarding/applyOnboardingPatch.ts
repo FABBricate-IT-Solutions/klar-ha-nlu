@@ -79,6 +79,10 @@ export function applyOnboardingPatch({
 
   if (patch.llm_preset && patch.llm_preset !== "nlu_only") {
     llm.pickProvider(patch.llm_preset);
+    if (patch.llm_preset === "local") {
+      llm.setUrl("local://klar-rust");
+      if (patch.local_llm_model) llm.setModel(patch.local_llm_model);
+    }
     llm.setThinking(false);
     llmPresetApplied = true;
   }

@@ -1,11 +1,11 @@
-import { BanIcon, CheckCircle2Icon, PlayIcon, ShieldAlertIcon, SparklesIcon, TableIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { BanIcon, CheckCircle2Icon, PlayIcon, ShieldAlertIcon, SparklesIcon, TableIcon, UsersIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "../../api";
 import { SearchSelect } from "../SearchSelect";
 import { domainLabel, rbacCopy } from "./rbacCopy";
-import type { PermEffect, RbacCatalog, RbacConfig, RbacEvaluateOut, RbacPersonView } from "./rbacTypes";
+import type { PermEffect, RbacCatalog, RbacConfig, RbacEvaluateOut, RbacGroup, RbacPersonView, RbacRole } from "./rbacTypes";
 
 const SAMPLE_UTTERANCES_DE = [
   "Mach das Licht im Wohnzimmer an",
@@ -33,43 +33,7 @@ const MATRIX_COLUMNS = [
   { key: "cap:admin.settings", capability: "admin.settings", labelDe: "Admin", labelEn: "Admin" },
 ] as const;
 
-function quickLocalEval(
-  config: RbacConfig,
-  userId: string | undefined,
-  col: (typeof MATRIX_COLUMNS)[number],
-): PermEffect {
-  if (!config.enabled) return "allow";
-  const byId = new Map(config.roles.map((r) => [r.id, r]));
-  const roleList = [];
-  const seen = new Set<string>();
-
-  if (!userId || userId === "unknown") {
-    const r = byId.get(config.unknown_speaker_role_id) ?? byId.get("user");
-    if (r) roleList.push(r);
-  } else {
-    const b = config.user_bindings.find((item) => item.user_id === userId);
-    for (const rid of b?.role_ids ?? []) {
-      const r = byId.get(rid);
-      if (r && !seen.has(r.id)) {
-        seen.add(r.id);
-        roleList.push(r);
-      }
-    }
-    for (const g of config.groups) {
-      if (!g.member_ids.includes(userId)) continue;
-      for (const rid of g.role_ids) {
-        const r = byId.get(rid);
-        if (r && !seen.has(r.id)) {
-          seen.add(r.id);
-          roleList.push(r);
-        }
-      }
-    }
-    if (roleList.length === 0) {
-      const def = byId.get(config.default_role_id) ?? byId.get("user");
-      if (def) roleList.push(def);
-    }
-  }
+function evalRolesForCol(roleList: RbacRole[], col: (typeof MATRIX_COLUMNS)[number]): PermEffect {
   if (roleList.length === 0) return "allow";
 
   if ("capability" in col) {
@@ -99,6 +63,69 @@ function quickLocalEval(
   return bestDefault;
 }
 
+function quickLocalEval(
+  config: RbacConfig,
+  userId: string | undefined,
+  col: (typeof MATRIX_COLUMNS)[number],
+): PermEffect {
+  if (!config.enabled) return "allow";
+  const byId = new Map(config.roles.map((r) => [r.id, r]));
+  const roleList: RbacRole[] = [];
+  const seen = new Set<string>();
+
+  if (!userId || userId === "unknown") {
+    const r = byId.get(config.unknown_speaker_role_id) ?? byId.get("user");
+    if (r) roleList.push(r);
+  } else {
+    const b = config.user_bindings.find((item) => item.user_id === userId);
+    for (const rid of b?.role_ids ?? []) {
+      const r = byId.get(rid);
+      if (r && !seen.has(r.id)) {
+        seen.add(r.id);
+        roleList.push(r);
+      }
+    }
+    for (const g of config.groups) {
+      if (!g.member_ids.includes(userId)) continue;
+      for (const rid of g.role_ids) {
+        const r = byId.get(rid);
+        if (r && !seen.has(r.id)) {
+          seen.add(r.id);
+          roleList.push(r);
+        }
+      }
+    }
+    if (roleList.length === 0) {
+      const def = byId.get(config.default_role_id) ?? byId.get("user");
+      if (def) roleList.push(def);
+    }
+  }
+  return evalRolesForCol(roleList, col);
+}
+
+function quickLocalEvalGroup(
+  config: RbacConfig,
+  group: RbacGroup,
+  col: (typeof MATRIX_COLUMNS)[number],
+): PermEffect {
+  if (!config.enabled) return "allow";
+  const byId = new Map(config.roles.map((r) => [r.id, r]));
+  const roleList: RbacRole[] = [];
+  const seen = new Set<string>();
+  for (const rid of group.role_ids) {
+    const r = byId.get(rid);
+    if (r && !seen.has(r.id)) {
+      seen.add(r.id);
+      roleList.push(r);
+    }
+  }
+  if (roleList.length === 0) {
+    const def = byId.get(config.default_role_id) ?? byId.get("user");
+    if (def) roleList.push(def);
+  }
+  return evalRolesForCol(roleList, col);
+}
+
 export function PermissionSimulatorPanel({
   config,
   people,
@@ -112,7 +139,8 @@ export function PermissionSimulatorPanel({
 }) {
   const copy = rbacCopy(locale);
   const [mode, setMode] = useState<"utterance" | "target">("utterance");
-  const [userId, setUserId] = useState<string>(() => people[0]?.id ?? "unknown");
+  const [matrixFilter, setMatrixFilter] = useState<"all" | "people" | "groups">("all");
+  const [userId, setUserId] = useState<string>(() => people[0]?.id ?? (config.groups[0] ? `group:${config.groups[0].id}` : "unknown"));
   const [utterance, setUtterance] = useState(() =>
     copy.de ? SAMPLE_UTTERANCES_DE[1]! : SAMPLE_UTTERANCES_EN[1]!,
   );
@@ -141,21 +169,37 @@ export function PermissionSimulatorPanel({
     [catalog.capabilities, copy.de],
   );
 
+  const evalSeqRef = useRef(0);
+
+  const validSubject = useMemo(() => {
+    if (userId === "unknown") return userId;
+    if (userId.startsWith("group:")) {
+      const gid = userId.slice(6);
+      if (config.groups.some((g) => g.id === gid)) return userId;
+    } else if (people.some((p) => p.id === userId)) {
+      return userId;
+    }
+    return people[0]?.id ?? (config.groups[0] ? `group:${config.groups[0].id}` : "unknown");
+  }, [userId, people, config.groups]);
+
   const runEval = async (overrideUtterance?: string) => {
+    const seq = ++evalSeqRef.current;
     setBusy(true);
     setError("");
     try {
       const text = (overrideUtterance ?? utterance).trim();
+      const isGroup = validSubject.startsWith("group:");
+      const subject = isGroup ? { group_id: validSubject.slice(6), user_id: validSubject } : { user_id: validSubject };
       const body =
         mode === "utterance"
           ? {
-              user_id: userId,
+              ...subject,
               utterance: text,
               language: copy.de ? "de" : "en",
               config,
             }
           : {
-              user_id: userId,
+              ...subject,
               domain: domain || undefined,
               area: area || undefined,
               entity_id: entityId || undefined,
@@ -163,11 +207,11 @@ export function PermissionSimulatorPanel({
               config,
             };
       const out = await api.evaluateRbac(body);
-      setResult(out);
+      if (seq === evalSeqRef.current) setResult(out);
     } catch (err) {
-      setError(String(err));
+      if (seq === evalSeqRef.current) setError(String(err));
     } finally {
-      setBusy(false);
+      if (seq === evalSeqRef.current) setBusy(false);
     }
   };
 
@@ -226,16 +270,27 @@ export function PermissionSimulatorPanel({
               </label>
               <select
                 id="klar-sim-user"
-                value={userId}
+                value={validSubject}
                 onChange={(ev) => setUserId(ev.target.value)}
                 className="w-full"
               >
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-                <option value="unknown">{copy.unknownSpeaker}</option>
+                <optgroup label={copy.tabPeople}>
+                  {people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                  <option value="unknown">{copy.unknownSpeaker}</option>
+                </optgroup>
+                {config.groups.length > 0 ? (
+                  <optgroup label={copy.tabGroups}>
+                    {config.groups.map((g) => (
+                      <option key={`group:${g.id}`} value={`group:${g.id}`}>
+                        {g.name} ({copy.membersCount(g.member_ids.length)})
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
               </select>
             </div>
 
@@ -368,18 +423,40 @@ export function PermissionSimulatorPanel({
         </CardContent>
       </Card>
 
-      {/* At-a-glance Permission Matrix */}
+      {/* At-a-glance Permission Matrix (People & Groups) */}
       <Card className="klar-surface-card">
         <CardContent className="grid gap-3 py-4">
-          <h3 className="text-sm font-semibold m-0 flex items-center gap-1.5">
-            <TableIcon className="size-4 text-primary" aria-hidden="true" />
-            {copy.simMatrixTitle}
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold m-0 flex items-center gap-1.5">
+              <TableIcon className="size-4 text-primary" aria-hidden="true" />
+              {copy.simMatrixTitle}
+            </h3>
+            <div className="flex items-center gap-1.5">
+              {(
+                [
+                  { id: "all", label: copy.de ? "Alle" : "All" },
+                  { id: "people", label: `${copy.tabPeople} (${matrixRows.length})` },
+                  { id: "groups", label: `${copy.tabGroups} (${config.groups.length})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`chip cursor-pointer${matrixFilter === tab.id ? " on" : ""}`}
+                  onClick={() => setMatrixFilter(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">{copy.de ? "Person" : "Person"}</th>
+                  <th className="py-2 pr-3 font-medium">
+                    {copy.de ? "Person / Gruppe" : "Person / Group"}
+                  </th>
                   {MATRIX_COLUMNS.map((col) => (
                     <th key={col.key} className="py-2 px-2 font-medium text-center">
                       {copy.de ? col.labelDe : col.labelEn}
@@ -388,34 +465,123 @@ export function PermissionSimulatorPanel({
                 </tr>
               </thead>
               <tbody>
-                {matrixRows.map((row) => (
-                  <tr key={row.id} className="border-b border-border/50 last:border-b-0">
-                    <td className="py-2.5 pr-3 font-medium whitespace-nowrap">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="size-2.5 rounded-full shrink-0" style={{ background: row.color }} />
-                        {row.name}
-                      </span>
-                    </td>
-                    {MATRIX_COLUMNS.map((col) => {
-                      const eff = quickLocalEval(config, row.id, col);
-                      return (
-                        <td key={col.key} className="py-2 px-2 text-center">
-                          <span
-                            className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                              eff === "allow"
-                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                                : eff === "confirm"
-                                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                                  : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                            }`}
-                          >
-                            {eff === "allow" ? "✓" : eff === "confirm" ? "?" : "✕"}
-                          </span>
+                {matrixFilter !== "groups" ? (
+                  <>
+                    {matrixFilter === "all" && config.groups.length > 0 ? (
+                      <tr className="border-b border-border/40 bg-muted/20">
+                        <td colSpan={MATRIX_COLUMNS.length + 1} className="py-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          {copy.tabPeople} ({matrixRows.length})
                         </td>
+                      </tr>
+                    ) : null}
+                    {matrixRows.map((row) => {
+                      const active = userId === row.id;
+                      return (
+                        <tr
+                          key={row.id}
+                          onClick={() => setUserId(row.id)}
+                          className={`border-b border-border/50 last:border-b-0 cursor-pointer transition ${
+                            active ? "bg-primary/10" : "hover:bg-muted/20"
+                          }`}
+                        >
+                          <td className="py-2.5 pr-3 font-medium whitespace-nowrap">
+                            <span className="inline-flex items-center gap-2">
+                              <span className="size-2.5 rounded-full shrink-0" style={{ background: row.color }} />
+                              {row.name}
+                            </span>
+                          </td>
+                          {MATRIX_COLUMNS.map((col) => {
+                            const eff = quickLocalEval(config, row.id, col);
+                            return (
+                              <td key={col.key} className="py-2 px-2 text-center">
+                                <span
+                                  className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                                    eff === "allow"
+                                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                      : eff === "confirm"
+                                        ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                        : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                                  }`}
+                                >
+                                  {eff === "allow" ? "✓" : eff === "confirm" ? "?" : "✕"}
+                                </span>
+                              </td>
+                            );
+                          })}
+                        </tr>
                       );
                     })}
-                  </tr>
-                ))}
+                  </>
+                ) : null}
+
+                {matrixFilter !== "people" ? (
+                  <>
+                    {matrixFilter === "all" && config.groups.length > 0 ? (
+                      <tr className="border-b border-border/40 bg-muted/20">
+                        <td colSpan={MATRIX_COLUMNS.length + 1} className="py-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          {copy.tabGroups} ({config.groups.length})
+                        </td>
+                      </tr>
+                    ) : null}
+                    {config.groups.length === 0 && matrixFilter === "groups" ? (
+                      <tr>
+                        <td colSpan={MATRIX_COLUMNS.length + 1} className="py-6 text-center text-muted-foreground">
+                          {copy.noGroupsYet}
+                        </td>
+                      </tr>
+                    ) : null}
+                    {config.groups.map((group) => {
+                      const simKey = `group:${group.id}`;
+                      const active = userId === simKey;
+                      const roleNames = group.role_ids
+                        .map((rid) => config.roles.find((r) => r.id === rid)?.name)
+                        .filter(Boolean) as string[];
+                      return (
+                        <tr
+                          key={simKey}
+                          onClick={() => setUserId(simKey)}
+                          className={`border-b border-border/50 last:border-b-0 cursor-pointer transition ${
+                            active ? "bg-primary/10" : "hover:bg-muted/20"
+                          }`}
+                        >
+                          <td className="py-2.5 pr-3 font-medium whitespace-nowrap">
+                            <span className="inline-flex items-center gap-2">
+                              <span
+                                className="inline-flex size-5 items-center justify-center rounded-md shrink-0"
+                                style={{ background: `${group.color}26`, color: group.color }}
+                              >
+                                <UsersIcon className="size-3" aria-hidden="true" />
+                              </span>
+                              <span>{group.name}</span>
+                              <span className="chip text-[10px]">{copy.membersCount(group.member_ids.length)}</span>
+                              {roleNames.length > 0 ? (
+                                <span className="text-[10px] text-muted-foreground">{roleNames.join(", ")}</span>
+                              ) : null}
+                            </span>
+                          </td>
+                          {MATRIX_COLUMNS.map((col) => {
+                            const eff = quickLocalEvalGroup(config, group, col);
+                            return (
+                              <td key={col.key} className="py-2 px-2 text-center">
+                                <span
+                                  className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                                    eff === "allow"
+                                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                      : eff === "confirm"
+                                        ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                        : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                                  }`}
+                                >
+                                  {eff === "allow" ? "✓" : eff === "confirm" ? "?" : "✕"}
+                                </span>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </>
+                ) : null}
               </tbody>
             </table>
           </div>

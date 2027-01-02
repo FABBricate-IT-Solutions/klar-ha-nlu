@@ -27,8 +27,10 @@ export function VoiceThresholdSlider({
   onOtherChange: (v: number) => void;
 }) {
   const m = msg ?? (de ? dictionaries.de : dictionaries.en);
-  const safeOther = Math.max(0.05, Math.min(0.85, Number(otherValue.toFixed(2))));
-  const safeRec = Math.max(0.1, Math.min(0.95, Number(recValue.toFixed(2))));
+  const rawOther = Number.isFinite(otherValue) ? otherValue : 0.29;
+  const rawRec = Number.isFinite(recValue) ? recValue : 0.5;
+  const safeOther = Math.max(0.05, Math.min(0.85, Number(rawOther.toFixed(2))));
+  const safeRec = Math.max(0.1, Math.min(0.95, Number(rawRec.toFixed(2))));
   const otherPct = Math.round(safeOther * 100);
   const recPct = Math.round(safeRec * 100);
   const lowEnd = Math.min(otherPct, recPct);

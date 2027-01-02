@@ -125,6 +125,25 @@ export type TtsBenchCandidate = {
   error?: string | null;
 };
 
+export type LlmBenchCandidate = {
+  id: string;
+  provider: string;
+  model: string;
+  title: string;
+  backend?: string;
+  accelerator?: SttAccelerator | null;
+  engine_provider?: string;
+  device_class: string;
+  cold_ms: number;
+  ttft_ms: number;
+  total_ms: number;
+  tok_per_s: number;
+  cached_prefix_tokens?: number;
+  ok: boolean;
+  sample_reply: string;
+  error?: string | null;
+};
+
 export type BenchmarkReport = {
   ran_at: number;
   cpu_cores: number;
@@ -133,6 +152,7 @@ export type BenchmarkReport = {
   compiled_providers: string[];
   stt_candidates: SttBenchCandidate[];
   tts_candidates: TtsBenchCandidate[];
+  llm_candidates?: LlmBenchCandidate[];
   recommendation: {
     benchmark_language?: string;
     reference_phrase?: string;
@@ -151,6 +171,14 @@ export type BenchmarkReport = {
     tts_ttfb_ms?: number | null;
     tts_total_ms?: number | null;
     tts_reason: string;
+    llm_id?: string | null;
+    llm_provider?: string | null;
+    llm_model?: string | null;
+    llm_accelerator?: SttAccelerator | null;
+    llm_ttft_ms?: number | null;
+    llm_total_ms?: number | null;
+    llm_tok_per_s?: number | null;
+    llm_reason?: string;
     estimated_voice_pipeline_ms: number;
     recommended_eos: EosMode;
     applied: boolean;
@@ -259,6 +287,11 @@ export type TtsStatusSummary = {
   kokoro_local_available: boolean;
   kokoro_voices: string[];
   cache_entries: number;
+  cache_max_entries?: number;
+  cache_max_mb?: number;
+  cache_ttl_s?: number;
+  cache_bytes?: number;
+  cache_hit_rate?: number;
   cache_hits: number;
   cache_misses: number;
   last_ttfb_ms: number;
@@ -320,6 +353,7 @@ export type VoiceSettings = {
   asr_boost_full_commands?: boolean;
   tts_engine?: TtsEngineKind;
   tts_accelerator?: SttAccelerator;
+  llm_accelerator?: SttAccelerator;
   tts_upstream_url?: string;
   tts_qwen_url?: string;
   tts_qwen_model?: string;
@@ -331,6 +365,9 @@ export type VoiceSettings = {
   tts_speed?: number;
   tts_streaming?: boolean;
   tts_cache_enabled?: boolean;
+  tts_cache_max_entries?: number;
+  tts_cache_max_mb?: number;
+  tts_cache_ttl_s?: number;
 };
 
 export type HaEntityRef = { entity_id: string; name: string; state: string };
@@ -664,6 +701,10 @@ export const voiceApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
+  deleteSatellite: (entityId: string) =>
+    jsonReq<{ deleted: string }>(`/api/v2/voice/satellites/${encodeURIComponent(entityId)}`, {
+      method: "DELETE",
+    }),
   testSatelliteFeedback: (entityId: string, kind: "voice_match" | "authz" = "voice_match", mode?: RejectFeedbackMode) =>
     jsonReq<{ ok: boolean; satellite_id: string; kind: string; mode: RejectFeedbackMode }>(
       `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/test-feedback`,
@@ -738,15 +779,17 @@ export const voiceApi = {
 
   logs: async (limit = 100) => (await jsonReq<{ logs: VoiceLogEntry[] }>(`/api/v2/voice/logs?limit=${limit}`)).logs,
 
-  runBenchmark: (opts: { run_stt?: boolean; run_tts?: boolean; apply?: boolean; language?: string } = {}) =>
+  runBenchmark: (opts: { run_stt?: boolean; run_tts?: boolean; run_llm?: boolean; apply?: boolean; language?: string } = {}) =>
     jsonReq<BenchmarkReport>("/api/v2/voice/benchmark", { method: "POST", body: JSON.stringify(opts) }),
   applyTurboPreset: (apply = true) =>
     jsonReq<{
       applied: boolean;
       estimated_pipeline_ms: number;
-      breakdown: { eos_ms: number; stt_ms: number; nlu_ms: number; tts_ttfb_ms: number };
+      breakdown: { eos_ms: number; stt_ms: number; nlu_ms: number; tts_ttfb_ms: number; llm_refine_ms?: number | null };
       stt_reason: string;
       tts_reason: string;
+      llm_model?: string | null;
+      llm_reason?: string;
       settings: VoiceSettings;
     }>("/api/v2/voice/presets/turbo", { method: "POST", body: JSON.stringify({ apply }) }),
   sttTrainerStatus: () => jsonReq<SttTrainerStatus>("/api/v2/voice/stt-trainer"),

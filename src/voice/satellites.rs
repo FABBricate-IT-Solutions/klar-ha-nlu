@@ -25,6 +25,9 @@ where
 }
 
 pub const MAX_CHIME_CUT_MS: u32 = 2000;
+/// Built-in virtual satellite used for Home Assistant Companion App (Smartphone), Browser Assist,
+/// and any Wyoming STT client without an active hardware `assist_satellite.*` entity.
+pub const DEFAULT_SATELLITE_ID: &str = "assist_satellite.default";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -73,8 +76,8 @@ impl SatelliteConfig {
 impl Default for SatelliteConfig {
     fn default() -> Self {
         Self {
-            entity_id: "assist_satellite.default".to_string(),
-            name: "Default Satellite".to_string(),
+            entity_id: DEFAULT_SATELLITE_ID.to_string(),
+            name: "Smartphone & Browser Assist".to_string(),
             area: None,
             voice_match_enabled: true,
             policy: AccessPolicy::Anyone,
@@ -191,10 +194,15 @@ impl SatelliteStore {
                 }
             }
         }
+        // Always expose the built-in virtual satellite for Smartphone (HA Companion App) & Browser Assist
+        // so operators can tune Voice Match, RBAC group policies, Smart-EOS, and DSP for mobile/web turns.
+        map.entry(DEFAULT_SATELLITE_ID.to_string()).or_default();
+        let mut init_rt = HashMap::new();
+        init_rt.insert(DEFAULT_SATELLITE_ID.to_string(), SatelliteRuntime { state: "idle".to_string(), ..SatelliteRuntime::default() });
         Self {
             path,
             configs: RwLock::new(map),
-            runtime: RwLock::new(HashMap::new()),
+            runtime: RwLock::new(init_rt),
             active_enroll: RwLock::new(HashMap::new()),
             state_notify: Arc::new(Notify::new()),
         }
@@ -259,6 +267,8 @@ impl SatelliteStore {
         }
         rt.state = state.to_string();
         rt.last_seen_at = Some(now);
+        drop(rts);
+        self.state_notify.notify_waiters();
     }
 
     /// Update live satellite state and return measured TTS playback duration (ms) on `responding -> idle`.
@@ -281,7 +291,9 @@ impl SatelliteStore {
             if rt.state != "responding" {
                 rt.responding_since = Some(now);
             }
+            rt.listening_since = None;
         } else if state == "idle" {
+            rt.listening_since = None;
             if let Some(since) = rt.responding_since.take() {
                 rt.last_responded_at = Some(now);
                 let elapsed = ((now - since).max(0.0) * 1000.0).round() as u64;
@@ -289,6 +301,8 @@ impl SatelliteStore {
                     tts_ms = Some(elapsed);
                 }
             }
+        } else if state == "unavailable" || state == "unknown" {
+            rt.listening_since = None;
         }
         rt.state = state.to_string();
         rt.last_seen_at = Some(now);
@@ -312,6 +326,8 @@ impl SatelliteStore {
                 break;
             };
             let notified = self.state_notify.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
             if self.is_idle(entity_id) {
                 break;
             }
@@ -342,70 +358,92 @@ impl SatelliteStore {
             }
         }
         let mut cfgs = self.configs.write();
-        let cfg = cfgs.get_mut(entity_id).ok_or_else(|| format!("satellite '{entity_id}' not found"))?;
+        let prev = cfgs.get(entity_id).cloned().ok_or_else(|| format!("satellite '{entity_id}' not found"))?;
+        let mut next = prev.clone();
         if let Some(n) = patch.name {
             if !n.trim().is_empty() {
-                cfg.name = n.trim().to_string();
+                next.name = n.trim().to_string();
             }
         }
         if let Some(v) = patch.voice_match_enabled {
-            cfg.voice_match_enabled = v;
+            next.voice_match_enabled = v;
         }
         if let Some(v) = patch.policy {
-            cfg.policy = v;
+            next.policy = v;
         }
         if let Some(v) = patch.allowed_people {
-            cfg.allowed_people = v;
+            next.allowed_people = v;
         }
         if let Some(v) = patch.allowed_groups {
-            cfg.allowed_groups = v;
+            next.allowed_groups = v;
         }
         if let Some(v) = patch.trimming_enabled {
-            cfg.trimming_enabled = v;
+            next.trimming_enabled = v;
         }
         if let Some(v) = patch.denoise_enabled {
-            cfg.denoise_enabled = v;
+            next.denoise_enabled = v;
         }
         if let Some(v) = patch.isolation_enabled {
-            cfg.isolation_enabled = v;
+            next.isolation_enabled = v;
         }
         if let Some(v) = patch.agc_enabled {
-            cfg.agc_enabled = v;
+            next.agc_enabled = v;
         }
         if let Some(v) = patch.chime_cut_ms {
-            cfg.chime_cut_ms = v.min(MAX_CHIME_CUT_MS);
+            next.chime_cut_ms = v.min(MAX_CHIME_CUT_MS);
         }
         if let Some(v) = patch.eos_override {
-            cfg.eos_override = v;
+            next.eos_override = v;
         }
         if let Some(v) = patch.recognition_threshold_override {
-            cfg.recognition_threshold_override = v.map(|x| (x.clamp(0.10, 0.95) * 100.0).round() / 100.0);
+            next.recognition_threshold_override = v.map(|x| (x.clamp(0.10, 0.95) * 100.0).round() / 100.0);
         }
         if let Some(v) = patch.other_voice_threshold_override {
-            cfg.other_voice_threshold_override = v.map(|x| (x.clamp(0.05, 0.85) * 100.0).round() / 100.0);
+            next.other_voice_threshold_override = v.map(|x| (x.clamp(0.05, 0.85) * 100.0).round() / 100.0);
         }
         if let Some(v) = patch.reject_feedback_override {
-            cfg.reject_feedback_override = v;
+            next.reject_feedback_override = v;
         }
         if let Some(v) = patch.led_entity {
-            cfg.led_entity = v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+            next.led_entity = v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
         }
         if let Some(v) = patch.led_indicator_enabled {
-            cfg.led_indicator_enabled = v;
+            next.led_indicator_enabled = v;
         }
         if let Some(v) = patch.led_effect {
             let trimmed = v.trim().to_ascii_lowercase();
             if matches!(trimmed.as_str(), "blink" | "double_blink" | "pulse" | "breathe" | "solid" | "rainbow") {
-                cfg.led_effect = trimmed;
+                next.led_effect = trimmed;
             }
         }
-        let cloned = cfg.clone();
-        self.save_locked(&cfgs)?;
+        cfgs.insert(entity_id.to_string(), next.clone());
+        if let Err(err) = self.save_locked(&cfgs) {
+            cfgs.insert(entity_id.to_string(), prev);
+            return Err(err);
+        }
         drop(cfgs);
 
         let mut rt = self.runtime.read().get(entity_id).cloned().unwrap_or_default();
         rt.enrolling_person_id = self.active_enroll.read().get(entity_id).map(|e| e.person_id.clone());
-        Ok(SatelliteView { config: cloned, runtime: rt })
+        Ok(SatelliteView { config: next, runtime: rt })
+    }
+
+    pub fn delete(&self, entity_id: &str) -> Result<(), String> {
+        if entity_id == DEFAULT_SATELLITE_ID {
+            return Err("cannot delete built-in Smartphone & Browser Assist satellite".to_string());
+        }
+        let mut cfgs = self.configs.write();
+        let Some(prev) = cfgs.remove(entity_id) else {
+            return Err(format!("satellite '{entity_id}' not found"));
+        };
+        if let Err(err) = self.save_locked(&cfgs) {
+            cfgs.insert(entity_id.to_string(), prev);
+            return Err(err);
+        }
+        drop(cfgs);
+        self.runtime.write().remove(entity_id);
+        self.active_enroll.write().remove(entity_id);
+        Ok(())
     }
 
     pub fn correlate_active_satellite(&self) -> Option<SatelliteConfig> {
@@ -414,11 +452,15 @@ impl SatelliteStore {
         let best_id = rts
             .iter()
             .filter_map(|(id, rt)| {
+                if id == DEFAULT_SATELLITE_ID {
+                    return None;
+                }
                 let ts = rt.listening_since?;
-                (rt.state == "listening" || (now - ts) <= 6.0).then_some((id.clone(), ts))
+                let is_listening = rt.state == "listening";
+                (is_listening || (rt.state == "processing" && (now - ts) <= 6.0)).then_some((id.clone(), is_listening, ts))
             })
-            .max_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(id, _)| id)?;
+            .max_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.total_cmp(&b.2)))
+            .map(|(id, _, _)| id)?;
         drop(rts);
         Some(self.get_config(&best_id))
     }
@@ -426,6 +468,9 @@ impl SatelliteStore {
     pub fn record_turn_result(&self, entity_id: &str, speaker: Option<RecognizedSpeaker>, transcript: Option<String>) {
         let mut rts = self.runtime.write();
         let rt = rts.entry(entity_id.to_string()).or_default();
+        if entity_id == DEFAULT_SATELLITE_ID && rt.state == "unknown" {
+            rt.state = "idle".to_string();
+        }
         if speaker.is_some() {
             rt.last_speaker = speaker;
         }
@@ -462,5 +507,40 @@ impl SatelliteStore {
         let json = serde_json::to_string_pretty(&SatellitesFile { satellites: list }).map_err(|e| e.to_string())?;
         fs::write(&tmp, json).map_err(|e| e.to_string())?;
         fs::rename(&tmp, &self.path).map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn smartphone_browser_default_satellite_is_always_listed_patchable_and_protected() {
+        let dir = std::env::temp_dir().join(format!("klar-sat-test-{}", uuid::Uuid::new_v4()));
+        let store = SatelliteStore::load(&dir);
+
+        let list = store.list();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].config.entity_id, DEFAULT_SATELLITE_ID);
+        assert_eq!(list[0].runtime.state, "idle");
+
+        let patched = store
+            .patch(DEFAULT_SATELLITE_ID, SatellitePatch { policy: Some(AccessPolicy::Enrolled), ..Default::default() })
+            .expect("patch default satellite");
+        assert_eq!(patched.config.policy, AccessPolicy::Enrolled);
+        assert!(store.delete(DEFAULT_SATELLITE_ID).is_err());
+
+        // Hardware satellite transitions to responding/idle must not hijack a Smartphone Assist turn.
+        store.upsert_discovered("assist_satellite.wz", "Wohnzimmer", "listening", Some("Wohnzimmer".into()));
+        assert_eq!(store.correlate_active_satellite().map(|c| c.entity_id), Some("assist_satellite.wz".into()));
+        store.update_state("assist_satellite.wz", "responding", None);
+        assert!(store.correlate_active_satellite().is_none());
+        store.update_state("assist_satellite.wz", "idle", None);
+        assert!(store.correlate_active_satellite().is_none());
+
+        // Stale hardware satellite can be deleted cleanly.
+        store.delete("assist_satellite.wz").expect("delete stale satellite");
+        assert_eq!(store.list().len(), 1);
+        let _ = fs::remove_dir_all(&dir);
     }
 }

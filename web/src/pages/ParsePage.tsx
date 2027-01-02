@@ -10,6 +10,7 @@ import { PolicyPath } from "../components/PolicyPath";
 import { SearchSelect, withCurrent } from "../components/SearchSelect";
 import { askLotse } from "../components/lotse/lotseAsk";
 import type { Messages } from "../i18n";
+import { refineBandLabel } from "../lib/refineBand";
 import { effectiveRefineBands, type ParseResult, type RefineBand, type Settings } from "../types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -106,22 +107,7 @@ export function labChatLike(result: ParseResult | null): boolean {
 
 const STATUS_INTENTS = new Set(["HassGetState", "HassClimateGetTemperature", "MassGetQueue", "KlarGetCalendarEvents"]);
 
-export function refineBandLabel(band: RefineBand, t: Messages): string {
-  switch (band) {
-    case "status":
-      return t.refineBandStatus;
-    case "command":
-      return t.refineBandCommand;
-    case "prompt":
-      return t.refineBandPrompt;
-    case "reject":
-      return t.refineBandReject;
-    default: {
-      const exhaustive: never = band;
-      return exhaustive;
-    }
-  }
-}
+export { refineBandLabel };
 
 export function refineBandOf(result: ParseResult | null): RefineBand | null {
   if (!result) return null;

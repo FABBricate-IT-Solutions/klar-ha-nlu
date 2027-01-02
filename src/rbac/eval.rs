@@ -64,6 +64,38 @@ pub fn resolve_user_roles<'a>(config: &'a RbacConfig, user_id: Option<&str>) -> 
     let mut out: Vec<(&'a RbacRole, EffectiveRoleRef)> = Vec::new();
     let mut seen = BTreeSet::new();
 
+    // Direct group simulation target (`group:<id>`): evaluate the group's own assigned roles
+    // (falling back to `default_role_id` when the group has no explicit roles yet).
+    if let Some(raw_gid) = uid.strip_prefix("group:").map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(group) = config.groups.iter().find(|g| g.id == raw_gid || g.name.eq_ignore_ascii_case(raw_gid)) {
+            for rid in &group.role_ids {
+                if let Some(&role) = by_id.get(rid.as_str()) {
+                    if seen.insert(role.id.as_str()) {
+                        out.push((
+                            role,
+                            EffectiveRoleRef {
+                                id: role.id.clone(),
+                                name: role.name.clone(),
+                                color: role.color.clone(),
+                                via: format!("group:{}", group.name),
+                            },
+                        ));
+                    }
+                }
+            }
+        }
+        if out.is_empty() {
+            let fallback = by_id.get(config.default_role_id.as_str()).or_else(|| by_id.get(BUILTIN_USER_ROLE_ID)).copied();
+            if let Some(role) = fallback {
+                out.push((
+                    role,
+                    EffectiveRoleRef { id: role.id.clone(), name: role.name.clone(), color: role.color.clone(), via: "default".into() },
+                ));
+            }
+        }
+        return out;
+    }
+
     if let Some(binding) = config.user_bindings.iter().find(|b| b.user_id == uid) {
         for rid in &binding.role_ids {
             if let Some(&role) = by_id.get(rid.as_str()) {
@@ -156,11 +188,10 @@ pub fn evaluate_intent_at(
         .or_else(|| entity_rec.map(|e| e.domain.as_str()))
         .or_else(|| entity_id.and_then(|id| id.split_once('.').map(|(d, _)| d)));
     let area = intent.slot("area").or_else(|| entity_rec.and_then(|e| e.area.as_deref()));
-    let floor = intent.slot("floor").or_else(|| {
-        area.and_then(|aid| home.areas.iter().find(|a| a.area_id.eq_ignore_ascii_case(aid))).and_then(|a| a.floor_id.as_deref())
-    });
-    let area_wide = entity_id.is_none() && (intent.slot("area").is_some() || intent.slot("floor").is_some());
+    let floor = intent.slot("floor").or_else(|| resolve_floor_from_area(area, home));
     let capability = capability_for_intent(&intent.name, domain);
+    let area_wide =
+        capability != "voice.read_status" && entity_id.is_none() && (intent.slot("area").is_some() || intent.slot("floor").is_some());
 
     evaluate_target_at(
         config,
@@ -225,9 +256,7 @@ pub fn evaluate_target_at(
         .or_else(|| entity_rec.map(|e| e.domain.as_str()))
         .or_else(|| query.entity_id.and_then(|id| id.split_once('.').map(|(d, _)| d)));
     let area = query.area.or_else(|| entity_rec.and_then(|e| e.area.as_deref()));
-    let floor = query.floor.or_else(|| {
-        area.and_then(|aid| home.areas.iter().find(|a| a.area_id.eq_ignore_ascii_case(aid))).and_then(|a| a.floor_id.as_deref())
-    });
+    let floor = query.floor.or_else(|| resolve_floor_from_area(area, home));
 
     // 1. Schedule check: if ALL roles have an enabled schedule that currently blocks, deny.
     let active_roles: Vec<&RbacRole> =
@@ -277,7 +306,10 @@ pub fn evaluate_target_at(
 
     // If this was a pure capability query with no smart-home target, we're allowed!
     if query.intent.is_none() && domain.is_none() && area.is_none() && floor.is_none() && query.entity_id.is_none() {
-        let granter = active_roles[0];
+        let granter = query
+            .capability
+            .and_then(|cap| active_roles.iter().copied().find(|r| r.permissions.capabilities.get(cap).copied().unwrap_or(true)))
+            .unwrap_or(active_roles[0]);
         return RbacDecision {
             effect: PermEffect::Allow,
             allowed: true,
@@ -379,7 +411,7 @@ fn eval_role_target(
     }
     if area_eval.is_none() {
         if let Some(floor_raw) = floor {
-            if let Some((k, &eff)) = p.floors.iter().find(|(k, _)| fold_umlaut(k) == fold_umlaut(floor_raw)) {
+            if let Some((k, &eff)) = lookup_floor(&p.floors, floor_raw, home) {
                 area_eval = Some((eff, "floor", format!("Floor '{k}' override")));
             }
         }
@@ -389,6 +421,8 @@ fn eval_role_target(
     let domain_eval: Option<(PermEffect, &'static str, String)> = domain.and_then(|dom| {
         p.domains.iter().find(|(k, _)| k.eq_ignore_ascii_case(dom)).map(|(k, &eff)| (eff, "domain", format!("Domain '{k}' override")))
     });
+
+    let has_location = area.is_some() || floor.is_some();
 
     // Combine explicit area + domain overrides inside the same role: Deny > Confirm > Allow
     match (area_eval, domain_eval) {
@@ -414,11 +448,12 @@ fn eval_role_target(
             }
         }
         (None, Some((de, dsrc, ddet))) => {
-            // If area is present and role has default_area = Deny/Confirm with no explicit allow for this area, enforce default_area!
-            if de == PermEffect::Allow && area.is_some() && p.default_area != PermEffect::Allow {
+            // If area/floor is present and role has default_area = Deny/Confirm with no explicit allow for this location,
+            // return non-explicit default_area so additive multi-role room grants can compose cleanly!
+            if de == PermEffect::Allow && has_location && p.default_area != PermEffect::Allow {
                 RoleTargetEval {
                     effect: p.default_area,
-                    explicit: true,
+                    explicit: false,
                     source: "default_area",
                     detail: format!("Default area policy ({:?})", p.default_area),
                 }
@@ -427,9 +462,9 @@ fn eval_role_target(
             }
         }
         (None, None) => {
-            let area_eff = if area.is_some() { p.default_area } else { PermEffect::Allow };
+            let area_eff = if has_location { p.default_area } else { PermEffect::Allow };
             let dom_eff = if domain.is_some() { p.default_domain } else { PermEffect::Allow };
-            if effect_rank(area_eff) >= effect_rank(dom_eff) && area.is_some() && area_eff != PermEffect::Allow {
+            if effect_rank(area_eff) >= effect_rank(dom_eff) && has_location && area_eff != PermEffect::Allow {
                 RoleTargetEval {
                     effect: area_eff,
                     explicit: false,
@@ -500,21 +535,63 @@ pub fn speak_rbac_denied(language: &str) -> String {
     }
 }
 
+fn resolve_floor_from_area<'a>(area: Option<&str>, home: &'a HomeGraph) -> Option<&'a str> {
+    let raw = area?;
+    let folded = fold_umlaut(raw);
+    home.areas
+        .iter()
+        .find(|a| a.area_id.eq_ignore_ascii_case(raw) || fold_umlaut(&a.area_id) == folded || fold_umlaut(&a.name) == folded)
+        .and_then(|a| a.floor_id.as_deref())
+}
+
+fn lookup_floor<'a>(map: &'a BTreeMap<String, PermEffect>, floor_raw: &str, home: &HomeGraph) -> Option<(&'a String, &'a PermEffect)> {
+    let folded = fold_umlaut(floor_raw);
+    if let Some(hit) = map.iter().find(|(k, _)| fold_umlaut(k) == folded) {
+        return Some(hit);
+    }
+    if let Some(frec) = home
+        .floors
+        .iter()
+        .find(|f| f.floor_id.eq_ignore_ascii_case(floor_raw) || fold_umlaut(&f.floor_id) == folded || fold_umlaut(&f.name) == folded)
+    {
+        let fid = fold_umlaut(&frec.floor_id);
+        let fname = fold_umlaut(&frec.name);
+        if let Some(hit) = map.iter().find(|(k, _)| {
+            let kf = fold_umlaut(k);
+            kf == fid || kf == fname
+        }) {
+            return Some(hit);
+        }
+    }
+    None
+}
+
+fn prev_weekday(day: &str) -> &'static str {
+    match day.to_ascii_lowercase().as_str() {
+        "mon" => "sun",
+        "tue" => "mon",
+        "wed" => "tue",
+        "thu" => "wed",
+        "fri" => "thu",
+        "sat" => "fri",
+        "sun" => "sat",
+        _ => "mon",
+    }
+}
+
 fn schedule_allows(schedule: Option<&TimeSchedule>, now_min: u16, weekday: &str) -> bool {
     let Some(sched) = schedule.filter(|s| s.enabled) else {
         return true;
     };
-    if !sched.days.is_empty() && !sched.days.iter().any(|d| d.eq_ignore_ascii_case(weekday)) {
-        return false;
-    }
+    let day_ok = |d: &str| sched.days.is_empty() || sched.days.iter().any(|x| x.eq_ignore_ascii_case(d));
     let (Some(from), Some(until)) = (parse_hm(&sched.from), parse_hm(&sched.until)) else {
-        return true;
+        return day_ok(weekday);
     };
     if from <= until {
-        now_min >= from && now_min <= until
+        day_ok(weekday) && now_min >= from && now_min <= until
     } else {
-        // Overnight window (e.g. 20:00 – 06:00)
-        now_min >= from || now_min <= until
+        // Overnight window (e.g. 20:00 – 06:00): post-midnight belongs to the previous weekday's schedule!
+        (now_min >= from && day_ok(weekday)) || (now_min <= until && day_ok(prev_weekday(weekday)))
     }
 }
 
@@ -663,6 +740,17 @@ mod tests {
         let late = evaluate_intent_at(&cfg, Some("person-max"), &light_ok, &home, 21 * 60 + 30, "thu");
         assert_eq!(late.effect, PermEffect::Deny);
         assert_eq!(late.source, "schedule");
+
+        // Direct group simulation (`group:kinder`) evaluates the group's own assigned roles
+        let grp_allow = evaluate_intent_at(&cfg, Some("group:kinder"), &light_ok, &home, 14 * 60, "thu");
+        assert_eq!(grp_allow.effect, PermEffect::Allow);
+        assert_eq!(grp_allow.effective_roles[0].via, "group:Kinder");
+
+        let grp_confirm = evaluate_intent_at(&cfg, Some("group:kinder"), &climate, &home, 14 * 60, "thu");
+        assert_eq!(grp_confirm.effect, PermEffect::Confirm);
+
+        let grp_deny = evaluate_intent_at(&cfg, Some("group:kinder"), &lock, &home, 14 * 60, "thu");
+        assert_eq!(grp_deny.effect, PermEffect::Deny);
     }
 
     #[test]

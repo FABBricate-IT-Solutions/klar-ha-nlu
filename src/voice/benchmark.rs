@@ -3,6 +3,7 @@
 
 use crate::voice::accel::{detect_hardware, has_dynamic_gpu_ep, has_gpu_ep, has_npu_ep, SttAccelerator};
 use crate::voice::audio::{pcm16_to_f32, resample_linear};
+use crate::voice::benchmark_llm::{bench_all_llm, LlmBenchCandidate};
 use crate::voice::config::{EosMode, UpstreamMode, VoiceSettings, VoiceSettingsPatch, SAMPLE_RATE};
 use crate::voice::models::MODEL_SPECS;
 use crate::voice::stt_phonetics::word_error_rate;
@@ -85,6 +86,22 @@ pub struct BenchmarkRecommendation {
     pub tts_ttfb_ms: Option<u64>,
     pub tts_total_ms: Option<u64>,
     pub tts_reason: String,
+    #[serde(default)]
+    pub llm_id: Option<String>,
+    #[serde(default)]
+    pub llm_provider: Option<String>,
+    #[serde(default)]
+    pub llm_model: Option<String>,
+    #[serde(default)]
+    pub llm_accelerator: Option<SttAccelerator>,
+    #[serde(default)]
+    pub llm_ttft_ms: Option<u64>,
+    #[serde(default)]
+    pub llm_total_ms: Option<u64>,
+    #[serde(default)]
+    pub llm_tok_per_s: Option<f32>,
+    #[serde(default)]
+    pub llm_reason: String,
     pub estimated_voice_pipeline_ms: u64,
     pub recommended_eos: EosMode,
     pub applied: bool,
@@ -99,6 +116,8 @@ pub struct BenchmarkReport {
     pub compiled_providers: Vec<String>,
     pub stt_candidates: Vec<SttBenchCandidate>,
     pub tts_candidates: Vec<TtsBenchCandidate>,
+    #[serde(default)]
+    pub llm_candidates: Vec<LlmBenchCandidate>,
     pub recommendation: BenchmarkRecommendation,
 }
 
@@ -131,11 +150,23 @@ pub fn synthetic_benchmark_audio() -> Vec<f32> {
         .collect()
 }
 
-/// Run real hardware benchmarks across STT & TTS candidates and optionally auto-select winners.
+/// Run real hardware benchmarks across STT, TTS, and Local/External LLM Refinement candidates and optionally auto-select winners.
 pub async fn run_auto_benchmark(
     rt: &VoiceRuntime,
     run_stt: bool,
     run_tts: bool,
+    apply: bool,
+    language: Option<&str>,
+) -> Result<BenchmarkReport, String> {
+    run_auto_benchmark_full(rt, run_stt, run_tts, true, None, apply, language).await
+}
+
+pub async fn run_auto_benchmark_full(
+    rt: &VoiceRuntime,
+    run_stt: bool,
+    run_tts: bool,
+    run_llm: bool,
+    active_llm: Option<&crate::llm::LlmEndpoint>,
     apply: bool,
     language: Option<&str>,
 ) -> Result<BenchmarkReport, String> {
@@ -145,8 +176,9 @@ pub async fn run_auto_benchmark(
 
     let (stt_candidates, reference_phrase) = if run_stt { bench_all_stt(rt, &settings, &lang).await } else { (Vec::new(), String::new()) };
     let tts_candidates = if run_tts { bench_all_tts(rt, &settings, &lang).await } else { Vec::new() };
+    let llm_candidates = if run_llm { bench_all_llm(active_llm, &lang).await } else { Vec::new() };
 
-    let mut rec = build_recommendation(&stt_candidates, &tts_candidates, &settings, &lang, &reference_phrase);
+    let mut rec = build_recommendation(&stt_candidates, &tts_candidates, &llm_candidates, &settings, &lang, &reference_phrase);
 
     if apply {
         let mut patch = VoiceSettingsPatch::default();
@@ -166,11 +198,22 @@ pub async fn run_auto_benchmark(
             patch.tts_accelerator = rec.tts_accelerator;
             patch.tts_streaming = Some(true);
             patch.tts_cache_enabled = Some(true);
+            patch.tts_cache_max_entries = Some(settings.tts_cache_max_entries.max(256));
         }
-        patch.finished_speaking = Some(rec.recommended_eos);
-        patch.trailing_silence_s = Some(0.08);
-        if rt.settings.update(patch).is_ok() {
+        if let Some(llm_acc) = rec.llm_accelerator {
+            patch.llm_accelerator = Some(llm_acc);
+        }
+        if rec.stt_warm_ms.is_some() {
+            patch.finished_speaking = Some(rec.recommended_eos);
+            patch.trailing_silence_s = Some(0.08);
+        }
+        if let Ok(saved) = rt.settings.update(patch) {
             rt.local_stt.clear_cache();
+            if rec.tts_engine.is_some() {
+                rt.tts.clear_cache();
+                rt.tts.reconfigure_cache(&saved);
+            }
+            crate::llm::set_local_llm_accelerator(saved.llm_accelerator);
             rec.applied = true;
         }
     }
@@ -183,6 +226,7 @@ pub async fn run_auto_benchmark(
         compiled_providers: hw_auto.compiled_providers,
         stt_candidates,
         tts_candidates,
+        llm_candidates,
         recommendation: rec,
     };
     save_last_benchmark(&rt.voice_dir, &report);
@@ -583,8 +627,9 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             }
         }
         // Also benchmark local Piper VITS ONNX & offline SVOX PicoTTS when installed locally.
+        let lang_l = lang.to_ascii_lowercase();
         if rt.tts.piper.is_available() {
-            let p_voice = if lang.starts_with("en") { "piper-en-lessac" } else { "piper-de-thorsten" };
+            let p_voice = if lang_l.starts_with("en") { "piper-en-lessac" } else { "piper-de-thorsten" };
             let _ = rt
                 .tts
                 .synthesize_pcm(
@@ -634,7 +679,7 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             }
         }
         if crate::voice::tts_piper::is_picotts_available() {
-            let pv = if lang.starts_with("de") { "de-DE" } else { "en-US" };
+            let pv = if lang_l.starts_with("de") { "de-DE" } else { "en-US" };
             if let Ok((_, meta)) = rt
                 .tts
                 .synthesize_pcm(
@@ -790,12 +835,14 @@ fn benchmark_accel_plan(static_shape_model: bool) -> Vec<(SttAccelerator, String
 fn build_recommendation(
     stt: &[SttBenchCandidate],
     tts: &[TtsBenchCandidate],
+    llm: &[LlmBenchCandidate],
     settings: &VoiceSettings,
     language: &str,
     reference_phrase: &str,
 ) -> BenchmarkRecommendation {
     let best_stt = stt.iter().find(|c| c.ok);
     let best_tts = tts.iter().find(|c| c.ok);
+    let best_llm = llm.iter().find(|c| c.ok);
     let lang_upper = language.to_ascii_uppercase();
 
     let (stt_id, stt_mode, stt_model, stt_accelerator, stt_warm_ms, stt_quality_score, stt_reason) = match best_stt {
@@ -836,12 +883,42 @@ fn build_recommendation(
         None => (None, None, None, None, None, None, None, "No TTS candidate succeeded during benchmark".to_string()),
     };
 
-    let eos = if stt_warm_ms.unwrap_or(500) <= 250 {
-        EosMode::UltraFast
-    } else if stt_warm_ms.unwrap_or(500) <= 500 {
-        EosMode::Fast
-    } else {
-        settings.finished_speaking
+    let (llm_id, llm_provider, llm_model, llm_accelerator, llm_ttft_ms, llm_total_ms, llm_tok_per_s, llm_reason) = match best_llm {
+        Some(c) => (
+            Some(c.id.clone()),
+            Some(c.provider.clone()),
+            Some(c.model.clone()),
+            c.accelerator,
+            Some(c.ttft_ms),
+            Some(c.total_ms),
+            Some(c.tok_per_s),
+            format!(
+                "Fastest {lang_upper} LLM refinement: {} on {} ({}, TTFT {} ms, total {} ms, {:.1} tok/s{})",
+                c.title,
+                c.engine_provider,
+                c.device_class.to_uppercase(),
+                c.ttft_ms,
+                c.total_ms,
+                c.tok_per_s,
+                if c.cached_prefix_tokens > 0 { format!(", KV prefix {} tok", c.cached_prefix_tokens) } else { String::new() },
+            ),
+        ),
+        None => (
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            "No local Rust GGUF/ONNX or external LLM configured yet — download Qwen3 0.6B in Models for built-in refinement".to_string(),
+        ),
+    };
+
+    let eos = match stt_warm_ms {
+        Some(ms) if ms <= 250 => EosMode::UltraFast,
+        Some(ms) if ms <= 500 => EosMode::Fast,
+        _ => settings.finished_speaking,
     };
     let eos_ms = (eos.silence_seconds() * 1000.0) as u64;
     let estimated_voice_pipeline_ms = eos_ms + stt_warm_ms.unwrap_or(180) + 8 + tts_ttfb_ms.unwrap_or(50);
@@ -864,6 +941,14 @@ fn build_recommendation(
         tts_ttfb_ms,
         tts_total_ms,
         tts_reason,
+        llm_id,
+        llm_provider,
+        llm_model,
+        llm_accelerator,
+        llm_ttft_ms,
+        llm_total_ms,
+        llm_tok_per_s,
+        llm_reason,
         estimated_voice_pipeline_ms,
         recommended_eos: eos,
         applied: false,

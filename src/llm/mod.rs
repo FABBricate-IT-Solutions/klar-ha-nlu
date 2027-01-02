@@ -8,6 +8,7 @@ mod client;
 mod custom_voice;
 mod endpoint;
 mod extract;
+pub mod local;
 mod probe;
 mod refine;
 mod refine_accept;
@@ -38,6 +39,10 @@ pub use client::{chat, chat_stream, chat_stream_turn, chat_turn, list_models, Ll
 pub use custom_voice::{generate_custom_voice, CustomVoiceOut, CustomVoiceRequest};
 pub use endpoint::{LlmConfigSource, LlmEndpoint, LlmProviderKind, LlmPublic};
 pub use extract::{json_array, json_object};
+pub use local::{
+    global_local_llm, register_models_dir, set_local_llm_accelerator, LocalLlmBenchSample, LocalLlmStatus, DEFAULT_LOCAL_LLM_MODEL,
+    LOCAL_LLM_BASE_URL,
+};
 pub use probe::{grade_latency, probe_endpoint, ProbeOutcome, VoiceGrade};
 pub use refine::{refine, refine_on, RefineOutcome, RefineRequest};
 pub use refine_accept::{accept_refined, streams_refine_prefix, weather_claim};

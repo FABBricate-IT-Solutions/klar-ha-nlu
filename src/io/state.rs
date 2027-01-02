@@ -64,6 +64,8 @@ impl AppState {
         let home = HomeStore::new(loaded.graph.clone());
         let custom = Arc::new(Mutex::new(loaded.custom));
         let voice = VoiceRuntime::init(&data_dir, None);
+        crate::llm::register_models_dir(voice.models.models_dir().to_path_buf());
+        crate::llm::set_local_llm_accelerator(voice.settings.get().llm_accelerator);
         voice.stt_trainer.sync_home_vocab(&loaded.graph);
         let boost_home = home.clone();
         let boost_custom = Arc::clone(&custom);

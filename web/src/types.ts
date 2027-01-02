@@ -549,6 +549,50 @@ export type OnboardingChoice = {
   message: string;
 };
 
+export type LocalLlmModelInfo = {
+  key: string;
+  title: string;
+  filename: string;
+  backend: "gguf" | "onnx" | string;
+  supports_gpu_npu: boolean;
+  languages: string;
+  approx_mb: number;
+  recommended: boolean;
+  present: boolean;
+  loaded: boolean;
+  license: string;
+  project_url: string;
+};
+
+export type LocalLlmStatus = {
+  engine: string;
+  threads: number;
+  simd: string;
+  accelerator: "auto" | "cpu" | "gpu" | "npu" | "hybrid";
+  active_provider: string;
+  detected_gpu?: string | null;
+  detected_npu?: string | null;
+  hybrid_plan?: string | null;
+  loaded_model?: string | null;
+  load_ms?: number | null;
+  kv_prefix_tokens: number;
+  models: LocalLlmModelInfo[];
+};
+
+export type AutoConfigureResult = {
+  saved: boolean;
+  profile: string;
+  applied: string[];
+  llm_activated?: string | null;
+  queued_downloads: string[];
+  benchmark?: {
+    estimated_voice_pipeline_ms?: number;
+    stt_reason?: string;
+    tts_reason?: string;
+    llm_reason?: string;
+  } | null;
+};
+
 export type OnboardingPatch = {
   locale?: string;
   theme?: Theme;
@@ -558,10 +602,13 @@ export type OnboardingPatch = {
   quiet_ack?: boolean;
   refine_speech?: boolean;
   mode?: Mode;
-  llm_preset?: "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
+  llm_preset?: "local" | "nlu_only" | "ollama" | "openai" | "google" | "anthropic";
   stt_mode?: "local_onnx" | "openai_http";
   local_stt_model?: string;
   stt_accelerator?: "auto" | "cpu" | "gpu" | "npu" | "hybrid";
+  local_llm_model?: string;
+  auto_profile?: string;
+  apply_turbo?: boolean;
 };
 
 export type OnboardingInterviewOut = {

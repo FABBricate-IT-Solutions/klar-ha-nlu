@@ -16,15 +16,21 @@ export function PersonalityPrompt({
   const [flavor, setFlavor] = useState("");
   const [prompt, setPrompt] = useState("");
   useEffect(() => {
+    let alive = true;
     api.llmVoice(personality, language)
       .then((next) => {
+        if (!alive) return;
         setFlavor(next.flavor);
         setPrompt(next.prompt);
       })
       .catch(() => {
+        if (!alive) return;
         setFlavor("");
         setPrompt("");
       });
+    return () => {
+      alive = false;
+    };
   }, [personality, language]);
   if (!prompt) return null;
   return (

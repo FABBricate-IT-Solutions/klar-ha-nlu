@@ -536,7 +536,7 @@ export const de = {
   sentencesEmpty: "Ein Satz auf einen bekannten Intent. Nicht für jedes Licht.",
   policiesEmpty: "Erste zutreffende Regel gewinnt. Gerät/Raum/Etage wählen, nicht tippen.",
   setupAgainWhere: "Setup erneut liegt unter Einstellungen.",
-  whyThisBand: "Warum diese Band?",
+  whyThisBand: "Warum diese Stufe?",
   markWrong: "Das war falsch",
   markWrongSave: "Als Regressionsfall speichern",
   markWrongSaved: "Als Regressionsfall gespeichert.",

@@ -25,6 +25,7 @@ pub const READ_TOOLS: &[&str] = &[
     "list_phrases",
     "list_turns",
     "get_health",
+    "inspect_voice_and_llm",
 ];
 
 pub const WRITE_TOOLS: &[&str] = &[
@@ -38,6 +39,7 @@ pub const WRITE_TOOLS: &[&str] = &[
     "apply_speech",
     "apply_engine",
     "apply_ui",
+    "auto_configure_klar",
 ];
 
 pub fn is_write_tool(name: &str) -> bool {
@@ -114,6 +116,7 @@ pub fn tools_for_layer(layer: &str) -> &'static [&'static str] {
                 "list_engine",
                 "list_turns",
                 "get_health",
+                "inspect_voice_and_llm",
                 "search_house",
                 "get_entity",
                 "list_areas",
@@ -138,6 +141,7 @@ pub fn tools_for_layer(layer: &str) -> &'static [&'static str] {
                 "apply_speech",
                 "apply_engine",
                 "apply_ui",
+                "auto_configure_klar",
             ];
             ALL
         }

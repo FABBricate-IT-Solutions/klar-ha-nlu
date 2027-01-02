@@ -110,14 +110,28 @@ pub async fn finish_turn<W: AsyncWriteExt + Unpin>(
     }
 
     let speaker_changed = summary.speaker.as_ref().and_then(|s| s.id.as_deref()) != pushed_speaker_id;
-    if !already_pushed || speaker_changed {
+    if !summary.rejected && (!already_pushed || speaker_changed) {
         let ha = Arc::clone(&rt.ha);
         let sat_id_bg = satellite_id.to_string();
         let sat_name_bg = satellite_name.to_string();
         let spk_bg = summary.speaker.clone();
         let person_bg = summary.speaker.as_ref().and_then(|s| s.id.as_deref()).and_then(|id| rt.people.get(id));
+        let led_cfg = sat_cfg.clone();
+        let should_flash_led =
+            led_cfg.led_indicator_enabled && led_cfg.led_entity.is_some() && spk_bg.as_ref().and_then(|s| s.id.as_ref()).is_some();
         tokio::spawn(async move {
             ha.publish_speaker(&sat_id_bg, &sat_name_bg, spk_bg.as_ref(), person_bg.as_ref()).await;
+            if should_flash_led {
+                if let Some(led_ent) = led_cfg.led_entity.as_deref() {
+                    let color = person_bg
+                        .as_ref()
+                        .map(|p| p.color.as_str())
+                        .or_else(|| spk_bg.as_ref().and_then(|s| s.color.as_deref()))
+                        .unwrap_or("#4F8A6E");
+                    let eff = person_bg.as_ref().and_then(|p| p.prefs.led_effect.as_deref()).unwrap_or(led_cfg.led_effect.as_str());
+                    let _ = ha.flash_person_led(led_ent, color, eff).await;
+                }
+            }
         });
     }
 

@@ -67,6 +67,7 @@ function trySentences(rooms: DashboardData["rooms"], t: Messages): string[] {
 function mixFrom(turns: ConversationTurn[]): MixRow[] {
   const byDay = new Map<string, MixRow>();
   for (const turn of turns) {
+    if (!Number.isFinite(turn.ts_ms) || turn.ts_ms <= 0) continue;
     const day = new Date(turn.ts_ms).toISOString().slice(0, 10);
     const row = byDay.get(day) || { day, execute: 0, confirm: 0, clarify: 0, reject: 0, chat: 0 };
     if (turn.decision === "execute") row.execute += 1;
@@ -146,6 +147,8 @@ export function DashboardPage({
   const [whyOpen, setWhyOpen] = useState(false);
   const [undoSpeech, setUndoSpeech] = useState("");
   const [voiceSessions, setVoiceSessions] = useState<SessionRecord[]>([]);
+  const [dashTab, setDashTab] = useState<"all" | "overview" | "analytics" | "llm">("all");
+  const de = locale.toLowerCase().startsWith("de");
   const view = overlay ?? data;
 
   useEffect(() => {
@@ -373,51 +376,83 @@ export function DashboardPage({
         </div>
       </section>
 
+      {/* Focused Dashboard View Filter */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="klar-segmented" role="tablist" aria-label={de ? "Dashboard-Bereiche" : "Dashboard views"}>
+          {(
+            [
+              { id: "all", label: de ? "Komplett" : "Full View" },
+              { id: "overview", label: de ? "Haus & Live" : "Home & Live" },
+              { id: "analytics", label: de ? "Analyse & Reibung" : "Analytics & Friction" },
+              { id: "llm", label: de ? "KI & Latenz" : "LLM & Latency" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={dashTab === item.id}
+              className={dashTab === item.id ? "is-active" : ""}
+              onClick={() => setDashTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Interactive Smart-Home Topology Graph */}
-      <HomeGraphSpotlight view={view} t={t} locale={locale} onOpenGraph={onOpenGraph ?? onOpenCalibrate} />
+      {dashTab === "all" || dashTab === "overview" ? (
+        <HomeGraphSpotlight view={view} t={t} locale={locale} onOpenGraph={onOpenGraph ?? onOpenCalibrate} />
+      ) : null}
 
-      <Suspense fallback={null}>
-        <CorrelationSuite results={results} locale={locale} />
-      </Suspense>
+      {dashTab === "all" || dashTab === "analytics" ? (
+        <>
+          <Suspense fallback={null}>
+            <CorrelationSuite results={results} locale={locale} />
+          </Suspense>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 mb-4">
-        <Card className="overflow-visible klar-surface-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ActivityIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
-              {t.decisionMix}
-            </CardTitle>
-            <CardDescription>{t.mixCaption}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <DecisionMix data={mix} unit={t.unitsTurns} />
-            <div className="flex flex-wrap gap-2">
-              {MIX_LEGEND.map((item) => (
-                <span className="chip text-foreground" key={item.key}>
-                  <span className="size-2.5 rounded-sm" style={{ background: item.color }} />
-                  {item.key}
-                </span>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="overflow-visible klar-surface-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <LayoutGridIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
-              {t.rooms}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
-          </CardContent>
-        </Card>
-      </section>
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 mb-4">
+            <Card className="overflow-visible klar-surface-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <ActivityIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                  {t.decisionMix}
+                </CardTitle>
+                <CardDescription>{t.mixCaption}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <DecisionMix data={mix} unit={t.unitsTurns} />
+                <div className="flex flex-wrap gap-2">
+                  {MIX_LEGEND.map((item) => (
+                    <span className="chip text-foreground" key={item.key}>
+                      <span className="size-2.5 rounded-sm" style={{ background: item.color }} />
+                      {item.key}
+                    </span>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="overflow-visible klar-surface-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <LayoutGridIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                  {t.rooms}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Bars data={view.rooms.slice(0, 8).map((room) => ({ label: room.name, value: room.inbox }))} />
+              </CardContent>
+            </Card>
+          </section>
 
-      <Suspense fallback={null}>
-        <ResultMetricsCard results={results} t={t} locale={locale} />
-      </Suspense>
+          <Suspense fallback={null}>
+            <ResultMetricsCard results={results} t={t} locale={locale} />
+          </Suspense>
+        </>
+      ) : null}
 
+      {dashTab === "all" || dashTab === "llm" ? (
       <Card className="mb-4 overflow-visible klar-surface-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -474,6 +509,7 @@ export function DashboardPage({
           )}
         </CardContent>
       </Card>
+      ) : null}
 
       {whyOpen && last ? <WhyDrawer turn={last} t={t} onClose={() => setWhyOpen(false)} /> : null}
       {snackbar ? (
