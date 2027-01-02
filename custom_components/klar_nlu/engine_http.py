@@ -41,9 +41,13 @@ async def post_parse(
                 timeout=aiohttp.ClientTimeout(total=min(_PARSE_PER_HOST_S, remaining)),
             ) as resp:
                 resp.raise_for_status()
+                speaker_id = (resp.headers.get("X-Klar-Speaker-Id") or "").strip()
                 raw = await resp.json()
             try:
-                return validate_v2_payload(raw), None
+                validated = validate_v2_payload(raw)
+                if speaker_id:
+                    validated["_speaker_id"] = speaker_id
+                return validated, None
             except ValueError as err:
                 # Schema failures are not "unreachable" — the engine did answer.
                 return None, SchemaError(str(err))

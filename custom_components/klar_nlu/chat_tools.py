@@ -137,6 +137,7 @@ async def stream_assist_with_chat_tools(
     extra_system: str | None = None,
     extra_prompt: str = "",
     conversation_id: str | None = None,
+    speaker_id: str | None = None,
     url: str | None = None,
     token: str | None = None,
     chat_log: Any = None,
@@ -158,7 +159,7 @@ async def stream_assist_with_chat_tools(
             async for event in iter_engine_assist_events(
                 hass, text, language, personality, kind=kind, allow_tools=True, nlu_rag=nlu_rag,
                 retrieval=retrieval, history=history, extra_system=extra_system, extra_prompt=extra_prompt,
-                conversation_id=conversation_id, url=url, token=token, tools=tools, tool_messages=tool_messages,
+                conversation_id=conversation_id, speaker_id=speaker_id, url=url, token=token, tools=tools, tool_messages=tool_messages,
             ):
                 kind_name = str(event.get("type") or "")
                 if kind_name == "delta":

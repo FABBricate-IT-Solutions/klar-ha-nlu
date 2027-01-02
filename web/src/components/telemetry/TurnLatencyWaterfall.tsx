@@ -257,13 +257,13 @@ export function TurnLatencyWaterfall({
           {speechS ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-1.5 py-px text-[10px] text-muted-foreground">
               <MicIcon className="size-2.5" aria-hidden="true" />
-              {speechS.toFixed(2)} s {msg.voiceLatencySpoken}
+              <span>{`${speechS.toFixed(2)} s ${msg.voiceLatencySpoken}`}</span>
             </span>
           ) : null}
           {playbackMs ? (
             <span className="mono inline-flex items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-1.5 py-px text-[10px] text-sky-300">
               <Volume2Icon className="size-2.5" aria-hidden="true" />
-              {fmtMs(playbackMs)} {msg.voiceLatencyPlayback}
+              <span>{`${fmtMs(playbackMs)} ${msg.voiceLatencyPlayback}`}</span>
             </span>
           ) : null}
           {hasParallel && parallelSavedMs >= 10 ? (

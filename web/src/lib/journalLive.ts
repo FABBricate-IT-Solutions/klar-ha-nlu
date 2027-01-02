@@ -20,8 +20,10 @@ export function turnMatchesQuery(turn: ConversationTurn, query: string, decision
     (turn.tokens || []).join(" "),
     turn.speech || "",
     turn.decision,
+    turn.speaker_name || "",
     ...(turn.last_names || []),
     ...(turn.evidence_kinds || []),
+    ...(turn.tool_calls || []).flatMap((tc) => [tc.name, tc.target || "", tc.reason || ""]),
     turn.preferred_area || "",
   ]
     .join(" ")

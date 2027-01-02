@@ -10,27 +10,138 @@ pub mod pool;
 pub mod quant;
 pub mod tokenizer;
 
+use crate::llm::assist_rag::{declared_tool_names, extract_textual_tool_calls};
 use crate::llm::think::{strip_think_tags, ThinkStreamFilter};
 use crate::llm::types::{ChatMessage, ChatRequest, CompletionTurn, LlmError, TokenUsage};
 use crate::voice::accel::{detect_hardware, has_dynamic_gpu_ep, has_npu_ep, SttAccelerator};
 use crate::voice::models::{find_spec, MODEL_SPECS};
-use gemma4::{Gemma4KvSession, Gemma4Model};
+use gemma4::{Gemma4KvSession, Gemma4Model, Gemma4Scratch};
 use gguf::GgufFile;
-use model::{GenerateParams, KvSession, LocalTransformer};
+use model::{GenerateParams, KvSession, LocalTransformer, TransformerScratch};
 #[cfg(feature = "voice-onnx")]
 use onnx_llm::OnnxLlmSession;
 use parking_lot::{Mutex, RwLock};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 pub const LOCAL_LLM_BASE_URL: &str = "local://klar-rust";
 pub const DEFAULT_LOCAL_LLM_MODEL: &str = "qwen3-0.6b-q4";
+pub const MAX_KV_SLOTS: usize = 6;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LocalKvSlotInfo {
+    pub slot_key: String,
+    pub cached_tokens: usize,
+    pub last_prompt_tokens: usize,
+    pub last_prefix_hit_tokens: usize,
+    pub turns: u64,
+    pub cache_hits: u64,
+    pub last_used_ms: u64,
+}
+
+struct KvSlotEntry<S> {
+    session: S,
+    last_used: Instant,
+    last_used_ms: u64,
+    turns: u64,
+    cache_hits: u64,
+    last_prompt_tokens: usize,
+    last_prefix_hit_tokens: usize,
+}
+
+struct KvSlotPool<S> {
+    slots: HashMap<String, KvSlotEntry<S>>,
+    cap: usize,
+}
+
+impl<S> KvSlotPool<S> {
+    fn new(cap: usize) -> Self {
+        Self { slots: HashMap::with_capacity(cap), cap: cap.max(1) }
+    }
+
+    fn get_or_alloc<F, C>(&mut self, key: &str, create: F, clear: C) -> &mut KvSlotEntry<S>
+    where
+        F: FnOnce() -> S,
+        C: FnOnce(&mut S),
+    {
+        if !self.slots.contains_key(key) {
+            let recycled = if self.slots.len() >= self.cap {
+                // Prefer evicting transient slots (refine/bench) before active person slots!
+                let evict_key = self
+                    .slots
+                    .iter()
+                    .filter(|(k, _)| !k.starts_with("person:"))
+                    .min_by_key(|(_, v)| v.last_used)
+                    .or_else(|| self.slots.iter().min_by_key(|(_, v)| v.last_used))
+                    .map(|(k, _)| k.clone());
+                evict_key.and_then(|k| self.slots.remove(&k)).map(|mut old| {
+                    clear(&mut old.session);
+                    old.session
+                })
+            } else {
+                None
+            };
+            let session = recycled.unwrap_or_else(create);
+            self.slots.insert(
+                key.to_string(),
+                KvSlotEntry {
+                    session,
+                    last_used: Instant::now(),
+                    last_used_ms: now_ms(),
+                    turns: 0,
+                    cache_hits: 0,
+                    last_prompt_tokens: 0,
+                    last_prefix_hit_tokens: 0,
+                },
+            );
+        }
+        let entry = self.slots.get_mut(key).expect("slot just inserted");
+        entry.last_used = Instant::now();
+        entry.last_used_ms = now_ms();
+        entry
+    }
+
+    fn clear_slot(&mut self, key: Option<&str>) {
+        match key {
+            Some(k) => {
+                self.slots.remove(k);
+            }
+            None => self.slots.clear(),
+        }
+    }
+
+    fn summarize<F>(&self, cached_len: F) -> Vec<LocalKvSlotInfo>
+    where
+        F: Fn(&S) -> usize,
+    {
+        let mut out: Vec<LocalKvSlotInfo> = self
+            .slots
+            .iter()
+            .map(|(k, v)| LocalKvSlotInfo {
+                slot_key: k.clone(),
+                cached_tokens: cached_len(&v.session),
+                last_prompt_tokens: v.last_prompt_tokens,
+                last_prefix_hit_tokens: v.last_prefix_hit_tokens,
+                turns: v.turns,
+                cache_hits: v.cache_hits,
+                last_used_ms: v.last_used_ms,
+            })
+            .collect();
+        out.sort_by_key(|a| std::cmp::Reverse(a.last_used_ms));
+        out
+    }
+}
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
 
 enum LoadedBackend {
-    Gguf(Box<(LocalTransformer, KvSession)>),
-    Gemma4(Box<(Gemma4Model, Gemma4KvSession)>),
+    Gguf(Box<(LocalTransformer, TransformerScratch, KvSlotPool<KvSession>)>),
+    Gemma4(Box<(Gemma4Model, Gemma4Scratch, KvSlotPool<Gemma4KvSession>)>),
     #[cfg(feature = "voice-onnx")]
     Onnx(Box<OnnxLlmSession>),
 }
@@ -72,6 +183,8 @@ pub struct LocalLlmStatus {
     pub loaded_model: Option<String>,
     pub load_ms: Option<u64>,
     pub kv_prefix_tokens: usize,
+    #[serde(default)]
+    pub kv_slots: Vec<LocalKvSlotInfo>,
     pub models: Vec<LocalLlmModelInfo>,
 }
 
@@ -99,6 +212,7 @@ struct LoadedMeta {
     provider: Option<String>,
     load_ms: Option<u64>,
     kv_prefix_tokens: usize,
+    kv_slots: Vec<LocalKvSlotInfo>,
 }
 
 pub struct LocalLlmRuntime {
@@ -259,6 +373,7 @@ impl LocalLlmRuntime {
         let load_ms = meta.load_ms;
         let active_provider = meta.provider.unwrap_or_else(|| hw.active_provider.clone());
         let kv_prefix_tokens = meta.kv_prefix_tokens;
+        let kv_slots = meta.kv_slots;
         let models = MODEL_SPECS
             .iter()
             .filter(|s| s.role == "llm")
@@ -296,7 +411,25 @@ impl LocalLlmRuntime {
             loaded_model: loaded_key,
             load_ms,
             kv_prefix_tokens,
+            kv_slots,
             models,
+        }
+    }
+
+    pub fn kv_slots(&self) -> Vec<LocalKvSlotInfo> {
+        self.meta.read().kv_slots.clone()
+    }
+
+    pub fn clear_kv_slot(&self, slot_key: Option<&str>) {
+        let mut guard = self.loaded.lock();
+        if let Some(loaded) = guard.as_mut() {
+            match &mut loaded.backend {
+                LoadedBackend::Gguf(tuple) => tuple.2.clear_slot(slot_key),
+                LoadedBackend::Gemma4(tuple) => tuple.2.clear_slot(slot_key),
+                #[cfg(feature = "voice-onnx")]
+                LoadedBackend::Onnx(sess) => sess.clear_slot(slot_key),
+            }
+            self.sync_meta(loaded);
         }
     }
 
@@ -306,17 +439,26 @@ impl LocalLlmRuntime {
     }
 
     fn sync_meta(&self, loaded: &LoadedModel) {
-        let kv_prefix_tokens = match &loaded.backend {
-            LoadedBackend::Gguf(pair) => pair.1.cached_len(),
-            LoadedBackend::Gemma4(pair) => pair.1.cached_len(),
+        let (kv_prefix_tokens, kv_slots) = match &loaded.backend {
+            LoadedBackend::Gguf(tuple) => {
+                let slots = tuple.2.summarize(KvSession::cached_len);
+                let total = slots.iter().map(|s| s.cached_tokens).sum();
+                (total, slots)
+            }
+            LoadedBackend::Gemma4(tuple) => {
+                let slots = tuple.2.summarize(Gemma4KvSession::cached_len);
+                let total = slots.iter().map(|s| s.cached_tokens).sum();
+                (total, slots)
+            }
             #[cfg(feature = "voice-onnx")]
-            LoadedBackend::Onnx(_) => 0,
+            LoadedBackend::Onnx(sess) => (sess.cached_len_total(), sess.kv_slot_summaries()),
         };
         *self.meta.write() = LoadedMeta {
             key: Some(loaded.key.clone()),
             provider: Some(loaded.provider.clone()),
             load_ms: Some(loaded.load_ms),
             kv_prefix_tokens,
+            kv_slots,
         };
     }
 
@@ -350,12 +492,12 @@ impl LocalLlmRuntime {
                 let prov = format!("Pure-Rust GGUF CPU ({}, {}T)", Self::simd_label(), self.threads);
                 if is_gemma4 {
                     let model = Gemma4Model::from_gguf(gguf, self.threads)?;
-                    let session = model.new_session();
-                    (LoadedBackend::Gemma4(Box::new((model, session))), prov)
+                    let scratch = model.new_scratch();
+                    (LoadedBackend::Gemma4(Box::new((model, scratch, KvSlotPool::new(MAX_KV_SLOTS)))), prov)
                 } else {
                     let transformer = LocalTransformer::from_gguf(gguf, self.threads)?;
-                    let session = transformer.new_session();
-                    (LoadedBackend::Gguf(Box::new((transformer, session))), prov)
+                    let scratch = transformer.new_scratch();
+                    (LoadedBackend::Gguf(Box::new((transformer, scratch, KvSlotPool::new(MAX_KV_SLOTS)))), prov)
                 }
             };
             let load_ms = t0.elapsed().as_millis() as u64;
@@ -383,6 +525,7 @@ impl LocalLlmRuntime {
             LlmError::Transport
         })?;
         let accel = self.accelerator();
+        let slot_key = request.kv_slot.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("default").to_string();
         let mut guard = self.loaded.lock();
         let loaded = self.ensure_loaded(&mut guard, &key, &path, is_onnx, accel, false).map_err(|e| {
             tracing::warn!("local LLM load failed: {e}");
@@ -411,21 +554,44 @@ impl LocalLlmRuntime {
             }
         };
 
+        let tools_slice = request.tools.as_deref();
         let out = match &mut loaded.backend {
-            LoadedBackend::Gguf(pair) => {
-                let (transformer, session) = &mut **pair;
-                let prompt = transformer.tokenizer.format_chatml(&request.messages, enable_thinking);
+            LoadedBackend::Gguf(tuple) => {
+                let (transformer, scratch, pool) = &mut **tuple;
+                let prompt = transformer.tokenizer.format_chatml_with_tools(&request.messages, tools_slice, enable_thinking);
                 let prompt_tokens = transformer.tokenizer.encode(&prompt);
-                transformer.generate(session, &prompt_tokens, &params, &mut filtered_delta)
+                let entry = pool.get_or_alloc(&slot_key, || transformer.new_session(), KvSession::clear);
+                let res = transformer.generate(&mut entry.session, scratch, &prompt_tokens, &params, &mut filtered_delta);
+                if let Ok(ref g) = res {
+                    entry.turns += 1;
+                    entry.last_prompt_tokens = g.prompt_tokens;
+                    entry.last_prefix_hit_tokens = g.cached_prefix_tokens;
+                    if g.cached_prefix_tokens > 0 {
+                        entry.cache_hits += 1;
+                    }
+                }
+                res
             }
-            LoadedBackend::Gemma4(pair) => {
-                let (model, session) = &mut **pair;
-                let prompt = model.tokenizer.format_chatml(&request.messages, enable_thinking);
+            LoadedBackend::Gemma4(tuple) => {
+                let (model, scratch, pool) = &mut **tuple;
+                let prompt = model.tokenizer.format_chatml_with_tools(&request.messages, tools_slice, enable_thinking);
                 let prompt_tokens = model.tokenizer.encode(&prompt);
-                model.generate(session, &prompt_tokens, &params, &mut filtered_delta)
+                let entry = pool.get_or_alloc(&slot_key, || model.new_session(), Gemma4KvSession::clear);
+                let res = model.generate(&mut entry.session, scratch, &prompt_tokens, &params, &mut filtered_delta);
+                if let Ok(ref g) = res {
+                    entry.turns += 1;
+                    entry.last_prompt_tokens = g.prompt_tokens;
+                    entry.last_prefix_hit_tokens = g.cached_prefix_tokens;
+                    if g.cached_prefix_tokens > 0 {
+                        entry.cache_hits += 1;
+                    }
+                }
+                res
             }
             #[cfg(feature = "voice-onnx")]
-            LoadedBackend::Onnx(sess) => sess.generate(&request.messages, enable_thinking, &params, &mut filtered_delta),
+            LoadedBackend::Onnx(sess) => {
+                sess.generate(&slot_key, &request.messages, tools_slice, enable_thinking, &params, &mut filtered_delta)
+            }
         }
         .map_err(|e| {
             tracing::warn!("local LLM generation failed: {e}");
@@ -440,19 +606,27 @@ impl LocalLlmRuntime {
         }
 
         let (text, leaked_think_tag) = if enable_thinking { (out.text, false) } else { strip_think_tags(&out.text) };
-        let clean = text.trim().to_string();
-        if clean.is_empty() {
+        let mut clean = text.trim().to_string();
+        let tool_names = declared_tool_names(tools_slice);
+        let tool_calls = if !tool_names.is_empty() { extract_textual_tool_calls(&clean, &tool_names) } else { Vec::new() };
+        if !tool_calls.is_empty() {
+            clean.clear();
+        }
+        if clean.is_empty() && tool_calls.is_empty() {
             return Err(if leaked_think_tag { LlmError::ThinkingTrap } else { LlmError::Response });
         }
         Ok(CompletionTurn {
             text: clean,
-            tool_calls: Vec::new(),
+            tool_calls,
             usage: Some(TokenUsage {
                 prompt_tokens: Some(out.prompt_tokens as u64),
                 completion_tokens: Some(out.completion_tokens as u64),
                 total_tokens: Some((out.prompt_tokens + out.completion_tokens) as u64),
             }),
             leaked_think_tag,
+            kv_slot: Some(slot_key),
+            kv_cached_tokens: Some(out.cached_prefix_tokens),
+            kv_prompt_tokens: Some(out.prompt_tokens),
         })
     }
 
@@ -542,24 +716,26 @@ impl LocalLlmRuntime {
         let params = GenerateParams { max_tokens: 24, temperature: 0.0, top_k: 20, top_p: 0.9, repeat_penalty: 1.05 };
 
         let gen_res = match &mut loaded.backend {
-            LoadedBackend::Gguf(pair) => {
-                let (transformer, session) = &mut **pair;
+            LoadedBackend::Gguf(tuple) => {
+                let (transformer, scratch, pool) = &mut **tuple;
+                let entry = pool.get_or_alloc("bench:default", || transformer.new_session(), KvSession::clear);
                 let t1 = transformer.tokenizer.encode(&transformer.tokenizer.format_chatml(&msgs1, false));
-                let _ = transformer.generate(session, &t1, &params, |_| true);
+                let _ = transformer.generate(&mut entry.session, scratch, &t1, &params, |_| true);
                 let t2 = transformer.tokenizer.encode(&transformer.tokenizer.format_chatml(&msgs2, false));
-                transformer.generate(session, &t2, &params, |_| true)
+                transformer.generate(&mut entry.session, scratch, &t2, &params, |_| true)
             }
-            LoadedBackend::Gemma4(pair) => {
-                let (model, session) = &mut **pair;
+            LoadedBackend::Gemma4(tuple) => {
+                let (model, scratch, pool) = &mut **tuple;
+                let entry = pool.get_or_alloc("bench:default", || model.new_session(), Gemma4KvSession::clear);
                 let t1 = model.tokenizer.encode(&model.tokenizer.format_chatml(&msgs1, false));
-                let _ = model.generate(session, &t1, &params, |_| true);
+                let _ = model.generate(&mut entry.session, scratch, &t1, &params, |_| true);
                 let t2 = model.tokenizer.encode(&model.tokenizer.format_chatml(&msgs2, false));
-                model.generate(session, &t2, &params, |_| true)
+                model.generate(&mut entry.session, scratch, &t2, &params, |_| true)
             }
             #[cfg(feature = "voice-onnx")]
             LoadedBackend::Onnx(sess) => {
-                let _ = sess.generate(&msgs1, false, &params, |_| true);
-                sess.generate(&msgs2, false, &params, |_| true)
+                let _ = sess.generate("bench:default", &msgs1, None, false, &params, |_| true);
+                sess.generate("bench:default", &msgs2, None, false, &params, |_| true)
             }
         };
 

@@ -293,6 +293,12 @@ export const api = {
   llmEndpoint: () => request<LlmPublic>("/api/v2/llm/endpoint"),
   localLlmStatus: () => request<import("./types").LocalLlmStatus>("/api/v2/llm/local/status"),
   localLlmUnload: () => request<import("./types").LocalLlmStatus>("/api/v2/llm/local/unload", { method: "POST" }),
+  kvSlots: () => request<import("./types").PersonContextSlotView[]>("/api/v2/llm/kv-slots"),
+  clearKvSlot: (slotKey?: string) =>
+    request<import("./types").PersonContextSlotView[]>(
+      slotKey ? `/api/v2/llm/kv-slots/${encodeURIComponent(slotKey)}` : "/api/v2/llm/kv-slots",
+      { method: "DELETE" },
+    ),
   customVoice: (body: {
     language: string;
     address: string;

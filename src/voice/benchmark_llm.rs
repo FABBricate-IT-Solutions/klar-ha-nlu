@@ -178,6 +178,7 @@ pub async fn bench_all_llm(active_endpoint: Option<&LlmEndpoint>, lang: &str) ->
             max_tokens: Some(32),
             tools: None,
             tool_choice: None,
+            kv_slot: Some("bench:llm".into()),
         };
         let t0 = Instant::now();
         let res = tokio::time::timeout(std::time::Duration::from_secs(15), chat_turn(ep, req)).await;

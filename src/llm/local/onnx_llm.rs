@@ -9,7 +9,7 @@
 #[cfg(feature = "voice-onnx")]
 use crate::llm::local::model::{GenerateOut, GenerateParams};
 #[cfg(feature = "voice-onnx")]
-use crate::llm::local::tokenizer::GgufTokenizer;
+use crate::llm::local::tokenizer::{format_chatml_prompt, GgufTokenizer};
 #[cfg(feature = "voice-onnx")]
 use crate::llm::types::ChatMessage;
 #[cfg(feature = "voice-onnx")]
@@ -30,6 +30,21 @@ use std::path::Path;
 use std::time::Instant;
 
 #[cfg(feature = "voice-onnx")]
+const MAX_ONNX_KV_SLOTS: usize = 4;
+
+#[cfg(feature = "voice-onnx")]
+struct OnnxKvSlot {
+    cached_tokens: Vec<i64>,
+    past_kv: Vec<(String, Vec<usize>, Vec<f32>)>,
+    last_used: Instant,
+    last_used_ms: u64,
+    turns: u64,
+    cache_hits: u64,
+    last_prompt_tokens: usize,
+    last_prefix_hit_tokens: usize,
+}
+
+#[cfg(feature = "voice-onnx")]
 pub struct OnnxLlmSession {
     prefill: Session,
     /// In `Hybrid` mode, decode runs on a dedicated low-latency session (`SessionRole::Decoder`: NPU or low-thread CPU)
@@ -38,6 +53,7 @@ pub struct OnnxLlmSession {
     tokenizer: HfBpeTokenizer,
     cfg_kv_heads: usize,
     cfg_head_dim: usize,
+    kv_slots: HashMap<String, OnnxKvSlot>,
     pub accel: SttAccelerator,
     pub active_provider: String,
     pub is_qwen3: bool,
@@ -108,12 +124,55 @@ impl OnnxLlmSession {
         let hw = crate::voice::accel::detect_hardware(accel);
         let is_qwen3 = dir.to_string_lossy().to_ascii_lowercase().contains("qwen3") || tokenizer.has_think_tokens;
 
-        Ok(Self { prefill, decode, tokenizer, cfg_kv_heads, cfg_head_dim, accel, active_provider: hw.active_provider, is_qwen3 })
+        Ok(Self {
+            prefill,
+            decode,
+            tokenizer,
+            cfg_kv_heads,
+            cfg_head_dim,
+            kv_slots: HashMap::new(),
+            accel,
+            active_provider: hw.active_provider,
+            is_qwen3,
+        })
+    }
+
+    pub fn cached_len_total(&self) -> usize {
+        self.kv_slots.values().map(|s| s.cached_tokens.len()).sum()
+    }
+
+    pub fn kv_slot_summaries(&self) -> Vec<super::LocalKvSlotInfo> {
+        let mut out: Vec<super::LocalKvSlotInfo> = self
+            .kv_slots
+            .iter()
+            .map(|(k, v)| super::LocalKvSlotInfo {
+                slot_key: k.clone(),
+                cached_tokens: v.cached_tokens.len(),
+                last_prompt_tokens: v.last_prompt_tokens,
+                last_prefix_hit_tokens: v.last_prefix_hit_tokens,
+                turns: v.turns,
+                cache_hits: v.cache_hits,
+                last_used_ms: v.last_used_ms,
+            })
+            .collect();
+        out.sort_by_key(|a| std::cmp::Reverse(a.last_used_ms));
+        out
+    }
+
+    pub fn clear_slot(&mut self, slot_key: Option<&str>) {
+        match slot_key {
+            Some(k) => {
+                self.kv_slots.remove(k);
+            }
+            None => self.kv_slots.clear(),
+        }
     }
 
     pub fn generate<F>(
         &mut self,
+        slot_key: &str,
         messages: &[ChatMessage],
+        tools: Option<&[serde_json::Value]>,
         enable_thinking: bool,
         params: &GenerateParams,
         mut on_delta: F,
@@ -122,7 +181,7 @@ impl OnnxLlmSession {
         F: FnMut(&str) -> bool,
     {
         let started = Instant::now();
-        let prompt = format_chatml(messages, self.is_qwen3, enable_thinking);
+        let prompt = format_chatml_prompt(messages, tools, self.is_qwen3, enable_thinking);
         let prompt_ids: Vec<i64> = self.tokenizer.encode(&prompt).into_iter().map(i64::from).collect();
         if prompt_ids.is_empty() {
             return Err("empty ONNX LLM prompt".into());
@@ -136,36 +195,58 @@ impl OnnxLlmSession {
 
         let fallback_kv_heads = self.cfg_kv_heads;
         let fallback_head_dim = self.cfg_head_dim;
-        let mut past_kv: Vec<(String, Vec<usize>, Vec<f32>)> = self
-            .prefill
-            .inputs()
-            .iter()
-            .filter(|i| i.name().starts_with("past_key_values."))
-            .map(|i| {
-                let mut shape = i
-                    .dtype()
-                    .tensor_shape()
-                    .map(|s| s.iter().map(|&d| if d > 0 { d as usize } else { 0 }).collect::<Vec<usize>>())
-                    .unwrap_or_else(|| vec![1, fallback_kv_heads, 0, fallback_head_dim]);
-                if !shape.is_empty() && shape[0] == 0 {
-                    shape[0] = 1;
-                }
-                if shape.len() >= 2 && shape[1] == 0 {
-                    shape[1] = fallback_kv_heads;
-                }
-                if shape.len() >= 3 {
-                    shape[2] = 0;
-                }
-                if shape.len() >= 4 && shape[3] == 0 {
-                    shape[3] = fallback_head_dim;
-                }
-                (i.name().to_string(), shape, Vec::new())
-            })
-            .collect();
+        let empty_kv = || -> Vec<(String, Vec<usize>, Vec<f32>)> {
+            self.prefill
+                .inputs()
+                .iter()
+                .filter(|i| i.name().starts_with("past_key_values."))
+                .map(|i| {
+                    let mut shape = i
+                        .dtype()
+                        .tensor_shape()
+                        .map(|s| s.iter().map(|&d| if d > 0 { d as usize } else { 0 }).collect::<Vec<usize>>())
+                        .unwrap_or_else(|| vec![1, fallback_kv_heads, 0, fallback_head_dim]);
+                    if !shape.is_empty() && shape[0] == 0 {
+                        shape[0] = 1;
+                    }
+                    if shape.len() >= 2 && shape[1] == 0 {
+                        shape[1] = fallback_kv_heads;
+                    }
+                    if shape.len() >= 3 {
+                        shape[2] = 0;
+                    }
+                    if shape.len() >= 4 && shape[3] == 0 {
+                        shape[3] = fallback_head_dim;
+                    }
+                    (i.name().to_string(), shape, Vec::new())
+                })
+                .collect()
+        };
+
+        // Per-person prefix KV cache reuse for ONNX GPU/NPU/Hybrid!
+        // When the new prompt extends this person's cached token sequence (exact prefix match),
+        // feed ONLY the new delta tokens using the cached past_key_values!
+        let mut cached_prefix = 0usize;
+        let mut prev_turns = 0u64;
+        let mut prev_hits = 0u64;
+        let mut past_kv = if let Some(slot) = self.kv_slots.remove(slot_key) {
+            prev_turns = slot.turns;
+            prev_hits = slot.cache_hits;
+            let n = slot.cached_tokens.len();
+            if n > 0 && prompt_ids.len() > n && prompt_ids[..n] == slot.cached_tokens[..] {
+                cached_prefix = n;
+                slot.past_kv
+            } else {
+                empty_kv()
+            }
+        } else {
+            empty_kv()
+        };
 
         let use_kv = !past_kv.is_empty() && output_names.iter().any(|n| n.starts_with("present."));
-        let mut cur_ids = prompt_ids;
-        let mut total_len = 0usize;
+        let mut cur_ids: Vec<i64> = if use_kv && cached_prefix > 0 { prompt_ids[cached_prefix..].to_vec() } else { prompt_ids.clone() };
+        let mut total_len = if use_kv { cached_prefix } else { 0 };
+        let mut seen_tokens: Vec<i64> = if use_kv { prompt_ids[..cached_prefix].to_vec() } else { Vec::new() };
         let mut generated: Vec<u32> = Vec::with_capacity(params.max_tokens);
         let mut utf8_pending: Vec<u8> = Vec::new();
         let mut full_text = String::new();
@@ -193,9 +274,13 @@ impl OnnxLlmSession {
                 inputs.push((name.clone(), kv_t.into_dyn()));
             }
 
-            // Hybrid mode: step 0 (full prompt prefill) uses GPU/NPU session; step >= 1 uses Decode session!
+            // Hybrid mode: step 0 (prompt prefill) uses GPU/NPU session; step >= 1 uses Decode session!
             let sess = if step > 0 { self.decode.as_mut().unwrap_or(&mut self.prefill) } else { &mut self.prefill };
             let out = sess.run(inputs).map_err(|e| format!("onnx llm run step {step}: {e}"))?;
+            if use_kv {
+                // Record exact tokens that were just materialized into `past_kv`.
+                seen_tokens.extend_from_slice(&cur_ids);
+            }
 
             let (l_shape, logits) = out[0].try_extract_tensor::<f32>().map_err(|e| format!("onnx llm logits: {e}"))?;
             let vocab = *l_shape.last().unwrap_or(&0) as usize;
@@ -207,6 +292,21 @@ impl OnnxLlmSession {
             if step == 0 {
                 ttft_ms = started.elapsed().as_millis() as u64;
             }
+
+            if use_kv {
+                for (out_idx, out_name) in output_names.iter().enumerate().skip(1) {
+                    if let Some(rest) = out_name.strip_prefix("present.") {
+                        let target = format!("past_key_values.{rest}");
+                        if let Some(slot) = past_kv.iter_mut().find(|(n, _, _)| n == &target) {
+                            let (s, d) =
+                                out[out_idx].try_extract_tensor::<f32>().map_err(|e| format!("onnx llm extract KV '{out_name}': {e}"))?;
+                            slot.1 = s.iter().map(|&x| x as usize).collect();
+                            slot.2 = d.to_vec();
+                        }
+                    }
+                }
+            }
+
             if self.tokenizer.is_stop(next_id) {
                 break;
             }
@@ -222,22 +322,40 @@ impl OnnxLlmSession {
             }
 
             if use_kv {
-                for (out_idx, out_name) in output_names.iter().enumerate().skip(1) {
-                    if let Some(rest) = out_name.strip_prefix("present.") {
-                        let target = format!("past_key_values.{rest}");
-                        if let Some(slot) = past_kv.iter_mut().find(|(n, _, _)| n == &target) {
-                            let (s, d) =
-                                out[out_idx].try_extract_tensor::<f32>().map_err(|e| format!("onnx llm extract KV '{out_name}': {e}"))?;
-                            slot.1 = s.iter().map(|&x| x as usize).collect();
-                            slot.2 = d.to_vec();
-                        }
-                    }
-                }
                 cur_ids = vec![i64::from(next_id)];
             } else {
                 cur_ids.push(i64::from(next_id));
                 total_len = 0;
             }
+        }
+
+        // Save this person's updated KV slot (bounded LRU, capped at 2048 tokens) for instant follow-ups!
+        if use_kv && seen_tokens.len() <= 2048 && past_kv.iter().all(|(_, sh, _)| sh.get(2).copied().unwrap_or(0) == seen_tokens.len()) {
+            if self.kv_slots.len() >= MAX_ONNX_KV_SLOTS {
+                let evict_key = self
+                    .kv_slots
+                    .iter()
+                    .filter(|(k, _)| !k.starts_with("person:"))
+                    .min_by_key(|(_, s)| s.last_used)
+                    .or_else(|| self.kv_slots.iter().min_by_key(|(_, s)| s.last_used))
+                    .map(|(k, _)| k.clone());
+                if let Some(ek) = evict_key {
+                    self.kv_slots.remove(&ek);
+                }
+            }
+            self.kv_slots.insert(
+                slot_key.to_string(),
+                OnnxKvSlot {
+                    cached_tokens: seen_tokens,
+                    past_kv,
+                    last_used: Instant::now(),
+                    last_used_ms: super::now_ms(),
+                    turns: prev_turns + 1,
+                    cache_hits: prev_hits + u64::from(cached_prefix > 0),
+                    last_prompt_tokens: prompt_len,
+                    last_prefix_hit_tokens: cached_prefix,
+                },
+            );
         }
 
         if !utf8_pending.is_empty() {
@@ -259,7 +377,7 @@ impl OnnxLlmSession {
         Ok(GenerateOut {
             text: full_text,
             prompt_tokens: prompt_len,
-            cached_prefix_tokens: 0,
+            cached_prefix_tokens: cached_prefix,
             completion_tokens: generated.len(),
             ttft_ms,
             total_ms,
@@ -269,35 +387,38 @@ impl OnnxLlmSession {
 }
 
 #[cfg(feature = "voice-onnx")]
-fn format_chatml(messages: &[ChatMessage], is_qwen3: bool, enable_thinking: bool) -> String {
-    let mut out = String::with_capacity(512);
-    for msg in messages {
-        out.push_str("<|im_start|>");
-        out.push_str(&msg.role);
-        out.push('\n');
-        out.push_str(&msg.content);
-        out.push_str("<|im_end|>\n");
-    }
-    out.push_str("<|im_start|>assistant\n");
-    if is_qwen3 && !enable_thinking {
-        out.push_str("<think>\n\n</think>\n\n");
-    }
-    out
-}
-
-#[cfg(feature = "voice-onnx")]
 fn pick_next_token(logits: &[f32], recent: &[u32], repeat_penalty: f32) -> u32 {
+    if repeat_penalty <= 1.001 || recent.is_empty() {
+        let mut best_i = 0usize;
+        let mut best_v = f32::NEG_INFINITY;
+        for (i, &v) in logits.iter().enumerate() {
+            if v > best_v {
+                best_v = v;
+                best_i = i;
+            }
+        }
+        return best_i as u32;
+    }
+    // O(vocab + window) instead of O(vocab * window): find top-1 non-penalized candidate in one scan!
     let window = &recent[recent.len().saturating_sub(48)..];
     let mut best_i = 0usize;
     let mut best_v = f32::NEG_INFINITY;
-    for (i, &raw) in logits.iter().enumerate() {
-        let mut v = raw;
-        if repeat_penalty > 1.001 && window.contains(&(i as u32)) {
-            v = if v > 0.0 { v / repeat_penalty } else { v * repeat_penalty };
-        }
+    for (i, &v) in logits.iter().enumerate() {
         if v > best_v {
-            best_v = v;
-            best_i = i;
+            // Only test the 48-token window when `v` actually beats the current max (a handful of times per vocab!).
+            let eff = if window.contains(&(i as u32)) {
+                if v > 0.0 {
+                    v / repeat_penalty
+                } else {
+                    v * repeat_penalty
+                }
+            } else {
+                v
+            };
+            if eff > best_v {
+                best_v = eff;
+                best_i = i;
+            }
         }
     }
     best_i as u32

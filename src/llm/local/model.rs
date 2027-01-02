@@ -2,7 +2,7 @@
 //! with zero-allocation decode loop and automatic System-Prompt Prefix KV-Cache Reuse.
 
 use super::gguf::{GgmlType, GgufFile};
-use super::pool::MatvecPool;
+use super::pool::{MatvecPool, MatvecTarget};
 use super::quant::dequantize_row;
 use super::tokenizer::GgufTokenizer;
 use std::path::Path;
@@ -35,6 +35,13 @@ pub(super) struct TensorRef {
     pub(super) n_rows: usize,
 }
 
+impl TensorRef {
+    #[inline]
+    pub(super) fn target(self) -> MatvecTarget {
+        MatvecTarget { ty: self.ty, offset: self.offset, row_bytes: self.row_bytes, n_rows: self.n_rows }
+    }
+}
+
 struct LayerWeights {
     attn_norm: Vec<f32>,
     wq: TensorRef,
@@ -65,11 +72,16 @@ pub struct LocalTransformer {
     pool: MatvecPool,
 }
 
+/// Lean per-person / per-slot KV cache (scratch vectors are shared once on `TransformerScratch`).
 pub struct KvSession {
     k_cache: Vec<Vec<f32>>, // [n_layers][cap * kv_dim]
     v_cache: Vec<Vec<f32>>,
     cap: usize,
     cached_tokens: Vec<u32>,
+}
+
+/// Single shared working-memory scratchpad reused across all person KV slots.
+pub struct TransformerScratch {
     x: Vec<f32>,
     xb: Vec<f32>,
     xb2: Vec<f32>,
@@ -85,6 +97,10 @@ pub struct KvSession {
 impl KvSession {
     pub fn cached_len(&self) -> usize {
         self.cached_tokens.len()
+    }
+
+    pub fn clear(&mut self) {
+        self.cached_tokens.clear();
     }
 }
 
@@ -188,20 +204,27 @@ impl LocalTransformer {
             neox_rope,
         };
         let (rope_cos, rope_sin) = build_rope_tables(cfg.max_seq, cfg.head_dim, cfg.rope_freq_base);
-        let max_out = cfg.vocab_size.max(cfg.ff_dim).max(cfg.n_heads * cfg.head_dim).max(cfg.embd_dim);
+        let qkv_total = cfg.n_heads * cfg.head_dim + 2 * cfg.n_kv_heads * cfg.head_dim;
+        let max_out = cfg.vocab_size.max(cfg.ff_dim * 2).max(qkv_total).max(cfg.embd_dim);
         let pool = MatvecPool::new(threads.max(1), max_out);
         Ok(Self { cfg, tokenizer, data: Arc::new(gguf.bytes), token_embd, output_norm, output_weight, layers, rope_cos, rope_sin, pool })
     }
 
     pub fn new_session(&self) -> KvSession {
-        let initial_cap = 512.min(self.cfg.max_seq);
+        let initial_cap = 256.min(self.cfg.max_seq);
         let kv_dim = self.cfg.n_kv_heads * self.cfg.head_dim;
-        let q_dim = self.cfg.n_heads * self.cfg.head_dim;
         KvSession {
             k_cache: (0..self.cfg.n_layers).map(|_| vec![0.0f32; initial_cap * kv_dim]).collect(),
             v_cache: (0..self.cfg.n_layers).map(|_| vec![0.0f32; initial_cap * kv_dim]).collect(),
             cap: initial_cap,
             cached_tokens: Vec::new(),
+        }
+    }
+
+    pub fn new_scratch(&self) -> TransformerScratch {
+        let kv_dim = self.cfg.n_kv_heads * self.cfg.head_dim;
+        let q_dim = self.cfg.n_heads * self.cfg.head_dim;
+        TransformerScratch {
             x: vec![0.0f32; self.cfg.embd_dim],
             xb: vec![0.0f32; self.cfg.embd_dim.max(q_dim)],
             xb2: vec![0.0f32; self.cfg.embd_dim.max(q_dim)],
@@ -221,7 +244,7 @@ impl LocalTransformer {
         self.pool.matvec_prepared(&self.data, t.ty, t.offset, t.row_bytes, &xq, &xf, out);
     }
 
-    fn forward_token(&self, session: &mut KvSession, token_id: u32, pos: usize, need_logits: bool) {
+    fn forward_token(&self, session: &mut KvSession, sc: &mut TransformerScratch, token_id: u32, pos: usize, need_logits: bool) {
         let cfg = &self.cfg;
         let kv_dim = cfg.n_kv_heads * cfg.head_dim;
         let q_dim = cfg.n_heads * cfg.head_dim;
@@ -237,7 +260,7 @@ impl LocalTransformer {
         // 1. Token embedding lookup
         let tid = (token_id as usize).min(cfg.vocab_size.saturating_sub(1));
         let emb_start = self.token_embd.offset + tid * self.token_embd.row_bytes;
-        dequantize_row(self.token_embd.ty, &self.data[emb_start..emb_start + self.token_embd.row_bytes], &mut session.x);
+        dequantize_row(self.token_embd.ty, &self.data[emb_start..emb_start + self.token_embd.row_bytes], &mut sc.x);
 
         let half = cfg.head_dim / 2;
         let cos_row = &self.rope_cos[pos * half..(pos + 1) * half];
@@ -247,70 +270,66 @@ impl LocalTransformer {
 
         // 2. Transformer blocks
         for (l, layer) in self.layers.iter().enumerate() {
-            rmsnorm(&session.x, &layer.attn_norm, &mut session.xb[..cfg.embd_dim], cfg.rms_eps);
-            let x_in = &session.xb[..cfg.embd_dim];
-            let (qkv_xq, qkv_xf) = self.pool.prepare_input(layer.wq.ty, x_in);
-
-            self.pool.matvec_prepared(&self.data, layer.wq.ty, layer.wq.offset, layer.wq.row_bytes, &qkv_xq, &qkv_xf, &mut session.q);
-            if layer.wk.ty == layer.wq.ty {
-                self.pool.matvec_prepared(&self.data, layer.wk.ty, layer.wk.offset, layer.wk.row_bytes, &qkv_xq, &qkv_xf, &mut session.k);
-            } else {
-                self.matvec(layer.wk, x_in, &mut session.k);
-            }
-            if layer.wv.ty == layer.wq.ty {
-                self.pool.matvec_prepared(&self.data, layer.wv.ty, layer.wv.offset, layer.wv.row_bytes, &qkv_xq, &qkv_xf, &mut session.v);
-            } else {
-                self.matvec(layer.wv, x_in, &mut session.v);
-            }
+            rmsnorm(&sc.x, &layer.attn_norm, &mut sc.xb[..cfg.embd_dim], cfg.rms_eps);
+            let x_in = &sc.xb[..cfg.embd_dim];
+            // Fused Q+K+V dispatch: ONE worker-pool barrier instead of three!
+            let (qkv_xq, qkv_xf) = self.pool.prepare_input_multi(&[layer.wq.ty, layer.wk.ty, layer.wv.ty], x_in);
+            self.pool.matvec_triple(
+                &self.data,
+                layer.wq.target(),
+                layer.wk.target(),
+                layer.wv.target(),
+                &qkv_xq,
+                &qkv_xf,
+                &mut sc.q,
+                &mut sc.k,
+                &mut sc.v,
+            );
 
             if let Some(bq) = &layer.bq {
-                add_bias(&mut session.q, bq);
+                add_bias(&mut sc.q, bq);
             }
             if let Some(bk) = &layer.bk {
-                add_bias(&mut session.k, bk);
+                add_bias(&mut sc.k, bk);
             }
             if let Some(bv) = &layer.bv {
-                add_bias(&mut session.v, bv);
+                add_bias(&mut sc.v, bv);
             }
 
             // Optional Qwen3 per-head QK-RMSNorm
             if let Some(qn) = &layer.q_norm {
                 for h in 0..cfg.n_heads {
-                    rmsnorm_inplace(&mut session.q[h * cfg.head_dim..(h + 1) * cfg.head_dim], qn, cfg.rms_eps);
+                    rmsnorm_inplace(&mut sc.q[h * cfg.head_dim..(h + 1) * cfg.head_dim], qn, cfg.rms_eps);
                 }
             }
             if let Some(kn) = &layer.k_norm {
                 for h in 0..cfg.n_kv_heads {
-                    rmsnorm_inplace(&mut session.k[h * cfg.head_dim..(h + 1) * cfg.head_dim], kn, cfg.rms_eps);
+                    rmsnorm_inplace(&mut sc.k[h * cfg.head_dim..(h + 1) * cfg.head_dim], kn, cfg.rms_eps);
                 }
             }
 
             // Rotary positional embeddings
-            apply_rope(&mut session.q, cfg.n_heads, cfg.head_dim, cos_row, sin_row, cfg.neox_rope);
-            apply_rope(&mut session.k, cfg.n_kv_heads, cfg.head_dim, cos_row, sin_row, cfg.neox_rope);
+            apply_rope(&mut sc.q, cfg.n_heads, cfg.head_dim, cos_row, sin_row, cfg.neox_rope);
+            apply_rope(&mut sc.k, cfg.n_kv_heads, cfg.head_dim, cos_row, sin_row, cfg.neox_rope);
 
             // Store into KV cache
             let cache_off = pos * kv_dim;
-            session.k_cache[l][cache_off..cache_off + kv_dim].copy_from_slice(&session.k);
-            session.v_cache[l][cache_off..cache_off + kv_dim].copy_from_slice(&session.v);
+            session.k_cache[l][cache_off..cache_off + kv_dim].copy_from_slice(&sc.k);
+            session.v_cache[l][cache_off..cache_off + kv_dim].copy_from_slice(&sc.v);
 
-            // Grouped-Query Multi-Head Attention
-            let att_out = &mut session.xb[..q_dim];
+            // Grouped-Query Multi-Head Attention (8-wide chunked SIMD dot & axpy)
+            let att_out = &mut sc.xb[..q_dim];
             let k_layer = &session.k_cache[l];
             let v_layer = &session.v_cache[l];
             for h in 0..cfg.n_heads {
-                let q_head = &session.q[h * cfg.head_dim..(h + 1) * cfg.head_dim];
+                let q_head = &sc.q[h * cfg.head_dim..(h + 1) * cfg.head_dim];
                 let kvh = h / heads_per_kv;
                 let kvh_off = kvh * cfg.head_dim;
-                let scores = &mut session.att[..=pos];
+                let scores = &mut sc.att[..=pos];
                 let mut max_s = f32::NEG_INFINITY;
                 for (t, score_slot) in scores.iter_mut().enumerate() {
                     let k_head = &k_layer[t * kv_dim + kvh_off..t * kv_dim + kvh_off + cfg.head_dim];
-                    let mut dot = 0.0f32;
-                    for d in 0..cfg.head_dim {
-                        dot += q_head[d] * k_head[d];
-                    }
-                    let s = dot * inv_sqrt_hd;
+                    let s = dot_f32_8(q_head, k_head) * inv_sqrt_hd;
                     *score_slot = s;
                     if s > max_s {
                         max_s = s;
@@ -328,64 +347,42 @@ impl LocalTransformer {
                 for (t, &w_raw) in scores.iter().enumerate() {
                     let w = w_raw * inv_sum;
                     let v_head = &v_layer[t * kv_dim + kvh_off..t * kv_dim + kvh_off + cfg.head_dim];
-                    for d in 0..cfg.head_dim {
-                        dst_head[d] += w * v_head[d];
-                    }
+                    axpy_f32_8(dst_head, v_head, w);
                 }
             }
 
             // Attention output projection + residual
-            self.matvec(layer.wo, &session.xb[..q_dim], &mut session.xb2[..cfg.embd_dim]);
+            self.matvec(layer.wo, &sc.xb[..q_dim], &mut sc.xb2[..cfg.embd_dim]);
             for i in 0..cfg.embd_dim {
-                session.x[i] += session.xb2[i];
+                sc.x[i] += sc.xb2[i];
             }
 
-            // SwiGLU FFN + residual (single Q8 quantization shared by gate + up)
-            rmsnorm(&session.x, &layer.ffn_norm, &mut session.xb[..cfg.embd_dim], cfg.rms_eps);
-            let ffn_in = &session.xb[..cfg.embd_dim];
-            let (ffn_xq, ffn_xf) = self.pool.prepare_input(layer.w_gate.ty, ffn_in);
-            self.pool.matvec_prepared(
-                &self.data,
-                layer.w_gate.ty,
-                layer.w_gate.offset,
-                layer.w_gate.row_bytes,
-                &ffn_xq,
-                &ffn_xf,
-                &mut session.hb,
-            );
-            if layer.w_up.ty == layer.w_gate.ty {
-                self.pool.matvec_prepared(
-                    &self.data,
-                    layer.w_up.ty,
-                    layer.w_up.offset,
-                    layer.w_up.row_bytes,
-                    &ffn_xq,
-                    &ffn_xf,
-                    &mut session.hb2,
-                );
-            } else {
-                self.matvec(layer.w_up, ffn_in, &mut session.hb2);
-            }
+            // SwiGLU FFN + residual (fused Gate + Up in ONE worker-pool barrier!)
+            rmsnorm(&sc.x, &layer.ffn_norm, &mut sc.xb[..cfg.embd_dim], cfg.rms_eps);
+            let ffn_in = &sc.xb[..cfg.embd_dim];
+            let (ffn_xq, ffn_xf) = self.pool.prepare_input_multi(&[layer.w_gate.ty, layer.w_up.ty], ffn_in);
+            self.pool.matvec_pair(&self.data, layer.w_gate.target(), layer.w_up.target(), &ffn_xq, &ffn_xf, &mut sc.hb, &mut sc.hb2);
             for i in 0..cfg.ff_dim {
-                let g = session.hb[i];
+                let g = sc.hb[i];
                 let silu = g / (1.0 + (-g).exp());
-                session.hb[i] = silu * session.hb2[i];
+                sc.hb[i] = silu * sc.hb2[i];
             }
-            self.matvec(layer.w_down, &session.hb, &mut session.xb2[..cfg.embd_dim]);
+            self.matvec(layer.w_down, &sc.hb, &mut sc.xb2[..cfg.embd_dim]);
             for i in 0..cfg.embd_dim {
-                session.x[i] += session.xb2[i];
+                sc.x[i] += sc.xb2[i];
             }
         }
 
         if need_logits {
-            rmsnorm(&session.x, &self.output_norm, &mut session.xb[..cfg.embd_dim], cfg.rms_eps);
-            self.matvec(self.output_weight, &session.xb[..cfg.embd_dim], &mut session.logits);
+            rmsnorm(&sc.x, &self.output_norm, &mut sc.xb[..cfg.embd_dim], cfg.rms_eps);
+            self.matvec(self.output_weight, &sc.xb[..cfg.embd_dim], &mut sc.logits);
         }
     }
 
     pub fn generate<F>(
         &self,
         session: &mut KvSession,
+        scratch: &mut TransformerScratch,
         prompt_tokens: &[u32],
         params: &GenerateParams,
         mut on_delta: F,
@@ -400,13 +397,13 @@ impl LocalTransformer {
         let max_prompt = self.cfg.max_seq.saturating_sub(8).max(1);
         let tokens = if prompt_tokens.len() > max_prompt { &prompt_tokens[prompt_tokens.len() - max_prompt..] } else { prompt_tokens };
 
-        // Prefix KV-Cache Reuse: skip prefilling shared system-prompt / few-shot prefix tokens!
+        // Prefix KV-Cache Reuse: skip prefilling shared system-prompt & prior-turn tokens in this person's KV slot!
         let common =
             tokens.iter().zip(session.cached_tokens.iter()).take_while(|(a, b)| a == b).count().min(tokens.len().saturating_sub(1));
 
         for (pos, &tok) in tokens.iter().enumerate().skip(common) {
             let need_logits = pos + 1 == tokens.len();
-            self.forward_token(session, tok, pos, need_logits);
+            self.forward_token(session, scratch, tok, pos, need_logits);
         }
         session.cached_tokens.clear();
         session.cached_tokens.extend_from_slice(tokens);
@@ -419,7 +416,7 @@ impl LocalTransformer {
         let mut rng_state: u64 = 0x9E37_79B9_7F4A_7C15 ^ (tokens.len() as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9);
 
         for step in 0..max_gen {
-            let next_id = sample_next_token(&mut session.logits, &generated_ids, params, &mut rng_state);
+            let next_id = sample_next_token(&mut scratch.logits, &generated_ids, params, &mut rng_state);
             if step == 0 {
                 ttft_ms = started.elapsed().as_millis() as u64;
             }
@@ -441,7 +438,7 @@ impl LocalTransformer {
             if pos + 1 >= self.cfg.max_seq || step + 1 >= max_gen {
                 break;
             }
-            self.forward_token(session, next_id, pos, true);
+            self.forward_token(session, scratch, next_id, pos, true);
             session.cached_tokens.push(next_id);
         }
 
@@ -589,14 +586,50 @@ pub(super) fn apply_rope(vec: &mut [f32], n_heads: usize, head_dim: usize, cos: 
     }
 }
 
+#[inline]
+pub(super) fn dot_f32_8(a: &[f32], b: &[f32]) -> f32 {
+    let mut acc = [0.0f32; 8];
+    let (ac, ar) = a.as_chunks::<8>();
+    let (bc, br) = b.as_chunks::<8>();
+    for (x, y) in ac.iter().zip(bc.iter()) {
+        for k in 0..8 {
+            acc[k] += x[k] * y[k];
+        }
+    }
+    let mut sum = (acc[0] + acc[1]) + (acc[2] + acc[3]) + (acc[4] + acc[5]) + (acc[6] + acc[7]);
+    for (&x, &y) in ar.iter().zip(br.iter()) {
+        sum += x * y;
+    }
+    sum
+}
+
+#[inline]
+pub(super) fn axpy_f32_8(dst: &mut [f32], src: &[f32], w: f32) {
+    let (dc, dr) = dst.as_chunks_mut::<8>();
+    let (sc, sr) = src.as_chunks::<8>();
+    for (d, s) in dc.iter_mut().zip(sc.iter()) {
+        for k in 0..8 {
+            d[k] += w * s[k];
+        }
+    }
+    for (d, &s) in dr.iter_mut().zip(sr.iter()) {
+        *d += w * s;
+    }
+}
+
 pub(super) fn sample_next_token(logits: &mut [f32], recent: &[u32], params: &GenerateParams, rng: &mut u64) -> u32 {
     if params.repeat_penalty > 1.001 && !recent.is_empty() {
-        let window_start = recent.len().saturating_sub(64);
-        // Apply repeat_penalty once per unique token in the window (not exponentially per occurrence).
-        let mut uniq: Vec<u32> = recent[window_start..].to_vec();
-        uniq.sort_unstable();
-        uniq.dedup();
-        for tok in uniq {
+        let slice = &recent[recent.len().saturating_sub(64)..];
+        // Stack-allocated dedup (zero heap allocations per token!).
+        let mut uniq = [0u32; 64];
+        let mut ulen = 0usize;
+        for &tok in slice {
+            if !uniq[..ulen].contains(&tok) {
+                uniq[ulen] = tok;
+                ulen += 1;
+            }
+        }
+        for &tok in &uniq[..ulen] {
             if let Some(slot) = logits.get_mut(tok as usize) {
                 if *slot > 0.0 {
                     *slot /= params.repeat_penalty;
@@ -619,45 +652,62 @@ pub(super) fn sample_next_token(logits: &mut [f32], recent: &[u32], params: &Gen
     }
 
     let k = params.top_k.clamp(1, 64).min(logits.len());
-    let mut top: Vec<(usize, f32)> = Vec::with_capacity(k + 1);
+    let mut top = [(0usize, f32::NEG_INFINITY); 64];
+    let mut top_len = 0usize;
     let mut min_val = f32::NEG_INFINITY;
     for (i, &v) in logits.iter().enumerate() {
-        if top.len() < k || v > min_val {
-            top.push((i, v));
-            top.sort_by(|a, b| b.1.total_cmp(&a.1));
-            if top.len() > k {
-                top.pop();
+        if top_len < k || v > min_val {
+            // Binary/linear insertion into small sorted stack array (zero heap alloc!).
+            let mut pos = top_len.min(k - 1);
+            if top_len < k {
+                top_len += 1;
+                pos = top_len - 1;
             }
-            min_val = top.last().map(|x| x.1).unwrap_or(f32::NEG_INFINITY);
+            while pos > 0 && v > top[pos - 1].1 {
+                top[pos] = top[pos - 1];
+                pos -= 1;
+            }
+            top[pos] = (i, v);
+            min_val = top[top_len - 1].1;
         }
     }
     let inv_t = 1.0 / params.temperature.max(0.05);
     let max_l = top[0].1;
-    let mut probs: Vec<(usize, f32)> = top.into_iter().map(|(i, v)| (i, ((v - max_l) * inv_t).exp())).collect();
-    let total: f32 = probs.iter().map(|(_, p)| *p).sum::<f32>().max(1e-12);
-    for (_, p) in &mut probs {
-        *p /= total;
+    let mut probs = [(0usize, 0.0f32); 64];
+    let mut total = 0.0f32;
+    for idx in 0..top_len {
+        let p = ((top[idx].1 - max_l) * inv_t).exp();
+        probs[idx] = (top[idx].0, p);
+        total += p;
+    }
+    let inv_total = 1.0 / total.max(1e-12);
+    for item in &mut probs[..top_len] {
+        item.1 *= inv_total;
     }
 
     let mut cum = 0.0f32;
-    let mut cutoff = probs.len();
-    for (idx, (_, p)) in probs.iter().enumerate() {
-        cum += *p;
+    let mut cutoff = top_len;
+    for (idx, &(_, p)) in probs[..top_len].iter().enumerate() {
+        cum += p;
         if cum >= params.top_p {
             cutoff = idx + 1;
             break;
         }
     }
-    probs.truncate(cutoff.max(1));
-    let renorm: f32 = probs.iter().map(|(_, p)| *p).sum::<f32>().max(1e-12);
+    let kept = cutoff.max(1);
+    let mut renorm = 0.0f32;
+    for &(_, p) in &probs[..kept] {
+        renorm += p;
+    }
+    let inv_renorm = 1.0 / renorm.max(1e-12);
 
     *rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
     let u = ((*rng >> 40) as f32) / ((1u64 << 24) as f32);
     let mut acc = 0.0f32;
-    for (id, p) in &probs {
-        acc += *p / renorm;
+    for &(id, p) in &probs[..kept] {
+        acc += p * inv_renorm;
         if u <= acc {
-            return *id as u32;
+            return id as u32;
         }
     }
     probs[0].0 as u32

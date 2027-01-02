@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .const import DOMAIN
-from .engine_llm import iter_engine_assist_events
+from .engine_llm import guard_engine_tool, iter_engine_assist_events
 
 try:
     from homeassistant.components.conversation import AssistantContent
@@ -22,82 +22,75 @@ _MAX_ROUNDS = 10
 
 
 async def stream_assist_with_ha_tools(
-    hass: Any,
-    user_input: Any,
-    chat_log: Any,
-    text: str,
-    language: str,
-    personality: str,
-    *,
-    kind: str = "auto",
-    nlu_rag: bool = False,
-    retrieval: dict[str, Any] | None = None,
-    facts: str | list[str] | None = None,
-    history: list[tuple[str, str]] | None = None,
-    extra_system: str | None = None,
-    extra_prompt: str = "",
-    conversation_id: str | None = None,
-    url: str | None = None,
-    token: str | None = None,
-    publish: bool = True,
-    agent_id: str | None = None,
-) -> tuple[str, bool] | None:
-    if nlu_rag:
+    hass: Any, user_input: Any, chat_log: Any, text: str, language: str, personality: str, *,
+    kind: str = "auto", nlu_rag: bool = False, retrieval: dict[str, Any] | None = None,
+    facts: str | list[str] | None = None, history: list[tuple[str, str]] | None = None,
+    extra_system: str | None = None, extra_prompt: str = "", conversation_id: str | None = None,
+    speaker_id: str | None = None, preferred_area: str | None = None,
+    extra_tools: list[dict[str, Any]] | None = None, run_extra_tool: Any = None,
+    url: str | None = None, token: str | None = None, publish: bool = True, agent_id: str | None = None,
+) -> tuple[str, bool, bool] | None:
+    if nlu_rag or not await provide_llm_data(chat_log, user_input, extra_system):
         return None
-    if not await provide_llm_data(chat_log, user_input, extra_system):
-        return None
-    tools = openai_tools_from_chat_log(chat_log)
+    ha_tools = openai_tools_from_chat_log(chat_log)
+    extra_names = {str(t.get("function", {}).get("name") or "") for t in (extra_tools or [])}
+    tools = list(extra_tools or []) + [t for t in ha_tools if str(t.get("function", {}).get("name") or "") not in extra_names]
     if not tools:
         return None
     tool_messages: list[dict[str, Any]] = []
-    spoken = ""
-    posted = False
+    extra_tool_messages: list[dict[str, Any]] = []
+    spoken, posted, fetched = "", False, False
     for _ in range(_MAX_ROUNDS):
         collected: list[str] = []
         calls: list[dict[str, str]] = []
         async for event in iter_engine_assist_events(
-            hass,
-            text,
-            language,
-            personality,
-            kind=kind,
-            allow_tools=True,
-            nlu_rag=False,
-            retrieval=retrieval,
-            facts=facts,
-            history=history,
-            extra_system=extra_system,
-            extra_prompt=extra_prompt,
-            conversation_id=conversation_id,
-            url=url,
-            token=token,
-            tools=tools,
-            tool_messages=tool_messages,
+            hass, text, language, personality, kind=kind, allow_tools=True, nlu_rag=False,
+            retrieval=retrieval, facts=facts, history=history, extra_system=extra_system,
+            extra_prompt=extra_prompt, conversation_id=conversation_id, speaker_id=speaker_id,
+            url=url, token=token, tools=tools, tool_messages=tool_messages,
         ):
             kind_name = str(event.get("type") or "")
             if kind_name == "delta":
-                piece = str(event.get("text") or "")
-                if piece:
+                if piece := str(event.get("text") or ""):
                     collected.append(piece)
                     if publish and chat_log is not None:
                         posted = _append_delta(chat_log, agent_id, piece) or posted
             elif kind_name == "tool_call":
-                calls.append(
-                    {
-                        "id": str(event.get("id") or ""),
-                        "name": str(event.get("name") or ""),
-                        "arguments": str(event.get("arguments") or "{}"),
-                    }
-                )
+                calls.append({"id": str(event.get("id") or ""), "name": str(event.get("name") or ""), "arguments": str(event.get("arguments") or "{}")})
         spoken = "".join(collected)
         if not calls:
-            return (spoken, posted) if spoken else None
-        if not await apply_tool_calls(chat_log, calls, agent_id=agent_id):
-            return (spoken, posted) if spoken else None
-        tool_messages = messages_from_chat_log(chat_log)
-        if not unresponded_tool_results(chat_log):
+            return (spoken, posted, fetched) if spoken else None
+        allowed_ha: list[dict[str, str]] = []
+        local_results: list[tuple[dict[str, str], str]] = []
+        for call in calls:
+            guard = await guard_engine_tool(
+                hass, call["name"], call["arguments"], speaker_id=speaker_id,
+                conversation_id=conversation_id, language=language, preferred_area=preferred_area, url=url, token=token,
+            )
+            verdict = str(guard.get("verdict") or "deny")
+            if verdict != "allow":
+                local_results.append((call, f"KLAR_GUARD_{verdict.upper()}: {guard.get('speech') or guard.get('reason') or 'Blocked by Klar guard.'}"))
+            elif call["name"] in extra_names and callable(run_extra_tool):
+                fetched = True
+                local_results.append((call, str(await run_extra_tool(call["name"], call["arguments"]) or "")))
+            else:
+                allowed_ha.append(call)
+        ha_msgs: list[dict[str, Any]] = []
+        if allowed_ha:
+            if not await apply_tool_calls(chat_log, allowed_ha, agent_id=agent_id):
+                return (spoken, posted, fetched) if spoken else None
+            ha_msgs = messages_from_chat_log(chat_log)
+        if local_results:
+            extra_tool_messages.append({"role": "assistant", "content": "", "tool_calls": [
+                {"id": c["id"] or c["name"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"] or "{}"}}
+                for c, _ in local_results
+            ]})
+            for c, res in local_results:
+                extra_tool_messages.append({"role": "tool", "tool_call_id": c["id"] or c["name"], "content": res})
+        tool_messages = extra_tool_messages + (ha_msgs if ha_msgs else messages_from_chat_log(chat_log))
+        if not allowed_ha and not local_results:
             break
-    return (spoken, posted) if spoken else None
+    return (spoken, posted, fetched) if spoken else None
 
 
 async def provide_llm_data(chat_log: Any, user_input: Any, extra_system: str | None) -> bool:

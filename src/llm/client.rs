@@ -222,7 +222,13 @@ impl LlmClient {
                 Err(LlmError::Response)
             }
         } else {
-            Ok(CompletionTurn { text, tool_calls, usage: parsed.usage.as_ref().and_then(TokenUsage::from_upstream), leaked_think_tag })
+            Ok(CompletionTurn {
+                text,
+                tool_calls,
+                usage: parsed.usage.as_ref().and_then(TokenUsage::from_upstream),
+                leaked_think_tag,
+                ..CompletionTurn::default()
+            })
         }
     }
 
@@ -317,7 +323,7 @@ fn finish_stream(
             Err(LlmError::Response)
         }
     } else {
-        Ok(CompletionTurn { text: out, tool_calls, usage, leaked_think_tag })
+        Ok(CompletionTurn { text: out, tool_calls, usage, leaked_think_tag, ..CompletionTurn::default() })
     }
 }
 

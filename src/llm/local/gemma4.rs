@@ -10,8 +10,8 @@
 
 use super::gguf::GgufFile;
 use super::model::{
-    apply_rope, drain_valid_utf8, load_f32_vec, load_f32_vec_checked, rmsnorm, rmsnorm_inplace, sample_next_token, tensor_ref_checked,
-    GenerateOut, GenerateParams, TensorRef,
+    apply_rope, axpy_f32_8, dot_f32_8, drain_valid_utf8, load_f32_vec, load_f32_vec_checked, rmsnorm, rmsnorm_inplace, sample_next_token,
+    tensor_ref_checked, GenerateOut, GenerateParams, TensorRef,
 };
 use super::pool::MatvecPool;
 use super::quant::dequantize_row;
@@ -79,11 +79,16 @@ pub struct Gemma4Model {
     pool: MatvecPool,
 }
 
+/// Lean per-person / per-slot KV cache for Gemma 4 (shared scratch lives once on `Gemma4Scratch`).
 pub struct Gemma4KvSession {
     k_cache: Vec<Vec<f32>>, // only populated for layers with `has_kv == true`
     v_cache: Vec<Vec<f32>>,
     cap: usize,
     cached_tokens: Vec<u32>,
+}
+
+/// Shared working-memory scratchpad reused across all Gemma 4 person KV slots.
+pub struct Gemma4Scratch {
     x: Vec<f32>,
     xb: Vec<f32>,
     xb2: Vec<f32>,
@@ -102,6 +107,10 @@ pub struct Gemma4KvSession {
 impl Gemma4KvSession {
     pub fn cached_len(&self) -> usize {
         self.cached_tokens.len()
+    }
+
+    pub fn clear(&mut self) {
+        self.cached_tokens.clear();
     }
 }
 
@@ -247,8 +256,9 @@ impl Gemma4Model {
 
         let max_ff = ff_per_layer.iter().copied().max().unwrap_or(embd_dim);
         let max_q = n_heads * head_dim_full.max(head_dim_swa);
+        let max_kv = kv_heads_per_layer.iter().copied().max().unwrap_or(n_heads) * head_dim_full.max(head_dim_swa);
         let max_ple = ple_dim * n_layers;
-        let max_out = vocab_size.max(max_ff).max(max_q).max(max_ple).max(embd_dim);
+        let max_out = vocab_size.max(max_ff * 2).max(max_q + 2 * max_kv).max(max_ple).max(embd_dim);
         let pool = MatvecPool::new(threads.max(1), max_out);
 
         Ok(Self {
@@ -279,23 +289,21 @@ impl Gemma4Model {
 
     pub fn new_session(&self) -> Gemma4KvSession {
         let initial_cap = 256.min(self.max_seq);
+        let k_cache =
+            self.layers.iter().map(|l| if l.has_kv { vec![0.0f32; initial_cap * l.n_kv_heads * l.head_dim] } else { Vec::new() }).collect();
+        let v_cache =
+            self.layers.iter().map(|l| if l.has_kv { vec![0.0f32; initial_cap * l.n_kv_heads * l.head_dim] } else { Vec::new() }).collect();
+        Gemma4KvSession { k_cache, v_cache, cap: initial_cap, cached_tokens: Vec::new() }
+    }
+
+    pub fn new_scratch(&self) -> Gemma4Scratch {
         let max_hd = self.head_dim_full.max(self.head_dim_swa);
         let max_q = self.n_heads * max_hd;
         let max_kv = self.layers.iter().map(|l| l.n_kv_heads * l.head_dim).max().unwrap_or(max_hd);
         let max_ff = self.layers.iter().map(|l| l.ff_dim).max().unwrap_or(self.embd_dim);
         let ple_dim = self.ple.as_ref().map(|p| p.dim).unwrap_or(0);
         let ple_total = ple_dim * self.n_layers;
-
-        let k_cache =
-            self.layers.iter().map(|l| if l.has_kv { vec![0.0f32; initial_cap * l.n_kv_heads * l.head_dim] } else { Vec::new() }).collect();
-        let v_cache =
-            self.layers.iter().map(|l| if l.has_kv { vec![0.0f32; initial_cap * l.n_kv_heads * l.head_dim] } else { Vec::new() }).collect();
-
-        Gemma4KvSession {
-            k_cache,
-            v_cache,
-            cap: initial_cap,
-            cached_tokens: Vec::new(),
+        Gemma4Scratch {
             x: vec![0.0f32; self.embd_dim],
             xb: vec![0.0f32; self.embd_dim.max(max_q)],
             xb2: vec![0.0f32; self.embd_dim.max(max_q)],
@@ -318,17 +326,17 @@ impl Gemma4Model {
         self.pool.matvec_prepared(&self.data, t.ty, t.offset, t.row_bytes, &xq, &xf, out);
     }
 
-    fn forward_token(&self, s: &mut Gemma4KvSession, token_id: u32, pos: usize, need_logits: bool) {
-        if pos >= s.cap {
-            let next_cap = (s.cap * 2).min(self.max_seq).max(pos + 1);
+    fn forward_token(&self, kv: &mut Gemma4KvSession, s: &mut Gemma4Scratch, token_id: u32, pos: usize, need_logits: bool) {
+        if pos >= kv.cap {
+            let next_cap = (kv.cap * 2).min(self.max_seq).max(pos + 1);
             for (l, layer) in self.layers.iter().enumerate() {
                 if layer.has_kv {
                     let kv_dim = layer.n_kv_heads * layer.head_dim;
-                    s.k_cache[l].resize(next_cap * kv_dim, 0.0);
-                    s.v_cache[l].resize(next_cap * kv_dim, 0.0);
+                    kv.k_cache[l].resize(next_cap * kv_dim, 0.0);
+                    kv.v_cache[l].resize(next_cap * kv_dim, 0.0);
                 }
             }
-            s.cap = next_cap;
+            kv.cap = next_cap;
         }
 
         // 1. Token embedding scaled by sqrt(embd_dim)
@@ -375,8 +383,42 @@ impl Gemma4Model {
 
             rmsnorm(&s.x, &layer.attn_norm, &mut s.xb[..self.embd_dim], self.rms_eps);
             let x_in = &s.xb[..self.embd_dim];
-            let (qkv_xq, qkv_xf) = self.pool.prepare_input(layer.wq.ty, x_in);
-            self.pool.matvec_prepared(&self.data, layer.wq.ty, layer.wq.offset, layer.wq.row_bytes, &qkv_xq, &qkv_xf, &mut s.q[..q_dim]);
+            if layer.has_kv {
+                match (layer.wk, layer.wv) {
+                    (Some(wk), Some(wv)) => {
+                        let (qkv_xq, qkv_xf) = self.pool.prepare_input_multi(&[layer.wq.ty, wk.ty, wv.ty], x_in);
+                        self.pool.matvec_triple(
+                            &self.data,
+                            layer.wq.target(),
+                            wk.target(),
+                            wv.target(),
+                            &qkv_xq,
+                            &qkv_xf,
+                            &mut s.q[..q_dim],
+                            &mut s.k[..kv_dim],
+                            &mut s.v[..kv_dim],
+                        );
+                    }
+                    (Some(wk), None) => {
+                        let (qk_xq, qk_xf) = self.pool.prepare_input_multi(&[layer.wq.ty, wk.ty], x_in);
+                        self.pool.matvec_pair(
+                            &self.data,
+                            layer.wq.target(),
+                            wk.target(),
+                            &qk_xq,
+                            &qk_xf,
+                            &mut s.q[..q_dim],
+                            &mut s.k[..kv_dim],
+                        );
+                        s.v[..kv_dim].copy_from_slice(&s.k[..kv_dim]);
+                    }
+                    _ => {
+                        self.matvec(layer.wq, x_in, &mut s.q[..q_dim]);
+                    }
+                }
+            } else {
+                self.matvec(layer.wq, x_in, &mut s.q[..q_dim]);
+            }
 
             for h in 0..self.n_heads {
                 rmsnorm_inplace(&mut s.q[h * hd..(h + 1) * hd], &layer.q_norm, self.rms_eps);
@@ -384,23 +426,6 @@ impl Gemma4Model {
             apply_rope(&mut s.q[..q_dim], self.n_heads, hd, cos_row, sin_row, true);
 
             if layer.has_kv {
-                if let Some(wk) = layer.wk {
-                    if wk.ty == layer.wq.ty {
-                        self.pool.matvec_prepared(&self.data, wk.ty, wk.offset, wk.row_bytes, &qkv_xq, &qkv_xf, &mut s.k[..kv_dim]);
-                    } else {
-                        self.matvec(wk, x_in, &mut s.k[..kv_dim]);
-                    }
-                }
-                if let Some(wv) = layer.wv {
-                    if wv.ty == layer.wq.ty {
-                        self.pool.matvec_prepared(&self.data, wv.ty, wv.offset, wv.row_bytes, &qkv_xq, &qkv_xf, &mut s.v[..kv_dim]);
-                    } else {
-                        self.matvec(wv, x_in, &mut s.v[..kv_dim]);
-                    }
-                } else {
-                    s.v[..kv_dim].copy_from_slice(&s.k[..kv_dim]);
-                }
-
                 if let Some(kn) = &layer.k_norm {
                     for h in 0..layer.n_kv_heads {
                         rmsnorm_inplace(&mut s.k[h * hd..(h + 1) * hd], kn, self.rms_eps);
@@ -412,14 +437,14 @@ impl Gemma4Model {
                 apply_rope(&mut s.k[..kv_dim], layer.n_kv_heads, hd, cos_row, sin_row, true);
 
                 let off = pos * kv_dim;
-                s.k_cache[l][off..off + kv_dim].copy_from_slice(&s.k[..kv_dim]);
-                s.v_cache[l][off..off + kv_dim].copy_from_slice(&s.v[..kv_dim]);
+                kv.k_cache[l][off..off + kv_dim].copy_from_slice(&s.k[..kv_dim]);
+                kv.v_cache[l][off..off + kv_dim].copy_from_slice(&s.v[..kv_dim]);
             }
 
-            // Attention (unit scale 1.0 in Gemma 4; SWA window on local layers)
+            // Attention (unit scale 1.0 in Gemma 4; SWA window on local layers; 8-wide SIMD dot/axpy)
             let kv_src = layer.kv_source;
-            let k_layer = &s.k_cache[kv_src];
-            let v_layer = &s.v_cache[kv_src];
+            let k_layer = &kv.k_cache[kv_src];
+            let v_layer = &kv.v_cache[kv_src];
             let t_start = if layer.is_swa && self.sliding_window > 0 { pos.saturating_sub(self.sliding_window - 1) } else { 0 };
             let win_len = pos + 1 - t_start;
             let att_out = &mut s.xb[..q_dim];
@@ -432,10 +457,7 @@ impl Gemma4Model {
                 for (wi, score_slot) in scores.iter_mut().enumerate() {
                     let t = t_start + wi;
                     let k_head = &k_layer[t * kv_dim + kvh_off..t * kv_dim + kvh_off + hd];
-                    let mut dot = 0.0f32;
-                    for d in 0..hd {
-                        dot += q_head[d] * k_head[d];
-                    }
+                    let dot = dot_f32_8(q_head, k_head);
                     *score_slot = dot;
                     if dot > max_s {
                         max_s = dot;
@@ -454,9 +476,7 @@ impl Gemma4Model {
                     let w = w_raw * inv_sum;
                     let t = t_start + wi;
                     let v_head = &v_layer[t * kv_dim + kvh_off..t * kv_dim + kvh_off + hd];
-                    for d in 0..hd {
-                        dst_head[d] += w * v_head[d];
-                    }
+                    axpy_f32_8(dst_head, v_head, w);
                 }
             }
 
@@ -467,33 +487,20 @@ impl Gemma4Model {
                 s.x[i] += s.xb2[i];
             }
 
-            // GeGLU FFN (per-layer ff_dim supports E2B's double-wide shared layers) + post-FFN RMSNorm
+            // GeGLU FFN (fused Gate + Up in ONE worker-pool barrier!) + post-FFN RMSNorm
             let ff = layer.ff_dim;
             rmsnorm(&s.x, &layer.ffn_norm, &mut s.xb[..self.embd_dim], self.rms_eps);
             let ffn_in = &s.xb[..self.embd_dim];
-            let (ffn_xq, ffn_xf) = self.pool.prepare_input(layer.w_gate.ty, ffn_in);
-            self.pool.matvec_prepared(
+            let (ffn_xq, ffn_xf) = self.pool.prepare_input_multi(&[layer.w_gate.ty, layer.w_up.ty], ffn_in);
+            self.pool.matvec_pair(
                 &self.data,
-                layer.w_gate.ty,
-                layer.w_gate.offset,
-                layer.w_gate.row_bytes,
+                layer.w_gate.target(),
+                layer.w_up.target(),
                 &ffn_xq,
                 &ffn_xf,
                 &mut s.hb[..ff],
+                &mut s.hb2[..ff],
             );
-            if layer.w_up.ty == layer.w_gate.ty {
-                self.pool.matvec_prepared(
-                    &self.data,
-                    layer.w_up.ty,
-                    layer.w_up.offset,
-                    layer.w_up.row_bytes,
-                    &ffn_xq,
-                    &ffn_xf,
-                    &mut s.hb2[..ff],
-                );
-            } else {
-                self.matvec(layer.w_up, ffn_in, &mut s.hb2[..ff]);
-            }
             for i in 0..ff {
                 s.hb[i] = gelu_tanh(s.hb[i]) * s.hb2[i];
             }
@@ -544,6 +551,7 @@ impl Gemma4Model {
     pub fn generate<F>(
         &self,
         session: &mut Gemma4KvSession,
+        scratch: &mut Gemma4Scratch,
         prompt_tokens: &[u32],
         params: &GenerateParams,
         mut on_delta: F,
@@ -562,7 +570,7 @@ impl Gemma4Model {
             tokens.iter().zip(session.cached_tokens.iter()).take_while(|(a, b)| a == b).count().min(tokens.len().saturating_sub(1));
 
         for (pos, &tok) in tokens.iter().enumerate().skip(common) {
-            self.forward_token(session, tok, pos, pos + 1 == tokens.len());
+            self.forward_token(session, scratch, tok, pos, pos + 1 == tokens.len());
         }
         session.cached_tokens.clear();
         session.cached_tokens.extend_from_slice(tokens);
@@ -575,7 +583,7 @@ impl Gemma4Model {
         let mut rng_state: u64 = 0x9E37_79B9_7F4A_7C15 ^ (tokens.len() as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9);
 
         for step in 0..max_gen {
-            let next_id = sample_next_token(&mut session.logits, &generated_ids, params, &mut rng_state);
+            let next_id = sample_next_token(&mut scratch.logits, &generated_ids, params, &mut rng_state);
             if step == 0 {
                 ttft_ms = started.elapsed().as_millis() as u64;
             }
@@ -596,7 +604,7 @@ impl Gemma4Model {
             if pos + 1 >= self.max_seq || step + 1 >= max_gen {
                 break;
             }
-            self.forward_token(session, next_id, pos, true);
+            self.forward_token(session, scratch, next_id, pos, true);
             session.cached_tokens.push(next_id);
         }
 
@@ -870,11 +878,12 @@ mod tests {
         let ids = model.tokenizer.encode(&prompt);
         assert!(ids.len() >= 5);
         let mut sess = model.new_session();
+        let mut scratch = model.new_scratch();
         let params = GenerateParams { max_tokens: 4, temperature: 0.0, top_k: 4, top_p: 0.9, repeat_penalty: 1.0 };
-        let out1 = model.generate(&mut sess, &ids, &params, |_| true).expect("first gemma4 run");
+        let out1 = model.generate(&mut sess, &mut scratch, &ids, &params, |_| true).expect("first gemma4 run");
         assert_eq!(out1.cached_prefix_tokens, 0);
         // Second call with same prompt reuses KV prefix cache across own + shared KV layers!
-        let out2 = model.generate(&mut sess, &ids, &params, |_| true).expect("second gemma4 run");
+        let out2 = model.generate(&mut sess, &mut scratch, &ids, &params, |_| true).expect("second gemma4 run");
         assert!(out2.cached_prefix_tokens > 0);
     }
 }

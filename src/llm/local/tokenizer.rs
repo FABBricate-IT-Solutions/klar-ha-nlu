@@ -123,34 +123,30 @@ impl GgufTokenizer {
     }
 
     pub fn format_chatml(&self, messages: &[ChatMessage], enable_thinking: bool) -> String {
+        self.format_chatml_with_tools(messages, None, enable_thinking)
+    }
+
+    pub fn format_chatml_with_tools(&self, messages: &[ChatMessage], tools: Option<&[serde_json::Value]>, enable_thinking: bool) -> String {
         if self.is_gemma4 {
-            return self.format_gemma4(messages, enable_thinking);
+            return self.format_gemma4_with_tools(messages, tools, enable_thinking);
         }
-        let mut out = String::with_capacity(512);
-        for msg in messages {
-            out.push_str("<|im_start|>");
-            out.push_str(&msg.role);
-            out.push('\n');
-            out.push_str(&msg.content);
-            out.push_str("<|im_end|>\n");
-        }
-        out.push_str("<|im_start|>assistant\n");
-        if (self.is_qwen3 || self.has_think_tokens) && !enable_thinking {
-            // Standard Qwen3 zero-thinking prefill: skips reasoning block completely.
-            out.push_str("<think>\n\n</think>\n\n");
-        }
-        out
+        format_chatml_prompt(messages, tools, self.is_qwen3 || self.has_think_tokens, enable_thinking)
     }
 
     /// Official Google Gemma 4 canonical chat template (`<bos><|turn>system\n...<turn|>\n<|turn>user\n...<turn|>\n<|turn>model\n`).
     pub fn format_gemma4(&self, messages: &[ChatMessage], enable_thinking: bool) -> String {
+        self.format_gemma4_with_tools(messages, None, enable_thinking)
+    }
+
+    pub fn format_gemma4_with_tools(&self, messages: &[ChatMessage], tools: Option<&[serde_json::Value]>, enable_thinking: bool) -> String {
         let mut out = String::with_capacity(512);
         if self.token_to_id.contains_key("<bos>") {
             out.push_str("<bos>");
         }
+        let tool_block = format_tools_declaration(tools, true);
         let mut idx = 0usize;
         let first_is_sys = messages.first().is_some_and(|m| m.role == "system" || m.role == "developer");
-        if enable_thinking || first_is_sys {
+        if enable_thinking || first_is_sys || !tool_block.is_empty() {
             out.push_str("<|turn>system\n");
             if enable_thinking {
                 out.push_str("<|think|>\n");
@@ -159,14 +155,37 @@ impl GgufTokenizer {
                 out.push_str(messages[0].content.trim());
                 idx = 1;
             }
+            if !tool_block.is_empty() {
+                if first_is_sys {
+                    out.push_str("\n\n");
+                }
+                out.push_str(&tool_block);
+            }
             out.push_str("<turn|>\n");
         }
         for msg in &messages[idx..] {
+            if msg.role == "tool" {
+                out.push_str("<|turn>user\n<tool_response>\n");
+                out.push_str(msg.content.trim());
+                out.push_str("\n</tool_response><turn|>\n");
+                continue;
+            }
             let role = if msg.role == "assistant" { "model" } else { msg.role.as_str() };
             out.push_str("<|turn>");
             out.push_str(role);
             out.push('\n');
-            out.push_str(msg.content.trim());
+            if !msg.content.trim().is_empty() {
+                out.push_str(msg.content.trim());
+            }
+            for tc in &msg.tool_calls {
+                if !msg.content.trim().is_empty() {
+                    out.push('\n');
+                }
+                out.push_str("<|call:");
+                out.push_str(&tc.function.name);
+                out.push_str(&tc.function.arguments);
+                out.push_str("|>");
+            }
             out.push_str("<turn|>\n");
         }
         out.push_str("<|turn>model\n");
@@ -466,4 +485,78 @@ fn split_bpe_pieces(text: &str) -> Vec<&str> {
         pieces.push(&text[start..i]);
     }
     pieces
+}
+
+/// Shared ChatML formatter with optional OpenAI tool declarations & tool call/response turns.
+pub(crate) fn format_chatml_prompt(
+    messages: &[ChatMessage],
+    tools: Option<&[serde_json::Value]>,
+    qwen_think: bool,
+    enable_thinking: bool,
+) -> String {
+    let mut out = String::with_capacity(512);
+    let tool_block = format_tools_declaration(tools, false);
+    let mut injected = tool_block.is_empty();
+    for msg in messages {
+        if msg.role == "tool" {
+            out.push_str("<|im_start|>user\n<tool_response>\n");
+            out.push_str(msg.content.trim());
+            out.push_str("\n</tool_response><|im_end|>\n");
+            continue;
+        }
+        out.push_str("<|im_start|>");
+        out.push_str(&msg.role);
+        out.push('\n');
+        out.push_str(&msg.content);
+        if !injected && msg.role == "system" {
+            out.push_str("\n\n");
+            out.push_str(&tool_block);
+            injected = true;
+        }
+        for tc in &msg.tool_calls {
+            out.push_str("\n<tool_call>\n{\"name\":\"");
+            out.push_str(&tc.function.name);
+            out.push_str("\",\"arguments\":");
+            let args = tc.function.arguments.trim();
+            out.push_str(if args.is_empty() { "{}" } else { args });
+            out.push_str("}\n</tool_call>");
+        }
+        out.push_str("<|im_end|>\n");
+    }
+    if !injected {
+        out = format!("<|im_start|>system\n{tool_block}<|im_end|>\n{out}");
+    }
+    out.push_str("<|im_start|>assistant\n");
+    if qwen_think && !enable_thinking {
+        out.push_str("<think>\n\n</think>\n\n");
+    }
+    out
+}
+
+fn format_tools_declaration(tools: Option<&[serde_json::Value]>, gemma4: bool) -> String {
+    let Some(items) = tools.filter(|t| !t.is_empty()) else {
+        return String::new();
+    };
+    let mut lines = Vec::with_capacity(items.len() + 2);
+    if gemma4 {
+        lines.push("Available tools (call via <|call:NAME{\"arg\":\"val\"}|> with no extra text):".to_string());
+    } else {
+        lines.push(
+            "Available tools (call via <tool_call>{\"name\":\"NAME\",\"arguments\":{...}}</tool_call> with no extra text):".to_string(),
+        );
+    }
+    for item in items.iter().take(24) {
+        let f = item.get("function").unwrap_or(item);
+        let Some(name) = f.get("name").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let desc = f.get("description").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let props = f
+            .pointer("/parameters/properties")
+            .and_then(|v| v.as_object())
+            .map(|m| m.keys().cloned().collect::<Vec<_>>().join(","))
+            .unwrap_or_default();
+        lines.push(format!("- {name}({props}): {desc}"));
+    }
+    lines.join("\n")
 }

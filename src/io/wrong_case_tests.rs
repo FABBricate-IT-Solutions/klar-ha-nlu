@@ -165,6 +165,7 @@ async fn mark_wrong_http_exports_intended_nlu_expect() {
         tts_ms: None,
         tts_ttfb_ms: None,
         tts_synth_ms: None,
+        ..ConversationTurn::default()
     });
 
     let mut request = Request::builder()

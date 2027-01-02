@@ -44,6 +44,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/conversations` | Read | Gesprächsjournal (letzte 200 Turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE-Stream der Journal-Turns (Snapshot, dann jeder neue Turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Journal-Turn mit gemeintem Intent/Ziel markieren; nlu_expect-Fall exportieren. |
+| `GET` | `/api/v2/conversations/page` | Read | Cursor-paginiertes Gesprächsjournal mit optionalen Sprecher-, Entscheidungs- und Suchfiltern. |
 | `GET` | `/api/v2/conversations/{id}` | Read | Turns einer Conversation-ID. |
 | `GET` | `/api/v2/health` | öffentlich | Öffentliche Build-Identität, Home-Alter, Overlay, LLM, Wyoming, Ops-Zähler (ohne Token). |
 | `POST` | `/api/v2/home` | Write | Live-Home-Graph von der Home-Assistant-Integration. |
@@ -57,6 +58,10 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-kompatibler Upstream (Key nie im GET). |
 | `POST` | `/api/v2/llm/evaluate` | Write | Bewertet Home-Assistant-Entscheidungsfragen (`noul`, `choice`, `score`) mit normierten Wahrscheinlichkeiten. |
+| `POST` | `/api/v2/llm/guard-tool` | Read | Einen vorgeschlagenen LLM-Tool-Aufruf bei Chat-Treffern über Klar-RBAC, Hausregeln und Risiko-Guard prüfen. |
+| `DELETE` | `/api/v2/llm/kv-slots` | Write | Alle personenbezogenen LLM-Gesprächskontexte und KV-Prefix-Cache-Slots abfragen oder leeren. |
+| `GET` | `/api/v2/llm/kv-slots` | Read | Alle personenbezogenen LLM-Gesprächskontexte und KV-Prefix-Cache-Slots abfragen oder leeren. |
+| `DELETE` | `/api/v2/llm/kv-slots/{slot}` | Write | Einen einzelnen Personen-Kontext- und KV-Prefix-Cache-Slot zurücksetzen. |
 | `GET` | `/api/v2/llm/local/status` | Read | Status der eingebauten Rust-GGUF-LLM-Engine, SIMD/Threads, KV-Prefix-Cache und ladbare Modelle. |
 | `POST` | `/api/v2/llm/local/unload` | Write | Aktives lokales Rust-GGUF-LLM aus dem Arbeitsspeicher entladen. |
 | `POST` | `/api/v2/llm/models` | Write | Modelle eines genannten Upstreams listen (Write). |

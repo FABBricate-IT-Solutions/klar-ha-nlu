@@ -1,6 +1,6 @@
 //! Assist product LLM: engine owns prompts, RAG protocol, and yarn canned replies.
 
-use super::assist_prompt::{history_prompt, system_for, with_personality, AssistKind};
+use super::assist_prompt::{system_for, with_personality, AssistKind};
 use super::assist_rag::{
     declared_tool_names, extract_textual_tool_calls, holds_klar_tool_prefix, holds_textual_tool_prefix, parse_tool_reply, KlarTool,
 };
@@ -17,9 +17,9 @@ pub const MAX_TEXT_CHARS: usize = 4096;
 pub const MAX_EXTRA_CHARS: usize = 2048;
 pub const MAX_SYSTEM_PROMPT_CHARS: usize = 8000;
 pub const MAX_FACTS: usize = 16;
-pub const MAX_HISTORY: usize = 8;
+pub const MAX_HISTORY: usize = 10;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct AssistRequest {
     pub text: String,
     #[serde(default)]
@@ -49,6 +49,10 @@ pub struct AssistRequest {
     pub system_prompt: Option<String>,
     #[serde(default)]
     pub conversation_id: String,
+    #[serde(default)]
+    pub speaker_id: Option<String>,
+    #[serde(default)]
+    pub kv_slot: Option<String>,
     #[serde(default)]
     pub stream: Option<bool>,
     #[serde(default)]
@@ -89,6 +93,9 @@ pub struct AssistOutcome {
     pub tool_calls: Vec<ToolCall>,
     pub events: Vec<ChatEvent>,
     pub usage: Option<TokenUsage>,
+    pub kv_slot: Option<String>,
+    pub kv_cached_tokens: Option<usize>,
+    pub kv_prompt_tokens: Option<usize>,
 }
 
 struct SanitizedAssist {
@@ -105,6 +112,7 @@ struct SanitizedAssist {
     extra_prompt: String,
     custom_voice: String,
     system_prompt: String,
+    kv_slot: Option<String>,
     stream: bool,
     tools: Option<Vec<serde_json::Value>>,
     tool_messages: Vec<ChatMessage>,
@@ -147,7 +155,16 @@ impl AssistRequest {
         let mut facts = self.facts.map(|facts| facts.lines()).unwrap_or_default();
         facts.truncate(MAX_FACTS);
         let mut history = self.history;
-        history.truncate(MAX_HISTORY);
+        if history.len() > MAX_HISTORY {
+            let drop = history.len() - MAX_HISTORY;
+            history.drain(0..drop);
+        }
+        let kv_slot = self
+            .kv_slot
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && s.len() <= 96 && !s.chars().any(char::is_control))
+            .map(str::to_string);
         Ok(SanitizedAssist {
             text: text.to_string(),
             language: language.to_string(),
@@ -162,6 +179,7 @@ impl AssistRequest {
             extra_prompt,
             custom_voice,
             system_prompt,
+            kv_slot,
             stream: self.stream.unwrap_or(true),
             tools: kept_tools(self.nlu_rag, self.allow_tools, self.tools),
             tool_messages: if self.allow_tools { self.tool_messages } else { Vec::new() },
@@ -177,13 +195,9 @@ impl SanitizedAssist {
     fn system_prompt(&self) -> String {
         let kind = self.resolved_kind();
         let extra = if self.extra_system.trim().is_empty() { None } else { Some(self.extra_system.as_str()) };
+        // Keep the system prompt static per person across follow-up turns! History is emitted as
+        // real alternating user/assistant messages in `chat_messages()` so prefix KV caches hit >90%.
         let mut base = system_for(&self.language, kind, &self.text, extra, self.allow_tools, self.retrieval.as_ref(), &self.facts);
-        if kind != AssistKind::Yarn {
-            let history = history_prompt(&self.language, &self.history);
-            if !history.is_empty() {
-                base = format!("{base}\n\n{history}");
-            }
-        }
         let own = self.system_prompt.trim();
         let voice = if own.is_empty() {
             assist_voice_prompt_for(&self.language, &self.personality, &self.custom_voice)
@@ -248,6 +262,9 @@ where
                     tool_calls: Vec::new(),
                     events: vec![tool.event(), ChatEvent::Done { text: String::new() }],
                     usage: turn.usage.clone(),
+                    kv_slot: turn.kv_slot.clone(),
+                    kv_cached_tokens: turn.kv_cached_tokens,
+                    kv_prompt_tokens: turn.kv_prompt_tokens,
                 },
                 &mut on_event,
             ));
@@ -281,9 +298,24 @@ fn emit_outcome<F: FnMut(&ChatEvent)>(out: AssistOutcome, on_event: &mut F) -> A
 }
 
 fn chat_messages(body: &SanitizedAssist, system: &str, user: &str) -> Vec<ChatMessage> {
-    let mut messages = vec![ChatMessage::new("system", system)];
+    let mut messages = Vec::with_capacity(2 + body.history.len() * 2 + body.tool_messages.len());
+    messages.push(ChatMessage::new("system", system));
     if usable_extra(&body.extra_prompt, &body.language) {
         messages.push(ChatMessage::new("user", body.extra_prompt.trim()));
+    }
+    if body.resolved_kind() != AssistKind::Yarn {
+        // Emit prior turns as real alternating user/assistant messages so the KV prefix stays
+        // 100% stable across follow-up turns for this person!
+        for (past_user, past_assistant) in &body.history {
+            let u = past_user.trim();
+            let a = past_assistant.trim();
+            if !u.is_empty() {
+                messages.push(ChatMessage::new("user", u));
+            }
+            if !a.is_empty() {
+                messages.push(ChatMessage::new("assistant", a));
+            }
+        }
     }
     messages.push(ChatMessage::new("user", user));
     messages.extend(body.tool_messages.iter().cloned());
@@ -298,6 +330,7 @@ fn chat_body(body: &SanitizedAssist, system: &str, user: &str, stream: bool) -> 
         max_tokens: Some(ASSIST_MAX_TOKENS),
         tools: if body.uses_ha_tools() { body.tools.clone() } else { None },
         tool_choice: None,
+        kv_slot: body.kv_slot.clone(),
     }
 }
 
@@ -314,7 +347,16 @@ fn outcome_from_turn(turn: CompletionTurn, streamed: bool) -> AssistOutcome {
         });
     }
     events.push(ChatEvent::Done { text: turn.text.clone() });
-    AssistOutcome { text: turn.text, tool: None, tool_calls: turn.tool_calls, events, usage: turn.usage }
+    AssistOutcome {
+        text: turn.text,
+        tool: None,
+        tool_calls: turn.tool_calls,
+        events,
+        usage: turn.usage,
+        kv_slot: turn.kv_slot,
+        kv_cached_tokens: turn.kv_cached_tokens,
+        kv_prompt_tokens: turn.kv_prompt_tokens,
+    }
 }
 
 async fn complete(endpoint: &LlmEndpoint, request: ChatRequest) -> Result<String, LlmError> {
@@ -370,7 +412,7 @@ where
     }
     if rag {
         if let Some(tool) = parse_tool_reply(&turn.text) {
-            return Ok(emit_streamed_tool(tool, on_event, events, turn.usage));
+            return Ok(emit_streamed_tool(tool, on_event, events, turn.usage, turn.kv_slot, turn.kv_cached_tokens, turn.kv_prompt_tokens));
         }
         if holds_klar_tool_prefix(turn.text.trim_start()) && parse_tool_reply(&turn.text).is_none() {
             turn.text = String::new();
@@ -406,7 +448,16 @@ where
     let done = ChatEvent::Done { text: turn.text.clone() };
     on_event(&done);
     events.push(done);
-    Ok(AssistOutcome { text: turn.text, tool: None, tool_calls: turn.tool_calls, events, usage: turn.usage })
+    Ok(AssistOutcome {
+        text: turn.text,
+        tool: None,
+        tool_calls: turn.tool_calls,
+        events,
+        usage: turn.usage,
+        kv_slot: turn.kv_slot,
+        kv_cached_tokens: turn.kv_cached_tokens,
+        kv_prompt_tokens: turn.kv_prompt_tokens,
+    })
 }
 
 const ROLE_PREFIXES: &[&str] = &["jarvis:", "butler:", "klar:", "assistent:", "assistant:", "gollum:", "pirat:"];
@@ -470,6 +521,9 @@ fn emit_streamed_tool<F: FnMut(&ChatEvent)>(
     on_event: &mut F,
     mut events: Vec<ChatEvent>,
     usage: Option<TokenUsage>,
+    kv_slot: Option<String>,
+    kv_cached_tokens: Option<usize>,
+    kv_prompt_tokens: Option<usize>,
 ) -> AssistOutcome {
     let event = tool.event();
     on_event(&event);
@@ -477,7 +531,16 @@ fn emit_streamed_tool<F: FnMut(&ChatEvent)>(
     let done = ChatEvent::Done { text: String::new() };
     on_event(&done);
     events.push(done);
-    AssistOutcome { text: tool.spoken_line(), tool: Some(tool), tool_calls: Vec::new(), events, usage }
+    AssistOutcome {
+        text: tool.spoken_line(),
+        tool: Some(tool),
+        tool_calls: Vec::new(),
+        events,
+        usage,
+        kv_slot,
+        kv_cached_tokens,
+        kv_prompt_tokens,
+    }
 }
 
 fn kept_tools(nlu_rag: bool, allow_tools: bool, tools: Option<Vec<serde_json::Value>>) -> Option<Vec<serde_json::Value>> {
@@ -511,19 +574,8 @@ mod tests {
             language: "de".into(),
             personality: "butler".into(),
             kind: "auto".into(),
-            allow_tools: false,
-            nlu_rag: false,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
             stream: Some(true),
-            tools: None,
-            tool_messages: vec![],
+            ..AssistRequest::default()
         };
         let body = req.sanitize().unwrap();
         assert_eq!(body.resolved_kind(), AssistKind::Yarn);
@@ -539,25 +591,49 @@ mod tests {
         assert_eq!(messages[1].content, "Ein oder zwei Sätze.");
     }
 
+    #[test]
+    fn history_uses_real_alternating_turns_so_system_prompt_stays_kv_cacheable() {
+        let req1 = AssistRequest {
+            text: "Wer ist Kanzler?".into(),
+            language: "de".into(),
+            personality: "default".into(),
+            kind: "chat".into(),
+            kv_slot: Some("person:lars".into()),
+            ..AssistRequest::default()
+        }
+        .sanitize()
+        .unwrap();
+        let req2 = AssistRequest {
+            text: "Wie alt ist er?".into(),
+            language: "de".into(),
+            personality: "default".into(),
+            kind: "chat".into(),
+            kv_slot: Some("person:lars".into()),
+            history: vec![("Wer ist Kanzler?".into(), "Friedrich Merz.".into())],
+            ..AssistRequest::default()
+        }
+        .sanitize()
+        .unwrap();
+        assert_eq!(req1.system_prompt(), req2.system_prompt(), "system prompt must remain identical across follow-ups for KV cache hit");
+        let msgs2 = chat_messages(&req2, &req2.system_prompt(), &req2.user_text());
+        assert_eq!(msgs2.len(), 4);
+        assert_eq!(msgs2[0].role, "system");
+        assert_eq!(msgs2[1].role, "user");
+        assert_eq!(msgs2[1].content, "Wer ist Kanzler?");
+        assert_eq!(msgs2[2].role, "assistant");
+        assert_eq!(msgs2[2].content, "Friedrich Merz.");
+        assert_eq!(msgs2[3].role, "user");
+        assert_eq!(msgs2[3].content, "Wie alt ist er?");
+    }
+
     fn req_yarn() -> AssistRequest {
         AssistRequest {
             text: "erzähl einen Witz".into(),
             language: "de".into(),
             personality: "butler".into(),
             kind: "auto".into(),
-            allow_tools: false,
-            nlu_rag: false,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
             stream: Some(true),
-            tools: None,
-            tool_messages: vec![],
+            ..AssistRequest::default()
         }
     }
 
@@ -582,19 +658,7 @@ mod tests {
             language: "en".into(),
             personality: "default".into(),
             kind: "nope".into(),
-            allow_tools: false,
-            nlu_rag: false,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
-            stream: None,
-            tools: None,
-            tool_messages: vec![],
+            ..AssistRequest::default()
         };
         assert!(req.sanitize().is_err());
     }
@@ -608,17 +672,9 @@ mod tests {
             kind: "rag".into(),
             allow_tools: true,
             nlu_rag: true,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
             stream: Some(false),
             tools: Some(vec![serde_json::json!({"type":"function","function":{"name":"intent__HassTurnOn"}})]),
-            tool_messages: vec![],
+            ..AssistRequest::default()
         };
         let body = req.sanitize().unwrap();
         assert!(body.tools.is_none());
@@ -636,20 +692,12 @@ mod tests {
             kind: "auto".into(),
             allow_tools: true,
             nlu_rag: true,
-            retrieval: None,
-            facts: None,
-            history: vec![],
-            extra_system: None,
-            extra_prompt: None,
-            custom_voice: None,
-            system_prompt: None,
-            conversation_id: String::new(),
             stream: Some(false),
             tools: Some(vec![
                 serde_json::json!({"type":"function","function":{"name":"intent__HassTurnOn"}}),
                 serde_json::json!({"type":"function","function":{"name":"klar.lookup"}}),
             ]),
-            tool_messages: vec![],
+            ..AssistRequest::default()
         };
         let body = req.sanitize().unwrap();
         let tools = body.tools.as_ref().expect("klar chat tools stay available with nlu_rag");

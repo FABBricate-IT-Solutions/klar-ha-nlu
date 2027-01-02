@@ -347,6 +347,41 @@ export type TrainerChatEvent =
     }
   | { type: "choices"; choices: string[] };
 
+export type ToolGuardVerdict = "allow" | "confirm" | "deny";
+
+export type TurnToolTrace = {
+  name: string;
+  target?: string | null;
+  verdict: ToolGuardVerdict;
+  reason?: string | null;
+  latency_ms?: number | null;
+};
+
+export type PersonContextSlotView = {
+  slot_key: string;
+  speaker_id?: string | null;
+  label: string;
+  color: string;
+  turn_count: number;
+  recent_actions: string[];
+  kv_cached_tokens: number;
+  kv_prompt_tokens: number;
+  kv_hits: number;
+  total_turns: number;
+  last_updated_ms: number;
+  last_topic?: string | null;
+};
+
+export type LocalKvSlotInfo = {
+  slot_key: string;
+  cached_tokens: number;
+  last_prompt_tokens: number;
+  last_prefix_hit_tokens: number;
+  turns: number;
+  cache_hits: number;
+  last_used_ms: number;
+};
+
 export type ConversationTurn = {
   conversation_id: string;
   ts_ms: number;
@@ -378,6 +413,10 @@ export type ConversationTurn = {
   tts_ms?: number | null;
   tts_ttfb_ms?: number | null;
   tts_synth_ms?: number | null;
+  kv_slot?: string | null;
+  kv_cached_tokens?: number | null;
+  kv_prompt_tokens?: number | null;
+  tool_calls?: TurnToolTrace[];
 };
 
 export type SpeechPreviewIn = {
@@ -576,6 +615,7 @@ export type LocalLlmStatus = {
   loaded_model?: string | null;
   load_ms?: number | null;
   kv_prefix_tokens: number;
+  kv_slots?: LocalKvSlotInfo[];
   models: LocalLlmModelInfo[];
 };
 
