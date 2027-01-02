@@ -25,6 +25,11 @@ const ALLOWED_ATTRS: &[&str] = &[
     "media_title",
     "media_artist",
     "media_album_name",
+    "brightness",
+    "rgb_color",
+    "hs_color",
+    "color_temp_kelvin",
+    "color_mode",
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -214,6 +219,7 @@ fn cap_attr(value: &mut serde_json::Value) {
     match value {
         serde_json::Value::String(text) => truncate_chars(text, MAX_ATTR_CHARS),
         serde_json::Value::Number(_) | serde_json::Value::Bool(_) | serde_json::Value::Null => {}
+        serde_json::Value::Array(items) if !items.is_empty() && items.len() <= 4 && items.iter().all(|v| v.is_number()) => {}
         other => *other = serde_json::Value::Null,
     }
 }

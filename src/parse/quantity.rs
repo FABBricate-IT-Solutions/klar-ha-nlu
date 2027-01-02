@@ -44,6 +44,10 @@ pub fn temperature_step(tokens: &[String]) -> Option<f64> {
 
 /// Warmer / cooler / too cold / too warm markers.
 pub fn relative_temp_direction(tokens: &[String]) -> Option<f64> {
+    // "Licht wärmer" / "light cooler" adjusts light color temperature, never climate heating.
+    if crate::parse::action::has_light_noun(tokens) && !catalog().any(tokens, catalog().climate_nouns()) {
+        return None;
+    }
     if too_cold(tokens) || warmer(tokens) {
         return Some(1.0);
     }

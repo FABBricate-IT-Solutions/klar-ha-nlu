@@ -95,6 +95,19 @@ pub(crate) fn guess_action(tokens: &[String], session: &Session, number: Option<
 
 fn is_followup_target(tokens: &[String]) -> bool {
     let cat = &catalog();
+    let has_content = tokens.iter().any(|token| {
+        !token.is_empty()
+            && !is_also_token(token)
+            && !cat.is_conj(token)
+            && !cat.is_filler(token)
+            && !matches!(
+                token.as_str(),
+                "no" | "nein" | "nope" | "nicht" | "stattdessen" | "instead" | "nun" | "now" | "jetzt" | "gerade" | "sonst" | "else"
+            )
+    });
+    if !has_content {
+        return false;
+    }
     tokens.iter().any(|token| is_also_token(token))
         || tokens.first().is_some_and(|token| {
             cat.is_conj(token) || matches!(token.as_str(), "no" | "nein" | "nope" | "nicht" | "stattdessen" | "instead")

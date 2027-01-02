@@ -85,7 +85,9 @@ pub(crate) fn parse_clause_candidates_for_action(
             Action::Scene
         } else if !question && crate::parse::infer::cover_halfway(&free) && crate::parse::action::has_cover_noun(tokens) {
             Action::CoverSet
-        } else if !question && (crate::parse::infer::color_word(&free).is_some() || crate::parse::infer::light_level(&free).is_some()) {
+        } else if !question
+            && (crate::parse::infer::color_word(&value_tokens).is_some() || crate::parse::infer::light_level(&free).is_some())
+        {
             Action::SetLight
         } else if question && number.is_none() && !hard {
             Action::GetState
@@ -346,6 +348,13 @@ fn preferred_area_command(ctx: &Clause) -> Option<ClauseOut> {
         return None;
     }
     let domain = preferred_area_domain(ctx.domain, ctx.action, ctx.tokens)?;
+    if ctx.domain.is_none()
+        && !domain_noun_only(ctx.tokens, domain)
+        && matches!(ctx.action, Action::On | Action::Off | Action::Toggle)
+        && !detect_actions(ctx.tokens).iter().any(|(_, a)| matches!(a, Action::On | Action::Off | Action::Toggle))
+    {
+        return None;
+    }
     let (id, area_slot, dom) = area_slots(ctx.action, area, Some(domain), ctx.home, ctx.tokens);
     let intent = fill_intent(ctx.action, ctx.tokens, ctx.number, id.as_deref(), area_slot.as_deref(), dom.as_deref());
     (intent.name != "Unknown").then(|| ClauseOut::Intents(vec![intent]))

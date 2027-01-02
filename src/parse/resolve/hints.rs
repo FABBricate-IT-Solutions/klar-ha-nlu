@@ -79,6 +79,13 @@ pub(crate) fn domain_hint_with(tokens: &[String], linked: &LinkedNames) -> Optio
     if cat.any(tokens, cat.climate_nouns()) {
         return Some("climate");
     }
+    // Color/brightness queries ("Welche Farbe ist im Wohnzimmer eingestellt?") target lights, not the full room.
+    if tokens.iter().any(|t| matches!(t.as_str(), "farbe" | "color" | "colour" | "helligkeit" | "brightness" | "farbtemperatur"))
+        && !cat.any(tokens, cat.media_nouns())
+        && !cat.any(tokens, cat.cover_nouns())
+    {
+        return Some("light");
+    }
     cat.fuzzy_domain(tokens)
 }
 

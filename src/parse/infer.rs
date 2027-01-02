@@ -129,7 +129,8 @@ fn bind_domain_with(action: Action, tokens: &[String], number: Option<i32>, doma
     if domain == Some("vacuum") && dock_hint(tokens) && !is_query_token(tokens) && !looks_like_question(tokens) {
         return Action::VacuumDock;
     }
-    if matches!(action, Action::SetLight | Action::On) && number.is_some() && !light_noun && domain == Some("climate") {
+    let has_percent = tokens.iter().any(|t| matches!(t.as_str(), "prozent" | "percent" | "percentage"));
+    if matches!(action, Action::SetLight | Action::On) && number.is_some() && !light_noun && !has_percent && domain == Some("climate") {
         return Action::SetTemp;
     }
     if matches!(action, Action::SetLight) && !light_noun {
@@ -277,8 +278,21 @@ pub(crate) enum LightLevel {
 pub(crate) fn color_word(tokens: &[String]) -> Option<String> {
     if tokens.iter().any(|token| matches!(token.as_str(), "warmweiss" | "warmwhite" | "warmweis"))
         || tokens.windows(2).any(|pair| pair[0] == "warm" && matches!(pair[1].as_str(), "white" | "weiss" | "weis"))
+        || (has_light_noun(tokens)
+            && !catalog().any(tokens, catalog().climate_nouns())
+            && tokens.iter().any(|t| matches!(t.as_str(), "waermer" | "warmer" | "wärmer")))
     {
         return Some("warmwhite".into());
+    }
+    if tokens.iter().any(|token| matches!(token.as_str(), "kaltweiss" | "coolwhite" | "kaltweis"))
+        || tokens
+            .windows(2)
+            .any(|pair| matches!(pair[0].as_str(), "kalt" | "cool" | "cold") && matches!(pair[1].as_str(), "white" | "weiss" | "weis"))
+        || (has_light_noun(tokens)
+            && !catalog().any(tokens, catalog().climate_nouns())
+            && tokens.iter().any(|t| matches!(t.as_str(), "kaelter" | "kälter" | "kuehler" | "cooler")))
+    {
+        return Some("coolwhite".into());
     }
     tokens.iter().find_map(|t| catalog().color(t).map(str::to_string))
 }

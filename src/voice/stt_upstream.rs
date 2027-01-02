@@ -616,21 +616,23 @@ fn parse_sse_or_json_transcript(body: &str) -> String {
     let trimmed = body.trim();
     if let Ok(v) = serde_json::from_str::<Value>(trimmed) {
         if let Some(t) = v.get("text").and_then(|x| x.as_str()) {
-            return t.to_string();
+            return t.trim().to_string();
         }
     }
+    let mut saw_sse = false;
     let mut final_text = String::new();
     let mut delta_acc = String::new();
     for line in body.lines() {
         let Some(rest) = line.trim().strip_prefix("data:") else {
             continue;
         };
+        saw_sse = true;
         let payload = rest.trim();
         if payload == "[DONE]" || payload.is_empty() {
             continue;
         }
         if let Ok(v) = serde_json::from_str::<Value>(payload) {
-            if let Some(t) = v.get("text").and_then(|x| x.as_str()) {
+            if let Some(t) = v.get("text").and_then(|x| x.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
                 final_text = t.to_string();
             } else if let Some(d) = v.get("delta").and_then(|x| x.as_str()) {
                 delta_acc.push_str(d);
@@ -639,8 +641,10 @@ fn parse_sse_or_json_transcript(body: &str) -> String {
     }
     if !final_text.is_empty() {
         final_text
-    } else if !delta_acc.is_empty() {
-        delta_acc
+    } else if !delta_acc.trim().is_empty() {
+        delta_acc.trim().to_string()
+    } else if saw_sse || trimmed.starts_with("data:") {
+        String::new()
     } else {
         trimmed.to_string()
     }
@@ -722,5 +726,16 @@ mod tests {
         assert_eq!(match_ha_stt_language("de-AT", &cloud), "de-AT");
         assert_eq!(match_ha_stt_language("en", &cloud), "en-US");
         assert_eq!(match_ha_stt_language("de", &[]), "de-DE");
+    }
+
+    #[test]
+    fn sse_transcript_keeps_partial_when_done_text_is_empty_and_never_leaks_raw_sse() {
+        let sse = "data: {\"type\":\"transcript.text.partial\",\"text\":\"Ja.\"}\n\
+                   data: {\"type\":\"transcript.text.done\",\"text\":\"\",\"timing\":{\"ttft_ms\":420.795}}\n\
+                   data: [DONE]\n";
+        assert_eq!(parse_sse_or_json_transcript(sse), "Ja.");
+
+        let empty_sse = "data: {\"type\":\"transcript.text.done\",\"text\":\"\"}\ndata: [DONE]\n";
+        assert_eq!(parse_sse_or_json_transcript(empty_sse), "");
     }
 }

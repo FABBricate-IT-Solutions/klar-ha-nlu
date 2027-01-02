@@ -133,6 +133,7 @@ fn describe(intent: &Intent, home: Option<&HomeGraph>) -> String {
                     pack.climate_set.replace("{noun}", noun).replace("{target}", &target).replace("{n}", n).replace("{unit}", unit)
                 }
             }
+            None if filled_slot(intent, "temperature_step").is_some() => fill(pack.done),
             None => fill(pack.get_state),
         },
         "HassClimateGetTemperature" => fill(pack.get_temp),

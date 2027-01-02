@@ -118,4 +118,18 @@ fn volume_in_satellite_room_picks_active_soundbar_over_unavailable_mass_and_idle
         "{}",
         describe(&out)
     );
+
+    for (phrase, expected) in [
+        ("Stumm schalten", "HassMediaPlayerMute media_player.wohnzimmer_soundbar"),
+        ("Ton aus", "HassMediaPlayerMute media_player.wohnzimmer_soundbar"),
+        ("Ton wieder an", "HassMediaPlayerUnmute media_player.wohnzimmer_soundbar"),
+        ("Lauter", "HassSetVolumeRelative media_player.wohnzimmer_soundbar volume_step=up"),
+        ("Leiser", "HassSetVolumeRelative media_player.wohnzimmer_soundbar volume_step=down"),
+    ] {
+        let mut t = Talk::new("de", &h).without_confirm();
+        t.session.preferred_area = Some("wohnzimmer".into());
+        let o = t.say(phrase);
+        assert_eq!(o.decision, ParseDecision::Execute, "{phrase}: {}", describe(&o));
+        assert_eq!(effects(&o, &h), BTreeSet::from([expected.to_string()]), "{phrase}: {}", describe(&o));
+    }
 }
