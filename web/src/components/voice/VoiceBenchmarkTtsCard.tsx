@@ -36,7 +36,11 @@ export function VoiceBenchmarkTtsCard({
 }) {
   const showBench = mode === "both" || mode === "benchmark";
   const showTts = mode === "both" || mode === "tts";
-  const [bench, setBench] = useState<BenchmarkReport | null>(status.last_benchmark ?? null);
+  const [localBench, setLocalBench] = useState<BenchmarkReport | null>(null);
+  const bench =
+    localBench && (!status.last_benchmark || localBench.ran_at >= status.last_benchmark.ran_at)
+      ? localBench
+      : (status.last_benchmark ?? localBench);
   const [ttsSubTab, setTtsSubTab] = useState<"engine" | "studio">("engine");
   const [running, setRunning] = useState(false);
   const [applyingTurbo, setApplyingTurbo] = useState(false);
@@ -44,18 +48,10 @@ export function VoiceBenchmarkTtsCard({
   const defaultTestText = de
     ? "Das Licht im Wohnzimmer ist eingeschaltet."
     : "The living room light is now turned on.";
-  const [testText, setTestText] = useState(defaultTestText);
-  const [testTextEdited, setTestTextEdited] = useState(false);
+  const [customTestText, setCustomTestText] = useState<string | null>(null);
+  const testText = customTestText ?? defaultTestText;
   const [lastPlayInfo, setLastPlayInfo] = useState<string | null>(null);
   const activeAudioRef = useRef<{ audio: HTMLAudioElement; url: string } | null>(null);
-
-  useEffect(() => {
-    if (status.last_benchmark) setBench(status.last_benchmark);
-  }, [status.last_benchmark]);
-
-  useEffect(() => {
-    if (!testTextEdited) setTestText(defaultTestText);
-  }, [defaultTestText, testTextEdited]);
 
   useEffect(() => {
     return () => {
@@ -77,7 +73,7 @@ export function VoiceBenchmarkTtsCard({
         apply,
         language: form.default_language || "de",
       });
-      setBench(report);
+      setLocalBench(report);
       toast.success(
         apply
           ? de
@@ -721,10 +717,7 @@ export function VoiceBenchmarkTtsCard({
             <Input
               className="flex-1 min-w-[180px]"
               value={testText}
-              onChange={(e) => {
-                setTestText(e.target.value);
-                setTestTextEdited(true);
-              }}
+              onChange={(e) => setCustomTestText(e.target.value)}
               placeholder={msg.voiceTtsSpeak}
             />
             <Button type="button" size="sm" disabled={speaking} onClick={() => void testSpeak()}>

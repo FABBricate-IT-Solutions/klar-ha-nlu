@@ -1,5 +1,5 @@
 import { FlaskConicalIcon, SparklesIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,17 +30,18 @@ export function VoiceSessionInspector({
   const copy = voiceCopy(locale);
   const isLight = settings?.speaker_model === "light";
   const [assignPerson, setAssignPerson] = useState("");
-  const [recThr, setRecThr] = useState(() =>
-    isLight ? (settings?.recognition_threshold_light ?? 0.4) : (settings?.recognition_threshold_accurate ?? 0.5),
-  );
-  const [otherThr, setOtherThr] = useState(() =>
-    isLight ? (settings?.other_voice_threshold_light ?? 0.26) : (settings?.other_voice_threshold_accurate ?? 0.29),
-  );
-  useEffect(() => {
-    if (!settings) return;
-    setRecThr(isLight ? (settings.recognition_threshold_light ?? 0.4) : (settings.recognition_threshold_accurate ?? 0.5));
-    setOtherThr(isLight ? (settings.other_voice_threshold_light ?? 0.26) : (settings.other_voice_threshold_accurate ?? 0.29));
-  }, [settings, isLight]);
+  const defaultRecThr = isLight
+    ? (settings?.recognition_threshold_light ?? 0.4)
+    : (settings?.recognition_threshold_accurate ?? 0.5);
+  const defaultOtherThr = isLight
+    ? (settings?.other_voice_threshold_light ?? 0.26)
+    : (settings?.other_voice_threshold_accurate ?? 0.29);
+  const [recThrOverride, setRecThrOverride] = useState<number | null>(null);
+  const [otherThrOverride, setOtherThrOverride] = useState<number | null>(null);
+  const recThr = recThrOverride ?? defaultRecThr;
+  const otherThr = otherThrOverride ?? defaultOtherThr;
+  const setRecThr = (v: number) => setRecThrOverride(v);
+  const setOtherThr = (v: number) => setOtherThrOverride(v);
   const [chimeCutMs, setChimeCutMs] = useState<number | null>(null);
   const [replay, setReplay] = useState<VoiceMatchSummary | null>(null);
   const [replaying, setReplaying] = useState(false);

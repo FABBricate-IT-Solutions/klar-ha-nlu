@@ -91,9 +91,9 @@ export function LotseDock({
   }, [width]);
 
   const [everOpened, setEverOpened] = useState(open);
-  useEffect(() => {
-    if (open) setEverOpened(true);
-  }, [open]);
+  if (open && !everOpened) {
+    setEverOpened(true);
+  }
   const mounted = open || everOpened;
 
   // Global Alt+L toggle + Escape to close + open automatically on contextual "Ask Lotse".
