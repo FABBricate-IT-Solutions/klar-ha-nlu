@@ -115,6 +115,7 @@ export type RbacBundleOut = {
 
 export type RbacEvaluateIn = {
   user_id?: string;
+  group_id?: string;
   utterance?: string;
   language?: string;
   intent?: string;

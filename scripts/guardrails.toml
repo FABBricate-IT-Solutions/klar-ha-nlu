@@ -74,6 +74,12 @@ kind = "logic"
 job = "Role detail permission studio for capabilities, domains, spatial scopes, intents, and schedule."
 
 [[responsibility.module]]
+path = "web/src/components/rbac/PermissionSimulatorPanel.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Live RBAC permission simulator and people/groups access matrix across domains and capabilities."
+
+[[responsibility.module]]
 path = "web/src/api.ts"
 owner = "operator-ui"
 kind = "logic"

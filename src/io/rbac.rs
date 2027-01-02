@@ -60,6 +60,7 @@ pub struct RbacBundleOut {
 #[derive(Debug, Deserialize)]
 pub struct RbacEvaluateIn {
     pub user_id: Option<String>,
+    pub group_id: Option<String>,
     pub utterance: Option<String>,
     pub language: Option<String>,
     pub intent: Option<String>,
@@ -138,6 +139,14 @@ async fn evaluate_rbac(
         settings.languages = vec![lang.to_string()];
     }
 
+    let effective_subject: Option<String> = body
+        .group_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|gid| if gid.starts_with("group:") { gid.to_string() } else { format!("group:{gid}") })
+        .or_else(|| body.user_id.clone());
+
     // If an utterance is supplied, run the real NLU parser to resolve intent/domain/area/entity!
     if let Some(text) = body.utterance.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         if text.chars().count() > crate::io::limits::MAX_PARSE_CHARS {
@@ -152,7 +161,7 @@ async fn evaluate_rbac(
         let parse_dec = Some(outcome.decision.type_name().to_string());
 
         if let Some(plan) = &outcome.plan {
-            let decision = evaluate_plan(&config, body.user_id.as_deref(), plan, &home, &time_zone);
+            let decision = evaluate_plan(&config, effective_subject.as_deref(), plan, &home, &time_zone);
             let first = plan.steps.first().map(|s| &s.intent);
             let parsed_intent = first.map(|i| i.name.clone());
             let parsed_entity_id = first.and_then(|i| i.slot("entity_id")).map(str::to_string);
@@ -174,7 +183,7 @@ async fn evaluate_rbac(
         let cap = if outcome.briefing { "ai.web_lookup" } else { "ai.chat" };
         let decision = evaluate_target(
             &config,
-            &EvalQuery { user_id: body.user_id.as_deref(), capability: Some(cap), ..EvalQuery::default() },
+            &EvalQuery { user_id: effective_subject.as_deref(), capability: Some(cap), ..EvalQuery::default() },
             &home,
             &time_zone,
         );
@@ -191,7 +200,7 @@ async fn evaluate_rbac(
     let decision = evaluate_target(
         &config,
         &EvalQuery {
-            user_id: body.user_id.as_deref(),
+            user_id: effective_subject.as_deref(),
             intent: body.intent.as_deref().filter(|s| !s.is_empty()),
             domain: body.domain.as_deref().filter(|s| !s.is_empty()),
             area: body.area.as_deref().filter(|s| !s.is_empty()),
@@ -333,6 +342,7 @@ mod tests {
             HeaderMap::new(),
             Json(RbacEvaluateIn {
                 user_id: Some("u-1".into()),
+                group_id: None,
                 utterance: None,
                 language: Some("de".into()),
                 intent: Some("HassTurnOff".into()),

@@ -64,6 +64,38 @@ pub fn resolve_user_roles<'a>(config: &'a RbacConfig, user_id: Option<&str>) -> 
     let mut out: Vec<(&'a RbacRole, EffectiveRoleRef)> = Vec::new();
     let mut seen = BTreeSet::new();
 
+    // Direct group simulation target (`group:<id>`): evaluate the group's own assigned roles
+    // (falling back to `default_role_id` when the group has no explicit roles yet).
+    if let Some(raw_gid) = uid.strip_prefix("group:").map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(group) = config.groups.iter().find(|g| g.id == raw_gid || g.name.eq_ignore_ascii_case(raw_gid)) {
+            for rid in &group.role_ids {
+                if let Some(&role) = by_id.get(rid.as_str()) {
+                    if seen.insert(role.id.as_str()) {
+                        out.push((
+                            role,
+                            EffectiveRoleRef {
+                                id: role.id.clone(),
+                                name: role.name.clone(),
+                                color: role.color.clone(),
+                                via: format!("group:{}", group.name),
+                            },
+                        ));
+                    }
+                }
+            }
+        }
+        if out.is_empty() {
+            let fallback = by_id.get(config.default_role_id.as_str()).or_else(|| by_id.get(BUILTIN_USER_ROLE_ID)).copied();
+            if let Some(role) = fallback {
+                out.push((
+                    role,
+                    EffectiveRoleRef { id: role.id.clone(), name: role.name.clone(), color: role.color.clone(), via: "default".into() },
+                ));
+            }
+        }
+        return out;
+    }
+
     if let Some(binding) = config.user_bindings.iter().find(|b| b.user_id == uid) {
         for rid in &binding.role_ids {
             if let Some(&role) = by_id.get(rid.as_str()) {
@@ -663,6 +695,17 @@ mod tests {
         let late = evaluate_intent_at(&cfg, Some("person-max"), &light_ok, &home, 21 * 60 + 30, "thu");
         assert_eq!(late.effect, PermEffect::Deny);
         assert_eq!(late.source, "schedule");
+
+        // Direct group simulation (`group:kinder`) evaluates the group's own assigned roles
+        let grp_allow = evaluate_intent_at(&cfg, Some("group:kinder"), &light_ok, &home, 14 * 60, "thu");
+        assert_eq!(grp_allow.effect, PermEffect::Allow);
+        assert_eq!(grp_allow.effective_roles[0].via, "group:Kinder");
+
+        let grp_confirm = evaluate_intent_at(&cfg, Some("group:kinder"), &climate, &home, 14 * 60, "thu");
+        assert_eq!(grp_confirm.effect, PermEffect::Confirm);
+
+        let grp_deny = evaluate_intent_at(&cfg, Some("group:kinder"), &lock, &home, 14 * 60, "thu");
+        assert_eq!(grp_deny.effect, PermEffect::Deny);
     }
 
     #[test]
