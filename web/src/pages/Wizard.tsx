@@ -12,6 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, type LanguagePack } from "../api";
 import { KlarBrand } from "../components/KlarBrand";
 import { applyOnboardingPatch } from "../components/onboarding/applyOnboardingPatch";
+import { LotseAutoConfigCard } from "../components/onboarding/LotseAutoConfigCard";
 import { LotseOnboardingChat } from "../components/onboarding/LotseOnboardingChat";
 import { onboardingCopy } from "../components/onboarding/onboardingCopy";
 import { ChromeStep } from "../components/wizard/ChromeStep";
@@ -337,12 +338,39 @@ export function Wizard({
       setDraft(nextDraft);
       draftRef.current = nextDraft;
     }
+    if (patch.auto_profile) {
+      void api
+        .onboardingAutoConfigure({ profile: patch.auto_profile, download_missing: true })
+        .then(async () => {
+          const [freshSettings, freshLlm] = await Promise.all([api.settings().catch(() => null), api.llmEndpoint().catch(() => null)]);
+          if (freshSettings) {
+            setDraft(freshSettings);
+            draftRef.current = freshSettings;
+            onSettings(freshSettings);
+          }
+          if (freshLlm) fillLlm(freshLlm);
+          setVoiceNonce((n) => n + 1);
+        })
+        .catch(() => undefined);
+    }
+    if (patch.apply_turbo) {
+      void voiceApi
+        .applyTurboPreset(true)
+        .then(() => setVoiceNonce((n) => n + 1))
+        .catch(() => undefined);
+    }
     if (patch.stt_mode || patch.local_stt_model || patch.stt_accelerator) {
       void voiceApi
         .patchSettings({
           ...(patch.stt_mode ? { stt_upstream_mode: patch.stt_mode } : {}),
           ...(patch.local_stt_model ? { local_stt_model: patch.local_stt_model } : {}),
-          ...(patch.stt_accelerator ? { stt_accelerator: patch.stt_accelerator } : {}),
+          ...(patch.stt_accelerator
+            ? {
+                stt_accelerator: patch.stt_accelerator,
+                tts_accelerator: patch.stt_accelerator,
+                llm_accelerator: patch.stt_accelerator,
+              }
+            : {}),
         })
         .then(() => setVoiceNonce((n) => n + 1))
         .catch(() => undefined);
@@ -393,17 +421,36 @@ export function Wizard({
     switch (step) {
       case 0:
         return (
-          <ChromeStep
-            copy={copy}
-            chrome={chrome}
-            locale={locale}
-            theme={theme}
-            settings={draft}
-            packs={packs}
-            onLocale={onLocale}
-            onTheme={onTheme}
-            onSettings={setDraft}
-          />
+          <div className="flex flex-col gap-4">
+            <LotseAutoConfigCard
+              locale={locale}
+              compact
+              onApplied={() => {
+                void Promise.all([api.settings().catch(() => null), api.llmEndpoint().catch(() => null)]).then(
+                  ([freshSettings, freshLlm]) => {
+                    if (freshSettings) {
+                      setDraft(freshSettings);
+                      draftRef.current = freshSettings;
+                      onSettings(freshSettings);
+                    }
+                    if (freshLlm) fillLlm(freshLlm);
+                    setVoiceNonce((n) => n + 1);
+                  },
+                );
+              }}
+            />
+            <ChromeStep
+              copy={copy}
+              chrome={chrome}
+              locale={locale}
+              theme={theme}
+              settings={draft}
+              packs={packs}
+              onLocale={onLocale}
+              onTheme={onTheme}
+              onSettings={setDraft}
+            />
+          </div>
         );
       case 1:
         return <UnitsStep copy={copy} chrome={chrome} locale={locale} settings={draft} onSettings={setDraft} />;

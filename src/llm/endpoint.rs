@@ -8,6 +8,7 @@ const DEFAULT_BASE: &str = "https://api.openai.com/v1";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum LlmProviderKind {
+    Local,
     Openai,
     Anthropic,
     Google,
@@ -151,6 +152,10 @@ impl LlmEndpoint {
         }
     }
 
+    pub fn is_native_local(&self) -> bool {
+        self.provider == LlmProviderKind::Local || self.base_url.starts_with("local://")
+    }
+
     pub fn chat_url(&self) -> String {
         format!("{}/chat/completions", self.base_url)
     }
@@ -161,6 +166,9 @@ impl LlmEndpoint {
 
     /// True when the configured LLM endpoint stays on this machine or private LAN (never leaves the home).
     pub fn is_local(&self) -> bool {
+        if self.is_native_local() {
+            return true;
+        }
         let Ok(url) = url::Url::parse(&self.base_url) else {
             return false;
         };
@@ -193,6 +201,7 @@ impl LlmEndpoint {
             other => other,
         };
         match kind {
+            LlmProviderKind::Local => local_template_thinking(self.enable_thinking),
             LlmProviderKind::Openai => openai_thinking(self.enable_thinking, &self.model),
             LlmProviderKind::Anthropic => anthropic_thinking(self.enable_thinking),
             LlmProviderKind::Google => google_thinking(self.enable_thinking),
@@ -226,6 +235,7 @@ impl LlmEndpoint {
 impl LlmProviderKind {
     pub fn parse(raw: &str) -> Self {
         match raw.trim().to_ascii_lowercase().as_str() {
+            "local" | "klar_rust" | "builtin" | "native" => Self::Local,
             "openai" => Self::Openai,
             "anthropic" => Self::Anthropic,
             "google" => Self::Google,
@@ -238,6 +248,7 @@ impl LlmProviderKind {
 
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Local => "local",
             Self::Openai => "openai",
             Self::Anthropic => "anthropic",
             Self::Google => "google",
@@ -250,7 +261,9 @@ impl LlmProviderKind {
 
     pub fn from_url(url: &str) -> Self {
         let raw = url.trim().trim_end_matches('/').to_ascii_lowercase();
-        if raw.contains("anthropic.com") {
+        if raw.starts_with("local://") {
+            Self::Local
+        } else if raw.contains("anthropic.com") {
             Self::Anthropic
         } else if raw.contains("api.openai.com") {
             Self::Openai
@@ -341,6 +354,9 @@ fn normalize_base(raw: &str) -> Result<String, LlmError> {
         return Err(LlmError::InvalidEndpoint("base_url"));
     }
     let no_slash = base.trim_end_matches('/');
+    if no_slash.eq_ignore_ascii_case(super::local::LOCAL_LLM_BASE_URL) || no_slash.starts_with("local://klar") {
+        return Ok(super::local::LOCAL_LLM_BASE_URL.to_string());
+    }
     if !(no_slash.starts_with("http://") || no_slash.starts_with("https://")) {
         return Err(LlmError::InvalidEndpoint("base_url"));
     }
@@ -369,6 +385,15 @@ mod tests {
         assert_eq!(ep.base_url, "https://api.openai.com/v1");
         assert_eq!(ep.chat_url(), "https://api.openai.com/v1/chat/completions");
         assert_eq!(ep.models_url(), "https://api.openai.com/v1/models");
+        assert!(!ep.enable_thinking);
+    }
+
+    #[test]
+    fn native_local_rust_llm_endpoint_is_local_and_valid() {
+        let ep = LlmEndpoint::from_parts("local://klar-rust", "", "qwen3-0.6b-q4").unwrap();
+        assert_eq!(ep.provider, LlmProviderKind::Local);
+        assert!(ep.is_native_local());
+        assert!(ep.is_local());
         assert!(!ep.enable_thinking);
     }
 

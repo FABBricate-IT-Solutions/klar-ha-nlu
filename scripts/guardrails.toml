@@ -137,7 +137,31 @@ job = "Klar Voice settings schema, validation, secret redaction, and private dis
 path = "src/voice/models.rs"
 owner = "engine"
 kind = "logic"
-job = "ONNX model manifest, SHA-256 verification, and streaming single-file or bundle downloader."
+job = "SHA-256 verification and streaming single-file or bundle model downloader."
+
+[[responsibility.module]]
+path = "src/voice/model_manifest.rs"
+owner = "engine"
+kind = "table"
+job = "Static manifest of downloadable Klar Voice ONNX and Native Rust LLM models."
+
+[[responsibility.module]]
+path = "src/llm/local/mod.rs"
+owner = "engine"
+kind = "logic"
+job = "Coordinate the in-process native Rust GGUF and ONNX GPU/NPU/Hybrid local LLM runtime."
+
+[[responsibility.module]]
+path = "src/llm/local/model.rs"
+owner = "engine"
+kind = "logic"
+job = "Execute pure-Rust quantized Qwen2/Qwen3/Llama/SmolLM2 transformer decoding with KV prefix cache reuse."
+
+[[responsibility.module]]
+path = "web/src/pages/CustomPage.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Visual custom sentence and 67-language pattern editor with live sample synthesis simulator."
 
 [[responsibility.module]]
 path = "src/voice/local_stt.rs"

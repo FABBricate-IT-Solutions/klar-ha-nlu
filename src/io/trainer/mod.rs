@@ -2,6 +2,7 @@
 
 pub(crate) mod apply;
 pub(crate) mod args;
+pub(crate) mod auto_config;
 pub(crate) mod chat;
 pub(crate) mod chat_heuristics;
 pub(crate) mod consent;

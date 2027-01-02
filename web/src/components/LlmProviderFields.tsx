@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 
 function providerLabel(t: Messages, id: LlmProviderId): string {
   switch (id) {
+    case "local":
+      return "Klar Rust LLM (Built-in · CPU / GPU / NPU / Hybrid)";
     case "openai":
       return t.llmPresetOpenAi;
     case "anthropic":

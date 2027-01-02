@@ -128,6 +128,8 @@ async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSe
     if tts_runtime_changed {
         state.voice.tts.clear_cache();
     }
+    state.voice.tts.reconfigure_cache(&updated);
+    crate::llm::set_local_llm_accelerator(updated.llm_accelerator);
     if boost_changed {
         state.voice.invalidate_asr_boost_cache();
     }
@@ -181,7 +183,14 @@ async fn post_download_all_models(State(state): State<AppState>) -> ApiResult {
         .models
         .list()
         .into_iter()
-        .filter(|m| m.role != "stt" && m.role != "tts" && !m.present && m.downloadable && !state.voice.models.is_downloading(&m.key))
+        .filter(|m| {
+            m.role != "stt"
+                && m.role != "tts"
+                && m.role != "llm"
+                && !m.present
+                && m.downloadable
+                && !state.voice.models.is_downloading(&m.key)
+        })
         .map(|m| m.key)
         .collect();
     if ids.is_empty() {
@@ -218,6 +227,7 @@ async fn post_upload_model(State(state): State<AppState>, Path(id): Path<String>
 }
 
 async fn delete_model(State(state): State<AppState>, Path(id): Path<String>) -> ApiResult {
+    crate::llm::global_local_llm().unload();
     state.voice.models.delete(&id).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     let voice = Arc::clone(&state.voice);
     let _ = tokio::task::spawn_blocking(move || voice.reload_models()).await;

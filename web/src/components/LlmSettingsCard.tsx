@@ -15,12 +15,19 @@ const VoiceLlmStudio = lazy(async () => {
   return { default: mod.VoiceLlmStudio };
 });
 
+const LocalRustLlmCard = lazy(async () => {
+  const mod = await import("./llm/LocalRustLlmCard");
+  return { default: mod.LocalRustLlmCard };
+});
+
 export function LlmSettingsCard({ t, locale }: { t: Messages; locale?: string }) {
+  const de = (locale || "").toLowerCase().startsWith("de");
   const form = useLlmForm();
   const { load: fill, saved: endpoint } = form;
   const [busy, setBusy] = useState(false);
   // False until the stored endpoint was read; the empty fields are placeholders until then.
   const [loaded, setLoaded] = useState(false);
+  const [showLocalStudio, setShowLocalStudio] = useState(false);
 
   useEffect(() => {
     api.llmEndpoint().then((next) => {
@@ -58,8 +65,36 @@ export function LlmSettingsCard({ t, locale }: { t: Messages; locale?: string })
     }
   };
 
+  const localOpen = showLocalStudio || form.provider === "local" || endpoint.provider === "local";
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      {localOpen ? (
+        <Suspense fallback={null}>
+          <LocalRustLlmCard form={form} locale={locale} />
+        </Suspense>
+      ) : (
+        <Card className="klar-surface-card border-primary/25 bg-gradient-to-r from-primary/6 via-background to-cyan-500/5">
+          <CardHeader className="py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <CpuIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                  {de ? "Eingebaute Klar Rust LLM Engine (CPU · GPU · NPU · Hybrid)" : "Built-in Klar Rust LLM Engine (CPU · GPU · NPU · Hybrid)"}
+                </CardTitle>
+                <CardDescription className="text-xs mt-0.5">
+                  {de
+                    ? "Kleine, ultraschnelle lokale Modelle (Qwen3 0.6B, Qwen2.5 0.5B, SmolLM2 360M) direkt in Klar laden — ohne Ollama oder Cloud."
+                    : "Download compact, ultra-fast local models (Qwen3 0.6B, Qwen2.5 0.5B, SmolLM2 360M) directly inside Klar — zero Ollama or cloud."}
+                </CardDescription>
+              </div>
+              <Button type="button" size="sm" variant="outline" onClick={() => setShowLocalStudio(true)}>
+                {de ? "Lokale Modelle öffnen" : "Open local models"}
+              </Button>
+            </div>
+          </CardHeader>
+        </Card>
+      )}
       <Suspense fallback={null}>
         <VoiceLlmStudio form={form} locale={locale} />
       </Suspense>

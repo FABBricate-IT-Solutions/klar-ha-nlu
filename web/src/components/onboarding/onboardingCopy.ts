@@ -96,7 +96,10 @@ export function isPatchEmpty(patch: OnboardingPatch): boolean {
     !patch.llm_preset &&
     !patch.stt_mode &&
     !patch.local_stt_model &&
-    !patch.stt_accelerator
+    !patch.stt_accelerator &&
+    !patch.local_llm_model &&
+    !patch.auto_profile &&
+    !patch.apply_turbo
   );
 }
 
@@ -122,7 +125,19 @@ export function describeOnboardingPatch(patch: OnboardingPatch, locale: string):
     );
   }
   if (patch.llm_preset) {
-    tags.push(patch.llm_preset === "nlu_only" ? "NLU-Only" : `LLM: ${patch.llm_preset}`);
+    tags.push(
+      patch.llm_preset === "nlu_only"
+        ? "NLU-Only"
+        : patch.llm_preset === "local"
+          ? `Klar Rust LLM${patch.local_llm_model ? `: ${patch.local_llm_model}` : ""}`
+          : `LLM: ${patch.llm_preset}`,
+    );
+  }
+  if (patch.auto_profile) {
+    tags.push(`Lotse Auto-Setup: ${patch.auto_profile}`);
+  }
+  if (patch.apply_turbo) {
+    tags.push("Turbo-Preset");
   }
   if (patch.local_stt_model) {
     tags.push(`STT: ${patch.local_stt_model}`);

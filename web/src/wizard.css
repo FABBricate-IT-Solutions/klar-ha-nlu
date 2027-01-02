@@ -30,14 +30,19 @@
   min-width: 0;
   overflow: hidden;
   padding: 24px;
-  background:
+  background-color: var(--surface);
+  background-image:
     radial-gradient(620px 260px at 88% -8%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 62%),
-    radial-gradient(520px 240px at 10% -10%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 60%),
-    var(--surface);
+    radial-gradient(520px 240px at 10% -10%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 60%);
   border: 1px solid color-mix(in srgb, var(--line) 80%, var(--brand) 20%);
   border-radius: 20px;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.wizard-head button,
+.wizard-foot button {
+  white-space: nowrap;
 }
 
 .wizard-panel.is-dual {

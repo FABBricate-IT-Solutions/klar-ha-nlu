@@ -4,6 +4,7 @@
 use crate::voice::accel::SttAccelerator;
 use crate::voice::audio::f32_to_pcm16;
 use crate::voice::config::VoiceSettings;
+use crate::voice::tts_cache::{CachedPcm, TtsLruCache};
 use crate::voice::tts_http::{
     probe_upstream_models, probe_upstream_voices, stream_openai_speech, style_cache_fingerprint, OpenAiTtsRequest,
 };
@@ -16,7 +17,7 @@ use crate::voice::tts_voices::{
 use parking_lot::Mutex;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -24,7 +25,6 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 pub const DEFAULT_TTS_SAMPLE_RATE: u32 = 24_000;
-const LRU_CACHE_CAPACITY: usize = 128;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
@@ -116,6 +116,11 @@ pub struct TtsStatusSummary {
     pub kokoro_local_available: bool,
     pub kokoro_voices: Vec<String>,
     pub cache_entries: usize,
+    pub cache_max_entries: usize,
+    pub cache_max_mb: usize,
+    pub cache_ttl_s: u64,
+    pub cache_bytes: usize,
+    pub cache_hit_rate: f32,
     pub cache_hits: u64,
     pub cache_misses: u64,
     pub last_ttfb_ms: u64,
@@ -124,57 +129,6 @@ pub struct TtsStatusSummary {
     pub standard_voices: Vec<StandardVoicePreset>,
     pub saved_voices: Vec<SavedTtsVoice>,
     pub capabilities: Vec<TtsEngineCapabilities>,
-}
-
-struct CachedPcm {
-    pcm16: Vec<u8>,
-    sample_rate: u32,
-    engine: String,
-    model: String,
-}
-
-struct TtsLruCache {
-    map: HashMap<String, CachedPcm>,
-    order: VecDeque<String>,
-}
-
-impl TtsLruCache {
-    fn new() -> Self {
-        Self { map: HashMap::new(), order: VecDeque::new() }
-    }
-
-    fn get(&mut self, key: &str) -> Option<(Vec<u8>, u32, String, String)> {
-        let entry = self.map.get(key)?;
-        let out = (entry.pcm16.clone(), entry.sample_rate, entry.engine.clone(), entry.model.clone());
-        if let Some(pos) = self.order.iter().position(|k| k == key) {
-            self.order.remove(pos);
-        }
-        self.order.push_back(key.to_string());
-        Some(out)
-    }
-
-    fn insert(&mut self, key: String, val: CachedPcm) {
-        if self.map.contains_key(&key) {
-            if let Some(pos) = self.order.iter().position(|k| k == &key) {
-                self.order.remove(pos);
-            }
-        } else if self.map.len() >= LRU_CACHE_CAPACITY {
-            if let Some(old) = self.order.pop_front() {
-                self.map.remove(&old);
-            }
-        }
-        self.order.push_back(key.clone());
-        self.map.insert(key, val);
-    }
-
-    fn clear(&mut self) {
-        self.map.clear();
-        self.order.clear();
-    }
-
-    fn len(&self) -> usize {
-        self.map.len()
-    }
 }
 
 pub struct TtsEngine {
@@ -219,6 +173,10 @@ impl TtsEngine {
         self.kokoro.clear_cache();
         self.piper.clear_cache();
         self.qwen_registered_voices.lock().clear();
+    }
+
+    pub fn reconfigure_cache(&self, settings: &VoiceSettings) {
+        self.cache.lock().configure(settings.tts_cache_max_entries, settings.tts_cache_max_mb, settings.tts_cache_ttl_s);
     }
 
     /// Resolve `Auto` to the fastest concrete backend (preferring streaming NeuTTS-Mini when configured,
@@ -266,13 +224,26 @@ impl TtsEngine {
                 available: p.available,
             })
             .collect();
+        let (cache_entries, cache_bytes) = {
+            let mut c = self.cache.lock();
+            c.configure(settings.tts_cache_max_entries, settings.tts_cache_max_mb, settings.tts_cache_ttl_s);
+            (c.len(), c.total_bytes)
+        };
+        let hits = self.cache_hits.load(Ordering::Relaxed);
+        let misses = self.cache_misses.load(Ordering::Relaxed);
+        let hit_rate = if hits + misses > 0 { ((hits as f32 / (hits + misses) as f32) * 1000.0).round() / 10.0 } else { 0.0 };
         TtsStatusSummary {
             active_engine: self.resolve_engine(settings, None).as_str().to_string(),
             kokoro_local_available: kokoro_ok,
             kokoro_voices,
-            cache_entries: self.cache.lock().len(),
-            cache_hits: self.cache_hits.load(Ordering::Relaxed),
-            cache_misses: self.cache_misses.load(Ordering::Relaxed),
+            cache_entries,
+            cache_max_entries: settings.tts_cache_max_entries,
+            cache_max_mb: settings.tts_cache_max_mb,
+            cache_ttl_s: settings.tts_cache_ttl_s,
+            cache_bytes,
+            cache_hit_rate: hit_rate,
+            cache_hits: hits,
+            cache_misses: misses,
             last_ttfb_ms: self.last_ttfb_ms.load(Ordering::Relaxed),
             last_total_ms: self.last_total_ms.load(Ordering::Relaxed),
             voices,
@@ -469,7 +440,11 @@ impl TtsEngine {
         let cache_key = format!("{}|{}|{}|{}|{:.2}|{}|{}", engine.as_str(), model, display_voice, language, speed, style_sig, cleaned);
 
         if settings.tts_cache_enabled && !bypass_cache {
-            let hit = self.cache.lock().get(&cache_key);
+            let hit = {
+                let mut c = self.cache.lock();
+                c.configure(settings.tts_cache_max_entries, settings.tts_cache_max_mb, settings.tts_cache_ttl_s);
+                c.get(&cache_key)
+            };
             if let Some((pcm16, sr, eng, mdl)) = hit {
                 self.cache_hits.fetch_add(1, Ordering::Relaxed);
                 let ttfb_ms = t0.elapsed().as_millis() as u64;
@@ -663,9 +638,17 @@ impl TtsEngine {
             return Err(format!("TTS engine '{}' produced 0 bytes of audio", engine.as_str()));
         }
         if settings.tts_cache_enabled && !bypass_cache && acc_pcm.len() <= 2 * 1024 * 1024 {
-            self.cache.lock().insert(
+            let mut c = self.cache.lock();
+            c.configure(settings.tts_cache_max_entries, settings.tts_cache_max_mb, settings.tts_cache_ttl_s);
+            c.insert(
                 cache_key,
-                CachedPcm { pcm16: acc_pcm.clone(), sample_rate, engine: engine.as_str().to_string(), model: model.clone() },
+                CachedPcm {
+                    pcm16: acc_pcm.clone(),
+                    sample_rate,
+                    engine: engine.as_str().to_string(),
+                    model: model.clone(),
+                    inserted_at: Instant::now(),
+                },
             );
         }
         let total_ms = t0.elapsed().as_millis() as u64;

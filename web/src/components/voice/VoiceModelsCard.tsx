@@ -39,11 +39,13 @@ export function VoiceModelsCard({
   sttIsLocal = false,
   activeTtsModel,
   ttsIsLocal = false,
+  activeLlmModel,
   msg,
   de,
   copy,
   onSelectSttModel,
   onSelectTtsModel,
+  onSelectLlmModel,
   onRefresh,
 }: {
   models: VoiceModelStatus[];
@@ -51,11 +53,13 @@ export function VoiceModelsCard({
   sttIsLocal?: boolean;
   activeTtsModel?: string;
   ttsIsLocal?: boolean;
+  activeLlmModel?: string;
   msg?: Messages;
   de: boolean;
   copy: VoiceCopy;
   onSelectSttModel?: (key: string) => void;
   onSelectTtsModel?: (key: string) => void;
+  onSelectLlmModel?: (key: string) => void;
   onRefresh: () => void;
 }) {
   const m = msg ?? (de ? dictionaries.de : dictionaries.en);
@@ -64,7 +68,8 @@ export function VoiceModelsCard({
 
   const sttModels = models.filter((m) => m.role === "stt");
   const ttsModels = models.filter((m) => m.role === "tts");
-  const coreModels = models.filter((m) => m.role !== "stt" && m.role !== "tts");
+  const llmModels = models.filter((m) => m.role === "llm");
+  const coreModels = models.filter((m) => m.role !== "stt" && m.role !== "tts" && m.role !== "llm");
 
   const download = async (key: string) => {
     try {
@@ -119,6 +124,7 @@ export function VoiceModelsCard({
   const coreReady = coreModels.filter((m) => m.present).length;
   const sttReady = sttModels.filter((m) => m.present).length;
   const ttsReady = ttsModels.filter((m) => m.present).length;
+  const llmReady = llmModels.filter((m) => m.present).length;
   const totalDiskBytes = models.reduce((sum, m) => sum + (m.present ? m.size_bytes : 0), 0);
   const coreReadinessPct = coreModels.length > 0 ? Math.round((coreReady / coreModels.length) * 100) : 0;
   const activeDownloads = models.filter((m) => m.progress?.downloading);
@@ -195,6 +201,49 @@ export function VoiceModelsCard({
                 de={de}
                 copy={copy}
                 onSelect={onSelectTtsModel ? () => onSelectTtsModel(item.key) : undefined}
+                onDownload={() => void download(item.key)}
+                onUpload={(file) => void upload(item.key, file)}
+                onRemove={() => void remove(item.key)}
+              />
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* 2b. Built-in Rust Local LLM Models (GGUF CPU + ONNX GPU/NPU/Hybrid) */}
+      {llmModels.length > 0 ? (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                  <SparklesIcon className="size-4 text-primary" />
+                  {de
+                    ? "Lokale Klar Rust LLM-Modelle (GGUF CPU · ONNX GPU/NPU/Hybrid)"
+                    : "Built-in Klar Rust LLM Models (GGUF CPU · ONNX GPU/NPU/Hybrid)"}
+                  <Badge variant="outline" className="mono text-[11px]">
+                    {llmReady}/{llmModels.length}
+                  </Badge>
+                </CardTitle>
+                <CardDescription>
+                  {de
+                    ? "Kleine, ultraschnelle lokale Modelle für Antwort-Veredelung, Chat & Lotse — komplett ohne Ollama oder Cloud."
+                    : "Compact, ultra-fast local models for speech refinement, chat & Lotse — zero Ollama or cloud required."}
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {llmModels.map((item) => (
+              <ModelCard
+                key={item.key}
+                model={item}
+                isActive={Boolean(activeLlmModel && activeLlmModel === item.key)}
+                uploadState={uploads[item.key]}
+                msg={m}
+                de={de}
+                copy={copy}
+                onSelect={onSelectLlmModel ? () => onSelectLlmModel(item.key) : undefined}
                 onDownload={() => void download(item.key)}
                 onUpload={(file) => void upload(item.key, file)}
                 onRemove={() => void remove(item.key)}

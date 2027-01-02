@@ -1,4 +1,4 @@
-import { Code2Icon, FlaskConicalIcon, PlusIcon, RotateCcwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { Code2Icon, FlaskConicalIcon, PencilIcon, PlusIcon, RotateCcwIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,6 +49,122 @@ function formatIntentOption(name: string, de: boolean): string {
   return hint ? `${name} — ${hint}` : name;
 }
 
+/** Synthesize a realistic spoken sample sentence for a 67-language concept pattern so Probe tests the full pattern. */
+function buildPatternSample(
+  rawPhrase: string,
+  langCode: string,
+  rooms: Array<{ value: string; label: string }>,
+  floors: Array<{ value: string; label: string }>,
+  entities: Array<{ value: string; label: string }>,
+): string {
+  const base = langCode.toLowerCase().split("-")[0];
+  const verbMap: Record<string, Record<string, string>> = {
+    de: {
+      on: "einschalten",
+      off: "ausschalten",
+      toggle: "umschalten",
+      open: "oeffne",
+      close: "schliesse",
+      up: "heller",
+      down: "dunkler",
+      set: "stelle",
+      query: "status",
+    },
+    en: {
+      on: "turn on",
+      off: "turn off",
+      toggle: "toggle",
+      open: "open",
+      close: "close",
+      up: "brighter",
+      down: "dimmer",
+      set: "set",
+      query: "status",
+    },
+    fr: {
+      on: "allume",
+      off: "eteins",
+      toggle: "bascule",
+      open: "ouvre",
+      close: "ferme",
+      up: "augmente",
+      down: "baisse",
+      set: "regle",
+      query: "statut",
+    },
+    es: {
+      on: "enciende",
+      off: "apaga",
+      toggle: "alterna",
+      open: "abre",
+      close: "cierra",
+      up: "sube",
+      down: "baja",
+      set: "pon",
+      query: "estado",
+    },
+  };
+  const v = verbMap[base] ?? verbMap.en;
+  const sampleArea = rooms[0]?.label || (base === "de" ? "Wohnzimmer" : base === "fr" ? "salon" : base === "es" ? "salon" : "living room");
+  const sampleFloor = floors[0]?.label || (base === "de" ? "Erdgeschoss" : "ground floor");
+  const sampleEntity = entities[0]?.label || (base === "de" ? "Deckenlampe" : "lamp");
+  const sampleColor = base === "de" ? "rot" : base === "fr" ? "rouge" : base === "es" ? "rojo" : "red";
+  const sampleDomain = base === "de" ? "Licht" : base === "fr" ? "lumiere" : base === "es" ? "luz" : "light";
+
+  const filled = rawPhrase
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((tok) => {
+      if (tok.startsWith("{") && tok.endsWith("}")) {
+        const inner = tok.slice(1, -1).trim().toLowerCase();
+        if (inner.startsWith("verb:")) return v[inner.slice(5)] ?? v.on;
+        if (inner === "turn_on") return v.on;
+        if (inner === "turn_off") return v.off;
+        if (inner === "area") return sampleArea;
+        if (inner === "floor") return sampleFloor;
+        if (inner === "entity") return sampleEntity;
+        if (inner === "domain") return sampleDomain;
+        if (inner === "color") return sampleColor;
+        if (inner === "number:temperature") return "21";
+        if (inner === "number" || inner.startsWith("number:")) return "50";
+        if (inner === "any") return base === "de" ? "Test" : "test";
+        return inner;
+      }
+      if (tok.includes("|")) {
+        return tok.split("|").find((part) => part.trim())?.trim() || tok;
+      }
+      return tok;
+    })
+    .join(" ");
+  return filled.trim() || rawPhrase;
+}
+
+function parseExtraSlots(raw: string): Record<string, string> {
+  const trimmed = raw.trim();
+  if (!trimmed) return {};
+  const out: Record<string, string> = {};
+  if (trimmed.includes("=")) {
+    for (const part of trimmed.split(/[,\n]+/)) {
+      const idx = part.indexOf("=");
+      if (idx > 0) {
+        const k = part.slice(0, idx).trim();
+        const val = part.slice(idx + 1).trim();
+        if (k && val) out[k] = val;
+      }
+    }
+    return out;
+  }
+  out.summary = trimmed;
+  return out;
+}
+
+function formatExtraSlots(slots: Record<string, string>): string {
+  const pairs = Object.entries(slots).filter(([k]) => k !== "entity_id");
+  if (pairs.length === 0) return "";
+  if (pairs.length === 1 && pairs[0][0] === "summary") return pairs[0][1];
+  return pairs.map(([k, v]) => `${k}=${v}`).join(", ");
+}
+
 export function CustomPage({
   t,
   locale,
@@ -76,7 +192,8 @@ export function CustomPage({
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonBody, setJsonBody] = useState("[]");
   const [jsonDirty, setJsonDirty] = useState(false);
-  const { entityOptions } = useHouseCatalog();
+  const { entityOptions, rooms, floors } = useHouseCatalog();
+  const [editIndex, setEditIndex] = useState<number | null>(null);
   const sCopy = signalRailCopy(locale);
 
   useEffect(() => {
@@ -121,19 +238,34 @@ export function CustomPage({
   };
 
   const add = async () => {
-    const slots: Record<string, string> = {};
+    const slots: Record<string, string> = parseExtraSlots(summary);
     if (entityId.trim()) slots.entity_id = entityId.trim();
-    if (summary.trim()) slots.summary = summary.trim();
     const spoken = phrase.trim();
-    const next = [...rules, { phrase: spoken, intent, slots }];
+    if (!spoken) return;
+    const entry: CustomRule = { phrase: spoken, intent, slots };
+    const next = editIndex !== null && editIndex >= 0 && editIndex < rules.length
+      ? rules.map((row, idx) => (idx === editIndex ? entry : row))
+      : [...rules, entry];
     if (await persist(next, spoken || "add")) {
       setPhrase("");
       setEntityId("");
       setSummary("");
+      setEditIndex(null);
     }
   };
 
+  const startEdit = (index: number) => {
+    const rule = rules[index];
+    if (!rule) return;
+    setPhrase(rule.phrase);
+    if (intents.includes(rule.intent)) setIntent(rule.intent);
+    setEntityId(rule.slots.entity_id || "");
+    setSummary(formatExtraSlots(rule.slots));
+    setEditIndex(index);
+  };
+
   const remove = async (index: number) => {
+    if (editIndex === index) setEditIndex(null);
     await persist(rules.filter((_, row) => row !== index), "remove");
   };
 
@@ -156,13 +288,18 @@ export function CustomPage({
   };
 
   const runPreview = async (overrideText?: string) => {
-    const text = (overrideText ?? previewText).trim() || phrase.trim();
-    if (!text) return;
     const assistLanguage = simLang || assistParseLanguage(languages ?? [], locale) || locale;
-    const draftSlots: Record<string, string> = {};
+    let text = (overrideText ?? previewText).trim();
+    if (!text && phrase.trim()) {
+      text = phrase.includes("{") || phrase.includes("|")
+        ? buildPatternSample(phrase.trim(), assistLanguage, rooms, floors, entityOptions)
+        : phrase.trim();
+      setPreviewText(text);
+    }
+    if (!text) return;
+    const draftSlots: Record<string, string> = parseExtraSlots(summary);
     if (entityId.trim()) draftSlots.entity_id = entityId.trim();
-    if (summary.trim()) draftSlots.summary = summary.trim();
-    const draftCustom = phrase.trim().length >= 4 && !rules.some((row) => row.phrase === phrase.trim())
+    const draftCustom = phrase.trim().length >= 3 && !rules.some((row) => row.phrase === phrase.trim())
       ? [...rules, { phrase: phrase.trim(), intent, slots: draftSlots }]
       : rules;
     try {
@@ -290,31 +427,51 @@ export function CustomPage({
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
-                    <label className="m-0 text-xs font-medium text-muted-foreground">{t.entityId}</label>
+                    <label className="m-0 text-xs font-medium text-muted-foreground">
+                      {de ? "Zielgerät (optional)" : "Target entity (optional)"}
+                    </label>
                     <SearchSelect
                       value={entityId}
                       options={withCurrent(entityOptions, entityId)}
                       onChange={setEntityId}
-                      placeholder="light.living_room"
+                      emptyLabel={de ? "Automatisch aus Muster" : "Auto from pattern"}
+                      placeholder={de ? "Automatisch aus Muster…" : "Auto from pattern…"}
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="klar-custom-summary" className="m-0 text-xs font-medium text-muted-foreground">
-                      {t.slots}
+                      {de ? "Feste Zusatz-Slots (optional)" : "Fixed extra slots (optional)"}
                     </label>
                     <Input
                       id="klar-custom-summary"
                       value={summary}
                       onChange={(ev) => setSummary(ev.target.value)}
-                      placeholder="summary"
+                      placeholder={de ? "z. B. brightness=50 oder leer lassen" : "e.g. brightness=50 or leave empty"}
                     />
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <Button type="button" disabled={!overlay || !phrase.trim()} onClick={() => void add()}>
-                    <PlusIcon className="size-4" />
-                    {t.addPhrase}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" disabled={!overlay || !phrase.trim()} onClick={() => void add()}>
+                      <PlusIcon className="size-4" />
+                      {editIndex !== null ? (de ? "Änderung speichern" : "Save changes") : t.addPhrase}
+                    </Button>
+                    {editIndex !== null ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditIndex(null);
+                          setPhrase("");
+                          setEntityId("");
+                          setSummary("");
+                        }}
+                      >
+                        {de ? "Abbrechen" : "Cancel"}
+                      </Button>
+                    ) : null}
+                  </div>
                   {status ? <span className="caption m-0">{status}</span> : null}
                 </div>
               </CardContent>
@@ -436,8 +593,11 @@ export function CustomPage({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="chip text-[11px]">{isPattern ? sCopy.patternBadge : sCopy.literalBadge}</span>
                     <span className="chip intent text-[11px]">{rule.intent}</span>
-                    {rule.slots.entity_id ? <span className="chip slot-chip text-[11px]">{rule.slots.entity_id}</span> : null}
-                    {rule.slots.summary ? <span className="chip slot-chip text-[11px]">{rule.slots.summary}</span> : null}
+                    {Object.entries(rule.slots).map(([slotKey, slotVal]) => (
+                      <span key={slotKey} className="chip slot-chip text-[11px]">
+                        {slotKey === "entity_id" ? slotVal : `${slotKey}=${slotVal}`}
+                      </span>
+                    ))}
                     {isPattern ? <span className="mono text-[11px] text-muted-foreground">{rule.phrase}</span> : null}
                   </div>
                 </div>
@@ -446,12 +606,27 @@ export function CustomPage({
                     variant="ghost"
                     size="sm"
                     type="button"
+                    title={de ? "Mit realistischem Beispielsatz testen" : "Test with realistic sample sentence"}
                     onClick={() => {
-                      setPreviewText(rule.phrase.replace(/\{[^}]+\}/g, "").trim() || rule.phrase);
-                      void runPreview(rule.phrase.replace(/\{[^}]+\}/g, "").trim() || rule.phrase);
+                      const lang = simLang || assistParseLanguage(languages ?? [], locale) || locale;
+                      const sample = isPattern
+                        ? buildPatternSample(rule.phrase, lang, rooms, floors, entityOptions)
+                        : rule.phrase;
+                      setPreviewText(sample);
+                      void runPreview(sample);
                     }}
                   >
                     <FlaskConicalIcon className="size-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    title={de ? "Bearbeiten" : "Edit"}
+                    aria-label={de ? "Bearbeiten" : "Edit"}
+                    onClick={() => startEdit(index)}
+                  >
+                    <PencilIcon className="size-3.5 text-muted-foreground" />
                   </Button>
                   <Button variant="ghost" size="icon-sm" type="button" aria-label={t.dismiss} onClick={() => void remove(index)}>
                     <Trash2Icon className="size-3.5 text-muted-foreground" />

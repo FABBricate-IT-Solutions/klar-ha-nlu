@@ -103,7 +103,7 @@ fn from_file(dir: &Path) -> Option<LlmEndpoint> {
     })
 }
 
-fn save_endpoint(dir: &Path, endpoint: &LlmEndpoint) -> std::io::Result<()> {
+pub(crate) fn save_endpoint(dir: &Path, endpoint: &LlmEndpoint) -> std::io::Result<()> {
     save_stored_endpoint(
         dir,
         &StoredEndpoint {
@@ -129,6 +129,8 @@ const LLM_BODY_LIMIT: usize = 256 * 1024;
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/v2/llm/endpoint", get(get_endpoint).post(set_endpoint))
+        .route("/api/v2/llm/local/status", get(get_local_llm_status))
+        .route("/api/v2/llm/local/unload", post(post_local_llm_unload))
         .route("/api/v2/llm/voice", get(get_voice))
         .route("/api/v2/llm/custom-voice", post(make_custom_voice))
         .route("/api/v2/llm/models", post(list_endpoint_models))
@@ -161,6 +163,29 @@ async fn get_endpoint(
         return Err(StatusCode::UNAUTHORIZED);
     }
     Ok(Json(state.llm.lock().await.as_ref().map(LlmEndpoint::public).unwrap_or_else(LlmPublic::empty)))
+}
+
+async fn get_local_llm_status(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<Json<crate::llm::LocalLlmStatus>, StatusCode> {
+    if !reads_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    Ok(Json(crate::llm::global_local_llm().status()))
+}
+
+async fn post_local_llm_unload(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<Json<crate::llm::LocalLlmStatus>, StatusCode> {
+    if !writes_allowed(Some(peer), &headers, &state.token) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    crate::llm::global_local_llm().unload();
+    Ok(Json(crate::llm::global_local_llm().status()))
 }
 
 #[derive(Debug, Deserialize)]
@@ -221,12 +246,23 @@ async fn set_endpoint(
         return Ok(Json(LlmPublic::empty()));
     }
     let mut current = state.llm.lock().await;
-    let base_url = body.base_url.as_deref().unwrap_or("");
+    let requested_provider = body.provider.as_deref().map(LlmProviderKind::parse);
+    let base_url = match body.base_url.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(url) => url,
+        None if requested_provider == Some(LlmProviderKind::Local) => crate::llm::LOCAL_LLM_BASE_URL,
+        None => "",
+    };
     let api_key = match body.api_key.as_deref() {
         Some(key) if !key.is_empty() => key.to_string(),
         _ => stored_key_for(current.as_ref(), base_url),
     };
-    let model = body.model.as_deref().unwrap_or("");
+    let fallback_local_model =
+        crate::llm::global_local_llm().first_installed_key().unwrap_or_else(|| crate::llm::DEFAULT_LOCAL_LLM_MODEL.to_string());
+    let model = match body.model.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(m) => m,
+        None if requested_provider == Some(LlmProviderKind::Local) || base_url.starts_with("local://") => fallback_local_model.as_str(),
+        None => "",
+    };
     let thinking = body.enable_thinking.unwrap_or_else(|| current.as_ref().map(|ep| ep.enable_thinking).unwrap_or(false));
     let provider = body
         .provider

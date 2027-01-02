@@ -46,7 +46,20 @@ export type MicRecorderHandle = {
   stop: () => Promise<{ blob: Blob; base64: string; durationMs: number }>;
 };
 
+export function isBrowserMicSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function"
+  );
+}
+
 export async function startMicWavRecorder(onLevel?: (rms: number) => void): Promise<MicRecorderHandle> {
+  if (!isBrowserMicSupported()) {
+    throw new Error(
+      "Browser-Mikrofon ist nur über HTTPS oder localhost verfügbar. Bitte nutze „WAV hochladen“ oder „Klar-Aufnahme“.",
+    );
+  }
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });

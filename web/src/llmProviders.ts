@@ -1,4 +1,4 @@
-export const LLM_PROVIDER_IDS = ["openai", "anthropic", "google", "ollama", "lemonade", "llamacpp", "custom"] as const;
+export const LLM_PROVIDER_IDS = ["local", "openai", "anthropic", "google", "ollama", "lemonade", "llamacpp", "custom"] as const;
 
 export type LlmProviderId = (typeof LLM_PROVIDER_IDS)[number];
 
@@ -20,6 +20,7 @@ export type VoiceFastPreset = {
 };
 
 export const LLM_PROVIDERS: LlmProvider[] = [
+  { id: "local", url: "local://klar-rust", model: "qwen3-0.6b-q4" },
   { id: "openai", url: "https://api.openai.com/v1", model: "gpt-4o-mini" },
   { id: "anthropic", url: "https://api.anthropic.com/v1", model: "claude-haiku-4-5" },
   { id: "google", url: "https://generativelanguage.googleapis.com/v1beta/openai/", model: "gemini-2.5-flash" },
@@ -29,8 +30,48 @@ export const LLM_PROVIDERS: LlmProvider[] = [
   { id: "custom", url: "", model: "" },
 ];
 
-/** Curated fast, no-thinking voice models per provider (local zero-cloud + ultra-fast cloud). */
+/** Curated fast, no-thinking voice models per provider (built-in Rust GGUF/ONNX + local + cloud). */
 export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
+  {
+    id: "local-qwen3-06b-gguf",
+    provider: "local",
+    model: "qwen3-0.6b-q4",
+    url: "local://klar-rust",
+    label: "Qwen3 0.6B (Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · CPU 45+ tok/s · KV-Prefix-Cache · 378 MB",
+    noteEn: "Built-in · CPU 45+ tok/s · KV prefix cache · 378 MB",
+  },
+  {
+    id: "local-qwen25-05b-gguf",
+    provider: "local",
+    model: "qwen2.5-0.5b-q4",
+    url: "local://klar-rust",
+    label: "Qwen2.5 0.5B (Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · Ultraschnell für DE/EN Refinement · 469 MB",
+    noteEn: "Built-in · Ultra-fast DE/EN refinement · 469 MB",
+  },
+  {
+    id: "local-smollm2-360m-gguf",
+    provider: "local",
+    model: "smollm2-360m-q4",
+    url: "local://klar-rust",
+    label: "SmolLM2 360M (Pi / Light)",
+    local: true,
+    noteDe: "Eingebaut · Minimaler RAM (Pi 4) · 258 MB",
+    noteEn: "Built-in · Low RAM (Pi 4) · 258 MB",
+  },
+  {
+    id: "local-qwen3-06b-onnx",
+    provider: "local",
+    model: "qwen3-0.6b-onnx",
+    url: "local://klar-rust",
+    label: "Qwen3 0.6B ONNX (GPU/NPU/Hybrid)",
+    local: true,
+    noteDe: "Eingebaut · ROCm / CUDA / XDNA / OpenVINO / Hybrid",
+    noteEn: "Built-in · ROCm / CUDA / XDNA / OpenVINO / Hybrid",
+  },
   {
     id: "ollama-gemma3",
     provider: "ollama",
@@ -119,11 +160,16 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
 export function voicePresetsFor(provider: LlmProviderId): VoiceFastPreset[] {
   const exact = VOICE_FAST_PRESETS.filter((p) => p.provider === provider);
   if (exact.length > 0) return exact;
-  return VOICE_FAST_PRESETS.filter((p) => p.local).slice(0, 3);
+  return [
+    ...VOICE_FAST_PRESETS.filter((p) => p.provider === "local").slice(0, 2),
+    ...VOICE_FAST_PRESETS.filter((p) => p.local && p.provider !== "local").slice(0, 2),
+  ];
 }
 
 export function noThinkingGuardLabel(provider: LlmProviderId): string {
   switch (provider) {
+    case "local":
+      return "Native Rust GGUF/ONNX · KV-Prefix-Cache + Qwen3 No-Think prefill";
     case "openai":
       return "reasoning_effort: none + <think> stream guard";
     case "anthropic":
@@ -166,6 +212,7 @@ export function guessProvider(url: string): LlmProviderId {
   if (exact !== "custom") return exact;
   const raw = norm(url);
   if (!raw) return "custom";
+  if (raw.startsWith("local://")) return "local";
   if (raw.includes("anthropic.com")) return "anthropic";
   if (raw.includes("api.openai.com")) return "openai";
   if (raw.includes("googleapis.com") || raw.includes("generativelanguage")) return "google";
@@ -176,8 +223,10 @@ export function guessProvider(url: string): LlmProviderId {
 }
 
 function baseParts(raw: string): string | undefined {
+  const trimmed = raw.trim().replace(/\/+$/, "").toLowerCase();
+  if (trimmed.startsWith("local://")) return trimmed;
   try {
-    const url = new URL(raw.trim().replace(/\/+$/, ""));
+    const url = new URL(trimmed);
     if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
     const port = url.port || (url.protocol === "https:" ? "443" : "80");
     // Like the engine: a base URL without a path means `/v1`.
@@ -214,6 +263,7 @@ export function needsKey(provider: LlmProviderId): boolean {
     case "anthropic":
     case "google":
       return true;
+    case "local":
     case "ollama":
     case "lemonade":
     case "llamacpp":

@@ -57,6 +57,8 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/evaluate` | Write | Evaluate Home Assistant AI Task decision questions (`noul`, `choice`, `score`) with normalized probabilities. |
+| `GET` | `/api/v2/llm/local/status` | Read | Native pure-Rust local GGUF LLM status, SIMD/threads, KV prefix cache, and downloadable models. |
+| `POST` | `/api/v2/llm/local/unload` | Write | Unload the active native pure-Rust local GGUF LLM from memory. |
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |
 | `POST` | `/api/v2/llm/probe` | Write | Live latency, voice-grade and think-tag trap probe for an LLM endpoint. |
 | `POST` | `/api/v2/llm/refine` | Write | Engine-owned refine of finished NLU speech. |
@@ -65,6 +67,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `POST` | `/api/v2/lookup/ground` | Read | Check whether an LLM reply stays grounded in lookup facts. |
 | `POST` | `/api/v2/news/compose` | Read | Compose spoken news briefing reply with fallback and language nudge. |
 | `POST` | `/api/v2/news/prepare` | Read | Opt-in news briefing feed fetch or story read-aloud (`news_briefing`). |
+| `POST` | `/api/v2/onboarding/auto-configure` | Write | Lotse one-click hardware-aware auto-configuration for NLU, Klar Voice, LRU cache, and built-in Rust LLM. |
 | `POST` | `/api/v2/onboarding/interview` | Read | Deterministic offline onboarding interview state machine and preference extractor. |
 | `POST` | `/api/v2/parse` | Read | V2 parse (`schema_version: "2.0"`). |
 | `GET` | `/api/v2/policies` | Read | Rules tab policy bundle. |

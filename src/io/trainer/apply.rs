@@ -4,8 +4,8 @@ use super::args::{arg_str, string_list};
 use super::reads::with_view;
 use super::validate::validate_args;
 use super::{
-    entity as trainer_entity, house as trainer_house, phrases as trainer_phrases, reads as trainer_reads, settings as trainer_settings,
-    turns as trainer_turns,
+    auto_config as trainer_auto_config, entity as trainer_entity, house as trainer_house, phrases as trainer_phrases,
+    reads as trainer_reads, settings as trainer_settings, turns as trainer_turns,
 };
 use crate::home::overlay::load_overlay;
 use crate::io::lang_api::persist_language_overlay;
@@ -67,6 +67,7 @@ pub async fn dispatch(state: &AppState, name: &str, args: &Value) -> Result<Valu
         "list_phrases" => trainer_reads::list_phrases(state).await,
         "list_turns" => trainer_turns::list_turns(state, args).await,
         "get_health" => trainer_reads::get_health(state).await,
+        "inspect_voice_and_llm" => trainer_auto_config::inspect_voice_and_llm(state).await,
         "apply_lexicon" => apply_lexicon(state, args).await,
         "apply_phrases" => trainer_phrases::apply_phrases(state, args).await,
         "apply_match" => apply_match(state, args).await,
@@ -77,6 +78,7 @@ pub async fn dispatch(state: &AppState, name: &str, args: &Value) -> Result<Valu
         "apply_speech" => trainer_house::apply_speech(state, args).await,
         "apply_engine" => trainer_settings::apply_engine(state, args).await,
         "apply_ui" => trainer_settings::apply_ui(state, args).await,
+        "auto_configure_klar" => trainer_auto_config::apply_auto_configure(state, args).await,
         _ => Err(format!("unknown tool {name}")),
     }
 }
@@ -109,6 +111,7 @@ pub async fn preview_write(state: &AppState, name: &str, args: &Value) -> Result
             let ui = crate::home::overlay::load_overlay(&state.data_dir).ui;
             trainer_settings::preview_ui(&ui.theme, &ui.locale, args)
         }
+        "auto_configure_klar" => trainer_auto_config::preview_auto_configure(state, args),
         _ => Err(format!("{name} is not a write tool")),
     }
 }
@@ -248,6 +251,7 @@ pub fn write_summary(name: &str, args: &Value) -> String {
         "apply_speech" => format!("speech {}", args.get("rule_id").and_then(Value::as_str).unwrap_or("?")),
         "apply_engine" => trainer_settings::engine_summary(args),
         "apply_ui" => trainer_settings::ui_summary(args),
+        "auto_configure_klar" => format!("auto-configure ({})", args.get("profile").and_then(Value::as_str).unwrap_or("balanced")),
         _ => name.to_string(),
     }
 }

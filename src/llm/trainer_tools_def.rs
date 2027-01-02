@@ -60,6 +60,11 @@ pub fn openai_tools() -> Vec<Value> {
             json!({"type": "object", "properties": {}}),
         ),
         tool(
+            "inspect_voice_and_llm",
+            "Inspect live host hardware (CPU/GPU/NPU/SIMD), active LLM, built-in Pure-Rust GGUF LLM models, Klar Voice STT/TTS settings, configurable TTS LRU cache metrics, and last benchmark latency. Call before recommending or running automatic configuration.",
+            json!({"type": "object", "properties": {}}),
+        ),
+        tool(
             "explain_klar",
             "Klar architecture, setup path, trade-offs, or engine LLM. Returns a view the UI renders.",
             object(&[("topic", str_prop("architecture, setup, tradeoffs, or llm"))], &[]),
@@ -214,6 +219,23 @@ pub fn openai_tools() -> Vec<Value> {
                     ("replace", json!({"type": "boolean", "description": "Replace that rule's variants. Default true."})),
                 ],
                 &["rule_id"],
+            ),
+        ),
+        tool(
+            "auto_configure_klar",
+            "Automatically optimize Klar NLU, Klar Voice (EOS, STT/TTS, configurable answer LRU cache), and the built-in Pure-Rust GGUF LLM for the operator's hardware and goal. Profiles: 'turbo' (lowest latency), 'balanced' (recommended all-rounder), 'privacy_local' (100% offline local STT+TTS+Rust LLM), 'low_ram' (Raspberry Pi / light), 'benchmark_auto' (runs real hardware benchmark and activates winners). Needs consent.",
+            object(
+                &[
+                    ("profile", str_prop("turbo, balanced, privacy_local, low_ram, or benchmark_auto")),
+                    ("local_llm_model", str_prop("Optional local LLM key: qwen3-0.6b-q4, qwen2.5-0.5b-q4, smollm2-360m-q4, qwen3-1.7b-q4, qwen2.5-1.5b-q4, qwen3-0.6b-onnx, qwen2.5-0.5b-onnx, smollm2-360m-onnx")),
+                    ("llm_accelerator", str_prop("Local LLM hardware accelerator: auto, cpu, gpu, npu, or hybrid")),
+                    ("download_missing", json!({"type": "boolean", "description": "Queue background download of recommended compact local models if not yet installed."})),
+                    ("run_benchmark", json!({"type": "boolean", "description": "Run live hardware STT+TTS+LLM benchmark and apply winners."})),
+                    ("tts_cache_max_entries", json!({"type": "integer", "minimum": 16, "maximum": 2048, "description": "Max TTS LRU cache entries."})),
+                    ("tts_cache_max_mb", json!({"type": "integer", "minimum": 4, "maximum": 512, "description": "Max TTS LRU cache RAM budget in MB."})),
+                    ("tts_cache_ttl_s", json!({"type": "integer", "minimum": 0, "maximum": 604800, "description": "Optional cache TTL in seconds (0 = unlimited)."})),
+                ],
+                &[],
             ),
         ),
         tool(

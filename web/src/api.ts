@@ -291,6 +291,8 @@ export const api = {
     return request<TrainerContext>(`/api/v2/policies/trainer-context?${query.toString()}`);
   },
   llmEndpoint: () => request<LlmPublic>("/api/v2/llm/endpoint"),
+  localLlmStatus: () => request<import("./types").LocalLlmStatus>("/api/v2/llm/local/status"),
+  localLlmUnload: () => request<import("./types").LocalLlmStatus>("/api/v2/llm/local/unload", { method: "POST" }),
   customVoice: (body: {
     language: string;
     address: string;
@@ -416,6 +418,20 @@ export const api = {
   undoApply: () => request<{ applied: number; rows: ApplyRow[] }>("/api/assignment/undo", { method: "POST" }),
   onboardingInterview: (body: { step: number; locale: string; message: string }) =>
     request<OnboardingInterviewOut>("/api/v2/onboarding/interview", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  onboardingAutoConfigure: (body: {
+    profile?: "turbo" | "balanced" | "privacy_local" | "low_ram" | "benchmark_auto" | string;
+    local_llm_model?: string;
+    llm_accelerator?: "auto" | "cpu" | "gpu" | "npu" | "hybrid";
+    download_missing?: boolean;
+    run_benchmark?: boolean;
+    tts_cache_max_entries?: number;
+    tts_cache_max_mb?: number;
+    tts_cache_ttl_s?: number;
+  }) =>
+    request<import("./types").AutoConfigureResult>("/api/v2/onboarding/auto-configure", {
       method: "POST",
       body: JSON.stringify(body),
     }),

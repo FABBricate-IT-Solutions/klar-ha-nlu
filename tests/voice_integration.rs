@@ -285,15 +285,15 @@ async fn voice_http_api_status_settings_people_and_models() {
 
     let peer = ConnectInfo("127.0.0.1:9".parse::<SocketAddr>().unwrap());
 
-    // 2. Voice status & models (5 core voice + 5 local ONNX STT models)
+    // 2. Voice status & models (core voice + local ONNX STT + local ONNX TTS + native Rust/ONNX LLM models)
     let req = Request::builder().uri("/api/v2/voice/status").extension(peer).body(Body::empty()).unwrap();
     let res = app.clone().oneshot(req).await.unwrap();
     assert_eq!(res.status(), StatusCode::OK);
     let st: Value = serde_json::from_slice(&to_bytes(res.into_body(), 128 * 1024).await.unwrap()).unwrap();
-    assert!(st["models"].as_array().is_some_and(|a| a.len() == 14));
+    assert!(st["models"].as_array().is_some_and(|a| a.len() == klar_nlu::voice::models::MODEL_SPECS.len()));
     assert!(st["hardware"]["supported_modes"].as_array().is_some_and(|a| a.len() == 5));
 
-    // 3. Patch voice settings (including local ONNX STT model + accelerator)
+    // 3. Patch voice settings (including local ONNX STT model + accelerator + configurable LRU cache + LLM accelerator)
     let req = Request::builder()
         .method("PATCH")
         .uri("/api/v2/voice/settings")
@@ -305,7 +305,11 @@ async fn voice_http_api_status_settings_people_and_models() {
                 "auto_asr_boost": true,
                 "stt_upstream_mode": "local_onnx",
                 "local_stt_model": "parakeet-tdt-0.6b-v3",
-                "stt_accelerator": "hybrid"
+                "stt_accelerator": "hybrid",
+                "llm_accelerator": "hybrid",
+                "tts_cache_max_entries": 256,
+                "tts_cache_max_mb": 64,
+                "tts_cache_ttl_s": 3600
             }))
             .unwrap(),
         ))
@@ -317,6 +321,10 @@ async fn voice_http_api_status_settings_people_and_models() {
     assert_eq!(patched["stt_upstream_mode"], "local_onnx");
     assert_eq!(patched["local_stt_model"], "parakeet-tdt-0.6b-v3");
     assert_eq!(patched["stt_accelerator"], "hybrid");
+    assert_eq!(patched["llm_accelerator"], "hybrid");
+    assert_eq!(patched["tts_cache_max_entries"], 256);
+    assert_eq!(patched["tts_cache_max_mb"], 64);
+    assert_eq!(patched["tts_cache_ttl_s"], 3600);
 
     // 4. Create, list, and delete person
     let req = Request::builder()
