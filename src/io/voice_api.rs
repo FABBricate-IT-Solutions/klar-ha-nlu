@@ -1,10 +1,12 @@
 //! HTTP API & SSE stream for the embedded Klar Voice engine (`/api/v2/voice/...`).
 
 use crate::io::state::AppState;
+use crate::types::HomeGraph;
 use crate::voice::accel::detect_hardware;
 use crate::voice::config::{RejectFeedbackMode, VoiceSettingsPatch};
 use crate::voice::enroll::GuidedEnrollment;
 use crate::voice::feedback::{deliver_guard_feedback, sound_wav, GuardRejectKind, GuardRejectNotice};
+use crate::voice::ha_bridge::{sort_ha_lights, HaDiscoveryCache, HaEntityRef};
 use crate::voice::people::{PersonPreferences, PersonThings};
 use crate::voice::satellites::{ActiveSatelliteEnroll, SatellitePatch};
 use axum::body::Bytes;
@@ -42,7 +44,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/v2/voice/people", get(get_people).post(post_person))
         .route("/api/v2/voice/people/{id}", patch(patch_person).delete(delete_person))
         .route("/api/v2/voice/satellites", get(get_satellites))
-        .route("/api/v2/voice/satellites/{id}", patch(patch_satellite))
+        .route("/api/v2/voice/satellites/{id}", patch(patch_satellite).delete(delete_satellite))
         .route("/api/v2/voice/satellites/{id}/test-feedback", post(post_sat_test_feedback))
         .route("/api/v2/voice/satellites/{id}/test-led", post(post_sat_test_led))
         .route("/api/v2/voice/satellites/{id}/enroll/start", post(post_sat_enroll_start))
@@ -71,12 +73,64 @@ async fn get_voice_sound(Path(name): Path<String>) -> axum::response::Response {
     }
 }
 
+fn enrich_ha_from_home_graph(ha: &mut HaDiscoveryCache, home: &HomeGraph) {
+    let mut light_ids: std::collections::HashSet<String> = ha.lights.iter().map(|e| e.entity_id.clone()).collect();
+    let mut person_ids: std::collections::HashSet<String> = ha.persons.iter().map(|e| e.entity_id.clone()).collect();
+    let mut cal_ids: std::collections::HashSet<String> = ha.calendars.iter().map(|e| e.entity_id.clone()).collect();
+    let mut todo_ids: std::collections::HashSet<String> = ha.todos.iter().map(|e| e.entity_id.clone()).collect();
+    let mut mp_ids: std::collections::HashSet<String> = ha.media_players.iter().map(|e| e.entity_id.clone()).collect();
+
+    let state_of = |eid: &str| -> String {
+        home.live_states
+            .as_ref()
+            .and_then(|lock| lock.read().ok().and_then(|m| m.get(eid).map(|s| s.state.clone())))
+            .or_else(|| home.states.get(eid).map(|s| s.state.clone()))
+            .unwrap_or_else(|| "unknown".to_string())
+    };
+
+    let mut push_entity = |eid: &str, name: &str, st: String| {
+        let item = HaEntityRef { entity_id: eid.to_string(), name: name.to_string(), state: st };
+        if eid.starts_with("light.") && light_ids.insert(eid.to_string()) {
+            ha.lights.push(item);
+        } else if eid.starts_with("person.") && person_ids.insert(eid.to_string()) {
+            ha.persons.push(item);
+        } else if eid.starts_with("calendar.") && cal_ids.insert(eid.to_string()) {
+            ha.calendars.push(item);
+        } else if eid.starts_with("todo.") && todo_ids.insert(eid.to_string()) {
+            ha.todos.push(item);
+        } else if eid.starts_with("media_player.") && mp_ids.insert(eid.to_string()) {
+            ha.media_players.push(item);
+        }
+    };
+
+    for ent in &home.entities {
+        let label = if ent.name.trim().is_empty() { ent.entity_id.as_str() } else { ent.name.as_str() };
+        push_entity(&ent.entity_id, label, state_of(&ent.entity_id));
+    }
+    if let Some(lock) = &home.live_states {
+        if let Ok(guard) = lock.read() {
+            for (eid, st) in guard.iter() {
+                let fname = st.attributes.get("friendly_name").and_then(Value::as_str).unwrap_or(eid.as_str());
+                push_entity(eid, fname, st.state.clone());
+            }
+        }
+    }
+    for (eid, st) in &home.states {
+        let fname = st.attributes.get("friendly_name").and_then(Value::as_str).unwrap_or(eid.as_str());
+        push_entity(eid, fname, st.state.clone());
+    }
+    sort_ha_lights(&mut ha.lights);
+}
+
 async fn get_status(State(state): State<AppState>) -> ApiResult {
     let rt = &state.voice;
     let settings = rt.settings.get();
     let health = rt.health_summary();
-    let ha = rt.ha.snapshot();
-    let models = rt.models.list();
+    let mut ha = rt.ha.snapshot();
+    let home = state.home.snapshot().await;
+    enrich_ha_from_home_graph(&mut ha, &home);
+    let models_mgr = Arc::clone(&rt.models);
+    let models = tokio::task::spawn_blocking(move || models_mgr.list()).await.unwrap_or_default();
     let people_count = rt.people.list().len();
     let sessions_count = rt.sessions.len();
     let recent_speaker = rt.recent_speaker(300.0);
@@ -116,7 +170,9 @@ async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSe
         || patch.tts_accelerator.is_some()
         || patch.tts_kokoro_dir.is_some()
         || patch.tts_model.is_some()
-        || patch.tts_voice.is_some();
+        || patch.tts_voice.is_some()
+        || patch.tts_upstream_url.is_some()
+        || patch.tts_qwen_url.is_some();
     let boost_changed = patch.asr_boost_full_commands.is_some() || patch.auto_asr_boost.is_some();
     let updated = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     if ha_creds_changed {
@@ -141,19 +197,26 @@ async fn patch_settings(State(state): State<AppState>, Json(patch): Json<VoiceSe
 }
 
 async fn get_ha(State(state): State<AppState>) -> ApiResult {
-    Ok(Json(json!(state.voice.ha.snapshot())))
+    let mut snap = state.voice.ha.snapshot();
+    let home = state.home.snapshot().await;
+    enrich_ha_from_home_graph(&mut snap, &home);
+    Ok(Json(json!(snap)))
 }
 
 async fn post_ha_refresh(State(state): State<AppState>) -> ApiResult {
-    let snap = state.voice.ha.refresh_now().await.map_err(|e| err_json(StatusCode::BAD_GATEWAY, e))?;
+    let mut snap = state.voice.ha.refresh_now().await.map_err(|e| err_json(StatusCode::BAD_GATEWAY, e))?;
+    let home = state.home.snapshot().await;
+    enrich_ha_from_home_graph(&mut snap, &home);
     Ok(Json(json!(snap)))
 }
 
 async fn get_models(State(state): State<AppState>) -> ApiResult {
+    let models_mgr = Arc::clone(&state.voice.models);
+    let models = tokio::task::spawn_blocking(move || models_mgr.list()).await.unwrap_or_default();
     Ok(Json(json!({
         "onnx_compiled": cfg!(feature = "voice-onnx"),
         "models_dir": state.voice.models_dir.display().to_string(),
-        "models": state.voice.models.list(),
+        "models": models,
     })))
 }
 
@@ -227,7 +290,7 @@ async fn post_upload_model(State(state): State<AppState>, Path(id): Path<String>
 }
 
 async fn delete_model(State(state): State<AppState>, Path(id): Path<String>) -> ApiResult {
-    crate::llm::global_local_llm().unload();
+    let _ = tokio::task::spawn_blocking(|| crate::llm::global_local_llm().unload()).await;
     state.voice.models.delete(&id).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
     let voice = Arc::clone(&state.voice);
     let _ = tokio::task::spawn_blocking(move || voice.reload_models()).await;
@@ -293,6 +356,14 @@ async fn patch_satellite(State(state): State<AppState>, Path(id): Path<String>, 
         err_json(status, e)
     })?;
     Ok(Json(json!(updated)))
+}
+
+async fn delete_satellite(State(state): State<AppState>, Path(id): Path<String>) -> ApiResult {
+    state.voice.satellites.delete(&id).map_err(|e| {
+        let status = if e.contains("not found") { StatusCode::NOT_FOUND } else { StatusCode::BAD_REQUEST };
+        err_json(status, e)
+    })?;
+    Ok(Json(json!({ "deleted": id })))
 }
 
 #[derive(Deserialize)]
@@ -361,11 +432,14 @@ async fn post_sat_test_led(State(state): State<AppState>, Path(id): Path<String>
         .unwrap_or_else(|| "#4F8A6E".to_string());
     let effect = body.effect.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or(sat_cfg.led_effect.as_str()).to_string();
     let ha = Arc::clone(&state.voice.ha);
+    let events = Arc::clone(&state.voice.events);
     let ent_bg = led_entity.clone();
     let col_bg = color.clone();
     let eff_bg = effect.clone();
     tokio::spawn(async move {
-        let _ = ha.flash_person_led(&ent_bg, &col_bg, &eff_bg).await;
+        if let Err(e) = ha.flash_person_led(&ent_bg, &col_bg, &eff_bg).await {
+            events.push_log("warn", "led", format!("LED test flash failed ({ent_bg}): {e}"));
+        }
     });
     Ok(Json(json!({ "ok": true, "satellite_id": id, "led_entity": led_entity, "color": color, "effect": effect })))
 }

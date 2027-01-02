@@ -67,22 +67,32 @@ export function KlarVoiceSetupCard({ language, refreshNonce = 0 }: { language: s
 
   useEffect(() => {
     const ctrl = new AbortController();
-    voiceApi
-      .subscribeLive((ev) => {
-        if (ev.event === "model_progress") {
-          const key = typeof ev.data?.key === "string" ? ev.data.key : null;
-          const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
-          if (key && prog) {
-            setStatus((prev) =>
-              prev ? { ...prev, models: prev.models.map((m) => (m.key === key ? { ...m, progress: prog } : m)) } : prev,
-            );
+    let timer: number | null = null;
+    const connect = () => {
+      if (ctrl.signal.aborted) return;
+      voiceApi
+        .subscribeLive((ev) => {
+          if (ev.event === "model_progress") {
+            const key = typeof ev.data?.key === "string" ? ev.data.key : null;
+            const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
+            if (key && prog) {
+              setStatus((prev) =>
+                prev ? { ...prev, models: prev.models.map((m) => (m.key === key ? { ...m, progress: prog } : m)) } : prev,
+              );
+            }
+          } else if (ev.event === "model_ready" || ev.event === "model_deleted") {
+            void refresh();
           }
-        } else if (ev.event === "model_ready" || ev.event === "model_deleted") {
-          void refresh();
-        }
-      }, ctrl.signal)
-      .catch(() => undefined);
-    return () => ctrl.abort();
+        }, ctrl.signal)
+        .catch(() => {
+          if (!ctrl.signal.aborted) timer = window.setTimeout(connect, 4000);
+        });
+    };
+    connect();
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [refresh]);
 
   if (!status) return null;

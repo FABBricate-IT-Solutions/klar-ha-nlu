@@ -203,10 +203,16 @@ pub async fn run_auto_benchmark_full(
         if let Some(llm_acc) = rec.llm_accelerator {
             patch.llm_accelerator = Some(llm_acc);
         }
-        patch.finished_speaking = Some(rec.recommended_eos);
-        patch.trailing_silence_s = Some(0.08);
+        if rec.stt_warm_ms.is_some() {
+            patch.finished_speaking = Some(rec.recommended_eos);
+            patch.trailing_silence_s = Some(0.08);
+        }
         if let Ok(saved) = rt.settings.update(patch) {
             rt.local_stt.clear_cache();
+            if rec.tts_engine.is_some() {
+                rt.tts.clear_cache();
+                rt.tts.reconfigure_cache(&saved);
+            }
             crate::llm::set_local_llm_accelerator(saved.llm_accelerator);
             rec.applied = true;
         }
@@ -621,8 +627,9 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             }
         }
         // Also benchmark local Piper VITS ONNX & offline SVOX PicoTTS when installed locally.
+        let lang_l = lang.to_ascii_lowercase();
         if rt.tts.piper.is_available() {
-            let p_voice = if lang.starts_with("en") { "piper-en-lessac" } else { "piper-de-thorsten" };
+            let p_voice = if lang_l.starts_with("en") { "piper-en-lessac" } else { "piper-de-thorsten" };
             let _ = rt
                 .tts
                 .synthesize_pcm(
@@ -672,7 +679,7 @@ async fn bench_all_tts(rt: &VoiceRuntime, settings: &VoiceSettings, lang: &str) 
             }
         }
         if crate::voice::tts_piper::is_picotts_available() {
-            let pv = if lang.starts_with("de") { "de-DE" } else { "en-US" };
+            let pv = if lang_l.starts_with("de") { "de-DE" } else { "en-US" };
             if let Ok((_, meta)) = rt
                 .tts
                 .synthesize_pcm(
@@ -908,12 +915,10 @@ fn build_recommendation(
         ),
     };
 
-    let eos = if stt_warm_ms.unwrap_or(500) <= 250 {
-        EosMode::UltraFast
-    } else if stt_warm_ms.unwrap_or(500) <= 500 {
-        EosMode::Fast
-    } else {
-        settings.finished_speaking
+    let eos = match stt_warm_ms {
+        Some(ms) if ms <= 250 => EosMode::UltraFast,
+        Some(ms) if ms <= 500 => EosMode::Fast,
+        _ => settings.finished_speaking,
     };
     let eos_ms = (eos.silence_seconds() * 1000.0) as u64;
     let estimated_voice_pipeline_ms = eos_ms + stt_warm_ms.unwrap_or(180) + 8 + tts_ttfb_ms.unwrap_or(50);

@@ -119,6 +119,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Stream a stored enrollment WAV sample for playback. |
 | `POST` | `/api/v2/voice/presets/turbo` | Write | Compute or apply the one-click Turbo low-latency preset (0.14s EOS, live-streamed STT, streaming TTS, warm cache). |
 | `GET` | `/api/v2/voice/satellites` | Read | List discovered Assist satellites with per-device Voice Match policies. |
+| `DELETE` | `/api/v2/voice/satellites/{id}` | public | Update per-satellite Voice Match, isolation, trimming, and EOS settings. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Update per-satellite Voice Match, isolation, trimming, and EOS settings. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Re-open a satellite microphone with a spoken enrollment prompt. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Start guided voice enrollment via a Home Assistant Assist satellite. |

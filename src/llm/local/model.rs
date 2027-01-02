@@ -28,11 +28,11 @@ pub struct ModelConfig {
 }
 
 #[derive(Clone, Copy)]
-struct TensorRef {
-    offset: usize,
-    ty: GgmlType,
-    row_bytes: usize,
-    n_rows: usize,
+pub(super) struct TensorRef {
+    pub(super) offset: usize,
+    pub(super) ty: GgmlType,
+    pub(super) row_bytes: usize,
+    pub(super) n_rows: usize,
 }
 
 struct LayerWeights {
@@ -117,6 +117,10 @@ pub struct GenerateOut {
 impl LocalTransformer {
     pub fn load(path: &Path, threads: usize) -> Result<Self, String> {
         let gguf = GgufFile::load(path)?;
+        Self::from_gguf(gguf, threads)
+    }
+
+    pub fn from_gguf(gguf: GgufFile, threads: usize) -> Result<Self, String> {
         let tokenizer = GgufTokenizer::from_gguf(&gguf)?;
         let arch = gguf.meta_str("general.architecture").unwrap_or("llama").to_ascii_lowercase();
         let meta_u = |suffix: &str| gguf.meta_usize(&format!("{arch}.{suffix}"));
@@ -128,33 +132,44 @@ impl LocalTransformer {
         let n_kv_heads = meta_u("attention.head_count_kv").unwrap_or(n_heads);
         let head_dim = meta_u("attention.key_length").unwrap_or(embd_dim / n_heads.max(1));
         let ff_dim = meta_u("feed_forward_length").ok_or_else(|| format!("GGUF missing {arch}.feed_forward_length"))?;
-        let ctx = meta_u("context_length").unwrap_or(MAX_CONTEXT_CAP).min(MAX_CONTEXT_CAP);
+        let ctx = meta_u("context_length").unwrap_or(MAX_CONTEXT_CAP).clamp(1, MAX_CONTEXT_CAP);
+        if embd_dim == 0 || n_layers == 0 || n_heads == 0 || n_kv_heads == 0 || ff_dim == 0 {
+            return Err("GGUF contains zero dimension metadata".into());
+        }
+        if !n_heads.is_multiple_of(n_kv_heads) || head_dim < 2 || !head_dim.is_multiple_of(2) {
+            return Err(format!("invalid GGUF attention geometry (heads={n_heads}, kv_heads={n_kv_heads}, head_dim={head_dim})"));
+        }
         let rms_eps = meta_f("attention.layer_norm_rms_epsilon").unwrap_or(1e-6);
         let rope_freq_base = meta_f("rope.freq_base").unwrap_or(1_000_000.0);
         let neox_rope = matches!(arch.as_str(), "qwen2" | "qwen3" | "qwen2moe" | "gemma" | "gemma2" | "gemma3" | "phi3");
 
-        let token_embd = tensor_ref(&gguf, "token_embd.weight")?;
+        let token_embd = tensor_ref_checked(&gguf, "token_embd.weight", Some(embd_dim), None)?;
         let vocab_size = token_embd.n_rows;
-        let output_norm = load_f32_vec(&gguf, "output_norm.weight")?;
-        let output_weight = tensor_ref(&gguf, "output.weight").unwrap_or(token_embd);
+        if vocab_size == 0 {
+            return Err("GGUF token_embd.weight has 0 rows".into());
+        }
+        let output_norm = load_f32_vec_checked(&gguf, "output_norm.weight", embd_dim)?;
+        let output_weight = tensor_ref_checked(&gguf, "output.weight", Some(embd_dim), Some(vocab_size)).unwrap_or(token_embd);
 
+        let q_dim = n_heads * head_dim;
+        let kv_dim = n_kv_heads * head_dim;
         let mut layers = Vec::with_capacity(n_layers);
         for l in 0..n_layers {
             layers.push(LayerWeights {
-                attn_norm: load_f32_vec(&gguf, &format!("blk.{l}.attn_norm.weight"))?,
-                wq: tensor_ref(&gguf, &format!("blk.{l}.attn_q.weight"))?,
-                wk: tensor_ref(&gguf, &format!("blk.{l}.attn_k.weight"))?,
-                wv: tensor_ref(&gguf, &format!("blk.{l}.attn_v.weight"))?,
-                wo: tensor_ref(&gguf, &format!("blk.{l}.attn_output.weight"))?,
-                bq: load_f32_vec(&gguf, &format!("blk.{l}.attn_q.bias")).ok(),
-                bk: load_f32_vec(&gguf, &format!("blk.{l}.attn_k.bias")).ok(),
-                bv: load_f32_vec(&gguf, &format!("blk.{l}.attn_v.bias")).ok(),
-                q_norm: load_f32_vec(&gguf, &format!("blk.{l}.attn_q_norm.weight")).ok(),
-                k_norm: load_f32_vec(&gguf, &format!("blk.{l}.attn_k_norm.weight")).ok(),
-                ffn_norm: load_f32_vec(&gguf, &format!("blk.{l}.ffn_norm.weight"))?,
-                w_gate: tensor_ref(&gguf, &format!("blk.{l}.ffn_gate.weight"))?,
-                w_up: tensor_ref(&gguf, &format!("blk.{l}.ffn_up.weight"))?,
-                w_down: tensor_ref(&gguf, &format!("blk.{l}.ffn_down.weight"))?,
+                attn_norm: load_f32_vec_checked(&gguf, &format!("blk.{l}.attn_norm.weight"), embd_dim)?,
+                wq: tensor_ref_checked(&gguf, &format!("blk.{l}.attn_q.weight"), Some(embd_dim), Some(q_dim))?,
+                wk: tensor_ref_checked(&gguf, &format!("blk.{l}.attn_k.weight"), Some(embd_dim), Some(kv_dim))?,
+                wv: tensor_ref_checked(&gguf, &format!("blk.{l}.attn_v.weight"), Some(embd_dim), Some(kv_dim))?,
+                wo: tensor_ref_checked(&gguf, &format!("blk.{l}.attn_output.weight"), Some(q_dim), Some(embd_dim))?,
+                bq: load_f32_vec_checked(&gguf, &format!("blk.{l}.attn_q.bias"), q_dim).ok(),
+                bk: load_f32_vec_checked(&gguf, &format!("blk.{l}.attn_k.bias"), kv_dim).ok(),
+                bv: load_f32_vec_checked(&gguf, &format!("blk.{l}.attn_v.bias"), kv_dim).ok(),
+                q_norm: load_f32_vec_checked(&gguf, &format!("blk.{l}.attn_q_norm.weight"), head_dim).ok(),
+                k_norm: load_f32_vec_checked(&gguf, &format!("blk.{l}.attn_k_norm.weight"), head_dim).ok(),
+                ffn_norm: load_f32_vec_checked(&gguf, &format!("blk.{l}.ffn_norm.weight"), embd_dim)?,
+                w_gate: tensor_ref_checked(&gguf, &format!("blk.{l}.ffn_gate.weight"), Some(embd_dim), Some(ff_dim))?,
+                w_up: tensor_ref_checked(&gguf, &format!("blk.{l}.ffn_up.weight"), Some(embd_dim), Some(ff_dim))?,
+                w_down: tensor_ref_checked(&gguf, &format!("blk.{l}.ffn_down.weight"), Some(ff_dim), Some(embd_dim))?,
             });
         }
 
@@ -458,19 +473,45 @@ impl LocalTransformer {
     }
 }
 
-fn tensor_ref(gguf: &GgufFile, name: &str) -> Result<TensorRef, String> {
+pub(super) fn tensor_ref_checked(
+    gguf: &GgufFile,
+    name: &str,
+    expected_cols: Option<usize>,
+    expected_rows: Option<usize>,
+) -> Result<TensorRef, String> {
     let info = gguf.tensors.get(name).ok_or_else(|| format!("missing tensor '{name}'"))?;
-    let row_bytes = info.ggml_type.row_bytes(info.dims[0])?;
-    let n_rows = info.dims[1..].iter().copied().product::<usize>().max(1);
+    let cols = *info.dims.first().unwrap_or(&0);
+    let n_rows =
+        info.dims[1..].iter().copied().try_fold(1usize, usize::checked_mul).ok_or_else(|| format!("tensor '{name}' row overflow"))?.max(1);
+    if let Some(ec) = expected_cols {
+        if cols != ec {
+            return Err(format!("tensor '{name}' cols mismatch: got {cols}, expected {ec}"));
+        }
+    }
+    if let Some(er) = expected_rows {
+        if n_rows != er {
+            return Err(format!("tensor '{name}' rows mismatch: got {n_rows}, expected {er}"));
+        }
+    }
+    let row_bytes = info.ggml_type.row_bytes(cols)?;
     Ok(TensorRef { offset: gguf.data_offset + info.offset, ty: info.ggml_type, row_bytes, n_rows })
 }
 
-fn load_f32_vec(gguf: &GgufFile, name: &str) -> Result<Vec<f32>, String> {
+pub(super) fn load_f32_vec(gguf: &GgufFile, name: &str) -> Result<Vec<f32>, String> {
     let (info, bytes) = gguf.tensor_bytes(name)?;
-    let n: usize = info.dims.iter().copied().product();
+    let n: usize =
+        info.dims.iter().copied().try_fold(1usize, usize::checked_mul).ok_or_else(|| format!("tensor '{name}' size overflow"))?;
     let mut out = vec![0.0f32; n];
     dequantize_row(info.ggml_type, bytes, &mut out);
     Ok(out)
+}
+
+pub(super) fn load_f32_vec_checked(gguf: &GgufFile, name: &str, expected_len: usize) -> Result<Vec<f32>, String> {
+    let v = load_f32_vec(gguf, name)?;
+    if v.len() != expected_len {
+        return Err(format!("tensor '{name}' len mismatch: got {}, expected {expected_len}", v.len()));
+    }
+    Ok(v)
 }
 
 fn build_rope_tables(max_seq: usize, head_dim: usize, freq_base: f32) -> (Vec<f32>, Vec<f32>) {
@@ -491,7 +532,7 @@ fn build_rope_tables(max_seq: usize, head_dim: usize, freq_base: f32) -> (Vec<f3
 }
 
 #[inline]
-fn rmsnorm(x: &[f32], w: &[f32], out: &mut [f32], eps: f32) {
+pub(super) fn rmsnorm(x: &[f32], w: &[f32], out: &mut [f32], eps: f32) {
     let mut ss = 0.0f32;
     for &v in x {
         ss += v * v;
@@ -503,7 +544,7 @@ fn rmsnorm(x: &[f32], w: &[f32], out: &mut [f32], eps: f32) {
 }
 
 #[inline]
-fn rmsnorm_inplace(x: &mut [f32], w: &[f32], eps: f32) {
+pub(super) fn rmsnorm_inplace(x: &mut [f32], w: &[f32], eps: f32) {
     let mut ss = 0.0f32;
     for &v in x.iter() {
         ss += v * v;
@@ -522,7 +563,7 @@ fn add_bias(dst: &mut [f32], bias: &[f32]) {
 }
 
 #[inline]
-fn apply_rope(vec: &mut [f32], n_heads: usize, head_dim: usize, cos: &[f32], sin: &[f32], neox: bool) {
+pub(super) fn apply_rope(vec: &mut [f32], n_heads: usize, head_dim: usize, cos: &[f32], sin: &[f32], neox: bool) {
     let half = head_dim / 2;
     for h in 0..n_heads {
         let head = &mut vec[h * head_dim..(h + 1) * head_dim];
@@ -548,10 +589,14 @@ fn apply_rope(vec: &mut [f32], n_heads: usize, head_dim: usize, cos: &[f32], sin
     }
 }
 
-fn sample_next_token(logits: &mut [f32], recent: &[u32], params: &GenerateParams, rng: &mut u64) -> u32 {
-    if params.repeat_penalty > 1.001 {
+pub(super) fn sample_next_token(logits: &mut [f32], recent: &[u32], params: &GenerateParams, rng: &mut u64) -> u32 {
+    if params.repeat_penalty > 1.001 && !recent.is_empty() {
         let window_start = recent.len().saturating_sub(64);
-        for &tok in &recent[window_start..] {
+        // Apply repeat_penalty once per unique token in the window (not exponentially per occurrence).
+        let mut uniq: Vec<u32> = recent[window_start..].to_vec();
+        uniq.sort_unstable();
+        uniq.dedup();
+        for tok in uniq {
             if let Some(slot) = logits.get_mut(tok as usize) {
                 if *slot > 0.0 {
                     *slot /= params.repeat_penalty;
@@ -618,7 +663,7 @@ fn sample_next_token(logits: &mut [f32], recent: &[u32], params: &GenerateParams
     probs[0].0 as u32
 }
 
-fn drain_valid_utf8(pending: &mut Vec<u8>) -> Option<String> {
+pub(super) fn drain_valid_utf8(pending: &mut Vec<u8>) -> Option<String> {
     if pending.is_empty() {
         return None;
     }

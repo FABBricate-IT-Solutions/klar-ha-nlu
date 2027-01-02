@@ -44,7 +44,11 @@ pub async fn bench_all_llm(active_endpoint: Option<&LlmEndpoint>, lang: &str) ->
         let accels: Vec<(SttAccelerator, Option<String>)> = if is_onnx {
             vec![
                 (SttAccelerator::Cpu, None),
-                (SttAccelerator::Hybrid, None),
+                (
+                    SttAccelerator::Hybrid,
+                    (!gpu_ep_ready && !npu_ep_ready)
+                        .then(|| "Hybrid requires a dynamic GPU or NPU ONNX Execution Provider alongside CPU".to_string()),
+                ),
                 (
                     SttAccelerator::Gpu,
                     (!gpu_ep_ready).then(|| {
@@ -110,29 +114,50 @@ pub async fn bench_all_llm(active_endpoint: Option<&LlmEndpoint>, lang: &str) ->
                 std::time::Duration::from_secs(35),
                 tokio::task::spawn_blocking(move || global_local_llm().benchmark_model_with_accel(&k, accel, &l, true)),
             )
-            .await
-            .ok()
-            .and_then(Result::ok);
+            .await;
 
-            if let Some(s) = sample {
-                out.push(LlmBenchCandidate {
-                    id: format!("local:{}:{}", s.model, accel.as_str()),
-                    provider: "local".to_string(),
-                    model: s.model,
-                    title: s.title,
-                    backend: s.backend,
-                    accelerator: Some(s.accelerator),
-                    engine_provider: s.provider,
-                    device_class: s.device_class,
-                    cold_ms: s.cold_ms,
-                    ttft_ms: s.ttft_ms,
-                    total_ms: s.total_ms,
-                    tok_per_s: (s.tok_per_s * 10.0).round() / 10.0,
-                    cached_prefix_tokens: s.cached_prefix_tokens,
-                    ok: s.ok,
-                    sample_reply: s.sample_reply,
-                    error: s.error,
-                });
+            match sample {
+                Ok(Ok(s)) => {
+                    out.push(LlmBenchCandidate {
+                        id: format!("local:{}:{}", s.model, accel.as_str()),
+                        provider: "local".to_string(),
+                        model: s.model,
+                        title: s.title,
+                        backend: s.backend,
+                        accelerator: Some(s.accelerator),
+                        engine_provider: s.provider,
+                        device_class: s.device_class,
+                        cold_ms: s.cold_ms,
+                        ttft_ms: s.ttft_ms,
+                        total_ms: s.total_ms,
+                        tok_per_s: (s.tok_per_s * 10.0).round() / 10.0,
+                        cached_prefix_tokens: s.cached_prefix_tokens,
+                        ok: s.ok,
+                        sample_reply: s.sample_reply,
+                        error: s.error,
+                    });
+                }
+                _ => {
+                    let title = find_spec(&key).map(|s| s.title.to_string()).unwrap_or_else(|| key.clone());
+                    out.push(LlmBenchCandidate {
+                        id: format!("local:{key}:{}", accel.as_str()),
+                        provider: "local".to_string(),
+                        model: key.clone(),
+                        title,
+                        backend: if is_onnx { "onnx" } else { "gguf" }.to_string(),
+                        accelerator: Some(accel),
+                        engine_provider: format!("{} timeout", dev_class.to_uppercase()),
+                        device_class: dev_class.to_string(),
+                        cold_ms: 0,
+                        ttft_ms: 0,
+                        total_ms: 35_000,
+                        tok_per_s: 0.0,
+                        cached_prefix_tokens: 0,
+                        ok: false,
+                        sample_reply: String::new(),
+                        error: Some("Benchmark timed out after 35s".to_string()),
+                    });
+                }
             }
         }
     }

@@ -454,7 +454,7 @@ const DE: VoiceCopy = {
   utterancePausedHint: "Satellit pausiert — tippe auf „Satelliten-Mikro erneut öffnen“, um weiterzulesen.",
   chimeCutLabel: "Wakeword-Chime-Cut",
   chimeCutAuto: "Auto",
-  chimeCutHint: "Schneidet die ersten ms nach dem Wakeword ab – ideal für freie Tater-Wake-Sounds (0 ms = nur automatische Ton-Erkennung; bei Folgefragen inaktiv).",
+  chimeCutHint: "Schneidet die ersten ms nach dem Wakeword ab – ideal für eigene Wake-Sounds (0 ms = nur automatische Ton-Erkennung; bei Folgefragen inaktiv).",
   softwareAgc: "Software-AGC",
 };
 

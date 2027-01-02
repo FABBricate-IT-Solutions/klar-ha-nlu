@@ -1,5 +1,5 @@
 import { GaugeIcon, PlayIcon, SparklesIcon, Trash2Icon, Volume2Icon, ZapIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,13 +37,35 @@ export function VoiceBenchmarkTtsCard({
   const showBench = mode === "both" || mode === "benchmark";
   const showTts = mode === "both" || mode === "tts";
   const [bench, setBench] = useState<BenchmarkReport | null>(status.last_benchmark ?? null);
+  const [ttsSubTab, setTtsSubTab] = useState<"engine" | "studio">("engine");
   const [running, setRunning] = useState(false);
   const [applyingTurbo, setApplyingTurbo] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [testText, setTestText] = useState(
-    de ? "Das Licht im Wohnzimmer ist eingeschaltet." : "The living room light is now turned on.",
-  );
+  const defaultTestText = de
+    ? "Das Licht im Wohnzimmer ist eingeschaltet."
+    : "The living room light is now turned on.";
+  const [testText, setTestText] = useState(defaultTestText);
+  const [testTextEdited, setTestTextEdited] = useState(false);
   const [lastPlayInfo, setLastPlayInfo] = useState<string | null>(null);
+  const activeAudioRef = useRef<{ audio: HTMLAudioElement; url: string } | null>(null);
+
+  useEffect(() => {
+    if (status.last_benchmark) setBench(status.last_benchmark);
+  }, [status.last_benchmark]);
+
+  useEffect(() => {
+    if (!testTextEdited) setTestText(defaultTestText);
+  }, [defaultTestText, testTextEdited]);
+
+  useEffect(() => {
+    return () => {
+      if (activeAudioRef.current) {
+        activeAudioRef.current.audio.pause();
+        URL.revokeObjectURL(activeAudioRef.current.url);
+        activeAudioRef.current = null;
+      }
+    };
+  }, []);
 
   const runBench = async (apply: boolean) => {
     setRunning(true);
@@ -105,10 +127,26 @@ export function VoiceBenchmarkTtsCard({
         accelerator: form.tts_accelerator || "auto",
       });
       setLastPlayInfo(`${res.engine} (${res.voice || form.tts_voice || "auto"}) · TTFB ${res.ttfbMs}ms · Total ${res.totalMs}ms · cache=${res.cache}`);
+      if (activeAudioRef.current) {
+        activeAudioRef.current.audio.pause();
+        URL.revokeObjectURL(activeAudioRef.current.url);
+        activeAudioRef.current = null;
+      }
       const url = URL.createObjectURL(res.blob);
       const audio = new Audio(url);
-      audio.onended = () => URL.revokeObjectURL(url);
-      await audio.play();
+      const cleanup = () => {
+        URL.revokeObjectURL(url);
+        if (activeAudioRef.current?.url === url) activeAudioRef.current = null;
+      };
+      audio.onended = cleanup;
+      audio.onerror = cleanup;
+      activeAudioRef.current = { audio, url };
+      try {
+        await audio.play();
+      } catch (playErr) {
+        cleanup();
+        throw playErr;
+      }
       onRefresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
@@ -337,7 +375,7 @@ export function VoiceBenchmarkTtsCard({
                           </div>
                           <span className="mono text-[11px] shrink-0 font-medium">
                             {c.ok
-                              ? `TTFT ${c.ttft_ms} ms · ${c.tok_per_s.toFixed(1)} tok/s`
+                              ? `TTFT ${c.ttft_ms} ms · ${(Number.isFinite(c.tok_per_s) ? c.tok_per_s : 0).toFixed(1)} tok/s`
                               : c.error ? "—" : "Error"}
                           </span>
                         </div>
@@ -362,8 +400,33 @@ export function VoiceBenchmarkTtsCard({
       </Card>
       ) : null}
 
-      {/* Unified Rust TTS Inference Engine + Configurable Answer LRU Cache */}
-      {showTts ? (
+      {/* Unified Rust TTS Inference Engine + Configurable Answer LRU Cache & Voice Studio Tabs */}
+      {showTts && !showBench ? (
+        <div className="klar-segmented" role="tablist" aria-label={de ? "TTS Bereiche" : "TTS sections"}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={ttsSubTab === "engine"}
+            className={ttsSubTab === "engine" ? "is-active" : ""}
+            onClick={() => setTtsSubTab("engine")}
+          >
+            <Volume2Icon className="size-3.5" />
+            {de ? "Engine & Antwort-Cache" : "Engine & Answer Cache"}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={ttsSubTab === "studio"}
+            className={ttsSubTab === "studio" ? "is-active" : ""}
+            onClick={() => setTtsSubTab("studio")}
+          >
+            <SparklesIcon className="size-3.5" />
+            {de ? "Stimmen-Studio & Klonen" : "Voice Studio & Cloning"}
+          </button>
+        </div>
+      ) : null}
+
+      {showTts && (showBench || ttsSubTab === "engine") ? (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -637,10 +700,13 @@ export function VoiceBenchmarkTtsCard({
                     variant="outline"
                     className="h-6 text-[10.5px] mt-0.5"
                     onClick={() =>
-                      void voiceApi.clearTtsCache().then(() => {
-                        toast.success(de ? "Antwort-Cache geleert" : "Answer cache cleared");
-                        onRefresh();
-                      })
+                      void voiceApi
+                        .clearTtsCache()
+                        .then(() => {
+                          toast.success(de ? "Antwort-Cache geleert" : "Answer cache cleared");
+                          onRefresh();
+                        })
+                        .catch((err) => toast.error(err instanceof Error ? err.message : String(err)))
                     }
                   >
                     <Trash2Icon className="size-3" />
@@ -655,7 +721,10 @@ export function VoiceBenchmarkTtsCard({
             <Input
               className="flex-1 min-w-[180px]"
               value={testText}
-              onChange={(e) => setTestText(e.target.value)}
+              onChange={(e) => {
+                setTestText(e.target.value);
+                setTestTextEdited(true);
+              }}
               placeholder={msg.voiceTtsSpeak}
             />
             <Button type="button" size="sm" disabled={speaking} onClick={() => void testSpeak()}>
@@ -673,7 +742,7 @@ export function VoiceBenchmarkTtsCard({
       ) : null}
       </div>
 
-      {showTts ? (
+      {showTts && (showBench || ttsSubTab === "studio") ? (
         <VoiceTtsStudioCard
           status={status}
           form={form}

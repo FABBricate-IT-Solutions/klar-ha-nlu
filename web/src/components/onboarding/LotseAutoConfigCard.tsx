@@ -119,7 +119,7 @@ export function LotseAutoConfigCard({
         </Badge>
       </div>
 
-      <div className={`grid grid-cols-1 gap-2 ${compact ? "sm:grid-cols-3" : "sm:grid-cols-5"}`}>
+      <div className={`grid grid-cols-1 gap-2 ${compact ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
         {PROFILES.map((p) => {
           const active = selected === p.id;
           return (
@@ -155,7 +155,7 @@ export function LotseAutoConfigCard({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-        <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+        <label className="m-0 inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
           <Switch checked={downloadMissing} onCheckedChange={setDownloadMissing} />
           <span>
             {de

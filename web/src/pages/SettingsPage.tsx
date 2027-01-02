@@ -17,7 +17,6 @@ import { sameJson, syncDraftWhenClean } from "../lib/resourceStore";
 import { toastSaved, toastSaveFailed } from "../saveToast";
 import { settingsViews } from "../routes";
 import type { BundleList, Dashboard, Locale, Settings, SettingsView, Theme } from "../types";
-import { ParsePage } from "./ParsePage";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +28,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+
+const ParsePage = lazy(async () => {
+  const mod = await import("./ParsePage");
+  return { default: mod.ParsePage };
+});
 
 const DoctorCard = lazy(async () => {
   const mod = await import("../components/DoctorCard");
@@ -170,6 +174,7 @@ export function SettingsPage({
   const [llmEpoch, setLlmEpoch] = useState(0);
   const [llmReady, setLlmReady] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [backupTab, setBackupTab] = useState<"backup" | "retention">("backup");
   const [draft, setDraft] = useState(settings);
   const [dirty, setDirty] = useState(false);
   const view = settingsView;
@@ -244,7 +249,7 @@ export function SettingsPage({
     onRestored?.();
   };
   return (
-    <div className="page flex min-w-0 flex-col gap-5 overflow-x-hidden">
+    <div className="page flex min-w-0 flex-col gap-4 overflow-x-clip">
       <section className="klar-settings-hero">
         <div className="flex flex-col gap-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -266,7 +271,7 @@ export function SettingsPage({
               </span>
             ) : null}
           </div>
-          <p className="muted m-0 text-sm">{t.engineHint}</p>
+          <p className="muted m-0 text-sm">{settingsHint(t, locale, view)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" type="button" onClick={() => onReplayWizard?.()}>
@@ -290,29 +295,23 @@ export function SettingsPage({
           </div>
         </div>
       ) : null}
-      <div className="flex flex-col gap-2.5">
-        <nav ref={subnavRef} className="subnav mb-0" aria-label={t.settings}>
-          {settingsViews.map((item) => {
-            const Icon = settingsIcons[item];
-            return (
-              <button
-                key={item}
-                type="button"
-                className={view === item ? "active" : ""}
-                aria-current={view === item ? "page" : undefined}
-                onClick={() => onSettingsView(item)}
-              >
-                <Icon className="size-3.5" aria-hidden="true" />
-                {settingsLabel(t, locale, item)}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="klar-settings-context">
-          <p className="m-0 text-sm text-foreground/90">{settingsHint(t, locale, view)}</p>
-          <p className="caption m-0">{t.haGlueHint}</p>
-        </div>
-      </div>
+      <nav ref={subnavRef} className="subnav mb-0" aria-label={t.settings}>
+        {settingsViews.map((item) => {
+          const Icon = settingsIcons[item];
+          return (
+            <button
+              key={item}
+              type="button"
+              className={view === item ? "active" : ""}
+              aria-current={view === item ? "page" : undefined}
+              onClick={() => onSettingsView(item)}
+            >
+              <Icon className="size-3.5" aria-hidden="true" />
+              {settingsLabel(t, locale, item)}
+            </button>
+          );
+        })}
+      </nav>
       {view === "llm" ? <LlmSettingsCard key={llmEpoch} t={t} locale={locale} /> : null}
       {view === "voice" && loaded ? (
         <SettingsVoiceSection t={t} settings={shown} onSettings={editDraft} locale={locale} llmReady={llmReady} />
@@ -366,15 +365,17 @@ export function SettingsPage({
       ) : null}
       {view === "lab" ? (
         <div className="[&>.page]:w-full [&>.page]:p-0">
-          <ParsePage
-            t={t}
-            locale={locale}
-            replayText={labReplayText || ""}
-            parseLanguage={labParseLanguage || locale}
-            settings={shown}
-            rooms={dashboard?.rooms || []}
-            embedded
-          />
+          <Suspense fallback={null}>
+            <ParsePage
+              t={t}
+              locale={locale}
+              replayText={labReplayText || ""}
+              parseLanguage={labParseLanguage || locale}
+              settings={shown}
+              rooms={dashboard?.rooms || []}
+              embedded
+            />
+          </Suspense>
         </div>
       ) : null}
       {view === "doctor" ? (
@@ -384,19 +385,46 @@ export function SettingsPage({
       ) : null}
       {view === "backup" ? (
         <div className="flex min-w-0 flex-col gap-4">
-          <SettingsBackupCard t={t} onSettings={onSettings} onRestored={afterRestore} />
-          {loaded ? (
-            <JournalRetentionCard locale={locale} settings={shown} onSettings={editDraft} />
-          ) : null}
-          {loaded ? <SettingsJournalSection
-            t={t}
-            settings={shown}
-            bundle={bundle}
-            onToggle={editDraft}
-            onDownloadDataset={() => download("/api/bundle/dataset", "klar-assist-dataset.yaml")}
-            onDownloadProtocol={() => download("/api/bundle/protocol", "klar-support-bundle.jsonl")}
-            onClear={() => setConfirmClear(true)}
-          /> : null}
+          <div className="klar-segmented" role="tablist" aria-label={t.settingsNavBackup}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={backupTab === "backup"}
+              className={backupTab === "backup" ? "is-active" : ""}
+              onClick={() => setBackupTab("backup")}
+            >
+              <ShieldIcon className="size-3.5" />
+              {locale.toLowerCase().startsWith("de") ? "Sicherung & Wiederherstellung" : "Backup & Restore"}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={backupTab === "retention"}
+              className={backupTab === "retention" ? "is-active" : ""}
+              onClick={() => setBackupTab("retention")}
+            >
+              <ActivityIcon className="size-3.5" />
+              {locale.toLowerCase().startsWith("de") ? "Aufbewahrung & Support-Bundle" : "Retention & Support Bundle"}
+            </button>
+          </div>
+          {backupTab === "backup" ? (
+            <SettingsBackupCard t={t} onSettings={onSettings} onRestored={afterRestore} />
+          ) : (
+            <div className="flex min-w-0 flex-col gap-4">
+              {loaded ? (
+                <JournalRetentionCard locale={locale} settings={shown} onSettings={editDraft} />
+              ) : null}
+              {loaded ? <SettingsJournalSection
+                t={t}
+                settings={shown}
+                bundle={bundle}
+                onToggle={editDraft}
+                onDownloadDataset={() => download("/api/bundle/dataset", "klar-assist-dataset.yaml")}
+                onDownloadProtocol={() => download("/api/bundle/protocol", "klar-support-bundle.jsonl")}
+                onClear={() => setConfirmClear(true)}
+              /> : null}
+            </div>
+          )}
         </div>
       ) : null}
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>

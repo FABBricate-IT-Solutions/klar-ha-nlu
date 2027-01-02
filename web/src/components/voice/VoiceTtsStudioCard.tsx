@@ -134,8 +134,15 @@ export function VoiceTtsStudioCard({
     onPlayResult(`${res.engine} (${res.voice || "default"}) · TTFB ${res.ttfbMs}ms · Total ${res.totalMs}ms · cache=${res.cache}`);
     const url = URL.createObjectURL(res.blob);
     const audio = new Audio(url);
-    audio.onended = () => URL.revokeObjectURL(url);
-    await audio.play();
+    const cleanup = () => URL.revokeObjectURL(url);
+    audio.onended = cleanup;
+    audio.onerror = cleanup;
+    try {
+      await audio.play();
+    } catch (err) {
+      cleanup();
+      throw err;
+    }
   };
 
   const previewStandard = async (v: StandardVoicePreset) => {
@@ -366,13 +373,21 @@ export function VoiceTtsStudioCard({
               <FolderOpenIcon className="size-3.5" />
               {msg.voiceTtsImportJson}
             </Button>
-            <Button type="button" size="sm" variant="ghost" className="h-7 w-7 p-0" disabled={loading} onClick={() => void loadVoices()}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 w-7 p-0"
+              aria-label={de ? "Stimmen aktualisieren" : "Refresh voices"}
+              disabled={loading}
+              onClick={() => void loadVoices()}
+            >
               <RefreshCwIcon className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
             </Button>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5" role="tablist">
+        <div className="mt-3 klar-segmented" role="tablist">
           {(
             [
               { id: "standard", icon: SparklesIcon, label: msg.voiceTtsTabStandard, count: standardVoices.length },
@@ -389,16 +404,12 @@ export function VoiceTtsStudioCard({
                 role="tab"
                 aria-selected={tab === item.id}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                  tab === item.id
-                    ? "border-primary/60 bg-primary/15 text-foreground shadow-sm"
-                    : "border-border/60 bg-background/50 text-muted-foreground hover:border-border hover:text-foreground"
-                }`}
+                className={tab === item.id ? "is-active" : ""}
               >
                 <Icon className="size-3.5 shrink-0" />
                 <span>{item.label}</span>
                 {"count" in item ? (
-                  <span className="mono whitespace-nowrap shrink-0 rounded-full bg-muted/60 px-1.5 text-[10px]">{item.count}</span>
+                  <span className="voice-tab-count">{item.count}</span>
                 ) : (
                   <span className={`size-1.5 shrink-0 rounded-full ${item.supported ? "bg-emerald-400" : "bg-muted-foreground/40"}`} />
                 )}

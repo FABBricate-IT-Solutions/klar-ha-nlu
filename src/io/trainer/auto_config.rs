@@ -143,7 +143,11 @@ pub async fn apply_auto_configure(state: &AppState, args: &Value) -> Result<Valu
         tts_cache_max_entries: Some(cache_entries),
         tts_cache_max_mb: Some(cache_mb),
         tts_cache_ttl_s: Some(cache_ttl),
-        stt_accelerator: Some(if hw.detected_gpu.is_some() { SttAccelerator::Auto } else { SttAccelerator::Cpu }),
+        stt_accelerator: Some(if hw.detected_gpu.is_some() || hw.detected_npu.is_some() {
+            SttAccelerator::Auto
+        } else {
+            SttAccelerator::Cpu
+        }),
         tts_accelerator: Some(SttAccelerator::Auto),
         llm_accelerator: Some(
             arg_str(args, "llm_accelerator").ok().and_then(SttAccelerator::from_str_loose).unwrap_or(SttAccelerator::Auto),
@@ -153,8 +157,13 @@ pub async fn apply_auto_configure(state: &AppState, args: &Value) -> Result<Valu
 
     if profile == AutoProfile::LowRam {
         vpatch.speaker_model = Some("light".into());
-        vpatch.local_stt_model = Some("whisper-base".into());
-        vpatch.stt_upstream_mode = Some(UpstreamMode::LocalOnnx);
+        if state.voice.local_stt.is_model_installed("whisper-base") || download_missing {
+            vpatch.local_stt_model = Some("whisper-base".into());
+            vpatch.stt_upstream_mode = Some(UpstreamMode::LocalOnnx);
+            if download_missing && !state.voice.local_stt.is_model_installed("whisper-base") {
+                queue_model_download(state, "whisper-base", &mut queued_downloads);
+            }
+        }
         if state.voice.tts.piper.is_available() {
             vpatch.tts_engine = Some(TtsEngineKind::Piper);
         }
@@ -178,20 +187,32 @@ pub async fn apply_auto_configure(state: &AppState, args: &Value) -> Result<Valu
     }
 
     let updated_voice = state.voice.settings.update(vpatch)?;
+    state.voice.local_stt.clear_cache();
+    state.voice.tts.clear_cache();
     state.voice.tts.reconfigure_cache(&updated_voice);
+    state.voice.invalidate_asr_boost_cache();
     crate::llm::set_local_llm_accelerator(updated_voice.llm_accelerator);
     applied_notes.push(format!("Voice EOS={eos:?}, LRU Cache={cache_entries} Einträge / {cache_mb} MB"));
 
     // 2. Built-in Rust GGUF LLM activation (or queued download if requested)
     let active_llm = state.llm.lock().await.clone();
     let local_installed = global_local_llm().installed_keys();
-    let should_use_local =
-        profile == AutoProfile::PrivacyLocal || active_llm.is_none() || active_llm.as_ref().is_some_and(|e| e.is_native_local());
+    let explicit_llm = arg_str(args, "local_llm_model").ok().map(str::trim).filter(|s| !s.is_empty());
+    let should_use_local = explicit_llm.is_some()
+        || profile == AutoProfile::PrivacyLocal
+        || active_llm.is_none()
+        || active_llm.as_ref().is_some_and(|e| e.is_native_local());
     let mut llm_activated: Option<String> = None;
 
     if should_use_local {
-        let ready_key =
-            if local_installed.iter().any(|k| k == target_llm) { Some(target_llm.to_string()) } else { local_installed.first().cloned() };
+        let valid_target = crate::voice::models::find_spec(target_llm).is_some_and(|s| s.role == "llm");
+        let ready_key = if local_installed.iter().any(|k| k == target_llm) {
+            Some(target_llm.to_string())
+        } else if explicit_llm.is_none() {
+            local_installed.first().cloned()
+        } else {
+            None
+        };
         if let Some(key) = ready_key {
             if let Ok(ep) = build_local_endpoint(&key) {
                 if crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok() {
@@ -200,7 +221,7 @@ pub async fn apply_auto_configure(state: &AppState, args: &Value) -> Result<Valu
                     applied_notes.push(format!("Klar Rust LLM aktiviert: {key} (No-Think)"));
                 }
             }
-        } else if download_missing {
+        } else if download_missing && valid_target {
             queue_model_download(state, target_llm, &mut queued_downloads);
             if let Ok(ep) = build_local_endpoint(target_llm) {
                 if crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok() {
@@ -220,12 +241,13 @@ pub async fn apply_auto_configure(state: &AppState, args: &Value) -> Result<Valu
         "refine_speech": has_llm_now && profile != AutoProfile::LowRam,
         "refine_bands": if has_llm_now && profile != AutoProfile::LowRam { json!(["status"]) } else { json!([]) },
     });
-    let _ = super::settings::apply_engine(state, &engine_patch).await;
-    applied_notes.push(if has_llm_now && profile != AutoProfile::LowRam {
-        "Engine: Status-Veredelung aktiv · Sicherheits-Rückfrage an".into()
-    } else {
-        "Engine: Deterministische NLU (<2 ms) · Sicherheits-Rückfrage an".into()
-    });
+    if super::settings::apply_engine(state, &engine_patch).await.is_ok() {
+        applied_notes.push(if has_llm_now && profile != AutoProfile::LowRam {
+            "Engine: Status-Veredelung aktiv · Sicherheits-Rückfrage an".into()
+        } else {
+            "Engine: Deterministische NLU (<2 ms) · Sicherheits-Rückfrage an".into()
+        });
+    }
 
     // 4. Optional live hardware benchmark (STT + TTS + LLM) with auto-apply
     let mut benchmark_summary = Value::Null;
@@ -234,6 +256,19 @@ pub async fn apply_auto_configure(state: &AppState, args: &Value) -> Result<Valu
         if let Ok(report) =
             run_auto_benchmark_full(&state.voice, true, true, true, ep_now.as_ref(), true, Some(&updated_voice.default_language)).await
         {
+            if report.recommendation.llm_provider.as_deref() == Some("local") {
+                if let Some(model_key) = report.recommendation.llm_model.as_deref() {
+                    if let Ok(ep) = build_local_endpoint(model_key) {
+                        let mut llm_guard = state.llm.lock().await;
+                        if llm_guard.as_ref().is_none_or(|cur| cur.is_native_local())
+                            && crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok()
+                        {
+                            *llm_guard = Some(ep);
+                            llm_activated = Some(model_key.to_string());
+                        }
+                    }
+                }
+            }
             benchmark_summary = json!({
                 "estimated_voice_pipeline_ms": report.recommendation.estimated_voice_pipeline_ms,
                 "stt_reason": report.recommendation.stt_reason,
@@ -303,7 +338,7 @@ fn profile_voice_defaults(profile: AutoProfile, args: &Value) -> (usize, usize, 
 }
 
 fn queue_model_download(state: &AppState, key: &str, queued: &mut Vec<String>) {
-    if state.voice.models.is_model_ready(key) || state.voice.models.is_downloading(key) {
+    if crate::voice::models::find_spec(key).is_none() || state.voice.models.is_model_ready(key) || state.voice.models.is_downloading(key) {
         return;
     }
     let id = key.to_string();

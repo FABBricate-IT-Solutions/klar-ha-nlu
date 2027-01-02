@@ -81,20 +81,30 @@ export function LocalRustLlmCard({
 
   useEffect(() => {
     const ctrl = new AbortController();
-    voiceApi
-      .subscribeLive((ev) => {
-        if (ev.event === "model_progress") {
-          const key = typeof ev.data?.key === "string" ? ev.data.key : null;
-          const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
-          if (key && prog) {
-            setVoiceModels((prev) => (prev[key] ? { ...prev, [key]: { ...prev[key], progress: prog } } : prev));
+    let timer: number | null = null;
+    const connect = () => {
+      if (ctrl.signal.aborted) return;
+      voiceApi
+        .subscribeLive((ev) => {
+          if (ev.event === "model_progress") {
+            const key = typeof ev.data?.key === "string" ? ev.data.key : null;
+            const prog = ev.data?.progress as VoiceDownloadProgress | undefined;
+            if (key && prog) {
+              setVoiceModels((prev) => (prev[key] ? { ...prev, [key]: { ...prev[key], progress: prog } } : prev));
+            }
+          } else if (ev.event === "model_ready" || ev.event === "model_deleted") {
+            void refresh();
           }
-        } else if (ev.event === "model_ready" || ev.event === "model_deleted") {
-          void refresh();
-        }
-      }, ctrl.signal)
-      .catch(() => undefined);
-    return () => ctrl.abort();
+        }, ctrl.signal)
+        .catch(() => {
+          if (!ctrl.signal.aborted) timer = window.setTimeout(connect, 4000);
+        });
+    };
+    connect();
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [refresh]);
 
   if (!status) return null;
@@ -202,7 +212,14 @@ export function LocalRustLlmCard({
                 RAM: {status.loaded_model}
                 {status.kv_prefix_tokens > 0 ? ` · KV ${status.kv_prefix_tokens}t` : ""}
               </Badge>
-              <Button type="button" size="icon-sm" variant="ghost" title={de ? "Aus RAM entladen" : "Unload from RAM"} onClick={() => void unloadModel()}>
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                title={de ? "Aus RAM entladen" : "Unload from RAM"}
+                aria-label={de ? "Lokales LLM aus RAM entladen" : "Unload local LLM from RAM"}
+                onClick={() => void unloadModel()}
+              >
                 <PowerOffIcon className="size-3.5 text-muted-foreground" />
               </Button>
             </div>
@@ -358,6 +375,7 @@ export function LocalRustLlmCard({
                           variant="ghost"
                           disabled={busyKey === m.key}
                           title={de ? "Löschen" : "Delete"}
+                          aria-label={de ? `${m.title} löschen` : `Delete ${m.title}`}
                           onClick={() => void removeModel(m.key)}
                         >
                           <Trash2Icon className="size-3.5 text-muted-foreground" />

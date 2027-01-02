@@ -1,5 +1,6 @@
 import {
   BoxIcon,
+  ChevronDownIcon,
   CpuIcon,
   GaugeIcon,
   LayersIcon,
@@ -12,7 +13,7 @@ import {
   Volume2Icon,
   ZapIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { api } from "../../api";
 import { dictionaries, matchLocale, type Messages } from "../../i18n";
+import { sameJson, syncDraftWhenClean } from "../../lib/resourceStore";
 import { LotseAutoConfigCard } from "../onboarding/LotseAutoConfigCard";
 import { VoiceBenchmarkTtsCard } from "./VoiceBenchmarkTtsCard";
 import { VoiceModelsCard } from "./VoiceModelsCard";
@@ -46,9 +48,9 @@ const ACCEL_MODES: Array<{
   descEn: string;
 }> = [
   { id: "auto", labelDe: "Auto", labelEn: "Auto", descDe: "Beste Hardware automatisch", descEn: "Best available device" },
-  { id: "cpu", labelDe: "CPU", labelEn: "CPU", descDe: "Optimiert INT8/Q4 Multi-Core", descEn: "Optimized INT8/Q4 multi-core" },
-  { id: "gpu", labelDe: "GPU", labelEn: "GPU", descDe: "CUDA / ROCm / DirectML / Metal", descEn: "CUDA / ROCm / DirectML / Metal" },
-  { id: "npu", labelDe: "NPU", labelEn: "NPU", descDe: "XDNA / OpenVINO / CoreML / QNN", descEn: "XDNA / OpenVINO / CoreML / QNN" },
+  { id: "cpu", labelDe: "CPU", labelEn: "CPU", descDe: "INT8 / Q4 Multi-Core", descEn: "INT8 / Q4 multi-core" },
+  { id: "gpu", labelDe: "GPU", labelEn: "GPU", descDe: "CUDA · ROCm · DirectML · Metal", descEn: "CUDA · ROCm · DirectML · Metal" },
+  { id: "npu", labelDe: "NPU", labelEn: "NPU", descDe: "XDNA · OpenVINO · CoreML · QNN", descEn: "XDNA · OpenVINO · CoreML · QNN" },
   { id: "hybrid", labelDe: "Hybrid", labelEn: "Hybrid", descDe: "GPU/NPU + Low-Latency CPU", descEn: "GPU/NPU + low-latency CPU" },
 ];
 
@@ -70,23 +72,50 @@ export function VoiceEngine({
   const de = locale.toLowerCase().startsWith("de");
   const m = msg ?? dictionaries[matchLocale(locale) || "en"] ?? dictionaries.en;
   const [section, setSection] = useState<VoiceSection>("overview");
-  const [form, setForm] = useState<VoiceSettings>(status.settings);
+  const [draft, setDraft] = useState<VoiceSettings>(status.settings);
+  const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showPerEngineAccel, setShowPerEngineAccel] = useState(false);
+  const [activeLlmModel, setActiveLlmModel] = useState<string | undefined>(undefined);
 
-  const isDirty = JSON.stringify(form) !== JSON.stringify(status.settings);
-  const set = <K extends keyof VoiceSettings>(k: K, v: VoiceSettings[K]) => setForm((prev) => ({ ...prev, [k]: v }));
+  // Sync automatically with fresh backend status whenever the operator has no unsaved local edits
+  // (e.g. right after Lotse Auto-Config, Auto-Benchmark, Turbo Preset, or HA Sync).
+  const form = syncDraftWhenClean(status.settings, draft, dirty);
+  const isDirty = dirty && !sameJson(form, status.settings);
+  const set = <K extends keyof VoiceSettings>(k: K, v: VoiceSettings[K]) => {
+    setDraft({ ...form, [k]: v });
+    setDirty(true);
+  };
+
+  useEffect(() => {
+    if (section !== "models") return;
+    let alive = true;
+    void api
+      .llmEndpoint()
+      .then((ep) => {
+        if (alive) setActiveLlmModel(ep.configured && ep.provider === "local" ? ep.model : undefined);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [section, status]);
 
   const sttModels = status.models.filter((item) => item.role === "stt");
   const installedCount = status.models.filter((item) => item.present).length;
   const activeDownloads = status.models.filter((item) => item.progress?.downloading).length;
   const activeAccel: SttAccelerator = form.stt_accelerator || "auto";
+  const hasCustomPerEngine =
+    (form.stt_accelerator || "auto") !== (form.tts_accelerator || "auto") ||
+    (form.stt_accelerator || "auto") !== (form.llm_accelerator || "auto");
   const hw = status.hardware;
 
   const savePatch = async (patch: Partial<VoiceSettings>) => {
     setSaving(true);
     try {
       const saved = await voiceApi.patchSettings(patch);
-      setForm(saved);
+      setDraft(saved);
+      setDirty(false);
       toast.success(copy.saved);
       onRefresh();
     } catch (err) {
@@ -120,6 +149,7 @@ export function VoiceEngine({
         configured: true,
         enable_thinking: false,
       });
+      setActiveLlmModel(modelKey);
       toast.success(de ? `Klar Rust LLM aktiv: ${modelKey}` : `Klar Rust LLM active: ${modelKey}`);
       onRefresh();
     } catch (err) {
@@ -127,44 +157,24 @@ export function VoiceEngine({
     }
   };
 
-  const navItems: Array<{ id: VoiceSection; label: string; icon: typeof ZapIcon; badge?: string }> = [
-    {
-      id: "overview",
-      label: de ? "Übersicht & Benchmark" : "Overview & Benchmark",
-      icon: ZapIcon,
-      badge: status.last_benchmark ? `~${status.last_benchmark.recommendation.estimated_voice_pipeline_ms}ms` : undefined,
-    },
-    {
-      id: "stt",
-      label: de ? "Spracherkennung (STT)" : "Speech Input (STT)",
-      icon: MicIcon,
-      badge: form.stt_upstream_mode === "local_onnx" ? form.local_stt_model : form.stt_upstream_mode,
-    },
-    {
-      id: "tts",
-      label: de ? "Sprachausgabe & Cache" : "Speech Output & Cache",
-      icon: Volume2Icon,
-      badge: status.tts ? `${status.tts.active_engine}` : undefined,
-    },
+  const navItems: Array<{ id: VoiceSection; label: string; icon: typeof ZapIcon; count?: string }> = [
+    { id: "overview", label: de ? "Übersicht" : "Overview", icon: ZapIcon },
+    { id: "stt", label: de ? "Spracheingabe (STT)" : "Speech Input (STT)", icon: MicIcon },
+    { id: "tts", label: de ? "Sprachausgabe (TTS)" : "Speech Output (TTS)", icon: Volume2Icon },
     {
       id: "models",
       label: de ? "Modelle" : "Models",
       icon: BoxIcon,
-      badge: activeDownloads > 0 ? `↓ ${activeDownloads}` : `${installedCount}/${status.models.length}`,
+      count: activeDownloads > 0 ? `↓${activeDownloads}` : `${installedCount}/${status.models.length}`,
     },
-    {
-      id: "system",
-      label: de ? "System & Logs" : "System & Logs",
-      icon: Settings2Icon,
-      badge: status.ha.connected ? "HA ✓" : undefined,
-    },
+    { id: "system", label: de ? "System & Logs" : "System & Logs", icon: Settings2Icon },
   ];
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Structured Klar Voice Sub-Navigation & Persistent Save Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/85 p-2">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={de ? "Klar Voice Bereiche" : "Klar Voice sections"}>
+      {/* Unified Single-Row Klar Voice Sub-Navigation & Save Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="klar-segmented" role="tablist" aria-label={de ? "Klar Voice Bereiche" : "Klar Voice sections"}>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = section === item.id;
@@ -174,26 +184,18 @@ export function VoiceEngine({
                 type="button"
                 role="tab"
                 aria-selected={active}
+                className={active ? "is-active" : ""}
                 onClick={() => setSection(item.id)}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs transition ${
-                  active
-                    ? "border-primary bg-primary/15 text-foreground font-semibold"
-                    : "border-transparent text-muted-foreground hover:border-border/60 hover:bg-muted/30 hover:text-foreground"
-                }`}
               >
                 <Icon className="size-3.5 shrink-0" />
-                <span className="whitespace-nowrap">{item.label}</span>
-                {item.badge ? (
-                  <span className="mono whitespace-nowrap shrink-0 rounded bg-background/70 px-1.5 py-px text-[10px] text-muted-foreground">
-                    {item.badge}
-                  </span>
-                ) : null}
+                <span>{item.label}</span>
+                {item.count ? <span className="voice-tab-count">{item.count}</span> : null}
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {isDirty ? (
             <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-400 text-[11px]">
               {de ? "Ungespeichert" : "Unsaved"}
@@ -206,7 +208,7 @@ export function VoiceEngine({
         </div>
       </div>
 
-      {/* TAB 1: Overview, Hardware Acceleration, Auto-Benchmark & Lotse Auto-Setup */}
+      {/* TAB 1: Overview, Lotse Auto-Config, Hardware Acceleration & Auto-Benchmark */}
       {section === "overview" ? (
         <div className="flex flex-col gap-4">
           <LotseAutoConfigCard locale={locale} onApplied={() => onRefresh()} />
@@ -233,21 +235,25 @@ export function VoiceEngine({
               </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 {ACCEL_MODES.map((mode) => {
-                  const selected = activeAccel === mode.id;
+                  const selected = !hasCustomPerEngine && activeAccel === mode.id;
                   return (
                     <button
                       key={mode.id}
                       type="button"
                       onClick={() => {
-                        set("stt_accelerator", mode.id);
-                        set("tts_accelerator", mode.id);
-                        set("llm_accelerator", mode.id);
+                        setDraft({
+                          ...form,
+                          stt_accelerator: mode.id,
+                          tts_accelerator: mode.id,
+                          llm_accelerator: mode.id,
+                        });
+                        setDirty(true);
                       }}
                       className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
                         selected
-                          ? "border-primary bg-primary/10 text-foreground"
+                          ? "border-primary bg-primary/10 text-foreground shadow-sm"
                           : "border-border/70 bg-muted/15 text-muted-foreground hover:border-border hover:text-foreground"
                       }`}
                     >
@@ -269,51 +275,64 @@ export function VoiceEngine({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
-                <label className="voice-field flex flex-col gap-1">
-                  <span className="text-muted-foreground font-medium">STT Accelerator</span>
-                  <select
-                    className="voice-select rounded-md border border-input bg-background text-xs"
-                    value={form.stt_accelerator || "auto"}
-                    onChange={(e) => set("stt_accelerator", e.target.value as SttAccelerator)}
-                  >
-                    {ACCEL_MODES.map((opt) => (
-                      <option key={opt.id} value={opt.id}>{de ? opt.labelDe : opt.labelEn}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="voice-field flex flex-col gap-1">
-                  <span className="text-muted-foreground font-medium">TTS Accelerator</span>
-                  <select
-                    className="voice-select rounded-md border border-input bg-background text-xs"
-                    value={form.tts_accelerator || "auto"}
-                    onChange={(e) => set("tts_accelerator", e.target.value as SttAccelerator)}
-                  >
-                    {ACCEL_MODES.map((opt) => (
-                      <option key={opt.id} value={opt.id}>{de ? opt.labelDe : opt.labelEn}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="voice-field flex flex-col gap-1">
-                  <span className="text-muted-foreground font-medium">Local LLM Accelerator</span>
-                  <select
-                    className="voice-select rounded-md border border-input bg-background text-xs"
-                    value={form.llm_accelerator || "auto"}
-                    onChange={(e) => set("llm_accelerator", e.target.value as SttAccelerator)}
-                  >
-                    {ACCEL_MODES.map((opt) => (
-                      <option key={opt.id} value={opt.id}>{de ? opt.labelDe : opt.labelEn}</option>
-                    ))}
-                  </select>
-                </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {hw ? (
+                    <>
+                      <span><strong className="text-foreground">CPU:</strong> {hw.cpu_cores} {de ? "Kerne" : "cores"} ({hw.arch})</span>
+                      <span><strong className="text-foreground">GPU:</strong> {hw.detected_gpu || (de ? "Keine erkannt" : "None detected")}</span>
+                      <span><strong className="text-foreground">NPU:</strong> {hw.detected_npu || (de ? "Keine erkannt" : "None detected")}</span>
+                    </>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPerEngineAccel((v) => !v)}
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-primary hover:underline shrink-0"
+                >
+                  <span>{de ? "Einzeln pro Engine" : "Per-engine override"}</span>
+                  <ChevronDownIcon className={`size-3.5 transition-transform ${showPerEngineAccel || hasCustomPerEngine ? "rotate-180" : ""}`} />
+                </button>
               </div>
 
-              {hw ? (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-[11px] text-muted-foreground">
-                  <span><strong className="text-foreground">CPU:</strong> {hw.cpu_cores} {de ? "Kerne" : "cores"} ({hw.arch})</span>
-                  <span><strong className="text-foreground">GPU:</strong> {hw.detected_gpu || (de ? "Keine erkannt" : "None detected")}</span>
-                  <span><strong className="text-foreground">NPU:</strong> {hw.detected_npu || (de ? "Keine erkannt" : "None detected")}</span>
-                  {hw.hybrid_plan ? <span className="mono text-cyan-300">{hw.hybrid_plan}</span> : null}
+              {showPerEngineAccel || hasCustomPerEngine ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs pt-1">
+                  <label className="voice-field flex flex-col gap-1">
+                    <span className="text-muted-foreground font-medium">STT Accelerator</span>
+                    <select
+                      className="voice-select rounded-md border border-input bg-background text-xs"
+                      value={form.stt_accelerator || "auto"}
+                      onChange={(e) => set("stt_accelerator", e.target.value as SttAccelerator)}
+                    >
+                      {ACCEL_MODES.map((opt) => (
+                        <option key={opt.id} value={opt.id}>{de ? opt.labelDe : opt.labelEn}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="voice-field flex flex-col gap-1">
+                    <span className="text-muted-foreground font-medium">TTS Accelerator</span>
+                    <select
+                      className="voice-select rounded-md border border-input bg-background text-xs"
+                      value={form.tts_accelerator || "auto"}
+                      onChange={(e) => set("tts_accelerator", e.target.value as SttAccelerator)}
+                    >
+                      {ACCEL_MODES.map((opt) => (
+                        <option key={opt.id} value={opt.id}>{de ? opt.labelDe : opt.labelEn}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="voice-field flex flex-col gap-1">
+                    <span className="text-muted-foreground font-medium">Local LLM Accelerator</span>
+                    <select
+                      className="voice-select rounded-md border border-input bg-background text-xs"
+                      value={form.llm_accelerator || "auto"}
+                      onChange={(e) => set("llm_accelerator", e.target.value as SttAccelerator)}
+                    >
+                      {ACCEL_MODES.map((opt) => (
+                        <option key={opt.id} value={opt.id}>{de ? opt.labelDe : opt.labelEn}</option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
               ) : null}
             </CardContent>
@@ -326,7 +345,7 @@ export function VoiceEngine({
       {/* TAB 2: Speech-to-Text (STT), EOS / DSP Tuning & Automatic STT Trainer */}
       {section === "stt" ? (
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
@@ -342,10 +361,12 @@ export function VoiceEngine({
                     value={form.stt_upstream_mode}
                     onChange={(e) => {
                       const nextMode = e.target.value as VoiceSettings["stt_upstream_mode"];
-                      set("stt_upstream_mode", nextMode);
+                      const next: VoiceSettings = { ...form, stt_upstream_mode: nextMode };
                       if (nextMode === "ha_stt" && !form.stt_upstream_ha_entity && status.ha.stt_entities?.length) {
-                        set("stt_upstream_ha_entity", status.ha.stt_entities[0].entity_id);
+                        next.stt_upstream_ha_entity = status.ha.stt_entities[0].entity_id;
                       }
+                      setDraft(next);
+                      setDirty(true);
                     }}
                   >
                     <option value="local_onnx">{de ? "Eingebautes Lokales ONNX STT (Whisper / Parakeet / Cohere)" : "Built-in Local ONNX STT (Whisper / Parakeet / Cohere)"}</option>
@@ -463,7 +484,7 @@ export function VoiceEngine({
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3 text-xs">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 items-end">
                   <label className="voice-field flex flex-col gap-1">
                     <span className="text-muted-foreground font-medium">{copy.defaultLanguage}</span>
                     <Input value={form.default_language} onChange={(e) => set("default_language", e.target.value)} />
@@ -536,6 +557,7 @@ export function VoiceEngine({
               : form.tts_kokoro_dir || "kokoro-german-martin"
           }
           ttsIsLocal={form.tts_engine === "kokoro" || form.tts_engine === "piper"}
+          activeLlmModel={activeLlmModel}
           msg={m}
           de={de}
           copy={copy}

@@ -701,6 +701,10 @@ export const voiceApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
+  deleteSatellite: (entityId: string) =>
+    jsonReq<{ deleted: string }>(`/api/v2/voice/satellites/${encodeURIComponent(entityId)}`, {
+      method: "DELETE",
+    }),
   testSatelliteFeedback: (entityId: string, kind: "voice_match" | "authz" = "voice_match", mode?: RejectFeedbackMode) =>
     jsonReq<{ ok: boolean; satellite_id: string; kind: string; mode: RejectFeedbackMode }>(
       `/api/v2/voice/satellites/${encodeURIComponent(entityId)}/test-feedback`,

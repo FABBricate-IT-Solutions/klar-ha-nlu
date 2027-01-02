@@ -120,6 +120,47 @@ pub fn dequantize_row(ty: GgmlType, row: &[u8], out: &mut [f32]) {
                 }
             }
         }
+        GgmlType::Q4_1 => {
+            for (block, dst) in row.as_chunks::<20>().0.iter().zip(out.as_chunks_mut::<32>().0.iter_mut()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
+                let qs = &block[4..20];
+                for j in 0..16 {
+                    let b = qs[j];
+                    dst[j] = f32::from(b & 0x0F) * d + m;
+                    dst[j + 16] = f32::from(b >> 4) * d + m;
+                }
+            }
+        }
+        GgmlType::Q5_0 => {
+            for (block, dst) in row.as_chunks::<22>().0.iter().zip(out.as_chunks_mut::<32>().0.iter_mut()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let qh = u32::from_le_bytes([block[2], block[3], block[4], block[5]]);
+                let qs = &block[6..22];
+                for j in 0..16 {
+                    let b = qs[j];
+                    let xh0 = (((qh >> j) & 1) << 4) as i32;
+                    let xh1 = (((qh >> (j + 16)) & 1) << 4) as i32;
+                    dst[j] = ((i32::from(b & 0x0F) | xh0) - 16) as f32 * d;
+                    dst[j + 16] = ((i32::from(b >> 4) | xh1) - 16) as f32 * d;
+                }
+            }
+        }
+        GgmlType::Q5_1 => {
+            for (block, dst) in row.as_chunks::<24>().0.iter().zip(out.as_chunks_mut::<32>().0.iter_mut()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
+                let qh = u32::from_le_bytes([block[4], block[5], block[6], block[7]]);
+                let qs = &block[8..24];
+                for j in 0..16 {
+                    let b = qs[j];
+                    let xh0 = (((qh >> j) & 1) << 4) as u8;
+                    let xh1 = (((qh >> (j + 16)) & 1) << 4) as u8;
+                    dst[j] = f32::from((b & 0x0F) | xh0) * d + m;
+                    dst[j + 16] = f32::from((b >> 4) | xh1) * d + m;
+                }
+            }
+        }
         GgmlType::Q8_0 => {
             for (block, dst) in row.as_chunks::<34>().0.iter().zip(out.as_chunks_mut::<32>().0.iter_mut()) {
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
@@ -333,6 +374,60 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
                     isum += (i32::from(b & 0x0F) - 8) * i32::from(xb.qs[j]) + (i32::from(b >> 4) - 8) * i32::from(xb.qs[j + 16]);
                 }
                 sum += d * xb.d * (isum as f32);
+            }
+            sum
+        }
+        GgmlType::Q4_1 => {
+            let mut sum = 0.0f32;
+            for (block, xb) in row.as_chunks::<20>().0.iter().zip(xq.iter()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
+                let qs = &block[4..20];
+                let mut isum = 0i32;
+                for j in 0..16 {
+                    let b = qs[j];
+                    isum += i32::from(b & 0x0F) * i32::from(xb.qs[j]) + i32::from(b >> 4) * i32::from(xb.qs[j + 16]);
+                }
+                sum += d * xb.d * (isum as f32) + m * xb.d * (xb.sum as f32);
+            }
+            sum
+        }
+        GgmlType::Q5_0 => {
+            let mut sum = 0.0f32;
+            for (block, xb) in row.as_chunks::<22>().0.iter().zip(xq.iter()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let qh = u32::from_le_bytes([block[2], block[3], block[4], block[5]]);
+                let qs = &block[6..22];
+                let mut isum = 0i32;
+                for j in 0..16 {
+                    let b = qs[j];
+                    let xh0 = (((qh >> j) & 1) << 4) as i32;
+                    let xh1 = (((qh >> (j + 16)) & 1) << 4) as i32;
+                    let v0 = (i32::from(b & 0x0F) | xh0) - 16;
+                    let v1 = (i32::from(b >> 4) | xh1) - 16;
+                    isum += v0 * i32::from(xb.qs[j]) + v1 * i32::from(xb.qs[j + 16]);
+                }
+                sum += d * xb.d * (isum as f32);
+            }
+            sum
+        }
+        GgmlType::Q5_1 => {
+            let mut sum = 0.0f32;
+            for (block, xb) in row.as_chunks::<24>().0.iter().zip(xq.iter()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
+                let qh = u32::from_le_bytes([block[4], block[5], block[6], block[7]]);
+                let qs = &block[8..24];
+                let mut isum = 0i32;
+                for j in 0..16 {
+                    let b = qs[j];
+                    let xh0 = (((qh >> j) & 1) << 4) as i32;
+                    let xh1 = (((qh >> (j + 16)) & 1) << 4) as i32;
+                    let v0 = i32::from(b & 0x0F) | xh0;
+                    let v1 = i32::from(b >> 4) | xh1;
+                    isum += v0 * i32::from(xb.qs[j]) + v1 * i32::from(xb.qs[j + 16]);
+                }
+                sum += d * xb.d * (isum as f32) + m * xb.d * (xb.sum as f32);
             }
             sum
         }

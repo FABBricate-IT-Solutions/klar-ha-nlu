@@ -33,5 +33,5 @@ paths = [
     '''src/voice/model_manifest\.rs$''',
 ]
 regexes = [
-    '''key:\s*"(?:cohere-transcribe-03-2026|parakeet-tdt-0\.6b-v3|whisper-[a-z0-9-]+|kokoro-[a-z0-9-]+|piper-[a-z0-9-]+|qwen[a-z0-9.-]+|smollm[a-z0-9.-]+)"''',
+    '''key:\s*"(?:cohere-transcribe-03-2026|parakeet-tdt-0\.6b-v3|whisper-[a-z0-9-]+|kokoro-[a-z0-9-]+|piper-[a-z0-9-]+|qwen[a-z0-9.-]+|smollm[a-z0-9.-]+|gemma[a-z0-9.-]+)"''',
 ]

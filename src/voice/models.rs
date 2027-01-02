@@ -140,7 +140,8 @@ impl ModelManager {
     }
 
     pub fn list(&self) -> Vec<ModelStatus> {
-        let prog = self.progress.read();
+        // Clone progress snapshot up front so SHA-256 disk checks never hold self.progress across I/O.
+        let prog = self.progress.read().clone();
         MODEL_SPECS
             .iter()
             .map(|spec| {
@@ -224,7 +225,11 @@ impl ModelManager {
 
     async fn download_bundle(&self, spec: &'static ModelSpec) -> Result<PathBuf, String> {
         let dir = self.bundle_dir(spec.key);
-        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        if let Err(e) = fs::create_dir_all(&dir) {
+            let msg = format!("failed creating model bundle dir {}: {e}", dir.display());
+            self.fail_progress(spec.key, 0, None, &msg);
+            return Err(msg);
+        }
         let approx_total: u64 = spec.bundle_files.iter().map(|f| f.approx_bytes).sum();
         let started_at = Instant::now();
         let mut cumulative_done: u64 = 0;
@@ -336,10 +341,16 @@ impl ModelManager {
     }
 
     async fn download_single(&self, spec: &'static ModelSpec) -> Result<PathBuf, String> {
-        let url = self.resolved_url(spec).ok_or_else(|| {
-            format!("No direct URL configured for {} — upload the .onnx file or set KLAR_VOICE_MODEL_BASE_URL", spec.filename)
-        })?;
-        fs::create_dir_all(&self.models_dir).map_err(|e| e.to_string())?;
+        let Some(url) = self.resolved_url(spec) else {
+            let msg = format!("No direct URL configured for {} — upload the .onnx file or set KLAR_VOICE_MODEL_BASE_URL", spec.filename);
+            self.fail_progress(spec.key, 0, None, &msg);
+            return Err(msg);
+        };
+        if let Err(e) = fs::create_dir_all(&self.models_dir) {
+            let msg = format!("failed creating models dir: {e}");
+            self.fail_progress(spec.key, 0, None, &msg);
+            return Err(msg);
+        }
         let dest = self.models_dir.join(spec.filename);
         let tmp = self.models_dir.join(format!("{}.{}.part", spec.filename, Uuid::new_v4().simple()));
         let approx_bytes = (spec.approx_mb as f64 * 1_048_576.0) as u64;
@@ -470,7 +481,13 @@ impl ModelManager {
             self.fail_progress(spec.key, done, total, &msg);
             return Err(msg);
         }
-        self.verified_cache.write().remove(spec.key);
+        if let Ok(meta) = fs::metadata(&dest) {
+            if let Ok(modified) = meta.modified() {
+                self.verified_cache.write().insert(spec.key, (meta.len(), modified, true));
+            }
+        } else {
+            self.verified_cache.write().remove(spec.key);
+        }
         self.progress.write().remove(spec.key);
         self.events.emit("model_ready", json!({ "key": spec.key, "filename": spec.filename, "size_bytes": done }));
         self.events.push_log("info", "models", format!("Downloaded & verified {} ({:.1} MB)", spec.filename, done as f64 / 1_048_576.0));
@@ -479,6 +496,9 @@ impl ModelManager {
 
     pub fn save_uploaded(&self, key: &str, bytes: &[u8]) -> Result<PathBuf, String> {
         let spec = find_spec(key).ok_or_else(|| format!("unknown model '{key}'"))?;
+        if self.active_downloads.lock().contains(spec.key) {
+            return Err(format!("model '{}' is currently downloading — wait until it finishes", spec.key));
+        }
         if !spec.bundle_files.is_empty() {
             return Err(format!("{} is a multi-file STT bundle — use one-click download instead", spec.title));
         }
@@ -498,6 +518,9 @@ impl ModelManager {
 
     pub fn delete(&self, key: &str) -> Result<(), String> {
         let spec = find_spec(key).ok_or_else(|| format!("unknown model '{key}'"))?;
+        if self.active_downloads.lock().contains(spec.key) {
+            return Err(format!("cannot delete '{}' while download is in progress", spec.key));
+        }
         if spec.bundle_files.is_empty() {
             let dest = self.models_dir.join(spec.filename);
             if dest.is_file() {

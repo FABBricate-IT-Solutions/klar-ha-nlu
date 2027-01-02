@@ -113,8 +113,12 @@ async fn set_rbac(
         return Err(StatusCode::UNAUTHORIZED.into());
     }
     let clean = sanitize_rbac_config(body).map_err(|msg| HttpError::new(StatusCode::BAD_REQUEST, msg).with_path("rbac"))?;
-    save_rbac(&state.data_dir, &clean).map_err(|msg| HttpError::new(StatusCode::INTERNAL_SERVER_ERROR, msg))?;
-    *state.rbac.write() = clean.clone();
+    {
+        // Hold write guard across disk persistence + RAM swap so concurrent saves cannot reorder.
+        let mut guard = state.rbac.write();
+        save_rbac(&state.data_dir, &clean).map_err(|msg| HttpError::new(StatusCode::INTERNAL_SERVER_ERROR, msg))?;
+        *guard = clean.clone();
+    }
     let home = state.home.snapshot().await;
     Ok(Json(build_bundle(&state, clean, &home)))
 }
@@ -143,8 +147,9 @@ async fn evaluate_rbac(
         .group_id
         .as_deref()
         .map(str::trim)
+        .map(|s| s.strip_prefix("group:").unwrap_or(s).trim())
         .filter(|s| !s.is_empty())
-        .map(|gid| if gid.starts_with("group:") { gid.to_string() } else { format!("group:{gid}") })
+        .map(|gid| format!("group:{gid}"))
         .or_else(|| body.user_id.clone());
 
     // If an utterance is supplied, run the real NLU parser to resolve intent/domain/area/entity!

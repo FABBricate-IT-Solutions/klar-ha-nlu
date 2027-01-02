@@ -16,6 +16,8 @@ pub struct GgufTokenizer {
     pub eos_id: u32,
     pub stop_ids: Vec<u32>,
     pub is_qwen3: bool,
+    pub is_gemma4: bool,
+    pub spm_bpe: bool,
     pub has_think_tokens: bool,
 }
 
@@ -31,26 +33,47 @@ impl GgufTokenizer {
         let merges = gguf.metadata.get("tokenizer.ggml.merges").and_then(|v| v.as_string_array()).unwrap_or(&[]).to_vec();
         let eos_id = gguf.meta_usize("tokenizer.ggml.eos_token_id");
         let arch = gguf.meta_str("general.architecture").unwrap_or("");
+        let tok_model = gguf.meta_str("tokenizer.ggml.model").unwrap_or("");
         let is_qwen3 = arch.eq_ignore_ascii_case("qwen3");
-        let mut tok = Self::from_parts(vocab, token_types, merges, eos_id, is_qwen3);
+        let is_gemma4 = arch.eq_ignore_ascii_case("gemma4") || tok_model.eq_ignore_ascii_case("gemma4");
+        let spm_bpe = is_gemma4 || arch.to_ascii_lowercase().starts_with("gemma") || tok_model.eq_ignore_ascii_case("llama");
+        let mut tok = Self::from_parts_ext(vocab, token_types, merges, eos_id, is_qwen3, is_gemma4, spm_bpe);
         tok.bos_id = gguf.meta_usize("tokenizer.ggml.bos_token_id").map(|v| v as u32);
         Ok(tok)
     }
 
     pub fn from_parts(vocab: Vec<String>, token_types: Vec<i32>, raw_merges: Vec<String>, eos_hint: Option<usize>, is_qwen3: bool) -> Self {
+        Self::from_parts_ext(vocab, token_types, raw_merges, eos_hint, is_qwen3, false, false)
+    }
+
+    pub fn from_parts_ext(
+        vocab: Vec<String>,
+        token_types: Vec<i32>,
+        raw_merges: Vec<String>,
+        eos_hint: Option<usize>,
+        is_qwen3: bool,
+        is_gemma4: bool,
+        spm_bpe: bool,
+    ) -> Self {
         let mut token_to_id = HashMap::with_capacity(vocab.len());
         let mut special_tokens = Vec::new();
         for (i, tok) in vocab.iter().enumerate() {
             let id = i as u32;
             token_to_id.insert(tok.clone(), id);
-            let is_ctrl = token_types.get(i).copied() == Some(3)
+            let ttype = token_types.get(i).copied().unwrap_or(1);
+            let is_ctrl = ttype == 3
                 || (tok.starts_with("<|") && tok.ends_with("|>"))
-                || matches!(tok.as_str(), "<think>" | "</think>" | "<s>" | "</s>");
-            if is_ctrl && !tok.is_empty() {
+                || (tok.starts_with("<|") && tok.ends_with('>'))
+                || (tok.starts_with('<') && tok.ends_with("|>"))
+                || matches!(
+                    tok.as_str(),
+                    "<think>" | "</think>" | "<thought>" | "</thought>" | "<s>" | "</s>" | "<bos>" | "<eos>" | "<pad>"
+                );
+            if is_ctrl && !tok.is_empty() && !is_byte_token(tok) {
                 special_tokens.push((tok.clone(), id));
             }
         }
-        // Longest-first so `<|im_start|>` matches before any shorter prefix.
+        // Longest-first so `<|im_start|>` / `<|turn>` matches before any shorter prefix.
         special_tokens.sort_by_key(|a| std::cmp::Reverse(a.0.len()));
 
         let mut merges = HashMap::with_capacity(raw_merges.len());
@@ -61,14 +84,18 @@ impl GgufTokenizer {
         }
 
         let (byte_to_char, char_to_byte) = gpt2_byte_maps();
+        let is_gemma4 = is_gemma4 || (token_to_id.contains_key("<|turn>") && token_to_id.contains_key("<turn|>"));
+        let spm_bpe = spm_bpe || is_gemma4;
         let eos_id = eos_hint
             .map(|v| v as u32)
+            .or_else(|| if is_gemma4 { token_to_id.get("<turn|>").copied() } else { None })
             .or_else(|| token_to_id.get("<|im_end|>").copied())
+            .or_else(|| token_to_id.get("<eos>").copied())
             .or_else(|| token_to_id.get("<|endoftext|>").copied())
             .unwrap_or(0);
 
         let mut stop_ids = vec![eos_id];
-        for name in ["<|im_end|>", "<|endoftext|>", "<|eot_id|>", "</s>"] {
+        for name in ["<|im_end|>", "<|endoftext|>", "<|eot_id|>", "</s>", "<turn|>", "<eos>", "<end_of_turn>"] {
             if let Some(&id) = token_to_id.get(name) {
                 if !stop_ids.contains(&id) {
                     stop_ids.push(id);
@@ -76,6 +103,7 @@ impl GgufTokenizer {
             }
         }
         let has_think_tokens = token_to_id.contains_key("<think>") && token_to_id.contains_key("</think>");
+        let bos_id = token_to_id.get("<bos>").copied();
 
         Self {
             vocab,
@@ -84,15 +112,20 @@ impl GgufTokenizer {
             special_tokens,
             byte_to_char,
             char_to_byte,
-            bos_id: None,
+            bos_id,
             eos_id,
             stop_ids,
             is_qwen3,
+            is_gemma4,
+            spm_bpe,
             has_think_tokens,
         }
     }
 
     pub fn format_chatml(&self, messages: &[ChatMessage], enable_thinking: bool) -> String {
+        if self.is_gemma4 {
+            return self.format_gemma4(messages, enable_thinking);
+        }
         let mut out = String::with_capacity(512);
         for msg in messages {
             out.push_str("<|im_start|>");
@@ -109,6 +142,37 @@ impl GgufTokenizer {
         out
     }
 
+    /// Official Google Gemma 4 canonical chat template (`<bos><|turn>system\n...<turn|>\n<|turn>user\n...<turn|>\n<|turn>model\n`).
+    pub fn format_gemma4(&self, messages: &[ChatMessage], enable_thinking: bool) -> String {
+        let mut out = String::with_capacity(512);
+        if self.token_to_id.contains_key("<bos>") {
+            out.push_str("<bos>");
+        }
+        let mut idx = 0usize;
+        let first_is_sys = messages.first().is_some_and(|m| m.role == "system" || m.role == "developer");
+        if enable_thinking || first_is_sys {
+            out.push_str("<|turn>system\n");
+            if enable_thinking {
+                out.push_str("<|think|>\n");
+            }
+            if first_is_sys {
+                out.push_str(messages[0].content.trim());
+                idx = 1;
+            }
+            out.push_str("<turn|>\n");
+        }
+        for msg in &messages[idx..] {
+            let role = if msg.role == "assistant" { "model" } else { msg.role.as_str() };
+            out.push_str("<|turn>");
+            out.push_str(role);
+            out.push('\n');
+            out.push_str(msg.content.trim());
+            out.push_str("<turn|>\n");
+        }
+        out.push_str("<|turn>model\n");
+        out
+    }
+
     pub fn encode(&self, text: &str) -> Vec<u32> {
         let mut ids = Vec::with_capacity(text.len() / 3 + 8);
         let mut rest = text;
@@ -120,8 +184,14 @@ impl GgufTokenizer {
             }
             let next_special = self.find_next_special(rest).unwrap_or(rest.len());
             let plain = &rest[..next_special];
-            for piece in split_bpe_pieces(plain) {
-                self.encode_piece(piece, &mut ids);
+            if self.spm_bpe {
+                for piece in split_spm_pieces(plain) {
+                    self.encode_spm_piece(piece, &mut ids);
+                }
+            } else {
+                for piece in split_bpe_pieces(plain) {
+                    self.encode_piece(piece, &mut ids);
+                }
             }
             rest = &rest[next_special..];
         }
@@ -185,13 +255,64 @@ impl GgufTokenizer {
         }
     }
 
+    fn encode_spm_piece(&self, piece: &str, out: &mut Vec<u32>) {
+        if piece.is_empty() {
+            return;
+        }
+        let escaped: String = piece.chars().map(|c| if c == ' ' { '\u{2581}' } else { c }).collect();
+        if let Some(&id) = self.token_to_id.get(&escaped) {
+            out.push(id);
+            return;
+        }
+        let mut symbols: Vec<String> = escaped.chars().map(|c| c.to_string()).collect();
+        while symbols.len() >= 2 {
+            let mut best_rank = usize::MAX;
+            let mut best_idx = None;
+            for i in 0..symbols.len() - 1 {
+                if let Some(&rank) = self.merges.get(&(symbols[i].clone(), symbols[i + 1].clone())) {
+                    if rank < best_rank {
+                        best_rank = rank;
+                        best_idx = Some(i);
+                    }
+                }
+            }
+            let Some(idx) = best_idx else { break };
+            let merged = format!("{}{}", symbols[idx], symbols[idx + 1]);
+            symbols[idx] = merged;
+            symbols.remove(idx + 1);
+        }
+        for sym in symbols {
+            if let Some(&id) = self.token_to_id.get(&sym) {
+                out.push(id);
+            } else {
+                for b in sym.as_bytes() {
+                    let btok = format!("<0x{b:02X}>");
+                    if let Some(&id) = self.token_to_id.get(&btok) {
+                        out.push(id);
+                    }
+                }
+            }
+        }
+    }
+
     /// Decode a single generated token ID into raw UTF-8 bytes (handles multi-byte UTF-8 across tokens).
     pub fn decode_token_bytes(&self, id: u32) -> Vec<u8> {
         let Some(tok) = self.vocab.get(id as usize) else {
             return Vec::new();
         };
         if self.special_tokens.iter().any(|(_, sid)| *sid == id) {
+            // Preserve reasoning delimiter tokens so ThinkStreamFilter / strip_think_tags can strip
+            // Qwen3 `<think>...</think>` and Gemma 4 `<|channel>thought...<channel|>` blocks cleanly.
+            if matches!(tok.as_str(), "<think>" | "</think>" | "<thought>" | "</thought>" | "<|channel>" | "<channel|>") {
+                return tok.as_bytes().to_vec();
+            }
             return Vec::new();
+        }
+        if self.spm_bpe {
+            if let Some(byte) = parse_byte_token(tok) {
+                return vec![byte];
+            }
+            return tok.replace('\u{2581}', " ").into_bytes();
         }
         let mut bytes = Vec::with_capacity(tok.len());
         for ch in tok.chars() {
@@ -208,6 +329,39 @@ impl GgufTokenizer {
     pub fn is_stop(&self, id: u32) -> bool {
         self.stop_ids.contains(&id)
     }
+}
+
+fn is_byte_token(tok: &str) -> bool {
+    parse_byte_token(tok).is_some()
+}
+
+fn parse_byte_token(tok: &str) -> Option<u8> {
+    let hex = tok.strip_prefix("<0x")?.strip_suffix('>')?;
+    if hex.len() != 2 {
+        return None;
+    }
+    u8::from_str_radix(hex, 16).ok()
+}
+
+/// Gemma 4 SPM-style BPE pre-splitter: keeps runs of `\n` separate so BPE merges never cross newlines.
+fn split_spm_pieces(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        let start = i;
+        if bytes[i] == b'\n' {
+            while i < bytes.len() && bytes[i] == b'\n' {
+                i += 1;
+            }
+        } else {
+            while i < bytes.len() && bytes[i] != b'\n' {
+                i += 1;
+            }
+        }
+        out.push(&text[start..i]);
+    }
+    out
 }
 
 /// GPT-2 / Qwen2 / SmolLM2 standard byte-to-unicode reversible mapping.

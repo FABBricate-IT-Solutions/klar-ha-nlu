@@ -189,7 +189,8 @@ export function CustomPage({
   const [previewText, setPreviewText] = useState("");
   const [simLang, setSimLang] = useState("");
   const [explain, setExplain] = useState<LangExplain | null>(null);
-  const [jsonMode, setJsonMode] = useState(false);
+  const [customTab, setCustomTab] = useState<"builder" | "saved" | "json">("builder");
+  const jsonMode = customTab === "json";
   const [jsonBody, setJsonBody] = useState("[]");
   const [jsonDirty, setJsonDirty] = useState(false);
   const { entityOptions, rooms, floors } = useHouseCatalog();
@@ -262,6 +263,7 @@ export function CustomPage({
     setEntityId(rule.slots.entity_id || "");
     setSummary(formatExtraSlots(rule.slots));
     setEditIndex(index);
+    setCustomTab("builder");
   };
 
   const remove = async (index: number) => {
@@ -324,7 +326,7 @@ export function CustomPage({
             <p className="muted m-0 text-sm">{t.customHint}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" type="button" onClick={() => setJsonMode(!jsonMode)}>
+            <Button variant="outline" size="sm" type="button" onClick={() => setCustomTab(jsonMode ? "builder" : "json")}>
               <Code2Icon className="size-3.5" />
               {t.advancedJson}
             </Button>
@@ -336,7 +338,47 @@ export function CustomPage({
         </section>
       ) : null}
 
-      {jsonMode ? (
+      {offline ? (
+        <Card className="border-destructive/40">
+          <CardContent className="py-3 text-sm text-muted-foreground">{t.engineOffline}</CardContent>
+        </Card>
+      ) : null}
+
+      <div className="klar-segmented" role="tablist" aria-label={t.custom}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={customTab === "builder"}
+          className={customTab === "builder" ? "is-active" : ""}
+          onClick={() => setCustomTab("builder")}
+        >
+          <SparklesIcon className="size-3.5" />
+          {de ? "Muster-Editor & Test" : "Pattern Editor & Test"}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={customTab === "saved"}
+          className={customTab === "saved" ? "is-active" : ""}
+          onClick={() => setCustomTab("saved")}
+        >
+          <FlaskConicalIcon className="size-3.5" />
+          {de ? "Gespeicherte Sätze" : "Saved Sentences"}
+          <span className="voice-tab-count">{rules.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={customTab === "json"}
+          className={customTab === "json" ? "is-active" : ""}
+          onClick={() => setCustomTab("json")}
+        >
+          <Code2Icon className="size-3.5" />
+          {t.advancedJson}
+        </button>
+      </div>
+
+      {customTab === "json" ? (
         <Card className="klar-surface-card">
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -345,7 +387,7 @@ export function CustomPage({
                 {t.advancedJson}
               </CardTitle>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" type="button" onClick={() => setJsonMode(false)}>
+                <Button variant="outline" size="sm" type="button" onClick={() => setCustomTab("builder")}>
                   {de ? "Visueller Editor" : "Visual editor"}
                 </Button>
                 <Button size="sm" type="button" disabled={!overlay} onClick={() => void saveJson()}>
@@ -366,7 +408,7 @@ export function CustomPage({
             />
           </CardContent>
         </Card>
-      ) : (
+      ) : customTab === "builder" ? (
         <>
           <Suspense fallback={null}>
             <PatternBuilder
@@ -389,7 +431,7 @@ export function CustomPage({
                     <span className="klar-step-badge">2</span>
                     <span>{t.guideSentencesIntent}</span>
                   </CardTitle>
-                  <Button variant="ghost" size="sm" type="button" onClick={() => setJsonMode(true)}>
+                  <Button variant="ghost" size="sm" type="button" onClick={() => setCustomTab("json")}>
                     <Code2Icon className="size-3.5" />
                     {t.advancedJson}
                   </Button>
@@ -523,7 +565,7 @@ export function CustomPage({
                     {t.explainRule}
                   </Button>
                   {history.length > 0 ? (
-                    <Button variant="ghost" size="icon-sm" type="button" title={t.rollback} onClick={() => void rollback()}>
+                    <Button variant="ghost" size="icon-sm" type="button" title={t.rollback} aria-label={t.rollback} onClick={() => void rollback()}>
                       <RotateCcwIcon className="size-3.5" />
                     </Button>
                   ) : null}
@@ -560,9 +602,10 @@ export function CustomPage({
             </Card>
           </section>
         </>
-      )}
+      ) : null}
 
       {/* Saved Custom Sentences & Patterns */}
+      {customTab === "saved" ? (
       <Card className="klar-surface-card">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -607,12 +650,14 @@ export function CustomPage({
                     size="sm"
                     type="button"
                     title={de ? "Mit realistischem Beispielsatz testen" : "Test with realistic sample sentence"}
+                    aria-label={de ? `Muster ${rule.phrase} testen` : `Test pattern ${rule.phrase}`}
                     onClick={() => {
                       const lang = simLang || assistParseLanguage(languages ?? [], locale) || locale;
                       const sample = isPattern
                         ? buildPatternSample(rule.phrase, lang, rooms, floors, entityOptions)
                         : rule.phrase;
                       setPreviewText(sample);
+                      setCustomTab("builder");
                       void runPreview(sample);
                     }}
                   >
@@ -637,6 +682,7 @@ export function CustomPage({
           })}
         </CardContent>
       </Card>
+      ) : null}
     </div>
   );
 }

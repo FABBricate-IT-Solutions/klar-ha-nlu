@@ -79,12 +79,16 @@ export async function startMicWavRecorder(onLevel?: (rms: number) => void): Prom
       onLevel(Math.min(1, Math.sqrt(sum / ch.length) * 4));
     }
   };
+  const silent = ctx.createGain();
+  silent.gain.value = 0;
   src.connect(proc);
-  proc.connect(ctx.destination);
+  proc.connect(silent);
+  silent.connect(ctx.destination);
 
   return {
     stop: async () => {
       proc.disconnect();
+      silent.disconnect();
       src.disconnect();
       stream.getTracks().forEach((t) => t.stop());
       await ctx.close();

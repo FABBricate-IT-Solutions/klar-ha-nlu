@@ -74,13 +74,12 @@ async fn post_benchmark(State(state): State<AppState>, Json(body): Json<Benchmar
         .await
         .map_err(|e| err_json(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     if apply && report.recommendation.llm_provider.as_deref() == Some("local") {
-        let can_replace = active_llm.as_ref().is_none_or(|ep| ep.is_native_local());
-        if can_replace {
-            if let Some(model_key) = report.recommendation.llm_model.as_deref() {
-                if let Ok(ep) = build_local_endpoint(model_key) {
-                    if crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok() {
-                        *state.llm.lock().await = Some(ep);
-                    }
+        if let Some(model_key) = report.recommendation.llm_model.as_deref() {
+            if let Ok(ep) = build_local_endpoint(model_key) {
+                let mut llm_guard = state.llm.lock().await;
+                let can_replace = llm_guard.as_ref().is_none_or(|cur| cur.is_native_local());
+                if can_replace && crate::io::llm::save_endpoint(&state.data_dir, &ep).is_ok() {
+                    *llm_guard = Some(ep);
                 }
             }
         }
@@ -579,21 +578,30 @@ struct TurboPresetIn {
 async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<TurboPresetIn>>) -> ApiResult {
     let apply = body.and_then(|b| b.0.apply).unwrap_or(true);
     let current = state.voice.settings.get();
-    let probe_url = if !current.tts_upstream_url.trim().is_empty() {
-        current.tts_upstream_url.trim().to_string()
-    } else if !current.stt_upstream_url.trim().is_empty() {
+    let stt_probe_url = if !current.stt_upstream_url.trim().is_empty() {
         current.stt_upstream_url.trim().to_string()
+    } else if !current.tts_upstream_url.trim().is_empty() {
+        current.tts_upstream_url.trim().to_string()
     } else {
         "http://127.0.0.1:8092/v1".to_string()
     };
+    let tts_probe_url =
+        if !current.tts_upstream_url.trim().is_empty() { current.tts_upstream_url.trim().to_string() } else { stt_probe_url.clone() };
 
-    let remote_models = if !probe_url.is_empty() { state.voice.tts.probe_upstream_models(&probe_url).await } else { Vec::new() };
-    let has_remote = |needle: &str| remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
-    let local_models = state.voice.models.list();
+    let (stt_remote_models, tts_remote_models) = if stt_probe_url == tts_probe_url {
+        let list = if !stt_probe_url.is_empty() { state.voice.tts.probe_upstream_models(&stt_probe_url).await } else { Vec::new() };
+        (list.clone(), list)
+    } else {
+        tokio::join!(state.voice.tts.probe_upstream_models(&stt_probe_url), state.voice.tts.probe_upstream_models(&tts_probe_url),)
+    };
+    let has_stt_remote = |needle: &str| stt_remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
+    let has_remote = |needle: &str| tts_remote_models.iter().any(|m| m.eq_ignore_ascii_case(needle));
+    let models_mgr = Arc::clone(&state.voice.models);
+    let local_models = tokio::task::spawn_blocking(move || models_mgr.list()).await.unwrap_or_default();
     let has_local = |key: &str| local_models.iter().any(|m| m.key == key && m.present);
 
     // 1. Pick fastest verified STT (preferring speculative live-streamed GPU Cohere Nano: ~25–35 ms post-EOS + 100% DE accuracy!)
-    let (stt_mode, stt_model, stt_local_model, stt_est_ms, stt_reason) = if has_remote("cohere-transcribe-nano") {
+    let (stt_mode, stt_model, stt_local_model, stt_est_ms, stt_reason) = if has_stt_remote("cohere-transcribe-nano") {
         (
             UpstreamMode::AudiocppLive,
             Some("cohere-transcribe-nano".to_string()),
@@ -601,7 +609,7 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
             30u64,
             "Speculative live-streamed Cohere Transcribe Nano on Vulkan GPU (~25–35 ms post-EOS, 100% DE accuracy)".to_string(),
         )
-    } else if has_remote("lfm3-asr") {
+    } else if has_stt_remote("lfm3-asr") {
         (UpstreamMode::OpenaiHttp, Some("lfm3-asr".to_string()), None, 115u64, "Vulkan GPU lfm3-asr (~115 ms)".to_string())
     } else if has_local("parakeet-tdt-0.6b-v3") {
         (
@@ -706,7 +714,7 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
         trailing_silence_s: Some(0.02),
         stt_upstream_mode: Some(stt_mode),
         stt_upstream_url: if matches!(stt_mode, UpstreamMode::AudiocppLive | UpstreamMode::OpenaiHttp) {
-            Some(probe_url.clone())
+            Some(stt_probe_url.clone())
         } else {
             None
         },
@@ -730,7 +738,10 @@ async fn post_turbo_preset(State(state): State<AppState>, body: Option<Json<Turb
 
     let updated = if apply {
         let s = state.voice.settings.update(patch).map_err(|e| err_json(StatusCode::BAD_REQUEST, e))?;
+        state.voice.local_stt.clear_cache();
+        state.voice.tts.clear_cache();
         state.voice.tts.reconfigure_cache(&s);
+        state.voice.invalidate_asr_boost_cache();
         crate::llm::set_local_llm_accelerator(s.llm_accelerator);
         if let Some(ref key) = activate_local_llm {
             if let Ok(ep) = build_local_endpoint(key) {

@@ -63,6 +63,26 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
     noteEn: "Built-in · Low RAM (Pi 4) · 258 MB",
   },
   {
+    id: "local-gemma4-e2b-gguf",
+    provider: "local",
+    model: "gemma4-e2b-q4",
+    url: "local://klar-rust",
+    label: "Gemma 4 E2B (Google · Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · 2.3B aktiv · 140+ Sprachen · KV-Prefix-Cache · 2,96 GB",
+    noteEn: "Built-in · 2.3B active · 140+ languages · KV prefix cache · 2.96 GB",
+  },
+  {
+    id: "local-gemma4-e4b-gguf",
+    provider: "local",
+    model: "gemma4-e4b-q4",
+    url: "local://klar-rust",
+    label: "Gemma 4 E4B (Google · Rust GGUF)",
+    local: true,
+    noteDe: "Eingebaut · Flaggschiff-Edge · 4.5B aktiv · KV-Prefix-Cache · 4,75 GB",
+    noteEn: "Built-in · Flagship edge · 4.5B active · KV prefix cache · 4.75 GB",
+  },
+  {
     id: "local-qwen3-06b-onnx",
     provider: "local",
     model: "qwen3-0.6b-onnx",
@@ -71,6 +91,26 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
     local: true,
     noteDe: "Eingebaut · ROCm / CUDA / XDNA / OpenVINO / Hybrid",
     noteEn: "Built-in · ROCm / CUDA / XDNA / OpenVINO / Hybrid",
+  },
+  {
+    id: "ollama-gemma4-e2b",
+    provider: "ollama",
+    model: "gemma4:e2b",
+    url: "http://localhost:11434/v1",
+    label: "Gemma 4 E2B",
+    local: true,
+    noteDe: "Lokal · Google Edge-Allrounder (2.3B aktiv, No-Think)",
+    noteEn: "Local · Google edge all-rounder (2.3B active, no-think)",
+  },
+  {
+    id: "ollama-gemma4-e4b",
+    provider: "ollama",
+    model: "gemma4:e4b",
+    url: "http://localhost:11434/v1",
+    label: "Gemma 4 E4B",
+    local: true,
+    noteDe: "Lokal · höchste Sprach- & Chat-Qualität (4.5B aktiv)",
+    noteEn: "Local · top voice & chat quality (4.5B active)",
   },
   {
     id: "ollama-gemma3",
@@ -93,6 +133,24 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
     noteEn: "Local · strong multilingual with think: false",
   },
   {
+    id: "lemonade-gemma4-e2b",
+    provider: "lemonade",
+    model: "gemma-4-E2B-it",
+    label: "Gemma 4 E2B",
+    local: true,
+    noteDe: "Lokal (NPU/GPU) · Google Edge 2.3B aktiv",
+    noteEn: "Local (NPU/GPU) · Google edge 2.3B active",
+  },
+  {
+    id: "lemonade-gemma4-e4b",
+    provider: "lemonade",
+    model: "gemma-4-E4B-it",
+    label: "Gemma 4 E4B",
+    local: true,
+    noteDe: "Lokal (NPU/GPU) · Google Flaggschiff-Edge 4.5B",
+    noteEn: "Local (NPU/GPU) · Google flagship edge 4.5B",
+  },
+  {
     id: "lemonade-qwen3",
     provider: "lemonade",
     model: "Qwen3-4B-Instruct",
@@ -100,6 +158,24 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
     local: true,
     noteDe: "Lokal (NPU/GPU) · No-Thinking aktiv",
     noteEn: "Local (NPU/GPU) · no-thinking active",
+  },
+  {
+    id: "llamacpp-gemma4-e2b",
+    provider: "llamacpp",
+    model: "gemma-4-E2B-it",
+    label: "Gemma 4 E2B",
+    local: true,
+    noteDe: "Lokal · Google Edge 2.3B aktiv (GGUF)",
+    noteEn: "Local · Google edge 2.3B active (GGUF)",
+  },
+  {
+    id: "llamacpp-gemma4-e4b",
+    provider: "llamacpp",
+    model: "gemma-4-E4B-it",
+    label: "Gemma 4 E4B",
+    local: true,
+    noteDe: "Lokal · Google Flaggschiff-Edge 4.5B (GGUF)",
+    noteEn: "Local · Google flagship edge 4.5B (GGUF)",
   },
   {
     id: "llamacpp-gemma3",
@@ -160,16 +236,23 @@ export const VOICE_FAST_PRESETS: VoiceFastPreset[] = [
 export function voicePresetsFor(provider: LlmProviderId): VoiceFastPreset[] {
   const exact = VOICE_FAST_PRESETS.filter((p) => p.provider === provider);
   if (exact.length > 0) return exact;
-  return [
-    ...VOICE_FAST_PRESETS.filter((p) => p.provider === "local").slice(0, 2),
-    ...VOICE_FAST_PRESETS.filter((p) => p.local && p.provider !== "local").slice(0, 2),
+  const featured = [
+    "local-qwen3-06b-gguf",
+    "local-gemma4-e2b-gguf",
+    "local-gemma4-e4b-gguf",
+    "ollama-gemma4-e2b",
+    "ollama-gemma3",
+    "openai-4o-mini",
   ];
+  return featured
+    .map((id) => VOICE_FAST_PRESETS.find((p) => p.id === id))
+    .filter((p): p is VoiceFastPreset => Boolean(p));
 }
 
 export function noThinkingGuardLabel(provider: LlmProviderId): string {
   switch (provider) {
     case "local":
-      return "Native Rust GGUF/ONNX · KV-Prefix-Cache + Qwen3 No-Think prefill";
+      return "Native Rust GGUF/ONNX · KV-Prefix-Cache + Qwen3 / Gemma 4 No-Think guard";
     case "openai":
       return "reasoning_effort: none + <think> stream guard";
     case "anthropic":

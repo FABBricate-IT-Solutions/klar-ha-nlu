@@ -51,15 +51,71 @@ export function VoiceTtsClonePanel({
   const recorderRef = useRef<MicRecorderHandle | null>(null);
   const recTimerRef = useRef<number | null>(null);
   const wavInputRef = useRef<HTMLInputElement | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const stoppingRef = useRef(false);
+
+  useEffect(() => {
+    previewUrlRef.current = previewUrl;
+  }, [previewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (recTimerRef.current !== null) {
+        window.clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
+      if (recorderRef.current) {
+        const h = recorderRef.current;
+        recorderRef.current = null;
+        void h.stop().catch(() => {});
+      }
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (source === "session" && sessions.length === 0) {
+      let alive = true;
       void voiceApi
         .sessions(30)
-        .then((list) => setSessions(list.filter((s) => s.has_clean_audio && !s.summary.rejected)))
+        .then((list) => {
+          if (alive) setSessions(list.filter((s) => s.has_clean_audio && !s.summary.rejected));
+        })
         .catch(() => {});
+      return () => {
+        alive = false;
+      };
     }
   }, [source, sessions.length]);
+
+  const stopMic = async () => {
+    if (stoppingRef.current || !recorderRef.current) return;
+    stoppingRef.current = true;
+    try {
+      if (recTimerRef.current !== null) {
+        window.clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
+      setRecording(false);
+      setRecLevel(0);
+      const handle = recorderRef.current;
+      recorderRef.current = null;
+      const res = await handle.stop();
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      const nextUrl = URL.createObjectURL(res.blob);
+      setWavB64(res.base64);
+      setPreviewUrl(nextUrl);
+      setDurationMs(res.durationMs);
+      setFileName(de ? `Mikrofon (${(res.durationMs / 1000).toFixed(1)} s)` : `Mic (${(res.durationMs / 1000).toFixed(1)} s)`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      stoppingRef.current = false;
+    }
+  };
 
   if (!activeCaps.supports_voice_cloning) {
     return (
@@ -83,17 +139,8 @@ export function VoiceTtsClonePanel({
   }
 
   const toggleMic = async () => {
-    if (recording && recorderRef.current) {
-      if (recTimerRef.current) window.clearInterval(recTimerRef.current);
-      setRecording(false);
-      setRecLevel(0);
-      const res = await recorderRef.current.stop();
-      recorderRef.current = null;
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setWavB64(res.base64);
-      setPreviewUrl(URL.createObjectURL(res.blob));
-      setDurationMs(res.durationMs);
-      setFileName(de ? `Mikrofon (${(res.durationMs / 1000).toFixed(1)} s)` : `Mic (${(res.durationMs / 1000).toFixed(1)} s)`);
+    if (recorderRef.current) {
+      await stopMic();
       return;
     }
     try {
@@ -106,7 +153,7 @@ export function VoiceTtsClonePanel({
         ticks += 1;
         const elapsed = ticks * 0.1;
         setRecSec(elapsed);
-        if (elapsed >= 15) void toggleMic();
+        if (elapsed >= 15) void stopMic();
       }, 100);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));

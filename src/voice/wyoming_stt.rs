@@ -185,7 +185,10 @@ async fn handle_connection(
                 hp = StreamingHighpass::voice();
                 agc = StreamingAgc::new();
 
-                let sat_cfg = rt.satellites.correlate_active_satellite().unwrap_or_default();
+                let sat_cfg = rt
+                    .satellites
+                    .correlate_active_satellite()
+                    .unwrap_or_else(|| rt.satellites.get_config(crate::voice::satellites::DEFAULT_SATELLITE_ID));
                 active_sat_id = sat_cfg.entity_id.clone();
                 active_sat_name = sat_cfg.name.clone();
                 agc_enabled = sat_cfg.agc_enabled;
@@ -349,6 +352,9 @@ async fn handle_connection(
                                 }
                             }
                             LiveEvent::SpeakerIdentified(ref spk) => {
+                                if session.rejected || spk.id.is_none() {
+                                    continue;
+                                }
                                 rt.record_recent_speaker(&active_sat_id, &active_sat_name, spk);
                                 let ha = Arc::clone(&rt.ha);
                                 let sat_id = active_sat_id.clone();

@@ -4,15 +4,10 @@ import { api, type VoiceHealthSummary } from "./api";
 import { AppHeader } from "./components/AppHeader";
 import { Drawer } from "./components/common";
 import { TrainerDock } from "./components/TrainerDock";
-import { TEACH_HEARD_KEY } from "./components/TeachFromMiss";
 import { RegressionUpdateDialog } from "./components/RegressionUpdateDialog";
 import { assistParseLanguage, chromeLocale, dictionaries, ensureLocale, isRtl, type Messages } from "./i18n";
 import { mergeJournalTurn } from "./lib/journalLive";
-import { ConversationsPage } from "./pages/ConversationsPage";
 import { DashboardPage } from "./pages/Dashboard";
-import { HousePage } from "./pages/HousePage";
-import { RulesPage } from "./pages/RulesPage";
-import { SettingsPage } from "./pages/SettingsPage";
 import { defaultSettings, defaultUi } from "./appDefaults";
 import { applyRoute, asHouseView, asRulesView, asSettingsView, asTab, asVoiceView, hrefFor, parseHash } from "./routes";
 import type { ConversationTurn, Dashboard, Settings, Tab, Theme, TrainerPageContext, UiState } from "./types";
@@ -20,7 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-/** Wizard + its locale packs stay out of the first paint (U-20). */
+const TEACH_HEARD_KEY = "klar_teach_heard";
+
+/** Wizard + non-home pages stay out of the first paint (U-20). */
 const Wizard = lazy(async () => {
   const mod = await import("./pages/Wizard");
   return { default: mod.Wizard };
@@ -34,6 +31,26 @@ const CommandPalette = lazy(async () => {
 const VoicePage = lazy(async () => {
   const mod = await import("./pages/VoicePage");
   return { default: mod.VoicePage };
+});
+
+const ConversationsPage = lazy(async () => {
+  const mod = await import("./pages/ConversationsPage");
+  return { default: mod.ConversationsPage };
+});
+
+const RulesPage = lazy(async () => {
+  const mod = await import("./pages/RulesPage");
+  return { default: mod.RulesPage };
+});
+
+const HousePage = lazy(async () => {
+  const mod = await import("./pages/HousePage");
+  return { default: mod.HousePage };
+});
+
+const SettingsPage = lazy(async () => {
+  const mod = await import("./pages/SettingsPage");
+  return { default: mod.SettingsPage };
 });
 
 type Loaded = { settings: boolean; ui: boolean; dashboard: boolean };
@@ -329,7 +346,13 @@ export function App() {
   };
   const teach = (heard: string) => {
     const phrase = heard.trim();
-    if (phrase) sessionStorage.setItem(TEACH_HEARD_KEY, phrase);
+    if (phrase) {
+      try {
+        sessionStorage.setItem(TEACH_HEARD_KEY, phrase);
+      } catch {
+        // private mode
+      }
+    }
     go("rules", { rules_view: "sentences" });
   };
   const replay = (text: string) => {
@@ -419,7 +442,9 @@ export function App() {
           <div className="app-body">
             {error && <div className="page"><div className="card danger">{error}</div></div>}
             {wizardNotice && ui.wizard_done ? <div className="page"><div className="card danger">{wizardNotice}</div></div> : null}
-            {!dashboard && !error && <div className="page"><div className="card">{t.loading}</div></div>}
+            {!dashboard && !error && (ui.tab === "home" || ui.tab === "house") && (
+              <div className="page"><div className="card">{t.loading}</div></div>
+            )}
             {dashboard && ui.tab === "home" && (
               <DashboardPage
                 data={dashboard}
@@ -455,65 +480,73 @@ export function App() {
               </Suspense>
             )}
             {ui.tab === "conversations" && (
-              <ConversationsPage
-                t={t}
-                locale={locale}
-                turns={journal}
-                live={journalLive}
-                onReplay={replay}
-                onTeach={teach}
-                onRefresh={() => {
-                  api.conversations().then(setJournal).catch(() => undefined);
-                }}
-              />
+              <Suspense fallback={<div className="page"><div className="card">{t.loading}</div></div>}>
+                <ConversationsPage
+                  t={t}
+                  locale={locale}
+                  turns={journal}
+                  live={journalLive}
+                  onReplay={replay}
+                  onTeach={teach}
+                  onRefresh={() => {
+                    api.conversations().then(setJournal).catch(() => undefined);
+                  }}
+                />
+              </Suspense>
             )}
             {ui.tab === "rules" && (
-              <RulesPage
-                t={t}
-                locale={locale}
-                personality={settings.personality}
-                languages={settings.languages}
-                rulesView={asRulesView(ui.rules_view)}
-                onRulesView={(view) => setUi((prev) => ({ ...prev, rules_view: view }))}
-              />
+              <Suspense fallback={<div className="page"><div className="card">{t.loading}</div></div>}>
+                <RulesPage
+                  t={t}
+                  locale={locale}
+                  personality={settings.personality}
+                  languages={settings.languages}
+                  rulesView={asRulesView(ui.rules_view)}
+                  onRulesView={(view) => setUi((prev) => ({ ...prev, rules_view: view }))}
+                />
+              </Suspense>
             )}
             {dashboard && ui.tab === "house" && (
-              <HousePage
-                data={dashboard}
-                ui={ui}
-                t={t}
-                locale={locale}
-                onUi={persistHouse}
-                onInspect={(row) => setInspectId(row?.entity_id || "")}
-                onRefresh={refresh}
-                onApply={() => setConfirmApply(true)}
-                houseView={asHouseView(ui.house_view)}
-                onHouseView={(view) => go("house", { house_view: view })}
-                inspectId={inspectId || undefined}
-              />
+              <Suspense fallback={<div className="page"><div className="card">{t.loading}</div></div>}>
+                <HousePage
+                  data={dashboard}
+                  ui={ui}
+                  t={t}
+                  locale={locale}
+                  onUi={persistHouse}
+                  onInspect={(row) => setInspectId(row?.entity_id || "")}
+                  onRefresh={refresh}
+                  onApply={() => setConfirmApply(true)}
+                  houseView={asHouseView(ui.house_view)}
+                  onHouseView={(view) => go("house", { house_view: view })}
+                  inspectId={inspectId || undefined}
+                />
+              </Suspense>
             )}
             {ui.tab === "settings" && (
-              <SettingsPage
-                t={t}
-                locale={locale}
-                onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
-                settings={settings}
-                loaded={loaded.settings}
-                onSettings={(next) => {
-                  setSettings(next);
-                  api.conversations().then(setJournal).catch(() => undefined);
-                }}
-                onTokenApplied={() => void refresh()}
-                onReplayWizard={replayWizard}
-                onRestored={() => void reloadAfterRestore()}
-                settingsView={asSettingsView(ui.settings_view)}
-                onSettingsView={(view) => go("settings", { settings_view: view })}
-                theme={theme}
-                onTheme={setTheme}
-                labReplayText={replayText}
-                labParseLanguage={assistParseLanguage(settings.languages, locale)}
-                dashboard={dashboard}
-              />
+              <Suspense fallback={<div className="page"><div className="card">{t.loading}</div></div>}>
+                <SettingsPage
+                  t={t}
+                  locale={locale}
+                  onLocale={(next) => setUi((prev) => ({ ...prev, locale: next, locale_set: true }))}
+                  settings={settings}
+                  loaded={loaded.settings}
+                  onSettings={(next) => {
+                    setSettings(next);
+                    api.conversations().then(setJournal).catch(() => undefined);
+                  }}
+                  onTokenApplied={() => void refresh()}
+                  onReplayWizard={replayWizard}
+                  onRestored={() => void reloadAfterRestore()}
+                  settingsView={asSettingsView(ui.settings_view)}
+                  onSettingsView={(view) => go("settings", { settings_view: view })}
+                  theme={theme}
+                  onTheme={setTheme}
+                  labReplayText={replayText}
+                  labParseLanguage={assistParseLanguage(settings.languages, locale)}
+                  dashboard={dashboard}
+                />
+              </Suspense>
             )}
           </div>
         </div>

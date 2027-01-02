@@ -65,6 +65,7 @@ export function VoiceModelsCard({
   const m = msg ?? (de ? dictionaries.de : dictionaries.en);
   const [uploads, setUploads] = useState<Record<string, UploadState>>({});
   const [startingAll, setStartingAll] = useState(false);
+  const [category, setCategory] = useState<"all" | "stt" | "tts" | "llm" | "core">("all");
 
   const sttModels = models.filter((m) => m.role === "stt");
   const ttsModels = models.filter((m) => m.role === "tts");
@@ -132,8 +133,40 @@ export function VoiceModelsCard({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="klar-segmented" role="tablist" aria-label={de ? "Modell-Kategorien" : "Model categories"}>
+          {(
+            [
+              { id: "all", label: de ? "Alle" : "All", count: `${sttReady + ttsReady + llmReady + coreReady}/${models.length}` },
+              { id: "stt", label: "STT", count: `${sttReady}/${sttModels.length}` },
+              { id: "tts", label: "TTS", count: `${ttsReady}/${ttsModels.length}` },
+              { id: "llm", label: de ? "Lokales LLM" : "Local LLM", count: `${llmReady}/${llmModels.length}` },
+              { id: "core", label: de ? "Basis-Pipeline" : "Core Pipeline", count: `${coreReady}/${coreModels.length}` },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={category === item.id}
+              className={category === item.id ? "is-active" : ""}
+              onClick={() => setCategory(item.id)}
+            >
+              <span>{item.label}</span>
+              <span className="voice-tab-count">{item.count}</span>
+            </button>
+          ))}
+        </div>
+        {totalDiskBytes > 0 ? (
+          <span className="mono text-xs text-muted-foreground flex items-center gap-1.5">
+            <HardDriveIcon className="size-3.5" />
+            {formatBytesMb(totalDiskBytes)}
+          </span>
+        ) : null}
+      </div>
+
       {/* 1. Local ONNX STT Models (Whisper, Parakeet TDT v3, Cohere Transcribe) */}
-      {sttModels.length > 0 ? (
+      {(category === "all" || category === "stt") && sttModels.length > 0 ? (
         <Card>
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,7 +207,7 @@ export function VoiceModelsCard({
       ) : null}
 
       {/* 2. Local ONNX TTS Models (Kokoro & Piper ONNX — Zero External Server Required) */}
-      {ttsModels.length > 0 ? (
+      {(category === "all" || category === "tts") && ttsModels.length > 0 ? (
         <Card>
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -211,7 +244,7 @@ export function VoiceModelsCard({
       ) : null}
 
       {/* 2b. Built-in Rust Local LLM Models (GGUF CPU + ONNX GPU/NPU/Hybrid) */}
-      {llmModels.length > 0 ? (
+      {(category === "all" || category === "llm") && llmModels.length > 0 ? (
         <Card>
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -254,6 +287,7 @@ export function VoiceModelsCard({
       ) : null}
 
       {/* 3. Core Klar Voice Audio & Speaker Models */}
+      {category === "all" || category === "core" ? (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -332,6 +366,7 @@ export function VoiceModelsCard({
           ))}
         </CardContent>
       </Card>
+      ) : null}
     </div>
   );
 }
@@ -364,7 +399,8 @@ function ModelCard({
   const isUploading = Boolean(uploadState);
   const hasError = Boolean(prog?.error && !isDownloading);
   const stage = prog?.stage || (isDownloading ? "downloading" : "");
-  const isBundle = model.role === "stt" || model.role === "tts";
+  const isSelectableRole = model.role === "stt" || model.role === "tts" || model.role === "llm";
+  const allowOnnxUpload = !isSelectableRole;
 
   const totalBytes = prog?.bytes_total || Math.round(model.approx_mb * 1_048_576);
   const doneBytes = prog?.bytes_done || 0;
@@ -397,7 +433,7 @@ function ModelCard({
             <Badge variant="outline" className={`text-[10px] uppercase ${roleBadgeTone(model.role)}`}>
               {roleLabel(model.role, de)}
             </Badge>
-            {model.recommended && isBundle ? (
+            {model.recommended && isSelectableRole ? (
               <Badge variant="outline" className="gap-0.5 border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px]">
                 <SparklesIcon className="size-2.5" />
                 {msg.voiceBenchRec}
@@ -544,7 +580,7 @@ function ModelCard({
         )}
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {isBundle && model.present && !isActive && onSelect ? (
+          {isSelectableRole && model.present && !isActive && onSelect ? (
             <Button type="button" size="sm" onClick={onSelect}>
               <CheckIcon className="size-3.5" />
               {de ? "Aktivieren" : "Use model"}
@@ -561,7 +597,7 @@ function ModelCard({
               {model.present ? (de ? "Neu laden" : "Re-download") : copy.download}
             </Button>
           ) : null}
-          {!isBundle ? (
+          {allowOnnxUpload ? (
             <label
               className={`voice-upload-btn inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent ${
                 isDownloading || isUploading ? "pointer-events-none opacity-50" : ""
@@ -582,7 +618,7 @@ function ModelCard({
             </label>
           ) : null}
           {model.present && !isDownloading ? (
-            <Button type="button" size="icon-sm" variant="ghost" title={copy.remove} onClick={onRemove}>
+            <Button type="button" size="icon-sm" variant="ghost" title={copy.remove} aria-label={`${copy.remove} ${model.title}`} onClick={onRemove}>
               <Trash2Icon className="size-3.5 text-muted-foreground" />
             </Button>
           ) : null}
@@ -602,6 +638,7 @@ function stageLabel(stage: string, de: boolean): string {
 function roleLabel(role: string, de: boolean): string {
   if (role === "stt") return "STT";
   if (role === "tts") return "TTS";
+  if (role === "llm") return "Rust LLM";
   if (role === "vad") return "VAD";
   if (role === "speaker") return de ? "Sprecher" : "Speaker";
   return "VoxLock";
@@ -610,6 +647,7 @@ function roleLabel(role: string, de: boolean): string {
 function roleBadgeTone(role: string): string {
   if (role === "stt") return "border-cyan-500/40 bg-cyan-500/10 text-cyan-300";
   if (role === "tts") return "border-violet-500/40 bg-violet-500/10 text-violet-300";
+  if (role === "llm") return "border-amber-500/40 bg-amber-500/10 text-amber-300";
   if (role === "vad") return "border-sky-500/35 bg-sky-500/10 text-sky-400";
   if (role === "speaker") return "border-emerald-500/35 bg-emerald-500/10 text-emerald-400";
   return "border-primary/40 bg-primary/10 text-primary";

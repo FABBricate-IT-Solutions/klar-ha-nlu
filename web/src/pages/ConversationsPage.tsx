@@ -342,29 +342,15 @@ export function ConversationsPage({
 
       <Card className="mb-4">
         <CardContent className="grid min-w-0 gap-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative min-w-0 flex-1">
-              <SearchIcon className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                value={query}
-                className="input-with-icon"
-                onChange={(ev) => setQuery(ev.target.value)}
-                placeholder={t.journalSearch}
-                aria-label={t.journalSearch}
-              />
-            </div>
-            <select
-              className="w-full sm:w-56 shrink-0"
-              value={decision}
-              onChange={(ev) => setDecision(asDecisionFilter(ev.target.value))}
-              aria-label={t.journalFilterDecision}
-            >
-              {DECISIONS.map((value) => (
-                <option key={value || "all"} value={value}>
-                  {decisionLabel(t, value)}
-                </option>
-              ))}
-            </select>
+          <div className="relative min-w-0">
+            <SearchIcon className="size-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              value={query}
+              className="input-with-icon"
+              onChange={(ev) => setQuery(ev.target.value)}
+              placeholder={t.journalSearch}
+              aria-label={t.journalSearch}
+            />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">

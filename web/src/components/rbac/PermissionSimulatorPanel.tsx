@@ -1,5 +1,5 @@
 import { BanIcon, CheckCircle2Icon, PlayIcon, ShieldAlertIcon, SparklesIcon, TableIcon, UsersIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "../../api";
@@ -169,13 +169,27 @@ export function PermissionSimulatorPanel({
     [catalog.capabilities, copy.de],
   );
 
+  const evalSeqRef = useRef(0);
+
+  const validSubject = useMemo(() => {
+    if (userId === "unknown") return userId;
+    if (userId.startsWith("group:")) {
+      const gid = userId.slice(6);
+      if (config.groups.some((g) => g.id === gid)) return userId;
+    } else if (people.some((p) => p.id === userId)) {
+      return userId;
+    }
+    return people[0]?.id ?? (config.groups[0] ? `group:${config.groups[0].id}` : "unknown");
+  }, [userId, people, config.groups]);
+
   const runEval = async (overrideUtterance?: string) => {
+    const seq = ++evalSeqRef.current;
     setBusy(true);
     setError("");
     try {
       const text = (overrideUtterance ?? utterance).trim();
-      const isGroup = userId.startsWith("group:");
-      const subject = isGroup ? { group_id: userId.slice(6), user_id: userId } : { user_id: userId };
+      const isGroup = validSubject.startsWith("group:");
+      const subject = isGroup ? { group_id: validSubject.slice(6), user_id: validSubject } : { user_id: validSubject };
       const body =
         mode === "utterance"
           ? {
@@ -193,11 +207,11 @@ export function PermissionSimulatorPanel({
               config,
             };
       const out = await api.evaluateRbac(body);
-      setResult(out);
+      if (seq === evalSeqRef.current) setResult(out);
     } catch (err) {
-      setError(String(err));
+      if (seq === evalSeqRef.current) setError(String(err));
     } finally {
-      setBusy(false);
+      if (seq === evalSeqRef.current) setBusy(false);
     }
   };
 
@@ -256,7 +270,7 @@ export function PermissionSimulatorPanel({
               </label>
               <select
                 id="klar-sim-user"
-                value={userId}
+                value={validSubject}
                 onChange={(ev) => setUserId(ev.target.value)}
                 className="w-full"
               >

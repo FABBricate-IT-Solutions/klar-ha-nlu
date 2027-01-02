@@ -2,6 +2,7 @@
 //! - Pure-Rust GGUF (`Q4_K`, `Q5_K`, `Q6_K`, `Q4_0`, `Q8_0`, `F16`) with persistent lock-free worker pool + System-Prompt KV Prefix Cache
 //! - ONNX Runtime (`ort`) GPU / NPU / Hybrid / CPU Execution Providers (CUDA, ROCm, DirectML, CoreML, WebGPU, AMD XDNA VitisAI, OpenVINO, QNN)
 
+pub mod gemma4;
 pub mod gguf;
 pub mod model;
 pub mod onnx_llm;
@@ -9,14 +10,16 @@ pub mod pool;
 pub mod quant;
 pub mod tokenizer;
 
-use crate::llm::think::strip_think_tags;
+use crate::llm::think::{strip_think_tags, ThinkStreamFilter};
 use crate::llm::types::{ChatMessage, ChatRequest, CompletionTurn, LlmError, TokenUsage};
 use crate::voice::accel::{detect_hardware, has_dynamic_gpu_ep, has_npu_ep, SttAccelerator};
 use crate::voice::models::{find_spec, MODEL_SPECS};
+use gemma4::{Gemma4KvSession, Gemma4Model};
+use gguf::GgufFile;
 use model::{GenerateParams, KvSession, LocalTransformer};
 #[cfg(feature = "voice-onnx")]
 use onnx_llm::OnnxLlmSession;
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
@@ -27,6 +30,7 @@ pub const DEFAULT_LOCAL_LLM_MODEL: &str = "qwen3-0.6b-q4";
 
 enum LoadedBackend {
     Gguf(Box<(LocalTransformer, KvSession)>),
+    Gemma4(Box<(Gemma4Model, Gemma4KvSession)>),
     #[cfg(feature = "voice-onnx")]
     Onnx(Box<OnnxLlmSession>),
 }
@@ -89,11 +93,21 @@ pub struct LocalLlmBenchSample {
     pub error: Option<String>,
 }
 
+#[derive(Debug, Clone, Default)]
+struct LoadedMeta {
+    key: Option<String>,
+    provider: Option<String>,
+    load_ms: Option<u64>,
+    kv_prefix_tokens: usize,
+}
+
 pub struct LocalLlmRuntime {
     models_dir: Mutex<PathBuf>,
     accelerator: Mutex<SttAccelerator>,
     threads: usize,
     loaded: Mutex<Option<LoadedModel>>,
+    /// Lock-free / short-lived metadata mirror so `status()` never stalls Tokio workers during generation.
+    meta: RwLock<LoadedMeta>,
 }
 
 static GLOBAL_LOCAL_LLM: OnceLock<Arc<LocalLlmRuntime>> = OnceLock::new();
@@ -118,7 +132,13 @@ impl LocalLlmRuntime {
     pub fn new(models_dir: PathBuf) -> Self {
         let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
         let threads = cores.clamp(1, 8);
-        Self { models_dir: Mutex::new(models_dir), accelerator: Mutex::new(SttAccelerator::Auto), threads, loaded: Mutex::new(None) }
+        Self {
+            models_dir: Mutex::new(models_dir),
+            accelerator: Mutex::new(SttAccelerator::Auto),
+            threads,
+            loaded: Mutex::new(None),
+            meta: RwLock::new(LoadedMeta::default()),
+        }
     }
 
     pub fn models_dir(&self) -> PathBuf {
@@ -133,7 +153,11 @@ impl LocalLlmRuntime {
         let mut guard = self.accelerator.lock();
         if *guard != accel {
             *guard = accel;
-            *self.loaded.lock() = None;
+            drop(guard);
+            if let Some(mut loaded) = self.loaded.try_lock() {
+                *loaded = None;
+                *self.meta.write() = LoadedMeta::default();
+            }
         }
     }
 
@@ -230,18 +254,11 @@ impl LocalLlmRuntime {
     pub fn status(&self) -> LocalLlmStatus {
         let accel = self.accelerator();
         let hw = detect_hardware(accel);
-        let guard = self.loaded.lock();
-        let loaded_key = guard.as_ref().map(|m| m.key.clone());
-        let load_ms = guard.as_ref().map(|m| m.load_ms);
-        let active_provider = guard.as_ref().map(|m| m.provider.clone()).unwrap_or_else(|| hw.active_provider.clone());
-        let kv_prefix_tokens = guard
-            .as_ref()
-            .map(|m| match &m.backend {
-                LoadedBackend::Gguf(pair) => pair.1.cached_len(),
-                #[cfg(feature = "voice-onnx")]
-                LoadedBackend::Onnx(_) => 0,
-            })
-            .unwrap_or(0);
+        let meta = self.meta.read().clone();
+        let loaded_key = meta.key;
+        let load_ms = meta.load_ms;
+        let active_provider = meta.provider.unwrap_or_else(|| hw.active_provider.clone());
+        let kv_prefix_tokens = meta.kv_prefix_tokens;
         let models = MODEL_SPECS
             .iter()
             .filter(|s| s.role == "llm")
@@ -285,6 +302,22 @@ impl LocalLlmRuntime {
 
     pub fn unload(&self) {
         *self.loaded.lock() = None;
+        *self.meta.write() = LoadedMeta::default();
+    }
+
+    fn sync_meta(&self, loaded: &LoadedModel) {
+        let kv_prefix_tokens = match &loaded.backend {
+            LoadedBackend::Gguf(pair) => pair.1.cached_len(),
+            LoadedBackend::Gemma4(pair) => pair.1.cached_len(),
+            #[cfg(feature = "voice-onnx")]
+            LoadedBackend::Onnx(_) => 0,
+        };
+        *self.meta.write() = LoadedMeta {
+            key: Some(loaded.key.clone()),
+            provider: Some(loaded.provider.clone()),
+            load_ms: Some(loaded.load_ms),
+            kv_prefix_tokens,
+        };
     }
 
     fn ensure_loaded<'a>(
@@ -312,14 +345,25 @@ impl LocalLlmRuntime {
                     return Err("Binary compiled without voice-onnx feature (cannot load ONNX GPU/NPU LLM)".into());
                 }
             } else {
-                let transformer = LocalTransformer::load(path, self.threads)?;
-                let session = transformer.new_session();
+                let gguf = GgufFile::load(path)?;
+                let is_gemma4 = gguf.meta_str("general.architecture").is_some_and(|a| a.eq_ignore_ascii_case("gemma4"));
                 let prov = format!("Pure-Rust GGUF CPU ({}, {}T)", Self::simd_label(), self.threads);
-                (LoadedBackend::Gguf(Box::new((transformer, session))), prov)
+                if is_gemma4 {
+                    let model = Gemma4Model::from_gguf(gguf, self.threads)?;
+                    let session = model.new_session();
+                    (LoadedBackend::Gemma4(Box::new((model, session))), prov)
+                } else {
+                    let transformer = LocalTransformer::from_gguf(gguf, self.threads)?;
+                    let session = transformer.new_session();
+                    (LoadedBackend::Gguf(Box::new((transformer, session))), prov)
+                }
             };
             let load_ms = t0.elapsed().as_millis() as u64;
             tracing::info!(model = key, is_onnx, accel = accel.as_str(), provider = %provider, load_ms, "Loaded native local LLM");
             *guard = Some(LoadedModel { key: key.to_string(), accel, provider, backend, load_ms });
+            if let Some(m) = guard.as_ref() {
+                self.sync_meta(m);
+            }
         }
         guard.as_mut().ok_or_else(|| "local LLM failed to stay loaded".to_string())
     }
@@ -353,20 +397,47 @@ impl LocalLlmRuntime {
             repeat_penalty: 1.08,
         };
 
+        let mut think_filter = (!enable_thinking).then(ThinkStreamFilter::new);
+        let mut filtered_delta = |raw_chunk: &str| -> bool {
+            if let Some(filter) = think_filter.as_mut() {
+                let safe = filter.push(raw_chunk);
+                if safe.is_empty() {
+                    true
+                } else {
+                    on_delta(&safe)
+                }
+            } else {
+                on_delta(raw_chunk)
+            }
+        };
+
         let out = match &mut loaded.backend {
             LoadedBackend::Gguf(pair) => {
                 let (transformer, session) = &mut **pair;
                 let prompt = transformer.tokenizer.format_chatml(&request.messages, enable_thinking);
                 let prompt_tokens = transformer.tokenizer.encode(&prompt);
-                transformer.generate(session, &prompt_tokens, &params, &mut on_delta)
+                transformer.generate(session, &prompt_tokens, &params, &mut filtered_delta)
+            }
+            LoadedBackend::Gemma4(pair) => {
+                let (model, session) = &mut **pair;
+                let prompt = model.tokenizer.format_chatml(&request.messages, enable_thinking);
+                let prompt_tokens = model.tokenizer.encode(&prompt);
+                model.generate(session, &prompt_tokens, &params, &mut filtered_delta)
             }
             #[cfg(feature = "voice-onnx")]
-            LoadedBackend::Onnx(sess) => sess.generate(&request.messages, enable_thinking, &params, &mut on_delta),
+            LoadedBackend::Onnx(sess) => sess.generate(&request.messages, enable_thinking, &params, &mut filtered_delta),
         }
         .map_err(|e| {
             tracing::warn!("local LLM generation failed: {e}");
             LlmError::Response
         })?;
+        self.sync_meta(loaded);
+        if let Some(filter) = think_filter.as_mut() {
+            let tail = filter.finish();
+            if !tail.is_empty() {
+                let _ = on_delta(&tail);
+            }
+        }
 
         let (text, leaked_think_tag) = if enable_thinking { (out.text, false) } else { strip_think_tags(&out.text) };
         let clean = text.trim().to_string();
@@ -391,32 +462,20 @@ impl LocalLlmRuntime {
 
     /// Real refinement micro-benchmark for any GGUF or ONNX (CPU / GPU / NPU / Hybrid) model.
     pub fn benchmark_model_with_accel(&self, model_key: &str, accel: SttAccelerator, language: &str, strict: bool) -> LocalLlmBenchSample {
-        let spec = find_spec(model_key);
-        let title = spec.map(|s| s.title.to_string()).unwrap_or_else(|| model_key.to_string());
-        let is_onnx = spec.is_some_and(|s| s.family == "onnx_llm");
-        let backend_name = if is_onnx { "onnx" } else { "gguf" }.to_string();
-        let dev_class = if !is_onnx {
-            "cpu"
-        } else {
-            match accel {
-                SttAccelerator::Gpu => "gpu",
-                SttAccelerator::Npu => "npu",
-                SttAccelerator::Hybrid => "hybrid",
-                _ => "cpu",
-            }
-        }
-        .to_string();
-
         let (key, path, resolved_onnx) = match self.resolve_model_path(model_key) {
             Ok(tuple) => tuple,
             Err(err) => {
+                let spec = find_spec(model_key);
+                let title = spec.map(|s| s.title.to_string()).unwrap_or_else(|| model_key.to_string());
+                let is_onnx = spec.is_some_and(|s| s.family == "onnx_llm");
+                let dev_class = if !is_onnx { "cpu" } else { accel.as_str() };
                 return LocalLlmBenchSample {
                     model: model_key.to_string(),
                     title,
-                    backend: backend_name,
+                    backend: if is_onnx { "onnx" } else { "gguf" }.into(),
                     accelerator: accel,
                     provider: "Unavailable".into(),
-                    device_class: dev_class,
+                    device_class: dev_class.into(),
                     cold_ms: 0,
                     ttft_ms: 0,
                     total_ms: 0,
@@ -428,6 +487,20 @@ impl LocalLlmRuntime {
                 };
             }
         };
+        let spec = find_spec(&key);
+        let title = spec.map(|s| s.title.to_string()).unwrap_or_else(|| key.clone());
+        let backend_name = if resolved_onnx { "onnx" } else { "gguf" }.to_string();
+        let dev_class = if !resolved_onnx {
+            "cpu"
+        } else {
+            match accel {
+                SttAccelerator::Gpu => "gpu",
+                SttAccelerator::Npu => "npu",
+                SttAccelerator::Hybrid => "hybrid",
+                _ => "cpu",
+            }
+        }
+        .to_string();
 
         let mut guard = self.loaded.lock();
         let t_cold = Instant::now();
@@ -475,6 +548,13 @@ impl LocalLlmRuntime {
                 let _ = transformer.generate(session, &t1, &params, |_| true);
                 let t2 = transformer.tokenizer.encode(&transformer.tokenizer.format_chatml(&msgs2, false));
                 transformer.generate(session, &t2, &params, |_| true)
+            }
+            LoadedBackend::Gemma4(pair) => {
+                let (model, session) = &mut **pair;
+                let t1 = model.tokenizer.encode(&model.tokenizer.format_chatml(&msgs1, false));
+                let _ = model.generate(session, &t1, &params, |_| true);
+                let t2 = model.tokenizer.encode(&model.tokenizer.format_chatml(&msgs2, false));
+                model.generate(session, &t2, &params, |_| true)
             }
             #[cfg(feature = "voice-onnx")]
             LoadedBackend::Onnx(sess) => {
@@ -549,6 +629,8 @@ where
             break;
         }
     }
+    // Drop receiver immediately so `tx.send()` returns Err inside spawn_blocking and aborts generation!
+    drop(rx);
     handle.await.map_err(|_| LlmError::Transport)?
 }
 

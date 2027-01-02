@@ -6,10 +6,11 @@ use crate::voice::people::{PeopleStore, Person};
 use crate::voice::satellites::SatelliteStore;
 use crate::voice::voice_match::RecognizedSpeaker;
 use futures_util::{SinkExt, StreamExt};
-use parking_lot::RwLock;
+use parking_lot::{Mutex, RwLock};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{watch, Notify};
@@ -51,6 +52,13 @@ pub struct HaBridge {
     cache: RwLock<HaDiscoveryCache>,
     reconnect: Arc<Notify>,
     on_tts_done: RwLock<Option<TtsDoneCallback>>,
+    led_locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+}
+
+enum WsExit {
+    Shutdown,
+    ReconnectNow,
+    Disconnected(String),
 }
 
 impl HaBridge {
@@ -72,6 +80,7 @@ impl HaBridge {
             cache: RwLock::new(HaDiscoveryCache::default()),
             reconnect: Arc::new(Notify::new()),
             on_tts_done: RwLock::new(None),
+            led_locks: Mutex::new(HashMap::new()),
         }
     }
 
@@ -80,7 +89,8 @@ impl HaBridge {
     }
 
     pub fn notify_credentials_changed(&self) {
-        self.reconnect.notify_waiters();
+        // notify_one() stores a permit so updates arriving during REST/connect handshakes are never dropped.
+        self.reconnect.notify_one();
     }
 
     pub fn snapshot(&self) -> HaDiscoveryCache {
@@ -150,14 +160,23 @@ impl HaBridge {
                 }
             }
 
-            if let Err(e) = self.run_websocket(&url, &token, &mut shutdown).await {
-                if *shutdown.borrow() {
-                    break;
+            match self.run_websocket(&url, &token, &mut shutdown).await {
+                WsExit::Shutdown => break,
+                WsExit::ReconnectNow => {
+                    let mut c = self.cache.write();
+                    c.connected = false;
+                    c.last_error = None;
+                    continue;
                 }
-                warn!("Voice HA WebSocket disconnected: {e}");
-                let mut c = self.cache.write();
-                c.connected = false;
-                c.last_error = Some(e);
+                WsExit::Disconnected(e) => {
+                    if *shutdown.borrow() {
+                        break;
+                    }
+                    warn!("Voice HA WebSocket disconnected: {e}");
+                    let mut c = self.cache.write();
+                    c.connected = false;
+                    c.last_error = Some(e);
+                }
             }
 
             tokio::select! {
@@ -214,13 +233,7 @@ impl HaBridge {
             }
         }
         // Sort LED rings & satellite lights first for effortless selection in Satellite cards.
-        lights.sort_by(|a, b| {
-            let is_led = |x: &HaEntityRef| {
-                let l = x.entity_id.to_ascii_lowercase();
-                l.contains("led") || l.contains("ring") || l.contains("voice") || l.contains("sat")
-            };
-            is_led(b).cmp(&is_led(a)).then_with(|| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()))
-        });
+        sort_ha_lights(&mut lights);
         stt_entities.sort_by(|a, b| {
             let a_cloud = a.entity_id == "stt.home_assistant_cloud";
             let b_cloud = b.entity_id == "stt.home_assistant_cloud";
@@ -248,41 +261,52 @@ impl HaBridge {
         Ok(())
     }
 
-    async fn run_websocket(&self, base_url: &str, token: &str, shutdown: &mut watch::Receiver<bool>) -> Result<(), String> {
+    async fn run_websocket(&self, base_url: &str, token: &str, shutdown: &mut watch::Receiver<bool>) -> WsExit {
         let ws_url = if let Some(rest) = base_url.strip_prefix("https://") {
             format!("wss://{rest}/api/websocket")
         } else if let Some(rest) = base_url.strip_prefix("http://") {
             format!("ws://{rest}/api/websocket")
         } else {
-            return Err(format!("unsupported HA URL scheme: {base_url}"));
+            return WsExit::Disconnected(format!("unsupported HA URL scheme: {base_url}"));
         };
 
-        let (mut ws, _) = timeout(Duration::from_secs(15), connect_async(&ws_url))
-            .await
-            .map_err(|_| "WS connect timed out".to_string())?
-            .map_err(|e| format!("WS connect failed: {e}"))?;
+        let (mut ws, _) = match timeout(Duration::from_secs(15), connect_async(&ws_url)).await {
+            Ok(Ok(pair)) => pair,
+            Ok(Err(e)) => return WsExit::Disconnected(format!("WS connect failed: {e}")),
+            Err(_) => return WsExit::Disconnected("WS connect timed out".to_string()),
+        };
         if let Ok(Some(Ok(Message::Text(txt)))) = timeout(Duration::from_secs(10), ws.next()).await {
             debug!("HA WS hello: {txt}");
         }
-        timeout(Duration::from_secs(10), ws.send(Message::Text(json!({"type": "auth", "access_token": token}).to_string().into())))
+        match timeout(Duration::from_secs(10), ws.send(Message::Text(json!({"type": "auth", "access_token": token}).to_string().into())))
             .await
-            .map_err(|_| "WS auth send timed out".to_string())?
-            .map_err(|e| format!("WS auth send failed: {e}"))?;
+        {
+            Ok(Ok(())) => {}
+            Ok(Err(e)) => return WsExit::Disconnected(format!("WS auth send failed: {e}")),
+            Err(_) => return WsExit::Disconnected("WS auth send timed out".to_string()),
+        }
 
         match timeout(Duration::from_secs(10), ws.next()).await {
             Ok(Some(Ok(Message::Text(txt)))) => {
                 let v: Value = serde_json::from_str(&txt).unwrap_or_default();
                 if v.get("type").and_then(|t| t.as_str()) != Some("auth_ok") {
-                    return Err(format!("HA WS auth failed: {txt}"));
+                    return WsExit::Disconnected(format!("HA WS auth failed: {txt}"));
                 }
             }
-            Ok(other) => return Err(format!("HA WS auth unexpected: {other:?}")),
-            Err(_) => return Err("HA WS auth timed out".to_string()),
+            Ok(other) => return WsExit::Disconnected(format!("HA WS auth unexpected: {other:?}")),
+            Err(_) => return WsExit::Disconnected("HA WS auth timed out".to_string()),
         }
 
-        ws.send(Message::Text(json!({"id": 1, "type": "subscribe_events", "event_type": "state_changed"}).to_string().into()))
-            .await
-            .map_err(|e| format!("WS subscribe failed: {e}"))?;
+        match timeout(
+            Duration::from_secs(10),
+            ws.send(Message::Text(json!({"id": 1, "type": "subscribe_events", "event_type": "state_changed"}).to_string().into())),
+        )
+        .await
+        {
+            Ok(Ok(())) => {}
+            Ok(Err(e)) => return WsExit::Disconnected(format!("WS subscribe failed: {e}")),
+            Err(_) => return WsExit::Disconnected("WS subscribe timed out".to_string()),
+        }
 
         {
             let mut c = self.cache.write();
@@ -299,32 +323,36 @@ impl HaBridge {
 
         loop {
             let next_msg = tokio::select! {
-                _ = shutdown.changed() => return Ok(()),
+                _ = shutdown.changed() => return WsExit::Shutdown,
                 _ = self.reconnect.notified() => {
                     info!("HA credentials updated — reconnecting WebSocket");
-                    return Ok(());
+                    return WsExit::ReconnectNow;
                 }
                 _ = heartbeat.tick() => {
                     if last_activity.elapsed() > Duration::from_secs(75) {
-                        return Err("HA WS heartbeat timeout".to_string());
+                        return WsExit::Disconnected("HA WS heartbeat timeout".to_string());
                     }
                     let id = ping_id;
                     ping_id = ping_id.wrapping_add(1).max(2);
-                    if let Err(e) = ws.send(Message::Text(json!({"id": id, "type": "ping"}).to_string().into())).await {
-                        return Err(format!("WS ping send failed: {e}"));
+                    match timeout(Duration::from_secs(10), ws.send(Message::Text(json!({"id": id, "type": "ping"}).to_string().into()))).await {
+                        Ok(Ok(())) => continue,
+                        Ok(Err(e)) => return WsExit::Disconnected(format!("WS ping send failed: {e}")),
+                        Err(_) => return WsExit::Disconnected("WS ping send timed out".to_string()),
                     }
-                    continue;
                 }
                 m = ws.next() => m,
             };
             let Some(msg) = next_msg else {
-                break;
+                return WsExit::Disconnected("HA WS stream closed".to_string());
             };
-            let msg = msg.map_err(|e| format!("WS read error: {e}"))?;
+            let msg = match msg {
+                Ok(m) => m,
+                Err(e) => return WsExit::Disconnected(format!("WS read error: {e}")),
+            };
             last_activity = Instant::now();
             let Message::Text(txt) = msg else {
                 if matches!(msg, Message::Close(_)) {
-                    break;
+                    return WsExit::Disconnected("HA WS closed by peer".to_string());
                 }
                 continue;
             };
@@ -340,12 +368,39 @@ impl HaBridge {
             let Some(entity_id) = data.get("entity_id").and_then(|s| s.as_str()) else {
                 continue;
             };
+            let new_state_obj = data.get("new_state").filter(|v| !v.is_null());
+
+            if entity_id.starts_with("light.") {
+                let mut c = self.cache.write();
+                match new_state_obj {
+                    None => {
+                        c.lights.retain(|l| l.entity_id != entity_id);
+                    }
+                    Some(ns) => {
+                        let new_state = ns.get("state").and_then(|s| s.as_str()).unwrap_or("unknown");
+                        let friendly = ns.get("attributes").and_then(|a| a.get("friendly_name")).and_then(|s| s.as_str());
+                        if let Some(existing) = c.lights.iter_mut().find(|l| l.entity_id == entity_id) {
+                            existing.state = new_state.to_string();
+                            if let Some(n) = friendly.filter(|s| !s.is_empty()) {
+                                existing.name = n.to_string();
+                            }
+                        } else {
+                            c.lights.push(HaEntityRef {
+                                entity_id: entity_id.to_string(),
+                                name: friendly.unwrap_or(entity_id).to_string(),
+                                state: new_state.to_string(),
+                            });
+                            sort_ha_lights(&mut c.lights);
+                        }
+                    }
+                }
+                continue;
+            }
             if !entity_id.starts_with("assist_satellite.") {
                 continue;
             }
-            let new_state = data.get("new_state").and_then(|ns| ns.get("state")).and_then(|s| s.as_str()).unwrap_or("unknown");
-            let friendly =
-                data.get("new_state").and_then(|ns| ns.get("attributes")).and_then(|a| a.get("friendly_name")).and_then(|s| s.as_str());
+            let new_state = new_state_obj.and_then(|ns| ns.get("state")).and_then(|s| s.as_str()).unwrap_or("unknown");
+            let friendly = new_state_obj.and_then(|ns| ns.get("attributes")).and_then(|a| a.get("friendly_name")).and_then(|s| s.as_str());
 
             if let Some(tts_ms) = self.satellites.update_state(entity_id, new_state, friendly) {
                 if let Some(cb) = self.on_tts_done.read().clone() {
@@ -355,8 +410,6 @@ impl HaBridge {
             }
             self.events.emit("satellite_state", json!({ "entity_id": entity_id, "state": new_state }));
         }
-
-        Ok(())
     }
 
     pub async fn publish_speaker(
@@ -486,28 +539,35 @@ impl HaBridge {
     /// then cleanly restore the light's previous state. Runs off the hot path in a background task.
     pub async fn flash_person_led(&self, entity_id: &str, hex_color: &str, effect: &str) -> Result<(), String> {
         let entity = entity_id.trim();
-        if !entity.starts_with("light.") || effect.eq_ignore_ascii_case("off") {
+        if !is_valid_light_entity(entity) || effect.eq_ignore_ascii_case("off") {
             return Ok(());
         }
         let (base_url, token) = self.credentials().ok_or_else(|| "HA URL / Token not configured".to_string())?;
         let rgb = hex_to_rgb(hex_color).unwrap_or([79, 138, 110]);
 
+        // Serialize concurrent flashes on the same light entity so overlapping turns never snapshot
+        // an in-progress flash as the "prior state" and leave the LED stuck on.
+        let lock = {
+            let mut map = self.led_locks.lock();
+            Arc::clone(map.entry(entity.to_string()).or_insert_with(|| Arc::new(tokio::sync::Mutex::new(()))))
+        };
+        let _led_guard = lock.lock().await;
+
         // Snapshot prior state so we can restore it cleanly after the indicator effect finishes.
-        let prior = self
+        let prior_resp = self
             .http
             .get(format!("{base_url}/api/states/{entity}"))
             .timeout(Duration::from_secs(3))
             .bearer_auth(&token)
             .send()
             .await
-            .ok()
-            .filter(|r| r.status().is_success());
-        let prior_json: Option<Value> = match prior {
-            Some(r) => r.json().await.ok(),
-            None => None,
-        };
-        let was_on = prior_json.as_ref().and_then(|v| v.get("state")).and_then(Value::as_str) == Some("on");
-        let prior_attrs = prior_json.as_ref().and_then(|v| v.get("attributes"));
+            .map_err(|e| format!("HA LED state snapshot failed: {e}"))?;
+        if !prior_resp.status().is_success() {
+            return Err(format!("HA LED entity '{entity}' unavailable (HTTP {})", prior_resp.status()));
+        }
+        let prior_json: Value = prior_resp.json().await.map_err(|e| format!("HA LED state parse error: {e}"))?;
+        let was_on = prior_json.get("state").and_then(Value::as_str) == Some("on");
+        let prior_attrs = prior_json.get("attributes");
 
         let turn_on = |rgb_c: [u8; 3], bri_pct: u8, transition: f32| {
             let http = self.http.clone();
@@ -609,8 +669,34 @@ impl HaBridge {
     }
 }
 
+pub fn sort_ha_lights(lights: &mut [HaEntityRef]) {
+    lights.sort_by(|a, b| {
+        let is_led = |x: &HaEntityRef| {
+            let id_l = x.entity_id.to_ascii_lowercase();
+            let name_l = x.name.to_ascii_lowercase();
+            id_l.contains("led")
+                || id_l.contains("ring")
+                || id_l.contains("voice")
+                || id_l.contains("sat")
+                || name_l.contains("led")
+                || name_l.contains("ring")
+        };
+        is_led(b).cmp(&is_led(a)).then_with(|| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()))
+    });
+}
+
+fn is_valid_light_entity(entity_id: &str) -> bool {
+    let Some(obj) = entity_id.strip_prefix("light.") else {
+        return false;
+    };
+    !obj.is_empty() && obj.len() <= 128 && obj.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
+
 fn hex_to_rgb(hex: &str) -> Option<[u8; 3]> {
     let s = hex.trim().strip_prefix('#')?;
+    if !s.is_ascii() {
+        return None;
+    }
     if s.len() == 6 {
         let r = u8::from_str_radix(&s[0..2], 16).ok()?;
         let g = u8::from_str_radix(&s[2..4], 16).ok()?;

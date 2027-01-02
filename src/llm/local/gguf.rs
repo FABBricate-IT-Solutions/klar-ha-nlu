@@ -13,6 +13,9 @@ pub enum GgmlType {
     F32 = 0,
     F16 = 1,
     Q4_0 = 2,
+    Q4_1 = 3,
+    Q5_0 = 6,
+    Q5_1 = 7,
     Q8_0 = 8,
     Q4K = 12,
     Q5K = 13,
@@ -26,6 +29,9 @@ impl GgmlType {
             0 => Ok(Self::F32),
             1 => Ok(Self::F16),
             2 => Ok(Self::Q4_0),
+            3 => Ok(Self::Q4_1),
+            6 => Ok(Self::Q5_0),
+            7 => Ok(Self::Q5_1),
             8 => Ok(Self::Q8_0),
             12 => Ok(Self::Q4K),
             13 => Ok(Self::Q5K),
@@ -38,7 +44,7 @@ impl GgmlType {
     pub const fn block_size(self) -> usize {
         match self {
             Self::F32 | Self::F16 | Self::Bf16 => 1,
-            Self::Q4_0 | Self::Q8_0 => 32,
+            Self::Q4_0 | Self::Q4_1 | Self::Q5_0 | Self::Q5_1 | Self::Q8_0 => 32,
             Self::Q4K | Self::Q5K | Self::Q6K => 256,
         }
     }
@@ -48,6 +54,9 @@ impl GgmlType {
             Self::F32 => 4,
             Self::F16 | Self::Bf16 => 2,
             Self::Q4_0 => 18,
+            Self::Q4_1 => 20,
+            Self::Q5_0 => 22,
+            Self::Q5_1 => 24,
             Self::Q8_0 => 34,
             Self::Q4K => 144,
             Self::Q5K => 176,
@@ -57,10 +66,10 @@ impl GgmlType {
 
     pub fn row_bytes(self, n_cols: usize) -> Result<usize, String> {
         let bs = self.block_size();
-        if !n_cols.is_multiple_of(bs) {
+        if n_cols == 0 || !n_cols.is_multiple_of(bs) {
             return Err(format!("row width {n_cols} not divisible by block size {bs} for {self:?}"));
         }
-        Ok((n_cols / bs) * self.type_size())
+        (n_cols / bs).checked_mul(self.type_size()).ok_or_else(|| format!("row_bytes overflow for width {n_cols}"))
     }
 }
 
@@ -82,6 +91,7 @@ pub enum GgufValue {
     I32Array(Vec<i32>),
     U32Array(Vec<u32>),
     F32Array(Vec<f32>),
+    BoolArray(Vec<bool>),
     OtherArray,
 }
 
@@ -128,6 +138,20 @@ impl GgufValue {
             _ => None,
         }
     }
+
+    pub fn as_u32_array(&self) -> Option<&[u32]> {
+        match self {
+            Self::U32Array(v) => Some(v.as_slice()),
+            _ => None,
+        }
+    }
+
+    pub fn as_bool_array(&self) -> Option<&[bool]> {
+        match self {
+            Self::BoolArray(v) => Some(v.as_slice()),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -149,8 +173,16 @@ impl GgufFile {
     pub fn load(path: &Path) -> Result<Self, String> {
         let mut file = File::open(path).map_err(|e| format!("open GGUF {}: {e}", path.display()))?;
         let size = file.metadata().map(|m| m.len() as usize).unwrap_or(0);
-        let mut bytes = Vec::with_capacity(size);
-        file.read_to_end(&mut bytes).map_err(|e| format!("read GGUF {}: {e}", path.display()))?;
+        // Exact-size allocation avoids Vec doubling capacity (saving 3–5 GB peak RAM on Gemma 4 E2B/E4B).
+        let bytes = if size > 0 {
+            let mut buf = vec![0u8; size];
+            file.read_exact(&mut buf).map_err(|e| format!("read GGUF {}: {e}", path.display()))?;
+            buf
+        } else {
+            let mut buf = Vec::new();
+            file.read_to_end(&mut buf).map_err(|e| format!("read GGUF {}: {e}", path.display()))?;
+            buf
+        };
         Self::from_bytes(bytes)
     }
 
@@ -194,7 +226,12 @@ impl GgufFile {
             }
             let ggml_type = GgmlType::from_u32(cur.read_u32()?)?;
             let offset = usize::try_from(cur.read_u64()?).map_err(|_| "tensor offset overflow".to_string())?;
-            let n_rows: usize = dims[1..].iter().copied().product::<usize>().max(1);
+            let n_rows: usize = dims[1..]
+                .iter()
+                .copied()
+                .try_fold(1usize, usize::checked_mul)
+                .ok_or_else(|| format!("tensor {name} row count overflow"))?
+                .max(1);
             let byte_len = ggml_type.row_bytes(dims[0])?.checked_mul(n_rows).ok_or_else(|| "tensor byte_len overflow".to_string())?;
             tensors.insert(name, TensorInfo { dims, ggml_type, offset, byte_len });
         }
@@ -228,6 +265,25 @@ impl GgufFile {
 
     pub fn meta_f32(&self, key: &str) -> Option<f32> {
         self.metadata.get(key).and_then(GgufValue::as_f32)
+    }
+
+    pub fn meta_bool_array(&self, key: &str) -> Option<&[bool]> {
+        self.metadata.get(key).and_then(GgufValue::as_bool_array)
+    }
+
+    pub fn meta_usize_per_layer(&self, key: &str, n_layers: usize) -> Option<Vec<usize>> {
+        let val = self.metadata.get(key)?;
+        if let Some(arr) = val.as_u32_array() {
+            if arr.len() == n_layers {
+                return Some(arr.iter().map(|&v| v as usize).collect());
+            }
+        }
+        if let Some(arr) = val.as_i32_array() {
+            if arr.len() == n_layers && arr.iter().all(|&v| v >= 0) {
+                return Some(arr.iter().map(|&v| v as usize).collect());
+            }
+        }
+        val.as_usize().map(|scalar| vec![scalar; n_layers])
     }
 }
 
@@ -319,7 +375,22 @@ fn read_value(cur: &mut Cursor<'_>, vtype: u32, key: &str) -> Result<GgufValue, 
 fn read_array(cur: &mut Cursor<'_>, key: &str) -> Result<GgufValue, String> {
     let elem_type = cur.read_u32()?;
     let len = usize::try_from(cur.read_u64()?).map_err(|_| "array length overflow".to_string())?;
-    let keep = matches!(key, "tokenizer.ggml.tokens" | "tokenizer.ggml.merges" | "tokenizer.ggml.token_type" | "tokenizer.ggml.scores");
+    let keep = matches!(key, "tokenizer.ggml.tokens" | "tokenizer.ggml.merges" | "tokenizer.ggml.token_type" | "tokenizer.ggml.scores")
+        || key.ends_with(".sliding_window_pattern")
+        || key.ends_with(".feed_forward_length")
+        || key.ends_with(".head_count_kv")
+        || key.ends_with(".head_count");
+    let rem = cur.buf.len().saturating_sub(cur.pos);
+    let min_elem = match elem_type {
+        0 | 1 | 7 => 1usize,
+        2 | 3 => 2,
+        4..=6 => 4,
+        8 | 10..=12 => 8,
+        _ => return Err(format!("unsupported GGUF array element type {elem_type} for '{key}'")),
+    };
+    if len > rem / min_elem {
+        return Err(format!("GGUF array '{key}' length {len} exceeds remaining file bytes ({rem})"));
+    }
     match elem_type {
         8 => {
             if keep {
@@ -372,7 +443,16 @@ fn read_array(cur: &mut Cursor<'_>, key: &str) -> Result<GgufValue, String> {
                 Ok(GgufValue::OtherArray)
             }
         }
-        0 | 1 | 7 => {
+        7 => {
+            if keep {
+                let raw = cur.read_bytes(len)?;
+                Ok(GgufValue::BoolArray(raw.iter().map(|&b| b != 0).collect()))
+            } else {
+                cur.read_bytes(len)?;
+                Ok(GgufValue::OtherArray)
+            }
+        }
+        0 | 1 => {
             cur.read_bytes(len)?;
             Ok(GgufValue::OtherArray)
         }

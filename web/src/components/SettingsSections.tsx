@@ -78,155 +78,199 @@ export function SettingsVoiceSection({
   locale: Locale;
   llmReady: boolean;
 }) {
+  const de = locale.toLowerCase().startsWith("de");
+  const [subTab, setSubTab] = useState<"style" | "prompts">("style");
   const pinned = settings.languages[0] || locale;
   const voice = isPersonality(settings.personality) ? settings.personality : "default";
   const sysLen = (settings.system_prompt || "").length;
   const sysPct = Math.min(100, Math.round((sysLen / 8000) * 100));
   return (
-    <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-12 items-start">
-      <Card className="lg:col-span-7 klar-surface-card">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2">
-            <MicIcon className="size-4 text-primary" aria-hidden="true" />
-            {t.voice}
-          </CardTitle>
-          <CardDescription>{t.voiceHint}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel>{t.personality}</FieldLabel>
-              <SearchSelect
-                value={voice}
-                options={PERSONALITIES.map((id) => ({
-                  value: id,
-                  label: personalityLabel(t, id, settings.custom_voice_name),
-                }))}
-                onChange={(value) => {
-                  if (isPersonality(value)) onSettings({ ...settings, personality: value });
-                }}
-                allowEmpty={false}
-                placeholder={t.personality}
-              />
-            </Field>
-            {voice === "custom" ? (
-              <CustomVoiceInterview t={t} language={pinned} settings={settings} onSettings={onSettings} />
-            ) : (
-              <PersonalityPrompt t={t} personality={voice} language={pinned} />
-            )}
-            {llmReady && voice !== "custom" ? (
-              <Field>
-                <Button variant="outline" size="sm" type="button" onClick={() => onSettings({ ...settings, personality: "custom" })}>
-                  <SparklesIcon className="size-3.5" />
-                  {t.customVoice}
-                </Button>
-              </Field>
-            ) : null}
-            <Field>
-              <FieldLabel htmlFor="klar-extra-prompt">{t.extraPrompt}</FieldLabel>
-              <Textarea
-                id="klar-extra-prompt"
-                value={settings.extra_prompt || ""}
-                onChange={(ev) => onSettings({ ...settings, extra_prompt: ev.target.value })}
-              />
-              <FieldDescription>{t.extraPromptHint}</FieldDescription>
-            </Field>
-            <Field>
-              <div className="flex items-center justify-between gap-2">
-                <FieldLabel htmlFor="klar-system-prompt">{t.systemPrompt}</FieldLabel>
-                <span className="mono text-[11px] text-muted-foreground">{sysLen} / 8000</span>
-              </div>
-              <Textarea
-                id="klar-system-prompt"
-                maxLength={8000}
-                value={settings.system_prompt || ""}
-                onChange={(ev) => onSettings({ ...settings, system_prompt: ev.target.value })}
-              />
-              {sysLen > 0 ? (
-                <div className="klar-kpi-meter" aria-hidden="true">
-                  <span className="is-brand" style={{ width: `${sysPct}%` }} />
-                </div>
-              ) : null}
-              <FieldDescription>{t.systemPromptHint}</FieldDescription>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="klar-segmented" role="tablist" aria-label={de ? "Persönlichkeit Bereiche" : "Personality sections"}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "style"}
+          className={subTab === "style" ? "is-active" : ""}
+          onClick={() => setSubTab("style")}
+        >
+          <MicIcon className="size-3.5" />
+          {de ? "Persönlichkeit & Sprach-Verhalten" : "Personality & Speech Behavior"}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "prompts"}
+          className={subTab === "prompts" ? "is-active" : ""}
+          onClick={() => setSubTab("prompts")}
+        >
+          <SparklesIcon className="size-3.5" />
+          {de ? "System- & Zusatz-Prompts" : "System & Extra Prompts"}
+          {sysLen > 0 ? <span className="voice-tab-count">{sysLen}</span> : null}
+        </button>
+      </div>
 
-      <Card className="lg:col-span-5 klar-surface-card">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <SparklesIcon className="size-4 text-primary" aria-hidden="true" />
-            {locale.toLowerCase().startsWith("de") ? "Sprach-Verhalten & Einheiten" : "Speech Behavior & Units"}
-          </CardTitle>
-          <CardDescription>
-            {locale.toLowerCase().startsWith("de")
-              ? "Antwort-Veredelung, Satelliten-Verhalten und Maßeinheiten."
-              : "Response refinement, satellite behavior, and measurement units."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <SettingsToggle
-              id="klar-refine-speech"
-              label={t.refineSpeech}
-              description={t.refineSpeechHint}
-              checked={Boolean(settings.refine_speech)}
-              onCheckedChange={(on) => onSettings({
-                ...settings,
-                refine_speech: on,
-                refine_bands: on && effectiveRefineBands(settings).length === 0 ? ["status"] : settings.refine_bands,
-              })}
-            />
-            {settings.refine_speech ? (
-              <div className="flex flex-col gap-2.5 rounded-xl border border-primary/25 bg-primary/5 p-3">
-                {REFINE_BANDS.map((band) => (
-                  <SettingsToggle
-                    key={band}
-                    id={`klar-refine-band-${band}`}
-                    label={refineBandLabel(t, band)}
-                    description={refineBandHint(t, band)}
-                    checked={effectiveRefineBands(settings).includes(band)}
-                    onCheckedChange={(checked) => onSettings({ ...settings, refine_bands: toggleRefineBand(settings, band, checked) })}
+      {subTab === "style" ? (
+        <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-12 items-start">
+          <Card className="lg:col-span-6 klar-surface-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2">
+                <MicIcon className="size-4 text-primary" aria-hidden="true" />
+                {t.voice}
+              </CardTitle>
+              <CardDescription>{t.voiceHint}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel>{t.personality}</FieldLabel>
+                  <SearchSelect
+                    value={voice}
+                    options={PERSONALITIES.map((id) => ({
+                      value: id,
+                      label: personalityLabel(t, id, settings.custom_voice_name),
+                    }))}
+                    onChange={(value) => {
+                      if (isPersonality(value)) onSettings({ ...settings, personality: value });
+                    }}
+                    allowEmpty={false}
+                    placeholder={t.personality}
                   />
-                ))}
-                <FieldDescription className="text-xs px-1">{t.refineBandsHint}</FieldDescription>
-              </div>
-            ) : null}
-            <SettingsToggle
-              id="klar-quiet-ack"
-              label={t.quietAck}
-              description={t.quietAckHint}
-              checked={Boolean(settings.quiet_ack)}
-              onCheckedChange={(checked) => onSettings({ ...settings, quiet_ack: checked })}
-            />
-            <SettingsToggle
-              id="klar-satellite-followup"
-              label={t.satelliteFollowup}
-              description={t.satelliteFollowupHint}
-              checked={Boolean(settings.satellite_followup)}
-              onCheckedChange={(checked) => onSettings({ ...settings, satellite_followup: checked })}
-            />
-            <Field>
-              <FieldLabel>{t.unitSystem}</FieldLabel>
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
-                value={[settings.unit_system === "imperial" ? "imperial" : "metric"]}
-                onValueChange={(next) => {
-                  const value = next[0];
-                  if (value === "metric" || value === "imperial") onSettings({ ...settings, unit_system: value });
-                }}
-                aria-label={t.unitSystem}
-              >
-                <ToggleGroupItem value="metric">{t.unitMetric}</ToggleGroupItem>
-                <ToggleGroupItem value="imperial">{t.unitImperial}</ToggleGroupItem>
-              </ToggleGroup>
-              <FieldDescription>{t.unitSystemHint}</FieldDescription>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+                </Field>
+                {voice === "custom" ? (
+                  <CustomVoiceInterview t={t} language={pinned} settings={settings} onSettings={onSettings} />
+                ) : (
+                  <PersonalityPrompt t={t} personality={voice} language={pinned} />
+                )}
+                {llmReady && voice !== "custom" ? (
+                  <Field>
+                    <Button variant="outline" size="sm" type="button" onClick={() => onSettings({ ...settings, personality: "custom" })}>
+                      <SparklesIcon className="size-3.5" />
+                      {t.customVoice}
+                    </Button>
+                  </Field>
+                ) : null}
+              </FieldGroup>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-6 klar-surface-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <SparklesIcon className="size-4 text-primary" aria-hidden="true" />
+                {de ? "Sprach-Verhalten & Einheiten" : "Speech Behavior & Units"}
+              </CardTitle>
+              <CardDescription>
+                {de
+                  ? "Antwort-Veredelung, Satelliten-Verhalten und Maßeinheiten."
+                  : "Response refinement, satellite behavior, and measurement units."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <SettingsToggle
+                  id="klar-refine-speech"
+                  label={t.refineSpeech}
+                  description={t.refineSpeechHint}
+                  checked={Boolean(settings.refine_speech)}
+                  onCheckedChange={(on) => onSettings({
+                    ...settings,
+                    refine_speech: on,
+                    refine_bands: on && effectiveRefineBands(settings).length === 0 ? ["status"] : settings.refine_bands,
+                  })}
+                />
+                {settings.refine_speech ? (
+                  <div className="flex flex-col gap-2.5 rounded-xl border border-primary/25 bg-primary/5 p-3">
+                    {REFINE_BANDS.map((band) => (
+                      <SettingsToggle
+                        key={band}
+                        id={`klar-refine-band-${band}`}
+                        label={refineBandLabel(t, band)}
+                        description={refineBandHint(t, band)}
+                        checked={effectiveRefineBands(settings).includes(band)}
+                        onCheckedChange={(checked) => onSettings({ ...settings, refine_bands: toggleRefineBand(settings, band, checked) })}
+                      />
+                    ))}
+                    <FieldDescription className="text-xs px-1">{t.refineBandsHint}</FieldDescription>
+                  </div>
+                ) : null}
+                <SettingsToggle
+                  id="klar-quiet-ack"
+                  label={t.quietAck}
+                  description={t.quietAckHint}
+                  checked={Boolean(settings.quiet_ack)}
+                  onCheckedChange={(checked) => onSettings({ ...settings, quiet_ack: checked })}
+                />
+                <SettingsToggle
+                  id="klar-satellite-followup"
+                  label={t.satelliteFollowup}
+                  description={t.satelliteFollowupHint}
+                  checked={Boolean(settings.satellite_followup)}
+                  onCheckedChange={(checked) => onSettings({ ...settings, satellite_followup: checked })}
+                />
+                <Field>
+                  <FieldLabel>{t.unitSystem}</FieldLabel>
+                  <ToggleGroup
+                    variant="outline"
+                    spacing={0}
+                    value={[settings.unit_system === "imperial" ? "imperial" : "metric"]}
+                    onValueChange={(next) => {
+                      const value = next[0];
+                      if (value === "metric" || value === "imperial") onSettings({ ...settings, unit_system: value });
+                    }}
+                    aria-label={t.unitSystem}
+                  >
+                    <ToggleGroupItem value="metric">{t.unitMetric}</ToggleGroupItem>
+                    <ToggleGroupItem value="imperial">{t.unitImperial}</ToggleGroupItem>
+                  </ToggleGroup>
+                  <FieldDescription>{t.unitSystemHint}</FieldDescription>
+                </Field>
+              </FieldGroup>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <Card className="klar-surface-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <SparklesIcon className="size-4 text-primary" aria-hidden="true" />
+              {de ? "System- & Zusatz-Prompts" : "System & Extra Prompts"}
+            </CardTitle>
+            <CardDescription>{t.systemPromptHint}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="klar-extra-prompt">{t.extraPrompt}</FieldLabel>
+                <Textarea
+                  id="klar-extra-prompt"
+                  value={settings.extra_prompt || ""}
+                  onChange={(ev) => onSettings({ ...settings, extra_prompt: ev.target.value })}
+                />
+                <FieldDescription>{t.extraPromptHint}</FieldDescription>
+              </Field>
+              <Field>
+                <div className="flex items-center justify-between gap-2">
+                  <FieldLabel htmlFor="klar-system-prompt">{t.systemPrompt}</FieldLabel>
+                  <span className="mono text-[11px] text-muted-foreground">{sysLen} / 8000</span>
+                </div>
+                <Textarea
+                  id="klar-system-prompt"
+                  maxLength={8000}
+                  value={settings.system_prompt || ""}
+                  onChange={(ev) => onSettings({ ...settings, system_prompt: ev.target.value })}
+                />
+                {sysLen > 0 ? (
+                  <div className="klar-kpi-meter" aria-hidden="true">
+                    <span className="is-brand" style={{ width: `${sysPct}%` }} />
+                  </div>
+                ) : null}
+                <FieldDescription>{t.systemPromptHint}</FieldDescription>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
@@ -463,13 +507,46 @@ export function SettingsEngineSection({
   onTheme: (theme: Theme) => void;
 }) {
   const de = (locale || "").toLowerCase().startsWith("de");
+  const [engineTab, setEngineTab] = useState<"core" | "tools" | "chrome">("core");
   const syncInterval = settings.home_sync_interval_secs ?? 60;
   const syncPresets = [15, 30, 60, 180, 300, 900, 1800, 0];
   return (
-    <div className="grid min-w-0 gap-4">
-      {loaded ? (
-        <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-2 items-start">
-          <Card className="klar-surface-card">
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="klar-segmented" role="tablist" aria-label={de ? "Engine-Bereiche" : "Engine sections"}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={engineTab === "core"}
+          className={engineTab === "core" ? "is-active" : ""}
+          onClick={() => setEngineTab("core")}
+        >
+          <CpuIcon className="size-3.5" />
+          {de ? "NLU & Haus-Sync" : "NLU & Home Sync"}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={engineTab === "tools"}
+          className={engineTab === "tools" ? "is-active" : ""}
+          onClick={() => setEngineTab("tools")}
+        >
+          <WrenchIcon className="size-3.5" />
+          {de ? "Web, News & Tools" : "Web, News & Tools"}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={engineTab === "chrome"}
+          className={engineTab === "chrome" ? "is-active" : ""}
+          onClick={() => setEngineTab("chrome")}
+        >
+          <ShieldCheckIcon className="size-3.5" />
+          {de ? "Darstellung & Token" : "Appearance & Token"}
+        </button>
+      </div>
+
+      {loaded && engineTab === "core" ? (
+        <Card className="klar-surface-card">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2">
                 <CpuIcon className="size-4 text-primary" aria-hidden="true" />
@@ -555,8 +632,10 @@ export function SettingsEngineSection({
               </FieldGroup>
             </CardContent>
           </Card>
+      ) : null}
 
-          <Card className="klar-surface-card">
+      {loaded && engineTab === "tools" ? (
+        <Card className="klar-surface-card">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2">
                 <WrenchIcon className="size-4 text-primary" aria-hidden="true" />
@@ -598,8 +677,8 @@ export function SettingsEngineSection({
               </FieldGroup>
             </CardContent>
           </Card>
-        </div>
       ) : null}
+      {engineTab === "chrome" || !loaded ? (
       <Card className="klar-surface-card">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2">
@@ -644,6 +723,7 @@ export function SettingsEngineSection({
           </Field>
         </CardContent>
       </Card>
+      ) : null}
     </div>
   );
 }

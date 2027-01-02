@@ -102,8 +102,10 @@ impl MatvecPool {
         self.shared.next_chunk.store(0, Ordering::Relaxed);
         self.shared.done_workers.store(0, Ordering::Relaxed);
         *self.shared.job.lock() = Some(Arc::clone(&job));
-        self.shared.epoch.fetch_add(1, Ordering::Release);
-        if self.shared.parked_workers.load(Ordering::Acquire) > 0 {
+        // SeqCst pairs with worker's SeqCst parked_workers.fetch_add + epoch.load to forbid Store-Load
+        // reordering on weak memory models (ARM64/aarch64) that could otherwise cause a lost wakeup.
+        self.shared.epoch.fetch_add(1, Ordering::SeqCst);
+        if self.shared.parked_workers.load(Ordering::SeqCst) > 0 {
             let _g = self.shared.wake_lock.lock();
             self.shared.wake_cv.notify_all();
         }
@@ -176,19 +178,19 @@ fn worker_loop(shared: Arc<SharedState>, total_threads: usize) {
                 spins += 1;
                 std::hint::spin_loop();
             } else {
-                shared.parked_workers.fetch_add(1, Ordering::Release);
+                shared.parked_workers.fetch_add(1, Ordering::SeqCst);
                 let mut g = shared.wake_lock.lock();
-                let e2 = shared.epoch.load(Ordering::Acquire);
+                let e2 = shared.epoch.load(Ordering::SeqCst);
                 if e2 != seen_epoch {
-                    shared.parked_workers.fetch_sub(1, Ordering::Release);
+                    shared.parked_workers.fetch_sub(1, Ordering::SeqCst);
                     break e2;
                 }
                 if shared.shutdown.load(Ordering::Acquire) {
-                    shared.parked_workers.fetch_sub(1, Ordering::Release);
+                    shared.parked_workers.fetch_sub(1, Ordering::SeqCst);
                     return;
                 }
                 shared.wake_cv.wait(&mut g);
-                shared.parked_workers.fetch_sub(1, Ordering::Release);
+                shared.parked_workers.fetch_sub(1, Ordering::SeqCst);
                 spins = 0;
             }
         };

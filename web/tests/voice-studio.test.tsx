@@ -209,6 +209,7 @@ describe("Klar Voice routing & Studio UI", () => {
     await user.click(screen.getByRole("tab", { name: /Models/i }));
     expect(screen.getByText(/~2\.3 MB/)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: /System & Logs/i }));
+    await user.click(screen.getByRole("tab", { name: /Live Logs/i }));
     expect(screen.getByText("[wyoming]")).toBeInTheDocument();
     expect(screen.queryByText(/Invalid Date/)).not.toBeInTheDocument();
   });
@@ -541,7 +542,7 @@ describe("Klar Voice routing & Studio UI", () => {
       <VoiceEngine status={sampleStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={onRefresh} />,
     );
 
-    await user.click(screen.getByRole("tab", { name: /Spracherkennung \(STT\)/i }));
+    await user.click(screen.getByRole("tab", { name: /Spracheingabe \(STT\)/i }));
     const protocolSelect = screen.getByLabelText("Protokoll");
     await user.selectOptions(protocolSelect, "ha_stt");
 
@@ -724,7 +725,7 @@ describe("Klar Voice routing & Studio UI", () => {
     const { user } = renderUi(
       <VoiceEngine status={sampleStatus} logs={[]} locale="de" copy={voiceCopy("de")} onRefresh={() => {}} />,
     );
-    await user.click(screen.getByRole("tab", { name: /Sprachausgabe & Cache/i }));
+    await user.click(screen.getByRole("tab", { name: /Sprachausgabe \(TTS\)/i }));
     await user.click(screen.getByRole("button", { name: "512" }));
     await user.click(screen.getByRole("button", { name: "64M" }));
     await user.selectOptions(screen.getByLabelText("Lebensdauer (TTL)"), "3600");
@@ -736,6 +737,71 @@ describe("Klar Voice routing & Studio UI", () => {
         tts_cache_ttl_s: 3600,
       }),
     );
+    patchSpy.mockRestore();
+  });
+
+  it("renders Smartphone & Browser Assist card and auto-matches LED ring entity in VoiceSatellites", async () => {
+    const hwSat: SatelliteView = {
+      entity_id: "assist_satellite.satellite1_db12c8_assist_satellit",
+      name: "Wohnzimmer Satellite",
+      state: "idle",
+      area: "Wohnzimmer",
+      voice_match_enabled: true,
+      trimming_enabled: true,
+      denoise_enabled: true,
+      isolation_enabled: true,
+      chime_cut_ms: 0,
+      policy: "groups",
+      allowed_people: [],
+      allowed_groups: [],
+      eos_override: "turbo",
+      recognition_threshold_override: null,
+      other_voice_threshold_override: null,
+      led_indicator_enabled: false,
+      led_entity: null,
+      led_effect: "breathe",
+      last_speaker: null,
+      last_transcript: null,
+      last_seen_at: null,
+    };
+    const appSat: SatelliteView = {
+      ...hwSat,
+      entity_id: "assist_satellite.default",
+      name: "Smartphone & Browser Assist",
+      area: null,
+      policy: "anyone",
+      eos_override: null,
+    };
+    const lights = [
+      { entity_id: "light.kuche", name: "Küche Licht", state: "off" },
+      { entity_id: "light.satellite1_db12c8_led_ring", name: "Wohnzimmer Satellite LED Ring", state: "off" },
+    ];
+    const patchSpy = vi.spyOn(voiceApi, "patchSatellite").mockResolvedValue(hwSat);
+    const { user } = renderUi(
+      <VoiceSatellites
+        satellites={[hwSat, appSat]}
+        people={[]}
+        haLights={lights}
+        settings={sampleStatus.settings}
+        locale="de"
+        copy={voiceCopy("de")}
+        onEnrollSatellite={() => {}}
+        onRefresh={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("Smartphone & Browser Assist")).toBeInTheDocument();
+    expect(screen.getByText("App / Browser")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Stimme im Browser trainieren/i })).toBeInTheDocument();
+
+    const ledTabs = screen.getAllByRole("tab", { name: /LED-Farbe/i });
+    await user.click(ledTabs[0]);
+    const ledSwitch = screen.getByRole("switch", { name: /Wohnzimmer Satellite.*LED/i });
+    await user.click(ledSwitch);
+    expect(patchSpy).toHaveBeenCalledWith("assist_satellite.satellite1_db12c8_assist_satellit", {
+      led_indicator_enabled: true,
+      led_entity: "light.satellite1_db12c8_led_ring",
+    });
     patchSpy.mockRestore();
   });
 });

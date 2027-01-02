@@ -9,6 +9,7 @@ import {
   ThermometerIcon,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import "../wizard.css";
 import { api, type LanguagePack } from "../api";
 import { KlarBrand } from "../components/KlarBrand";
 import { applyOnboardingPatch } from "../components/onboarding/applyOnboardingPatch";

@@ -164,6 +164,30 @@ kind = "logic"
 job = "Execute pure-Rust quantized Qwen2/Qwen3/Llama/SmolLM2 transformer decoding with KV prefix cache reuse."
 
 [[responsibility.module]]
+path = "src/llm/local/gemma4.rs"
+owner = "engine"
+kind = "logic"
+job = "Execute pure-Rust quantized Google Gemma 4 E2B/E4B transformer decoding with PLE, SWA, and shared KV cache."
+
+[[responsibility.module]]
+path = "src/llm/local/quant.rs"
+owner = "engine"
+kind = "logic"
+job = "Dequantize GGUF tensor blocks and compute safe integer Q8 activation dot products."
+
+[[responsibility.module]]
+path = "src/voice/satellites.rs"
+owner = "engine"
+kind = "logic"
+job = "Persist and correlate Assist Satellites (hardware and built-in Smartphone/Browser Assist), policies, and enrollment sessions."
+
+[[responsibility.module]]
+path = "web/src/components/wizard/KlarVoiceSetupCard.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Interactive Klar Voice local STT/TTS/hardware setup step inside the First Start Wizard."
+
+[[responsibility.module]]
 path = "web/src/pages/CustomPage.tsx"
 owner = "operator-ui"
 kind = "logic"

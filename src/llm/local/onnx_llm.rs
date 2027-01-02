@@ -36,6 +36,8 @@ pub struct OnnxLlmSession {
     /// while `prefill` executes the full prompt in parallel on GPU/NPU (`SessionRole::Encoder`).
     decode: Option<Session>,
     tokenizer: HfBpeTokenizer,
+    cfg_kv_heads: usize,
+    cfg_head_dim: usize,
     pub accel: SttAccelerator,
     pub active_provider: String,
     pub is_qwen3: bool,
@@ -49,31 +51,52 @@ impl OnnxLlmSession {
             return Err(format!("ONNX LLM model missing: {}", model_path.display()));
         }
         let runtime_eps = available_runtime_providers();
+        let has_gpu = runtime_eps.iter().any(|p| matches!(p.as_str(), "cuda" | "rocm" | "webgpu" | "directml" | "coreml"));
+        let has_npu = runtime_eps.iter().any(|p| matches!(p.as_str(), "vitis" | "openvino" | "qnn" | "coreml"));
         if strict {
             match accel {
-                SttAccelerator::Gpu
-                    if !runtime_eps.iter().any(|p| matches!(p.as_str(), "cuda" | "rocm" | "webgpu" | "directml" | "coreml")) =>
-                {
+                SttAccelerator::Gpu if !has_gpu => {
                     return Err("No dynamic GPU Execution Provider available in ONNX Runtime".into());
                 }
-                SttAccelerator::Npu if !runtime_eps.iter().any(|p| matches!(p.as_str(), "vitis" | "openvino" | "qnn" | "coreml")) => {
+                SttAccelerator::Npu if !has_npu => {
                     return Err("No NPU Execution Provider (VitisAI/OpenVINO/QNN/CoreML) available in ONNX Runtime".into());
+                }
+                SttAccelerator::Hybrid if !has_gpu && !has_npu => {
+                    return Err("Hybrid mode requires a GPU or NPU Execution Provider alongside CPU".into());
                 }
                 _ => {}
             }
         }
 
-        let tokenizer = HfBpeTokenizer::load(&dir.join("tokenizer.json"), &dir.join("config.json"))?;
+        let cfg_path = dir.join("config.json");
+        let cfg_json: Option<serde_json::Value> = fs::read_to_string(&cfg_path).ok().and_then(|s| serde_json::from_str(&s).ok());
+        let cfg_kv_heads = cfg_json
+            .as_ref()
+            .and_then(|v| v.get("num_key_value_heads").or_else(|| v.get("num_attention_heads")).and_then(|x| x.as_u64()))
+            .map(|x| x as usize)
+            .filter(|&x| x > 0)
+            .unwrap_or(8);
+        let cfg_head_dim = cfg_json
+            .as_ref()
+            .and_then(|v| {
+                v.get("head_dim").and_then(|x| x.as_u64()).or_else(|| {
+                    let h = v.get("hidden_size").and_then(|x| x.as_u64())?;
+                    let nh = v.get("num_attention_heads").and_then(|x| x.as_u64()).filter(|&x| x > 0)?;
+                    Some(h / nh)
+                })
+            })
+            .map(|x| x as usize)
+            .filter(|&x| x > 0)
+            .unwrap_or(128);
+
+        let tokenizer = HfBpeTokenizer::load(&dir.join("tokenizer.json"), &cfg_path)?;
         let env = shared_ort_env()?;
-        let prefill_role = match accel {
-            SttAccelerator::Hybrid => SessionRole::Encoder,
-            _ => SessionRole::Encoder,
-        };
+        let prefill_role = SessionRole::Encoder;
         let prefill = build_ort_session_builder(env, accel, threads, prefill_role)?
             .commit_from_file(&model_path)
             .map_err(|e| format!("load ONNX LLM prefill session: {e}"))?;
 
-        let decode = if accel == SttAccelerator::Hybrid {
+        let decode = if accel == SttAccelerator::Hybrid && (has_gpu || has_npu) {
             let dec = build_ort_session_builder(env, SttAccelerator::Hybrid, threads, SessionRole::Decoder)?
                 .commit_from_file(&model_path)
                 .map_err(|e| format!("load ONNX LLM hybrid decode session: {e}"))?;
@@ -85,7 +108,7 @@ impl OnnxLlmSession {
         let hw = crate::voice::accel::detect_hardware(accel);
         let is_qwen3 = dir.to_string_lossy().to_ascii_lowercase().contains("qwen3") || tokenizer.has_think_tokens;
 
-        Ok(Self { prefill, decode, tokenizer, accel, active_provider: hw.active_provider, is_qwen3 })
+        Ok(Self { prefill, decode, tokenizer, cfg_kv_heads, cfg_head_dim, accel, active_provider: hw.active_provider, is_qwen3 })
     }
 
     pub fn generate<F>(
@@ -111,6 +134,8 @@ impl OnnxLlmSession {
         let has_attn_mask = input_names.iter().any(|n| n == "attention_mask");
         let has_pos_ids = input_names.iter().any(|n| n == "position_ids");
 
+        let fallback_kv_heads = self.cfg_kv_heads;
+        let fallback_head_dim = self.cfg_head_dim;
         let mut past_kv: Vec<(String, Vec<usize>, Vec<f32>)> = self
             .prefill
             .inputs()
@@ -121,12 +146,18 @@ impl OnnxLlmSession {
                     .dtype()
                     .tensor_shape()
                     .map(|s| s.iter().map(|&d| if d > 0 { d as usize } else { 0 }).collect::<Vec<usize>>())
-                    .unwrap_or_else(|| vec![1, 8, 0, 128]);
+                    .unwrap_or_else(|| vec![1, fallback_kv_heads, 0, fallback_head_dim]);
                 if !shape.is_empty() && shape[0] == 0 {
                     shape[0] = 1;
                 }
+                if shape.len() >= 2 && shape[1] == 0 {
+                    shape[1] = fallback_kv_heads;
+                }
                 if shape.len() >= 3 {
                     shape[2] = 0;
+                }
+                if shape.len() >= 4 && shape[3] == 0 {
+                    shape[3] = fallback_head_dim;
                 }
                 (i.name().to_string(), shape, Vec::new())
             })
@@ -195,10 +226,10 @@ impl OnnxLlmSession {
                     if let Some(rest) = out_name.strip_prefix("present.") {
                         let target = format!("past_key_values.{rest}");
                         if let Some(slot) = past_kv.iter_mut().find(|(n, _, _)| n == &target) {
-                            if let Ok((s, d)) = out[out_idx].try_extract_tensor::<f32>() {
-                                slot.1 = s.iter().map(|&x| x as usize).collect();
-                                slot.2 = d.to_vec();
-                            }
+                            let (s, d) =
+                                out[out_idx].try_extract_tensor::<f32>().map_err(|e| format!("onnx llm extract KV '{out_name}': {e}"))?;
+                            slot.1 = s.iter().map(|&x| x as usize).collect();
+                            slot.2 = d.to_vec();
                         }
                     }
                 }

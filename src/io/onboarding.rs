@@ -242,11 +242,29 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
         patch.locale = Some("en".into());
     }
 
-    // Theme
-    if contains_any(&low, &["light", "hell", "tagmodus", "sand"]) {
-        patch.theme = Some("light".into());
-    } else if contains_any(&low, &["dark", "dunkel", "nachtmodus"]) {
+    // Automatic Lotse setup & Turbo profile triggers (parsed before theme so "auto-setup light" doesn't flip theme!)
+    let is_auto_setup =
+        contains_any(&low, &["auto-setup", "auto setup", "automatisch einrichten", "automatische einstellungen", "lotse auto"]);
+    if is_auto_setup {
+        patch.auto_profile = Some(if contains_any(&low, &["turbo", "schnell"]) {
+            "turbo".into()
+        } else if contains_any(&low, &["offline", "privat", "privacy", "lokal"]) {
+            "privacy_local".into()
+        } else if contains_word_any(&low, &["pi", "light", "sparsam"]) || contains_any(&low, &["low ram", "raspberry"]) {
+            "low_ram".into()
+        } else {
+            "balanced".into()
+        });
+    }
+    if contains_any(&low, &["turbo preset", "turbo-preset", "turbo aktivieren"]) {
+        patch.apply_turbo = Some(true);
+    }
+
+    // Theme (whole-word matching for "hell"/"light" so "hello" or "auto-setup light" never flip theme!)
+    if contains_word_any(&low, &["dark", "dunkel", "nachtmodus"]) {
         patch.theme = Some("dark".into());
+    } else if !is_auto_setup && contains_word_any(&low, &["light", "hell", "tagmodus", "sand"]) {
+        patch.theme = Some("light".into());
     }
 
     // Units
@@ -259,24 +277,8 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
     // Risky confirmation
     if contains_any(&low, &["bestätigen aus", "ohne bestätigung", "no confirm", "confirm off", "skip confirm"]) {
         patch.confirm_risky_actions = Some(false);
-    } else if contains_any(&low, &["bestätigen ein", "sicher", "confirm on", "confirm risky"]) {
+    } else if contains_any(&low, &["bestätigen ein", "confirm on", "confirm risky"]) || contains_word_any(&low, &["sicher"]) {
         patch.confirm_risky_actions = Some(true);
-    }
-
-    // Automatic Lotse setup & Turbo profile triggers
-    if contains_any(&low, &["auto-setup", "auto setup", "automatisch einrichten", "automatische einstellungen", "lotse auto"]) {
-        patch.auto_profile = Some(if contains_any(&low, &["turbo", "schnell"]) {
-            "turbo".into()
-        } else if contains_any(&low, &["offline", "privat", "privacy", "lokal"]) {
-            "privacy_local".into()
-        } else if contains_any(&low, &["pi", "light", "sparsam", "low ram"]) {
-            "low_ram".into()
-        } else {
-            "balanced".into()
-        });
-    }
-    if contains_any(&low, &["turbo preset", "turbo-preset", "turbo aktivieren"]) {
-        patch.apply_turbo = Some(true);
     }
 
     // LLM preset / Built-in Rust LLM / NLU-only
@@ -293,13 +295,29 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
             "smollm",
             "qwen3 0.6",
             "qwen3-0.6b",
+            "qwen3 1.7",
+            "qwen3-1.7b",
             "qwen2.5 0.5",
             "qwen2.5-0.5b",
+            "qwen2.5 1.5",
+            "qwen2.5-1.5b",
+            "gemma4 e2b",
+            "gemma 4 e2b",
+            "gemma4-e2b",
+            "gemma4 e4b",
+            "gemma 4 e4b",
+            "gemma4-e4b",
+            "gemma e2b",
+            "gemma e4b",
         ],
     ) {
         patch.llm_preset = Some("local".into());
         patch.local_llm_model = Some(if contains_any(&low, &["smollm", "360m"]) {
             "smollm2-360m-q4".into()
+        } else if contains_any(&low, &["e4b"]) {
+            "gemma4-e4b-q4".into()
+        } else if contains_any(&low, &["e2b"]) {
+            "gemma4-e2b-q4".into()
         } else if contains_any(&low, &["qwen2.5 0.5", "qwen2.5-0.5b", "0.5b"]) {
             "qwen2.5-0.5b-q4".into()
         } else if contains_any(&low, &["1.7b"]) {
@@ -381,8 +399,8 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
         patch.stt_accelerator = Some("auto".into());
     }
 
-    // Quiet ack & Refine & Mode
-    if contains_any(&low, &["ton", "chime", "quiet ack", "leise", "kurzer ton"]) {
+    // Quiet ack & Refine & Mode (whole-word match for "ton" so "button"/"monitor" never trigger quiet_ack!)
+    if contains_word_any(&low, &["ton", "chime", "leise"]) || contains_any(&low, &["quiet ack", "kurzer ton"]) {
         patch.quiet_ack = Some(true);
     } else if contains_any(&low, &["immer sprechen", "always speak", "voice reply"]) {
         patch.quiet_ack = Some(false);
@@ -399,6 +417,10 @@ fn extract_patch(raw: &str, step: u8) -> InterviewPatch {
     }
 
     patch
+}
+
+fn contains_word_any(haystack: &str, words: &[&str]) -> bool {
+    haystack.split(|c: char| !c.is_alphanumeric()).any(|tok| !tok.is_empty() && words.contains(&tok))
 }
 
 fn contains_any(haystack: &str, needles: &[&str]) -> bool {

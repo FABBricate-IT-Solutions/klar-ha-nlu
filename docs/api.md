@@ -119,6 +119,7 @@ Routenindex aus dem Axum-Router (`python3 scripts/gen_api_routes.py`). Auth ist 
 | `GET` | `/api/v2/voice/people/{id}/samples/{sample_id}/audio` | Read | Gespeicherte Trainings-WAV-Stimmprobe streamen. |
 | `POST` | `/api/v2/voice/presets/turbo` | Write | 1-Klick-Turbo-Preset für minimale Latenz berechnen oder anwenden (0,14 s EOS, Live-Streaming-STT, Streaming-TTS & Cache-Vorwärmung). |
 | `GET` | `/api/v2/voice/satellites` | Read | Erkannte Assist-Satelliten mit gerätespezifischen Voice-Match-Policies listen. |
+| `DELETE` | `/api/v2/voice/satellites/{id}` | öffentlich | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
 | `PATCH` | `/api/v2/voice/satellites/{id}` | Write | Voice-Match-, Isolations-, Trimming- und EOS-Einstellungen eines Satelliten ändern. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/prompt` | Write | Satelliten-Mikrofon erneut mit gesprochener Trainingsaufforderung öffnen. |
 | `POST` | `/api/v2/voice/satellites/{id}/enroll/start` | Write | Geführtes Stimm-Training über einen HA-Assist-Satelliten starten. |

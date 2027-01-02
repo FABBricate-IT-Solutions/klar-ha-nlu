@@ -1,4 +1,5 @@
 import { GaugeIcon, ServerIcon, TerminalIcon, Volume2Icon } from "lucide-react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,10 +41,45 @@ export function VoiceSystemSection({
     ? "other_voice_threshold_light"
     : "other_voice_threshold_accurate";
 
+  const [subTab, setSubTab] = useState<"bridge" | "thresholds" | "logs">("bridge");
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Home Assistant Bridge + Session Retention */}
+      <div className="klar-segmented" role="tablist" aria-label={de ? "System-Unterseiten" : "System subsections"}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "bridge"}
+          className={subTab === "bridge" ? "is-active" : ""}
+          onClick={() => setSubTab("bridge")}
+        >
+          <ServerIcon className="size-3.5" />
+          {de ? "HA-Bridge & Aufbewahrung" : "HA Bridge & Retention"}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "thresholds"}
+          className={subTab === "thresholds" ? "is-active" : ""}
+          onClick={() => setSubTab("thresholds")}
+        >
+          <GaugeIcon className="size-3.5" />
+          {de ? "Sprechererkennung & Feedback" : "Recognition & Feedback"}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "logs"}
+          className={subTab === "logs" ? "is-active" : ""}
+          onClick={() => setSubTab("logs")}
+        >
+          <TerminalIcon className="size-3.5" />
+          {de ? "Live-Logs" : "Live Logs"}
+          <span className="voice-tab-count">{logs.length}</span>
+        </button>
+      </div>
+
+      {subTab === "bridge" ? (
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-2">
@@ -130,8 +166,9 @@ export function VoiceSystemSection({
             </div>
           </CardContent>
         </Card>
+      ) : null}
 
-        {/* Speaker Recognition Thresholds & Reject Audio Feedback */}
+      {subTab === "thresholds" ? (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -245,10 +282,10 @@ export function VoiceSystemSection({
             </div>
           </CardContent>
         </Card>
-      </div>
+      ) : null}
 
-      {/* Diagnostic Voice Engine Logs */}
-      <Card>
+      {subTab === "logs" ? (
+        <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -284,6 +321,7 @@ export function VoiceSystemSection({
           </div>
         </CardContent>
       </Card>
+      ) : null}
     </div>
   );
 }
