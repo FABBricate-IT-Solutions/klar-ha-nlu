@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo-Preset",
   "voiceTurboApplying": "Turbo aktivéieren…",
-  "voiceLatencyPlayback": "Widdergab"
+  "voiceLatencyPlayback": "Widdergab",
+  "voiceLatencyFirstWord": "Éischt Wuert",
+  "voiceLatencyTotal": "Gesamt"
 }

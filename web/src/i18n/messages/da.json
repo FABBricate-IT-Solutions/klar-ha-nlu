@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo-forudindstilling",
   "voiceTurboApplying": "Aktiverer Turbo…",
-  "voiceLatencyPlayback": "afspilning"
+  "voiceLatencyPlayback": "afspilning",
+  "voiceLatencyFirstWord": "Første ord",
+  "voiceLatencyTotal": "I alt"
 }

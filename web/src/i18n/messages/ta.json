@@ -624,5 +624,7 @@
   "voiceEosTurbo": "டர்போ (0.14 வி)",
   "voiceTurboPreset": "டர்போ முன்னமைவு",
   "voiceTurboApplying": "டர்போ செயல்படுத்தப்படுகிறது…",
-  "voiceLatencyPlayback": "இயக்கம்"
+  "voiceLatencyPlayback": "இயக்கம்",
+  "voiceLatencyFirstWord": "முதல் சொல்",
+  "voiceLatencyTotal": "மொத்தம்"
 }

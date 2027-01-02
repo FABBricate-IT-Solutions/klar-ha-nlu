@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 δ)",
   "voiceTurboPreset": "Προεπιλογή Turbo",
   "voiceTurboApplying": "Ενεργοποίηση Turbo…",
-  "voiceLatencyPlayback": "αναπαραγωγή"
+  "voiceLatencyPlayback": "αναπαραγωγή",
+  "voiceLatencyFirstWord": "Πρώτη λέξη",
+  "voiceLatencyTotal": "Σύνολο"
 }

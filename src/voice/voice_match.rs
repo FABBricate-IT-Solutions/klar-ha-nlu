@@ -121,6 +121,12 @@ pub struct VoiceMatchSummary {
     /// Exact post-speech silence + VAD settle time before EOS (unpolluted by leading wakeword chimes).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub post_speech_eos_ms: Option<u64>,
+    /// Exact milliseconds of STT compute overlapped with the trailing EOS/VAD silence window before EOS fired.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stt_overlap_ms: Option<u64>,
+    /// True when speculative parallel STT (`AudiocppLive` live-stream or `LocalOnnx` EOS pre-decode) produced the transcript.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stt_speculative: Option<bool>,
     #[serde(default)]
     pub isolated_by_voxlock: bool,
     #[serde(default)]
@@ -278,6 +284,26 @@ impl VoiceMatchSession {
 
     pub fn raw_audio(&self) -> &[f32] {
         &self.buf
+    }
+
+    /// Sample index where the user's most recent target speech ended (`0` if no speech has occurred yet).
+    pub fn last_speech_end_sample(&self) -> usize {
+        self.last_target_speech_end.max(self.last_speech_end)
+    }
+
+    /// True once enough target speech has been captured and trailing silence has entered the EOS pre-decode window
+    /// (early enough to overlap local ONNX STT with the rest of EOS, late enough not to fire mid-syllable).
+    pub fn ready_for_speculative_stt(&self) -> bool {
+        if self.rejected || self.ended_reason.is_some() || self.in_other_voice || self.speech_start_sample.is_none() {
+            return false;
+        }
+        let speech_s = self.kept_speech_seconds();
+        if speech_s < self.cfg.eos_min_speech_s.max(0.20) {
+            return false;
+        }
+        let silence_s = (self.target_silence_run * FRAME_SAMPLES) as f32 / SR as f32;
+        let trigger_s = (self.cfg.eos_silence_s * 0.45).clamp(0.064, 0.16);
+        silence_s >= trigger_s && (!self.cfg.trimming_enabled || silence_s < self.cfg.eos_silence_s)
     }
 
     fn configured_chime_cut_frames(&self) -> usize {
@@ -885,6 +911,8 @@ impl VoiceMatchSession {
             model: self.embedder.spec().key.as_str().to_string(),
             wall_ms: self.started.elapsed().as_millis() as u64,
             post_speech_eos_ms,
+            stt_overlap_ms: None,
+            stt_speculative: None,
             isolated_by_voxlock: false,
             isolation_ms: 0,
             applied_recognition_threshold: Some(round2(self.cfg.recognition_threshold)),

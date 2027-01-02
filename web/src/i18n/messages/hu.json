@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbó (0,14 mp)",
   "voiceTurboPreset": "Turbó profil",
   "voiceTurboApplying": "Turbó aktiválása…",
-  "voiceLatencyPlayback": "lejátszás"
+  "voiceLatencyPlayback": "lejátszás",
+  "voiceLatencyFirstWord": "Első szó",
+  "voiceLatencyTotal": "Összesen"
 }

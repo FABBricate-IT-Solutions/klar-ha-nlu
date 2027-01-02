@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Profil Turbo",
   "voiceTurboApplying": "Aktivácia Turbo…",
-  "voiceLatencyPlayback": "prehrávanie"
+  "voiceLatencyPlayback": "prehrávanie",
+  "voiceLatencyFirstWord": "Prvé slovo",
+  "voiceLatencyTotal": "Spolu"
 }

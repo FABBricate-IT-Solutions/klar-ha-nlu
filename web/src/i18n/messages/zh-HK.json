@@ -624,5 +624,7 @@
   "voiceEosTurbo": "極速 (0.14秒)",
   "voiceTurboPreset": "極速預設",
   "voiceTurboApplying": "正在啟用極速…",
-  "voiceLatencyPlayback": "播放"
+  "voiceLatencyPlayback": "播放",
+  "voiceLatencyFirstWord": "首詞",
+  "voiceLatencyTotal": "總計"
 }

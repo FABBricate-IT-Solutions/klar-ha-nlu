@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 dtk)",
   "voiceTurboPreset": "Preset Turbo",
   "voiceTurboApplying": "Mengaktifkan Turbo…",
-  "voiceLatencyPlayback": "pemutaran"
+  "voiceLatencyPlayback": "pemutaran",
+  "voiceLatencyFirstWord": "Kata pertama",
+  "voiceLatencyTotal": "Total"
 }

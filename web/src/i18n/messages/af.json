@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo-voorinstelling",
   "voiceTurboApplying": "Aktiveer Turbo…",
-  "voiceLatencyPlayback": "terugspeel"
+  "voiceLatencyPlayback": "terugspeel",
+  "voiceLatencyFirstWord": "Eerste woord",
+  "voiceLatencyTotal": "Totaal"
 }

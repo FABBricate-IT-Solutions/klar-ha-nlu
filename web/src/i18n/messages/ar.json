@@ -624,5 +624,7 @@
   "voiceEosTurbo": "توربو (0.14 ث)",
   "voiceTurboPreset": "وضع التوربو",
   "voiceTurboApplying": "جارٍ تفعيل التوربو…",
-  "voiceLatencyPlayback": "التشغيل"
+  "voiceLatencyPlayback": "التشغيل",
+  "voiceLatencyFirstWord": "أول كلمة",
+  "voiceLatencyTotal": "الإجمالي"
 }

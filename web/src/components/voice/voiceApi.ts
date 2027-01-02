@@ -470,6 +470,8 @@ export type VoiceMatchSummary = {
   model: string;
   wall_ms: number;
   post_speech_eos_ms?: number | null;
+  stt_overlap_ms?: number | null;
+  stt_speculative?: boolean | null;
   isolated_by_voxlock: boolean;
   isolation_ms: number;
   applied_recognition_threshold?: number | null;

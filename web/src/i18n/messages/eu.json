@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo aurrezarpena",
   "voiceTurboApplying": "Turbo aktibatzen…",
-  "voiceLatencyPlayback": "erreprodukzioa"
+  "voiceLatencyPlayback": "erreprodukzioa",
+  "voiceLatencyFirstWord": "Lehen hitza",
+  "voiceLatencyTotal": "Guztira"
 }

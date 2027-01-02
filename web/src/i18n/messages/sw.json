@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0.14 s)",
   "voiceTurboPreset": "Mpangilio wa Turbo",
   "voiceTurboApplying": "Inawasha Turbo…",
-  "voiceLatencyPlayback": "uchezaji"
+  "voiceLatencyPlayback": "uchezaji",
+  "voiceLatencyFirstWord": "Neno la kwanza",
+  "voiceLatencyTotal": "Jumla"
 }

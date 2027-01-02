@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0,14 s)",
   "voiceTurboPreset": "Turbo profils",
   "voiceTurboApplying": "Aktivizē Turbo…",
-  "voiceLatencyPlayback": "atskaņošana"
+  "voiceLatencyPlayback": "atskaņošana",
+  "voiceLatencyFirstWord": "Pirmais vārds",
+  "voiceLatencyTotal": "Kopā"
 }

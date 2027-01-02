@@ -624,5 +624,7 @@
   "voiceEosTurbo": "ടർബോ (0.14 സെ)",
   "voiceTurboPreset": "ടർബോ പ്രീസെറ്റ്",
   "voiceTurboApplying": "ടർബോ സജീവമാക്കുന്നു…",
-  "voiceLatencyPlayback": "പ്ലേബാക്ക്"
+  "voiceLatencyPlayback": "പ്ലേബാക്ക്",
+  "voiceLatencyFirstWord": "ആദ്യ വാക്ക്",
+  "voiceLatencyTotal": "ആകെ"
 }

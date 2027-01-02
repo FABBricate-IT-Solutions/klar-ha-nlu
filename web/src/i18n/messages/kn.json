@@ -624,5 +624,7 @@
   "voiceEosTurbo": "ಟರ್ಬೊ (0.14 ಸೆ)",
   "voiceTurboPreset": "ಟರ್ಬೊ ಪ್ರಿಸೆಟ್",
   "voiceTurboApplying": "ಟರ್ಬೊ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ…",
-  "voiceLatencyPlayback": "ಪ್ಲೇಬ್ಯಾಕ್"
+  "voiceLatencyPlayback": "ಪ್ಲೇಬ್ಯಾಕ್",
+  "voiceLatencyFirstWord": "ಮೊದಲ ಪದ",
+  "voiceLatencyTotal": "ಒಟ್ಟು"
 }

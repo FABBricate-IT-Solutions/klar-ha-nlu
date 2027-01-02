@@ -624,5 +624,7 @@
   "voiceEosTurbo": "터보 (0.14초)",
   "voiceTurboPreset": "터보 프리셋",
   "voiceTurboApplying": "터보 활성화 중…",
-  "voiceLatencyPlayback": "재생"
+  "voiceLatencyPlayback": "재생",
+  "voiceLatencyFirstWord": "첫 단어",
+  "voiceLatencyTotal": "전체"
 }

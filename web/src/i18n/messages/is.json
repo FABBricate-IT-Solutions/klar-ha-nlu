@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Túrbó (0,14 s)",
   "voiceTurboPreset": "Túrbó forstilling",
   "voiceTurboApplying": "Virkjar Túrbó…",
-  "voiceLatencyPlayback": "afspilun"
+  "voiceLatencyPlayback": "afspilun",
+  "voiceLatencyFirstWord": "Fyrsta orð",
+  "voiceLatencyTotal": "Samtals"
 }

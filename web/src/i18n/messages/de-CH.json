@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Turbo (0.14 s)",
   "voiceTurboPreset": "Turbo-Preset",
   "voiceTurboApplying": "Aktiviere Turbo…",
-  "voiceLatencyPlayback": "Wiedergabe"
+  "voiceLatencyPlayback": "Wiedergabe",
+  "voiceLatencyFirstWord": "Erstes Wort",
+  "voiceLatencyTotal": "Gesamt"
 }

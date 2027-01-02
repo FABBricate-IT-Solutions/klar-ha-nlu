@@ -624,5 +624,7 @@
   "voiceEosTurbo": "เทอร์โบ (0.14 วิ)",
   "voiceTurboPreset": "ค่าเทอร์โบ",
   "voiceTurboApplying": "กำลังเปิดเทอร์โบ…",
-  "voiceLatencyPlayback": "การเล่น"
+  "voiceLatencyPlayback": "การเล่น",
+  "voiceLatencyFirstWord": "คำแรก",
+  "voiceLatencyTotal": "รวม"
 }

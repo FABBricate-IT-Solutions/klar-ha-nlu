@@ -624,5 +624,7 @@
   "voiceEosTurbo": "Twrbo (0.14 e)",
   "voiceTurboPreset": "Rhagosodiad Twrbo",
   "voiceTurboApplying": "Yn gweithredu Twrbo…",
-  "voiceLatencyPlayback": "chwarae"
+  "voiceLatencyPlayback": "chwarae",
+  "voiceLatencyFirstWord": "Gair cyntaf",
+  "voiceLatencyTotal": "Cyfanswm"
 }
