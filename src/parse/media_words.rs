@@ -231,23 +231,38 @@ pub(super) fn area_from_tokens(tokens: &[String], home: &HomeGraph) -> Option<St
     })
 }
 
-pub(super) fn select_area_player<'a>(players: &[&'a EntityRec], area: &str, session: &Session) -> Option<&'a EntityRec> {
+pub(super) fn select_area_player<'a>(home: &HomeGraph, players: &[&'a EntityRec], area: &str, session: &Session) -> Option<&'a EntityRec> {
     let candidates: Vec<&EntityRec> = players.iter().copied().filter(|player| player.area.as_deref() == Some(area)).collect();
-    select_player(&candidates, session)
+    select_player(home, &candidates, session)
 }
 
-pub(super) fn select_player<'a>(players: &[&'a EntityRec], session: &Session) -> Option<&'a EntityRec> {
+pub(super) fn select_player<'a>(home: &HomeGraph, players: &[&'a EntityRec], session: &Session) -> Option<&'a EntityRec> {
     if players.len() == 1 {
         return players.first().copied();
     }
+    let state_of = |player: &EntityRec| home.entity_state(&player.entity_id).map(|st| st.state);
+    let available: Vec<&EntityRec> =
+        players.iter().copied().filter(|player| !matches!(state_of(player).as_deref(), Some("unavailable" | "unknown"))).collect();
+    let pool: &[&EntityRec] = if !available.is_empty() { &available } else { players };
+    if pool.len() == 1 {
+        return pool.first().copied();
+    }
     let preferred: Vec<&EntityRec> =
-        players.iter().copied().filter(|player| player.tags.iter().any(|tag| compact(tag) == "preferred")).collect();
+        pool.iter().copied().filter(|player| player.tags.iter().any(|tag| compact(tag) == "preferred")).collect();
     if preferred.len() == 1 {
         return preferred.first().copied();
     }
-    if let Some(entity) = session.last_entities().find_map(|id| players.iter().copied().find(|player| player.entity_id == id)) {
+    if let Some(entity) = session.last_entities().find_map(|id| pool.iter().copied().find(|player| player.entity_id == id)) {
         return Some(entity);
     }
-    let mass: Vec<&EntityRec> = players.iter().copied().filter(|player| is_music_assistant_player(player)).collect();
+    let playing: Vec<&EntityRec> = pool.iter().copied().filter(|player| state_of(player).as_deref() == Some("playing")).collect();
+    if playing.len() == 1 {
+        return playing.first().copied();
+    }
+    let active_on: Vec<&EntityRec> = pool.iter().copied().filter(|player| state_of(player).as_deref() == Some("on")).collect();
+    if active_on.len() == 1 {
+        return active_on.first().copied();
+    }
+    let mass: Vec<&EntityRec> = pool.iter().copied().filter(|player| is_music_assistant_player(player)).collect();
     (mass.len() == 1).then(|| mass[0])
 }

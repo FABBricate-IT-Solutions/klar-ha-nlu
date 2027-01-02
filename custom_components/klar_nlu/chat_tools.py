@@ -95,16 +95,32 @@ async def run_chat_tool(
     return ""
 
 
+_BLOCKED = ("KLAR_PARSE:", "KLAR_ACT:", "RUFE KLAR", "CALL KLAR", "KLAR.LOOKUP", "KLAR.NEWS", "DU MUSST VOR DER ANTWORT", "YOU MUST CALL THE MATCHING TOOL")
+_ECHO = ("klar.lookup", "klar.news", "rufe klar", "call klar", "werkzeug aufrufen", "erfinde keine fakten", "never answer world facts", "du musst vor der antwort", "you must call the matching tool")
+_NEWS_HINTS = ("nachricht", "schlagzeil", "neues", "aktuell", "news", "headline", "briefing")
+
+
 def _tool_prefix_hold(text: str) -> bool | None:
     lead = text.lstrip().upper()
     if not lead:
         return False
-    for marker in ("KLAR_PARSE:", "KLAR_ACT:"):
+    for marker in _BLOCKED:
         if lead.startswith(marker):
             return None
         if marker.startswith(lead):
             return False
     return True
+
+
+def _prompt_echo_tool(text: str, spoken: str, tools: list[dict[str, Any]]) -> tuple[str, dict[str, Any]] | None:
+    low = (spoken or "").lower().replace("`", "")
+    if not any(m in low for m in _ECHO):
+        return None
+    names = {str(t.get("function", {}).get("name") or "") for t in tools}
+    wants_news = NEWS in names and ("klar.news" in low or ("klar.lookup" not in low and any(h in (text or "").lower() for h in _NEWS_HINTS)))
+    if wants_news:
+        return (NEWS, {"topic": ""})
+    return (LOOKUP, {"query": text}) if LOOKUP in names else ((NEWS, {"topic": ""}) if NEWS in names else None)
 
 
 async def stream_assist_with_chat_tools(
@@ -131,6 +147,7 @@ async def stream_assist_with_chat_tools(
         return None
     tool_messages: list[dict[str, Any]] = []
     spoken, fetched, target_log = "", False, (chat_log if publish else None)
+    last_tool_result = ""
     for _ in range(_MAX_ROUNDS):
         collected: list[str] = []
         calls: list[dict[str, str]] = []
@@ -157,6 +174,23 @@ async def stream_assist_with_chat_tools(
             return (tool_line, fetched, False)
         spoken = "".join(collected)
         if not calls:
+            echo = _prompt_echo_tool(text, spoken, tools)
+            if echo is not None:
+                if not fetched:
+                    echo_name, echo_args = echo
+                    arg_json = json.dumps(echo_args, ensure_ascii=False)
+                    synth_calls = [{"id": f"auto_{echo_name}", "name": echo_name, "arguments": arg_json}]
+                    result = await run_chat_tool(hass, language, echo_name, arg_json, url=url, token=token)
+                    fetched = True
+                    last_tool_result = result
+                    tool_messages.append(_assistant_tool_message(synth_calls, ""))
+                    tool_messages.append({"role": "tool", "tool_call_id": synth_calls[0]["id"], "content": result})
+                    spoken = ""
+                    continue
+                if last_tool_result.strip():
+                    first_line = last_tool_result.strip().splitlines()[0].strip()
+                    return (first_line, True, False)
+                return None
             if not spoken:
                 return None
             pub = bool(posted) and target_log is not None and _tool_prefix_hold(spoken) is True
@@ -165,10 +199,16 @@ async def stream_assist_with_chat_tools(
         for call in calls:
             name = call["name"]
             result = await run_chat_tool(hass, language, name, call["arguments"], url=url, token=token) if name in {LOOKUP, NEWS} else ""
+            if result:
+                last_tool_result = result
             fetched = fetched or name in {LOOKUP, NEWS}
             tool_messages.append({"role": "tool", "tool_call_id": call["id"] or name, "content": result})
         spoken = ""
-    return (spoken, fetched, False) if spoken else None
+    if spoken and _prompt_echo_tool(text, spoken, tools) is None:
+        return (spoken, fetched, False)
+    if last_tool_result.strip():
+        return (last_tool_result.strip().splitlines()[0].strip(), fetched, False)
+    return None
 
 
 def _tool(name: str, description: str, properties: dict[str, Any], required: list[str]) -> dict[str, Any]:

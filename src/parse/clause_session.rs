@@ -149,21 +149,121 @@ fn session_light_areas(session: &Session, home: &HomeGraph) -> Vec<String> {
     areas
 }
 
+fn is_bare_interrogative(token: &str) -> bool {
+    matches!(
+        token,
+        "was"
+            | "wer"
+            | "wo"
+            | "wie"
+            | "warum"
+            | "wieso"
+            | "weshalb"
+            | "what"
+            | "who"
+            | "where"
+            | "how"
+            | "why"
+            | "quoi"
+            | "qui"
+            | "ou"
+            | "comment"
+            | "pourquoi"
+            | "que"
+            | "quien"
+            | "donde"
+            | "como"
+            | "cosa"
+            | "chi"
+            | "dove"
+            | "wat"
+            | "waar"
+            | "hoe"
+            | "waarom"
+    )
+}
+
 fn wants_status_query(tokens: &[String]) -> bool {
     let cat = &catalog();
-    if cat.any(tokens, cat.status_words()) {
+    if tokens.iter().any(|token| cat.status_words().contains(token.as_str()) && !is_bare_interrogative(token)) {
         return true;
     }
+    let has_status_context = tokens.iter().any(|token| {
+        cat.on_words().contains(token.as_str())
+            || cat.off_words().contains(token.as_str())
+            || cat.open_words().contains(token.as_str())
+            || cat.close_words().contains(token.as_str())
+            || cat.climate_nouns().contains(token.as_str())
+            || cat.light_nouns().contains(token.as_str())
+            || cat.cover_nouns().contains(token.as_str())
+            || cat.lock_nouns().contains(token.as_str())
+            || cat.media_nouns().contains(token.as_str())
+            || cat.fan_nouns().contains(token.as_str())
+            || cat.timer_nouns().contains(token.as_str())
+            || cat.vacuum_nouns().contains(token.as_str())
+            || matches!(
+                token.as_str(),
+                "es" | "das"
+                    | "sie"
+                    | "ihn"
+                    | "dort"
+                    | "da"
+                    | "hier"
+                    | "drin"
+                    | "drinnen"
+                    | "draussen"
+                    | "it"
+                    | "that"
+                    | "them"
+                    | "there"
+                    | "here"
+                    | "inside"
+                    | "outside"
+                    | "warm"
+                    | "kalt"
+                    | "cold"
+                    | "hot"
+                    | "hell"
+                    | "dunkel"
+                    | "bright"
+                    | "dark"
+                    | "farbe"
+                    | "color"
+                    | "colour"
+                    | "laut"
+                    | "leise"
+                    | "volume"
+                    | "lautstaerke"
+                    | "akku"
+                    | "batterie"
+                    | "battery"
+                    | "laeuft"
+                    | "running"
+                    | "playing"
+                    | "eingestellt"
+                    | "gesetzt"
+                    | "set"
+                    | "steht"
+                    | "zeigt"
+                    | "grad"
+                    | "degrees"
+                    | "prozent"
+                    | "percent"
+                    | "uebrig"
+                    | "left"
+                    | "remaining"
+            )
+    });
     tokens.iter().enumerate().any(|(index, token)| {
-        if cat.is_question_word(token) {
-            return true;
-        }
         // Bare mid-sentence "ist"/"are" is ASR chatter, not a status ask. Keep real
         // "Ist Flur an" / "Which lights are on?" via start position or power neighbor.
         if matches!(token.as_str(), "ist" | "sind" | "is" | "are") {
             return copula_status_context(tokens, index);
         }
-        cat.is_query_hint(token) || cat.is_question_start(token)
+        if is_bare_interrogative(token) {
+            return has_status_context;
+        }
+        cat.is_question_word(token) || cat.is_query_hint(token) || cat.is_question_start(token)
     })
 }
 

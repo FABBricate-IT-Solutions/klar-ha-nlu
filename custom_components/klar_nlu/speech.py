@@ -30,6 +30,11 @@ def _variants(personality: str, pack: str) -> list[str]:
     return variants
 
 
+def _all_variants(pack: str) -> list[str]:
+    table = _locale(pack).get("personality") or _locale("en").get("personality") or {}
+    return [str(x) for items in table.values() if isinstance(items, list) for x in items if x]
+
+
 def _matching_prefix(speech: str, variants: list[str]) -> str | None:
     for variant in variants:
         stem = variant.strip()
@@ -39,10 +44,10 @@ def _matching_prefix(speech: str, variants: list[str]) -> str | None:
 
 
 def carry_personality_prefix(source_speech: str, target_speech: str, personality: str, pack: str) -> str:
-    """Keep the exact personality prefix chosen by the engine parse so TTS matches the journal."""
+    """Keep the exact personality prefix chosen by the engine parse (including per-speaker profile personality) so TTS matches the journal."""
     if not target_speech or not source_speech:
         return target_speech
-    variants = _variants(personality, pack)
+    variants = _variants(personality, pack) or _all_variants(pack)
     if not variants or _matching_prefix(target_speech, variants) is not None:
         return target_speech
     chosen = _matching_prefix(source_speech, variants)
