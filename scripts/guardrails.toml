@@ -176,6 +176,36 @@ kind = "logic"
 job = "Dequantize GGUF tensor blocks and compute safe integer Q8 activation dot products."
 
 [[responsibility.module]]
+path = "src/llm/local/onnx_llm.rs"
+owner = "engine"
+kind = "logic"
+job = "Run ONNX Runtime GPU/NPU/Hybrid local LLM generation with per-person prefix KV cache reuse."
+
+[[responsibility.module]]
+path = "src/llm/local/tokenizer.rs"
+owner = "engine"
+kind = "logic"
+job = "Tokenize and format ChatML and Gemma 4 prompts with tool declarations for local GGUF LLMs."
+
+[[responsibility.module]]
+path = "src/llm/tool_guard.rs"
+owner = "engine"
+kind = "logic"
+job = "Authorize and audit chat-hit LLM tool calls against Klar RBAC, house policies, and risky-action guards."
+
+[[responsibility.module]]
+path = "src/llm/assist_rag.rs"
+owner = "engine"
+kind = "logic"
+job = "Parse and filter textual RAG and tool-call protocols during Assist streaming."
+
+[[responsibility.module]]
+path = "web/src/pages/ConversationsPage.tsx"
+owner = "operator-ui"
+kind = "logic"
+job = "Render the live Conversations Studio with infinite scroll, condensed quick-jump timeline, and per-person KV slot filters."
+
+[[responsibility.module]]
 path = "src/voice/satellites.rs"
 owner = "engine"
 kind = "logic"

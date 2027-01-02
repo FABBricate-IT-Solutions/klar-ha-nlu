@@ -57,10 +57,11 @@ fn get_scale_min_k4(j: usize, scales: &[u8]) -> (u8, u8) {
     }
 }
 
-/// Quantized 32-element activation block (`x[i] ≈ d * qs[i]`, plus precomputed `sum = Σ qs[i]`).
+/// Quantized 32-element activation block (`x[i] ≈ d * qs[i]`, plus precomputed `d_sum = d * Σ qs[i]`).
 #[derive(Clone, Copy)]
 pub struct Q8Block {
     pub d: f32,
+    pub d_sum: f32,
     pub qs: [i8; 32],
     pub sum: i32,
 }
@@ -68,6 +69,14 @@ pub struct Q8Block {
 /// Quantize a float activation vector into 32-element Q8 blocks ONCE before a matrix multiply.
 pub fn quantize_q8_blocks(x: &[f32]) -> Vec<Q8Block> {
     let mut blocks = Vec::with_capacity(x.len() / 32);
+    quantize_q8_blocks_into(x, &mut blocks);
+    blocks
+}
+
+/// Zero-allocation Q8 block quantization into a reusable scratch buffer.
+pub fn quantize_q8_blocks_into(x: &[f32], blocks: &mut Vec<Q8Block>) {
+    blocks.clear();
+    blocks.reserve(x.len() / 32);
     for chunk in x.as_chunks::<32>().0 {
         let mut amax = 0.0f32;
         for &v in chunk {
@@ -80,14 +89,13 @@ pub fn quantize_q8_blocks(x: &[f32]) -> Vec<Q8Block> {
         let inv_d = if d > 0.0 { 1.0 / d } else { 0.0 };
         let mut qs = [0i8; 32];
         let mut sum = 0i32;
-        for (dst, &v) in qs.iter_mut().zip(chunk.iter()) {
-            let q = (v * inv_d).round().clamp(-127.0, 127.0) as i8;
-            *dst = q;
+        for i in 0..32 {
+            let q = (chunk[i] * inv_d).round().clamp(-127.0, 127.0) as i8;
+            qs[i] = q;
             sum += i32::from(q);
         }
-        blocks.push(Q8Block { d, qs, sum });
+        blocks.push(Q8Block { d, d_sum: d * (sum as f32), qs, sum });
     }
-    blocks
 }
 
 /// Dequantize a single contiguous row of `n_cols` weights into `out`.
@@ -262,11 +270,12 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
                 let dmin = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
                 let scales = &block[4..16];
-                let qs = &block[16..144];
-                for chunk in 0..4 {
+                let q_chunks = block[16..144].as_chunks::<32>().0;
+                let mut acc_d = 0.0f32;
+                let mut acc_m = 0.0f32;
+                for (chunk, q) in q_chunks.iter().enumerate() {
                     let (sc1, m1) = get_scale_min_k4(chunk * 2, scales);
                     let (sc2, m2) = get_scale_min_k4(chunk * 2 + 1, scales);
-                    let q = &qs[chunk * 32..chunk * 32 + 32];
                     let xb1 = &xbs[chunk * 2];
                     let xb2 = &xbs[chunk * 2 + 1];
                     let mut isum1 = 0i32;
@@ -276,9 +285,10 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
                         isum1 += i32::from(b & 0x0F) * i32::from(xb1.qs[l]);
                         isum2 += i32::from(b >> 4) * i32::from(xb2.qs[l]);
                     }
-                    sum += d * (f32::from(sc1) * xb1.d * (isum1 as f32) + f32::from(sc2) * xb2.d * (isum2 as f32))
-                        - dmin * (f32::from(m1) * xb1.d * (xb1.sum as f32) + f32::from(m2) * xb2.d * (xb2.sum as f32));
+                    acc_d += f32::from(sc1) * xb1.d * (isum1 as f32) + f32::from(sc2) * xb2.d * (isum2 as f32);
+                    acc_m += f32::from(m1) * xb1.d_sum + f32::from(m2) * xb2.d_sum;
                 }
+                sum += d * acc_d - dmin * acc_m;
             }
             sum
         }
@@ -288,29 +298,31 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
                 let dmin = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
                 let scales = &block[4..16];
-                let qh = &block[16..48];
-                let qs = &block[48..176];
-                for chunk in 0..4 {
+                let qh: &[u8; 32] = block[16..48].try_into().unwrap();
+                let q_chunks = block[48..176].as_chunks::<32>().0;
+                let mut acc_d = 0.0f32;
+                let mut acc_m = 0.0f32;
+                for (chunk, q) in q_chunks.iter().enumerate() {
                     let (sc1, m1) = get_scale_min_k4(chunk * 2, scales);
                     let (sc2, m2) = get_scale_min_k4(chunk * 2 + 1, scales);
-                    let u1 = 1u8 << (chunk * 2);
-                    let u2 = 1u8 << (chunk * 2 + 1);
-                    let q = &qs[chunk * 32..chunk * 32 + 32];
-                    let xb1 = &xbs[chunk * 2];
-                    let xb2 = &xbs[chunk * 2 + 1];
+                    let s1 = chunk * 2;
+                    let s2 = s1 + 1;
+                    let xb1 = &xbs[s1];
+                    let xb2 = &xbs[s2];
                     let mut isum1 = 0i32;
                     let mut isum2 = 0i32;
                     for l in 0..32 {
                         let b = q[l];
                         let h = qh[l];
-                        let v1 = i32::from(b & 0x0F) + if (h & u1) != 0 { 16 } else { 0 };
-                        let v2 = i32::from(b >> 4) + if (h & u2) != 0 { 16 } else { 0 };
+                        let v1 = i32::from(b & 0x0F) + (i32::from((h >> s1) & 1) << 4);
+                        let v2 = i32::from(b >> 4) + (i32::from((h >> s2) & 1) << 4);
                         isum1 += v1 * i32::from(xb1.qs[l]);
                         isum2 += v2 * i32::from(xb2.qs[l]);
                     }
-                    sum += d * (f32::from(sc1) * xb1.d * (isum1 as f32) + f32::from(sc2) * xb2.d * (isum2 as f32))
-                        - dmin * (f32::from(m1) * xb1.d * (xb1.sum as f32) + f32::from(m2) * xb2.d * (xb2.sum as f32));
+                    acc_d += f32::from(sc1) * xb1.d * (isum1 as f32) + f32::from(sc2) * xb2.d * (isum2 as f32);
+                    acc_m += f32::from(m1) * xb1.d_sum + f32::from(m2) * xb2.d_sum;
                 }
+                sum += d * acc_d - dmin * acc_m;
             }
             sum
         }
@@ -367,13 +379,13 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
             let mut sum = 0.0f32;
             for (block, xb) in row.as_chunks::<18>().0.iter().zip(xq.iter()) {
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
-                let qs = &block[2..18];
+                let qs: &[u8; 16] = block[2..18].try_into().unwrap();
                 let mut isum = 0i32;
                 for j in 0..16 {
                     let b = qs[j];
-                    isum += (i32::from(b & 0x0F) - 8) * i32::from(xb.qs[j]) + (i32::from(b >> 4) - 8) * i32::from(xb.qs[j + 16]);
+                    isum += i32::from(b & 0x0F) * i32::from(xb.qs[j]) + i32::from(b >> 4) * i32::from(xb.qs[j + 16]);
                 }
-                sum += d * xb.d * (isum as f32);
+                sum += d * (xb.d * (isum as f32) - 8.0 * xb.d_sum);
             }
             sum
         }
@@ -382,13 +394,13 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
             for (block, xb) in row.as_chunks::<20>().0.iter().zip(xq.iter()) {
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
                 let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
-                let qs = &block[4..20];
+                let qs: &[u8; 16] = block[4..20].try_into().unwrap();
                 let mut isum = 0i32;
                 for j in 0..16 {
                     let b = qs[j];
                     isum += i32::from(b & 0x0F) * i32::from(xb.qs[j]) + i32::from(b >> 4) * i32::from(xb.qs[j + 16]);
                 }
-                sum += d * xb.d * (isum as f32) + m * xb.d * (xb.sum as f32);
+                sum += d * xb.d * (isum as f32) + m * xb.d_sum;
             }
             sum
         }
@@ -397,27 +409,7 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
             for (block, xb) in row.as_chunks::<22>().0.iter().zip(xq.iter()) {
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
                 let qh = u32::from_le_bytes([block[2], block[3], block[4], block[5]]);
-                let qs = &block[6..22];
-                let mut isum = 0i32;
-                for j in 0..16 {
-                    let b = qs[j];
-                    let xh0 = (((qh >> j) & 1) << 4) as i32;
-                    let xh1 = (((qh >> (j + 16)) & 1) << 4) as i32;
-                    let v0 = (i32::from(b & 0x0F) | xh0) - 16;
-                    let v1 = (i32::from(b >> 4) | xh1) - 16;
-                    isum += v0 * i32::from(xb.qs[j]) + v1 * i32::from(xb.qs[j + 16]);
-                }
-                sum += d * xb.d * (isum as f32);
-            }
-            sum
-        }
-        GgmlType::Q5_1 => {
-            let mut sum = 0.0f32;
-            for (block, xb) in row.as_chunks::<24>().0.iter().zip(xq.iter()) {
-                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
-                let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
-                let qh = u32::from_le_bytes([block[4], block[5], block[6], block[7]]);
-                let qs = &block[8..24];
+                let qs: &[u8; 16] = block[6..22].try_into().unwrap();
                 let mut isum = 0i32;
                 for j in 0..16 {
                     let b = qs[j];
@@ -427,7 +419,27 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
                     let v1 = i32::from(b >> 4) | xh1;
                     isum += v0 * i32::from(xb.qs[j]) + v1 * i32::from(xb.qs[j + 16]);
                 }
-                sum += d * xb.d * (isum as f32) + m * xb.d * (xb.sum as f32);
+                sum += d * (xb.d * (isum as f32) - 16.0 * xb.d_sum);
+            }
+            sum
+        }
+        GgmlType::Q5_1 => {
+            let mut sum = 0.0f32;
+            for (block, xb) in row.as_chunks::<24>().0.iter().zip(xq.iter()) {
+                let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
+                let m = lut[u16::from_le_bytes([block[2], block[3]]) as usize];
+                let qh = u32::from_le_bytes([block[4], block[5], block[6], block[7]]);
+                let qs: &[u8; 16] = block[8..24].try_into().unwrap();
+                let mut isum = 0i32;
+                for j in 0..16 {
+                    let b = qs[j];
+                    let xh0 = (((qh >> j) & 1) << 4) as i32;
+                    let xh1 = (((qh >> (j + 16)) & 1) << 4) as i32;
+                    let v0 = i32::from(b & 0x0F) | xh0;
+                    let v1 = i32::from(b >> 4) | xh1;
+                    isum += v0 * i32::from(xb.qs[j]) + v1 * i32::from(xb.qs[j + 16]);
+                }
+                sum += d * xb.d * (isum as f32) + m * xb.d_sum;
             }
             sum
         }
@@ -435,7 +447,7 @@ pub fn vec_dot_q8(ty: GgmlType, row: &[u8], xq: &[Q8Block], x_f32: &[f32]) -> f3
             let mut sum = 0.0f32;
             for (block, xb) in row.as_chunks::<34>().0.iter().zip(xq.iter()) {
                 let d = lut[u16::from_le_bytes([block[0], block[1]]) as usize];
-                let qs = &block[2..34];
+                let qs: &[u8; 32] = block[2..34].try_into().unwrap();
                 let mut isum = 0i32;
                 for j in 0..32 {
                     isum += i32::from(qs[j] as i8) * i32::from(xb.qs[j]);

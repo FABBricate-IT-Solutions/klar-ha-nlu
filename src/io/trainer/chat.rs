@@ -118,6 +118,7 @@ async fn run_loop(
             max_tokens: Some(2048),
             tools: Some(openai_tools_for(&layer)),
             tool_choice: None,
+            kv_slot: Some(format!("lotse:{session}")),
         };
         let mut filter = LotseStreamFilter::default();
         let turn = match chat_stream_turn(&endpoint, request, |delta| {
@@ -727,6 +728,7 @@ mod tests {
             max_tokens: Some(128),
             tools: None,
             tool_choice: None,
+            kv_slot: None,
         }
         .sanitize()
         .is_err());
@@ -737,6 +739,7 @@ mod tests {
             max_tokens: Some(128),
             tools: None,
             tool_choice: None,
+            kv_slot: None,
         }
         .sanitize()
         .is_ok());

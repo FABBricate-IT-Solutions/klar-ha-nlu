@@ -137,7 +137,7 @@ async fn api_parse(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
     Json(body): Json<ParseIn>,
-) -> Result<Json<ParseOutcome>, StatusCode> {
+) -> Result<(HeaderMap, Json<ParseOutcome>), StatusCode> {
     read_gate(peer, &headers, &state.token)?;
     if body.text.chars().count() > MAX_PARSE_CHARS {
         return Err(StatusCode::PAYLOAD_TOO_LARGE);
@@ -226,7 +226,13 @@ async fn api_parse(
     }
     state.record_parse("http", body.language.as_deref(), &legacy_result(outcome.clone())).await;
     state.record_outcome(&outcome, last_names).await;
-    Ok(Json(outcome))
+    let mut resp_headers = HeaderMap::new();
+    if let Some(spk_id) = state.voice.recent_speaker(20.0).and_then(|r| r.speaker.id) {
+        if let Ok(val) = axum::http::HeaderValue::from_str(&spk_id) {
+            resp_headers.insert("x-klar-speaker-id", val);
+        }
+    }
+    Ok((resp_headers, Json(outcome)))
 }
 
 fn settings_for_parse(
@@ -599,7 +605,7 @@ mod tests {
             preferred_area: None,
             nlu_rag: None,
         };
-        api_parse(State(state.clone()), peer, HeaderMap::new(), Json(body)).await.map(|Json(outcome)| outcome)
+        api_parse(State(state.clone()), peer, HeaderMap::new(), Json(body)).await.map(|(_, Json(outcome))| outcome)
     }
 
     #[tokio::test]

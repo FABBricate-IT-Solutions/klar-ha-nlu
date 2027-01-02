@@ -60,6 +60,7 @@ pub async fn probe_endpoint(endpoint: &LlmEndpoint) -> ProbeOutcome {
         max_tokens: Some(PROBE_MAX_TOKENS),
         tools: None,
         tool_choice: None,
+        kv_slot: Some("bench:probe".into()),
     };
 
     let client = match LlmClient::new(endpoint.clone()) {

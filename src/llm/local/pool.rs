@@ -1,5 +1,6 @@
 //! Lock-free, 100% safe (`#![forbid(unsafe_code)]`) persistent worker thread pool for
-//! quantized LLM matvec operations with spin-before-park wakeups (~1 µs dispatch latency).
+//! quantized LLM matvec operations with spin-before-park wakeups (~1 µs dispatch latency)
+//! and fused multi-target dispatch (Q+K+V and Gate+Up in a single barrier).
 
 use super::gguf::GgmlType;
 use super::quant::{quantize_q8_blocks, vec_dot_q8, Q8Block};
@@ -8,12 +9,28 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering}
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
-pub struct MatvecJob {
-    pub data: Arc<Vec<u8>>,
+#[derive(Clone, Copy)]
+pub struct MatvecTarget {
     pub ty: GgmlType,
     pub offset: usize,
     pub row_bytes: usize,
     pub n_rows: usize,
+}
+
+#[derive(Clone, Copy)]
+struct MatvecSlice {
+    ty: GgmlType,
+    offset: usize,
+    row_bytes: usize,
+    n_rows: usize,
+    out_start: usize,
+}
+
+pub struct MatvecJob {
+    pub data: Arc<Vec<u8>>,
+    slices: [MatvecSlice; 3],
+    slice_count: usize,
+    total_rows: usize,
     pub xq: Arc<Vec<Q8Block>>,
     pub x_f32: Arc<Vec<f32>>,
     pub out: Arc<Vec<AtomicU32>>,
@@ -56,7 +73,7 @@ impl MatvecPool {
             let st = Arc::clone(&shared);
             handles.push(thread::spawn(move || worker_loop(st, total)));
         }
-        let out_buf = Arc::new((0..max_out_len).map(|_| AtomicU32::new(0)).collect());
+        let out_buf = Arc::new((0..max_out_len.max(1)).map(|_| AtomicU32::new(0)).collect());
         Self { n_workers, shared, handles, out_buf }
     }
 
@@ -64,6 +81,15 @@ impl MatvecPool {
         let needs_q8 = !matches!(ty, GgmlType::F32 | GgmlType::F16 | GgmlType::Bf16);
         let xq = if needs_q8 { quantize_q8_blocks(x) } else { Vec::new() };
         let xf = if needs_q8 { Vec::new() } else { x.to_vec() };
+        (Arc::new(xq), Arc::new(xf))
+    }
+
+    /// Prepare both Q8 and f32 views when fused targets mix quantized and float tensors.
+    pub fn prepare_input_multi(&self, types: &[GgmlType], x: &[f32]) -> (Arc<Vec<Q8Block>>, Arc<Vec<f32>>) {
+        let needs_q8 = types.iter().any(|ty| !matches!(ty, GgmlType::F32 | GgmlType::F16 | GgmlType::Bf16));
+        let needs_f32 = types.iter().any(|ty| matches!(ty, GgmlType::F32 | GgmlType::F16 | GgmlType::Bf16));
+        let xq = if needs_q8 { quantize_q8_blocks(x) } else { Vec::new() };
+        let xf = if needs_f32 { x.to_vec() } else { Vec::new() };
         (Arc::new(xq), Arc::new(xf))
     }
 
@@ -87,13 +113,96 @@ impl MatvecPool {
             }
             return;
         }
+        let s0 = MatvecSlice { ty, offset, row_bytes, n_rows, out_start: 0 };
+        self.dispatch_slices(data, [s0, s0, s0], 1, n_rows, xq, x_f32);
+        for (dst, src) in out.iter_mut().zip(self.out_buf.iter().take(n_rows)) {
+            *dst = f32::from_bits(src.load(Ordering::Relaxed));
+        }
+    }
 
+    /// Fused 2-target matvec (e.g., FFN `w_gate` + `w_up`) sharing ONE thread-pool barrier.
+    pub fn matvec_pair(
+        &self,
+        data: &Arc<Vec<u8>>,
+        t0: MatvecTarget,
+        t1: MatvecTarget,
+        xq: &Arc<Vec<Q8Block>>,
+        x_f32: &Arc<Vec<f32>>,
+        out0: &mut [f32],
+        out1: &mut [f32],
+    ) {
+        let n0 = out0.len().min(t0.n_rows);
+        let n1 = out1.len().min(t1.n_rows);
+        let total = n0 + n1;
+        if self.n_workers == 0 || total < 64 || total > self.out_buf.len() {
+            self.matvec_prepared(data, t0.ty, t0.offset, t0.row_bytes, xq, x_f32, &mut out0[..n0]);
+            self.matvec_prepared(data, t1.ty, t1.offset, t1.row_bytes, xq, x_f32, &mut out1[..n1]);
+            return;
+        }
+        let s0 = MatvecSlice { ty: t0.ty, offset: t0.offset, row_bytes: t0.row_bytes, n_rows: n0, out_start: 0 };
+        let s1 = MatvecSlice { ty: t1.ty, offset: t1.offset, row_bytes: t1.row_bytes, n_rows: n1, out_start: n0 };
+        self.dispatch_slices(data, [s0, s1, s0], 2, total, xq, x_f32);
+        for (dst, src) in out0[..n0].iter_mut().zip(self.out_buf[..n0].iter()) {
+            *dst = f32::from_bits(src.load(Ordering::Relaxed));
+        }
+        for (dst, src) in out1[..n1].iter_mut().zip(self.out_buf[n0..total].iter()) {
+            *dst = f32::from_bits(src.load(Ordering::Relaxed));
+        }
+    }
+
+    /// Fused 3-target matvec (e.g., Attention `wq` + `wk` + `wv`) sharing ONE thread-pool barrier.
+    #[allow(clippy::too_many_arguments)]
+    pub fn matvec_triple(
+        &self,
+        data: &Arc<Vec<u8>>,
+        t0: MatvecTarget,
+        t1: MatvecTarget,
+        t2: MatvecTarget,
+        xq: &Arc<Vec<Q8Block>>,
+        x_f32: &Arc<Vec<f32>>,
+        out0: &mut [f32],
+        out1: &mut [f32],
+        out2: &mut [f32],
+    ) {
+        let n0 = out0.len().min(t0.n_rows);
+        let n1 = out1.len().min(t1.n_rows);
+        let n2 = out2.len().min(t2.n_rows);
+        let total = n0 + n1 + n2;
+        if self.n_workers == 0 || total < 64 || total > self.out_buf.len() {
+            self.matvec_prepared(data, t0.ty, t0.offset, t0.row_bytes, xq, x_f32, &mut out0[..n0]);
+            self.matvec_prepared(data, t1.ty, t1.offset, t1.row_bytes, xq, x_f32, &mut out1[..n1]);
+            self.matvec_prepared(data, t2.ty, t2.offset, t2.row_bytes, xq, x_f32, &mut out2[..n2]);
+            return;
+        }
+        let s0 = MatvecSlice { ty: t0.ty, offset: t0.offset, row_bytes: t0.row_bytes, n_rows: n0, out_start: 0 };
+        let s1 = MatvecSlice { ty: t1.ty, offset: t1.offset, row_bytes: t1.row_bytes, n_rows: n1, out_start: n0 };
+        let s2 = MatvecSlice { ty: t2.ty, offset: t2.offset, row_bytes: t2.row_bytes, n_rows: n2, out_start: n0 + n1 };
+        self.dispatch_slices(data, [s0, s1, s2], 3, total, xq, x_f32);
+        for (dst, src) in out0[..n0].iter_mut().zip(self.out_buf[..n0].iter()) {
+            *dst = f32::from_bits(src.load(Ordering::Relaxed));
+        }
+        for (dst, src) in out1[..n1].iter_mut().zip(self.out_buf[n0..n0 + n1].iter()) {
+            *dst = f32::from_bits(src.load(Ordering::Relaxed));
+        }
+        for (dst, src) in out2[..n2].iter_mut().zip(self.out_buf[n0 + n1..total].iter()) {
+            *dst = f32::from_bits(src.load(Ordering::Relaxed));
+        }
+    }
+
+    fn dispatch_slices(
+        &self,
+        data: &Arc<Vec<u8>>,
+        slices: [MatvecSlice; 3],
+        slice_count: usize,
+        total_rows: usize,
+        xq: &Arc<Vec<Q8Block>>,
+        x_f32: &Arc<Vec<f32>>,
+    ) {
         let job = Arc::new(MatvecJob {
             data: Arc::clone(data),
-            ty,
-            offset,
-            row_bytes,
-            n_rows,
+            slices,
+            slice_count,
+            total_rows,
             xq: Arc::clone(xq),
             x_f32: Arc::clone(x_f32),
             out: Arc::clone(&self.out_buf),
@@ -117,9 +226,6 @@ impl MatvecPool {
         while self.shared.done_workers.load(Ordering::Acquire) < self.n_workers {
             std::hint::spin_loop();
         }
-        for (dst, src) in out.iter_mut().zip(self.out_buf.iter().take(n_rows)) {
-            *dst = f32::from_bits(src.load(Ordering::Relaxed));
-        }
     }
 }
 
@@ -138,25 +244,48 @@ impl Drop for MatvecPool {
 }
 
 fn run_job_chunks(job: &MatvecJob, next_chunk: &AtomicUsize, total_threads: usize) {
-    let n_rows = job.n_rows;
-    let chunk_rows = (n_rows / (total_threads * 4).max(1)).clamp(32, 512);
-    let row_bytes = job.row_bytes;
-    let base = job.offset;
+    let total_rows = job.total_rows;
+    let chunk_rows = (total_rows / (total_threads * 4).max(1)).clamp(32, 512);
     let data = job.data.as_slice();
     let xq = job.xq.as_slice();
     let xf = job.x_f32.as_slice();
     let out = job.out.as_slice();
-    let ty = job.ty;
+    let slices = &job.slices[..job.slice_count];
     loop {
         let start = next_chunk.fetch_add(chunk_rows, Ordering::Relaxed);
-        if start >= n_rows {
+        if start >= total_rows {
             break;
         }
-        let end = (start + chunk_rows).min(n_rows);
-        for (r, slot) in out.iter().enumerate().take(end).skip(start) {
-            let off = base + r * row_bytes;
-            let val = vec_dot_q8(ty, &data[off..off + row_bytes], xq, xf);
-            slot.store(val.to_bits(), Ordering::Relaxed);
+        let end = (start + chunk_rows).min(total_rows);
+        if slices.len() == 1 {
+            let s = slices[0];
+            for (r, slot) in out.iter().enumerate().take(end).skip(start) {
+                let off = s.offset + r * s.row_bytes;
+                let val = vec_dot_q8(s.ty, &data[off..off + s.row_bytes], xq, xf);
+                slot.store(val.to_bits(), Ordering::Relaxed);
+            }
+            continue;
+        }
+        let mut cursor = start;
+        for s in slices {
+            let s_end = s.out_start + s.n_rows;
+            if cursor >= s_end {
+                continue;
+            }
+            if end <= s.out_start {
+                break;
+            }
+            let local_start = cursor.saturating_sub(s.out_start);
+            let local_end = end.min(s_end) - s.out_start;
+            for r in local_start..local_end {
+                let off = s.offset + r * s.row_bytes;
+                let val = vec_dot_q8(s.ty, &data[off..off + s.row_bytes], xq, xf);
+                out[s.out_start + r].store(val.to_bits(), Ordering::Relaxed);
+            }
+            cursor = s.out_start + local_end;
+            if cursor >= end {
+                break;
+            }
         }
     }
 }

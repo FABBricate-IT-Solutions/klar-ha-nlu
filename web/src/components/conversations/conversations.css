@@ -1,0 +1,553 @@
+/* Conversations Studio: Sticky Condensed Left Timeline Rail, Per-Person KV Slot Strip,
+   Guarded Tool Call Badges, Quick-Jump Pulse & Mobile Sticky Scrubber + Slide-Over Sheet */
+
+.klar-timeline-card.is-jump-target {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 28%, transparent), var(--shadow-md);
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.klar-conv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .klar-conv-layout {
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+.klar-conv-rail {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.klar-conv-rail.is-sheet {
+  position: static;
+  max-height: none;
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.klar-conv-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+}
+
+.klar-conv-rail-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.klar-conv-rail-top:hover {
+  color: var(--text);
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+}
+
+.klar-conv-rail-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.klar-conv-rail-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.klar-conv-rail-day-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 120ms ease;
+}
+
+.klar-conv-rail-day-btn:hover {
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface-2));
+}
+
+.klar-conv-rail-items {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline-start: 12px;
+}
+
+.klar-conv-rail-items::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--line) 85%, transparent);
+}
+
+.klar-conv-rail-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.klar-conv-rail-row:hover {
+  background: color-mix(in srgb, var(--surface-2) 75%, transparent);
+  color: var(--text);
+}
+
+.klar-conv-rail-row.is-active {
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--line));
+  color: var(--text);
+}
+
+.klar-conv-rail-dot {
+  position: absolute;
+  inset-inline-start: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--surface);
+}
+
+.klar-conv-rail-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.klar-conv-rail-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+/* Per-Person Context & KV-Slot Strip */
+.klar-kv-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+
+.klar-kv-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.klar-kv-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--high);
+  background: color-mix(in srgb, var(--high) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--high) 35%, transparent);
+}
+
+.klar-kv-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 768px) {
+  .klar-kv-pills {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+.klar-kv-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 75%, var(--surface));
+  overflow: hidden;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.klar-kv-pill.is-warm {
+  border-color: color-mix(in srgb, var(--spk-color, var(--brand)) 40%, var(--line));
+}
+
+.klar-kv-pill.is-active {
+  border-color: var(--spk-color, var(--brand));
+  background: color-mix(in srgb, var(--spk-color, var(--brand)) 15%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--spk-color, var(--brand)) 20%, transparent);
+}
+
+.klar-kv-pill-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.klar-kv-name {
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.klar-kv-count {
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.klar-kv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.klar-kv-tok {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+.klar-kv-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-inline-start: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.klar-kv-reset:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+/* Per-Turn Follow-up, KV Hit & Guarded Tool Call Badges */
+.klar-followup-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--cyan);
+  border: 1px solid color-mix(in srgb, var(--cyan) 36%, var(--line));
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+  white-space: nowrap;
+}
+
+.klar-kv-hit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--brand);
+  border: 1px solid color-mix(in srgb, var(--brand) 42%, var(--line));
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  white-space: nowrap;
+}
+
+.klar-tool-guard-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.klar-tool-guard-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  max-width: 100%;
+}
+
+.klar-tool-guard-pill.is-allow {
+  color: var(--high);
+  border-color: color-mix(in srgb, var(--high) 42%, var(--line));
+  background: color-mix(in srgb, var(--high) 10%, var(--surface));
+}
+
+.klar-tool-guard-pill.is-confirm {
+  color: var(--medium);
+  border-color: color-mix(in srgb, var(--medium) 45%, var(--line));
+  background: color-mix(in srgb, var(--medium) 12%, var(--surface));
+}
+
+.klar-tool-guard-pill.is-deny {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.klar-tool-guard-verdict {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.klar-conv-loadmore {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+/* Mobile Sticky Quick-Jump Scrubber Bar + Slide-Over Timeline Sheet */
+.klar-conv-mobile-bar {
+  position: sticky;
+  top: 58px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--line));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 1024px) {
+  .klar-conv-mobile-bar,
+  .klar-conv-sheet-backdrop {
+    display: none;
+  }
+}
+
+.klar-conv-mobile-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.klar-conv-mobile-days {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.klar-conv-mobile-days::-webkit-scrollbar {
+  display: none;
+}
+
+.klar-conv-mobile-day-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.klar-conv-mobile-day-pill:active {
+  border-color: var(--brand);
+}
+
+.klar-conv-mobile-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.klar-conv-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.klar-conv-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+
+.klar-conv-sheet-panel {
+  position: relative;
+  z-index: 1;
+  width: min(86vw, 330px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+
+.klar-conv-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.klar-conv-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .klar-timeline-group {
+    padding-inline-start: 16px;
+  }
+  .klar-timeline-group::before {
+    inset-inline-start: 5px;
+  }
+  .klar-timeline-day {
+    margin-inline-start: -16px;
+  }
+  .klar-timeline-node {
+    inset-inline-start: -15px;
+    width: 9px;
+    height: 9px;
+  }
+  .klar-conv-rail-row {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+}

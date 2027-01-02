@@ -117,6 +117,7 @@ async fn generate(endpoint: &LlmEndpoint, prose: &str, reply_language: &str) -> 
         max_tokens: Some(160),
         tools: None,
         tool_choice: None,
+        kv_slot: Some("util:choices".into()),
     };
     let text = chat(endpoint, request).await?;
     Ok(decode_choices(json_array(&text).unwrap_or(text.trim())))

@@ -110,6 +110,8 @@ where
         max_tokens: Some(refine_max_tokens(&body.speech)),
         tools: None,
         tool_choice: None,
+        // Keep speech refinement isolated in its own KV slot so it never evicts a person's multi-turn chat KV cache!
+        kv_slot: Some(format!("refine:{}", body.personality)),
     };
     let turn = if body.stream {
         let mut acc = String::new();

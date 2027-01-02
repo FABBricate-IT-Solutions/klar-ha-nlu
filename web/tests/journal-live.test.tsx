@@ -69,7 +69,7 @@ describe("the conversation journal", () => {
       <ConversationsPage t={en} locale="en" turns={[spoken]} live onReplay={() => undefined} />,
     );
 
-    await waitFor(() => expect(screen.getByText("turn on the kitchen light")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getAllByText("turn on the kitchen light").length).toBeGreaterThanOrEqual(1));
     expect(screen.queryByText(en.noConversations)).not.toBeInTheDocument();
     expect(screen.getByText(en.journalLive)).toBeInTheDocument();
   });

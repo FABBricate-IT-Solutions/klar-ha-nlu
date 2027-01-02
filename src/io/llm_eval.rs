@@ -76,6 +76,7 @@ Schema per question type:\n\
         temperature: Some(0.0),
         tools: None,
         tool_choice: None,
+        kv_slot: Some("bench:eval".into()),
     };
 
     let started = Instant::now();

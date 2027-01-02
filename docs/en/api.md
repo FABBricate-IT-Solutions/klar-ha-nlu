@@ -44,6 +44,7 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/conversations` | Read | Conversation journal (last 200 turns / 24 h). |
 | `GET` | `/api/v2/conversations/live` | Read | SSE stream of journal turns (snapshot, then each new turn). |
 | `POST` | `/api/v2/conversations/mark-wrong` | Write | Mark a journal turn with the intended intent/target; export an nlu_expect case. |
+| `GET` | `/api/v2/conversations/page` | Read | Cursor-paginated conversation journal with optional speaker, decision, and search filters. |
 | `GET` | `/api/v2/conversations/{id}` | Read | Turns for one conversation id. |
 | `GET` | `/api/v2/health` | public | Public build identity, home age, overlay, LLM, Wyoming, ops counters (no token). |
 | `POST` | `/api/v2/home` | Write | Live home-graph push from the Home Assistant integration. |
@@ -57,6 +58,10 @@ Route index generated from the Axum router (`python3 scripts/gen_api_routes.py`)
 | `GET` | `/api/v2/llm/endpoint` | Read | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/endpoint` | Write | OpenAI-compatible upstream config (never returns the key). |
 | `POST` | `/api/v2/llm/evaluate` | Write | Evaluate Home Assistant AI Task decision questions (`noul`, `choice`, `score`) with normalized probabilities. |
+| `POST` | `/api/v2/llm/guard-tool` | Read | Evaluate a proposed chat-hit LLM tool call against Klar RBAC, house policies, and risky-action guards. |
+| `DELETE` | `/api/v2/llm/kv-slots` | Write | Inspect or reset all per-person LLM conversation contexts and KV prefix cache slots. |
+| `GET` | `/api/v2/llm/kv-slots` | Read | Inspect or reset all per-person LLM conversation contexts and KV prefix cache slots. |
+| `DELETE` | `/api/v2/llm/kv-slots/{slot}` | Write | Reset one person's LLM conversation context and KV prefix cache slot. |
 | `GET` | `/api/v2/llm/local/status` | Read | Native pure-Rust local GGUF LLM status, SIMD/threads, KV prefix cache, and downloadable models. |
 | `POST` | `/api/v2/llm/local/unload` | Write | Unload the active native pure-Rust local GGUF LLM from memory. |
 | `POST` | `/api/v2/llm/models` | Write | List models from a caller-named upstream (write). |

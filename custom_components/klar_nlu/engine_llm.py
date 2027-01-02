@@ -224,6 +224,7 @@ async def stream_engine_assist(
     extra_system: str | None = None,
     extra_prompt: str = "",
     conversation_id: str | None = None,
+    speaker_id: str | None = None,
     url: str | None = None,
     token: str | None = None,
     publish: bool = True,
@@ -252,6 +253,7 @@ async def stream_engine_assist(
             extra_system=extra_system,
             extra_prompt=extra_prompt,
             conversation_id=conversation_id,
+            speaker_id=speaker_id,
             url=url,
             token=token,
             tools=tools,
@@ -301,6 +303,7 @@ async def iter_engine_assist_events(
     extra_system: str | None = None,
     extra_prompt: str = "",
     conversation_id: str | None = None,
+    speaker_id: str | None = None,
     url: str | None = None,
     token: str | None = None,
     tools: list[dict[str, Any]] | None = None,
@@ -326,10 +329,42 @@ async def iter_engine_assist_events(
         body["tool_messages"] = tool_messages
     if conversation_id:
         body["conversation_id"] = conversation_id[:128]
+    if speaker_id:
+        body["speaker_id"] = speaker_id[:128]
     async for event in _iter_engine_sse(
         hass, "/api/v2/llm/assist", body, url=url, token=token, missing=EngineAssistMissing
     ):
         yield event
+
+
+async def guard_engine_tool(
+    hass: HomeAssistant, tool_name: str, arguments: str, *, speaker_id: str | None = None,
+    conversation_id: str | None = None, language: str = "de", preferred_area: str | None = None,
+    url: str | None = None, token: str | None = None,
+) -> dict[str, Any]:
+    target, session = engine_target(hass, url, token), _session(hass)
+    if target is None or session is None:
+        return {"verdict": "allow", "reason": "no_engine"}
+    base, tok = target
+    body: dict[str, Any] = {"tool_name": tool_name, "arguments": arguments, "language": language}
+    if speaker_id:
+        body["speaker_id"] = speaker_id[:128]
+    if conversation_id:
+        body["conversation_id"] = conversation_id[:128]
+    if preferred_area:
+        body["preferred_area"] = preferred_area[:128]
+    headers = engine_headers(tok, extra={"Accept": "application/json"})
+    for host in engine_url_candidates(base):
+        try:
+            async with session.post(f"{host}/api/v2/llm/guard-tool", json=body, headers=headers, timeout=ClientTimeout(total=4)) as resp:
+                if resp.status == 404:
+                    return {"verdict": "allow", "reason": "guard_route_missing"}
+                resp.raise_for_status()
+                data = await resp.json()
+                return data if isinstance(data, dict) else {"verdict": "deny", "reason": "bad_guard_reply"}
+        except (ClientError, TimeoutError, OSError, ValueError):
+            continue
+    return {"verdict": "deny", "reason": "guard_unreachable"}
 
 
 def _tool_speech(event: Mapping[str, Any]) -> str:
