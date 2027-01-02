@@ -329,7 +329,7 @@ fn target_player<'a>(
                 candidates.retain(|entity| entity.area.as_ref() == Some(area));
             }
         }
-        return select_player(&candidates, session);
+        return select_player(home, &candidates, session);
     }
     match resolved.areas.as_slice() {
         [area] => return music_in_named_area(home, &players, area, session),
@@ -341,7 +341,7 @@ fn target_player<'a>(
         _ => return None,
     }
     if let Some(area) = session.preferred_area.as_deref() {
-        return select_area_player(&players, area, session);
+        return select_area_player(home, &players, area, session);
     }
     if allow_session_media {
         if let Some(entity) = session
@@ -353,7 +353,7 @@ fn target_player<'a>(
     }
     // Prefer a single / session / preferred player. Absolute volume must not invent a
     // target among many (P-15); relative volume still uses the living-room default.
-    select_player(&players, session).or_else(|| match volume_pick {
+    select_player(home, &players, session).or_else(|| match volume_pick {
         VolumePick::None => None,
         VolumePick::SingleOnly => (players.len() == 1).then(|| players[0]),
         VolumePick::DefaultRoom => {
@@ -371,9 +371,8 @@ fn player_pool<'a>(home: &'a HomeGraph, tokens: &[String], mass_only: bool) -> V
         return home.entities.iter().filter(|entity| eligible_media_player(entity, home) && looks_like_tv(entity)).collect();
     }
     if any(tokens, &["soundbar"])
-        || (tokens.iter().any(|token| token.contains("volume") || matches!(token.as_str(), "laut" | "lautstaerke"))
-            && !music_context(tokens)
-            && music.is_empty())
+        || ((has_volume_word(tokens) || any(tokens, &["lauter", "leiser", "louder", "quieter", "stumm", "mute", "unmute"]))
+            && !music_context(tokens))
     {
         return home.entities.iter().filter(|entity| eligible_media_player(entity, home)).collect();
     }
@@ -404,13 +403,21 @@ fn music_request(tokens: &[String]) -> bool {
 fn music_in_named_area<'a>(home: &'a HomeGraph, players: &[&'a EntityRec], area: &str, session: &Session) -> Option<&'a EntityRec> {
     let in_area_mass: Vec<&EntityRec> = mass_players(home).into_iter().filter(|player| player.area.as_deref() == Some(area)).collect();
     if !in_area_mass.is_empty() {
-        return select_player(&in_area_mass, session);
+        if let Some(picked) = select_player(home, &in_area_mass, session) {
+            let dead = home.entity_state(&picked.entity_id).is_some_and(|st| matches!(st.state.as_str(), "unavailable" | "unknown"));
+            if !dead {
+                return Some(picked);
+            }
+        }
     }
     let mass = mass_players(home);
     if let Some(player) = mass_player_named_for_area(&mass, home, area) {
-        return Some(player);
+        let dead = home.entity_state(&player.entity_id).is_some_and(|st| matches!(st.state.as_str(), "unavailable" | "unknown"));
+        if !dead {
+            return Some(player);
+        }
     }
-    select_area_player(players, area, session).or_else(|| select_area_player(&music_players(home), area, session))
+    select_area_player(home, players, area, session).or_else(|| select_area_player(home, &music_players(home), area, session))
 }
 
 fn music_players(home: &HomeGraph) -> Vec<&EntityRec> {

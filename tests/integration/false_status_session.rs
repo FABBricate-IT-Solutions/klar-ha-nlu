@@ -84,3 +84,21 @@ fn multi_ist_flur_an_keeps_get_state() {
     assert!(names.iter().any(|name| name == "HassTurnOn"), "{names:?}");
     assert!(names.iter().any(|name| name == "HassGetState"), "{names:?}");
 }
+
+#[test]
+fn bare_interrogative_aber_was_does_not_replay_room_get_state() {
+    let home = default_home();
+    for phrase in ["Aber was?", "Was?", "Ach was?", "Und was?", "But what?", "Why?"] {
+        let mut session = Session::new();
+        session.preferred_area = Some("wohnzimmer".into());
+        session.remember(&Intent::new("HassGetState").with("area", "wohnzimmer"));
+        let outcome = nlu::parse(phrase, &home, &mut session, &[], &de_en());
+        assert!(
+            !matches!(outcome.decision, ParseDecision::Execute),
+            "{phrase} must never replay HassGetState, got decision={:?} names={:?}",
+            outcome.decision,
+            plan_names(&outcome)
+        );
+        assert!(plan_names(&outcome).is_empty(), "{phrase}: {:?}", plan_names(&outcome));
+    }
+}

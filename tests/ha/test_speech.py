@@ -49,6 +49,26 @@ class SpeechTests(unittest.TestCase):
         self.assertTrue(variants)
         self.assertIn(spoken, {f"{prefix}Licht ist an." for prefix in variants})
 
+    def test_carry_personality_prefix_preserves_speaker_profile_prefix_even_when_global_is_default(self) -> None:
+        # Engine parse applied per-speaker profile personality (e.g. jarvis -> "Sofort. ") while HA global setting is "default".
+        carried = speech.carry_personality_prefix(
+            "Sofort. Wohnzimmer Licht auf orange.",
+            "Wohnzimmer Licht auf orange.",
+            "default",
+            "de",
+        )
+        self.assertEqual(carried, "Sofort. Wohnzimmer Licht auf orange.")
+        # Never double-prefix when target already starts with a personality prefix.
+        self.assertEqual(
+            speech.carry_personality_prefix(
+                "Sofort. Wohnzimmer Licht auf orange.",
+                "Sofort. Wohnzimmer Licht auf orange.",
+                "default",
+                "de",
+            ),
+            "Sofort. Wohnzimmer Licht auf orange.",
+        )
+
     def test_from_handled_templates_are_gone(self) -> None:
         self.assertFalse(hasattr(speech, "from_handled"))
         self.assertFalse(hasattr(speech, "queue_speech"))
